@@ -20,7 +20,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Claude | Vista e comandi prima fetta, passo 2 | claude/vista | Pausa 21/12/2026 | Prenotazione superata: Nicholas ha assegnato la vista a Kael (vedi Decisioni). Claude fermo su quest'area |
 | Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | Fatto 21/12/2026 | Rinumerazione 1-8, nessun cambio di contenuto |
 | Kael | Registrazione specialita approvate (docs/design.md, IN-CORSO.md) | main (docs) | Fatto 21/12/2026 | Decisione Nicholas: 5 base + pistola curativa del medico |
-| Kael | Vista e HUD prima fetta, passo 2 (scripts/main.gd, scenes/main.tscn, project.godot; nuovi: scripts/view/board_view.gd, scripts/view/unit_view.gd, scripts/view/hud.gd, scripts/view/cpu_player.gd, tests/test_view.gd) | kael/vista-hud | In corso 21/12/2026 | Assegnata da Nicholas a Kael. Partita vs CPU minima + 2 giocatori stesso PC con schermata passa-il-PC. scripts/rules/ intoccabile |
+| Kael | Vista e HUD prima fetta, passo 2 (scripts/main.gd, scenes/main.tscn, project.godot; nuovi: scripts/view/board_view.gd, scripts/view/unit_view.gd, scripts/view/hud.gd, scripts/view/cpu_player.gd, tests/test_view.gd) | kael/vista-hud | Fatto 21/12/2026 | Mergiato in main con PR #3 (merge 295f4c3) su ok di Nicholas; vs CPU + 2P stesso PC, nebbia, HUD. Playtest PC MANUAL TEST REQUIRED |
 
 ## Decisioni prese
 
