@@ -5,7 +5,10 @@ var mano: Array[Button] = []
 var stato_mano := Label.new()
 var in_uso := -1              # carta scelta che aspetta un bersaglio
 var scudi := PackedInt32Array()   # scudo mostrato, al passo con le animazioni
+var segni := {}               # cassa -> riquadro luminoso a terra
 var _parato := 0
+var _oro := Pedina.glow(Color(1, 0.72, 0.2), 1.5)
+var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 
 
 static func crea(tavola: TavolaCarte, sd: int) -> BattagliaCarte:
@@ -19,6 +22,9 @@ static func crea_cpu(t: int) -> CpuCarte: return CpuCarte.new(t, make_cpu(t).pat
 
 func _ready() -> void:
 	super()
+	for c in Carte.CASSE:
+		var t := TorusMesh.new(); t.inner_radius = 0.66; t.outer_radius = 0.72; t.rings = 4; t.ring_segments = 4
+		var s := MeshInstance3D.new(); s.mesh = t; s.rotation.y = PI / 4; s.position = Mappa.at(c) + Vector3(0, 0.03, 0); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(s); segni[c] = s
 	_menu("WAR OR DEATH", "BOZZA CARTE: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % BattagliaCarte.ROUND_MASSIMI)
 
 
@@ -54,8 +60,36 @@ func _usa(c: Vector2i) -> void:
 
 
 func _click(c: Vector2i) -> void:
-	if in_uso < 0 or not _my_turn(): await super(c); return
-	if c in _bersagli(): await _usa(c)
+	if in_uso >= 0 and _my_turn():
+		if c in _bersagli(): await _usa(c)
+		return
+	var a := _azione(c)
+	if a.is_empty(): await super(c)
+	else: await _act(a)
+
+
+## Dardo, rianimazione o cassa: cosa farebbe l'operatore scelto cliccando li.
+func _azione(c: Vector2i) -> Dictionary:
+	var b := battle as BattagliaCarte
+	if b == null or not _my_turn() or selected < 0: return {}
+	var u := b.get_unit(selected) as UnitaCarte
+	for x in b.curabili(u): if x.cell == c: return {type = "dart", unit = u.id, target = x.id}
+	for x in b.rianimabili(u): if x.cell == c: return {type = "revive", unit = u.id, target = x.id}
+	return {type = "search", unit = u.id, to = c} if c in b.casse_vicine(u) else {}
+
+
+func _show_side(instant: bool) -> void: super(instant); _corpi()
+
+
+## Chi si puo ancora rianimare resta steso sulla mappa.
+func _corpi() -> void:
+	var b := battle as BattagliaCarte
+	if b == null: return
+	var salvabili := b.a_terra(0) + b.a_terra(1)
+	for p in pieces:
+		if p.hp > 0: continue
+		p.visible = b.get_unit(p.unit_id) in salvabili
+		if p.visible: p.position = Mappa.at(p.cell); p.ring.visible = false; p.fig.rotation.x = -PI / 2
 
 
 func _select(id: int) -> void: in_uso = -1; super(id)
@@ -98,12 +132,29 @@ func _play(events: Array[Dictionary]) -> void:
 				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
 				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
 			"drew": if seen: _refresh()
-			"turn": _fog()
+			"turn": _fog(); _corpi()
+			"eliminated":
+				await super([e] as Array[Dictionary]); if g == game: scudi[e.unit] = 0; _corpi()
+			"search": if seen and pieces[e.unit].visible: rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "CASSA APERTA", Color(1, 0.85, 0.35)); await get_tree().create_timer(0.5).timeout
+			"dart":
+				if seen: await _tracciante(pieces[e.unit], pieces[e.target])
+				pieces[e.target].hp += e.amount
+				if seen: _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
+			"revive":
+				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = p.unit_id / 5 == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
+				if seen: p.visible = true; rig.look(p.position); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])
 
 
 func _shot(e: Dictionary) -> void:
 	_parato = e.absorbed; scudi[e.target] -= e.absorbed; await super(e); _parato = 0
+
+
+func _tracciante(a: Pedina, b: Pedina) -> void:
+	a.face(b.cell - a.cell); rig.look((a.position + b.position) / 2)
+	var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.05, 0.05, 0.35); q.mesh = m; q.material_override = Pedina.glow(Color(0.3, 1, 0.5), 2.5); add_child(q)
+	var da := a.position + Vector3(0, 1, 0); var fine := b.position + Vector3(0, 0.85, 0); q.look_at_from_position(da, fine)
+	var tw := q.create_tween(); tw.tween_property(q, "position", fine, 0.3); await tw.finished; q.queue_free()
 
 
 func _pop(p: Vector3, s: String, c: Color) -> void:
@@ -134,6 +185,7 @@ func _refresh() -> void:
 		if not b.visible: continue
 		var v: Dictionary = Carte.ELENCO[carte[i]]; b.text = "%s%s  [%s]\n%s" % ["> " if i == in_uso else "", v.nome.to_upper(), "gratis" if v.costo == 0 else "1 azione", v.testo]
 		b.disabled = not _my_turn() or bc.bersagli(u, carte[i]).is_empty()
+	for c in segni: segni[c].material_override = _grigio if bc.vuote_note[viewer].has(c) else _oro
 	if u == null or not _my_turn(): return
 	var foe := _foe(hover) as UnitaCarte
 	if in_uso >= 0:
@@ -146,6 +198,22 @@ func _refresh() -> void:
 				Carte.Id.DRONE: for c in Carte.area(hover, Carte.DRONE_RAGGIO, map.board): marks[c] = 3
 				_: marks[hover] = 2
 		reach = {}; map.set_marks(marks); info.text = "%s: scegli dove. Esc o la carta per annullare" % Carte.ELENCO[id].nome.to_upper()
+		return
+	# verde = qui l'operatore scelto puo curare, rianimare o cercare
+	var verdi := {}
+	for c in reach: verdi[c] = 1
+	for f in battle.visible_enemies(viewer): if not battle.preview_shot(u, f).is_empty(): verdi[f.cell] = 4
+	for x in bc.curabili(u) + bc.rianimabili(u): verdi[x.cell] = 2
+	for c in bc.casse_vicine(u): verdi[c] = 2
+	map.set_marks(verdi)
+	var a := _azione(hover)
+	if not a.is_empty():
+		match a.type:
+			"dart": info.text = "DARDO A %s: +%d vita (ne hai %d)" % [NAMES[battle.get_unit(a.target).role].to_upper(), Carte.DARDO_VITA, u.dardi]
+			"revive": info.text = "RIANIMA %s con %d vita" % [NAMES[battle.get_unit(a.target).role].to_upper(), Carte.RIANIMA_VITA]
+			"search": info.text = "CERCA NELLA CASSA: 1 azione, 1 carta"
+	elif bc.casse.has(hover): info.text = "Cassa vuota" if bc.vuote_note[viewer].has(hover) else ("Mano piena: gioca una carta" if carte.size() >= Carte.MANO_MASSIMA else "Cassa: vai accanto per cercare una carta")
+	elif bc.a_terra(viewer).any(func(x: Unit) -> bool: return x.cell == hover): info.text = "A terra: il medico deve arrivargli accanto"
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := battle.preview_shot(u, foe); info.text = "SPARA A %s: %d%%, danno %d%s" % [NAMES[foe.role].to_upper(), p.chance, p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ")]
@@ -166,6 +234,10 @@ func _draw_over() -> void:
 	for c: Vector2i in tav.fumo:
 		var q := PackedVector2Array(); for d in [Vector3(-0.5, 0.05, -0.5), Vector3(0.5, 0.05, -0.5), Vector3(0.5, 0.05, 0.5), Vector3(-0.5, 0.05, 0.5)]: q.append(rig.cam.unproject_position(Mappa.at(c) + d))
 		over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.45)); over.draw_string(font, rig.cam.unproject_position(Mappa.at(c)) + Vector2(-16, 4), "FUMO", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.05))
+	for c in (battle as BattagliaCarte).casse:
+		var vuota: bool = battle.vuote_note[viewer].has(c); _scritta("VUOTA" if vuota else "CASSA", rig.cam.unproject_position(Mappa.at(c) + Vector3(0, 1.0, 0)), Color(0.55, 0.57, 0.6) if vuota else Color(1, 0.8, 0.35), 12)
+	for t in 2: for x: UnitaCarte in battle.a_terra(t):
+		if pieces[x.id].hp <= 0: _scritta("%s A TERRA: %d" % [NAMES[x.role].to_upper(), mini(x.a_terra, Carte.A_TERRA_TURNI)], rig.cam.unproject_position(Mappa.at(x.cell) + Vector3(0, 0.6, 0)), Color(1, 0.45, 0.35), 13)
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
 		var s := rig.cam.unproject_position(p.position + Vector3(0, 1.55, 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
@@ -187,11 +259,18 @@ func _draw_over() -> void:
 	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
 
 
+func _scritta(t: String, dove: Vector2, col: Color, corpo: int) -> void:
+	var f := ThemeDB.fallback_font; var q := dove - Vector2(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x / 2, 0)
+	over.draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, 5, Color(0, 0, 0, 0.8)); over.draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, col)
+
+
 func _draw_card(i: int) -> void:
 	var u := battle.get_unit(viewer * 5 + i) as UnitaCarte if battle != null else null
 	if u == null: return
 	var p := cards[i]; var f := ThemeDB.fallback_font; var grigio := Color(0.62, 0.7, 0.76)
 	p.draw_string(f, Vector2(12, 25), "%d  %s" % [i + 1, NAMES[u.role]], HORIZONTAL_ALIGNMENT_LEFT, -1, 17)
-	p.draw_string(f, Vector2(12, 46), "VITA %d/%d" % [u.hp, u.max_hp] + ("  +%d SCUDO" % u.scudo if u.scudo > 0 else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, grigio)
+	var stato := "VITA %d/%d" % [u.hp, u.max_hp] + ("  +%d SCUDO" % u.scudo if u.scudo > 0 else "") + ("  DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else "")
+	if not u.is_alive(): stato = "A TERRA: %d turni" % mini(u.a_terra, Carte.A_TERRA_TURNI) if u in battle.a_terra(u.team) else "MORTO"
+	p.draw_string(f, Vector2(12, 46), stato, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, grigio)
 	for k in u.max_hp: p.draw_rect(Rect2(12 + k * 11, 54, 9, 9), Color(0.25, 0.85, 0.4) if k < u.hp else Color(0.17, 0.21, 0.24))
 	for k in 2: p.draw_rect(Rect2(114 + k * 17, 54, 14, 9), Color(0.3, 0.7, 1) if k < u.ap and battle.current_team == viewer else Color(0.17, 0.21, 0.24))

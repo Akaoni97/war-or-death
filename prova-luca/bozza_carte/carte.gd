@@ -8,6 +8,7 @@ enum Bersaglio { SE, ALLEATO, ZONA }
 
 const MANO_INIZIALE := 3
 const MANO_MASSIMA := 5
+const PESCA_A_TURNO := 0      # 0 = le carte si trovano solo nelle casse e con le eliminazioni
 const COPIE := 2              # copie di ogni carta nel mazzo di squadra
 
 const MIRA_PERCENTO := 95
@@ -20,6 +21,20 @@ const PIASTRA_SCUDO := 2
 const KIT_VITA := 2
 const DRONE_RAGGIO := 2       # 2 = area 5x5
 const GIUBBOTTO_ROUND := 6
+
+## Casse da cercare: oggetti gia presenti sulla mappa. Una carta ciascuna, una volta sola.
+## Scelte a distanze simili: 7-10 passi dalla propria partenza, due in mezzo.
+const CASSE: Array[Vector2i] = [
+	Vector2i(9, 1), Vector2i(9, 4), Vector2i(9, 12), Vector2i(8, 15),
+	Vector2i(12, 9), Vector2i(12, 12),
+	Vector2i(16, 8), Vector2i(16, 16), Vector2i(14, 3), Vector2i(14, 12)]
+
+## Medico
+const DARDI := 3              # per tutta la partita
+const DARDO_VITA := 2
+const DARDO_GITTATA := 5
+const A_TERRA_TURNI := 2      # turni della squadra per arrivare a rianimare
+const RIANIMA_VITA := 3
 
 ## costo = azioni dell'operatore che la gioca
 const ELENCO := {

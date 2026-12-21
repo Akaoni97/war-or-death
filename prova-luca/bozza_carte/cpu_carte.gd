@@ -4,9 +4,36 @@ extends Cpu
 
 func choose(battle: Battle) -> Dictionary:
 	if not battle.is_over and battle.current_team == team:
-		var c := _carta(battle as BattagliaCarte)
-		if not c.is_empty(): return c
+		var b := battle as BattagliaCarte
+		for idea in [_medico, _carta, _casse]:
+			var a: Dictionary = idea.call(b)
+			if not a.is_empty(): return a
 	return super(battle)
+
+
+func _medico(b: BattagliaCarte) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		if u.role != Unit.Role.MEDIC or u.ap < 1: continue
+		for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
+		if u.ap >= 2:
+			var vie := b.reachable(u)
+			for x in b.a_terra(team):
+				if not b._is_occupied(x.cell): for c: Vector2i in vie: if c != u.cell and b._accanto(c, x.cell): return {type = "move", unit = u.id, to = c}
+		for x: UnitaCarte in b.curabili(u): if x.max_hp - x.hp >= Carte.DARDO_VITA + 1: return {type = "dart", unit = u.id, target = x.id}
+	return {}
+
+
+## Cerca se e gia accanto; ci va solo se non vede nemici e ci arriva con un'azione.
+func _casse(b: BattagliaCarte) -> Dictionary:
+	if b.mani[team].size() >= Carte.MANO_MASSIMA: return {}
+	var calmo := b.visible_enemies(team).is_empty()
+	for u: UnitaCarte in b.living(team):
+		if u.ap < 1 or not (calmo or u.has_shot): continue
+		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
+		if not calmo or u.ap < 2: continue
+		var vie := b.reachable(u)
+		for c in b.casse: if not b.vuote_note[team].has(c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
+	return {}
 
 
 func _shot(danno: int, f: Unit) -> float:

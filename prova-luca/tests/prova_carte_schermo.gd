@@ -17,7 +17,7 @@ func ok(n: String, v: bool) -> void:
 	print("OK      " if v else "ERRORE  ", n)
 	if not v: bad += 1
 func bottoni() -> Array: return g.cover_box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
-func uguali() -> bool: return g.pieces.all(func(p): var u: UnitaCarte = g.battle.units[p.unit_id]; return p.hp == u.hp and g.scudi[u.id] == u.scudo and (p.cell == u.cell or not u.is_alive()) and p.visible == (u.is_alive() and (u.team == g.viewer or g.battle.visible_enemies(g.viewer).has(u))))
+func uguali() -> bool: return g.pieces.all(func(p): var u: UnitaCarte = g.battle.units[p.unit_id]; return p.hp == u.hp and g.scudi[u.id] == u.scudo and (p.cell == u.cell or not u.is_alive()) and p.visible == (u in g.battle.a_terra(u.team) if not u.is_alive() else (u.team == g.viewer or g.battle.visible_enemies(g.viewer).has(u))))
 func _run() -> void:
 	Engine.time_scale = 6.0; g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
 	await click(ctr(bottoni()[0])); ok("parte contro la CPU con 3 carte a schermo", g.battle is BattagliaCarte and g.mano.filter(func(b): return b.visible).size() == 3)
@@ -32,6 +32,16 @@ func _run() -> void:
 	await click(ctr(g.mano[0])); await click(cell(Vector2i(11, 7))); await calm(); ok("granata lanciata col click", b.mani[0].size() == 3 and b.units[6].hp == 4 and uguali())
 	g._select(1); await click(ctr(g.mano[0])); await click(cell(Vector2i(10, 6))); await calm(); ok("fumogeno lanciato", (b.board as TavolaCarte).fumo.size() == 9 and uguali()); g.rig.look(Vector3(10, 0, 8)); for i in 60: await process_frame
 	await snap("fumo")
+	# casse e medico: cassa, dardo, rianimazione
+	g.start(true); b = g.battle; b.units[0].cell = Vector2i(9, 9); b.units[1].cell = Vector2i(11, 9); b.units[2].cell = Vector2i(9, 6); b.units[2].hp = 2; b.units[3].cell = Vector2i(10, 9); b.units[3].hp = 0; b.units[3].scudo = 0; b.units[3].a_terra = 2; b._refresh_sight()
+	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell); p.hp = b.units[p.unit_id].hp; p.rest(g.map.board)
+	g.scudi[3] = 0; g._show_side(true); g._select(0); g.rig.look(Vector3(10.5, 0, 8)); g.rig.dist = 20; for i in 60: await process_frame
+	ok("il corpo resta a terra", g.pieces[3].visible and uguali()); await move(cell(b.units[2].cell)); ok("anteprima: " + g.info.text, "DARDO" in g.info.text); await snap("medico")
+	await click(cell(b.units[2].cell)); await calm(); ok("dardo sul compagno col click", b.units[2].hp == 4 and b.units[0].dardi == 2 and uguali())
+	await click(cell(b.units[3].cell)); await calm(); ok("rianimato col click", b.units[3].hp == 3 and g.pieces[3].visible and g.pieces[3].ring.visible and uguali())
+	g._select(1); await move(cell(Vector2i(12, 9))); ok("anteprima: " + g.info.text, "CERCA" in g.info.text); await click(cell(Vector2i(12, 9))); await calm(); ok("cassa aperta col click", b.mani[0].size() == 4 and not b.casse[Vector2i(12, 9)] and uguali())
+	for i in 40: await process_frame
+	await snap("cassa")
 	g.start(false); g.end_turn(); await snap("cambio"); ok("cambio giocatore: carte coperte", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0) and g.cover.get_index() == g.ui.get_child_count() - 1)
 	bottoni()[0].pressed.emit(); await process_frame; ok("tocca al rosso con la sua mano", g.viewer == 1 and g._my_turn())
 	Engine.time_scale = 40.0

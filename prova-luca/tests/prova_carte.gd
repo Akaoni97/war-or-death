@@ -25,8 +25,8 @@ func _regole() -> void:
 	var b := scontro(); var a := b.units[1] as UnitaCarte; var n := b.units[6] as UnitaCarte; var I := Carte.Id
 	ok("3 carte a testa, mazzo da 18", b.mani[0].size() == 3 and b.mani[1].size() == 3 and b.mazzi[0].size() == 15)
 	ok("vita per ruolo e 3 di scudo al pesante", b.units.slice(0, 5).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0]])
-	passa(b, 1); ok("nel round 1 non si pesca", b.mani[1].size() == 3); passa(b, 1); ok("poi una carta a turno", b.mani[0].size() == 4)
-	passa(b, 8); ok("mai piu di 5 carte", b.mani[0].size() == 5)
+	passa(b, 10); ok("a turno non si pesca", b.mani[0].size() == 3 and b.mani[1].size() == 3)
+	_casse(); _medico()
 	b = scontro(); a = b.units[1]; n = b.units[6]; var base := b.preview_shot(a, n)
 	gioca(b, 1, I.MIRA, a.cell); ok("mira: %d%% -> 95%%, costa 1 azione, carta tolta" % base.chance, b.preview_shot(a, n).chance == 95 and a.ap == 1 and b.mani[0].is_empty())
 	b.apply({type = "shoot", unit = 1, target = 6}); ok("la mira vale un tiro solo", not a.mira)
@@ -46,16 +46,41 @@ func _regole() -> void:
 	b = scontro(); b.units[6].hp = 1; b.units[1].hp = 1; for u in b.units: if u.id != 1 and u.id != 6: u.hp = 0
 	b.units[6].cell = Vector2i(10, 8); b._refresh_sight(); gioca(b, 1, I.GRANATA, Vector2i(10, 8)); ok("granata che ammazza tutti: pareggio", b.is_over and b.winner == Battle.NONE)
 
+func _casse() -> void:
+	for c in Carte.CASSE: ok("cassa %s: e un oggetto e ci si arriva" % c, m.board.is_crate(c) and Board.DIRS.any(func(d): return m.board.is_walkable(c + d) and not m.board.has_wall(c, c + d)))
+	var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), 7); var c := Vector2i(12, 9); var a := b.units[1] as UnitaCarte
+	ok("da lontano non si cerca", b.apply({type = "search", unit = 1, to = c}).is_empty() and a.ap == 2)
+	a.cell = Vector2i(11, 9); b.apply({type = "search", unit = 1, to = c}); ok("cassa: 1 azione, 1 carta", a.ap == 1 and b.mani[0].size() == 4)
+	ok("la seconda volta e vuota", b.apply({type = "search", unit = 1, to = c}).is_empty() and b.vuote_note[0].has(c)); ok("il nemico non lo sa finche non la vede", not b.vuote_note[1].has(c))
+	a.cell = Vector2i(12, 11); b.mani[0] = [0, 0, 0, 0, 0]; ok("mano piena: non si cerca", b.apply({type = "search", unit = 1, to = Vector2i(12, 12)}).is_empty())
+
+func _medico() -> void:
+	var b := scontro(); var med := b.units[0] as UnitaCarte; var a := b.units[1] as UnitaCarte; med.cell = Vector2i(8, 6)
+	ok("niente dardo a chi e sano", b.apply({type = "dart", unit = 0, target = 1}).is_empty()); a.hp = 1
+	b.apply({type = "dart", unit = 0, target = 1}); ok("dardo da lontano: +2, ne restano 2", a.hp == 3 and med.dardi == 2 and med.ap == 1)
+	ok("solo il medico ha i dardi", b.apply({type = "dart", unit = 2, target = 1}).is_empty())
+	b.apply({type = "dart", unit = 0, target = 1}); passa(b, 2); a.hp = 1; b.apply({type = "dart", unit = 0, target = 1}); ok("dopo 3 dardi basta", med.dardi == 0 and b.apply({type = "dart", unit = 0, target = 1}).is_empty())
+	# ucciso nel turno nemico: restano 2 turni della sua squadra
+	for turni in [0, 1, 2]:
+		b = scontro(); med = b.units[0]; a = b.units[1]; passa(b, 1); a.hp = 1
+		for k in 40: b.units[6].ap = 2; b.units[6].has_shot = false; b.apply({type = "shoot", unit = 6, target = 1}); if not a.is_alive(): break
+		passa(b, 1 + turni * 2); med.cell = Vector2i(8, 8); b._refresh_sight(); var fatto := not b.apply({type = "revive", unit = 0, target = 1}).is_empty()
+		if turni < 2: ok("rianimato al turno %d con 3 vita, fermo fino al prossimo" % (turni + 1), fatto and a.hp == 3 and a.ap == 0)
+		else: ok("al terzo turno e tardi", not fatto and not a.is_alive())
+	b = scontro(); med = b.units[0]; a = b.units[1]; a.hp = 0; b._cade(a); med.cell = Vector2i(8, 8); b.units[2].cell = a.cell; ok("corpo coperto da un altro: non si rianima", b.apply({type = "revive", unit = 0, target = 1}).is_empty())
+	b.units[2].cell = Vector2i(3, 10); ok("il medico non ci cammina sopra", not b.reachable(med).has(a.cell)); med.hp = 0; b._cade(med); ok("morto il medico non si salva piu nessuno", b.a_terra(0).is_empty())
+
 func _partite() -> void:
-	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0
+	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {search = 0, dart = 0, revive = 0}
 	for id in Carte.ELENCO: usate[Carte.ELENCO[id].nome] = 0
 	for g in 40:
 		var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0
 		while not b.is_over and n < 6000:
 			n += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lenta = maxi(lenta, Time.get_ticks_usec() - t0)
 			if a.type == "card": usate[Carte.ELENCO[b.mani[b.current_team][a.card]].nome] += 1
+			if extra.has(a.type): extra[a.type] += 1
 			if b.apply(a).is_empty(): ok("azione CPU valida %s" % a, false); break
 			for t in 2: if b.mani[t].size() + b.mazzi[t].size() + b.scarti[t].size() != 18: ok("18 carte in giro", false)
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		wins[b.winner] += 1; rounds.append(b.round_number)
-	rounds.sort(); print("40 partite | vittorie %s | round: min %d, medio %.1f, max %d | scelta CPU piu lenta %.0f ms\ncarte giocate %s" % [wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 40.0, rounds[-1], lenta / 1000.0, usate])
+	rounds.sort(); print("40 partite | vittorie %s | round: min %d, medio %.1f, max %d | scelta CPU piu lenta %.0f ms\ncarte giocate %s\naltre azioni %s" % [wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 40.0, rounds[-1], lenta / 1000.0, usate, extra])

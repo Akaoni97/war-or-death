@@ -43,7 +43,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026 Luca (in chat a Claude): **si lavora sulla Prova Luca** (`prova-luca/`, mappa 24x18), base del progetto da qui in avanti. La Prova Nico resta nella repo invariata. Ok di Nicholas il 21/12/2026 in chat: PR #6 mergiata, si lavora su questa base e con questo stile.
 - 21/12/2026 Nicholas: canzone «Before the First Shell Falls» (creata da lui con Gemini Pro a pagamento) come sottofondo di gioco menu/partita + menu principale degno di Steam, sopra la base Prova Luca. Kael costruisce su kael/menu-musica.
 - 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
-- 21/12/2026 **BOZZA, per Nicholas**: Luca dice di provare la nuova meccanica (carte, vita diversa per ruolo, scudo, 30 round al posto di 15) e di cambiare quello che ti va. Grafica delle carte lasciata a Nicholas. Tutto in `prova-luca/BOZZA-CARTE.md`; le regole attuali restano valide finche non decidete insieme.
+- 21/12/2026 **BOZZA, per Nicholas**: Luca dice di provare la nuova meccanica (carte da cercare nelle casse, medico con dardi e rianimazione, vita diversa per ruolo, scudo, 30 round al posto di 15) e di cambiare quello che ti va. Grafica delle carte lasciata a Nicholas. Tutto in `prova-luca/BOZZA-CARTE.md`; le regole attuali restano valide finche non decidete insieme.
 
 ## Da decidere insieme
 
