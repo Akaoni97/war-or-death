@@ -19,4 +19,4 @@ Fonte: Nicholas, 21/12/2026. Questo documento registra le decisioni; le parti "d
 ## Tecnica
 
 - Godot 4.8, PC-first, scheda grafica integrata: 60 FPS vincolo.
-- Obiettivo futuro: pubblicazione Steam. Repo privata di lavoro con Luca.
+- Obiettivo futuro: pubblicazione Steam. Repo pubblica di lavoro con Luca (decisione Nicholas 21/12/2026: privata dava 404 alle AI della squadra; scrittura solo per i collaboratori invitati).

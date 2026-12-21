@@ -9,6 +9,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. Aggiornare pri
 ## Decisioni prese
 
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
+- 21/12/2026 Nicholas: repo **pubblica** (privata dava 404 alle AI della squadra). Lettura libera per tutti, scrittura solo collaboratori invitati.
 
 ## Da decidere insieme
 
