@@ -54,13 +54,14 @@ Per giocare a turni mancano: stato della partita, regole, input, camera controll
 | Ruolo | Movimento per azione | Gittata |
 |---|---|---|
 | Medico | 4 | 3 |
-| Leggero | 3 | 3 |
+| Assalto | 3 | 3 |
 | Pesante | 2 | 4 |
 | Cecchino | 3 | 5 |
+| Genio | 3 | 3 |
 
-Squadra: un medico, **due leggeri**, un pesante, un cecchino.
+Un operatore per ruolo: sono le 5 specialità di `docs/design.md`. Le loro abilità (irruzione, pistola curativa, overwatch, marca, mine) **non** sono in questa fetta.
 
-La gittata si misura in celle in linea d'aria. "Equipaggiamento pesante" e "fuoco pesante" sono stati letti come lo stesso ruolo.
+La gittata si misura in celle in linea d'aria. Nelle risposte di Nicholas il "leggero" è l'assalto; "equipaggiamento pesante" e "fuoco pesante" sono lo stesso ruolo. Il genio usa i numeri dell'assalto.
 
 ### Mappa di prova
 
