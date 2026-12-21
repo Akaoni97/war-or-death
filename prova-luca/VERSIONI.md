@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.04 - 21/12/2026 - bozza, in attesa di Nicholas
+
+- Impostazioni nel menu: limite FPS da 30 a 180, sincronia verticale, schermo intero, ombre, bordi morbidi, risoluzione 3D.
+
 ## v0.03 - 21/12/2026 - bozza, in attesa di Nicholas
 
 - Le carte si cercano in 10 casse sulla mappa, non si pescano più a ogni turno.

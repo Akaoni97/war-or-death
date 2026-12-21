@@ -63,4 +63,5 @@ Per provarla: apri `prova-luca/project.godot` con Godot 4.8, poi la scena `bozza
 - `bozza_carte/unita_carte.gd`: vita e scudo
 - `bozza_carte/battaglia_carte.gd`: regole
 - `bozza_carte/partita_carte.gd`: comandi e scritte
+- `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`
 - `bozza_carte/cpu_carte.gd`: come la CPU usa le carte

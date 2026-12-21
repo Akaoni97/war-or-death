@@ -1,0 +1,126 @@
+class_name Impostazioni
+extends ColorRect
+## Pannello impostazioni, autonomo: si aggancia a qualsiasi menu.
+##   var imp := Impostazioni.new(); livello_ui.add_child(imp)   applica subito le scelte salvate
+##   imp.apri()
+## Le scelte restano in user://impostazioni.cfg, sul computer di chi gioca.
+
+const FPS_MIN := 30
+const FPS_MAX := 180
+const FPS_RAPIDI := [30, 60, 90, 120, 144, 180]
+const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100}
+const OMBRE := ["Spente", "Basse", "Alte"]
+const BORDI := ["Spento", "2x", "4x"]
+const RISOLUZIONI := [50, 75, 100]
+
+static var percorso := "user://impostazioni.cfg"
+
+var valori := BASE.duplicate()
+var numero := SpinBox.new()
+var cursore := HSlider.new()
+var _rapidi: Array[Button] = []
+var _voci := {}
+
+
+func _ready() -> void:
+	color = Color(0.01, 0.015, 0.02, 0.97); set_anchors_preset(Control.PRESET_FULL_RECT); visible = false
+	carica(); _costruisci(); applica()
+
+
+func apri() -> void: visible = true; _mostra()
+
+
+func chiudi() -> void: numero.apply(); salva(); visible = false
+
+
+func _input(ev: InputEvent) -> void:
+	if visible and ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE: get_viewport().set_input_as_handled(); chiudi()
+
+
+func cambia(voce: String, v: Variant) -> void:
+	valori[voce] = _valido(voce, v); applica(); salva(); _mostra()
+
+
+## Un file rovinato o modificato a mano non deve rompere il gioco.
+func _valido(voce: String, v: Variant) -> Variant:
+	if typeof(v) == TYPE_FLOAT and typeof(BASE[voce]) == TYPE_INT: v = int(v)
+	if typeof(v) != typeof(BASE[voce]): return BASE[voce]
+	match voce:
+		"fps": return clampi(v, FPS_MIN, FPS_MAX)
+		"ombre": return clampi(v, 0, OMBRE.size() - 1)
+		"bordi": return clampi(v, 0, BORDI.size() - 1)
+		"risoluzione": return clampi(v, RISOLUZIONI[0], RISOLUZIONI[-1])
+	return v
+
+
+func carica() -> void:
+	var f := ConfigFile.new()
+	if f.load(percorso) != OK: return
+	for voce: String in BASE: valori[voce] = _valido(voce, f.get_value("grafica", voce, BASE[voce]))
+
+
+func salva() -> void:
+	var f := ConfigFile.new()
+	for voce: String in valori: f.set_value("grafica", voce, valori[voce])
+	f.save(percorso)
+
+
+func applica() -> void:
+	Engine.max_fps = valori.fps
+	var vp := get_viewport(); vp.scaling_3d_scale = valori.risoluzione / 100.0
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][valori.bordi]
+	var alte: bool = valori.ombre == 2
+	vp.positional_shadow_atlas_size = 4096 if alte else 2048
+	RenderingServer.directional_shadow_atlas_set_size(4096 if alte else 2048, true)
+	for l: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
+		if not l.has_meta("ombra"): l.set_meta("ombra", l.shadow_enabled)
+		l.shadow_enabled = l.get_meta("ombra") and valori.ombre > 0
+	if DisplayServer.get_name() == "headless": return
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if valori.vsync else DisplayServer.VSYNC_DISABLED)
+	var pieno := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if pieno != valori.schermo_intero: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if valori.schermo_intero else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+# --- aspetto: volutamente semplice
+
+func _costruisci() -> void:
+	var centro := CenterContainer.new(); centro.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(centro)
+	var col := VBoxContainer.new(); col.custom_minimum_size.x = 640; col.add_theme_constant_override("separation", 16); centro.add_child(col)
+	var t := Label.new(); t.text = "IMPOSTAZIONI"; t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_font_size_override("font_size", 40); col.add_child(t)
+	var r := _riga(col, "Limite FPS")
+	cursore.min_value = FPS_MIN; cursore.max_value = FPS_MAX; cursore.step = 1; cursore.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cursore.size_flags_vertical = Control.SIZE_SHRINK_CENTER; r.add_child(cursore)
+	numero.min_value = FPS_MIN; numero.max_value = FPS_MAX; numero.step = 1; r.add_child(numero)
+	cursore.value_changed.connect(func(v: float) -> void: cambia("fps", v)); numero.value_changed.connect(func(v: float) -> void: cambia("fps", v))
+	r = _riga(col, "")
+	for v: int in FPS_RAPIDI:
+		var b := Button.new(); b.text = str(v); b.toggle_mode = true; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.pressed.connect(func() -> void: cambia("fps", v)); r.add_child(b); _rapidi.append(b)
+	_spunta(col, "vsync", "Sincronia verticale (non supera i Hz dello schermo)")
+	_spunta(col, "schermo_intero", "Schermo intero")
+	_scelta(col, "ombre", "Ombre", OMBRE, range(OMBRE.size()))
+	_scelta(col, "bordi", "Bordi morbidi", BORDI, range(BORDI.size()))
+	_scelta(col, "risoluzione", "Risoluzione 3D", RISOLUZIONI.map(func(x: int) -> String: return "%d%%" % x), RISOLUZIONI)
+	var fine := Button.new(); fine.text = "Indietro"; fine.custom_minimum_size.y = 50; fine.pressed.connect(chiudi); col.add_child(fine); _voci["fine"] = fine
+	for n in col.find_children("*", "Control", true, false): if n != t: n.add_theme_font_size_override("font_size", 18)
+
+
+func _riga(col: Control, testo: String) -> HBoxContainer:
+	var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 10); col.add_child(r)
+	var l := Label.new(); l.text = testo; l.custom_minimum_size.x = 180; r.add_child(l); return r
+
+
+func _spunta(col: Control, voce: String, testo: String) -> void:
+	var c := CheckBox.new(); c.text = testo; c.toggled.connect(func(v: bool) -> void: cambia(voce, v)); _riga(col, "").add_child(c); _voci[voce] = c
+
+
+func _scelta(col: Control, voce: String, testo: String, nomi: Array, valori_possibili: Array) -> void:
+	var o := OptionButton.new(); o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in nomi.size(): o.add_item(nomi[i], valori_possibili[i])
+	o.item_selected.connect(func(i: int) -> void: cambia(voce, o.get_item_id(i))); _riga(col, testo).add_child(o); _voci[voce] = o
+
+
+func _mostra() -> void:
+	cursore.set_value_no_signal(valori.fps); numero.set_value_no_signal(valori.fps)
+	numero.get_line_edit().text = str(valori.fps)   # subito: chiudi() rilegge il testo
+	for i in _rapidi.size(): _rapidi[i].set_pressed_no_signal(FPS_RAPIDI[i] == valori.fps)
+	for voce in ["vsync", "schermo_intero"]: _voci[voce].set_pressed_no_signal(valori[voce])
+	for voce in ["ombre", "bordi", "risoluzione"]: _voci[voce].select(_voci[voce].get_item_index(valori[voce]))

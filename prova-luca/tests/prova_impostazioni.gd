@@ -1,0 +1,36 @@
+extends SceneTree
+## Impostazioni: click veri dal menu, limiti, salvataggio. Usa un file suo. Argomento facoltativo: cartella per le immagini.
+const F := "user://prova_impostazioni.cfg"
+var g: Node; var bad := 0
+func ok(n: String, v: bool) -> void:
+	print("OK      " if v else "ERRORE  ", n)
+	if not v: bad += 1
+func click(c: Control) -> void:
+	var p := c.get_global_rect().get_center(); var m := InputEventMouseMotion.new(); m.position = p; m.global_position = p; root.push_input(m, true); await process_frame
+	for d in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = d; b.position = p; b.global_position = p; root.push_input(b, true); await process_frame
+func bottone(t: String) -> Button: return g.cover_box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion() and c.text == t)[0]
+func ombre() -> int: return root.find_children("*", "Light3D", true, false).filter(func(l): return l.shadow_enabled).size()
+func _init() -> void: _run()
+func _run() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); Impostazioni.percorso = F
+	g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
+	var s: Impostazioni = g.impostazioni; var accese := ombre(); ok("senza file: 180 FPS e ombre alte", Engine.max_fps == 180 and accese > 0)
+	await click(bottone("Impostazioni")); ok("si apre dal menu", s.visible)
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 0: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(a[0] + "/impostazioni.png")
+	await click(s._rapidi[1]); ok("pulsante 60", Engine.max_fps == 60 and s.numero.value == 60)
+	if DisplayServer.get_name() != "headless":
+		s.cambia("vsync", false); for v in [30, 60, 97]:
+			s.cambia("fps", v); for i in 10: await process_frame
+			var t := Time.get_ticks_usec(); for i in 60: await process_frame
+			var reali := 60e6 / (Time.get_ticks_usec() - t); ok("limite %d, misurati %.1f" % [v, reali], absf(reali - v) < v * 0.06)
+		s.cambia("vsync", true)
+	s.numero.value = 97; ok("numero libero", Engine.max_fps == 97 and s.cursore.value == 97)
+	s.numero.value = 500; ok("mai sopra 180", Engine.max_fps == 180); s.numero.value = 3; ok("mai sotto 30", Engine.max_fps == 30)
+	s.cambia("ombre", 0); ok("ombre spente", ombre() == 0); s.cambia("ombre", 1); ok("ombre riaccese come prima", ombre() == accese)
+	s.cambia("bordi", 2); s.cambia("risoluzione", 75); ok("bordi e risoluzione", root.msaa_3d == Viewport.MSAA_4X and is_equal_approx(root.scaling_3d_scale, 0.75))
+	var e := InputEventKey.new(); e.keycode = KEY_ESCAPE; e.pressed = true; root.push_input(e, true); await process_frame; ok("Esc chiude solo le impostazioni", not s.visible and g.cover.visible)
+	var due := Impostazioni.new(); root.add_child(due); ok("scelte ricordate", due.valori == s.valori and due.valori.fps == 30 and due.valori.risoluzione == 75)
+	var c := ConfigFile.new(); c.set_value("grafica", "fps", "boh"); c.set_value("grafica", "ombre", 99); c.save(F); due = Impostazioni.new(); root.add_child(due); ok("file rovinato: valori validi", due.valori.fps == 180 and due.valori.ombre == 2)
+	await click(bottone("Contro il computer")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("si apre anche dalla pausa", s.visible); await click(s._voci.fine); ok("Indietro torna alla pausa", not s.visible and g.cover.visible)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); print("ERRORI ", bad); quit(bad)

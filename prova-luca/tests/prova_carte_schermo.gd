@@ -19,7 +19,7 @@ func ok(n: String, v: bool) -> void:
 func bottoni() -> Array: return g.cover_box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
 func uguali() -> bool: return g.pieces.all(func(p): var u: UnitaCarte = g.battle.units[p.unit_id]; return p.hp == u.hp and g.scudi[u.id] == u.scudo and (p.cell == u.cell or not u.is_alive()) and p.visible == (u in g.battle.a_terra(u.team) if not u.is_alive() else (u.team == g.viewer or g.battle.visible_enemies(g.viewer).has(u))))
 func _run() -> void:
-	Engine.time_scale = 6.0; g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
+	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 6.0; g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); Engine.max_fps = 0; for i in 3: await process_frame
 	await click(ctr(bottoni()[0])); ok("parte contro la CPU con 3 carte a schermo", g.battle is BattagliaCarte and g.mano.filter(func(b): return b.visible).size() == 3)
 	for i in 30: await process_frame
 	var b: BattagliaCarte = g.battle; b.units[1].cell = Vector2i(9, 8); b.units[6].cell = Vector2i(11, 7); b.units[7].cell = Vector2i(12, 6); b.units[3].cell = Vector2i(7, 7); b._refresh_sight(); b.mani[0] = [Carte.Id.MIRA, Carte.Id.GRANATA, Carte.Id.FUMOGENO, Carte.Id.GIUBBOTTO, Carte.Id.SCATTO]
@@ -42,7 +42,7 @@ func _run() -> void:
 	g._select(1); await move(cell(Vector2i(12, 9))); ok("anteprima: " + g.info.text, "CERCA" in g.info.text); await click(cell(Vector2i(12, 9))); await calm(); ok("cassa aperta col click", b.mani[0].size() == 4 and not b.casse[Vector2i(12, 9)] and uguali())
 	for i in 40: await process_frame
 	await snap("cassa")
-	g.start(false); g.end_turn(); await snap("cambio"); ok("cambio giocatore: carte coperte", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0) and g.cover.get_index() == g.ui.get_child_count() - 1)
+	g.start(false); g.end_turn(); await snap("cambio"); ok("cambio giocatore: carte coperte", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0) and g.mano.all(func(b): return b.get_index() < g.cover.get_index()))
 	bottoni()[0].pressed.emit(); await process_frame; ok("tocca al rosso con la sua mano", g.viewer == 1 and g._my_turn())
 	Engine.time_scale = 40.0
 	for k in 2:
