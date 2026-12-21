@@ -26,6 +26,8 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Claude (Luca) | Prova Luca, progetto di lavoro (solo cartella nuova prova-luca/, piu tabella bozze in README.md) | claude/amazing-edison-mypmc6 | Fatto 21/12/2026 | **Progetto di lavoro** per decisione di Luca. Avviata e testata sul PC di Luca (RTX 3080), approvata da Luca. Grafica integrata MANUAL TEST REQUIRED. Mergiato in main con PR #6 (merge fa97f6c) su ok di Nicholas |
 | Claude | Prova Luca, grafica: operatori riconoscibili per ruolo e prestazioni (prova-luca/scripts/pedina.gd, prova-luca/strumenti/man.py, modelli operatori in prova-luca/meshes/, solo le luci `_lights()` in prova-luca/scripts/mappa.gd; test nuovi in prova-luca/tests/) | claude/prova-ruoli | In corso 21/12/2026 | Ok di Nicholas ("Mergia PR 6 e parti"). NON tocca regole, numeri, mappa, partita.gd, cpu.gd. Nessun asset esterno |
 
+| Kael | Menu principale + musica di sottofondo Prova Luca (nuovi: prova-luca/menu.tscn, prova-luca/scripts/menu.gd, prova-luca/scripts/musica.gd, prova-luca/assets/audio/Before_the_First_Shell_Falls.mp3, prova-luca/verifica_menu.gd; aggancio minimo: prova-luca/project.godot, prova-luca/scripts/partita.gd) | kael/menu-musica | In corso 21/12/2026 | Richiesta Nicholas: canzone sua (Gemini Pro) come sottofondo menu/partita, menu degno di Steam. NON tocca regole, mappa, pedina, cpu |
+
 ## Decisioni prese
 
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
@@ -37,6 +39,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 
 - 21/12/2026: branch claude/vista (bfd0c34) = seconda versione vista di Claude, 2 giocatori senza CPU. SOLO materiale da cui prendere pezzi, NON mergiare (conflitto con kael/vista-hud, gia in main via PR #3). Pezzi utili: floor.gdshader, mesh_kit.gd, overlay.gd, camera_rig.gd, confronto schermo/regole in tests/test_view.gd.
 - 21/12/2026 Luca (in chat a Claude): **si lavora sulla Prova Luca** (`prova-luca/`, mappa 24x18), base del progetto da qui in avanti. La Prova Nico resta nella repo invariata. Ok di Nicholas il 21/12/2026 in chat: PR #6 mergiata, si lavora su questa base e con questo stile.
+- 21/12/2026 Nicholas: canzone «Before the First Shell Falls» (creata da lui con Gemini Pro a pagamento) come sottofondo di gioco menu/partita + menu principale degno di Steam, sopra la base Prova Luca. Kael costruisce su kael/menu-musica.
 - 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
 
 ## Da decidere insieme
