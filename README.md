@@ -16,14 +16,14 @@ Gioco tattico a turni di guerra a squadre, in Godot 4.8, pensato per PC e per un
 1. Apri la cartella con Godot 4.8.
 2. Premi Play: parte `scenes/main.tscn` (scheletro repo: griglia, coperture, segnaposto 5v5).
 
-## Le due bozze
+## Su cosa si lavora
 
-Sono due prove affiancate, da confrontare: nessuna sostituisce l'altra.
+**Si lavora sulla Prova Luca** (decisione di Luca, 21/12/2026). La Prova Nico resta nella repo cosi com'e.
 
 | Bozza | Dove | Come si apre |
 |---|---|---|
-| **Prova Nico** | progetto principale, nella cartella base della repo | `project.godot` |
-| **Prova Luca** | `prova-luca/`, progetto Godot separato | `prova-luca/project.godot` |
+| **Prova Nico** | cartella base della repo | `project.godot` |
+| **Prova Luca** (progetto di lavoro) | `prova-luca/`, progetto Godot separato | `prova-luca/project.godot` |
 
 ## Regole di lavoro
 
