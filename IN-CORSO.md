@@ -23,6 +23,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Kael | Vista e HUD prima fetta, passo 2 (scripts/main.gd, scenes/main.tscn, project.godot; nuovi: scripts/view/board_view.gd, scripts/view/unit_view.gd, scripts/view/hud.gd, scripts/view/cpu_player.gd, tests/test_view.gd) | kael/vista-hud | Fatto 21/12/2026 | Mergiato in main con PR #3 (merge 295f4c3) su ok di Nicholas; vs CPU + 2P stesso PC, nebbia, HUD. Playtest PC MANUAL TEST REQUIRED |
 | Kael | Raccolta pezzi da claude/vista nella vista ufficiale (scripts/main.gd, scripts/view/board_view.gd, scripts/view/unit_view.gd, tests/test_view.gd; nuovi: scripts/view/mesh_kit.gd, scripts/view/overlay.gd, scripts/view/camera_rig.gd, scripts/view/floor.gdshader) | kael/raccolta-vista-claude | Fatto 21/12/2026 | Mergiato in main con PR #4 (merge a029752) su ok di Nicholas; pezzi Claude integrati con crediti. Playtest PC MANUAL TEST REQUIRED |
 | Claude | Grafica stile diorama: kit modelli, texture e materiali fatti da noi (solo file NUOVI: assets/diorama/, tools/diorama/, scripts/art/, scenes/diorama_preview.tscn) | claude/diorama | In corso 21/12/2026 | Richiesta di Nicholas. Scena di anteprima separata; NON tocca main.gd ne scripts/view/ (Kael). Aggancio alla vista da concordare dopo. Nessun asset esterno |
+| Claude (Luca) | Prova Luca, progetto di lavoro (solo cartella nuova prova-luca/, piu tabella bozze in README.md) | claude/amazing-edison-mypmc6 | In corso 21/12/2026 | **Progetto di lavoro** per decisione di Luca. Avviata e testata sul PC di Luca (RTX 3080), approvata da Luca. Grafica integrata MANUAL TEST REQUIRED. Merge in main in attesa dell'ok di Nicholas (PR #6) |
 
 ## Decisioni prese
 
@@ -34,6 +35,8 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026 ok in chat alla proposta di architettura (docs/proposta-architettura.md): gittata medico 3; movimento cecchino 3; quinto operatore con movimento 3 e gittata 3 ("leggero" = Assalto, quinto = Genio, secondo le 5 specialita approvate); probabilita di colpire 75% fissa, la copertura riduce solo il danno. Nella prima fetta nessuna abilita speciale.
 
 - 21/12/2026: branch claude/vista (bfd0c34) = seconda versione vista di Claude, 2 giocatori senza CPU. SOLO materiale da cui prendere pezzi, NON mergiare (conflitto con kael/vista-hud, gia in main via PR #3). Pezzi utili: floor.gdshader, mesh_kit.gd, overlay.gd, camera_rig.gd, confronto schermo/regole in tests/test_view.gd.
+- 21/12/2026 Luca (in chat a Claude): **si lavora sulla Prova Luca** (`prova-luca/`, mappa 24x18), base del progetto da qui in avanti. La Prova Nico resta nella repo invariata. Ok di Nicholas non ancora registrato: serve per il merge della PR #6.
+- 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
 
 ## Da decidere insieme
 

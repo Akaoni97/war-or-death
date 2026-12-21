@@ -5,3 +5,4 @@
 - Vincoli: PC grafica integrata, 60 FPS, HUD leggibile, oggetti riconoscibili e distanziati.
 - Nessuna pubblicazione senza ok esplicito di Nicholas. Asset esterni solo con suo ok e licenza verificata.
 - Verifica in Godot (import/smoke) prima di dichiarare fatto; il giudizio vero e il playtest di Nicholas/Luca.
+- **Idee e gioco li decidono Nicholas e Luca**: proponi e osserva, ma non costruire regole, abilita, numeri o mappe senza la loro scelta. Sulla grafica mano libera, al massimo livello. Vedi regola 9 in `REGOLE.md`.

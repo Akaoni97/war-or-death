@@ -1,0 +1,22 @@
+extends SceneTree
+## Converte i modelli generati (.bin) in mesh Godot (.res).
+func _init() -> void:
+	var src := OS.get_cmdline_user_args()[0]
+	for f in DirAccess.get_files_at(src):
+		if not f.ends_with(".bin"): continue
+		var b := FileAccess.get_file_as_bytes(src + "/" + f)
+		var n := b.decode_s32(0); var m := b.decode_s32(4)
+		var d := b.slice(8, 8 + n * 56).to_float32_array()
+		var v := PackedVector3Array(); var nn := PackedVector3Array(); var c := PackedColorArray(); var u := PackedVector2Array(); var u2 := PackedVector2Array()
+		v.resize(n); nn.resize(n); c.resize(n); u.resize(n); u2.resize(n)
+		for i in n:
+			var o := i * 14
+			v[i] = Vector3(d[o], d[o+1], d[o+2]); nn[i] = Vector3(d[o+3], d[o+4], d[o+5])
+			c[i] = Color(d[o+6], d[o+7], d[o+8], d[o+9]); u[i] = Vector2(d[o+10], d[o+11]); u2[i] = Vector2(d[o+12], d[o+13])
+		var a := []; a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = nn; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_TEX_UV2] = u2
+		a[Mesh.ARRAY_INDEX] = b.slice(8 + n * 56, 8 + n * 56 + m * 4).to_int32_array()
+		var mesh := ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		ResourceSaver.save(mesh, "res://meshes/" + f.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
+		print(f, " tri ", m / 3)
+	quit()

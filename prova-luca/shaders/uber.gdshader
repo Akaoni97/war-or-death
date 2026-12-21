@@ -1,0 +1,54 @@
+shader_type spatial;
+// Un solo materiale per tutto: colore, usura e tipo di superficie stanno nei vertici.
+// COLOR.rgb colore, COLOR.a occlusione | UV = ruvidita, metallo | UV2 = tipo, usura
+uniform vec3 team : source_color = vec3(0.1, 0.35, 0.9);
+uniform vec3 camo_a : source_color = vec3(0.36, 0.37, 0.26);
+uniform vec3 camo_b : source_color = vec3(0.23, 0.26, 0.17);
+uniform vec3 camo_c : source_color = vec3(0.45, 0.39, 0.28);
+uniform vec3 camo_d : source_color = vec3(0.13, 0.12, 0.09);
+uniform float detail = 1.0;
+uniform float rim = 0.0;
+uniform float fog_on = 0.0;
+uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
+uniform vec2 map_size = vec2(24.0, 18.0);
+varying vec3 op;
+varying vec3 wp;
+float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float vn(vec3 p) {
+	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
+		mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+void vertex() { op = VERTEX; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec3 c = pow(COLOR.rgb, vec3(1.45)); float ao = COLOR.a; float kind = floor(UV2.x + 0.5); float r = UV.x;
+	float px = length(fwidth(op));
+	if (kind == 1.0) {
+		vec3 q = op * vec3(9.0, 13.0, 9.0);
+		float n1 = vn(q) * 0.65 + vn(q * 2.7) * 0.35;
+		float n2 = vn(q * 1.25 + 17.0) * 0.6 + vn(q * 3.1 + 5.0) * 0.4;
+		float n3 = vn(q * 1.7 + 41.0) * 0.55 + vn(q * 4.3 + 9.0) * 0.45;
+		c = camo_a;
+		c = mix(c, camo_b, smoothstep(0.50, 0.53, n1));
+		c = mix(c, camo_c, smoothstep(0.56, 0.59, n2));
+		c = mix(c, camo_d, smoothstep(0.64, 0.66, n3));
+	}
+	if (kind == 3.0) c = team;
+	if (kind == 4.0) c *= 0.9 + 0.2 * vn(op * 60.0);
+	float grime = vn(op * 7.0) * 0.6 + vn(op * 23.0) * 0.4;
+	if (kind < 4.0) c *= 0.82 + 0.36 * grime;
+	c = mix(c, c * 1.8 + 0.035, clamp(UV2.y * (0.15 + grime) * 0.8, 0.0, 1.0));
+	if (kind == 1.0 || kind == 2.0 || kind == 3.0) {
+		// trama del tessuto: svanisce da lontano per non sfarfallare
+		float w = sin((op.x + op.z) * 2100.0) * sin(op.y * 2100.0);
+		c *= 1.0 + 0.16 * w * detail * clamp(1.0 - px * 700.0, 0.0, 1.0);
+	}
+	c *= mix(0.35, 1.0, ao);
+	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
+	ALBEDO = c * mix(0.30, 1.0, seen);
+	AO = ao; AO_LIGHT_AFFECT = 0.55;
+	METALLIC = UV.y; ROUGHNESS = clamp(r + (grime - 0.5) * 0.25, 0.04, 1.0); SPECULAR = 0.45;
+	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	EMISSION = team * fr * rim * seen;
+	if (kind == 5.0) EMISSION += c * 0.25;
+}
