@@ -5,6 +5,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. Aggiornare pri
 | Chi | Area | Stato | Note |
 |---|---|---|---|
 | Kael | Seed repo: scheletro Godot + documenti di partenza | Fatto 21/12/2026 | Griglia/coperture/5v5 segnaposto, nessun gameplay a turni ancora |
+| Claude | Architettura prima fetta a turni | In corso 21/12/2026 | Solo proposta in docs/proposta-architettura.md, nessun codice. Branch claude/confident-lamport-dcprd3 |
 
 ## Decisioni prese
 
