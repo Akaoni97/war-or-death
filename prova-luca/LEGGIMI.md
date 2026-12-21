@@ -34,3 +34,9 @@ Operatori e oggetti sono generati da codice, nessun asset esterno. Servono Pytho
     python man.py aim,kneel,medic,herom 1.4
     python props.py
     godot --headless --path .. -s res://strumenti/bin2res.gd -- <percorso assoluto di strumenti/out>
+
+## Icona sul desktop (Windows)
+
+Controlla la repo a ogni avvio e apre l'ultima Prova Luca o Prova Nico. Servono git e Godot 4.8:
+
+    powershell -ExecutionPolicy Bypass -File avvio\installa.ps1 -Godot "C:\Users\NOME\Godot"
