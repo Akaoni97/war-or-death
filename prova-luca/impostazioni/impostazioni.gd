@@ -23,7 +23,7 @@ var _voci := {}
 
 
 func _ready() -> void:
-	color = Color(0.01, 0.015, 0.02, 0.97); set_anchors_preset(Control.PRESET_FULL_RECT); visible = false
+	color = Color(0.03, 0.04, 0.055); set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); visible = false
 	carica(); _costruisci(); applica()
 
 
@@ -84,17 +84,17 @@ func applica() -> void:
 # --- aspetto: volutamente semplice
 
 func _costruisci() -> void:
-	var centro := CenterContainer.new(); centro.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(centro)
+	var centro := CenterContainer.new(); add_child(centro); centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var col := VBoxContainer.new(); col.custom_minimum_size.x = 640; col.add_theme_constant_override("separation", 16); centro.add_child(col)
 	var t := Label.new(); t.text = "IMPOSTAZIONI"; t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_font_size_override("font_size", 40); col.add_child(t)
 	var r := _riga(col, "Limite FPS")
 	cursore.min_value = FPS_MIN; cursore.max_value = FPS_MAX; cursore.step = 1; cursore.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cursore.size_flags_vertical = Control.SIZE_SHRINK_CENTER; r.add_child(cursore)
 	numero.min_value = FPS_MIN; numero.max_value = FPS_MAX; numero.step = 1; r.add_child(numero)
 	cursore.value_changed.connect(func(v: float) -> void: cambia("fps", v)); numero.value_changed.connect(func(v: float) -> void: cambia("fps", v))
-	r = _riga(col, "")
+	r = _riga(col, ""); var acceso := StyleBoxFlat.new(); acceso.bg_color = Color(0.10, 0.36, 0.95); acceso.set_corner_radius_all(3); acceso.set_content_margin_all(4)
 	for v: int in FPS_RAPIDI:
-		var b := Button.new(); b.text = str(v); b.toggle_mode = true; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.pressed.connect(func() -> void: cambia("fps", v)); r.add_child(b); _rapidi.append(b)
-	_spunta(col, "vsync", "Sincronia verticale (non supera i Hz dello schermo)")
+		var b := Button.new(); b.text = str(v); b.toggle_mode = true; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.pressed.connect(func() -> void: cambia("fps", v)); r.add_child(b); _rapidi.append(b); b.add_theme_stylebox_override("pressed", acceso); b.add_theme_stylebox_override("hover_pressed", acceso)
+	_spunta(col, "vsync", "Sincronia verticale (max Hz dello schermo)")
 	_spunta(col, "schermo_intero", "Schermo intero")
 	_scelta(col, "ombre", "Ombre", OMBRE, range(OMBRE.size()))
 	_scelta(col, "bordi", "Bordi morbidi", BORDI, range(BORDI.size()))
@@ -109,7 +109,7 @@ func _riga(col: Control, testo: String) -> HBoxContainer:
 
 
 func _spunta(col: Control, voce: String, testo: String) -> void:
-	var c := CheckBox.new(); c.text = testo; c.toggled.connect(func(v: bool) -> void: cambia(voce, v)); _riga(col, "").add_child(c); _voci[voce] = c
+	var c := CheckButton.new(); c.text = testo; c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.toggled.connect(func(v: bool) -> void: cambia(voce, v)); _riga(col, "").add_child(c); _voci[voce] = c
 
 
 func _scelta(col: Control, voce: String, testo: String, nomi: Array, valori_possibili: Array) -> void:

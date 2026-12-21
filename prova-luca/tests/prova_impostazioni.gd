@@ -15,7 +15,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); Impostazioni.percorso = F
 	g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
 	var s: Impostazioni = g.impostazioni; var accese := ombre(); ok("senza file: 180 FPS e ombre alte", Engine.max_fps == 180 and accese > 0)
-	await click(bottone("Impostazioni")); ok("si apre dal menu", s.visible)
+	await click(bottone("Impostazioni")); ok("si apre dal menu, a tutto schermo e al centro", s.visible and s.size == g.cover.size and absf(s.numero.get_parent().get_global_rect().get_center().x - s.size.x / 2) < 2)
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0: await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(a[0] + "/impostazioni.png")
 	await click(s._rapidi[1]); ok("pulsante 60", Engine.max_fps == 60 and s.numero.value == 60)
