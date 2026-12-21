@@ -1,11 +1,21 @@
 # IN-CORSO - WAR OR DEATH
 
-Registro di coordinamento: chi lavora su cosa, in questo momento. Aggiornare prima di iniziare e a lavoro finito.
+Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pesta i piedi a nessuno** (regola di Nicholas, 21/12/2026).
 
-| Chi | Area | Stato | Note |
-|---|---|---|---|
-| Kael | Seed repo: scheletro Godot + documenti di partenza | Fatto 21/12/2026 | Griglia/coperture/5v5 segnaposto, nessun gameplay a turni ancora |
-| Claude | Architettura prima fetta a turni | Proposta pronta 21/12/2026, attesa ok Nicholas | docs/proposta-architettura.md, nessun codice di gioco. Branch claude/confident-lamport-dcprd3 |
+## Protocollo obbligatorio per TUTTI (Nicholas, Luca e ogni AI)
+
+1. **Pull di main** e leggi questo file + `REGOLE.md` prima di toccare qualsiasi cosa.
+2. **Prenota prima di lavorare**: aggiungi la tua riga nella tabella qui sotto (chi sei, area/file esatti, branch) e pushala su main da sola, prima di modificare codice. Se l'area o un file e gia prenotato da un altro, **fermati**: scegli un'altra area o chiedi a Nicholas. Non si lavora mai sullo stesso file nello stesso momento, nemmeno su branch diversi: il branch e una rete di sicurezza, non un permesso di sovrapporsi.
+3. **Lavora sul tuo branch** `nome/area` (es. `kael/movimento`, `claude/architettura`, `luca/mappa-magazzino`, `nicholas/design`). Codice mai diretto su main: main resta sempre avviabile e giocabile.
+4. **Merge solo dopo verifica**: aggiorna il branch con l'ultimo main, smoke test in Godot, apri PR. Si mergia in main solo dopo verifica e ok di Nicholas; nel merge aggiorna la tua riga qui sotto a "Fatto". Nicholas e Luca lavorano in sincronia: le decisioni prese fuori dalla repo si registrano qui sotto in "Decisioni prese", cosi nessuna AI lavora su informazioni vecchie.
+5. **Se trovi conflitti o main si e mosso**: fermati e segnalalo, non sovrascrivere il lavoro altrui. Nei conflitti su questo file si tengono le righe di entrambi.
+6. **A lavoro finito o abbandonato**: aggiorna la tua riga (Fatto/Pausa), non lasciare prenotazioni fantasma e non prendere in silenzio l'area di un altro.
+
+| Chi | Area / file | Branch | Stato | Note |
+|---|---|---|---|---|
+| Kael | Seed repo: scheletro Godot + documenti di partenza | main (seed) | Fatto 21/12/2026 | Griglia/coperture/5v5 segnaposto, nessun gameplay a turni ancora |
+| Kael | Regole coordinamento IN-CORSO/branch (IN-CORSO.md, REGOLE.md, AGENTS.md, CLAUDE.md) | main (docs) | Fatto 21/12/2026 | Protocollo anti-pestaggio su richiesta di Nicholas |
+| Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Proposta pronta 21/12/2026, attesa ok Nicholas | Nessun codice di gioco; i file di codice si prenotano a parte dopo l'ok |
 
 ## Decisioni prese
 
