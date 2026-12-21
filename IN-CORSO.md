@@ -17,6 +17,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Kael | Regole coordinamento IN-CORSO/branch (IN-CORSO.md, REGOLE.md, AGENTS.md, CLAUDE.md) | main (docs) | Fatto 21/12/2026 | Protocollo anti-pestaggio su richiesta di Nicholas |
 | Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Fatto 21/12/2026 | Nessun codice di gioco |
 | Claude | Regole prima fetta, passo 1 (nuovi file in scripts/rules/ e tests/; nessun file esistente) | claude/regole | Fatto 21/12/2026 | Mergiato in main con PR #2 (merge ba53a2f) su ok di Nicholas, verificato da Kael 16/16 test. Solo logica e test headless; vista/HUD passo 2 |
+| Claude | Vista e comandi prima fetta, passo 2 (scripts/main.gd, scenes/main.tscn, project.godot; nuovi: scripts/view/, scenes/hud.tscn, tests/test_view.gd) | claude/vista | In corso 21/12/2026 | Due giocatori sullo stesso PC. CPU NON inclusa ne prenotata |
 | Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | Fatto 21/12/2026 | Rinumerazione 1-8, nessun cambio di contenuto |
 | Kael | Registrazione specialita approvate (docs/design.md, IN-CORSO.md) | main (docs) | Fatto 21/12/2026 | Decisione Nicholas: 5 base + pistola curativa del medico |
 
