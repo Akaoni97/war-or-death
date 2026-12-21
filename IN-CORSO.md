@@ -17,16 +17,17 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Kael | Regole coordinamento IN-CORSO/branch (IN-CORSO.md, REGOLE.md, AGENTS.md, CLAUDE.md) | main (docs) | Fatto 21/12/2026 | Protocollo anti-pestaggio su richiesta di Nicholas |
 | Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Proposta pronta 21/12/2026, attesa ok Nicholas | Nessun codice di gioco; i file di codice si prenotano a parte dopo l'ok |
 | Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | Fatto 21/12/2026 | Rinumerazione 1-8, nessun cambio di contenuto |
-| Kael | Registrazione specialita approvate (docs/design.md, IN-CORSO.md) | main (docs) | In corso 21/12/2026 | Decisione Nicholas: 5 base + pistola curativa del medico |
+| Kael | Registrazione specialita approvate (docs/design.md, IN-CORSO.md) | main (docs) | Fatto 21/12/2026 | Decisione Nicholas: 5 base + pistola curativa del medico |
 
 ## Decisioni prese
 
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
 - 21/12/2026 Nicholas: repo **pubblica** (privata dava 404 alle AI della squadra). Lettura libera per tutti, scrittura solo collaboratori invitati.
+- 21/12/2026 Nicholas: **5 specialita approvate** - Assalto (Irrruzione), Medico (cura/rianima + **pistola curativa** che spara ai compagni per restituire vita), Pesante corazzato (Copertura mobile/Overwatch), Cecchino/Ricognitore (Marca), Genio/Sabotatore (mine/barricate/fumogeni). Dettaglio in docs/design.md.
 
 ## Da decidere insieme
 
-- Elenco specialita dei 5 operatori e loro abilita.
+- Bilanciamento abilita: gittata/vita/limiti della pistola curativa del medico e numeri delle altre abilita.
 - Sistema turni: punti azione, iniziativa, linea di vista/coperture, obiettivo di vittoria.
 - Potenziamenti / carte / oggetti trovabili: se e come.
 - Coop: due umani stessa squadra contro CPU, o altro.
