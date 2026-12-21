@@ -25,7 +25,7 @@ func _ready() -> void:
 	for c in Carte.CASSE:
 		var t := TorusMesh.new(); t.inner_radius = 0.66; t.outer_radius = 0.72; t.rings = 4; t.ring_segments = 4
 		var s := MeshInstance3D.new(); s.mesh = t; s.rotation.y = PI / 4; s.position = Mappa.at(c) + Vector3(0, 0.03, 0); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(s); segni[c] = s
-	_menu("WAR OR DEATH", "BOZZA CARTE: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % BattagliaCarte.ROUND_MASSIMI)
+	_menu("WAR OR DEATH", "BOZZA CARTE %s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
 
 
 func start(vs_cpu: bool) -> void:
@@ -179,7 +179,8 @@ func _refresh() -> void:
 	var bc := battle as BattagliaCarte; if bc == null: return
 	var u := battle.get_unit(selected) as UnitaCarte; var carte: Array = bc.mani[viewer]
 	title.text = "TURNO %s     ROUND %d / %d" % [TEAM[battle.current_team], battle.round_number, BattagliaCarte.ROUND_MASSIMI]
-	stato_mano.text = "LE TUE CARTE (bozza)      mazzo %d      carte avversario %d" % [bc.mazzi[viewer].size(), bc.mani[1 - viewer].size()]
+	stato_mano.text = "LE TUE CARTE (bozza %s)      mazzo %d      carte avversario %d" % [Carte.VERSIONE, bc.mazzi[viewer].size(), bc.mani[1 - viewer].size()]
+	for x in bc.a_terra(viewer): cards[x.id - viewer * 5].modulate.a = 0.8
 	for i in mano.size():
 		var b := mano[i]; b.visible = i < carte.size()
 		if not b.visible: continue

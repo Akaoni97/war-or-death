@@ -59,7 +59,7 @@ Per provarla: apri `prova-luca/project.godot` con Godot 4.8, poi la scena `bozza
 
 ## Dove si cambia
 
-- `bozza_carte/carte.gd`: carte, casse, medico, testi, numeri. `PESCA_A_TURNO = 1` fa tornare la pescata automatica
+- `bozza_carte/carte.gd`: versione, carte, casse, medico, testi, numeri. `PESCA_A_TURNO = 1` fa tornare la pescata automatica
 - `bozza_carte/unita_carte.gd`: vita e scudo
 - `bozza_carte/battaglia_carte.gd`: regole
 - `bozza_carte/partita_carte.gd`: comandi e scritte

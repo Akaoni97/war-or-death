@@ -6,6 +6,9 @@ extends RefCounted
 enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO }
 enum Bersaglio { SE, ALLEATO, ZONA }
 
+## Uguale alla prima voce di VERSIONI.md
+const VERSIONE := "v0.03"
+
 const MANO_INIZIALE := 3
 const MANO_MASSIMA := 5
 const PESCA_A_TURNO := 0      # 0 = le carte si trovano solo nelle casse e con le eliminazioni

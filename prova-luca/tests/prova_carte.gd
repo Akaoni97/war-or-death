@@ -26,6 +26,7 @@ func _regole() -> void:
 	ok("3 carte a testa, mazzo da 18", b.mani[0].size() == 3 and b.mani[1].size() == 3 and b.mazzi[0].size() == 15)
 	ok("vita per ruolo e 3 di scudo al pesante", b.units.slice(0, 5).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0]])
 	passa(b, 10); ok("a turno non si pesca", b.mani[0].size() == 3 and b.mani[1].size() == 3)
+	ok("versione uguale a VERSIONI.md", ("## " + Carte.VERSIONE + " ") == FileAccess.get_file_as_string("res://VERSIONI.md").substr(FileAccess.get_file_as_string("res://VERSIONI.md").find("## v"), 9))
 	_casse(); _medico()
 	b = scontro(); a = b.units[1]; n = b.units[6]; var base := b.preview_shot(a, n)
 	gioca(b, 1, I.MIRA, a.cell); ok("mira: %d%% -> 95%%, costa 1 azione, carta tolta" % base.chance, b.preview_shot(a, n).chance == 95 and a.ap == 1 and b.mani[0].is_empty())

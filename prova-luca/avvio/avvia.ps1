@@ -33,6 +33,13 @@ function Get-Versione([string]$Quale) {
     return [pscustomobject]@{ Tempo = [long]$t; Sha = $sha }
 }
 
+# Numero della versione: prima voce di prova-luca/VERSIONI.md su main (vuoto se non c'e).
+function Get-Numero {
+    $riga = @(Invoke-Git show 'refs/heads/main:prova-luca/VERSIONI.md') -match '^## v' | Select-Object -First 1
+    if ($riga) { return "$riga".Split(' ')[1] }
+    return ''
+}
+
 function Get-Installata([string]$Quale) {
     $f = Join-Path $Versioni "$Quale.txt"
     if (-not (Test-Path $f)) { return $null }
@@ -88,7 +95,7 @@ function Start-Gioco([string]$Quale, [string]$Scena = '') {
 
 if ($Prova) {
     $rete = Update-Repo; $v = Get-Versione $Prova; $ok = if ($v) { Install-Versione $Prova $v.Sha } else { $false }
-    "rete=$rete ultima=$($v.Sha) aggiornata=$ok installata=$((Get-Installata $Prova).Sha)"
+    "rete=$rete numero=$(Get-Numero) ultima=$($v.Sha) aggiornata=$ok installata=$((Get-Installata $Prova).Sha)"
     if (-not $SoloAggiorna) { $null = Start-Gioco $Prova }
     exit
 }
@@ -127,7 +134,7 @@ $f.Add_Shown({
     $script:rete = Update-Repo; $novita = $false
     foreach ($q in 'luca', 'nico') {
         $v = Get-Versione $q; $inst = Get-Installata $q; $testo = 'non disponibile'
-        if ($v) { $testo = 'versione del ' + [DateTimeOffset]::FromUnixTimeSeconds($v.Tempo).LocalDateTime.ToString('dd/MM/yyyy HH:mm') }
+        if ($v) { $n = if ($q -eq 'luca') { Get-Numero } else { '' }; $testo = $(if ($n) { "$n del " } else { 'versione del ' }) + [DateTimeOffset]::FromUnixTimeSeconds($v.Tempo).LocalDateTime.ToString('dd/MM/yyyy HH:mm') }
         if ($script:rete -and $v -and (-not $inst -or $inst.Sha -ne $v.Sha)) { $testo += '  -  NUOVA'; $novita = $true }
         $bottoni[$q].Text = "PROVA $($q.ToUpper())`n$testo"; $bottoni[$q].Enabled = [bool]($inst -or ($script:rete -and $v))
     }

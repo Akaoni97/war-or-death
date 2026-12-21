@@ -32,6 +32,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 
 ## Decisioni prese
 
+- 21/12/2026 Luca: le versioni di Prova Luca si numerano v0.01, v0.02 e a seguire. Elenco in `prova-luca/VERSIONI.md`: chi consegna una modifica aggiunge la sua voce.
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
 - 21/12/2026 Nicholas: repo **pubblica** (privata dava 404 alle AI della squadra). Lettura libera per tutti, scrittura solo collaboratori invitati.
 - 21/12/2026 Nicholas: **5 specialita approvate** - Assalto (Irrruzione), Medico (cura/rianima + **pistola curativa** che spara ai compagni per restituire vita), Pesante corazzato (Copertura mobile/Overwatch), Cecchino/Ricognitore (Marca), Genio/Sabotatore (mine/barricate/fumogeni). Dettaglio in docs/design.md.
