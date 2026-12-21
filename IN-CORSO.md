@@ -15,7 +15,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 |---|---|---|---|---|
 | Kael | Seed repo: scheletro Godot + documenti di partenza | main (seed) | Fatto 21/12/2026 | Griglia/coperture/5v5 segnaposto, nessun gameplay a turni ancora |
 | Kael | Regole coordinamento IN-CORSO/branch (IN-CORSO.md, REGOLE.md, AGENTS.md, CLAUDE.md) | main (docs) | Fatto 21/12/2026 | Protocollo anti-pestaggio su richiesta di Nicholas |
-| Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Proposta pronta 21/12/2026, attesa ok Nicholas | Nessun codice di gioco; i file di codice si prenotano a parte dopo l'ok |
+| Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Fatto 21/12/2026 | Nessun codice di gioco |
 | Claude | Regole prima fetta, passo 1 (nuovi file in scripts/rules/ e tests/; nessun file esistente) | claude/regole | In corso 21/12/2026 | Solo logica e test headless. Vista, HUD, camera e main.gd NON prenotati |
 | Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | Fatto 21/12/2026 | Rinumerazione 1-8, nessun cambio di contenuto |
 | Kael | Registrazione specialita approvate (docs/design.md, IN-CORSO.md) | main (docs) | Fatto 21/12/2026 | Decisione Nicholas: 5 base + pistola curativa del medico |
@@ -25,11 +25,12 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
 - 21/12/2026 Nicholas: repo **pubblica** (privata dava 404 alle AI della squadra). Lettura libera per tutti, scrittura solo collaboratori invitati.
 - 21/12/2026 Nicholas: **5 specialita approvate** - Assalto (Irrruzione), Medico (cura/rianima + **pistola curativa** che spara ai compagni per restituire vita), Pesante corazzato (Copertura mobile/Overwatch), Cecchino/Ricognitore (Marca), Genio/Sabotatore (mine/barricate/fumogeni). Dettaglio in docs/design.md.
+- 21/12/2026 Nicholas (risposte in chat a Claude), regole della prima fetta: turni a squadra intera; sparo a percentuale; muri sottili sul bordo delle celle; nebbia di guerra; 2 azioni per operatore a round con un solo tiro; vita 4, danno 2, 1 in copertura; vittoria per eliminazione, oppure dopo 15 round a chi ha piu vita totale. Movimento per azione: medico 4, leggero 3, pesante 2. Gittata: leggero 3, pesante 4, cecchino 5.
+- 21/12/2026 ok in chat alla proposta di architettura (docs/proposta-architettura.md): gittata medico 3; movimento cecchino 3; quinto operatore con movimento 3 e gittata 3 ("leggero" = Assalto, quinto = Genio, secondo le 5 specialita approvate); probabilita di colpire 75% fissa, la copertura riduce solo il danno. Nella prima fetta nessuna abilita speciale.
 
 ## Da decidere insieme
 
 - Bilanciamento abilita: gittata/vita/limiti della pistola curativa del medico e numeri delle altre abilita.
-- Sistema turni: punti azione, iniziativa, linea di vista/coperture, obiettivo di vittoria.
 - Potenziamenti / carte / oggetti trovabili: se e come.
 - Coop: due umani stessa squadra contro CPU, o altro.
 - Prima mappa vera: dimensioni, magazzino, uffici, porte.
