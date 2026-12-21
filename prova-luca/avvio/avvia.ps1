@@ -112,7 +112,7 @@ function Open-Prova([string]$Quale) {
     $v = if ($script:rete) { Get-Versione $Quale } else { $null }; $inst = Get-Installata $Quale; $ok = $true
     if ($v -and (-not $inst -or $inst.Sha -ne $v.Sha)) { Set-Stato 'Scarico la versione nuova...'; $ok = Install-Versione $Quale $v.Sha }
     if (-not $ok -and $inst) { [void][System.Windows.Forms.MessageBox]::Show('Aggiornamento non riuscito: apro la versione precedente.', 'WAR OR DEATH') }
-    if (Start-Gioco $Quale $scena) { $f.Close() } else { Set-Stato 'Non riesco ad aprirla: controlla la connessione e riprova.'; foreach ($x in $bottoni.Values) { $x.Enabled = $true } }
+    if (Start-Gioco $Quale $scena) { $f.Close() } else { Set-Stato 'Non riesco ad aprirla: controlla la connessione e riprova.'; foreach ($x in $bottoni.Values) { $x.Enabled = ($x.Tag -ne 'carte') -or (Test-Bozza) } }
 }
 
 $y = 20
