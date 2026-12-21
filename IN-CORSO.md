@@ -36,6 +36,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 
 - 21/12/2026: branch claude/vista (bfd0c34) = seconda versione vista di Claude, 2 giocatori senza CPU. SOLO materiale da cui prendere pezzi, NON mergiare (conflitto con kael/vista-hud, gia in main via PR #3). Pezzi utili: floor.gdshader, mesh_kit.gd, overlay.gd, camera_rig.gd, confronto schermo/regole in tests/test_view.gd.
 - 21/12/2026 Luca (in chat a Claude): **si lavora sulla Prova Luca** (`prova-luca/`, mappa 24x18), base del progetto da qui in avanti. La Prova Nico resta nella repo invariata. Ok di Nicholas non ancora registrato: serve per il merge della PR #6.
+- 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
 
 ## Da decidere insieme
 

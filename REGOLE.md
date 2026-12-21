@@ -8,3 +8,6 @@
 6. **Asset esterni** solo con ok di Nicholas, licenza e stile verificati prima; i crediti restano nel gioco.
 7. **Prestazioni**: PC con grafica integrata, obiettivo 60 FPS. Scene leggibili, oggetti riconoscibili e distanziati, HUD sempre leggibile e contrastata.
 8. Push raggruppati il piu possibile: una approvazione a lavoro finito quando si puo.
+9. **Il manico ce l'hanno Nicholas e Luca** (Luca, 21/12/2026). Vale per ogni AI:
+   - **Idee e gioco** (regole, abilita, numeri, mappe, obiettivi, modalita): decidono Nicholas e Luca. Le AI danno spunti, osservazioni e critiche, poi aspettano la loro scelta prima di costruire.
+   - **Grafica** (modelli, luci, materiali, effetti, resa visiva): le AI hanno mano libera e devono dare il massimo, dentro le altre regole.
