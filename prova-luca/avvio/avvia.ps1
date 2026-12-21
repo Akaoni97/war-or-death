@@ -25,8 +25,9 @@ function Update-Repo {
 
 # Ultimo commit di main che cambia quella prova: cosi un documento ritoccato non fa riscaricare il gioco.
 function Get-Versione([string]$Quale) {
-    $percorso = if ($Quale -eq 'luca') { @('prova-luca') } else { @('project.godot', 'scenes', 'scripts', 'assets') }
-    $riga = Invoke-Git log -1 '--format=%ct %H' refs/heads/main -- @percorso
+    [string[]]$percorso = if ($Quale -eq 'luca') { @('prova-luca') } else { @('project.godot', 'scenes', 'scripts', 'assets') }
+    # '--' tra virgolette: senza, PowerShell lo toglie prima di passarlo a git
+    $riga = Invoke-Git log -1 '--format=%ct %H' refs/heads/main '--' @percorso
     if (-not $riga) { return $null }
     $t, $sha = "$riga".Split(' ')
     return [pscustomobject]@{ Tempo = [long]$t; Sha = $sha }
@@ -55,7 +56,7 @@ function Install-Versione([string]$Quale, [string]$Sha) {
     $dir = Join-Path $Versioni "$Quale-$($Sha.Substring(0, 12))"
     $zip = "$dir.zip"
     if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
-    $cosa = if ($Quale -eq 'luca') { @('prova-luca') } else { @() }
+    [string[]]$cosa = if ($Quale -eq 'luca') { @('prova-luca') } else { @() }
     $null = Invoke-Git archive --format=zip "--output=$zip" $Sha @cosa
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $zip)) { return $false }
     try { Expand-Archive $zip -DestinationPath $dir -ErrorAction Stop } catch { return $false } finally { Remove-Item $zip -Force -ErrorAction SilentlyContinue }
