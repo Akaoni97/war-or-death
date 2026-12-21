@@ -1,0 +1,19 @@
+# IN-CORSO - WAR OR DEATH
+
+Registro di coordinamento: chi lavora su cosa, in questo momento. Aggiornare prima di iniziare e a lavoro finito.
+
+| Chi | Area | Stato | Note |
+|---|---|---|---|
+| Kael | Seed repo: scheletro Godot + documenti di partenza | Fatto 21/12/2026 | Griglia/coperture/5v5 segnaposto, nessun gameplay a turni ancora |
+
+## Decisioni prese
+
+- 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
+
+## Da decidere insieme
+
+- Elenco specialita dei 5 operatori e loro abilita.
+- Sistema turni: punti azione, iniziativa, linea di vista/coperture, obiettivo di vittoria.
+- Potenziamenti / carte / oggetti trovabili: se e come.
+- Coop: due umani stessa squadra contro CPU, o altro.
+- Prima mappa vera: dimensioni, magazzino, uffici, porte.

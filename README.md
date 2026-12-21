@@ -1,0 +1,21 @@
+# WAR OR DEATH
+
+Gioco tattico a turni di guerra a squadre, in Godot 4.8, pensato per PC e per una futura pubblicazione su Steam.
+
+## Idea (decisioni di Nicholas, 21/12/2026)
+
+- Base vagamente in stile Demeo: tavolo/diorama tattico leggibile, ma guerra moderna a squadre.
+- Per il momento **1 contro 1**: contro il computer, due giocatori, e coop.
+- Ogni giocatore gestisce una **squadra di 5 operatori**, ognuno con una specialita (es. medico, assalto, operatore robusto/corazzato; elenco da decidere).
+- In futuro, da decidere insieme: potenziamenti, carte, oggetti trovabili.
+- Mappa abbastanza vasta ma non troppo: angoli ciechi, strutture complesse (magazzino con piu porte, uffici), tanto gioco di tecnica. In pratica: **scacchi avanzati** con operatori armati.
+- **Godot da subito** (niente HTML): obiettivo futuro Steam, PC con scheda grafica integrata, 60 FPS come vincolo.
+
+## Come si avvia
+
+1. Apri la cartella con Godot 4.8.
+2. Premi Play: parte `scenes/main.tscn` (scheletro repo: griglia, coperture, segnaposto 5v5).
+
+## Regole di lavoro
+
+Vedi `REGOLE.md` e `IN-CORSO.md`: prima di lavorare si fa pull, si legge IN-CORSO, si prenota la propria area. Nessuna pubblicazione senza l'ok esplicito di Nicholas.
