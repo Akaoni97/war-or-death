@@ -4,6 +4,8 @@ extends SceneTree
 ## Controlla: scena principale si costruisce, selezione/evidenziazioni,
 ## nebbia (nemici lontani nascosti), CPU che completa un turno intero
 ## usando solo Battle.apply(), partita CPU contro CPU che arriva in fondo.
+## Confronto schermo/regole e picking a camera ruotata: pezzi raccolti da
+## claude/vista (Claude), adattati da Kael 21/12/2026.
 
 var _failures := 0
 
@@ -13,6 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.size = Vector2i(1280, 720)
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	_check(scene != null, "scena principale caricata")
 	var main: Node = scene.instantiate()
@@ -30,6 +33,8 @@ func _run() -> void:
 		if unit.team == 1:
 			_check(main._unit_views[unit.id].visible == visible_ids.has(unit.id),
 				"visibilita coerente con la nebbia: id %d" % unit.id)
+	_compare(main)
+	await _test_picking(main)
 	# Celle raggiungibili dell'operatore selezionato non vuote.
 	var selected: Unit = main.battle.get_unit(main.selected_id)
 	_check(selected != null and selected.team == 0, "operatore blu selezionato")
@@ -52,6 +57,8 @@ func _run() -> void:
 		var result: Array = main.battle.apply(action)
 		_check(not result.is_empty(),
 			"azione CPU valida: %s" % str(action.get("type")))
+		main._refresh()
+		_compare(main)
 		if result.is_empty():
 			break
 	_check(main.battle.is_over or main.battle.current_team == 0,
@@ -75,3 +82,51 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures += 1
 		printerr("  errore: ", message)
+
+
+## Lo schermo mostra tutti e soli gli operatori che la squadra di vista puo
+## conoscere (propri, nemici visibili, corpi), al posto giusto e con la
+## vita giusta; il pavimento e illuminato solo dove c'e linea di vista.
+func _compare(main: Node) -> void:
+	var battle: Battle = main.battle
+	var expected := {}
+	for unit in battle.living(main.view_team) + battle.visible_enemies(main.view_team):
+		expected[unit.id] = unit
+	for unit in battle.units:
+		if not unit.is_alive():
+			expected[unit.id] = unit  # il corpo resta a schermo
+	for unit in battle.units:
+		var view: UnitView = main._unit_views[unit.id]
+		_check(view.visible == expected.has(unit.id),
+			"schermo/regole visibilita id %d" % unit.id)
+		if view.visible:
+			_check(view.position.is_equal_approx(
+				main._board_view.cell_to_world(unit.cell)),
+				"schermo/regole posizione id %d" % unit.id)
+			_check(view.hp == unit.hp, "schermo/regole vita id %d" % unit.id)
+	if not battle.is_over:
+		for unit in battle.living(main.view_team):
+			_check(main._board_view.is_lit(unit.cell),
+				"pavimento illuminato sotto i propri: id %d" % unit.id)
+		for unit in battle.living(1 - main.view_team):
+			if not battle.visible_enemies(main.view_team).has(unit):
+				_check(not main._board_view.is_lit(unit.cell),
+					"pavimento in nebbia sul nemico nascosto: id %d" % unit.id)
+
+
+## Ogni cella si deve poter cliccare, anche a camera ruotata (CameraRig).
+func _test_picking(main: Node) -> void:
+	for yaw: float in [0.0, 0.7, 2.5]:
+		main._rig.rotation.y = yaw
+		await process_frame
+		await process_frame
+		for x in main.battle.board.size.x:
+			for y in main.battle.board.size.y:
+				var cell := Vector2i(x, y)
+				var at: Vector2 = main._camera.unproject_position(
+					main._board_view.cell_to_world(cell))
+				_check(main._cell_at_screen(at) == cell,
+					"picking cella %s a yaw %.1f: letta %s" % [
+						cell, yaw, main._cell_at_screen(at)])
+	main._rig.rotation.y = 0.0
+	await process_frame

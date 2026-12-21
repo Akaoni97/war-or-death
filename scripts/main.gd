@@ -1,5 +1,7 @@
 extends Node3D
 ## WAR OR DEATH - passo 2: vista, input mouse, HUD e CPU minima.
+## Camera rig, overlay targhette e nebbia sul pavimento raccolti da
+## claude/vista (Claude) e integrati da Kael 21/12/2026.
 ## Collega i pezzi e basta: ogni regola vive in scripts/rules/ (Battle.apply),
 ## umano e CPU passano dalla stessa porta. La vista mostra solo cio che la
 ## squadra di vista puo conoscere (nebbia di guerra rispettata).
@@ -14,24 +16,35 @@ var selected_id := -1
 
 var _board_view: BoardView
 var _hud: GameHud
+var _rig: CameraRig
 var _camera: Camera3D
+var _overlay: Overlay
 var _unit_views: Dictionary[int, UnitView] = {}
 var _units_root: Node3D
 var _busy := false
 var _banner_action := ""
 var _hover_cell := Vector2i(-99, -99)
-var _cam_target := Vector3(-1.0, 0, 0.35)  # compensa schede a sinistra e barra sotto
-var _cam_distance := 16.6
 var _dragging := false
 var _drag_moved := false
 
 
 func _ready() -> void:
 	_build_environment()
+	_rig = CameraRig.new()
+	add_child(_rig)
+	_camera = _rig.camera
+	_rig.enabled = true
 	_board_view = BoardView.new()
 	add_child(_board_view)
 	_units_root = Node3D.new()
 	add_child(_units_root)
+	# Overlay sotto l'HUD: il banner passa-il-PC deve coprire le targhette.
+	var overlay_layer := CanvasLayer.new()
+	overlay_layer.layer = -1
+	add_child(overlay_layer)
+	_overlay = Overlay.new()
+	overlay_layer.add_child(_overlay)
+	_overlay.camera = _camera
 	_hud = GameHud.new()
 	add_child(_hud)
 	_hud.end_turn_pressed.connect(_on_end_turn)
@@ -63,8 +76,12 @@ func start_game(cpu_mode: bool) -> void:
 		view.build(unit)
 		view.position = _board_view.cell_to_world(unit.cell)
 		_unit_views[unit.id] = view
+	_overlay.views.clear()
+	for view in _unit_views.values():
+		_overlay.views.append(view)
+	_overlay.clear()
 	_hud.hide_banner()
-	_hud.set_log("Partita iniziata. %s" % (
+	_hud.set_log("Partita iniziata. %s Camera: WASD sposta, Q/E o destro ruota, rotella zoom." % (
 		"Tu sei i BLU contro la CPU." if vs_cpu else "Due giocatori, stesso PC."))
 	_select_first_ready()
 	_refresh()
@@ -73,19 +90,14 @@ func start_game(cpu_mode: bool) -> void:
 # --- Input -----------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Zoom, spostamento e rotazione camera: li gestisce CameraRig.
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_cam_distance = clampf(_cam_distance - 1.2, 10.0, 24.0)
-			_update_camera()
-		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_cam_distance = clampf(_cam_distance + 1.2, 10.0, 24.0)
-			_update_camera()
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			_dragging = mb.pressed
 			_drag_moved = false
 			if not mb.pressed and not _drag_moved:
-				_select(-1)
+				_select(-1)  # clic destro secco: deseleziona (trascinato ruota)
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			_on_click(mb.position)
 	elif event is InputEventMouseMotion:
@@ -93,9 +105,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _dragging:
 			if mm.relative.length() > 2.0:
 				_drag_moved = true
-			_cam_target.x = clampf(_cam_target.x - mm.relative.x * 0.02, -5.0, 5.0)
-			_cam_target.z = clampf(_cam_target.z - mm.relative.y * 0.02, -4.0, 4.0)
-			_update_camera()
 		else:
 			_update_hover(mm.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -315,20 +324,7 @@ func _animate_shot(event: Dictionary) -> void:
 
 
 func _floating_text(pos: Vector3, text: String, color: Color) -> void:
-	var label := Label3D.new()
-	label.text = text
-	label.font_size = 110
-	label.pixel_size = 0.006
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = color
-	label.outline_size = 20
-	label.outline_modulate = Color(0, 0, 0)
-	label.position = pos
-	add_child(label)
-	var tween := create_tween()
-	tween.parallel().tween_property(label, "position:y", pos.y + 0.8, 0.9)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.9)
-	tween.tween_callback(label.queue_free)
+	_overlay.float_text(pos, text, color)
 
 
 # --- Selezione, nebbia, refresh ---------------------------------------------
@@ -358,11 +354,32 @@ func _sync_visibility() -> void:
 			view.visible = true
 		else:
 			view.visible = visible_ids.has(unit.id)
+	_paint_fog()
+
+
+## Celle illuminate = in linea di vista da un operatore vivo della squadra
+## di vista (stessa regola con cui Battle decide i nemici visibili).
+func _paint_fog() -> void:
+	var lit := {}
+	if battle.is_over:
+		for y in battle.board.size.y:
+			for x in battle.board.size.x:
+				lit[Vector2i(x, y)] = true
+	else:
+		for unit in battle.living(view_team):
+			for y in battle.board.size.y:
+				for x in battle.board.size.x:
+					var cell := Vector2i(x, y)
+					if not lit.has(cell) and battle.board.has_line_of_sight(unit.cell, cell):
+						lit[cell] = true
+	_board_view.paint_fog(lit)
 
 
 func _sync_unit_views() -> void:
 	for unit in battle.units:
 		var view := _unit_views[unit.id]
+		if not _busy:
+			view.position = _board_view.cell_to_world(unit.cell)
 		view.set_hp(unit.hp)
 		view.set_exhausted(unit.is_alive() and unit.team == battle.current_team
 			and unit.ap < 1)
@@ -370,6 +387,7 @@ func _sync_unit_views() -> void:
 
 
 func _refresh() -> void:
+	_rig.enabled = not _hud.banner_visible()
 	_sync_unit_views()
 	_hud.refresh(battle, view_team, selected_id, vs_cpu,
 		_is_human_turn() and not _busy)
@@ -406,6 +424,7 @@ func _refresh() -> void:
 
 
 func _update_preview() -> void:
+	_overlay.aim = []
 	var selected := battle.get_unit(selected_id)
 	if selected == null or not _is_human_turn():
 		_hud.set_preview("")
@@ -417,6 +436,10 @@ func _update_preview() -> void:
 				_hud.set_preview("%s nemico: fuori gittata o gia sparato." %
 					UnitView.ROLE_NAME[enemy.role])
 			else:
+				_overlay.aim = [
+					_unit_views[selected.id].global_position + Vector3(0, 0.9, 0),
+					_unit_views[enemy.id].global_position + Vector3(0, 0.85, 0),
+					Color(1.0, 0.30, 0.22)]
 				_hud.set_preview("Tiro su %s: %d%% di colpire, danno %d%s" % [
 					UnitView.ROLE_NAME[enemy.role], int(preview.chance),
 					int(preview.damage),
@@ -467,16 +490,6 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 40.0
 	add_child(sun)
-	_camera = Camera3D.new()
-	_camera.fov = 42.0
-	add_child(_camera)
-	_update_camera()
-
-
-func _update_camera() -> void:
-	var offset := Vector3(0, _cam_distance * 0.82, _cam_distance * 0.62)
-	_camera.position = _cam_target + offset
-	_camera.look_at(_cam_target + Vector3(0, 0, -0.4), Vector3.UP)
 
 
 ## Solo per verifica: --screenshot=/path.png [--demo] salva un frame e chiude.
@@ -510,6 +523,9 @@ func _handle_screenshot_arg() -> void:
 			view.build(unit)
 			view.position = _board_view.cell_to_world(unit.cell)
 			_unit_views[unit.id] = view
+		_overlay.views.clear()
+		for view in _unit_views.values():
+			_overlay.views.append(view)
 		battle.get_unit(7).hp = 2
 		selected_id = 1
 		_hover_cell = battle.get_unit(7).cell

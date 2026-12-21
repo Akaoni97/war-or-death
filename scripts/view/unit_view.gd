@@ -1,7 +1,8 @@
 class_name UnitView
 extends Node3D
-## Un operatore a schermo: sagoma diversa per ruolo, colore di squadra,
-## lettera del ruolo e vita sopra la testa. Solo vista, nessuna regola.
+## Un operatore a schermo: sagoma diversa per ruolo, colore di squadra.
+## Lettera e vita le disegna Overlay (raccolto da claude/vista) a dimensione
+## fissa: leggibili a ogni zoom. Solo vista, nessuna regola.
 
 const ROLE_LETTER := {
 	Unit.Role.ASSAULT: "A", Unit.Role.MEDIC: "M", Unit.Role.HEAVY: "P",
@@ -13,16 +14,21 @@ const ROLE_NAME := {
 	Unit.Role.ENGINEER: "Genio",
 }
 const TEAM_COLOR := [Color(0.15, 0.48, 1.0), Color(0.95, 0.24, 0.18)]
+const HEIGHT := 1.6  # dove Overlay ancora la targhetta
 
 var unit_id := -1
+var team := 0
+var role: Unit.Role = Unit.Role.ASSAULT
+var hp := 0
 var _body: Node3D
-var _hp_label: Label3D
 var _materials: Array[StandardMaterial3D] = []
 var _dead := false
 
 
 func build(unit: Unit) -> void:
 	unit_id = unit.id
+	team = unit.team
+	role = unit.role
 	var team_color: Color = TEAM_COLOR[unit.team]
 	# Base tonda di squadra: si capisce subito di chi e.
 	var base := MeshInstance3D.new()
@@ -97,35 +103,17 @@ func build(unit: Unit) -> void:
 		_box(Vector3(-0.38, 0.92, 0), Vector3(0.24, 0.20, 0.36), accent.darkened(0.2))
 		_box(Vector3(0.38, 0.92, 0), Vector3(0.24, 0.20, 0.36), accent.darkened(0.2))
 
-	# Lettera ruolo + vita, sempre rivolte alla camera.
-	var letter := Label3D.new()
-	letter.text = ROLE_LETTER[unit.role]
-	letter.font_size = 128
-	letter.pixel_size = 0.0052
-	letter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	letter.modulate = Color.WHITE
-	letter.outline_size = 22
-	letter.outline_modulate = team_color.darkened(0.45)
-	letter.position.y = 1.82
-	add_child(letter)
-	_hp_label = Label3D.new()
-	_hp_label.font_size = 80
-	_hp_label.pixel_size = 0.0036
-	_hp_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_hp_label.modulate = Color(0.55, 1.0, 0.60)
-	_hp_label.outline_size = 16
-	_hp_label.outline_modulate = Color(0, 0, 0)
-	_hp_label.position.y = 1.46
-	add_child(_hp_label)
 	set_hp(unit.hp)
 	# Blu guarda a est (+X), rosso a ovest (-X).
 	rotation.y = deg_to_rad(90.0 if unit.team == 0 else -90.0)
 
 
-func set_hp(hp: int) -> void:
-	_hp_label.text = "♥".repeat(maxi(hp, 0))
-	_hp_label.modulate = Color(0.55, 1.0, 0.60) if hp > 2 else (
-		Color(1.0, 0.85, 0.30) if hp == 2 else Color(1.0, 0.40, 0.35))
+func set_hp(new_hp: int) -> void:
+	hp = new_hp
+
+
+func letter() -> String:
+	return ROLE_LETTER[role]
 
 
 func set_exhausted(exhausted: bool) -> void:
@@ -153,7 +141,7 @@ func flash_hit() -> void:
 
 func die() -> void:
 	_dead = true
-	_hp_label.text = ""
+	hp = 0
 	var tween := create_tween()
 	tween.tween_property(_body, "rotation:x", deg_to_rad(-88.0), 0.45)
 	tween.parallel().tween_property(_body, "position:y", 0.10, 0.45)
