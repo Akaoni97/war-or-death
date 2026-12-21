@@ -1,7 +1,7 @@
 # Proposta: architettura della prima fetta a turni
 
-Autore: Claude, 21/12/2026. Stato: **PROPOSTA, aggiornata con le risposte di Nicholas del 21/12/2026**. Nessun codice di gioco è stato scritto.
-Nelle tabelle, "Deciso" viene dalle sue risposte; "Proposto" è ancora da confermare. Le domande rimaste sono in fondo.
+Autore: Claude, 21/12/2026. Stato: **APPROVATA il 21/12/2026** (ok in chat).
+Nelle tabelle, "Deciso" è una scelta esplicita di Nicholas; "Proposto" è una scelta di Claude approvata con la proposta, da rivedere nel playtest.
 
 ## 1. Obiettivo
 
@@ -53,11 +53,12 @@ Per giocare a turni mancano: stato della partita, regole, input, camera controll
 
 | Ruolo | Movimento per azione | Gittata |
 |---|---|---|
-| Medico | 4 | **da decidere** (proposta: 3) |
+| Medico | 4 | 3 |
 | Leggero | 3 | 3 |
 | Pesante | 2 | 4 |
-| Cecchino | **da decidere** (proposta: 3) | 5 |
-| Quinto operatore | **da decidere** (proposta: un secondo leggero) | |
+| Cecchino | 3 | 5 |
+
+Squadra: un medico, **due leggeri**, un pesante, un cecchino.
 
 La gittata si misura in celle in linea d'aria. "Equipaggiamento pesante" e "fuoco pesante" sono stati letti come lo stesso ruolo.
 
@@ -72,7 +73,7 @@ La gittata si misura in celle in linea d'aria. "Equipaggiamento pesante" e "fuoc
 
 ### Prove su queste regole
 
-Prototipo usa e getta, non in repo; 200 partite CPU contro CPU per riga, con i valori proposti dove manca una decisione. La CPU rispetta la nebbia.
+Prototipo usa e getta, non in repo; 200 partite CPU contro CPU per riga. La CPU rispetta la nebbia.
 
 | Probabilità | CPU | Vince chi inizia | Vince il secondo | Pareggi | Arrivate al limite | Round medi |
 |---|---|---|---|---|---|---|
@@ -171,14 +172,6 @@ Rischi di gioco, da osservare nel playtest:
 - **Fortuna.** Con vita 4 e danno 2, due tiri fortunati eliminano un operatore. Se pesa troppo, si tocca prima la probabilità e poi la vita.
 - **Pesante lento.** Con movimento 2 attraversa la mappa in circa 3-4 round: potrebbe arrivare a scontro finito.
 
-## 7. Cosa manca per partire
+## 7. Cosa manca
 
-| # | Domanda | Proposta |
-|---|---|---|
-| 1 | Chi è il quinto operatore? | Un secondo leggero |
-| 2 | Gittata del medico e movimento del cecchino? | 3 e 3 |
-| 3 | Probabilità di colpire? | 75% fisso per tutti |
-
-Le altre righe "Proposto" della sezione 3 valgono come base se Nicholas dà l'ok alla proposta.
-
-Serve anche, da un PC vero: uno screenshot della scena attuale, con modello di grafica integrata e FPS. Non blocca l'inizio.
+Uno screenshot della scena attuale da un PC vero, con modello di grafica integrata e FPS. Non blocca l'inizio.
