@@ -71,10 +71,18 @@ function Install-Versione([string]$Quale, [string]$Sha) {
     return $true
 }
 
-function Start-Gioco([string]$Quale) {
+# La bozza delle carte sta dentro la Prova Luca: si puo aprire solo quando e arrivata su main.
+$Bozza = 'bozza_carte.tscn'
+function Test-Bozza {
+    $null = Invoke-Git cat-file -e "refs/heads/main:prova-luca/$Bozza"
+    return ($LASTEXITCODE -eq 0)
+}
+
+function Start-Gioco([string]$Quale, [string]$Scena = '') {
     $v = Get-Installata $Quale
     if (-not $v) { return $false }
-    Start-Process (Get-Godot) -ArgumentList '--path', "`"$($v.Progetto)`"" | Out-Null
+    $argomenti = @('--path', "`"$($v.Progetto)`""); if ($Scena) { $argomenti += $Scena }
+    Start-Process (Get-Godot) -ArgumentList $argomenti | Out-Null
     return $true
 }
 
@@ -88,30 +96,31 @@ if ($Prova) {
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $f = New-Object System.Windows.Forms.Form
-$f.Text = 'WAR OR DEATH'; $f.ClientSize = '460,250'; $f.StartPosition = 'CenterScreen'; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false
+$f.Text = 'WAR OR DEATH'; $f.ClientSize = '460,334'; $f.StartPosition = 'CenterScreen'; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false
 $f.BackColor = [System.Drawing.Color]::FromArgb(16, 21, 27); $f.ForeColor = [System.Drawing.Color]::White
 $ico = Join-Path $Base 'icona.ico'; if (Test-Path $ico) { $f.Icon = New-Object System.Drawing.Icon $ico }
 $stato = New-Object System.Windows.Forms.Label
-$stato.SetBounds(20, 190, 420, 44); $stato.TextAlign = 'MiddleCenter'; $stato.Font = New-Object System.Drawing.Font 'Segoe UI', 10; $f.Controls.Add($stato)
+$stato.SetBounds(20, 274, 420, 44); $stato.TextAlign = 'MiddleCenter'; $stato.Font = New-Object System.Drawing.Font 'Segoe UI', 10; $f.Controls.Add($stato)
 $script:rete = $false; $bottoni = @{}
 
 function Set-Stato([string]$t) { $stato.Text = $t; $f.Refresh(); [System.Windows.Forms.Application]::DoEvents() }
 
 function Open-Prova([string]$Quale) {
+    $scena = ''; if ($Quale -eq 'carte') { $Quale = 'luca'; $scena = "res://$Bozza" }
     foreach ($x in $bottoni.Values) { $x.Enabled = $false }
     if (-not (Get-Godot) -or -not (Get-Godot -Console)) { Set-Stato "Manca Godot 4.8 in $GodotDir"; return }
     $v = if ($script:rete) { Get-Versione $Quale } else { $null }; $inst = Get-Installata $Quale; $ok = $true
     if ($v -and (-not $inst -or $inst.Sha -ne $v.Sha)) { Set-Stato 'Scarico la versione nuova...'; $ok = Install-Versione $Quale $v.Sha }
     if (-not $ok -and $inst) { [void][System.Windows.Forms.MessageBox]::Show('Aggiornamento non riuscito: apro la versione precedente.', 'WAR OR DEATH') }
-    if (Start-Gioco $Quale) { $f.Close() } else { Set-Stato 'Non riesco ad aprirla: controlla la connessione e riprova.'; foreach ($x in $bottoni.Values) { $x.Enabled = $true } }
+    if (Start-Gioco $Quale $scena) { $f.Close() } else { Set-Stato 'Non riesco ad aprirla: controlla la connessione e riprova.'; foreach ($x in $bottoni.Values) { $x.Enabled = $true } }
 }
 
 $y = 20
-foreach ($q in 'luca', 'nico') {
+foreach ($q in 'luca', 'nico', 'carte') {
     $b = New-Object System.Windows.Forms.Button
     $b.SetBounds(20, $y, 420, 74); $b.FlatStyle = 'Flat'; $b.Font = New-Object System.Drawing.Font 'Segoe UI Semibold', 13; $b.Tag = $q; $b.Enabled = $false
-    $b.BackColor = if ($q -eq 'luca') { [System.Drawing.Color]::FromArgb(24, 74, 170) } else { [System.Drawing.Color]::FromArgb(150, 36, 28) }
-    $b.Text = "PROVA $($q.ToUpper())"; $b.Add_Click({ Open-Prova $this.Tag }); $f.Controls.Add($b); $bottoni[$q] = $b; $y += 84
+    $b.BackColor = switch ($q) { 'luca' { [System.Drawing.Color]::FromArgb(24, 74, 170) } 'nico' { [System.Drawing.Color]::FromArgb(150, 36, 28) } default { [System.Drawing.Color]::FromArgb(70, 74, 80) } }
+    $b.Text = if ($q -eq 'carte') { 'BOZZA CARTE' } else { "PROVA $($q.ToUpper())" }; $b.Add_Click({ Open-Prova $this.Tag }); $f.Controls.Add($b); $bottoni[$q] = $b; $y += 84
 }
 $f.Add_Shown({
     Set-Stato 'Controllo gli aggiornamenti...'
@@ -122,6 +131,8 @@ $f.Add_Shown({
         if ($script:rete -and $v -and (-not $inst -or $inst.Sha -ne $v.Sha)) { $testo += '  -  NUOVA'; $novita = $true }
         $bottoni[$q].Text = "PROVA $($q.ToUpper())`n$testo"; $bottoni[$q].Enabled = [bool]($inst -or ($script:rete -and $v))
     }
+    $c = Test-Bozza
+    $bottoni['carte'].Text = "BOZZA CARTE`n" + $(if ($c) { 'meccanica nuova, dentro la Prova Luca' } else { 'non ancora su main' }); $bottoni['carte'].Enabled = $c -and $bottoni['luca'].Enabled
     if (-not $script:rete) { Set-Stato 'Repo non raggiungibile: apro le ultime versioni scaricate.' } elseif ($novita) { Set-Stato 'Ci sono novita: si scaricano quando apri.' } else { Set-Stato 'Tutto aggiornato.' }
 })
 [void]$f.ShowDialog()

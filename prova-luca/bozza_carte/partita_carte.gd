@@ -1,0 +1,197 @@
+extends "res://scripts/partita.gd"
+## BOZZA. La partita di sempre con le carte sopra: niente grafica, solo scritte (la grafica la decide Nicholas).
+
+var mano: Array[Button] = []
+var stato_mano := Label.new()
+var in_uso := -1              # carta scelta che aspetta un bersaglio
+var scudi := PackedInt32Array()   # scudo mostrato, al passo con le animazioni
+var _parato := 0
+
+
+static func crea(tavola: TavolaCarte, sd: int) -> BattagliaCarte:
+	var us: Array[Unit] = []
+	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, Battle.SQUAD[i], START[t][i]))
+	return BattagliaCarte.new(tavola, us, sd)
+
+
+static func crea_cpu(t: int) -> CpuCarte: return CpuCarte.new(t, make_cpu(t).patrol)
+
+
+func _ready() -> void:
+	super()
+	_menu("WAR OR DEATH", "BOZZA CARTE: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % BattagliaCarte.ROUND_MASSIMI)
+
+
+func start(vs_cpu: bool) -> void:
+	map.board = TavolaCarte.da(map.board); in_uso = -1
+	super(vs_cpu)
+	busy = true; battle = crea(map.board, randi()); cpu = crea_cpu(1) if vs_cpu else null; scudi.clear()
+	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
+	busy = false; selected = -1; _show_side(true); _select_next()
+
+
+# --- comandi
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if in_uso >= 0 and ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE: in_uso = -1; _refresh(); return
+	super(ev)
+
+
+func _bersagli() -> Array[Vector2i]:
+	return (battle as BattagliaCarte).bersagli(battle.get_unit(selected) as UnitaCarte, battle.mani[viewer][in_uso]) if in_uso >= 0 else [] as Array[Vector2i]
+
+
+func _scegli_carta(i: int) -> void:
+	if not _my_turn() or selected < 0 or i >= battle.mani[viewer].size(): return
+	if in_uso == i: in_uso = -1; _refresh(); return
+	in_uso = i; var id: int = battle.mani[viewer][i]
+	if Carte.ELENCO[id].su == Carte.Bersaglio.SE and not _bersagli().is_empty(): await _usa(battle.get_unit(selected).cell)
+	else: _refresh()
+
+
+func _usa(c: Vector2i) -> void:
+	var i := in_uso; in_uso = -1; await _act({type = "card", unit = selected, card = i, to = c})
+
+
+func _click(c: Vector2i) -> void:
+	if in_uso < 0 or not _my_turn(): await super(c); return
+	if c in _bersagli(): await _usa(c)
+
+
+func _select(id: int) -> void: in_uso = -1; super(id)
+
+
+func end_turn() -> void:
+	if not _my_turn(): return
+	selected = -1; in_uso = -1; busy = true; var g := game; var ev := battle.apply({type = "end_turn"})
+	if battle.is_over: _finish(); return
+	if cpu == null:
+		_refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
+	_refresh(); await _play(ev); await get_tree().create_timer(0.4).timeout
+	while g == game and not battle.is_over and battle.current_team == cpu.team:
+		await _play(battle.apply(cpu.choose(battle))); if g != game: return
+		await get_tree().create_timer(0.12).timeout
+	if g != game: return
+	busy = false
+	if battle.is_over: _finish()
+	else: _select_next(); _refresh()
+
+
+# --- eventi
+
+func _play(events: Array[Dictionary]) -> void:
+	var g := game
+	for e in events:
+		if g != game: return
+		var seen: bool = viewer in e.seen_by
+		match e.type:
+			"card":
+				_fog()
+				if seen:
+					var p := pieces[e.unit]; var dove := Mappa.at(e.to); var zona: bool = Carte.ELENCO[e.id].su == Carte.Bersaglio.ZONA
+					rig.look(dove); _pop(dove if zona or not p.visible else p.position, Carte.ELENCO[e.id].nome.to_upper(), Color(0.6, 0.85, 1)); await get_tree().create_timer(0.7).timeout
+				if e.id == Carte.Id.PIASTRA: scudi[e.unit] += Carte.PIASTRA_SCUDO
+			"heal":
+				pieces[e.unit].hp += e.amount
+				if seen: _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
+			"hurt":
+				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
+				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
+			"drew": if seen: _refresh()
+			"turn": _fog()
+			_: await super([e] as Array[Dictionary])
+
+
+func _shot(e: Dictionary) -> void:
+	_parato = e.absorbed; scudi[e.target] -= e.absorbed; await super(e); _parato = 0
+
+
+func _pop(p: Vector3, s: String, c: Color) -> void:
+	if _parato > 0 and s.begins_with("-"): s = "SCUDO -%d" % _parato + ("" if s == "-0" else "  VITA " + s)
+	super(p, s, c)
+
+
+# --- interfaccia
+
+func _build_ui() -> void:
+	super()
+	for i in Carte.MANO_MASSIMA:
+		var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.clip_text = true; b.add_theme_font_size_override("font_size", 13); b.add_theme_stylebox_override("normal", _style(Color(0.75, 0.6, 0.25))); b.add_theme_stylebox_override("disabled", _style(Color(0.25, 0.25, 0.25)))
+		b.pressed.connect(_scegli_carta.bind(i)); _place(b, 0.5, 1, Rect2(-490 + i * 199, -252, 191, 94)); mano.append(b)
+	stato_mano.add_theme_font_size_override("font_size", 14); stato_mano.add_theme_constant_override("outline_size", 5); stato_mano.add_theme_color_override("font_outline_color", Color.BLACK); _place(stato_mano, 0.5, 1, Rect2(-490, -278, 900, 24))
+	ui.move_child(cover, -1)
+
+
+func _refresh() -> void:
+	super()
+	if battle == null: return
+	var bc := battle as BattagliaCarte; if bc == null: return
+	var u := battle.get_unit(selected) as UnitaCarte; var carte: Array = bc.mani[viewer]
+	title.text = "TURNO %s     ROUND %d / %d" % [TEAM[battle.current_team], battle.round_number, BattagliaCarte.ROUND_MASSIMI]
+	stato_mano.text = "LE TUE CARTE (bozza)      mazzo %d      carte avversario %d" % [bc.mazzi[viewer].size(), bc.mani[1 - viewer].size()]
+	for i in mano.size():
+		var b := mano[i]; b.visible = i < carte.size()
+		if not b.visible: continue
+		var v: Dictionary = Carte.ELENCO[carte[i]]; b.text = "%s%s  [%s]\n%s" % ["> " if i == in_uso else "", v.nome.to_upper(), "gratis" if v.costo == 0 else "1 azione", v.testo]
+		b.disabled = not _my_turn() or bc.bersagli(u, carte[i]).is_empty()
+	if u == null or not _my_turn(): return
+	var foe := _foe(hover) as UnitaCarte
+	if in_uso >= 0:
+		var ok := _bersagli(); var id: int = carte[in_uso]; var marks := {}
+		if id != Carte.Id.DRONE: for c in ok: marks[c] = 1
+		if hover in ok:
+			match id:
+				Carte.Id.GRANATA: for c in bc.area_granata(hover): marks[c] = 4
+				Carte.Id.FUMOGENO: for c in Carte.area(hover, Carte.RAGGIO_AREA, map.board): marks[c] = 3
+				Carte.Id.DRONE: for c in Carte.area(hover, Carte.DRONE_RAGGIO, map.board): marks[c] = 3
+				_: marks[hover] = 2
+		reach = {}; map.set_marks(marks); info.text = "%s: scegli dove. Esc o la carta per annullare" % Carte.ELENCO[id].nome.to_upper()
+	elif foe != null and not battle.preview_shot(u, foe).is_empty():
+		var p := battle.preview_shot(u, foe); info.text = "SPARA A %s: %d%%, danno %d%s" % [NAMES[foe.role].to_upper(), p.chance, p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
+	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ")]
+
+
+func _effetti(u: UnitaCarte, prima := "") -> String:
+	var t: PackedStringArray = []
+	if u.mira: t.append("MIRA")
+	if u.perforante: t.append("PERF")
+	if u.scatto > 0: t.append("SCATTO")
+	if u.giubbotto > 0: t.append("GIUB %d" % ceili(u.giubbotto / 2.0))
+	return prima + " ".join(t) if not t.is_empty() else ""
+
+
+func _draw_over() -> void:
+	if battle == null or cover.visible or scudi.size() < pieces.size(): return
+	var font := ThemeDB.fallback_font; var tav := map.board as TavolaCarte
+	for c: Vector2i in tav.fumo:
+		var q := PackedVector2Array(); for d in [Vector3(-0.5, 0.05, -0.5), Vector3(0.5, 0.05, -0.5), Vector3(0.5, 0.05, 0.5), Vector3(-0.5, 0.05, 0.5)]: q.append(rig.cam.unproject_position(Mappa.at(c) + d))
+		over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.45)); over.draw_string(font, rig.cam.unproject_position(Mappa.at(c)) + Vector2(-16, 4), "FUMO", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.05))
+	for p in pieces:
+		if not p.visible or p.hp <= 0: continue
+		var s := rig.cam.unproject_position(p.position + Vector3(0, 1.55, 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
+		var n: String = NAMES[u.role] + _effetti(u, "  "); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var x0 := s.x - tot * 4.0
+		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+		over.draw_rect(Rect2(x0 - 1, s.y - 1, tot * 8 + 1, 7), Color(0, 0, 0, 0.75))
+		for k in tot:
+			if k < p.hp or k >= u.max_hp: over.draw_rect(Rect2(x0 + k * 8, s.y, 7, 5), Color(0.55, 0.8, 1) if k >= u.max_hp else (Color(0.3, 0.9, 0.45) if p.hp > 2 else Color(1, 0.35, 0.2)))
+	if not _my_turn() or selected < 0 or in_uso >= 0: return
+	var a := battle.get_unit(selected); var up := Vector3(0, 0.05, 0)
+	if reach.has(hover):
+		var full := reach.duplicate(); full[a.cell] = a.cell; var pts := PackedVector2Array([rig.cam.unproject_position(Mappa.at(a.cell) + up)])
+		for c in Board.path_to(hover, full): pts.append(rig.cam.unproject_position(Mappa.at(c) + up))
+		over.draw_polyline(pts, Color(0.75, 0.93, 1), 4, true); over.draw_circle(pts[-1], 7, Color(0.75, 0.93, 1), true, -1, true)
+		if a.ap >= 2 and not a.has_shot:
+			for f in battle.visible_enemies(viewer):
+				if (f.cell - hover).length_squared() <= Unit.REACH[a.role] ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
+	var foe := _foe(hover)
+	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
+
+
+func _draw_card(i: int) -> void:
+	var u := battle.get_unit(viewer * 5 + i) as UnitaCarte if battle != null else null
+	if u == null: return
+	var p := cards[i]; var f := ThemeDB.fallback_font; var grigio := Color(0.62, 0.7, 0.76)
+	p.draw_string(f, Vector2(12, 25), "%d  %s" % [i + 1, NAMES[u.role]], HORIZONTAL_ALIGNMENT_LEFT, -1, 17)
+	p.draw_string(f, Vector2(12, 46), "VITA %d/%d" % [u.hp, u.max_hp] + ("  +%d SCUDO" % u.scudo if u.scudo > 0 else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, grigio)
+	for k in u.max_hp: p.draw_rect(Rect2(12 + k * 11, 54, 9, 9), Color(0.25, 0.85, 0.4) if k < u.hp else Color(0.17, 0.21, 0.24))
+	for k in 2: p.draw_rect(Rect2(114 + k * 17, 54, 14, 9), Color(0.3, 0.7, 1) if k < u.ap and battle.current_team == viewer else Color(0.17, 0.21, 0.24))
