@@ -179,7 +179,8 @@ func _lights() -> void:
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.95; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
 	var warm := Color(1.0, 0.66, 0.32)
-	for p in [Vector3(9.5, 2.7, 6), Vector3(13.5, 2.7, 7), Vector3(9, 2.7, 11), Vector3(14, 2.7, 11.5)]: _omni(p, warm, 1.55, 6.0, p.x < 10 and p.z < 7)
+	# senza ombre: costavano circa un quarto del fotogramma e a occhio non si notavano
+	for p in [Vector3(9.5, 2.7, 6), Vector3(13.5, 2.7, 7), Vector3(9, 2.7, 11), Vector3(14, 2.7, 11.5)]: _omni(p, warm, 1.55, 6.0)
 	for p in [Vector3(21, 2.2, 5), Vector3(21, 2.2, 12)]: _omni(p, Color(0.75, 0.9, 1.0), 1.7, 4.2)
 	_omni(Vector3(18, 2.2, 8.5), Color(1.0, 0.25, 0.15), 1.6, 4.5); _omni(Vector3(21.2, 1.7, 8.5), Color(0.2, 1.0, 0.65), 1.6, 3.4)
 	_spot(Vector3(6.4, 1.3, 12.3), Vector3(3.5, 0, 9.5), Color(1, 0.92, 0.75), 9, 8, 38); _spot(Vector3(6.4, 1.3, 4.6), Vector3(3.5, 0, 6.5), Color(1, 0.92, 0.75), 9, 8, 38)

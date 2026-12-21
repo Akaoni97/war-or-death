@@ -22,15 +22,30 @@ Apri `project.godot` con Godot 4.8 e premi F5.
 
 `board.gd`, `battle.gd` e `unit.gd` sono copie identiche di quelle in `scripts/rules/` della repo.
 
+## I cinque ruoli
+
+Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruoli.py`. Ogni ruolo si riconosce dalla sagoma:
+
+| Ruolo | Da cosa si riconosce |
+|---|---|
+| Assalto | elmetto con visore notturno, fucile |
+| Medico | zaino e fasce bianche con croce verde (non rossa: la croce rossa e un emblema protetto) |
+| Pesante | casco d'acciaio con feritoia, corazza, mitragliatrice con nastro |
+| Cecchino | cappuccio e mantella sfrangiati, fucile lungo con ottica |
+| Genio | caschetto giallo, pala, cavo arancione |
+
+La squadra si legge da base, mimetica e toppe. Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
+
 ## Prove
 
     godot --headless --path . -s res://tests/prova_regole.gd
     godot --headless --path . -s res://tests/prova_partite.gd
+    godot --headless --path . -s res://tests/prova_ruoli.gd
 
 ## Rifare i modelli
 
 Operatori e oggetti sono generati da codice, nessun asset esterno. Servono Python con `numpy`, `scikit-image` e `fast-simplification`. Da `strumenti/`:
 
-    python man.py aim,kneel,medic,herom 1.4
+    python man.py tutti 1.4
     python props.py
     godot --headless --path .. -s res://strumenti/bin2res.gd -- <percorso assoluto di strumenti/out>
