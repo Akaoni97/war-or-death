@@ -11,6 +11,7 @@ uniform float rim = 0.0;
 uniform float fog_on = 0.0;
 uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(24.0, 18.0);
+uniform float ossa = 0.0; // 1 per i modelli con lo scheletro: CUSTOM0 e la posizione a riposo
 varying vec3 op;
 varying vec3 wp;
 float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -19,7 +20,7 @@ float vn(vec3 p) {
 	return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
 		mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
-void vertex() { op = VERTEX; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { op = mix(VERTEX, CUSTOM0.xyz, ossa); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(1.45)); float ao = COLOR.a; float kind = floor(UV2.x + 0.5); float r = UV.x;
 	float px = length(fwidth(op));

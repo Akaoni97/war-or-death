@@ -34,7 +34,9 @@ Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruol
 | Cecchino | cappuccio e mantella sfrangiati, fucile lungo con ottica |
 | Genio | caschetto giallo, pala, cavo arancione |
 
-La squadra si legge da base, mimetica e toppe. Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
+La squadra si legge da base, mimetica e toppe. Ogni ruolo ha un solo modello con lo scheletro. `scripts/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `scripts/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
+
+Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
 
 ## Prove
 

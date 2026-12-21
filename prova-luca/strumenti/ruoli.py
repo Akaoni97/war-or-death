@@ -1,6 +1,7 @@
 """Equipaggiamento che distingue i cinque ruoli: armi, copricapo e carico sulle spalle.
 Ogni ruolo deve riconoscersi dalla sagoma, prima ancora che dal colore. man.py mette tutto addosso al corpo comune."""
 from sdf import *
+from ossa import *
 BLK=(.035,.037,.04);GUN=(.06,.063,.07);RUB=(.05,.047,.043);STEEL=(.30,.32,.34);BRASS=(.78,.55,.16)
 WHITE=(.88,.88,.84);GREEN=(.05,.52,.20);YEL=(.95,.68,.06);ORA=(.95,.38,.05);STRAW=(.55,.48,.27);MOSS=(.27,.31,.14);WOOD=(.50,.33,.17)
 # tessuto del giubbotto, tasche, fettucce
@@ -81,7 +82,7 @@ def mantello(ad,H,pel,chs,kn):
     hp=[];
     for i in range(24):
         an=g.uniform(-2.1,2.1);el=g.uniform(-.1,1.2);n=A(np.sin(an)*np.cos(el),np.sin(el),-np.cos(an)*np.cos(el));hp.append((n*A(.138,.142,.158)+A(0,.045,-.022),n))
-    frange(lambda sd,*a:ad(H(sd),*a),hp,11)
+    ad.osso=HEAD;frange(lambda sd,*a:ad(H(sd),*a),hp,11)
 
 # --- carico sulle spalle e corazza. T porta dal sistema del torace, B da quello dello zaino
 def zaino_medico(ad,B,T):
@@ -92,8 +93,9 @@ def zaino_medico(ad,B,T):
     for sx in(1,-1): ad(B(croce((sx*.146,.02,-.072),.045,.015,.004,rot(0,90))),GREEN,.7,0,0,.0026,.1)
 def fascia_medico(ad,H,shL,eL,shR,eR):
     band=lambda sd,k=0:ad(sd,WHITE,.9,0,2,.0028,.1)
-    for a_,e_ in((shL,eL),(shR,eR)):
+    for a_,e_,ad.osso in((shL,eL,AL),(shR,eR,AR)):
         u=norm(e_-a_);c=a_*.45+e_*.55;band(cut(cyl(c-u*.036,c+u*.036,.075,.006),cyl(c-u*.05,c+u*.05,.052)))
+    ad.osso=HEAD
     he=ell((0,.048,-.012),(.1155,.1215,.1365));ad(H(cut(inter(he,box((0,.105,-.012),(.2,.030,.2),.004)),ell((0,.048,-.012),(.110,.116,.131)))),WHITE,.85,0,0,.0028,.15,1.4)
     for sx in(1,-1): ad(H(croce((sx*.1085,.105,-.012),.026,.0085,.006,rot(0,90,0))),GREEN,.7,0,0,.002,.1)
 def corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel):
@@ -103,6 +105,7 @@ def corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel):
     ad(T(box((0,.090,.232),(.060,.022,.004),.002)),(.6,.6,.6),.8,0,3,.0026,.2)
     ad(T(cut(cone((0,.175,-.010),(0,.255,-.004),.165,.150),cone((0,.150,-.010),(0,.30,.0),.140,.132),box((0,.40,0),(.3,.115,.3),.01))),(.17,.18,.18),.6,.4,0,.004,.8)
     for a_,e_,sg in((shL,eL,1),(shR,eR,-1)):
+        ad.osso=AL if sg>0 else AR
         u=norm(e_-a_);o=norm(A(sg,.45,0)-u*np.dot(u,A(sg,.45,0))*.6)
         # spallacci a lamelle: tre piastre sovrapposte che scendono sul braccio
         f=norm(np.cross(o,u));R=np.stack([o,-u,f],1)
@@ -111,8 +114,11 @@ def corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel):
             ad(cut(q,xf(box((.020,-.02,0),(.056-.004*j,.05,.086-.007*j),.026),R,c)),(P,(.21,.225,.225),(.17,.185,.185))[j],.55,.5,0,.0034,1.,1.4)
         x=norm(A(sg,.35,.1));ad(xf(box((.103,-.0,0),(.004,.020,.045),.003),R,a_-u*.022),(.6,.6,.6),.8,0,3,.0028,.2)
     for h_,k_,sg in((hipL,kL,1),(hipR,kR,-1)):
-        u=norm(k_-h_);f=norm(A(0,0,1)-u*u[2] if abs(u[2])<.8 else A(0,1,0)-u*u[1]);R=np.stack([np.cross(-u,f),-u,f],1);ad(box(h_*.50+k_*.50+f*.088,(.066,.105,.013),.012,R),(.20,.215,.215),.5,.6,0,.0034,.9)
-    ad(U(box(pel+A(0,-.075,.150),(.075,.080,.012),.012)),(.20,.215,.215),.5,.6,0,.0034,.9)
+        ad.osso=TL if sg>0 else TR
+        u=norm(k_-h_);f=norm(A(0,0,1)-u*u[2] if abs(u[2])<.8 else A(0,1,0)-u*u[1]);R=np.stack([np.cross(-u,f),-u,f],1);ad(box(h_*.50+k_*.50+f*.088,(.066,.105,.013),.012,R),(.20,.215,.215),.5,.6,0,.0034,.9,3.)
+    ad.osso=PEL
+    ad(U(box(pel+A(0,-.075,.150),(.075,.080,.012),.012)),(.20,.215,.215),.5,.6,0,.0034,.9,3.)
+    ad.osso=CHS
     # cassa munizioni rigida sulla schiena
     ad(B(U(box((0,.005,-.070),(.150,.150,.070),.012),box((0,.160,-.070),(.140,.016,.062),.006))),(.24,.27,.15),.6,.2,0,.0038,.8,1.3)
     ad(B(U(*[box((x,.0,-.070),(.010,.156,.075),.004) for x in(-.095,.095)],box((0,.165,-.144),(.030,.018,.006),.003))),BLK,.6,.2,0,.0032,.7)

@@ -1,0 +1,125 @@
+class_name Scheletro
+extends Skeleton3D
+## Muove un operatore. Una Posa dice dove stanno bacino, busto, testa, piedi e arma;
+## gambe e braccia si piegano da sole per arrivarci, cosi le mani restano sempre sull'arma.
+## Misure in metri del modello, +Z avanti. Le ossa nascono in strumenti/ossa.py, nello stesso ordine.
+
+enum {PEL, CHS, HEAD, ARMA, AL, FL, AR, FR, TL, SL, FTL, TR, SR, FTR}
+# giunti salvati nel modello
+enum {J_PEL, J_VITA, J_COLLO, J_ARMA, J_SPL, J_GOL, J_POL, J_SPR, J_GOR, J_POR, J_ANL, J_GIL, J_CAL, J_ANR, J_GIR, J_CAR, J_GX, J_GY, J_GZ}
+const POLO_GOMITO := [Vector3(0.75, -1, -0.1), Vector3(-1, -0.75, -0.25)]
+
+
+class Posa:
+	var pel := Vector3(0, 0.95, 0)      # bacino
+	var pel_q := Quaternion.IDENTITY
+	var chs_q := Quaternion.IDENTITY    # busto
+	var head_q := Quaternion.IDENTITY   # testa (0 = come nel modello a riposo)
+	var pie := [Vector3(0.165, 0.105, 0.06), Vector3(-0.185, 0.105, -0.07)]   # caviglie sinistra, destra
+	var pie_q := [Quaternion.IDENTITY, Quaternion.IDENTITY]
+	var polo := [Vector3(0.25, 0, 1), Vector3(-0.35, 0, 1)]                   # verso cui puntano le ginocchia
+	var arma := Vector3(-0.125, 0.355, 0.125)  # calcio dell'arma, visto dal busto
+	var arma_q := Quaternion.IDENTITY
+
+	static func mix(a: Posa, b: Posa, t: float) -> Posa:
+		var o := Posa.new()
+		o.pel = a.pel.lerp(b.pel, t); o.pel_q = a.pel_q.slerp(b.pel_q, t); o.chs_q = a.chs_q.slerp(b.chs_q, t); o.head_q = a.head_q.slerp(b.head_q, t)
+		for i in 2:
+			o.pie[i] = a.pie[i].lerp(b.pie[i], t); o.pie_q[i] = a.pie_q[i].slerp(b.pie_q[i], t); o.polo[i] = a.polo[i].lerp(b.polo[i], t)
+		o.arma = a.arma.lerp(b.arma, t); o.arma_q = a.arma_q.slerp(b.arma_q, t)
+		return o
+
+
+static func giro(x := 0.0, y := 0.0, z := 0.0) -> Quaternion:
+	return Quaternion(Basis.from_euler(Vector3(deg_to_rad(x), deg_to_rad(y), deg_to_rad(z))))
+
+
+var g: PackedVector3Array
+var _arto0: Array[Basis] = []   # orientamento a riposo delle 8 ossa di braccia e gambe
+
+
+func prepara(giunti: PackedVector3Array) -> void:
+	g = giunti
+	var perni := [g[J_PEL], g[J_VITA], g[J_COLLO], g[J_ARMA], g[J_SPL], g[J_GOL], g[J_SPR], g[J_GOR], g[J_ANL], g[J_GIL], g[J_CAL], g[J_ANR], g[J_GIR], g[J_CAR]]
+	for i in 14:
+		add_bone("osso%d" % i); set_bone_rest(i, Transform3D(Basis.IDENTITY, perni[i])); set_bone_pose_position(i, perni[i])
+	var r := Posa.new()
+	for a in [[J_SPL, J_GOL, J_POL, POLO_GOMITO[0]], [J_SPR, J_GOR, J_POR, POLO_GOMITO[1]], [J_ANL, J_GIL, J_CAL, r.polo[0]], [J_ANR, J_GIR, J_CAR, r.polo[1]]]:
+		var n: Vector3 = (g[a[2]] - g[a[0]]).cross(a[3]).normalized()
+		_arto0.append(_asse(g[a[1]] - g[a[0]], n)); _arto0.append(_asse(g[a[2]] - g[a[1]], n))
+
+
+static func _asse(d: Vector3, n: Vector3) -> Basis:
+	d = d.normalized(); var z := (n - d * n.dot(d)).normalized(); return Basis(d, z.cross(d), z)
+
+
+func _metti(i: int, p: Vector3, b: Basis) -> void:
+	set_bone_pose_position(i, p); set_bone_pose_rotation(i, b.get_rotation_quaternion())
+
+
+## Piega un arto da a verso c. Restituisce dove arriva davvero: se c e troppo lontano l'arto si ferma teso.
+func _arto(k: int, osso: int, a: Vector3, c: Vector3, l1: float, l2: float, polo: Vector3) -> Vector3:
+	var d := c - a; var u := d.normalized(); var l := clampf(d.length(), absf(l1 - l2) + 0.02, (l1 + l2) * 0.998)
+	var x := (l1 * l1 - l2 * l2 + l * l) / (2 * l); var h := sqrt(maxf(l1 * l1 - x * x, 0)); var p := (polo - u * polo.dot(u)).normalized()
+	var m := a + u * x + p * h; var e := a + u * l; var n := u.cross(p)
+	_metti(osso, a, _asse(m - a, n) * _arto0[k].transposed()); _metti(osso + 1, m, _asse(e - m, n) * _arto0[k + 1].transposed())
+	return e
+
+
+func applica(p: Posa) -> void:
+	var pb := Basis(p.pel_q); var cb := Basis(p.chs_q); _metti(PEL, p.pel, pb)
+	var c := p.pel + pb * (g[J_VITA] - g[J_PEL]); _metti(CHS, c, cb)
+	_metti(HEAD, c + cb * (g[J_COLLO] - g[J_VITA]), Basis(p.head_q))
+	var w := c + cb * p.arma; var wb := cb * Basis(p.arma_q); _metti(ARMA, w, wb)
+	for i in 2:
+		var s: int = [J_SPL, J_SPR][i]; var h: int = [J_ANL, J_ANR][i]
+		_arto(i * 2, AL + i * 2, c + cb * (g[s] - g[J_VITA]), w + wb * (g[s + 2] - g[J_ARMA]), g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i])
+		var e := _arto(4 + i * 2, TL + i * 3, p.pel + pb * (g[h] - g[J_PEL]), p.pie[i], g[h].distance_to(g[h + 1]), g[h + 1].distance_to(g[h + 2]), p.polo[i])
+		_metti(FTL + i * 3, e, Basis(p.pie_q[i]))
+
+
+# --- pose
+
+static func riposo() -> Posa: return Posa.new()
+
+## Arma alla spalla. Il busto si china un poco in avanti, l'arma punta dritta.
+func mira() -> Posa:
+	var p := Posa.new(); p.pel = Vector3(0, 0.945, -0.01); p.pel_q = giro(0, -6); p.chs_q = giro(8, -18); p.head_q = giro(2, -14, -6)
+	p.pie = [Vector3(0.165, 0.105, 0.12), Vector3(-0.185, 0.105, -0.15)]; _imbraccia(p); return p
+
+func ginocchio() -> Posa:
+	var p := mira(); p.pel = Vector3(0, 0.55, 0); p.pie = [Vector3(0.13, 0.10, 0.34), Vector3(-0.15, 0.115, -0.36)]
+	p.pie_q = [Quaternion.IDENTITY, giro(75)]; p.polo = [Vector3(0.1, 0.6, 1), Vector3(-0.1, -0.7, 0.8)]; return p
+
+func _imbraccia(p: Posa) -> void:
+	var cb := Basis(p.chs_q); var canna := Basis.looking_at(Vector3(0.03, 0, 1), Vector3.UP, true)
+	p.arma_q = Quaternion((cb.transposed() * canna * Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized().transposed()).orthonormalized())
+	var c := p.pel + Basis(p.pel_q) * (g[J_VITA] - g[J_PEL]); p.arma = cb.transposed() * (Vector3(-0.105, p.pel.y + 0.505, 0.165) - c)
+
+## Corsa. f va da 0 a 1 in un ciclo di due passi (due caselle).
+static func corsa(f: float) -> Posa:
+	const APPOGGIO := 0.28; const PASSO := 0.36
+	var p := Posa.new(); var o := sin(f * TAU)
+	p.pel = Vector3(0.012 * o, 0.865 + 0.03 * cos((f - 0.14) * 2 * TAU + PI), 0.02); p.pel_q = giro(8, -9 * cos((f - 0.14) * TAU), 2 * o)
+	p.chs_q = giro(17, 9 * cos((f - 0.14) * TAU), -2 * o); p.head_q = giro(4, -10, 0)
+	for i in 2:
+		var t := fposmod(f + 0.5 * i, 1.0); var x: float = [0.095, -0.095][i]
+		if t < APPOGGIO:   # piede a terra: scorre indietro alla velocita del corpo
+			var s := t / APPOGGIO; p.pie[i] = Vector3(x, 0.105 + 0.09 * maxf(0, s - 0.55) / 0.45, lerpf(PASSO, -PASSO, s)); p.pie_q[i] = giro(lerpf(-14, 0, minf(1, s * 4)) + 42 * maxf(0, s - 0.55) / 0.45)
+		else:              # piede in aria: calcia indietro e torna avanti
+			var s := (t - APPOGGIO) / (1 - APPOGGIO); var e := s * s * (3 - 2 * s)
+			p.pie[i] = Vector3(x, 0.105 + 0.09 * (1 - s) + 0.30 * sin(PI * pow(s, 0.75)), lerpf(-PASSO, PASSO, e)); p.pie_q[i] = giro(lerpf(42, -14, e) + 30 * sin(PI * s) * (1 - s))
+		p.polo[i] = Vector3(x, 0, 1)
+	p.arma += Vector3(0.012 * o, 0.012 * cos(f * 2 * TAU), 0); return p
+
+## Le ginocchia cedono.
+static func cedimento() -> Posa:
+	var p := Posa.new(); p.pel = Vector3(0.03, 0.62, -0.06); p.pel_q = giro(-8, 10, 4); p.chs_q = giro(16, 16, 8); p.head_q = giro(24, 6, 10)
+	p.pie_q = [giro(12), giro(24)]; p.arma += Vector3(0, -0.06, 0); return p
+
+## A terra sulla schiena. E scritta "in piedi": chi la usa ruota il modello di -90 gradi, quindi qui Z e l'altezza e Y va verso la testa.
+static func a_terra() -> Posa:
+	var p := Posa.new(); p.pel = Vector3(0, 0.38, 0.17); p.pel_q = giro(-3, 5, 3); p.chs_q = giro(9, -6, 5); p.head_q = giro(2, 24, 8)
+	p.pie = [Vector3(0.24, -0.40, 0.09), Vector3(-0.17, -0.17, 0.09)]; p.pie_q = [giro(32, 30), giro(55, -15)]; p.polo = [Vector3(0.5, 0, 0.8), Vector3(-0.35, 0, 1)]
+	# arma di traverso sul petto
+	p.arma += Vector3(-0.01, 0.0, 0.10); p.arma_q = Quaternion(Vector3(0.40, -0.36, 0.84).normalized(), Vector3(0.62, -0.76, 0.12).normalized()); return p

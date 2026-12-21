@@ -1,15 +1,39 @@
 extends SceneTree
-## Ogni ruolo ha il suo modello nelle tre pose, diverso dagli altri e con le versioni leggere per quando e lontano.
-func _init() -> void:
-	var bad := 0; var seen := {}; var board := Board.new(Vector2i(6, 6)); board.add_crate(Vector2i(2, 3))
+## Modelli dei ruoli e animazioni: ognuno ha il suo, le mani restano sull'arma, i movimenti finiscono dove devono e poi si fermano.
+var bad := 0
+func ok(n: String, v: bool) -> void:
+	if not v: bad += 1; print("ERRORE ", n)
+func _init() -> void: _run()
+func _run() -> void:
+	await process_frame
+	var seen := {}; var board := Board.new(Vector2i(8, 6)); board.add_crate(Vector2i(2, 3)); var ps: Array[Pedina] = []
 	for role in Unit.Role.values():
-		var p := Pedina.new(); root.add_child(p); p.setup(Unit.new(0, 0, role, Vector2i(2, 2)), StandardMaterial3D.new(), Color.BLUE)
-		for k in ["ready", "aim", "kneel"]:
-			p.pose(k + "_m"); var m: Mesh = p.fig.mesh
-			if m == null: bad += 1; print("ERRORE manca ", role, " ", k); continue
-			if seen.has(m.resource_path): bad += 1; print("ERRORE modello ripetuto ", m.resource_path)
-			seen[m.resource_path] = true
-			if RenderingServer.mesh_get_surface(m.get_rid(), 0).get("lods", []).size() < 3: bad += 1; print("ERRORE senza versioni leggere ", m.resource_path)
-		p.rest(board); if not "kneel" in p.fig.mesh.resource_path: bad += 1; print("ERRORE accanto a un riparo non si inginocchia ", role)
-		p.cell = Vector2i(5, 0); p.rest(board); if not "ready" in p.fig.mesh.resource_path: bad += 1; print("ERRORE allo scoperto non sta in piedi ", role)
+		var p := Pedina.new(); root.add_child(p); p.setup(Unit.new(0, 0, role, Vector2i(2, 2)), StandardMaterial3D.new(), Color.BLUE); ps.append(p)
+		var m := p.fig.mesh; ok("modello ripetuto " + m.resource_path, not seen.has(m.resource_path)); seen[m.resource_path] = true
+		ok("versioni leggere " + m.resource_path, RenderingServer.mesh_get_surface(m.get_rid(), 0).get("lods", []).size() >= 3)
+		# a riposo lo scheletro non deve deformare niente
+		var storto := 0.0
+		for i in 14:
+			var d := p.ossa.get_bone_global_pose(i) * p.ossa.get_bone_global_rest(i).affine_inverse(); storto = maxf(storto, d.origin.length() + d.basis.get_rotation_quaternion().get_angle())
+		ok("riposo deformato di %.3f, ruolo %d" % [storto, role], storto < 0.02)
+		for k in ["ready", "aim", "kneel"]: _mani(p, p._pose[k], k)
+		for i in 20: _mani(p, Scheletro.corsa(i / 20.0), "corsa %d" % i)
+		_mani(p, Scheletro.cedimento(), "cedimento"); _mani(p, Scheletro.a_terra(), "a terra"); p.ossa.applica(p._ora)
+		p.rest(board); ok("accanto a un riparo si inginocchia", p.posa == "kneel")
+	await create_timer(0.8).timeout
+	for p in ps: ok("fermo in ginocchio", not p.is_processing() and p.ossa.get_bone_global_pose(Scheletro.PEL).origin.y < 0.6)
+	var a := ps[0]; await a.step(Vector2i(3, 2), true); await a.step(Vector2i(4, 2), true); a.rest(board)
+	ok("arriva nella casella", a.position.is_equal_approx(Mappa.at(Vector2i(4, 2))) and a.cell == Vector2i(4, 2) and a.posa == "ready")
+	await create_timer(0.8).timeout; ok("dopo la corsa si ferma", not a.is_processing() and a._corsa == 0.0)
+	a.pose("aim_m"); await create_timer(0.4).timeout; ok("rinculo", a._rinculo > 0 or a._spari > 0); a.rest(board); a.hp -= 1; ok("accusa il colpo", a._colpito > 0)
+	await create_timer(0.8).timeout; ok("dopo il colpo si ferma", not a.is_processing())
+	a.hp = 0; await a.die(); ok("caduto: sparisce sdraiato", not a.visible and is_equal_approx(a.fig.rotation.x, -PI / 2))
+	# rianimato (bozza carte): torna in piedi
+	a.visible = true; a.position = Mappa.at(a.cell); a.face(Vector2i(1, 0)); a.rest(board); await create_timer(0.8).timeout
+	ok("si rialza", absf(a.fig.rotation.x) < 0.01 and a.ossa.get_bone_global_pose(Scheletro.HEAD).origin.y > 1.4)
 	print("modelli ", seen.size(), " | ERRORI ", bad); quit(mini(bad, 1))
+func _mani(p: Pedina, posa: Scheletro.Posa, n: String) -> void:
+	p.ossa.applica(posa); var g := p.ossa.g; var arma := p.ossa.get_bone_global_pose(Scheletro.ARMA)
+	for i in 2:
+		var pol: int = [Scheletro.J_POL, Scheletro.J_POR][i]; var fa := p.ossa.get_bone_global_pose(Scheletro.FL + i * 2)
+		var d := (fa * (g[pol] - g[pol - 1])).distance_to(arma * (g[pol] - g[Scheletro.J_ARMA])); ok("polso staccato di %.3f in %s" % [d, n], d < 0.03)

@@ -6,20 +6,32 @@ func _init() -> void:
 		if not f.ends_with(".bin"): continue
 		var b := FileAccess.get_file_as_bytes(src + "/" + f)
 		var n := b.decode_s32(0); var m := b.decode_s32(4)
-		var d := b.slice(8, 8 + n * 56).to_float32_array()
+		var k := 22 if b.size() > 8 + n * 56 + m * 4 else 14   # 22: modello con le ossa
+		var fine := 8 + n * k * 4; var d := b.slice(8, fine).to_float32_array()
+		var pos := PackedFloat32Array(); var bo := PackedInt32Array(); var we := PackedFloat32Array()
 		var v := PackedVector3Array(); var nn := PackedVector3Array(); var c := PackedColorArray(); var u := PackedVector2Array(); var u2 := PackedVector2Array()
 		v.resize(n); nn.resize(n); c.resize(n); u.resize(n); u2.resize(n)
 		for i in n:
-			var o := i * 14
+			var o := i * k
 			v[i] = Vector3(d[o], d[o+1], d[o+2]); nn[i] = Vector3(d[o+3], d[o+4], d[o+5])
 			c[i] = Color(d[o+6], d[o+7], d[o+8], d[o+9]); u[i] = Vector2(d[o+10], d[o+11]); u2[i] = Vector2(d[o+12], d[o+13])
+			if k == 22:
+				pos.append_array([v[i].x, v[i].y, v[i].z])
+				for j in 4: bo.append(int(d[o+14+j])); we.append(d[o+18+j])
 		var a := []; a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = nn; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_TEX_UV2] = u2
-		a[Mesh.ARRAY_INDEX] = b.slice(8 + n * 56, 8 + n * 56 + m * 4).to_int32_array()
+		a[Mesh.ARRAY_INDEX] = b.slice(fine, fine + m * 4).to_int32_array()
 		# versioni leggere automatiche: Godot le usa da sole quando il modello e piccolo sullo schermo
-		var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a); im.generate_lods(60.0, 25.0, [])
+		var im := ImporterMesh.new(); var fl := 0
+		if k == 22:   # CUSTOM0 = posizione a riposo: la mimetica resta ferma sulla stoffa mentre il corpo si muove
+			a[Mesh.ARRAY_BONES] = bo; a[Mesh.ARRAY_WEIGHTS] = we; a[Mesh.ARRAY_CUSTOM0] = pos; fl = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, null, "", fl); im.generate_lods(60.0, 25.0, [])
 		var mesh := im.get_mesh(); var lods := PackedInt32Array()
-		for k in im.get_surface_lod_count(0): lods.append(im.get_surface_lod_indices(0, k).size() / 3)
+		for q in im.get_surface_lod_count(0): lods.append(im.get_surface_lod_indices(0, q).size() / 3)
+		if k == 22:
+			var g := b.slice(fine + m * 4).to_float32_array(); var gi := PackedVector3Array()
+			for i in g.size() / 3: gi.append(Vector3(g[i*3], g[i*3+1], g[i*3+2]))
+			mesh.set_meta("giunti", gi)
 		ResourceSaver.save(mesh, "res://meshes/" + f.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
 		print(f, " tri ", m / 3, " versioni leggere ", lods)
 	quit()
