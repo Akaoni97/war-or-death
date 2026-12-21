@@ -1,0 +1,140 @@
+"""Equipaggiamento che distingue i cinque ruoli: armi, copricapo e carico sulle spalle.
+Ogni ruolo deve riconoscersi dalla sagoma, prima ancora che dal colore. man.py mette tutto addosso al corpo comune."""
+from sdf import *
+BLK=(.035,.037,.04);GUN=(.06,.063,.07);RUB=(.05,.047,.043);STEEL=(.30,.32,.34);BRASS=(.78,.55,.16)
+WHITE=(.88,.88,.84);GREEN=(.05,.52,.20);YEL=(.95,.68,.06);ORA=(.95,.38,.05);STRAW=(.55,.48,.27);MOSS=(.27,.31,.14);WOOD=(.50,.33,.17)
+# tessuto del giubbotto, tasche, fettucce
+VESTE={'assalto':((.20,.21,.15),(.23,.235,.17),(.25,.255,.185)),'medico':((.40,.38,.29),(.46,.43,.33),(.48,.46,.36)),'pesante':((.12,.13,.13),(.15,.155,.15),(.18,.185,.18)),
+    'cecchino':((.25,.24,.14),(.29,.28,.17),(.31,.30,.19)),'genio':((.34,.26,.13),(.42,.32,.16),(.44,.35,.19))}
+
+def croce(c,h,w,t,R=None):
+    "croce verde del pronto soccorso (la croce rossa e un emblema protetto)"
+    R=np.eye(3,dtype=F) if R is None else R
+    return U(box(c,(h,w,t),.002,R),box(c,(w,h,t),.002,R))
+
+# --- armi: stesso sistema locale del fucile (+Z canna, +Y alto), stesse impugnature
+def mitragliatrice(base):
+    s=[x for i,x in enumerate(base) if i not in (3,9,10,11,15,16,17,18,20,21,22,23)];a=lambda sd,c=GUN,r=.45,m=.75,k=0,h=.0022,w=.9,imp=1.4:s.append(Sh(sd,c,r,m,k,h,w,imp))
+    a(U(box((0,.012,.33),(.030,.036,.135),.006),box((0,.052,.31),(.027,.008,.10),.004)))
+    a(cut(cyl((0,.012,.44),(0,.012,.70),.033,.004),*[box((sx*.033,.012,.485+.045*i),(.012,.009,.014),.004) for i in range(5) for sx in(1,-1)],*[box((0,.045,.485+.045*i),(.009,.012,.014),.004) for i in range(5)]),BLK,.5,.5)
+    a(cyl((0,.012,.69),(0,.012,.90),.0135),r=.35);a(cut(cone((0,.012,.88),(0,.012,.955),.018,.026),cyl((0,.012,.92),(0,.012,.99),.013)),BLK,.5,.4)
+    a(U(box((-.005,-.105,.345),(.058,.062,.058),.010),box((-.005,-.045,.345),(.050,.008,.050),.004)),(.24,.27,.15),.7,.1)
+    a(U(*[cap((-.032-.004*i,-.040+.012*i,.345-.017),(-.032-.004*i,-.040+.012*i,.345+.017),.0052) for i in range(5)]),BRASS,.3,.9)
+    a(U(chain([(0,.058,.40),(0,.115,.405),(0,.118,.49),(0,.060,.50)],.0065)),BLK,.7,0)
+    a(U(cap((.020,-.018,.74),(.030,-.035,.50),.0075),cap((-.020,-.018,.74),(-.030,-.035,.50),.0075),tor((0,.012,.745),(0,0,1),.018,.006)),BLK,.5,.4)
+    return s
+def fucile_lungo(base):
+    s=[x for i,x in enumerate(base) if i not in (3,9,10,11,15,16,17,18,20,21,22,23)];a=lambda sd,c=GUN,r=.45,m=.75,k=0,h=.002,w=.9,imp=1.6:s.append(Sh(sd,c,r,m,k,h,w,imp))
+    a(U(box((0,-.012,.40),(.021,.022,.24),.010),box((0,-.004,.09),(.018,.030,.085),.010),box((0,.034,.09),(.015,.014,.055),.008),k=.012),STRAW,.7,0)
+    a(box((0,-.058,.345),(.013,.026,.030),.004),BLK,.6,.2)
+    a(cone((0,.012,.60),(0,.012,.99),.0135,.0105),r=.35);a(cyl((0,.012,.96),(0,.012,1.17),.0225,.004),BLK,.6,.3)
+    a(U(cyl((0,.090,.21),(0,.090,.46),.0175,.003),cone((0,.090,.42),(0,.090,.50),.0175,.031),cyl((0,.090,.50),(0,.090,.545),.031,.003),cyl((0,.090,.175),(0,.090,.225),.0235,.003),cyl((0,.09,.33),(0,.122,.33),.012),cyl((.0,.09,.33),(.034,.09,.33),.011),*[box((0,.060,z),(.012,.020,.009),.003) for z in(.26,.40)]),BLK,.45,.4)
+    a(U(cyl((0,.090,.543),(0,.090,.548),.0275,.001),cyl((0,.090,.171),(0,.090,.176),.020,.001)),(.15,.45,.65),.05,.2,5)
+    a(U(cap((.018,-.020,.62),(.030,-.034,.41),.006),cap((-.018,-.020,.62),(-.030,-.034,.41),.006)),BLK,.5,.4)
+    for z in(.66,.76,.86): a(disp(cyl((0,.012,z-.022),(0,.012,z+.022),.020,.004),lambda p:.004*noise(p,70.),.005),MOSS,.95,0,2,.003,.1)
+    return s
+def carabina(base): return [x for i,x in enumerate(base) if i not in (9,16,17)]
+ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
+
+# --- copricapo: H porta dal sistema della testa a quello del corpo
+def altyn(ad,H):
+    "casco d'acciaio con visiera abbassata e feritoia"
+    he=ell((0,.040,-.010),(.130,.138,.150));cav=ell((0,.030,-.006),(.114,.122,.132))
+    ad(H(cut(inter(U(he,box((0,-.02,-.055),(.118,.070,.085),.05),k=.03),half((0,-1,0),.085)),cav,box((0,-.04,.13),(.090,.075,.10),.02))),(.25,.27,.27),.42,.7,0,.0032,.9,1.5)
+    v=cut(inter(ell((0,-.005,.022),(.128,.135,.148)),box((0,-.012,.12),(.112,.088,.09),.022)),ell((0,-.005,.018),(.115,.122,.134)),box((0,.022,.16),(.070,.0185,.09),.010))
+    ad(H(v),(.33,.35,.35),.38,.75,0,.003,1.,1.5);ad(H(inter(ell((0,-.005,.020),(.121,.128,.141)),box((0,.022,.13),(.076,.024,.07),.008))),(.85,.52,.10),.08,.3,5,.003)
+    ad(H(U(*[cyl((sx*.108,.058,.040),(sx*.138,.058,.040),.021,.004) for sx in(1,-1)],box((0,.090,.128),(.024,.012,.016),.004,rot(-25)))),BLK,.5,.5,0,.0026,.9)
+    ad(H(U(*[box((x,-.062,.155),(.004,.016,.012),.002) for x in(-.030,-.015,0,.015,.030)])),BLK,.7,0,0,.0024)
+def caschetto(ad,H):
+    "elmetto giallo da cantiere con lampada: si vede da tutta la mappa"
+    he=ell((0,.055,-.010),(.122,.112,.142));cav=ell((0,.040,-.010),(.110,.108,.130))
+    brim=inter(ell((0,.050,.012),(.143,.040,.182)),box((0,.052,.01),(.2,.0065,.2),.004))
+    ad(H(cut(U(inter(he,half((0,-1,0),-.045)),brim,*[cap((x,.163-abs(x)*.22,-.085),(x,.163-abs(x)*.22,.065),.010) for x in(-.034,0,.034)],k=.008),cav)),YEL,.38,0,0,.003,.35,1.6)
+    ad(H(U(box((0,.098,.130),(.026,.020,.016),.006,rot(-20)),tor((0,.074,-.010),(0,1,0),.124,.006,(1,1,1.15)))),BLK,.7,0,0,.0026,.5)
+    ad(H(cyl((0,.102,.143),(0,.106,.151),.0165,.002)),(1.,.95,.75),.1,0,5,.002)
+def cappuccio(ad,H):
+    "cappuccio di iuta sfrangiato"
+    he=U(ell((0,.045,-.022),(.138,.142,.158)),ell((0,-.075,-.045),(.150,.120,.130)),k=.05);cav=U(ell((0,.000,.030),(.100,.088,.160)),ell((0,-.06,.09),(.088,.115,.14)),k=.03)
+    ad(H(disp(cut(he,cav),lambda p:.010*noise(p,26.)+.005*noise(p,60.),.015)),MOSS,.97,0,2,.0038,.15,1.4)
+def frange(ad,pts,seed=3):
+    "strisce di tela che pendono dai punti dati; tre colori"
+    g=np.random.default_rng(seed);out=[[],[],[]]
+    for i,(p,n) in enumerate(pts):
+        n=norm(n);d=norm(A(*(g.uniform(-.5,.5,3)))+A(0,-1.1,0)+n*.25);L=g.uniform(.045,.085);p=A(*p)
+        out[i%3].append(cone(p+n*.004,p+d*L,g.uniform(.010,.015),.004))
+    for o,c in zip(out,(STRAW,MOSS,(.38,.36,.20))): ad(U(*o),c,.97,0,2,.0042,.1,1.3)
+def mantello(ad,H,pel,chs,kn):
+    "mantella ghillie su spalle e schiena: niente zaino, solo sagoma sfrangiata"
+    y1=chs[1]+.245;y0=pel[1]-(.02 if kn else .24);c=A(chs[0],0,chs[2]-.005)
+    def f(p):
+        t=np.clip((y1-p[...,1])/(y1-y0),0,1);rx=.125+.175*np.sqrt(np.clip(t*2.2,0,1))+.035*t;rz=.105+.125*np.sqrt(np.clip(t*3,0,1))+.05*t
+        x=(p[...,0]-c[0])/rx;z=(p[...,2]-c[2])/rz;r=np.sqrt(x*x+z*z)+1e-6;an=np.arctan2(p[...,0]-c[0],-(p[...,2]-c[2]))
+        w=.012*np.sin(an*13+t*2)*t;d=np.abs(r-1)*np.minimum(rx,rz)*.9-.0075-w*.4
+        lim=2.05-1.0*np.clip(t*1.5,0,1);e=(np.abs(an)-lim)*.18
+        hem=y0+.045*np.abs(np.sin(an*7.3))+.03*np.sin(an*17.);return np.maximum(np.maximum(d,e),np.maximum(hem-p[...,1],p[...,1]-y1))
+    ad(disp(S(f,A(c[0]-.35,y0-.02,c[2]-.32),A(c[0]+.35,y1+.01,c[2]+.28)),lambda p:.006*noise(p,30.),.01),(.31,.32,.16),.97,0,2,.0055,.15,1.3)
+    pts=[];g=np.random.default_rng(7)
+    for i in range(66):
+        t=g.uniform(.05,.92);an=g.uniform(-1,1)*(1.9-.9*min(1,t*1.5));rx=.13+.175*min(1,(t*2.2))**.5+.035*t;rz=.11+.125*min(1,t*3)**.5+.05*t
+        n=A(np.sin(an),.2,-np.cos(an));pts.append(((c[0]+np.sin(an)*rx,y1-t*(y1-y0),c[2]-np.cos(an)*rz),n))
+    frange(ad,pts)
+    hp=[];
+    for i in range(24):
+        an=g.uniform(-2.1,2.1);el=g.uniform(-.1,1.2);n=A(np.sin(an)*np.cos(el),np.sin(el),-np.cos(an)*np.cos(el));hp.append((n*A(.138,.142,.158)+A(0,.045,-.022),n))
+    frange(lambda sd,*a:ad(H(sd),*a),hp,11)
+
+# --- carico sulle spalle e corazza. T porta dal sistema del torace, B da quello dello zaino
+def zaino_medico(ad,B,T):
+    ad(B(disp(U(box((0,.0,-.070),(.145,.175,.070),.030),box((0,-.03,-.150),(.110,.115,.022),.016),k=.012),lambda p:.003*noise(p,22.),.006)),WHITE,.85,0,2,.004,.1,1.3)
+    ad(B(U(*[box((x,0,-.072),(.012,.179,.074),.02) for x in(-.122,.122)])),(.45,.10,.07),.9,0,2,.0032,.1)
+    ad(B(croce((0,-.03,-.174),.080,.027,.004)),GREEN,.7,0,0,.0026,.1)
+    ad(B(U(cap((-.13,.215,-.065),(.13,.215,-.065),.042),*[tor((x,.215,-.065),(1,0,0),.042,.005) for x in(-.075,.075)])),(.62,.60,.52),.95,0,2,.0035)
+    for sx in(1,-1): ad(B(croce((sx*.146,.02,-.072),.045,.015,.004,rot(0,90))),GREEN,.7,0,0,.0026,.1)
+def fascia_medico(ad,H,shL,eL,shR,eR):
+    band=lambda sd,k=0:ad(sd,WHITE,.9,0,2,.0028,.1)
+    for a_,e_ in((shL,eL),(shR,eR)):
+        u=norm(e_-a_);c=a_*.45+e_*.55;band(cut(cyl(c-u*.036,c+u*.036,.075,.006),cyl(c-u*.05,c+u*.05,.052)))
+    he=ell((0,.048,-.012),(.1155,.1215,.1365));ad(H(cut(inter(he,box((0,.105,-.012),(.2,.030,.2),.004)),ell((0,.048,-.012),(.110,.116,.131)))),WHITE,.85,0,0,.0028,.15,1.4)
+    for sx in(1,-1): ad(H(croce((sx*.1085,.105,-.012),.026,.0085,.006,rot(0,90,0))),GREEN,.7,0,0,.002,.1)
+def corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel):
+    P=(.25,.27,.27)
+    pl=U(box((0,.050,.205),(.150,.105,.026),.022),box((0,-.090,.200),(.128,.050,.024),.018),box((0,-.165,.185),(.110,.034,.020),.014),k=.004)
+    ad(T(pl),P,.45,.65,0,.0036,.9,1.5);ad(T(U(*[cyl((x,y,.228),(x,y,.235),.009,.002) for x in(-.125,.125) for y in(-.03,.13)])),STEEL,.35,.9,0,.0024,.8)
+    ad(T(box((0,.090,.232),(.060,.022,.004),.002)),(.6,.6,.6),.8,0,3,.0026,.2)
+    ad(T(cut(cone((0,.175,-.010),(0,.255,-.004),.165,.150),cone((0,.150,-.010),(0,.30,.0),.140,.132),box((0,.40,0),(.3,.115,.3),.01))),(.17,.18,.18),.6,.4,0,.004,.8)
+    for a_,e_,sg in((shL,eL,1),(shR,eR,-1)):
+        u=norm(e_-a_);o=norm(A(sg,.45,0)-u*np.dot(u,A(sg,.45,0))*.6)
+        # spallacci a lamelle: tre piastre sovrapposte che scendono sul braccio
+        f=norm(np.cross(o,u));R=np.stack([o,-u,f],1)
+        for j in range(3):
+            c=a_+u*(-.022+.050*j)+o*(.012-.004*j);q=xf(U(box((.040,0,0),(.050-.004*j,.036,.098-.007*j),.030)),R,c)
+            ad(cut(q,xf(box((.020,-.02,0),(.056-.004*j,.05,.086-.007*j),.026),R,c)),(P,(.21,.225,.225),(.17,.185,.185))[j],.55,.5,0,.0034,1.,1.4)
+        x=norm(A(sg,.35,.1));ad(xf(box((.103,-.0,0),(.004,.020,.045),.003),R,a_-u*.022),(.6,.6,.6),.8,0,3,.0028,.2)
+    for h_,k_,sg in((hipL,kL,1),(hipR,kR,-1)):
+        u=norm(k_-h_);f=norm(A(0,0,1)-u*u[2] if abs(u[2])<.8 else A(0,1,0)-u*u[1]);R=np.stack([np.cross(-u,f),-u,f],1);ad(box(h_*.50+k_*.50+f*.088,(.066,.105,.013),.012,R),(.20,.215,.215),.5,.6,0,.0034,.9)
+    ad(U(box(pel+A(0,-.075,.150),(.075,.080,.012),.012)),(.20,.215,.215),.5,.6,0,.0034,.9)
+    # cassa munizioni rigida sulla schiena
+    ad(B(U(box((0,.005,-.070),(.150,.150,.070),.012),box((0,.160,-.070),(.140,.016,.062),.006))),(.24,.27,.15),.6,.2,0,.0038,.8,1.3)
+    ad(B(U(*[box((x,.0,-.070),(.010,.156,.075),.004) for x in(-.095,.095)],box((0,.165,-.144),(.030,.018,.006),.003))),BLK,.6,.2,0,.0032,.7)
+    ad(B(box((0,.02,-.143),(.055,.030,.004),.002)),(.78,.62,.12),.8,0,0,.0028,.4)
+def nastro(ad,p0,p1,p2):
+    "nastro di munizioni dalla cassa all'arma"
+    p0,p1,p2=(np.asarray(q,F) for q in(p0,p1,p2));c=lambda t:(1-t)**2*p0+2*t*(1-t)*p1+t*t*p2;o=[]
+    for i in range(26):
+        t=i/25;d=norm(c(min(1,t+.02))-c(max(0,t-.02)));x=norm(np.cross(d,(.2,1,.1)));o.append(cap(c(t)-x*.022,c(t)+x*.022,.0068))
+    ad(U(*o),BRASS,.3,.9,0,.0032,.6)
+def zaino_genio(ad,B,T):
+    ad(B(disp(box((0,-.005,-.060),(.125,.150,.060),.022),lambda p:.003*noise(p,24.),.006)),(.36,.28,.14),.93,0,2,.004,.15,1.2)
+    ad(B(U(*[box((x,.0,-.062),(.007,.156,.064),.003) for x in(-.07,.07)])),BLK,.9,0,2,.0032,.1)
+    # pala: manico di legno in diagonale, lama in alto oltre la spalla
+    a_,b_=A(.075,-.24,-.145),A(-.125,.40,-.105);u=norm(b_-a_);f=norm(A(0,.05,-1)-u*np.dot(u,A(0,.05,-1)));R=np.stack([np.cross(u,f),u,f],1);c=b_+u*.085
+    ad(B(cap(a_,b_,.0135)),WOOD,.75,0,0,.0032,.5);ad(B(cap(a_-R[:,0]*.042,a_+R[:,0]*.042,.013)),WOOD,.75,0,0,.0032,.5)
+    bl=xf(U(box((0,0,0),(.074,.066,.0065),.006),ell((0,.060,0),(.074,.085,.0075)),box((0,-.066,0),(.074,.007,.013),.004),cone((0,-.10,0),(0,.05,.0),.019,.009),k=.006),R,c)
+    ad(B(bl),(.42,.45,.48),.4,.75,0,.003,1.,1.6)
+    # matassa di cavo arancione e mine a disco
+    ad(B(U(*[tor((.045,-.035+.0,-.135-.012*i),(0,0,1),.068-.004*(i%2),.0095) for i in range(3)])),ORA,.6,0,0,.0034,.1,1.3)
+    for i in range(2): ad(B(U(cyl((0,-.205-.038*i,-.065),(0,-.172-.038*i,-.065),.092,.006),cyl((0,-.172-.038*i,-.065),(0,-.166-.038*i,-.065),.040,.003))),(.27,.30,.14) if i else (.32,.35,.17),.6,.2,0,.0036,.7)
+    # bretelle ad alta visibilita
+    for sx in(1,-1): ad(T(strap([(sx*.088,-.02,.158),(sx*.090,.135,.150),(sx*.100,.212,.075),(sx*.100,.232,.0),(sx*.092,.200,-.095)],[A(0,.1,1),A(0,.5,1),A(0,1,.5),A(0,1,-.3)],.040,.012)),YEL,.75,0,0,.0032,.2)
+    # tenaglia al fianco
+    ad(T(U(cap((-.165,-.10,.055),(-.170,-.27,.060),.010),cap((-.165,-.10,.055),(-.195,-.27,.045),.010))),(.75,.10,.05),.5,0,0,.003,.4)

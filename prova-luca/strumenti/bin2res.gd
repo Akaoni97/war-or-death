@@ -16,7 +16,10 @@ func _init() -> void:
 		var a := []; a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = nn; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_TEX_UV2] = u2
 		a[Mesh.ARRAY_INDEX] = b.slice(8 + n * 56, 8 + n * 56 + m * 4).to_int32_array()
-		var mesh := ArrayMesh.new(); mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		# versioni leggere automatiche: Godot le usa da sole quando il modello e piccolo sullo schermo
+		var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a); im.generate_lods(60.0, 25.0, [])
+		var mesh := im.get_mesh(); var lods := PackedInt32Array()
+		for k in im.get_surface_lod_count(0): lods.append(im.get_surface_lod_indices(0, k).size() / 3)
 		ResourceSaver.save(mesh, "res://meshes/" + f.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
-		print(f, " tri ", m / 3)
+		print(f, " tri ", m / 3, " versioni leggere ", lods)
 	quit()
