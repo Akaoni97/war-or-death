@@ -17,9 +17,10 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Kael | Regole coordinamento IN-CORSO/branch (IN-CORSO.md, REGOLE.md, AGENTS.md, CLAUDE.md) | main (docs) | Fatto 21/12/2026 | Protocollo anti-pestaggio su richiesta di Nicholas |
 | Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Fatto 21/12/2026 | Nessun codice di gioco |
 | Claude | Regole prima fetta, passo 1 (nuovi file in scripts/rules/ e tests/; nessun file esistente) | claude/regole | Fatto 21/12/2026 | Mergiato in main con PR #2 (merge ba53a2f) su ok di Nicholas, verificato da Kael 16/16 test. Solo logica e test headless; vista/HUD passo 2 |
-| Claude | Vista e comandi prima fetta, passo 2 (scripts/main.gd, scenes/main.tscn, project.godot; nuovi: scripts/view/, scenes/hud.tscn, tests/test_view.gd) | claude/vista | In corso 21/12/2026 | Due giocatori sullo stesso PC. CPU NON inclusa ne prenotata |
+| Claude | Vista e comandi prima fetta, passo 2 | claude/vista | Pausa 21/12/2026 | Prenotazione superata: Nicholas ha assegnato la vista a Kael (vedi Decisioni). Claude fermo su quest'area |
 | Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | Fatto 21/12/2026 | Rinumerazione 1-8, nessun cambio di contenuto |
 | Kael | Registrazione specialita approvate (docs/design.md, IN-CORSO.md) | main (docs) | Fatto 21/12/2026 | Decisione Nicholas: 5 base + pistola curativa del medico |
+| Kael | Vista e HUD prima fetta, passo 2 (scripts/main.gd, scenes/main.tscn, project.godot; nuovi: scripts/view/board_view.gd, scripts/view/unit_view.gd, scripts/view/hud.gd, scripts/view/cpu_player.gd, tests/test_view.gd) | kael/vista-hud | In corso 21/12/2026 | Assegnata da Nicholas a Kael. Partita vs CPU minima + 2 giocatori stesso PC con schermata passa-il-PC. scripts/rules/ intoccabile |
 
 ## Decisioni prese
 
@@ -27,6 +28,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026 Nicholas: repo **pubblica** (privata dava 404 alle AI della squadra). Lettura libera per tutti, scrittura solo collaboratori invitati.
 - 21/12/2026 Nicholas: **5 specialita approvate** - Assalto (Irrruzione), Medico (cura/rianima + **pistola curativa** che spara ai compagni per restituire vita), Pesante corazzato (Copertura mobile/Overwatch), Cecchino/Ricognitore (Marca), Genio/Sabotatore (mine/barricate/fumogeni). Dettaglio in docs/design.md.
 - 21/12/2026 Nicholas (risposte in chat a Claude), regole della prima fetta: turni a squadra intera; sparo a percentuale; muri sottili sul bordo delle celle; nebbia di guerra; 2 azioni per operatore a round con un solo tiro; vita 4, danno 2, 1 in copertura; vittoria per eliminazione, oppure dopo 15 round a chi ha piu vita totale. Movimento per azione: medico 4, leggero 3, pesante 2. Gittata: leggero 3, pesante 4, cecchino 5.
+- 21/12/2026 Nicholas: la vista/HUD del passo 2 la costruisce Kael ("La vista la costruisci tu, Kael"), superando la prenotazione precedente di Claude sulla stessa area.
 - 21/12/2026 ok in chat alla proposta di architettura (docs/proposta-architettura.md): gittata medico 3; movimento cecchino 3; quinto operatore con movimento 3 e gittata 3 ("leggero" = Assalto, quinto = Genio, secondo le 5 specialita approvate); probabilita di colpire 75% fissa, la copertura riduce solo il danno. Nella prima fetta nessuna abilita speciale.
 
 ## Da decidere insieme
