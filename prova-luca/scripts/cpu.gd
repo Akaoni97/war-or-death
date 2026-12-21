@@ -1,0 +1,67 @@
+class_name Cpu
+extends RefCounted
+## Avversario. Nasce da CpuPlayer di Kael (scripts/view/cpu_player.gd), con una differenza:
+## misura le distanze a piedi, porte comprese, perche su questa mappa in linea d'aria si finisce contro i muri.
+## Rispetta la nebbia: ragiona solo sui nemici in vista o su dove li ha visti l'ultima volta.
+var team: int
+var patrol: Array[Vector2i]
+var _last_seen := {}
+var _leg := 0
+
+func _init(cpu_team: int, patrol_points: Array[Vector2i]) -> void:
+	team = cpu_team; patrol = patrol_points
+
+func choose(battle: Battle) -> Dictionary:
+	var best := {type = "end_turn"}
+	if battle.is_over or battle.current_team != team: return best
+	var foes := battle.visible_enemies(team)
+	for f in foes: _last_seen[f.id] = f.cell
+	var goals: Array[Vector2i] = []
+	for f in foes: goals.append(f.cell)
+	if goals.is_empty():
+		for id: int in _last_seen.keys():
+			var c: Vector2i = _last_seen[id]
+			# Se la casella e in vista e vuota, la traccia e fredda.
+			if not battle.get_unit(id).is_alive() or battle.living(team).any(func(u: Unit) -> bool: return battle.board.has_line_of_sight(u.cell, c)): _last_seen.erase(id)
+			else: goals.append(c)
+	if goals.is_empty():
+		if battle.living(team).any(func(u: Unit) -> bool: return (u.cell - patrol[_leg]).length_squared() <= 9): _leg = (_leg + 1) % patrol.size()
+		goals.append(patrol[_leg])
+	var walk := distances(battle.board, goals)
+	var best_score := 0.05
+	for u in battle.living(team):
+		if u.ap < 1: continue
+		if not u.has_shot:
+			for f in foes:
+				var pv := battle.preview_shot(u, f)
+				if not pv.is_empty() and _shot(pv.damage, f) + 0.4 > best_score: best_score = _shot(pv.damage, f) + 0.4; best = {type = "shoot", unit = u.id, target = f.id}
+		var here := _value(battle, u, u.cell, foes, walk, u.ap)
+		for c: Vector2i in battle.reachable(u):
+			if c == u.cell: continue
+			var gain := _value(battle, u, c, foes, walk, u.ap - 1) - here
+			if gain > best_score: best_score = gain; best = {type = "move", unit = u.id, to = c}
+	return best
+
+func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
+	var reach: int = Unit.REACH[u.role]
+	var v := -maxf(float(walk.get(c, 60)), reach - 1.0) * 0.2; var shot := 0.0
+	for f in foes:
+		var d2 := (f.cell - c).length_squared(); var sees := b.board.has_line_of_sight(c, f.cell); var fr: int = Unit.REACH[f.role]
+		if sees and d2 <= reach * reach and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(1 if b.board.is_covered(f.cell, c) else 2, f))
+		if sees and d2 <= fr * fr: v -= 0.3 if b.board.is_covered(c, f.cell) else 0.65
+	return v + shot * 0.9
+
+func _shot(damage: int, f: Unit) -> float:
+	return Battle.HIT_CHANCE / 100.0 * (damage + (3.0 if damage >= f.hp else 0.0)) + (Unit.MAX_HP - f.hp) * 0.15
+
+## Passi a piedi da ogni casella alla meta piu vicina.
+static func distances(board: Board, goals: Array[Vector2i]) -> Dictionary:
+	var out := {}; var line: Array[Vector2i] = []
+	for g in goals: out[g] = 0; line.append(g)
+	var i := 0
+	while i < line.size():
+		var c := line[i]; i += 1
+		for d in Board.DIRS:
+			var n := c + d
+			if not out.has(n) and board.is_walkable(n) and not board.has_wall(c, n): out[n] = out[c] + 1; line.append(n)
+	return out
