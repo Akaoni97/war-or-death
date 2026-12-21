@@ -16,7 +16,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 | Kael | Seed repo: scheletro Godot + documenti di partenza | main (seed) | Fatto 21/12/2026 | Griglia/coperture/5v5 segnaposto, nessun gameplay a turni ancora |
 | Kael | Regole coordinamento IN-CORSO/branch (IN-CORSO.md, REGOLE.md, AGENTS.md, CLAUDE.md) | main (docs) | Fatto 21/12/2026 | Protocollo anti-pestaggio su richiesta di Nicholas |
 | Claude | Architettura prima fetta a turni (solo docs/proposta-architettura.md) | claude/confident-lamport-dcprd3 | Proposta pronta 21/12/2026, attesa ok Nicholas | Nessun codice di gioco; i file di codice si prenotano a parte dopo l'ok |
-| Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | In corso 21/12/2026 | Solo rinumerazione 1-8, nessun cambio di contenuto |
+| Kael | Correzione numerazione REGOLE.md (segnalata da Claude) | main (docs) | Fatto 21/12/2026 | Rinumerazione 1-8, nessun cambio di contenuto |
 
 ## Decisioni prese
 
