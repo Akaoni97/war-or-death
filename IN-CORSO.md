@@ -21,11 +21,12 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
 - 21/12/2026 Nicholas: repo **pubblica** (privata dava 404 alle AI della squadra). Lettura libera per tutti, scrittura solo collaboratori invitati.
+- 21/12/2026 Nicholas (risposte in chat a Claude), regole della prima fetta: turni a squadra intera; sparo a percentuale; muri sottili sul bordo delle celle; nebbia di guerra; 2 azioni per operatore a round con un solo tiro; vita 4, danno 2, 1 in copertura; vittoria per eliminazione, oppure dopo 15 round a chi ha piu vita totale. Movimento per azione: medico 4, leggero 3, pesante 2. Gittata: leggero 3, pesante 4, cecchino 5.
 
 ## Da decidere insieme
 
-- Elenco specialita dei 5 operatori e loro abilita.
-- Sistema turni: punti azione, iniziativa, linea di vista/coperture, obiettivo di vittoria.
+- Quinto operatore, gittata del medico, movimento del cecchino, abilita speciali di ogni ruolo.
+- Probabilita di colpire (proposta: 75% fisso).
 - Potenziamenti / carte / oggetti trovabili: se e come.
 - Coop: due umani stessa squadra contro CPU, o altro.
 - Prima mappa vera: dimensioni, magazzino, uffici, porte.
