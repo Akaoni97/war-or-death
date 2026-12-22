@@ -2,7 +2,7 @@
 
 Campioni in `prova-luca/assets/audio/effetti/`, agganciati da `prova-luca/scripts/audio_gioco.gd`.
 
-Preparato 2026-12-22. Tutti i file: OGG Vorbis mono 44,1 kHz, normalizzati a picco
+Preparato 2026-12-22, fix ritardo spari 22/12 sera (playtest Nicholas). Tutti i file: OGG Vorbis mono 44,1 kHz, normalizzati a picco
 con headroom (spari ≈ −3 dB, passi/UI molto più bassi), fade anti-click in/out.
 Verifica ffprobe/volumedetect su ogni file (durata/canali/picco nel report).
 Nessun TTS, nessuno sparo sintetizzato: gli spari derivano da registrazioni reali.
@@ -35,12 +35,19 @@ spari: kurt via OpenGameArt, CC0".
 
 ## Per file
 
-### Spari (fonte 1, kurt CC0; varianti derivate pitch/EQ/eco; base = copia di _1)
-- `sparo_assalto.ogg` / `_1` / `_2`: sparo_pistola, pitch 1.00/0.94, highpass 60 Hz, eco breve 55/70 ms, taglio 0,95 s.
-- `sparo_medico.ogg` / `_1` / `_2`: sparo_pistola, pitch 1.18/1.26 (più leggero/acuto), highpass 140 Hz, taglio 0,55 s.
-- `sparo_pesante.ogg` / `_1` / `_2`: sparo_potente, pitch 0.82/0.76, boost bassi 80–90 Hz +6/7 dB, eco 90/110 ms, taglio ~1,4 s.
-- `sparo_cecchino.ogg` / `_1` / `_2`: sparo_potente, pitch 0.96/1.02, eco lunga doppia 180|360 / 210|420 ms, 1,9 s.
-- `sparo_genio.ogg` / `_1` / `_2`: sparo_pistola, pitch 0.88/0.83, lowpass 6,5/5,8 kHz (ovattato), boost 100–110 Hz, eco breve, ~1,0 s.
+### Spari (fonte 1, kurt CC0; fix 22/12 sera)
+- Causa del ritardo: i sorgenti kurt hanno 0,14-0,24s di silenzio in testa;
+  il pitch-down della prima versione lo allungava a 0,5-1,35s prima del colpo.
+- Ricostruiti tagliando l'attacco a ~5ms dal colpo (verifica ffprobe: primo
+  campione sopra -35dB entro 10ms su tutti gli spari), pitch con rubberband
+  (niente ritardo da resample), eco magazzino corta, picchi -3,5..-7,7 dB.
+- `sparo_assalto_1/2`: sparo_pistola pitch 1.00/0.96, eco 60ms, 0,55/0,58s.
+- `sparo_medico_1/2`: sparo_pistola pitch 1.12/1.18 (SMG leggero), 0,40/0,36s.
+- `sparo_pesante_1/2`: sparo_potente pitch 0.88/0.84, bassi +4dB, eco 90ms, 0,85/0,90s.
+- `sparo_cecchino_1/2`: sparo_potente pitch 0.97/1.00, eco 160/320ms, 1,10/1,05s.
+- `sparo_genio_1/2`: sparo_pistola pitch 0.85/0.81, lowpass 7kHz (shotgun), 0,65/0,68s.
+- Mix fix: passi -5dB, radio -5/-6dB, ambiente -5dB, selezione/UI/fine turno
+  ribassati, code tagliate con fade, volume effetti default 0,75.
 
 ### Impatti, passi, caduta (fonte 2, Kenney Impact CC0; caduta anche fonte 4)
 - `impatto_operatore.ogg`: impactPunch_heavy_001 + impactSoft_medium_000 (mix).

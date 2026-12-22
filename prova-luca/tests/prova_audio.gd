@@ -23,6 +23,18 @@ func _init() -> void:
 	var presenti: Array = audio.campioni_presenti()
 	print("campioni presenti: ", presenti.size(), "/27 ", presenti)
 	ok("campioni caricabili (tutti se binari in repo)", presenti.size() >= 20)
+	## Regressione 22/12: spari in ritardo per silenzio in testa (0,5-1,35s).
+	## Attacco immediato verificato con ffprobe (primo campione >-35dB <10ms);
+	## qui si guarda la durata: coi silenzi gli spari duravano 0,55-1,9s.
+	var dur_max := {"sparo_assalto_1": 0.7, "sparo_assalto_2": 0.7,
+		"sparo_medico_1": 0.5, "sparo_medico_2": 0.5,
+		"sparo_genio_1": 0.8, "sparo_genio_2": 0.8,
+		"sparo_pesante_1": 1.0, "sparo_pesante_2": 1.0,
+		"sparo_cecchino_1": 1.2, "sparo_cecchino_2": 1.2,
+		"impatto_operatore": 0.45, "impatto_copertura": 0.3}
+	for n in dur_max:
+		var st: AudioStream = audio._stream(n)
+		ok("attacco immediato " + n, st != null and st.get_length() <= dur_max[n])
 	## Eventi chiamabili senza crash, anche con posizioni.
 	audio.sparo(0, Vector3(3, 0, 8), Vector3(12, 0, 9))
 	audio.sparo(3, Vector3(20, 0, 8), Vector3(12, 0, 9), false)

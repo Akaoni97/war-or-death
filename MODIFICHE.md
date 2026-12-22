@@ -43,6 +43,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: giudizio visivo Nicholas sullo screenshot, poi click GIOCA/AGGIORNA e aggiornamento vero dal nuovo zip launcher
 - **Note/rischi**: zip candidato preparato fuori repo, non sovrascrive quello pubblicato finche' Nicholas non approva screenshot e merge
 
+### 2026-12-22 18:09 - Fix audio urgente: spari in ritardo e inascoltabili
+- **Chi**: Nicholas (playtest) + Kael
+- **PR/commit**: PR #18
+- **Cosa e cambiato**: causa trovata: silenzio in testa nei campioni sparo 0,5-1,35s prima del colpo. Spari ricostruiti dai sorgenti reali CC0 con attacco entro 10ms, eco magazzino corta, picchi coerenti tra ruoli; passi/radio/ambiente/UI ribassati, code tagliate, volume effetti default 0,75.
+- **File/aree**: `prova-luca/assets/audio/effetti/` (34 ogg sostituiti), `prova-luca/scripts/audio_gioco.gd`, `prova-luca/tests/prova_audio.gd`, `docs/CREDITI-AUDIO.md`. NON tocca partita.gd/pedina.gd (Claude effetti visivi PR #19, integrati nel merge).
+- **Test**: Godot 4.8 headless verdi dopo integrazione main: prova_audio (guardia attacco immediato), regole, partite, carte, carte_schermo, impostazioni, ruoli, effetti, verifica_menu, smoke menu/bozza/main; ascolto Nicholas MANUAL TEST REQUIRED.
+- **Da provare**: spari immediati e credibili per ruolo, passi/radio/ambiente sotto.
+- **Note/rischi**: restano 2 registrazioni reali kurt per 5 ruoli (pitch/EQ/eco).
+
 ### 2026-12-22 13:12 - Audio di gioco completo: spari, passi, radio, colpi
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #16, merge `8f26442`

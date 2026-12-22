@@ -7,7 +7,7 @@ const DIR := "res://assets/audio/effetti/"
 var CFG := "user://opzioni.cfg" ## sovrascrivibile nei test
 const POOL := 12
 const RUOLI := ["assalto", "medico", "pesante", "cecchino", "genio"] ## ordine Unit.Role
-var volume := 0.85 ## 0..1, dal menu opzioni
+var volume := 0.75 ## 0..1, dal menu opzioni
 var muto := false
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
@@ -23,7 +23,7 @@ func _ready() -> void:
 		AudioServer.set_bus_send(i, "Master")
 	var cfg := ConfigFile.new()
 	if cfg.load(CFG) == OK:
-		volume = clampf(float(cfg.get_value("audio", "volume_effetti", 0.85)), 0.0, 1.0)
+		volume = clampf(float(cfg.get_value("audio", "volume_effetti", 0.75)), 0.0, 1.0)
 		muto = bool(cfg.get_value("audio", "effetti_muti", false))
 	for k in POOL:
 		var p := AudioStreamPlayer.new()
