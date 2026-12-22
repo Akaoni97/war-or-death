@@ -25,23 +25,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-22 18:09 - Fix audio urgente: spari in ritardo e inascoltabili
-- **Chi**: Nicholas (playtest) + Kael
-- **PR/commit**: branch `kael/fix-audio-ritardo` (PR da mergiare dopo upload binari)
-- **Cosa e cambiato**: causa trovata: silenzio in testa nei campioni sparo
-  0,5-1,35s prima del colpo (sorgenti kurt con silenzio iniziale allungato dal
-  pitch-down). Spari ricostruiti dai sorgenti reali CC0 con attacco entro
-  10ms, eco magazzino corta, picchi coerenti tra ruoli; passi/radio/ambiente/UI
-  ribassati, code tagliate, volume effetti default 0,75. Evento audio in
-  partita gia sincrono col tracer: il ritardo era tutto nei campioni.
-- **File/aree**: `prova-luca/assets/audio/effetti/` (34 ogg sostituiti),
-  `prova-luca/scripts/audio_gioco.gd` (default volume), `prova-luca/tests/prova_audio.gd`
-  (guardia anti-silenzio), `docs/CREDITI-AUDIO.md`. NON tocca partita.gd (Claude effetti).
-- **Test**: attacco misurato ffprobe su tutti i 34 file; prova_audio con controllo
-  durate spari; ascolto Nicholas MANUAL TEST REQUIRED.
-- **Da provare**: spari immediati e credibili per ruolo, passi/radio/ambiente sotto.
-- **Note/rischi**: restano 2 registrazioni reali kurt per 5 ruoli (pitch/EQ/eco).
-
 ### 2026-12-22 16:51 - Launcher immagine interattiva approvata da Nicholas
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #17, merge `399c1c9` (screenshot approvato da Nicholas 22/12 16:59)
@@ -50,6 +33,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: verifica_launcher OK 17/17, smoke headless exit 0, screenshot demo pronto e download 1280x720; click reali/FPS/download su PC Nicholas e Luca MANUAL TEST REQUIRED
 - **Da provare**: giudizio visivo Nicholas sullo screenshot, poi click GIOCA/AGGIORNA e aggiornamento vero dal nuovo zip launcher
 - **Note/rischi**: zip candidato preparato fuori repo, non sovrascrive quello pubblicato finche' Nicholas non approva screenshot e merge
+
+### 2026-12-22 18:09 - Fix audio urgente: spari in ritardo e inascoltabili
+- **Chi**: Nicholas (playtest) + Kael
+- **PR/commit**: PR #18
+- **Cosa e cambiato**: causa trovata: silenzio in testa nei campioni sparo 0,5-1,35s prima del colpo. Spari ricostruiti dai sorgenti reali CC0 con attacco entro 10ms, eco magazzino corta, picchi coerenti tra ruoli; passi/radio/ambiente/UI ribassati, code tagliate, volume effetti default 0,75.
+- **File/aree**: `prova-luca/assets/audio/effetti/` (34 ogg sostituiti), `prova-luca/scripts/audio_gioco.gd`, `prova-luca/tests/prova_audio.gd`, `docs/CREDITI-AUDIO.md`. NON tocca partita.gd/pedina.gd (Claude effetti visivi PR #19, integrati nel merge).
+- **Test**: Godot 4.8 headless verdi dopo integrazione main: prova_audio (guardia attacco immediato), regole, partite, carte, carte_schermo, impostazioni, ruoli, effetti, verifica_menu, smoke menu/bozza/main; ascolto Nicholas MANUAL TEST REQUIRED.
+- **Da provare**: spari immediati e credibili per ruolo, passi/radio/ambiente sotto.
+- **Note/rischi**: restano 2 registrazioni reali kurt per 5 ruoli (pitch/EQ/eco).
 
 ### 2026-12-22 13:12 - Audio di gioco completo: spari, passi, radio, colpi
 - **Chi**: Nicholas + Kael
