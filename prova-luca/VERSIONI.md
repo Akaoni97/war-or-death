@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## Menu tavolo di guerra - 22/12/2026
+
+- Menu principale nuovo: immagine intera del tavolo di guerra scelta da Nicholas, placche cliccabili con luce ambra, pannelli in acciaio e khaki. DeathMatch e cooperative in arrivo come prima.
+
 ## v0.13 - 22/12/2026 - DeathMatch
 
 - La modalità principale si chiama DeathMatch ed è la prima voce del menu: la tua squadra contro il computer.

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:01 - Menu principale tavolo di guerra
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/menu-tavolo-guerra` (PR da mergiare dopo caricamento immagine)
+- **Cosa e cambiato**: menu principale con immagine intera tavolo di guerra scelta da Nicholas (stile C, nessuna scritta black ops): diorama, radio, bussola, elmetto e lampada; le sei placche disegnate sono cliccabili con luce ambra e frecce+invio. Pannelli aiuto/opzioni/crediti/cooperativa in acciaio rivettato khaki/ambra sopra l'immagine. Funzioni v0.13 invariate: DeathMatch, cooperative IN ARRIVO, FPS/grafica/audio, musica menu.
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu-tavolo-guerra.jpg`, `prova-luca/tests/prova_menu.gd`, `prova-luca/VERSIONI.md`
+- **Test**: Godot 4.8 verdi prova_menu, prova_interfaccia, prova_carte, prova_audio, prova_impostazioni; screenshot menu 1600x900 guardato.
+- **Da provare**: click sulle placche, pannelli e leggibilita sul PC di Nicholas e Luca (MANUAL TEST REQUIRED).
+- **Note/rischi**: le placche disegnate dicono GIOCA vs CPU e 2 GIOCATORI, le funzioni restano DeathMatch e pannello Cooperativa IN ARRIVO secondo la decisione v0.13: etichette da allineare se Nicholas vuole.
+
 ### 2026-12-22 21:05 - DeathMatch e la modalita principale (v0.13)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/deathmatch`
