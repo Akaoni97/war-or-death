@@ -4,6 +4,8 @@ extends Control
 ## poi lancia il gioco. Offline: se il gioco c'e' gia', si gioca lo stesso.
 
 const Agg := preload("res://scripts/aggiornamento.gd")
+## Sfondo scelto da Nicholas (22/12/2026): variante A «Squadra nella nebbia».
+const SFONDO: Texture2D = preload("res://assets/sfondo-a.jpg")
 const URL_RELEASE := "https://api.github.com/repos/Akaoni97/war-or-death/releases/latest"
 
 const BLU_NOTTE := Color(0.016, 0.031, 0.055)
@@ -396,91 +398,69 @@ func _gestisci_screenshot() -> void:
 
 
 # ------------------------------------------------------------------ sfondo vivo
+# Variante A «Squadra nella nebbia» (scelta di Nicholas, 22/12/2026):
+# artwork cinematografico a tutto schermo con respiro lento (Ken Burns),
+# velo scuro dove vive la UI, nebbia bassa alla deriva, polvere, vignetta.
+# Niente gru, niente cantiere.
 
 func _draw() -> void:
 	var dim := size
 	if dim.x < 10:
 		dim = Vector2(1280, 720)
-	# Cielo notturno a bande (gradiente freddo).
-	for i in 48:
-		var t := float(i) / 47.0
-		var c := BLU_NOTTE.lerp(Color(0.05, 0.11, 0.2), t)
-		if t > 0.72:
-			c = c.lerp(Color(0.16, 0.11, 0.08), (t - 0.72) / 0.28 * 0.55)
-		draw_rect(Rect2(0, dim.y * t, dim.x, dim.y / 47.0 + 1), c)
-	# Luna / alone freddo.
-	draw_circle(Vector2(dim.x * 0.635, 72), 58, Color(0.55, 0.72, 0.95, 0.05))
-	draw_circle(Vector2(dim.x * 0.635, 72), 30, Color(0.75, 0.85, 1.0, 0.10))
-	draw_circle(Vector2(dim.x * 0.635, 72), 18, Color(0.88, 0.93, 1.0, 0.85))
-	# Sagome magazzino/container (deterministiche).
+	# Artwork cover-fit con zoom/pan lentissimi: la scena respira.
+	var tex_dim := SFONDO.get_size()
+	var scala := maxf(dim.x / tex_dim.x, dim.y / tex_dim.y)
+	scala *= 1.045 + 0.012 * sin(_tempo * 0.07)
+	var disegnata := tex_dim * scala
+	var origine := (dim - disegnata) / 2.0
+	origine.x += sin(_tempo * 0.05) * 10.0
+	origine.y += cos(_tempo * 0.04) * 5.0
+	draw_texture_rect(SFONDO, Rect2(origine, disegnata), false)
+	# Velo freddo generale: unifica artwork e pannelli.
+	draw_rect(Rect2(Vector2.ZERO, dim), Color(0.012, 0.03, 0.06, 0.18))
+	# Sfumatura sinistra: titolo e pulsante GIOCA sempre leggibili.
+	for i in 40:
+		var t := float(i) / 39.0
+		draw_rect(Rect2(dim.x * 0.62 * t, 0, dim.x * 0.62 / 39.0 + 1, dim.y),
+			Color(0.008, 0.02, 0.04, 0.55 * pow(1.0 - t, 1.6)))
+	# Sfumatura destra: pannello note leggibile.
+	for i in 24:
+		var t := float(i) / 23.0
+		draw_rect(Rect2(dim.x - dim.x * 0.36 * (1.0 - t), 0, dim.x * 0.36 / 23.0 + 1, dim.y),
+			Color(0.008, 0.02, 0.04, 0.42 * pow(t, 1.5)))
+	# Sfumatura basso: pannello stato e barra leggibili.
+	for i in 24:
+		var t := float(i) / 23.0
+		draw_rect(Rect2(0, dim.y - dim.y * 0.34 * (1.0 - t), dim.x, dim.y * 0.34 / 23.0 + 1),
+			Color(0.008, 0.02, 0.04, 0.62 * pow(t, 1.4)))
+	# Linea d'orizzonte arancione tenue sopra il pannello stato.
+	draw_rect(Rect2(0, dim.y - 176, dim.x, 1), Color(0.96, 0.51, 0.12, 0.22))
+	# Nebbia bassa alla deriva: bande morbide che scorrono piano.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 97
-	var base_y := dim.y - 190.0
-	var x := -30.0
-	while x < dim.x + 40:
-		var w := rng.randf_range(90, 210)
-		var h := rng.randf_range(90, 260)
-		var scuro := Color(0.025, 0.05, 0.09, 0.96)
-		draw_rect(Rect2(x, base_y - h, w, h + 190), scuro)
-		draw_rect(Rect2(x, base_y - h, w, 3), Color(0.4, 0.6, 0.9, 0.25))
-		# Finestre accese arancioni.
-		for fx in range(int(x) + 14, int(x + w) - 14, 26):
-			for fy in range(int(base_y - h) + 18, int(base_y) - 10, 34):
-				if rng.randf() < 0.34:
-					var tremolio := 0.75 + 0.25 * sin(_tempo * 2.0 + float(fx * 7 + fy))
-					draw_rect(Rect2(fx, fy, 11, 15), Color(1.0, 0.62, 0.22, 0.75 * tremolio))
-		x += w + rng.randf_range(6, 34)
-	# Gru da cantiere in silhouette.
-	var gx := dim.x * 0.40
-	draw_rect(Rect2(gx, base_y - 235, 8, 235), Color(0.02, 0.04, 0.07, 0.95))
-	draw_rect(Rect2(gx - 40, base_y - 243, 300, 7), Color(0.02, 0.04, 0.07, 0.95))
-	draw_line(Vector2(gx + 4, base_y - 278), Vector2(gx + 250, base_y - 243), Color(0.02, 0.04, 0.07, 0.9), 3)
-	draw_line(Vector2(gx + 4, base_y - 278), Vector2(gx - 36, base_y - 243), Color(0.02, 0.04, 0.07, 0.9), 3)
-	draw_rect(Rect2(gx, base_y - 282, 8, 42), Color(0.02, 0.04, 0.07, 0.95))
-	draw_line(Vector2(gx + 225, base_y - 243), Vector2(gx + 225, base_y - 262), Color(0.5, 0.65, 0.9, 0.35), 2)
-	draw_rect(Rect2(gx + 192, base_y - 262, 66, 30), Color(0.05, 0.09, 0.15, 0.97))
-	draw_rect(Rect2(gx + 192, base_y - 262, 66, 3), Color(0.96, 0.51, 0.12, 0.65))
-	var lampeggio := 0.5 + 0.5 * sin(_tempo * 2.4)
-	draw_circle(Vector2(gx + 4, base_y - 286), 5, Color(1, 0.3, 0.25, 0.35 + 0.65 * lampeggio))
-	# Container impilati in primo piano.
-	var colori_container := [Color(0.10, 0.16, 0.26), Color(0.16, 0.10, 0.07), Color(0.07, 0.13, 0.20)]
-	var rng3 := RandomNumberGenerator.new()
-	rng3.seed = 55
-	var cx := -20.0
-	while cx < dim.x:
-		var cw := rng3.randf_range(120, 190)
-		var livelli := rng3.randi_range(1, 3)
-		for lv in livelli:
-			var cy := base_y + 58 - 34.0 * float(lv + 1)
-			var cc: Color = colori_container[rng3.randi_range(0, 2)]
-			draw_rect(Rect2(cx, cy, cw, 32), Color(cc, 0.97))
-			draw_rect(Rect2(cx, cy, cw, 2), Color(0.55, 0.7, 0.95, 0.28))
-			for nervo in range(int(cx) + 10, int(cx + cw) - 6, 16):
-				draw_rect(Rect2(nervo, cy + 4, 3, 24), Color(0, 0, 0, 0.28))
-		cx += cw + rng3.randf_range(14, 60)
-	# Lampioni con cono di luce.
-	for lx in [0.16, 0.46, 0.68, 0.93]:
-		var px: float = dim.x * float(lx)
-		var py := base_y - 150.0
-		var flicker := 0.9 + 0.1 * sin(_tempo * 13.0 + lx * 40.0)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(px, py), Vector2(px - 95, base_y + 60), Vector2(px + 95, base_y + 60)]),
-			Color(1.0, 0.6, 0.2, 0.07 * flicker))
-		draw_circle(Vector2(px, py), 26, Color(1.0, 0.62, 0.22, 0.14 * flicker))
-		draw_circle(Vector2(px, py), 7, Color(1.0, 0.78, 0.42, 0.95))
-		draw_rect(Rect2(px - 2, py, 4, 150), Color(0.02, 0.04, 0.07))
-	# Terreno / piazzale.
-	draw_rect(Rect2(0, base_y + 58, dim.x, dim.y - base_y), Color(0.02, 0.035, 0.06, 0.98))
-	draw_rect(Rect2(0, base_y + 58, dim.x, 2), Color(0.96, 0.51, 0.12, 0.5))
-	# Polvere alla deriva.
+	for i in 26:
+		var base_x := rng.randf() * (dim.x + 520.0)
+		var velocita := rng.randf_range(7.0, 20.0)
+		var px := fmod(base_x + _tempo * velocita, dim.x + 520.0) - 260.0
+		var py := dim.y * rng.randf_range(0.52, 0.86) + sin(_tempo * 0.25 + float(i) * 1.7) * 7.0
+		var raggio := rng.randf_range(90.0, 210.0)
+		var alfa := rng.randf_range(0.016, 0.042)
+		for anello in 4:
+			var f := 1.0 - float(anello) * 0.22
+			draw_circle(Vector2(px, py), raggio * f, Color(0.62, 0.74, 0.92, alfa))
+	# Polvere / cenere alla deriva nel cono delle lampade.
 	var rng2 := RandomNumberGenerator.new()
 	rng2.seed = 1234
 	for i in 90:
 		var px: float = fmod(rng2.randf() * dim.x + _tempo * rng2.randf_range(6, 20), dim.x)
 		var py: float = rng2.randf() * dim.y * 0.85 + sin(_tempo + float(i)) * 6.0
-		draw_circle(Vector2(px, py), rng2.randf_range(1.0, 2.4), Color(0.8, 0.88, 1.0, 0.16))
-	# Vignetta.
+		draw_circle(Vector2(px, py), rng2.randf_range(1.0, 2.4), Color(0.85, 0.9, 1.0, 0.15))
+	# Vignetta cinematografica.
 	for i in 14:
-		var a := 0.028 * float(14 - i)
+		var a := 0.03 * float(14 - i)
 		draw_rect(Rect2(0, i * 6, dim.x, 6), Color(0, 0, 0, a))
 		draw_rect(Rect2(0, dim.y - (i + 1) * 6, dim.x, 6), Color(0, 0, 0, a))
+	for i in 10:
+		var a := 0.022 * float(10 - i)
+		draw_rect(Rect2(i * 7, 0, 7, dim.y), Color(0, 0, 0, a))
+		draw_rect(Rect2(dim.x - (i + 1) * 7, 0, 7, dim.y), Color(0, 0, 0, a))
