@@ -305,7 +305,11 @@ func _refresh() -> void:
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := battle.preview_shot(u, foe); info.text = "SPARA A %s: %d%%, danno %d%s" % [NAMES[foe.role].to_upper(), p.chance, p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
-	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ")]
+	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
+
+
+## Round di giubbotto rimasti: la barra blu in coda alla vita.
+func _giubbotto(u: UnitaCarte) -> int: return ceili(u.giubbotto / 2.0)
 
 
 func _effetti(u: UnitaCarte, prima := "") -> String:
@@ -313,7 +317,6 @@ func _effetti(u: UnitaCarte, prima := "") -> String:
 	if u.mira: t.append("MIRA")
 	if u.perforante: t.append("PERF")
 	if u.scatto > 0: t.append("SCATTO")
-	if u.giubbotto > 0: t.append("GIUB %d" % ceili(u.giubbotto / 2.0))
 	return prima + " ".join(t) if not t.is_empty() else ""
 
 
@@ -330,11 +333,12 @@ func _draw_over() -> void:
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
 		var s := rig.cam.unproject_position(p.position + Vector3(0, 1.55, 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
-		var n: String = NAMES[u.role] + _effetti(u, "  "); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var x0 := s.x - tot * 4.0
+		var n: String = NAMES[u.role] + _effetti(u, "  "); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var giub := _giubbotto(u); var lungo := tot * 8 + giub * 4; var x0 := s.x - lungo / 2.0
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
-		over.draw_rect(Rect2(x0 - 1, s.y - 1, tot * 8 + 1, 7), Color(0, 0, 0, 0.75))
+		over.draw_rect(Rect2(x0 - 1, s.y - 1, lungo + 1, 7), Color(0, 0, 0, 0.75))
 		for k in tot:
 			if k < p.hp or k >= u.max_hp: over.draw_rect(Rect2(x0 + k * 8, s.y, 7, 5), Color(0.55, 0.8, 1) if k >= u.max_hp else (Color(0.3, 0.9, 0.45) if p.hp > 2 else Color(1, 0.35, 0.2)))
+		for k in giub: over.draw_rect(Rect2(x0 + tot * 8 + k * 4, s.y, 3, 5), Stile.GIUBBOTTO)
 	if not _my_turn() or selected < 0 or in_uso >= 0: return
 	var a := battle.get_unit(selected); var up := Vector3(0, 0.05, 0)
 	if reach.has(hover):
@@ -356,7 +360,7 @@ func _scritta(t: String, dove: Vector2, col: Color, corpo: int) -> void:
 func _scheda(b: Unit) -> Dictionary:
 	var d := super(b); var u := b as UnitaCarte
 	if u == null: return d
-	d.vita_max = u.max_hp; d.scudo = u.scudo; d.carte = u.mano.map(func(c: int) -> Color: return CartaVista.colore(c)); d.carte_max = Carte.MANO_MASSIMA
-	if u.is_alive(): d.nota = "DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else ("SCUDO %d" % u.scudo if u.scudo > 0 else ""); d.nota_colore = Stile.VITA if u.role == Unit.Role.MEDIC else Stile.AZIONE
+	d.vita_max = u.max_hp; d.scudo = u.scudo; d.giubbotto = _giubbotto(u); d.carte = u.mano.map(func(c: int) -> Color: return CartaVista.colore(c)); d.carte_max = Carte.MANO_MASSIMA
+	if u.is_alive(): d.nota = "DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else ("SCUDO %d" % u.scudo if u.scudo > 0 else ("GIUBBOTTO %d" % d.giubbotto if d.giubbotto > 0 else "")); d.nota_colore = Stile.VITA if u.role == Unit.Role.MEDIC else Stile.AZIONE
 	elif u in battle.a_terra(u.team): d.nota = "A TERRA: %d" % mini(u.a_terra, Carte.A_TERRA_TURNI)
 	return d

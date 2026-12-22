@@ -10,6 +10,7 @@ const GRIGIO := Color(0.66, 0.70, 0.76)
 const FONDO := Color(0.035, 0.042, 0.052, 0.94)
 const AZIONE := Color(0.36, 0.74, 1.0)
 const VITA := Color(0.35, 0.90, 0.50)
+const GIUBBOTTO := Color(0.22, 0.46, 1.0)   # blu piu pieno dello scudo: protegge a tempo, non assorbe
 const POCA := Color(1.0, 0.36, 0.22)
 const ORO := Color(1.0, 0.76, 0.28)
 const SPENTO := Color(0.16, 0.18, 0.21)
@@ -71,7 +72,7 @@ static func tema() -> Theme:
 
 
 ## Il riquadro di un operatore: ritratto, nome, vita, azioni. Dati gia pronti, cosi vale per la partita base e per quella con le carte.
-## d: ruolo, squadra, numero, nome, vita, vita_max, scudo, azioni, scelto, sopra, nota, nota_colore, carte (colori), carte_max, velo (facoltativo: ha gia agito)
+## d: ruolo, squadra, numero, nome, vita, vita_max, scudo, azioni, scelto, sopra, nota, nota_colore, carte (colori), carte_max, velo (facoltativo: ha gia agito), giubbotto (facoltativo: round rimasti)
 static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	var k := mis.x / BASE.x; var vivo: bool = d.vita > 0; var luce := (Color(0.45, 0.46, 0.5) if d.get("velo", false) else Color.WHITE) if vivo else Color(0.32, 0.33, 0.36); var c: Color = SQUADRA[d.squadra] * luce; var r := Rect2(Vector2.ZERO, mis)
 	if d.scelto: bagliore(su, r, SQUADRA[d.squadra], 0.8)
@@ -91,5 +92,7 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	centro(su, TITOLI, nome, Vector2(150, 306) * k, corpo, CHIARO * luce)
 	if d.nota != "" : centro(su, PIANO, d.nota, Vector2(150, 392) * k, roundi(32 * k), d.nota_colore, 4)
 	if not vivo: return
-	var tot: int = maxi(d.vita_max + d.scudo, 1); var passo := 268.0 / tot; var su_y := 326 if d.nota != "" else 338
+	var tot: int = maxi(d.vita_max + d.scudo, 1); var giub: int = d.get("giubbotto", 0); var passo := 268.0 / (tot + giub * 0.5); var su_y := 326 if d.nota != "" else 338
 	for i in tot: su.draw_rect(Rect2(Vector2(16 + i * passo, su_y) * k, Vector2(passo - 5, 28) * k), AZIONE.lightened(0.15) if i >= d.vita_max else ((VITA if d.vita > 2 else POCA) if i < d.vita else SPENTO))
+	# giubbotto: una barra blu in coda alla vita, lunga mezza tacca per round rimasto
+	if giub > 0: su.draw_rect(Rect2(Vector2(16 + tot * passo, su_y) * k, Vector2(giub * 0.5 * passo - 5, 28) * k), GIUBBOTTO)

@@ -24,6 +24,9 @@ func _run() -> void:
 			ok("%s %s: tutto dentro e niente sovrapposto %s %s" % [scena.get_file(), mis, fuori.map(func(c: Control) -> Rect2: return r(c)), urti], fuori.is_empty() and urti.is_empty())
 		for u in g.battle.living(0):
 			var d: Dictionary = g._scheda(u); ok("riquadro %s: vita %d/%d" % [d.nome, d.vita, d.vita_max], d.vita == u.hp and d.vita_max >= u.hp and d.azioni == u.ap and d.numero == u.id % 5 + 1 and d.scelto == (u.id == g.selected))
+		if carte:
+			var x: UnitaCarte = g.battle.units[1]; x.giubbotto = Carte.GIUBBOTTO_ROUND * 2; ok("giubbotto: barra piena", g._scheda(x).giubbotto == Carte.GIUBBOTTO_ROUND and "GIUBBOTTO" in g._scheda(x).nota)
+			x.giubbotto = 1; ok("giubbotto: ultimo round ancora visibile", g._scheda(x).giubbotto == 1); x.giubbotto = 0; ok("giubbotto finito: niente barra", g._scheda(x).giubbotto == 0 and g._scheda(x).nota == "")
 		ok("round massimi giusti", g.round_max == (BattagliaCarte.ROUND_MASSIMI if carte else Battle.MAX_ROUNDS))
 		ok("FINE TURNO non pulsa finche ci sono azioni", not g._finito())
 		for u in g.battle.living(0): u.ap = 0
