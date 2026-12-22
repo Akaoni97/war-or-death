@@ -21,17 +21,17 @@ var _oro := Pedina.glow(Color(1, 0.72, 0.2), 1.5)
 var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 
 
-static func crea(tavola: TavolaCarte, sd: int) -> BattagliaCarte:
+static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE) -> BattagliaCarte:
 	var us: Array[Unit] = []
-	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, Battle.SQUAD[i], START[t][i]))
-	return BattagliaCarte.new(tavola, us, sd)
+	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, Battle.SQUAD[i], partenze[t][i]))
+	return BattagliaCarte.new(tavola, us, sd, 0, casse_mappa)
 
 
-static func crea_cpu(t: int) -> CpuCarte: return CpuCarte.new(t, make_cpu(t).patrol)
+static func crea_cpu(t: int, pattuglia: Array = []) -> CpuCarte: return CpuCarte.new(t, make_cpu(t, pattuglia).patrol)
 
 
 func _ready() -> void:
-	for c in Carte.CASSE: _segna(c)
+	for c in (map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE): _segna(c)
 	super()
 	if battle == null: _menu("DEATHMATCH", "%s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
 
@@ -47,7 +47,7 @@ func start(vs_cpu: bool) -> void:
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
-	busy = true; battle = crea(map.board, randi()); cpu = crea_cpu(1) if vs_cpu else null; scudi.clear()
+	busy = true; battle = crea(map.board, randi(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE); cpu = crea_cpu(1, map.pattuglia) if vs_cpu else null; scudi.clear()
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	busy = false; selected = -1; _show_side(true); _select_next()
 

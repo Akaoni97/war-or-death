@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:40 - Seconda mappa citta distrutta grande 48x36 (v0.16)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/mappa-citta`
+- **Cosa e cambiato**: seconda mappa enorme, quartiere intero dal layout delle foto di Nicholas (magazzino grande sinistra col piazzale, strada curva, diagonali incrociate, palazzine basse tetti marroni, parco centrale, incrocio basso; niente nomi reali). Interni combattibili con porte e divisori, macchine e furgoni distrutti come coperture, macerie, lampioni, alberi, strisce pedonali. Si sceglie dal menu di pausa in partita ("Mappa: ... (cambia)"), scelta salvata; vale per DeathMatch e Cooperativa. Simmetria rotazionale 180 gradi: partenze, casse e geometria specchiate, nessun vantaggio di lato.
+- **File/aree**: nuovo `prova-luca/mappe/mappa_citta.gd`, `mappe/mappa.gd` (dimensione/partenze/casse/pattuglia per mappa, scelta salvata), `mappe/arch.gdshader` (zone erba e marciapiede), agganci minimi `partita/partita.gd`, `partita_carte.gd`, `partita/camera.gd` (limiti e zoom 90), `carte/battaglia_carte.gd` (casse per mappa), nuovo `tests/prova_mappa_citta.gd`
+- **Test**: prova_mappa_citta ERRORI 0 (collegamento totale, simmetria, casse, 12 partite CPU vs CPU vittorie 7-5, round medio 15, scelta CPU max 27-42 ms); prova_regole/carte/partite/interfaccia/menu/coop/audio/impostazioni/ruoli/effetti ERRORI 0; screenshot panoramica e dettaglio guardati
+- **Da provare**: playtest Nicholas/Luca sulla citta: leggibilita, tempi di contatto, numeri, FPS grafica integrata con mappa grande
+- **Note/rischi**: nebbia calcolata entro raggio 18 caselle sulla citta per performance; selezione mappa nel menu principale da agganciare in futuro (ora in pausa)
+
 ### 2026-12-22 21:01 - Menu principale tavolo di guerra
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #27, branch `kael/menu-tavolo-guerra`

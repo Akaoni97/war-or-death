@@ -6,7 +6,7 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 const NAMES := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio"}
 const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
 const TEAM := ["BLU", "ROSSO"]
-var map := Mappa.new()
+var map := Mappa.crea()
 var rig := CameraTavolo.new()
 var effetti := Effetti.new()
 var battle: Battle
@@ -34,17 +34,18 @@ var cover_box := VBoxContainer.new()
 var select_ring := MeshInstance3D.new()
 var impostazioni := Impostazioni.new()
 
-static func make_battle(board: Board, sd: int) -> Battle:
+static func make_battle(board: Board, sd: int, partenze: Array = START) -> Battle:
 	var us: Array[Unit] = []
-	for t in 2: for i in 5: us.append(Unit.new(t * 5 + i, t, Battle.SQUAD[i], START[t][i]))
+	for t in 2: for i in 5: us.append(Unit.new(t * 5 + i, t, Battle.SQUAD[i], partenze[t][i]))
 	return Battle.new(board, us, sd)
 
-static func make_cpu(t: int) -> Cpu:
+static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
+	if not pattuglia.is_empty(): return Cpu.new(t, Array(pattuglia[t], TYPE_VECTOR2I, "", null))
 	var p: Array[Vector2i] = [Vector2i(12, 7), Vector2i(8, 8), Vector2i(3, 11)]; if t == 0: p = [Vector2i(8, 8), Vector2i(17, 8), Vector2i(20, 8)]
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(effetti); add_child(ui); _build_ui(); ui.add_child(impostazioni)
+	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); add_child(ui); _build_ui(); ui.add_child(impostazioni)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
@@ -57,7 +58,7 @@ func start(vs_cpu: bool) -> void:
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	game += 1; effetti.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
-	pieces.clear(); battle = make_battle(map.board, randi()); cpu = make_cpu(1) if vs_cpu else null; viewer = 0
+	pieces.clear(); battle = make_battle(map.board, randi(), map.partenze); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = 0
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
 		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); pieces.append(p)
@@ -354,7 +355,14 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true))
+		_button("Mappa: " + map.nome + " (cambia)", _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+
+func _cambia_mappa() -> void:
+	Mappa.imposta_scelta("magazzino" if map is MappaCitta else "citta")
+	var musica := get_node_or_null("/root/Musica")
+	if musica != null: musica.pending = 1
+	get_tree().reload_current_scene()
 
 func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
 	var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); cover_box.add_child(l); return l
