@@ -116,7 +116,11 @@ func impatto(pos: Vector3, dir: Vector3, cosa: String) -> void:
 # --- lanci
 
 ## Fa volare granata o fumogeno e aspetta che arrivi. Chi non si vede lancia dal buio: il punto di partenza non va svelato.
+## Chi mette in scena puo far muovere il braccio prima che l'oggetto parta: riceve il punto di partenza.
+var prima_del_lancio := Callable()
+
 func lancio(da: Vector3, a: Vector3, colore: Color) -> void:
+	if prima_del_lancio.is_valid(): await prima_del_lancio.call(da)
 	var g := Node3D.new(); var c := CapsuleMesh.new(); c.radius = 0.07; c.height = 0.2; c.radial_segments = 10; c.rings = 3
 	var corpo := MeshInstance3D.new(); corpo.mesh = c; corpo.material_override = _solido(colore, 0.3); g.add_child(corpo); var s := MeshInstance3D.new(); s.mesh = _cubo(Vector3(0.05, 0.05, 0.05)); s.position.y = 0.11; s.material_override = _solido(Color(0.7, 0.7, 0.7), 0.8); g.add_child(s)
 	g.position = da; add_child(g); var alto := 1.0 + da.distance_to(a) * 0.22
