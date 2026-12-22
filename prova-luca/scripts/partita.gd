@@ -28,6 +28,7 @@ var end_btn := Button.new()
 var cover := ColorRect.new()
 var cover_box := VBoxContainer.new()
 var select_ring := MeshInstance3D.new()
+var impostazioni := Impostazioni.new()
 
 static func make_battle(board: Board, sd: int) -> Battle:
 	var us: Array[Unit] = []
@@ -39,7 +40,7 @@ static func make_cpu(t: int) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(effetti); add_child(ui); _build_ui()
+	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(effetti); add_child(ui); _build_ui(); ui.add_child(impostazioni)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
@@ -308,7 +309,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _button(t: String, f: Callable) -> void:
 	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); cover_box.add_child(b)

@@ -14,7 +14,6 @@ var rifornite := {}                  # rifornimento -> modello sulla mappa
 var _mostra_tw: Tween
 var in_uso := -1              # carta scelta che aspetta un bersaglio
 var scudi := PackedInt32Array()   # scudo mostrato, al passo con le animazioni
-var impostazioni := Impostazioni.new()
 var segni := {}               # cassa -> riquadro luminoso a terra
 var _parato := 0
 var _etichetta := Label.new()
@@ -32,7 +31,7 @@ static func crea_cpu(t: int) -> CpuCarte: return CpuCarte.new(t, make_cpu(t).pat
 
 
 func _ready() -> void:
-	super(); ui.add_child(impostazioni)
+	super()
 	for c in Carte.CASSE: _segna(c)
 	_menu("WAR OR DEATH", "BOZZA CARTE %s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
 
@@ -231,12 +230,6 @@ func _pop(p: Vector3, s: String, c: Color) -> void:
 
 
 # --- interfaccia
-
-func _menu(head: String, sub: String, resume := false, swap := false) -> void:
-	super(head, sub, resume, swap)
-	if swap: return
-	_button("Impostazioni", impostazioni.apri); cover_box.move_child(cover_box.get_child(-1), -2)   # sopra "Esci"
-
 
 func _build_ui() -> void:
 	super()
