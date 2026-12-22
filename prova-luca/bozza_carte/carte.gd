@@ -45,23 +45,22 @@ const DARDO_GITTATA := 5
 const A_TERRA_TURNI := 2      # turni della squadra per arrivare a rianimare
 const RIANIMA_VITA := 3
 
-## costo = azioni dell'operatore che la gioca
+## costo = azioni dell'operatore che la gioca; valore e unita = il numero grande sulla carta
 const ELENCO := {
-	Id.MIRA: {nome = "Mira stabile", testo = "Prossimo tiro al 95%", costo = 1, su = Bersaglio.SE},
-	Id.PERFORANTE: {nome = "Perforante", testo = "Prossimo tiro ignora coperture e giubbotto", costo = 1, su = Bersaglio.SE},
-	Id.GRANATA: {nome = "Granata", testo = "2 danni in 3x3, amici compresi", costo = 1, su = Bersaglio.ZONA},
-	Id.FUMOGENO: {nome = "Fumogeno", testo = "Blocca la vista in 3x3 per 2 round", costo = 1, su = Bersaglio.ZONA},
-	Id.SCATTO: {nome = "Scatto", testo = "Prossimo movimento +3 caselle", costo = 0, su = Bersaglio.SE},
-	Id.PIASTRA: {nome = "Piastra", testo = "+2 scudo", costo = 1, su = Bersaglio.SE},
-	Id.KIT: {nome = "Kit medico", testo = "+2 vita a lui o a un vicino", costo = 1, su = Bersaglio.ALLEATO},
-	Id.DRONE: {nome = "Drone", testo = "Scopre i nemici in 5x5 per questo turno", costo = 1, su = Bersaglio.ZONA},
-	Id.GIUBBOTTO: {nome = "Giubbotto", testo = "Per 6 round i tiri fanno 1 danno", costo = 1, su = Bersaglio.SE},
+	Id.MIRA: {nome = "Mira stabile", valore = "%d%%" % MIRA_PERCENTO, unita = "DI COLPIRE", testo = "Vale per il prossimo tiro", costo = 1, su = Bersaglio.SE},
+	Id.PERFORANTE: {nome = "Perforante", valore = "%d" % Battle.DAMAGE, unita = "DANNI PIENI", testo = "Il prossimo tiro ignora coperture e giubbotto", costo = 1, su = Bersaglio.SE},
+	Id.GRANATA: {nome = "Granata", valore = "%d" % GRANATA_DANNO, unita = "DANNI IN AREA", testo = "Esplode in 3x3 e colpisce anche gli amici", costo = 1, su = Bersaglio.ZONA},
+	Id.FUMOGENO: {nome = "Fumogeno", valore = "%d" % FUMO_ROUND, unita = "ROUND DI FUMO", testo = "Blocca la vista in un'area 3x3", costo = 1, su = Bersaglio.ZONA},
+	Id.SCATTO: {nome = "Scatto", valore = "+%d" % SCATTO_CASELLE, unita = "CASELLE", testo = "Si aggiungono al prossimo movimento", costo = 0, su = Bersaglio.SE},
+	Id.PIASTRA: {nome = "Piastra", valore = "+%d" % PIASTRA_SCUDO, unita = "SCUDO", testo = "Assorbe i danni prima della vita", costo = 1, su = Bersaglio.SE},
+	Id.KIT: {nome = "Kit medico", valore = "+%d" % KIT_VITA, unita = "VITA", testo = "Per sé o per un compagno accanto", costo = 1, su = Bersaglio.ALLEATO},
+	Id.DRONE: {nome = "Drone", valore = "5x5", unita = "CASELLE VISTE", testo = "Scopre i nemici nell'area per questo turno", costo = 1, su = Bersaglio.ZONA},
+	Id.GIUBBOTTO: {nome = "Giubbotto", valore = "%d" % GIUBBOTTO_ROUND, unita = "ROUND PROTETTO", testo = "Ogni tiro subìto fa solo 1 danno", costo = 1, su = Bersaglio.SE},
 }
 
 
-static func testo(id: int, ruolo: int) -> String:
-	if id == Id.FUMOGENO and ruolo == Unit.Role.ENGINEER: return "Blocca la vista in 3x3 per %d round" % FUMO_ROUND_GENIO
-	return ELENCO[id].testo
+static func valore(id: int, ruolo: int) -> String:
+	return str(FUMO_ROUND_GENIO) if id == Id.FUMOGENO and ruolo == Unit.Role.ENGINEER else ELENCO[id].valore
 
 
 static func area(centro: Vector2i, raggio: int, board: Board) -> Array[Vector2i]:

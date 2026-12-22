@@ -1,6 +1,6 @@
 # BOZZA: carte, vita per ruolo e scudo
 
-**Per Luca:** Nicholas ha provato la tua idea e ha scelto la mano per operatore, i rifornimenti e il fumogeno del Genio più lungo (22/12/2026). È ancora una bozza: i numeri sono da confermare insieme.
+**Per Luca:** Nicholas ha guardato la tua idea e ha scelto la mano per operatore, i rifornimenti e il fumogeno del Genio più lungo (22/12/2026). È ancora una bozza: i numeri sono da confermare insieme.
 
 Per provarla: menu principale, voce **BOZZA CARTE**. La partita normale non cambia.
 
@@ -42,8 +42,8 @@ Per provarla: menu principale, voce **BOZZA CARTE**. La partita normale non camb
 
 ## Grafica
 
-- Cornice di metallo militare, illustrazione, nome, costo e testo. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
-- In basso a destra c'è la mano dell'operatore scelto. Sotto il mouse la carta si ingrandisce. Le carte giocate o trovate compaiono in grande a sinistra.
+- Illustrazione a tutta carta, nome, un numero grande con l'effetto. In alto a destra il costo: una tacca azzurra per azione, o GRATIS. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
+- In basso a destra c'è la mano dell'operatore scelto. Sotto il mouse la carta si ingrandisce e mostra la spiegazione. Le carte giocate o trovate compaiono in grande a sinistra.
 - Nei riquadri degli operatori i segnalini colorati dicono quante carte ha ognuno e di che tipo.
 - Illustrazioni fatte da noi: modelli 3D scritti in `strumenti/carte_arte.py` e resi con Blender, cornice in `strumenti/carte_cornice.py`. Nessun asset esterno. Font Black Ops One e Share Tech Mono (OFL), gli stessi del launcher.
 

@@ -16,10 +16,7 @@ def rilievo(alt, forza=1.0):   # luce dall'alto a sinistra
 def lamiera(colore, foro=True):
     fuori = masch(lambda d: rr(d, 0, 0, W, H, 15)); alt = masch(lambda d: rr(d, 4, 4, W - 4, H - 4, 12)) * .5
     n1, n2, n3 = rumore(5), rumore(40, 3), rumore(3, 7)
-    def pannelli(d):
-        rr(d, 14, 54, W - 14, 266, 5)
-        rr(d, 12, 280, W - 12, 390, 5)
-    pan = masch(pannelli) if foro else masch(lambda d: rr(d, 16, 16, W - 16, H - 16, 7)); alt = alt + (1 - pan) * .35
+    pan = masch(lambda d: rr(d, 8, 8, W - 8, H - 8, 9)) if foro == "sottile" else masch(lambda d: rr(d, 16, 16, W - 16, H - 16, 7)); alt = alt + (1 - pan) * .35
     base = np.array(colore)[None, None] * (.72 + .4 * n1[..., None]) * (.93 + .14 * n2[..., None]); L = rilievo(alt, 2.6)
     # vernice saltata su bordi e macchie
     bordo = np.clip(1 - np.asarray(Image.fromarray(((fuori * (1 - pan)) * 255).astype("u1")).filter(ImageFilter.GaussianBlur(5))) / 255 * 1.25, 0, 1); via = np.clip((bordo * .75 + n3 * .55 - .58) * 6, 0, 1) * (1 - pan)
@@ -36,11 +33,11 @@ def salva(c, a, nome, viti=True):
     if viti:
         for i, (x, y) in enumerate(((11, 11), (W - 11, 11), (11, H - 11), (W - 11, H - 11))): vite(im, x, y, .5 + i * 1.3)
     im.save(os.path.join(OUT, nome), optimize=True); return im
-# cornice: finestra dell'illustrazione vuota, riquadro del testo scuro
-c, fuori, pan, L = lamiera((.21, .23, .155)); fin = masch(lambda d: rr(d, 14, 54, W - 14, 266, 5)); tes = masch(lambda d: rr(d, 12, 280, W - 12, 390, 5))
-n = rumore(60, 3)[..., None]; c = c * (1 - tes[..., None]) + (np.array([.035, .042, .038]) * (.8 + .5 * n)) * tes[..., None]
-ombra = np.clip(np.asarray(Image.fromarray(((1 - fin) * 255).astype("u1")).filter(ImageFilter.GaussianBlur(9))) / 255 * 1.1 - .05, 0, 1)
-a = fuori * (1 - fin) + fin * ombra * .85; c = c * (1 - fin[..., None]); salva(c, a, "cornice.png")
+# cornice: bordo sottile, tutto il resto e illustrazione; in basso un velo scuro regge le scritte
+c, fuori, pan, L = lamiera((.17, .18, .17), "sottile"); fin = masch(lambda d: rr(d, 8, 8, W - 8, H - 8, 9))
+y = np.arange(h)[:, None] / K; velo = np.clip((y - 205) / 95, 0, 1); velo = velo * velo * (3 - 2 * velo) * .93; alto = np.clip(1 - y / 70, 0, 1) ** 1.5 * .5
+ombra = np.clip(np.asarray(Image.fromarray(((1 - fin) * 255).astype("u1")).filter(ImageFilter.GaussianBlur(10))) / 255 * 1.2 - .05, 0, 1) * .8
+a = fuori * (1 - fin) + fin * np.maximum(np.maximum(ombra, velo), alto); c = c * (1 - fin[..., None]) + np.array([.018, .024, .032]) * fin[..., None]; salva(c, a, "cornice.png", False)
 # retro: stella e scritta a stampino
 c, fuori, pan, L = lamiera((.19, .21, .14), False); im = Image.new("L", (w, h), 0); d = ImageDraw.Draw(im); cx, cy = w / 2, h * .41; R = 88 * K
 d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=255, width=9 * K); st = []

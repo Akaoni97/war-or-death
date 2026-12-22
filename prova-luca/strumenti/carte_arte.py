@@ -3,13 +3,13 @@ Uso: python carte_arte.py CARTELLA_USCITA [nomi separati da virgola] [campioni] 
 import bpy, bmesh, os, sys, math, numpy as np
 from mathutils import Vector, Euler
 OUT = sys.argv[1]; NOMI = sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else []
-CAMP = int(sys.argv[3]) if len(sys.argv) > 3 else 96; POSA = sys.argv[4] if len(sys.argv) > 4 else ""
+CAMP = int(sys.argv[3]) if len(sys.argv) > 3 else 48; POSA = sys.argv[4] if len(sys.argv) > 4 else ""
 ATT, DIF, TAT, CUR = (1.0, .30, .07), (.16, .42, 1.0), (1.0, .62, .16), (.18, 1.0, .42)
 
 def pulisci():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.device = "CPU"; s.cycles.samples = CAMP; s.cycles.use_denoising = True
-    s.cycles.volume_step_rate = 2; s.cycles.max_bounces = 6; s.render.resolution_x = 640; s.render.resolution_y = 500; s.render.resolution_percentage = int(os.environ.get("RIS", 100)); s.render.threads_mode = "FIXED"; s.render.threads = 2
+    s.cycles.volume_step_rate = 2; s.cycles.max_bounces = 6; s.render.resolution_x = 640; s.render.resolution_y = 904; s.render.resolution_percentage = int(os.environ.get("RIS", 100)); s.render.threads_mode = "FIXED"; s.render.threads = 2
     s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Punchy"; s.render.image_settings.file_format = "PNG"; s.render.image_settings.color_mode = "RGB"
 
 # --- materiali
@@ -94,7 +94,7 @@ def scena(tinta, mira=(0, 0, 1), cam=(0, -7.2, 1.7), foc=80, f=2.2, suolo=True, 
     rg = np.random.default_rng(seme)
     for i in range(12):
         c = tinta if i % 3 else (.5, .7, 1.0); bpy.ops.mesh.primitive_uv_sphere_add(radius=.035 + .03 * rg.random(), location=(rg.uniform(-4, 4), 8.6, rg.uniform(.5, 4.6))); bpy.context.object.data.materials.append(mat(c, luce=14))
-    ca = bpy.data.cameras.new("c"); ca.lens = foc; o = bpy.data.objects.new("c", ca); bpy.context.collection.objects.link(o); o.location = cam; o.rotation_euler = (Vector(mira) - Vector(cam)).to_track_quat("-Z", "Y").to_euler()
+    ca = bpy.data.cameras.new("c"); ca.lens = foc; ca.sensor_fit = "HORIZONTAL"; ca.shift_y = -.27; o = bpy.data.objects.new("c", ca); bpy.context.collection.objects.link(o); o.location = cam; o.rotation_euler = (Vector(mira) - Vector(cam)).to_track_quat("-Z", "Y").to_euler()
     ca.dof.use_dof = True; ca.dof.aperture_fstop = f / 12; ca.dof.focus_distance = (Vector(fuoco or mira) - Vector(cam)).length - .25; bpy.context.scene.camera = o
 def nube(loc, dim, col, dens, scala=1.6, seme=0.0, taglio=.45, forma=None):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=loc); o = bpy.context.object; o.scale = dim; m = bpy.data.materials.new("v"); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); L = n.links.new
