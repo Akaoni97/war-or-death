@@ -25,6 +25,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 18:21 - Effetti in partita: spari, granata, fumo, drone (v0.08)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: PR #19
+- **Cosa e cambiato**: ogni ruolo spara a modo suo (Pesante raffica da 6, Assalto e Genio 3, Medico 2, Cecchino un colpo solo), con vampa, bossoli, scintille, polvere e una leggera scossa della vista. La granata vola, esplode e lascia la bruciatura; il fumogeno fa fumo vero; il drone resta sopra l'area fino a fine turno. Effetti anche su casse, rifornimenti, cure e scudi. Regole e danni invariati.
+- **File/aree**: `prova-luca/scripts/effetti.gd` (nuovo), `prova-luca/shaders/fumo.gdshader`, `prova-luca/assets/effetti/`, agganci in `partita.gd`, `pedina.gd`, `camera.gd`, `bozza_carte/partita_carte.gd`, test `prova-luca/tests/prova_effetti.gd`
+- **Test**: Godot 4.8 headless verdi: effetti, audio, regole, partite, ruoli, carte, carte_schermo, impostazioni, verifica_menu. FPS su grafica integrata MANUAL TEST REQUIRED.
+- **Da provare**: fluidita con il fumo vicino alla camera, se la scossa della vista da fastidio, se le raffiche si leggono bene.
+- **Note/rischi**: per chi lavora all'audio: gli spari per raffica ora sono da 1 a 6 (`Pedina.RAFFICA`), a distanza di 0,08-0,12 secondi; granata, fumogeno e drone suonano quando l'effetto arriva. Campioni e `audio_gioco.gd` non toccati.
+
 ### 2026-12-22 16:51 - Launcher immagine interattiva approvata da Nicholas
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #17, merge `399c1c9` (screenshot approvato da Nicholas 22/12 16:59)
