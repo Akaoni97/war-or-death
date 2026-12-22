@@ -1,0 +1,35 @@
+extends SceneTree
+## Interfaccia: ogni cosa al suo posto a varie forme di schermo, dati giusti nei riquadri, impostazioni sopra al menu. Senza schermo.
+var bad := 0
+func ok(n: String, v: bool) -> void:
+	print("OK      " if v else "ERRORE  ", n)
+	if not v: bad += 1
+func r(c: Control) -> Rect2: return c.get_global_rect()
+func _init() -> void: _run()
+func _run() -> void:
+	Impostazioni.percorso = "user://prova_impostazioni.cfg"; await process_frame
+	for i in 5: for t in 2: ok("ritratto %d squadra %d" % [i, t], Stile.ritratto(i, t) != null)
+	for scena in ["res://prototipo.tscn", "res://bozza_carte.tscn"]:
+		var g: Node = load(scena).instantiate(); root.add_child(g); g.start(true); var carte: bool = "carte" in scena
+		if carte: g.battle.units[1].mano = [Carte.Id.MIRA, Carte.Id.GRANATA, Carte.Id.SCATTO] as Array[int]
+		g._select(1); g.info.text = "SPARA A CECCHINO: 95%, danno 2, ha 3 di scudo (in copertura)"
+		for mis: Vector2i in [Vector2i(1600, 900), Vector2i(1600, 1200), Vector2i(2100, 900), Vector2i(1600, 1000)]:
+			root.content_scale_size = mis; root.size = mis
+			for i in 3: await process_frame
+			g.info.text = "SPARA A CECCHINO: 95%, danno 2, ha 3 di scudo (in copertura)"; await process_frame; await process_frame
+			var schermo := Rect2(Vector2.ZERO, g.over.size); var pezzi: Array = [g.title, g.info, g.end_btn, g.help] + g.cards
+			if carte: g._disponi(); pezzi += g.mano; pezzi.append(g.in_mostra)
+			var fuori := pezzi.filter(func(c: Control) -> bool: return not schermo.encloses(r(c))); var urti := []
+			for i in pezzi.size(): for j in range(i + 1, pezzi.size()): if r(pezzi[i]).intersects(r(pezzi[j])): urti.append([i, j])
+			ok("%s %s: tutto dentro e niente sovrapposto %s %s" % [scena.get_file(), mis, fuori.map(func(c: Control) -> Rect2: return r(c)), urti], fuori.is_empty() and urti.is_empty())
+		for u in g.battle.living(0):
+			var d: Dictionary = g._scheda(u); ok("riquadro %s: vita %d/%d" % [d.nome, d.vita, d.vita_max], d.vita == u.hp and d.vita_max >= u.hp and d.azioni == u.ap and d.numero == u.id % 5 + 1 and d.scelto == (u.id == g.selected))
+		ok("round massimi giusti", g.round_max == (BattagliaCarte.ROUND_MASSIMI if carte else Battle.MAX_ROUNDS))
+		ok("FINE TURNO non pulsa finche ci sono azioni", not g._finito())
+		for u in g.battle.living(0): u.ap = 0
+		ok("FINE TURNO pulsa ad azioni finite", g._finito())
+		var h: int = g.battle.units[2].hp; g.battle.units[2].hp = 0; ok("chi cade e segnato", g._scheda(g.battle.units[2]).nota != ""); g.battle.units[2].hp = h
+		g._menu("PAUSA", "", true); g.impostazioni.apri(); ok("impostazioni sopra al menu", g.impostazioni.visible and g.impostazioni.z_index > g.cover.z_index and g.impostazioni.get_index() > g.cover.get_index()); g.impostazioni.visible = false
+		g.battle.is_over = true; g.battle.winner = 0; g._finish(); await process_frame
+		ok("fine partita: pannello dentro lo schermo", Rect2(Vector2.ZERO, g.over.size).encloses(r(g.cover_box))); g.queue_free(); await process_frame
+	print("ERRORI %d" % bad); quit(bad)

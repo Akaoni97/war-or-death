@@ -25,6 +25,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 19:32 - Interfaccia di partita nello stile delle carte (v0.10)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: PR #22
+- **Cosa e cambiato**: i cinque operatori hanno un riquadro con ritratto, vita, scudo, azioni e carte in mano, ora in basso a sinistra. Nuovi la barra del turno, FINE TURNO (pulsa quando le azioni sono finite), l'elenco dei comandi e i menu di pausa, cambio giocatore e fine partita. Corretto: nella bozza carte le Impostazioni si aprivano dietro al menu di pausa.
+- **File/aree**: `prova-luca/scripts/stile.gd` (nuovo, lo stile comune), `prova-luca/assets/ritratti/`, `prova-luca/strumenti/ritratti.py`, parte grafica di `partita.gd` e `bozza_carte/partita_carte.gd`, test `prova-luca/tests/prova_interfaccia.gd`
+- **Test**: Godot 4.8 verdi: interfaccia, comandi, impostazioni, effetti, audio, regole, partite, ruoli, carte, carte_schermo, verifica_menu.
+- **Da provare**: se riquadri e scritte si leggono bene sul vostro schermo, FPS su grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: regole, numeri, audio e menu principale non toccati. Per nuovi pannelli usare `Stile.tema()`.
+
 ### 2026-12-22 19:13 - FPS e grafica in tutti i menu (v0.09)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR #20
