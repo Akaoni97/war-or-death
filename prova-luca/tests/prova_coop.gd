@@ -47,7 +47,7 @@ func _run() -> void:
 			elif not g.reach.is_empty() and randf() < 0.85: var c: Array = g.reach.keys(); c.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x > b.x); await g._click(c[randi() % mini(4, c.size())])
 			else: g.end_turn()
 		ok("partita %d finita al round %d, %d mosse, turni storti %d" % [k + 1, g.battle.round_number, mosse, storti], g.battle.is_over and storti == 0)
-		var t := 0
-		while not g.cover.visible and t < 20000: t += 1; await process_frame   # la schermata finale arriva dopo le animazioni
+		var attesa := 0   # la partita e decisa prima che finiscano le animazioni: il menu arriva dopo
+		while not g.cover.visible and attesa < 20000: attesa += 1; await process_frame
 		var capo: String = g.cover_box.get_children().filter(func(c: Node) -> bool: return c is Label and not c.is_queued_for_deletion())[0].text; ok("titolo di fine: " + capo, capo in ["VITTORIA", "SCONFITTA", "PAREGGIO"])
 	print("ERRORI %d" % bad); quit(bad)

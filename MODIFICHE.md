@@ -23,14 +23,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-22 22:15 - Corretta la prova della Cooperativa che bloccava la pubblicazione
-- **Chi**: Luca + Claude
-- **PR/commit**: PR "Corregge la prova della Cooperativa che blocca la pubblicazione"
-- **Cosa e cambiato**: la prova leggeva il titolo di fine prima che comparisse la schermata finale. Ora la aspetta. Il gioco non cambia: esce la v0.19.
-- **File/aree**: `tests/prova_coop.gd`, prenotato dall'altra sessione di Luca (12 meccaniche): toccato con l'ok di Luca.
-- **Test**: tutte le prove; quella della Cooperativa ripetuta sotto carico.
-- **Note/rischi**: nessuno.
-
 ### 2026-12-22 22:16 - Soldati vivi: respiro, lancio, casse, rianimazione, esultanza
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/soldati-vivi`
