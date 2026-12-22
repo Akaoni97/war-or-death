@@ -29,6 +29,8 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 
 | Kael | Menu principale + musica di sottofondo Prova Luca (nuovi: prova-luca/menu.tscn, prova-luca/scripts/menu.gd, prova-luca/scripts/musica.gd, prova-luca/assets/audio/Before_the_First_Shell_Falls.mp3, prova-luca/verifica_menu.gd; aggancio minimo: prova-luca/project.godot, prova-luca/scripts/partita.gd) | kael/menu-musica | Fatto 22/12/2026 | Mergiato in main con PR #8 (merge 1beda75) su ok di Nicholas; menu Steam-grade + musica loop/duck/volume salvato. ATTENZIONE: mp3 binario fuori dal connettore, da caricare a mano in prova-luca/assets/audio/Before_the_First_Shell_Falls.mp3 (codice tollera assenza, menu muto finche non arriva). Audio/FPS MANUAL TEST REQUIRED |
 
+| Kael | Launcher Windows autoaggiornante premium (solo cartella nuova launcher/: progetto Godot, docs rilascio GitHub Releases; NON tocca file di gioco) | kael/launcher | In corso 22/12/2026 | Richiesta Nicholas: app desktop che controlla GitHub Releases, scarica ultima build e lancia il gioco, niente zip a mano. Launcher premium stile diorama notturno. Merge solo con ok Nicholas |
+
 ## Decisioni prese
 
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
@@ -41,6 +43,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026: branch claude/vista (bfd0c34) = seconda versione vista di Claude, 2 giocatori senza CPU. SOLO materiale da cui prendere pezzi, NON mergiare (conflitto con kael/vista-hud, gia in main via PR #3). Pezzi utili: floor.gdshader, mesh_kit.gd, overlay.gd, camera_rig.gd, confronto schermo/regole in tests/test_view.gd.
 - 21/12/2026 Luca (in chat a Claude): **si lavora sulla Prova Luca** (`prova-luca/`, mappa 24x18), base del progetto da qui in avanti. La Prova Nico resta nella repo invariata. Ok di Nicholas il 21/12/2026 in chat: PR #6 mergiata, si lavora su questa base e con questo stile.
 - 21/12/2026 Nicholas: canzone «Before the First Shell Falls» (creata da lui con Gemini Pro a pagamento) come sottofondo di gioco menu/partita + menu principale degno di Steam, sopra la base Prova Luca. Kael costruisce su kael/menu-musica.
+- 22/12/2026 Nicholas: vuole un'applicazione sul computer che si autoaggiorna, launcher da gioco premium (niente zip scaricati a mano per lui e Luca). Canale: GitHub Releases, launcher controlla/scarica/lancia.
 - 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
 
 ## Da decidere insieme
