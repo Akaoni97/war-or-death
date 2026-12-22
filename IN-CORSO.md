@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Animazioni dei soldati: `operatori/pedina.gd`, `operatori/scheletro.gd`, `partita/partita.gd` (`_ready`, `_process`, `_act`, `_finish`, `_menu`), `effetti/effetti.gd` (solo `lancio`), `tests/prova_animazioni.gd` (nuovo) | claude/soldati-vivi | In corso 22/12/2026 | Da fermi vivi, lancio, rianimazione, casse, esultanza. Solo scena. `partita_carte.gd` e gli altri file di Luca NON si toccano |
 | Kael (Nicholas) | Terza mappa tavola tecnica 60x60: nuovi `prova-luca/mappe/mappa_tavola.gd`, `prova-luca/tests/prova_mappa_tavola.gd`; integrazione selezione/docs solo quando area libera | kael/mappa-tavola-tecnica | In corso 22/12/2026 | Tavola tecnica Nicholas: cittadina 150x150, piazza/chiesa, commerciale, residenziale, checkpoint |
 | Claude (Luca) | 12 meccaniche nuove scelte da Luca (trappole, guardia, barili, barricate, rumore, sangue, zaini, molotov, arma speciale, fuoco incrociato, soppressione): nuovi `carte/battaglia_tattica.gd`, `carte/cpu_tattica.gd`, `partita/partita_tattica.gd`, `effetti/terreno.gd`; agganci in `carte/` (carte, carta_vista, battaglia_carte, tavola_carte, unita_carte, immagini), `partita/` (partita_carte, partita_coop, .tscn), `regole/cpu.gd`, `mappe/board.gd`, `mappe/mappa.gd`, `interfaccia/menu.gd` (solo aiuto), `tests/`, `CARTE.md`, `VERSIONI.md` | claude/charming-dirac-g4dx0m | In corso 22/12/2026 | Scelte di Luca in chat, numeri compresi |
 
