@@ -9,8 +9,8 @@ func _init() -> void: _run()
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; await process_frame
 	for i in 5: for t in 2: ok("ritratto %d squadra %d" % [i, t], Stile.ritratto(i, t) != null)
-	for scena in ["res://prototipo.tscn", "res://bozza_carte.tscn"]:
-		var g: Node = load(scena).instantiate(); root.add_child(g); g.start(true); var carte: bool = "carte" in scena
+	for scena in ["res://partita/partita_base.tscn", "res://partita/partita.tscn"]:
+		var g: Node = load(scena).instantiate(); root.add_child(g); g.start(true); var carte: bool = g.battle is BattagliaCarte
 		if carte: g.battle.units[1].mano = [Carte.Id.MIRA, Carte.Id.GRANATA, Carte.Id.SCATTO] as Array[int]
 		g._select(1); g.info.text = "SPARA A CECCHINO: 95%, danno 2, ha 3 di scudo (in copertura)"
 		for mis: Vector2i in [Vector2i(1600, 900), Vector2i(1600, 1200), Vector2i(2100, 900), Vector2i(1600, 1000)]:

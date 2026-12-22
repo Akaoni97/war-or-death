@@ -1,7 +1,7 @@
 """Texture degli effetti, disegnate da zero (numpy + PIL). Uso, da prova-luca: python strumenti/effetti_texture.py"""
 import numpy as np
 from PIL import Image
-D='assets/effetti/'; r=np.random.default_rng(7)
+D='effetti/texture/'; r=np.random.default_rng(7)
 
 def rumore(n,ottave=5,base=3):
     out=np.zeros((n,n)); tot=0

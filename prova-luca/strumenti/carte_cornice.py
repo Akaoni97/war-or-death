@@ -42,5 +42,5 @@ a = fuori * (1 - fin) + fin * np.maximum(np.maximum(ombra, velo), alto); c = c *
 c, fuori, pan, L = lamiera((.19, .21, .14), False); im = Image.new("L", (w, h), 0); d = ImageDraw.Draw(im); cx, cy = w / 2, h * .41; R = 88 * K
 d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=255, width=9 * K); st = []
 for i in range(10): an = -np.pi / 2 + i * np.pi / 5; q = (R * .74) if i % 2 == 0 else R * .29; st.append((cx + q * np.cos(an), cy + q * np.sin(an)))
-d.polygon(st, fill=255); f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/font/BlackOpsOne-Regular.ttf"), 35 * K); d.text((cx, h * .72), "WAR", font=f, fill=255, anchor="mm"); d.text((cx, h * .80), "OR DEATH", font=f, fill=255, anchor="mm")
+d.polygon(st, fill=255); f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../interfaccia/font/BlackOpsOne-Regular.ttf"), 35 * K); d.text((cx, h * .72), "WAR", font=f, fill=255, anchor="mm"); d.text((cx, h * .80), "OR DEATH", font=f, fill=255, anchor="mm")
 v = np.asarray(im.filter(ImageFilter.GaussianBlur(.8))) / 255 * np.clip((rumore(9, 6) - .22) * 6, 0, 1) * .85; c = c * (1 - v[..., None]) + np.array([.80, .56, .20]) * (.8 + .3 * rumore(30)[..., None]) * v[..., None]; salva(c, fuori, "retro.png")

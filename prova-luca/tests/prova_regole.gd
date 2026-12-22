@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_regole.gd
 func _init() -> void:
-	var G := load("res://scripts/partita.gd"); var m := Mappa.new(); m.build_rules(); var bad := 0; var free := []
+	var G := load("res://partita/partita.gd"); var m := Mappa.new(); m.build_rules(); var bad := 0; var free := []
 	for y in 18: for x in 24: if m.board.is_walkable(Vector2i(x, y)): free.append(Vector2i(x, y))
 	var walk := Cpu.distances(m.board, [Vector2i(3, 8)] as Array[Vector2i])
 	for c in free: if not walk.has(c): bad += 1; print("ERRORE casella irraggiungibile ", c)

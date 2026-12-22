@@ -10,3 +10,4 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 Si lavora come su Night Run. Ogni caricamento su `main` che cambia il gioco esce **da solo** nel launcher, se le prove passano: non serve piu caricare le build a mano. Nessuno approva il lavoro dell'altro, si cambia dopo quello che non piace.
 Le cose da scegliere insieme sono numerate in `SOSPESI.md`.
 **Il gioco e uno solo, quello con le carte** (scelta di Luca, v0.11): la partita da 15 round non e piu nel menu. Se la rivuoi, dillo.
+**I file di `prova-luca/` hanno cambiato posto** (v0.12): una cartella per area, mappa in `AGENTS.md`. Prima di continuare un lavoro gia iniziato, unisci l'ultimo `main` nel tuo branch.

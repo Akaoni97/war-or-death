@@ -78,7 +78,7 @@ def lega(objs, loc=(0, 0, 0), rot=(0, 0, 0), s=1.0):
     for o in objs:
         if o.parent is None: o.parent = e
     e.location = loc; e.rotation_euler = [math.radians(a) for a in rot]; e.scale = (s,) * 3; return e
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/font/BlackOpsOne-Regular.ttf")
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../interfaccia/font/BlackOpsOne-Regular.ttf")
 
 # --- luci e fondo
 def area(loc, verso, col, en, dim):

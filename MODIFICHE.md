@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 20:41 - File del gioco in cartelle per area (v0.12)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR "File del gioco in cartelle per area (v0.12)"
+- **Cosa e cambiato**: `prova-luca/` e divisa in operatori, mappe, regole, carte, partita, interfaccia, effetti, audio. Ogni cartella tiene insieme codice, modelli e immagini. Le vecchie `scripts/`, `bozza_carte/`, `assets/`, `meshes/`, `shaders/`, `impostazioni/` non ci sono piu.
+- **File/aree**: tutta `prova-luca/`, solo spostamenti e percorsi. `bozza_carte.tscn` ora e `partita/partita.tscn`, `prototipo.tscn` e `partita/partita_base.tscn`, `verifica_menu.gd` e `tests/prova_menu.gd`.
+- **Test**: tutte le prove; build con lo stesso numero di file di prima; schermate di menu e partita.
+- **Note/rischi**: un branch iniziato prima va aggiornato con l'ultimo `main` prima di continuare. Script di `strumenti/`: percorsi corretti, non rilanciati.
+
 ### 2026-12-22 20:00 - Un gioco solo, con le carte (v0.11)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR "Un gioco solo, con le carte (v0.11)"

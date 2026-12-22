@@ -14,11 +14,13 @@ Apri `project.godot` con Godot 4.8 e premi F5.
 
 ## Dove mettere le mani
 
-- `scripts/mappa.gd`: muri e porte in `_layout()`, oggetti in `_props()`, luci in `_lights()`
-- `scripts/partita.gd`: comandi, turni, interfaccia, partenze (`START`)
-- `scripts/cpu.gd`: avversario
-- `scripts/unit.gd`: movimento e gittata dei ruoli
-- `scripts/battle.gd`: regole (percentuale, danno, round)
+Una cartella per area, con dentro codice, modelli e immagini di quell'area: la mappa completa e in `AGENTS.md`.
+
+- `mappe/mappa.gd`: muri e porte in `_layout()`, oggetti in `_props()`, luci in `_lights()`
+- `partita/partita.gd`: comandi, turni, interfaccia, partenze (`START`); `partita/partita_carte.gd` ci aggiunge carte, casse e medico
+- `regole/cpu.gd`: avversario
+- `operatori/unit.gd`: movimento e gittata dei ruoli
+- `regole/battle.gd`: regole (percentuale, danno, round)
 
 `board.gd`, `battle.gd` e `unit.gd` sono copie identiche di quelle in `scripts/rules/` della repo.
 
@@ -34,7 +36,7 @@ Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruol
 | Cecchino | cappuccio e mantella sfrangiati, fucile lungo con ottica |
 | Genio | caschetto giallo, pala, cavo arancione |
 
-La squadra si legge da base, mimetica e toppe. Ogni ruolo ha un solo modello con lo scheletro. `scripts/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `scripts/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
+La squadra si legge da base, mimetica e toppe. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
 
 Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
 

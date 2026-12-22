@@ -18,7 +18,7 @@ description: Come si comincia, si prova e si carica un lavoro su WAR OR DEATH - 
 ## Prima di unire
 - `GODOT=<eseguibile Godot 4.8> bash .github/crea_build.sh`: tutte OK.
 - Se cambia qualcosa che si vede, guarda una schermata. Quello che non hai provato, dillo.
-- Se il gioco cambia: voce in cima a `prova-luca/VERSIONI.md`, corta e scritta per chi gioca (il launcher mostra i primi 420 caratteri), e stesso numero in `bozza_carte/carte.gd`.
+- Se il gioco cambia: voce in cima a `prova-luca/VERSIONI.md`, corta e scritta per chi gioca (il launcher mostra i primi 420 caratteri), e stesso numero in `carte/carte.gd`.
 - Voce in cima a `MODIFICHE.md`; togli la tua riga da `IN-CORSO.md`; cose da scegliere in `SOSPESI.md`.
 - Commit in italiano, con `Per: Luca` o `Per: Nicholas` prima di Co-Authored-By.
 

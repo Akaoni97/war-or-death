@@ -19,7 +19,7 @@ func ok(n: String, v: bool) -> void:
 func bottoni() -> Array: return g.cover_box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
 func uguali() -> bool: return g.pieces.all(func(p): var u: UnitaCarte = g.battle.units[p.unit_id]; return p.hp == u.hp and g.scudi[u.id] == u.scudo and (p.cell == u.cell or not u.is_alive()) and p.visible == (u in g.battle.a_terra(u.team) if not u.is_alive() else (u.team == g.viewer or g.battle.visible_enemies(g.viewer).has(u))))
 func _run() -> void:
-	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 6.0; g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); Engine.max_fps = 0; for i in 3: await process_frame
+	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 6.0; g = load("res://partita/partita.tscn").instantiate(); root.add_child(g); Engine.max_fps = 0; for i in 3: await process_frame
 	await click(ctr(bottoni()[0])); ok("parte contro la CPU con la carta dell'operatore a schermo", g.battle is BattagliaCarte and g.mano.filter(func(b): return b.visible).size() == 1)
 	for i in 30: await process_frame
 	var b: BattagliaCarte = g.battle; b.units[1].cell = Vector2i(9, 8); b.units[6].cell = Vector2i(11, 7); b.units[7].cell = Vector2i(12, 6); b.units[3].cell = Vector2i(7, 7); b._refresh_sight(); b.units[1].mano = [Carte.Id.MIRA, Carte.Id.FUMOGENO, Carte.Id.SCATTO] as Array[int]; b.units[3].mano = [Carte.Id.GRANATA, Carte.Id.GIUBBOTTO] as Array[int]

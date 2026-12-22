@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.12 - 22/12/2026 - file in ordine
+
+- Per chi gioca non cambia niente: i file del gioco sono divisi in cartelle per area.
+
 ## v0.11 - 22/12/2026 - un gioco solo, con le carte
 
 - GIOCA e 2 GIOCATORI aprono subito la partita con carte, casse e medico. La voce BOZZA CARTE non c'è più.
