@@ -46,13 +46,17 @@ static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; add_child(ui); _build_ui(); ui.add_child(impostazioni)
+	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; _atmosfera(); add_child(ui); _build_ui(); ui.add_child(impostazioni)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
 		var vs_cpu: bool = musica.pending == 1; musica.pending = -1; start(vs_cpu)
 	else:
 		_menu("WAR OR DEATH", "Prova Luca: elimina la squadra avversaria.\nDopo 15 round vince chi ha piu vita.")
+
+## Il magazzino vivo. Le altre mappe per ora restano com'erano.
+func _atmosfera() -> void:
+	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
 
 func start(vs_cpu: bool) -> void:
 	_ag().ambiente_avvia()
