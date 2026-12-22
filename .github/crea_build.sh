@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Prova il gioco e crea build/WarOrDeath-windows.zip e build/versione.json.
-# Vuole GODOT (eseguibile Godot 4.8) e NOTE (novita). Se una prova fallisce si ferma.
+# Vuole GODOT (eseguibile Godot 4.8). NOTE = novita per il launcher; se manca, la prima voce di
+# prova-luca/VERSIONI.md. Se una prova fallisce si ferma.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${GODOT:?}" "${NOTE:?}"
+: "${GODOT:?}"
+if [[ -z ${NOTE:-} ]]; then
+  # titolo e punti della versione piu recente, senza markdown, corti: il pannello del launcher e piccolo
+  NOTE=$(awk '/^## /{if(n++)exit; sub(/^## /,""); print; next} n && NF' prova-luca/VERSIONI.md | tr -d '*`')
+  (( ${#NOTE} <= 420 )) || NOTE="${NOTE:0:417}..."
+fi
 rm -rf build; mkdir -p build/prove build/gioco
 
 timeout 300 "$GODOT" --headless --path prova-luca --import > build/prove/import.txt 2>&1

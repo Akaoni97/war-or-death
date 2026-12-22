@@ -5,10 +5,8 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Regole (decisione Nicholas, 22/12/2026)
 
-- **Prima di lavorare**: pull di main, leggere `IN-CORSO.md` (chi sta facendo cosa, prenotazioni attive) e le ultime voci qui sotto (cosa e cambiato). Poi prenotare la propria area in IN-CORSO come sempre: mai stesso file in parallelo resta valido.
-- **Pari potere Nicholas/Luca**: Nicholas e Luca hanno lo stesso potere di approvare il merge in main, uguale a uguale. **Nessuno deve aspettare nessuno**: le AI di Luca non devono aspettare check/ok di Nicholas prima di buttare in main, le AI di Nicholas non devono aspettare check/ok di Luca. Basta l'ok del proprio referente (Nicholas per le sue AI, Luca per le sue), dopo verifica/test e rispetto delle prenotazioni IN-CORSO. Nicholas e Luca si sentono e si aggiornano tra loro.
-- **A ogni merge in main**: aggiungere una voce **in cima** all'elenco qui sotto (piu recente prima), nello stesso PR/merge quando possibile, altrimenti subito dopo. Linguaggio semplice: deve capirla chi non c'era.
-- Nel merge aggiornare anche la propria riga in `IN-CORSO.md` a Fatto.
+- Prima di lavorare si leggono le ultime voci. A ogni lavoro unito su `main` si aggiunge una voce **in cima**, in parole semplici: deve capirla chi non c'era.
+- Come si lavora: `AGENTS.md` e `REGOLE.md`.
 
 ## Template voce (copia-incolla)
 
@@ -24,6 +22,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 ```
 
 ## Modifiche (piu recente prima)
+
+### 2026-12-22 19:34 - Main e launcher alla stessa versione, metodo di lavoro di Night Run
+- **Chi**: Luca + Claude
+- **PR/commit**: PR #21
+- **Cosa e cambiato**: ogni caricamento su `main` che cambia il gioco esce da solo nel launcher, se le prove passano. Nuovi `AVVISI.md` e `SOSPESI.md`, `IN-CORSO.md` con i soli lavori aperti (il resto in `docs/archivio-lavori.md`), mappa delle aree in `AGENTS.md`, riepilogo a inizio sessione e controllo della sera per Claude Code. Nessuna approvazione tra Nicholas e Luca.
+- **File/aree**: `.github/`, `.claude/`, documenti alla radice, `launcher/README.md`, `prova-luca/export_presets.cfg`. Il gioco non cambia.
+- **Test**: prove e build con lo stesso script usato da GitHub; con una prova che fallisce si ferma.
+- **Da provare**: aprire il launcher e premere AGGIORNA ORA.
+- **Note/rischi**: chi unisce su `main` manda la modifica a chi gioca.
 
 ### 2026-12-22 19:13 - FPS e grafica in tutti i menu (v0.09)
 - **Chi**: Luca + Claude

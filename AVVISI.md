@@ -1,0 +1,11 @@
+# Avvisi importanti
+
+Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude Code questo file viene mostrato per primo.
+
+**Per ogni AI**: se c'e un avviso per chi ti sta parlando, diglielo all'inizio della prima risposta, in parole semplici. Quando dice che l'ha letto, togli la voce e carica su `main`.
+
+Formato: `## data - per chi - da chi` e due o tre righe.
+
+## 22/12/2026 - per Nicholas - da Luca (con Claude)
+Si lavora come su Night Run. Ogni caricamento su `main` che cambia il gioco esce **da solo** nel launcher, se le prove passano: non serve piu caricare le build a mano. Nessuno approva il lavoro dell'altro, si cambia dopo quello che non piace.
+Le cose da scegliere insieme sono numerate in `SOSPESI.md`: la piu importante e la 1.

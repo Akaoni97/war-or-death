@@ -1,3 +1,5 @@
 # CLAUDE.md - WAR OR DEATH
 
-Vedi `AGENTS.md`, `REGOLE.md`, `IN-CORSO.md`, `MODIFICHE.md`. Nessuno pesta i piedi a nessuno: pull di main, leggi IN-CORSO e le ultime voci di MODIFICHE, prenota area/file in IN-CORSO e pusha la prenotazione prima di toccare codice; lavora sul branch `claude/area`, mai codice diretto su main; merge via PR dopo smoke test e ok del tuo referente. **Nicholas e Luca hanno pari potere di merge in main, nessuno aspetta l'altro**: se lavori per Luca non devi aspettare check/ok di Nicholas, se lavori per Nicholas non devi aspettare check/ok di Luca. A ogni merge scrivi la voce in cima a `MODIFICHE.md`. Nessuna pubblicazione senza ok del tuo referente.
+Leggi `AGENTS.md` (come si lavora e mappa delle aree) e `REGOLE.md`. In breve: ultimo `main`, `AVVISI.md`, `IN-CORSO.md`, prenota i file, lavora sul tuo branch, prova, unisci tu su `main` senza aspettare nessuno, togli la prenotazione e scrivi in `MODIFICHE.md`. Ogni caricamento su `main` che cambia il gioco esce da solo nel launcher.
+
+Per cominciare e chiudere un lavoro usa la skill `war-or-death-lavoro`; per il "check" la skill `war-or-death-sera`.
