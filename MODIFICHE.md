@@ -25,7 +25,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-22 - FPS e grafica in tutti i menu (v0.09)
+### 2026-12-22 19:13 - FPS e grafica in tutti i menu (v0.09)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR #20
 - **Cosa e cambiato**: il limite FPS (da 30 a 180) e le impostazioni grafiche si aprono da OPZIONI nel menu principale e dal menu di pausa, in partita e nella bozza carte. Prima erano solo nella bozza. Lo schermo intero scelto nel menu non si perde piu entrando nella bozza.
