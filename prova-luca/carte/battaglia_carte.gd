@@ -196,7 +196,7 @@ func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	u.mano.remove_at(pos); scarti[u.team].append(id); u.ap -= Carte.ELENCO[id].costo
 	var nemico := 1 - u.team
 	var visto: Array = [u.team]
-	if _visible[nemico].has(u.id) or id == Carte.Id.GRANATA or id == Carte.Id.FUMOGENO: visto.append(nemico)
+	if (_visible[nemico].has(u.id) and id != Carte.Id.GIUBBOTTO) or id == Carte.Id.GRANATA or id == Carte.Id.FUMOGENO: visto.append(nemico)
 	var ev: Array[Dictionary] = [{type = "card", unit = u.id, id = id, to = to, seen_by = visto}]
 	match id:
 		Carte.Id.MIRA: u.mira = true
@@ -268,12 +268,18 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 
 
 func preview_shot(unit: Unit, target: Unit) -> Dictionary:
-	var p := super(unit, target)
+	var p := tiro_noto(unit, target)
+	if not p.is_empty() and (target as UnitaCarte).giubbotto > 0 and not (unit as UnitaCarte).perforante: p.damage = DAMAGE_COVERED
+	return p
+
+
+## Quello che chi spara puo sapere: il giubbotto dell'avversario e segreto.
+func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
+	var p := super.preview_shot(unit, target)
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
 	if u.mira: p.chance = Carte.MIRA_PERCENTO
 	if u.perforante: p.damage = DAMAGE
-	elif (target as UnitaCarte).giubbotto > 0: p.damage = DAMAGE_COVERED
 	return p
 
 

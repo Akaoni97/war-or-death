@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.18 - 22/12/2026 - giubbotto: lo sai solo tu
+
+- I tuoi operatori col giubbotto hanno un simbolo blu accanto alla vita e nel riquadro.
+- Il giubbotto dei nemici è segreto: niente simbolo, niente barra, niente carta mostrata quando lo indossano. Se li punti leggi "danno fino a 2".
+
 ## v0.17 - 22/12/2026 - il giubbotto si vede
 
 - Chi indossa il giubbotto ha una barra blu in coda alla vita, sopra la testa e nel suo riquadro. Si accorcia a ogni round e sparisce quando finisce la protezione.

@@ -71,6 +71,14 @@ static func tema() -> Theme:
 	return t
 
 
+## Simbolo del giubbotto: bollo blu con la sagoma bianca. r = raggio.
+static func simbolo_giubbotto(su: CanvasItem, p: Vector2, r: float) -> void:
+	su.draw_circle(p, r * 1.18, Color(0, 0, 0, 0.8), true, -1, true); su.draw_circle(p, r, GIUBBOTTO, true, -1, true)
+	var g := PackedVector2Array()
+	for v: Vector2 in [Vector2(-0.66, -0.95), Vector2(-0.26, -0.95), Vector2(-0.20, -0.72), Vector2(0, -0.62), Vector2(0.20, -0.72), Vector2(0.26, -0.95), Vector2(0.66, -0.95), Vector2(0.52, -0.55), Vector2(0.54, -0.25), Vector2(0.78, 0), Vector2(0.72, 0.95), Vector2(-0.72, 0.95), Vector2(-0.78, 0), Vector2(-0.54, -0.25), Vector2(-0.52, -0.55)]: g.append(p + v * r * 0.74)
+	su.draw_colored_polygon(g, Color.WHITE)
+
+
 ## Il riquadro di un operatore: ritratto, nome, vita, azioni. Dati gia pronti, cosi vale per la partita base e per quella con le carte.
 ## d: ruolo, squadra, numero, nome, vita, vita_max, scudo, azioni, scelto, sopra, nota, nota_colore, carte (colori), carte_max, velo (facoltativo: ha gia agito), giubbotto (facoltativo: round rimasti)
 static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
@@ -95,4 +103,4 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	var tot: int = maxi(d.vita_max + d.scudo, 1); var giub: int = d.get("giubbotto", 0); var passo := 268.0 / (tot + giub * 0.5); var su_y := 326 if d.nota != "" else 338
 	for i in tot: su.draw_rect(Rect2(Vector2(16 + i * passo, su_y) * k, Vector2(passo - 5, 28) * k), AZIONE.lightened(0.15) if i >= d.vita_max else ((VITA if d.vita > 2 else POCA) if i < d.vita else SPENTO))
 	# giubbotto: una barra blu in coda alla vita, lunga mezza tacca per round rimasto
-	if giub > 0: su.draw_rect(Rect2(Vector2(16 + tot * passo, su_y) * k, Vector2(giub * 0.5 * passo - 5, 28) * k), GIUBBOTTO)
+	if giub > 0: su.draw_rect(Rect2(Vector2(16 + tot * passo, su_y) * k, Vector2(giub * 0.5 * passo - 5, 28) * k), GIUBBOTTO); simbolo_giubbotto(su, Vector2(38, 94) * k, 27 * k)
