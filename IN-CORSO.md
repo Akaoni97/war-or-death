@@ -31,6 +31,8 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 
 | Kael | Launcher Windows autoaggiornante premium (solo cartella nuova launcher/: progetto Godot, docs rilascio GitHub Releases; NON tocca file di gioco) | kael/launcher | Fatto 22/12/2026 | Mergiato in main con PR #10 (merge 4fc8ea5) su ok di Nicholas. Canale aggiornamenti: GitHub Releases (tag build-YYYYMMDD-HHMM, asset WarOrDeath-windows.zip + versione.json, processo in launcher/README.md; pubblicazione release solo con ok Nicholas). Launcher radio militare: sfondo A squadra nella nebbia, palette oliva/kaki/gunmetal/ambra, banner radio da campo, font Black Ops One + Share Tech Mono (OFL). Prima release build-20261222-0147 esportata da main 547c2e7. Avvio/download su PC Nicholas e Luca MANUAL TEST REQUIRED |
 
+| Kael | Integrazione PR #7 bozza carte con aggiustamenti approvati (prova-luca/bozza_carte/, prova-luca/bozza_carte.tscn, prova-luca/impostazioni/, prova-luca/tests/prova_carte*.gd, prova-luca/tests/prova_impostazioni.gd, prova-luca/BOZZA-CARTE.md, prova-luca/VERSIONI.md, prova-luca/LEGGIMI.md, voce BOZZA CARTE in prova-luca/scripts/menu.gd + prova-luca/verifica_menu.gd; NON tocca pedina.gd/scheletro.gd/meshes/uber.gdshader di Claude animazioni; avvio/ escluso, superato dal launcher) | kael/bozza-carte | In corso 22/12/2026 | Ok Nicholas 22/12 06:55: sistema aggiustamenti, mergia PR #7 e pubblica build nuova nel launcher. Numeri carte invariati: decidono Nicholas e Luca dopo playtest |
+
 ## Decisioni prese
 
 - 21/12/2026 Nicholas: gioco a turni stile Demeo, guerra a squadre 1v1 (CPU / 2 giocatori / coop), 5 operatori con specialita, mappa con angoli ciechi e strutture (magazzino, uffici), Godot, Steam in futuro, repo per lavorare con Luca.
@@ -45,6 +47,8 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026 Nicholas: canzone «Before the First Shell Falls» (creata da lui con Gemini Pro a pagamento) come sottofondo di gioco menu/partita + menu principale degno di Steam, sopra la base Prova Luca. Kael costruisce su kael/menu-musica.
 - 22/12/2026 Nicholas: vuole un'applicazione sul computer che si autoaggiorna, launcher da gioco premium (niente zip scaricati a mano per lui e Luca). Canale: GitHub Releases, launcher controlla/scarica/lancia.
 - 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
+
+- 22/12/2026 Nicholas: integrare la bozza carte PR #7 con aggiustamenti (voce BOZZA CARTE nel menu, via avvio/ superato dal launcher, impostazioni restano nella bozza), mergiare e pubblicare build nuova nel launcher. Numeri/regole carte invariati finche Nicholas e Luca non li decidono dopo playtest.
 
 ## Da decidere insieme
 
