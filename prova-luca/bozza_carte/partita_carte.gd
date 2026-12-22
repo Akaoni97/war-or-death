@@ -1,4 +1,7 @@
 extends "res://scripts/partita.gd"
+
+## Autoload audio via nodo: i test caricano questo script prima degli autoload.
+func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## BOZZA. La partita di sempre con le carte sopra. In basso a destra la mano dell'operatore scelto (disegno: CartaVista).
 
 const CARTA := Vector2(162, 229)     # misura di una carta in mano
@@ -65,7 +68,7 @@ func _bersagli() -> Array[Vector2i]:
 
 func _scegli_carta(i: int) -> void:
 	if not _my_turn() or selected < 0 or i >= _scelto().mano.size(): return
-	AudioGioco.suona("carta")
+	_ag().suona("carta")
 	if in_uso == i: in_uso = -1; _refresh(); return
 	in_uso = i; var id: int = _scelto().mano[i]
 	if Carte.ELENCO[id].su == Carte.Bersaglio.SE and not _bersagli().is_empty(): await _usa(battle.get_unit(selected).cell)
@@ -125,7 +128,7 @@ func _select(id: int) -> void: in_uso = -1; super(id)
 
 func end_turn() -> void:
 	if not _my_turn(): return
-	AudioGioco.suona("fine_turno"); AudioGioco.suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
+	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
 	selected = -1; in_uso = -1; busy = true; var g := game; var ev := battle.apply({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
@@ -151,36 +154,36 @@ func _play(events: Array[Dictionary]) -> void:
 			"card":
 				_fog()
 				if seen:
-					AudioGioco.suona("carta", Mappa.at(e.to), rig.goal)
+					_ag().suona("carta", Mappa.at(e.to), rig.goal)
 					match e.id:
-						Carte.Id.GRANATA: AudioGioco.suona_ritardato("granata", 0.9, Mappa.at(e.to), rig.goal)
-						Carte.Id.FUMOGENO: AudioGioco.suona_ritardato("fumogeno", 0.9, Mappa.at(e.to), rig.goal)
-						Carte.Id.DRONE: AudioGioco.suona_ritardato("drone", 0.9, Mappa.at(e.to), rig.goal)
-						Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: AudioGioco.suona_ritardato("equipaggiamento", 0.9, pieces[e.unit].position, rig.goal)
+						Carte.Id.GRANATA: _ag().suona_ritardato("granata", 0.9, Mappa.at(e.to), rig.goal)
+						Carte.Id.FUMOGENO: _ag().suona_ritardato("fumogeno", 0.9, Mappa.at(e.to), rig.goal)
+						Carte.Id.DRONE: _ag().suona_ritardato("drone", 0.9, Mappa.at(e.to), rig.goal)
+						Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: _ag().suona_ritardato("equipaggiamento", 0.9, pieces[e.unit].position, rig.goal)
 				if seen:
 					var p := pieces[e.unit]; var dove := Mappa.at(e.to); var zona: bool = Carte.ELENCO[e.id].su == Carte.Bersaglio.ZONA
 					rig.look(dove); _mostra(e.id, battle.get_unit(e.unit).role, "GIOCATA"); _pop(dove if zona or not p.visible else p.position, Carte.ELENCO[e.id].nome.to_upper(), Color(0.6, 0.85, 1)); await get_tree().create_timer(0.9).timeout
 				if e.id == Carte.Id.PIASTRA: scudi[e.unit] += Carte.PIASTRA_SCUDO
 			"heal":
-				if seen: AudioGioco.suona("cura", pieces[e.unit].position, rig.goal)
+				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal)
 				pieces[e.unit].hp += e.amount
 				if seen: _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
 			"hurt":
-				if seen: AudioGioco.suona("impatto_operatore", pieces[e.unit].position, rig.goal, -2.0)
+				if seen: _ag().suona("impatto_operatore", pieces[e.unit].position, rig.goal, -2.0)
 				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
 				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
-			"drew": if seen: AudioGioco.suona("carta"); _refresh(); _mostra(e.id, battle.get_unit(e.unit).role, "TROVATA"); await get_tree().create_timer(0.7).timeout
-			"supply": AudioGioco.suona("equipaggiamento", Mappa.at(e.cells[0]), rig.goal); _arrivi(); rig.look(Mappa.at(e.cells[0])); await get_tree().create_timer(0.9).timeout; if g == game: rig.look(Mappa.at(e.cells[1])); await get_tree().create_timer(0.6).timeout
+			"drew": if seen: _ag().suona("carta"); _refresh(); _mostra(e.id, battle.get_unit(e.unit).role, "TROVATA"); await get_tree().create_timer(0.7).timeout
+			"supply": _ag().suona("equipaggiamento", Mappa.at(e.cells[0]), rig.goal); _arrivi(); rig.look(Mappa.at(e.cells[0])); await get_tree().create_timer(0.9).timeout; if g == game: rig.look(Mappa.at(e.cells[1])); await get_tree().create_timer(0.6).timeout
 			"turn": _fog(); _corpi()
 			"eliminated":
 				await super([e] as Array[Dictionary]); if g == game: scudi[e.unit] = 0; _corpi()
-			"search": if seen and pieces[e.unit].visible: AudioGioco.suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "CASSA APERTA", Color(1, 0.85, 0.35)); await get_tree().create_timer(0.5).timeout
+			"search": if seen and pieces[e.unit].visible: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "CASSA APERTA", Color(1, 0.85, 0.35)); await get_tree().create_timer(0.5).timeout
 			"dart":
-				if seen: AudioGioco.suona("dardo", pieces[e.unit].position, rig.goal); AudioGioco.suona_ritardato("cura", 0.3, pieces[e.target].position, rig.goal); await _tracciante(pieces[e.unit], pieces[e.target])
+				if seen: _ag().suona("dardo", pieces[e.unit].position, rig.goal); _ag().suona_ritardato("cura", 0.3, pieces[e.target].position, rig.goal); await _tracciante(pieces[e.unit], pieces[e.target])
 				pieces[e.target].hp += e.amount
 				if seen: _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
 			"revive":
-				if seen: AudioGioco.suona("rianima", pieces[e.target].position, rig.goal)
+				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal)
 				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = p.unit_id / 5 == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
 				if seen: p.visible = true; rig.look(p.position); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])

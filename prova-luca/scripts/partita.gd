@@ -1,4 +1,7 @@
 extends Node3D
+
+## Autoload audio via nodo: i test caricano questo script prima degli autoload.
+func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## PROTOTIPO GIOCABILE. Le regole sono quelle della repo (battle.gd, board.gd, unit.gd): qui ci sono solo comandi e scena.
 const NAMES := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio"}
 const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
@@ -44,7 +47,7 @@ func _ready() -> void:
 		_menu("WAR OR DEATH", "Prova Luca: elimina la squadra avversaria.\nDopo 15 round vince chi ha piu vita.")
 
 func start(vs_cpu: bool) -> void:
-	AudioGioco.ambiente_avvia()
+	_ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	game += 1; cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
@@ -104,7 +107,7 @@ func _pick_card(i: int) -> void:
 	if battle.get_unit(id).is_alive(): _select(id); rig.look(Mappa.at(battle.get_unit(id).cell))
 
 func _select(id: int) -> void:
-	if id >= 0 and id != selected: AudioGioco.suona("selezione")
+	if id >= 0 and id != selected: _ag().suona("selezione")
 	selected = id; _refresh()
 
 func _select_next() -> void:
@@ -130,7 +133,7 @@ func _act(a: Dictionary) -> void:
 
 func end_turn() -> void:
 	if not _my_turn(): return
-	AudioGioco.suona("fine_turno"); AudioGioco.suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
+	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
 	selected = -1; battle.apply({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
@@ -167,14 +170,14 @@ func _play(events: Array[Dictionary]) -> void:
 				var p := pieces[e.unit]; moved = p
 				if seen and p.visible:
 					if p.unit_id / 5 != viewer: rig.look(Mappa.at(e.to))
-					AudioGioco.passo(p.position, rig.goal); await p.step(e.to, true)
+					_ag().passo(p.position, rig.goal); await p.step(e.to, true)
 				else: p.step(e.to, false)
 				if p.unit_id / 5 == viewer: _fog()
 			"spotted":
-				if seen: AudioGioco.suona("radio_click"); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
+				if seen: _ag().suona("radio_click"); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
 			"shot": await _shot(e)
-			"eliminated": AudioGioco.suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); await pieces[e.unit].die()
+			"eliminated": _ag().suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); await pieces[e.unit].die()
 		if g == game: over.queue_redraw()
 	if g == game and moved != null: moved.rest(map.board)
 
@@ -184,12 +187,12 @@ func _shot(e: Dictionary) -> void:
 	var dir := (b.position - a.position).normalized(); var s := a.position + dir * 0.6 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else 0.45); var t := b.position + Vector3(0, 0.85, 0) + side
 	if not e.hit: t += dir * 1.2
 	for i in 3:
-		AudioGioco.sparo(battle.get_unit(e.unit).role, a.position, rig.goal, from_seen, 0.0 if i == 0 else -7.0)
+		_ag().sparo(battle.get_unit(e.unit).role, a.position, rig.goal, from_seen, 0.0 if i == 0 else -7.0)
 		if from_seen:
 			var l := OmniLight3D.new(); l.light_color = Color(1, 0.75, 0.4); l.light_energy = 5; l.omni_range = 3.5; l.position = s; add_child(l); get_tree().create_timer(0.05).timeout.connect(l.queue_free)
 		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7); q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.06, 0.06), randf_range(-0.1, 0.1), 0)
 		q.look_at_from_position(s if from_seen else t - dir * 2.0, t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.10); tw.tween_callback(q.queue_free); await get_tree().create_timer(0.08).timeout
-	AudioGioco.suona("impatto_operatore" if e.hit else "impatto_copertura", b.position, rig.goal, -3.0)
+	_ag().suona("impatto_operatore" if e.hit else "impatto_copertura", b.position, rig.goal, -3.0)
 	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
 
 func _pop(p: Vector3, s: String, c: Color) -> void:
@@ -198,10 +201,10 @@ func _pop(p: Vector3, s: String, c: Color) -> void:
 
 func _finish() -> void:
 	busy = true; _refresh()
-	AudioGioco.ambiente_ferma()
-	if battle.winner == viewer: AudioGioco.suona("vittoria")
-	elif battle.winner >= 0: AudioGioco.suona("sconfitta")
-	else: AudioGioco.suona("radio_statica")
+	_ag().ambiente_ferma()
+	if battle.winner == viewer: _ag().suona("vittoria")
+	elif battle.winner >= 0: _ag().suona("sconfitta")
+	else: _ag().suona("radio_statica")
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	var w := battle.winner
 	_menu("PAREGGIO" if w < 0 else "VINCE IL " + TEAM[w], "Vita rimasta: blu %d, rosso %d" % [battle.total_hp(0), battle.total_hp(1)])
@@ -298,5 +301,5 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _button(t: String, f: Callable) -> void:
-	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: AudioGioco.ui_hover()); b.pressed.connect(func() -> void: AudioGioco.ui_click(); f.call()); cover_box.add_child(b)
+	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); cover_box.add_child(b)
 
