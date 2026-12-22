@@ -68,9 +68,14 @@ automatico per Nicholas e Luca:
 Il launcher stesso si aggiorna raramente e a mano (nuovo zip del
 launcher): la logica di aggiornamento del gioco non dipende da lui.
 
-In `docs/github-actions-rilascio-proposto.yml` c'e' una bozza di
-workflow GitHub Actions per automatizzare export + release.
-**Non e' attivo**: va in `.github/workflows/` solo con ok di Nicholas.
+### Con il pulsante
+
+Su GitHub: **Actions** -> **Pubblica build** -> **Run workflow**, scrivi le
+novita' e conferma. Fa da solo i passi 1-4 partendo da `main`: prima
+esegue le prove del gioco e, se una fallisce, non pubblica niente.
+Parte solo a mano, mai a ogni merge: chi lo preme ha l'ok del proprio
+referente (regola 5). File: `.github/workflows/pubblica-build.yml`,
+`.github/crea_build.sh`, `prova-luca/export_presets.cfg`.
 
 ## Sviluppo
 

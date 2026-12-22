@@ -1,0 +1,62 @@
+# Pulsante "Pubblica build": prova il gioco, crea la versione Windows da main
+# e la pubblica nelle release, da dove la scarica il launcher.
+# Parte SOLO a mano (Actions > Pubblica build > Run workflow), mai da solo:
+# chi lo preme ha l'ok del proprio referente (REGOLE.md, regola 5).
+name: Pubblica build
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Cosa c'e di nuovo (lo mostra il launcher)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pubblica-build
+  cancel-in-progress: false
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_SHA: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  MODELLI_SHA: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+
+jobs:
+  pubblica:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scarica Godot 4.8
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o godot.zip "$GODOT_URL/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o modelli.tpz "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
+          echo "$GODOT_SHA  godot.zip" | sha512sum -c
+          echo "$MODELLI_SHA  modelli.tpz" | sha512sum -c
+          unzip -q godot.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -qj modelli.tpz templates/windows_release_x86_64.exe -d ~/.local/share/godot/export_templates/4.8.stable
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Prova il gioco e crea la build
+        env:
+          NOTE: ${{ inputs.note }}
+        run: bash .github/crea_build.sh
+
+      - name: Pubblica la release
+        env:
+          NOTE: ${{ inputs.note }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(jq -r .tag build/versione.json)
+          # la pagina dell'ultima release deve offrire sempre anche il launcher
+          gh release download --pattern war-or-death-launcher-windows.zip --dir build
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "WAR OR DEATH $TAG" --notes "$NOTE" --latest \
+            build/WarOrDeath-windows.zip build/versione.json build/war-or-death-launcher-windows.zip
+          echo "Pubblicata $TAG: riapri il launcher e premi AGGIORNA ORA." >> "$GITHUB_STEP_SUMMARY"
