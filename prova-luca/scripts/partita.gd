@@ -39,9 +39,14 @@ static func make_cpu(t: int) -> Cpu:
 func _ready() -> void:
 	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(ui); _sounds(); _build_ui()
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
-	_menu("WAR OR DEATH", "Prova Luca: elimina la squadra avversaria.\nDopo 15 round vince chi ha piu vita.")
+	var musica := get_node_or_null("/root/Musica")
+	if musica != null and musica.pending >= 0:
+		var vs_cpu: bool = musica.pending == 1; musica.pending = -1; start(vs_cpu)
+	else:
+		_menu("WAR OR DEATH", "Prova Luca: elimina la squadra avversaria.\nDopo 15 round vince chi ha piu vita.")
 
 func start(vs_cpu: bool) -> void:
+	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	game += 1; cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
 	pieces.clear(); battle = make_battle(map.board, randi()); cpu = make_cpu(1) if vs_cpu else null; viewer = 0
@@ -189,7 +194,9 @@ func _pop(p: Vector3, s: String, c: Color) -> void:
 	var tw := l.create_tween(); tw.tween_property(l, "position:y", 2.4, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
 
 func _finish() -> void:
-	busy = true; _refresh(); var w := battle.winner
+	busy = true; _refresh()
+	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
+	var w := battle.winner
 	_menu("PAREGGIO" if w < 0 else "VINCE IL " + TEAM[w], "Vita rimasta: blu %d, rosso %d" % [battle.total_hp(0), battle.total_hp(1)])
 
 # --- interfaccia
@@ -281,7 +288,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Esci", func() -> void: get_tree().quit())
+		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _button(t: String, f: Callable) -> void:
 	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.pressed.connect(f); cover_box.add_child(b)
