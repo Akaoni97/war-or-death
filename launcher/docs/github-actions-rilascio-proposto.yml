@@ -1,0 +1,53 @@
+# BOZZA NON ATTIVA - proposta per Nicholas.
+# Per attivarla: spostare in .github/workflows/rilascio.yml solo con
+# ok esplicito di Nicholas. Automatizza export Windows del gioco
+# (prova-luca/) e pubblicazione della GitHub Release che il launcher
+# scarica. Avvio solo manuale (workflow_dispatch), mai automatico
+# a ogni push: la pubblicazione resta una decisione umana.
+
+name: Rilascio build WAR OR DEATH (proposto)
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Note di versione in italiano (le legge il launcher)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag build con data/ora Italia
+        id: tag
+        run: echo "tag=build-$(TZ=Europe/Rome date +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"
+
+      # TODO squadra: installare Godot 4.8 + export templates e
+      # aggiungere export_presets.cfg Windows in prova-luca/.
+      - name: Export gioco Windows
+        run: |
+          echo "Da completare con ok di Nicholas: godot --headless --path prova-luca --export-release Windows build/WarOrDeath.exe"
+          exit 1
+
+      - name: Pacchetto release
+        run: |
+          cd build && zip -r ../WarOrDeath-windows.zip WarOrDeath.exe WarOrDeath.pck
+          cat > ../versione.json <<EOF
+          {"tag": "${{ steps.tag.outputs.tag }}", "commit": "${{ github.sha }}", "data": "$(date -u +%FT%TZ)", "note": "${{ inputs.note }}"}
+          EOF
+
+      - name: Pubblica GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: WAR OR DEATH ${{ steps.tag.outputs.tag }}
+          body: ${{ inputs.note }}
+          files: |
+            WarOrDeath-windows.zip
+            versione.json
