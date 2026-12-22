@@ -21,6 +21,16 @@ Il gioco vive nella cartella `gioco\` accanto al launcher.
 Niente installazione, niente admin, niente registro di sistema:
 per disinstallare tutto, cancella la cartella.
 
+## Immagine interattiva (22/12/2026)
+
+Arte approvata da Nicholas a tutto schermo (`assets/launcher-interattivo.jpg`,
+immagine intera senza ritagli): le placche **GIOCA** e **AGGIORNA ORA**
+disegnate sono i pulsanti veri (zone cliccabili invisibili sopra, luce
+calda al passaggio del mouse, placca spenta quando disabilitata).
+Versioni, stato e note della build sono testi veri nel pannello note
+disegnato; la barra di progresso vera copre i numeri finti dell'immagine.
+Finestra con aspect `keep`: le zone restano allineate a ogni dimensione.
+
 ## Come funziona
 
 - Canale aggiornamenti: **GitHub Releases** della repo pubblica

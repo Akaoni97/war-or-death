@@ -25,6 +25,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 16:51 - Launcher immagine interattiva approvata da Nicholas
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/launcher-immagine`, PR da aprire; binario `launcher/assets/launcher-interattivo.jpg` da caricare via browser sul branch prima del merge (connettore solo testo)
+- **Cosa e cambiato**: via banner radio: immagine approvata intera a tutto schermo (squadra nella nebbia, citta distrutta all'alba), GIOCA e AGGIORNA ORA disegnati sono i pulsanti veri con luce calda hover e placca spenta da disabilitati; versioni/stato/note build veri nel pannello note disegnato; barra progresso vera con percentuale/MB/velocita' sopra i numeri finti disegnati. Logica check/download/installazione/offline invariata.
+- **File/aree**: `launcher/scripts/launcher.gd`, `launcher/project.godot` (aspect keep), `launcher/assets/launcher-interattivo.jpg` + `.import`, `launcher/README.md`
+- **Test**: verifica_launcher OK 17/17, smoke headless exit 0, screenshot demo pronto e download 1280x720; click reali/FPS/download su PC Nicholas e Luca MANUAL TEST REQUIRED
+- **Da provare**: giudizio visivo Nicholas sullo screenshot, poi click GIOCA/AGGIORNA e aggiornamento vero dal nuovo zip launcher
+- **Note/rischi**: zip candidato preparato fuori repo, non sovrascrive quello pubblicato finche' Nicholas non approva screenshot e merge
+
 ### 2026-12-22 13:12 - Audio di gioco completo: spari, passi, radio, colpi
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #16, merge `8f26442`
