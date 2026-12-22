@@ -1,0 +1,96 @@
+# main e launcher sempre alla stessa versione, come su Night Run: a ogni caricamento
+# su main che cambia il gioco parte questo lavoro. Prove -> build Windows -> release,
+# e i launcher propongono AGGIORNA ORA. Se una prova fallisce non esce niente e resta
+# la versione di prima. Sulle PR fa solo prove e build. Si puo lanciare anche a mano:
+# Actions > Pubblica build > Run workflow.
+name: Pubblica build
+
+on:
+  push:
+    branches: [main]
+    paths: &gioco
+      - 'prova-luca/**'
+      - '!prova-luca/**.md'
+      - '!prova-luca/strumenti/**'
+      - '.github/workflows/pubblica-build.yml'
+      - '.github/crea_build.sh'
+  pull_request:
+    paths: *gioco
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Novita da mostrare nel launcher (vuoto: le prende da VERSIONI.md)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# Una alla volta, in ordine: niente versioni pubblicate fuori ordine.
+concurrency:
+  group: pubblica-build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_SHA: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  MODELLI_SHA: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scarica Godot 4.8
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o godot.zip "$GODOT_URL/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o modelli.tpz "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
+          echo "$GODOT_SHA  godot.zip" | sha512sum -c
+          echo "$MODELLI_SHA  modelli.tpz" | sha512sum -c
+          unzip -q godot.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -qj modelli.tpz templates/windows_release_x86_64.exe -d ~/.local/share/godot/export_templates/4.8.stable
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Prova il gioco e crea la build
+        env:
+          NOTE: ${{ inputs.note }}
+        run: bash .github/crea_build.sh
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: build
+          path: |
+            build/WarOrDeath-windows.zip
+            build/versione.json
+          retention-days: 3
+
+  pubblica:
+    needs: prova
+    # Solo da main: le prove di rami e PR non finiscono mai nel launcher.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+
+      - name: Pubblica la release
+        run: |
+          TAG=$(jq -r .tag versione.json)
+          jq -r .note versione.json > note.md
+          # la pagina dell'ultima release deve offrire sempre anche il launcher
+          gh release download --pattern war-or-death-launcher-windows.zip
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "WAR OR DEATH $TAG" --notes-file note.md --latest \
+            WarOrDeath-windows.zip versione.json war-or-death-launcher-windows.zip
+          echo "Pubblicata $TAG: riapri il launcher e premi AGGIORNA ORA." >> "$GITHUB_STEP_SUMMARY"

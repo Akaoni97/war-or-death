@@ -11,20 +11,20 @@ Gioco tattico a turni di guerra a squadre, in Godot 4.8, pensato per PC e per un
 - Mappa abbastanza vasta ma non troppo: angoli ciechi, strutture complesse (magazzino con piu porte, uffici), tanto gioco di tecnica. In pratica: **scacchi avanzati** con operatori armati.
 - **Godot da subito** (niente HTML): obiettivo futuro Steam, PC con scheda grafica integrata, 60 FPS come vincolo.
 
-## Come si avvia
+## Come si gioca
 
-1. Apri la cartella con Godot 4.8.
-2. Premi Play: parte `scenes/main.tscn` (scheletro repo: griglia, coperture, segnaposto 5v5).
+Dal launcher: `war-or-death-launcher-windows.zip` nell'[ultima release](https://github.com/Akaoni97/war-or-death/releases/latest). Si aggiorna da solo a ogni modifica di `main`.
 
 ## Su cosa si lavora
 
-**Si lavora sulla Prova Luca** (decisione di Luca, 21/12/2026). La Prova Nico resta nella repo cosi com'e.
+Una versione sola per tutti: `prova-luca/` su `main`. Si apre con Godot 4.8 da `prova-luca/project.godot`. La Prova Nico (`project.godot` alla radice) resta ferma com'e.
 
-| Bozza | Dove | Come si apre |
-|---|---|---|
-| **Prova Nico** | cartella base della repo | `project.godot` |
-| **Prova Luca** (progetto di lavoro) | `prova-luca/`, progetto Godot separato | `prova-luca/project.godot` |
-
-## Regole di lavoro
-
-Vedi `REGOLE.md`, `IN-CORSO.md` e `MODIFICHE.md`: prima di lavorare si fa pull, si legge IN-CORSO (chi sta facendo cosa) e le ultime voci di MODIFICHE (cosa e cambiato), si prenota la propria area. **Nicholas e Luca hanno pari potere di merge in main, nessuno aspetta l'altro**; a ogni merge si scrive la voce in MODIFICHE.md. Nessuna pubblicazione senza l'ok esplicito del proprio referente (Nicholas o Luca).
+| File | A cosa serve |
+|---|---|
+| `AGENTS.md` | come si lavora e mappa delle aree |
+| `REGOLE.md` | regole complete |
+| `AVVISI.md` | cose da sapere subito |
+| `IN-CORSO.md` | chi sta lavorando su quali file, e decisioni prese |
+| `SOSPESI.md` | cose da decidere, numerate |
+| `MODIFICHE.md` | diario: cosa e cambiato |
+| `prova-luca/VERSIONI.md` | versioni del gioco |

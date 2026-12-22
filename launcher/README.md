@@ -46,31 +46,18 @@ Finestra con aspect `keep`: le zone restano allineate a ogni dimensione.
   la build precedente resta giocabile. Mai downgrade.
 - **GIOCA** avvia `gioco/WarOrDeath.exe` e chiude il launcher.
 
-## Per la squadra: pubblicare una nuova build
+## Per la squadra: come esce una nuova build
 
-Ogni merge importante in `main` puo' diventare un aggiornamento
-automatico per Nicholas e Luca:
+**Da sola.** Ogni caricamento su `main` che cambia il gioco fa partire
+`.github/workflows/pubblica-build.yml`: prove, export Windows, poi release
+`build-YYYYMMDD-HHMM` con `WarOrDeath-windows.zip`, `versione.json` e lo
+zip del launcher. Le note vengono dalla prima voce di
+`prova-luca/VERSIONI.md`. Se una prova fallisce non esce niente.
 
-1. Esporta il gioco Windows da `prova-luca/` su `main` aggiornato
-   (Godot 4.8, preset Windows, exe + pck).
-2. Zippa exe e pck come **`WarOrDeath-windows.zip`** (file alla
-   radice dello zip, niente cartelle sopra).
-3. Prepara **`versione.json`**:
-   `{"tag": "build-YYYYMMDD-HHMM", "commit": "<sha main>", "data": "<ISO>", "note": "<novita' brevi>"}`
-4. Crea una GitHub Release con tag **`build-YYYYMMDD-HHMM`**
-   (data/ora Italia), titolo leggibile, note di versione in italiano
-   (sono quelle che il launcher mostra nel pannello) e allega
-   `WarOrDeath-windows.zip` + `versione.json`.
-5. Fatto: al prossimo avvio, i launcher di Nicholas e Luca vedono
-   la build nuova. La pubblicazione di una release richiede sempre
-   l'ok esplicito di Nicholas (regola 5 di REGOLE.md).
+A mano, se serve: **Actions** -> **Pubblica build** -> **Run workflow**.
 
-Il launcher stesso si aggiorna raramente e a mano (nuovo zip del
-launcher): la logica di aggiornamento del gioco non dipende da lui.
-
-In `docs/github-actions-rilascio-proposto.yml` c'e' una bozza di
-workflow GitHub Actions per automatizzare export + release.
-**Non e' attivo**: va in `.github/workflows/` solo con ok di Nicholas.
+Se cambia il launcher stesso, il suo zip nuovo va caricato a mano
+nell'ultima release: le build successive lo copiano da li'.
 
 ## Sviluppo
 
