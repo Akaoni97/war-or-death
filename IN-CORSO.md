@@ -16,6 +16,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 22/12/2026 Nicholas (in chat a Claude): **si tiene il gioco con le carte e la modalita si chiama "DeathMatch"** (scritto cosi). D'accordo quindi con la scelta di Luca della v0.11. Il nome entra nel menu e in partita appena si libera `prova-luca/`.
+- 22/12/2026 Nicholas: PR #5 (kit diorama) chiusa senza unirla; il branch `claude/diorama` resta.
 - 22/12/2026 Luca: **il gioco e quello con le carte** ("Teniamo le carte"). La partita da 15 round senza carte esce dal menu; il suo codice resta come base di quella con le carte.
 - 22/12/2026 Nicholas (in chat a Claude, "Confermo"): d'accordo con il metodo di Luca, ogni modifica del gioco caricata su `main` esce da sola nel launcher se le prove passano. Supera la sua regola precedente dell'ok a ogni pubblicazione, solo per il launcher: Steam, itch, social e altri link restano con ok esplicito.
 - 22/12/2026 Luca: **metodo di lavoro di Night Run anche qui**. Lui e Nicholas lavorano sulla stessa versione: ogni caricamento su `main` che cambia il gioco esce da solo nel launcher, se le prove passano. Nessuna approvazione: quello che non piace si cambia dopo. Riferisce che Nicholas e d'accordo.
