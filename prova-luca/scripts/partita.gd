@@ -8,6 +8,7 @@ const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8)
 const TEAM := ["BLU", "ROSSO"]
 var map := Mappa.new()
 var rig := CameraTavolo.new()
+var effetti := Effetti.new()
 var battle: Battle
 var pieces: Array[Pedina] = []
 var cpu: Cpu
@@ -38,7 +39,7 @@ static func make_cpu(t: int) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(ui); _build_ui()
+	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(effetti); add_child(ui); _build_ui()
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
@@ -49,7 +50,7 @@ func _ready() -> void:
 func start(vs_cpu: bool) -> void:
 	_ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
-	game += 1; cover.visible = false; rig.yaw = -28.0
+	game += 1; effetti.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
 	pieces.clear(); battle = make_battle(map.board, randi()); cpu = make_cpu(1) if vs_cpu else null; viewer = 0
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
@@ -177,22 +178,31 @@ func _play(events: Array[Dictionary]) -> void:
 				if seen: _ag().suona("radio_click"); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
 			"shot": await _shot(e)
-			"eliminated": _ag().suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); await pieces[e.unit].die()
+			"eliminated": _ag().suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); _polvere_caduta(pieces[e.unit]); await pieces[e.unit].die()
 		if g == game: over.queue_redraw()
 	if g == game and moved != null: moved.rest(map.board)
+
+func _polvere_caduta(p: Pedina) -> void:
+	if not p.visible: return
+	await get_tree().create_timer(0.5).timeout
+	if is_instance_valid(p) and p.visible: effetti.polvere(p.position, 1.2)
 
 func _shot(e: Dictionary) -> void:
 	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible
 	a.face(d); a.pose("aim_m"); rig.look((a.position + b.position) / 2 if from_seen else b.position); await get_tree().create_timer(0.35).timeout
-	var dir := (b.position - a.position).normalized(); var s := a.position + dir * 0.6 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else 0.45); var t := b.position + Vector3(0, 0.85, 0) + side
-	if not e.hit: t += dir * 1.2
-	for i in 3:
+	var dir := (b.position - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else (0.5 if randf() < 0.5 else -0.5))
+	var t := b.position + Vector3(0, 0.85, 0) + side
+	if not e.hit: t += dir * 0.9; t.y = 0.05   # i colpi a vuoto alzano polvere dietro il bersaglio
+	var cosa := "terra" if not e.hit else ("scudo" if e.get("absorbed", 0) > 0 else "carne"); var n: int = a.raffica[0]
+	for i in n:
 		_ag().sparo(battle.get_unit(e.unit).role, a.position, rig.goal, from_seen, 0.0 if i == 0 else -7.0)
-		if from_seen:
-			var l := OmniLight3D.new(); l.light_color = Color(1, 0.75, 0.4); l.light_energy = 5; l.omni_range = 3.5; l.position = s; add_child(l); get_tree().create_timer(0.05).timeout.connect(l.queue_free)
-		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7); q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.06, 0.06), randf_range(-0.1, 0.1), 0)
-		q.look_at_from_position(s if from_seen else t - dir * 2.0, t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.10); tw.tween_callback(q.queue_free); await get_tree().create_timer(0.08).timeout
+		if from_seen: effetti.sparo(bocca, dir, a.grosso)
+		rig.scossa(0.12 * a.grosso)
+		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
+		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa))
+		await get_tree().create_timer(a.raffica[1]).timeout
 	_ag().suona("impatto_operatore" if e.hit else "impatto_copertura", b.position, rig.goal, -3.0)
+	if e.hit: rig.scossa(0.25)
 	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
 
 func _pop(p: Vector3, s: String, c: Color) -> void:

@@ -4,6 +4,7 @@ extends "res://scripts/partita.gd"
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## BOZZA. La partita di sempre con le carte sopra. In basso a destra la mano dell'operatore scelto (disegno: CartaVista).
 
+const VERDE := Color(0.35, 1, 0.5)
 const CARTA := Vector2(162, 229)     # misura di una carta in mano
 var mano: Array[CartaVista] = []
 var stato_mano := Label.new()
@@ -98,7 +99,9 @@ func _azione(c: Vector2i) -> Dictionary:
 	return {type = "search", unit = u.id, to = c} if c in b.casse_vicine(u) else {}
 
 
-func _show_side(instant: bool) -> void: super(instant); _corpi(); _arrivi()
+func _show_side(instant: bool) -> void:
+	super(instant); _corpi(); _arrivi()
+	if map.board is TavolaCarte: effetti.droni_via(true); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys(), true)
 
 
 ## Mette sulla mappa i rifornimenti che non ci sono ancora.
@@ -155,38 +158,60 @@ func _play(events: Array[Dictionary]) -> void:
 				_fog()
 				if seen:
 					_ag().suona("carta", Mappa.at(e.to), rig.goal)
-					match e.id:
-						Carte.Id.GRANATA: _ag().suona_ritardato("granata", 0.9, Mappa.at(e.to), rig.goal)
-						Carte.Id.FUMOGENO: _ag().suona_ritardato("fumogeno", 0.9, Mappa.at(e.to), rig.goal)
-						Carte.Id.DRONE: _ag().suona_ritardato("drone", 0.9, Mappa.at(e.to), rig.goal)
-						Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: _ag().suona_ritardato("equipaggiamento", 0.9, pieces[e.unit].position, rig.goal)
 				if seen:
 					var p := pieces[e.unit]; var dove := Mappa.at(e.to); var zona: bool = Carte.ELENCO[e.id].su == Carte.Bersaglio.ZONA
-					rig.look(dove); _mostra(e.id, battle.get_unit(e.unit).role, "GIOCATA"); _pop(dove if zona or not p.visible else p.position, Carte.ELENCO[e.id].nome.to_upper(), Color(0.6, 0.85, 1)); await get_tree().create_timer(0.9).timeout
+					rig.look(dove); _mostra(e.id, battle.get_unit(e.unit).role, "GIOCATA"); _pop(dove if zona or not p.visible else p.position, Carte.ELENCO[e.id].nome.to_upper(), Color(0.6, 0.85, 1)); await get_tree().create_timer(0.9).timeout; if g != game: return
+					await _effetto_carta(e, p, dove); if g != game: return
 				if e.id == Carte.Id.PIASTRA: scudi[e.unit] += Carte.PIASTRA_SCUDO
 			"heal":
 				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal)
 				pieces[e.unit].hp += e.amount
-				if seen: _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
+				if seen: effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
 			"hurt":
 				if seen: _ag().suona("impatto_operatore", pieces[e.unit].position, rig.goal, -2.0)
 				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
 				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
 			"drew": if seen: _ag().suona("carta"); _refresh(); _mostra(e.id, battle.get_unit(e.unit).role, "TROVATA"); await get_tree().create_timer(0.7).timeout
-			"supply": _ag().suona("equipaggiamento", Mappa.at(e.cells[0]), rig.goal); _arrivi(); rig.look(Mappa.at(e.cells[0])); await get_tree().create_timer(0.9).timeout; if g == game: rig.look(Mappa.at(e.cells[1])); await get_tree().create_timer(0.6).timeout
-			"turn": _fog(); _corpi()
+			"supply": _ag().suona("equipaggiamento", Mappa.at(e.cells[0]), rig.goal); _arrivi(); rig.look(Mappa.at(e.cells[0])); _tonfo(e.cells); await get_tree().create_timer(0.9).timeout; if g == game: rig.look(Mappa.at(e.cells[1])); await get_tree().create_timer(0.6).timeout
+			"turn": effetti.droni_via(); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys()); _fog(); _corpi()
 			"eliminated":
 				await super([e] as Array[Dictionary]); if g == game: scudi[e.unit] = 0; _corpi()
-			"search": if seen and pieces[e.unit].visible: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "CASSA APERTA", Color(1, 0.85, 0.35)); await get_tree().create_timer(0.5).timeout
+			"search": if seen and pieces[e.unit].visible: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); effetti.cassa(Mappa.at(e.to)); _pop(Mappa.at(e.to), "CASSA APERTA", Color(1, 0.85, 0.35)); await get_tree().create_timer(0.5).timeout
 			"dart":
 				if seen: _ag().suona("dardo", pieces[e.unit].position, rig.goal); _ag().suona_ritardato("cura", 0.3, pieces[e.target].position, rig.goal); await _tracciante(pieces[e.unit], pieces[e.target])
 				pieces[e.target].hp += e.amount
-				if seen: _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
+				if seen: effetti.aura(pieces[e.target].position, VERDE); _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
 			"revive":
 				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal)
 				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = p.unit_id / 5 == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
-				if seen: p.visible = true; rig.look(p.position); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
+				if seen: p.visible = true; rig.look(p.position); effetti.aura(p.position, VERDE); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])
+
+
+## La carta giocata si vede succedere: qui si aspetta solo il momento dell'effetto.
+func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
+	match e.id:
+		Carte.Id.GRANATA, Carte.Id.FUMOGENO:
+			var granata: bool = e.id == Carte.Id.GRANATA; var da := dove + Vector3(0, 5, 0)   # chi non si vede non viene svelato
+			if p.visible: p.face(Vector2i(e.to) - p.cell); da = p.position + Vector3(0, 1.2, 0)
+			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.24, 0.3, 0.16) if granata else Color(0.4, 0.43, 0.46))
+			_ag().suona("granata" if granata else "fumogeno", dove, rig.goal)
+			if granata: effetti.esplosione(dove); rig.scossa(1.0); await get_tree().create_timer(0.15).timeout
+			else: effetti.polvere(dove, 1.4); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys()); await get_tree().create_timer(0.7).timeout
+		Carte.Id.DRONE: _ag().suona("drone", dove, rig.goal); await effetti.drone(dove, Carte.DRONE_RAGGIO * 2 + 1)
+		Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO:
+			_ag().suona("equipaggiamento", p.position, rig.goal)
+			if p.visible: effetti.aura(p.position, Color(0.35, 0.65, 1))
+		Carte.Id.MIRA, Carte.Id.PERFORANTE, Carte.Id.SCATTO:
+			if p.visible: effetti.aura(p.position, CartaVista.colore(e.id))
+
+
+## Le casse di rifornimento toccano terra 0,2 secondi dopo il lancio.
+func _tonfo(celle: Array) -> void:
+	var g := game; await get_tree().create_timer(0.2).timeout
+	if g != game: return
+	rig.scossa(0.4)
+	for c in celle: effetti.polvere(Mappa.at(c), 1.7)
 
 
 func _shot(e: Dictionary) -> void:
@@ -288,6 +313,7 @@ func _refresh() -> void:
 	elif bc.a_terra(viewer).any(func(x: Unit) -> bool: return x.cell == hover): info.text = "A terra: il medico deve arrivargli accanto"
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := battle.preview_shot(u, foe); info.text = "SPARA A %s: %d%%, danno %d%s" % [NAMES[foe.role].to_upper(), p.chance, p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
+	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
 	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ")]
 
 
@@ -305,7 +331,7 @@ func _draw_over() -> void:
 	var font := ThemeDB.fallback_font; var tav := map.board as TavolaCarte
 	for c: Vector2i in tav.fumo:
 		var q := PackedVector2Array(); for d in [Vector3(-0.5, 0.05, -0.5), Vector3(0.5, 0.05, -0.5), Vector3(0.5, 0.05, 0.5), Vector3(-0.5, 0.05, 0.5)]: q.append(rig.cam.unproject_position(Mappa.at(c) + d))
-		over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.45)); over.draw_string(font, rig.cam.unproject_position(Mappa.at(c)) + Vector2(-16, 4), "FUMO", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.05))
+		if effetti.fumo.has(c): over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.10))
 	for c in (battle as BattagliaCarte).casse:
 		var vuota: bool = battle.vuote_note[viewer].has(c); _scritta("VUOTA" if vuota else ("RIFORNIMENTO" if battle.rifornimenti.has(c) else "CASSA"), rig.cam.unproject_position(Mappa.at(c) + Vector3(0, 1.0, 0)), Color(0.55, 0.57, 0.6) if vuota else Color(1, 0.8, 0.35), 12)
 	for t in 2: for x: UnitaCarte in battle.a_terra(t):
