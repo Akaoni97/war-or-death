@@ -71,6 +71,7 @@ func schermo_intero() -> bool:
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(CFG) ## carica-modifica-salva: non cancella volume_effetti di AudioGioco
 	cfg.set_value("audio", "volume_musica", volume)
 	cfg.set_value("audio", "muto", muto)
 	cfg.set_value("video", "schermo_intero", schermo_intero())

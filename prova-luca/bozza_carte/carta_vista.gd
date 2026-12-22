@@ -42,7 +42,7 @@ static func colore(carta: int) -> Color: return TIPI[ASPETTO[carta][1]].colore
 func _init() -> void:
 	focus_mode = Control.FOCUS_NONE; flat = true; clip_contents = false; texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for s in ["normal", "hover", "pressed", "disabled", "focus"]: add_theme_stylebox_override(s, StyleBoxEmpty.new())
-	mouse_entered.connect(func() -> void: _sopra = true); mouse_exited.connect(func() -> void: _sopra = false)
+	mouse_entered.connect(func() -> void: _sopra = true; if ingrandibile and visible: AudioGioco.ui_hover()); mouse_exited.connect(func() -> void: _sopra = false)
 
 
 func mostra(carta: int, chi := -1) -> void:

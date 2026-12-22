@@ -1,0 +1,84 @@
+# CREDITI AUDIO — WAR OR DEATH
+
+Campioni in `prova-luca/assets/audio/effetti/`, agganciati da `prova-luca/scripts/audio_gioco.gd`.
+
+Preparato 2026-12-22. Tutti i file: OGG Vorbis mono 44,1 kHz, normalizzati a picco
+con headroom (spari ≈ −3 dB, passi/UI molto più bassi), fade anti-click in/out.
+Verifica ffprobe/volumedetect su ogni file (durata/canali/picco nel report).
+Nessun TTS, nessuno sparo sintetizzato: gli spari derivano da registrazioni reali.
+
+## Fonti verificate
+
+1. **"Gunshots" di kurt** — OpenGameArt, **CC0**.
+   Pagina: https://opengameart.org/content/gunshots
+   Già in workspace (`godot-saccheggio-prova/assets/audio/sparo_pistola.ogg`,
+   `sparo_potente.ogg`, documentato CC0 nel README di quel progetto, sezione
+   "Audio reale — OpenGameArt, CC0"). The Free Firearm Sound Library (194 MB .7z)
+   NON scaricata (peso + nessun estrattore 7z disponibile): i 5 ruoli sono
+   differenziati dai due spari reali kurt con pitch/EQ/eco diversi via ffmpeg.
+2. **Kenney Impact Sounds 1.0** — Kenney (kenney.nl), **CC0** (License.txt nello zip).
+   Pagina: https://kenney.nl/assets/impact-sounds
+   Zip: https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip
+3. **Kenney Interface Sounds 1.0** — Kenney, **CC0** (License.txt nello zip).
+   Pagina: https://kenney.nl/assets/interface-sounds
+   Zip: https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip
+4. **Kenney RPG Audio** — Kenney Vleugels (Kenney.nl), **CC0** (License.txt nello zip).
+   Pagina: https://kenney.nl/assets/rpg-audio
+   Zip: https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip
+5. **Sintesi procedurale originale** del progetto saccheggio (nessuna licenza
+   esterna), usata SOLO per non-spari e dichiarata file per file:
+   `radio_statica.ogg`, `cura.ogg`, `neon_ronzio.ogg`, `ambiente_vento.ogg`
+   da `~/workspace/godot-saccheggio-prova/assets/audio/`.
+
+Credito Kenney non obbligatorio (CC0) ma consigliato: "Audio: Kenney (kenney.nl), CC0;
+spari: kurt via OpenGameArt, CC0".
+
+## Per file
+
+### Spari (fonte 1, kurt CC0; varianti derivate pitch/EQ/eco; base = copia di _1)
+- `sparo_assalto.ogg` / `_1` / `_2`: sparo_pistola, pitch 1.00/0.94, highpass 60 Hz, eco breve 55/70 ms, taglio 0,95 s.
+- `sparo_medico.ogg` / `_1` / `_2`: sparo_pistola, pitch 1.18/1.26 (più leggero/acuto), highpass 140 Hz, taglio 0,55 s.
+- `sparo_pesante.ogg` / `_1` / `_2`: sparo_potente, pitch 0.82/0.76, boost bassi 80–90 Hz +6/7 dB, eco 90/110 ms, taglio ~1,4 s.
+- `sparo_cecchino.ogg` / `_1` / `_2`: sparo_potente, pitch 0.96/1.02, eco lunga doppia 180|360 / 210|420 ms, 1,9 s.
+- `sparo_genio.ogg` / `_1` / `_2`: sparo_pistola, pitch 0.88/0.83, lowpass 6,5/5,8 kHz (ovattato), boost 100–110 Hz, eco breve, ~1,0 s.
+
+### Impatti, passi, caduta (fonte 2, Kenney Impact CC0; caduta anche fonte 4)
+- `impatto_operatore.ogg`: impactPunch_heavy_001 + impactSoft_medium_000 (mix).
+- `impatto_copertura.ogg`: impactMetal_medium_001 + impactWood_medium_000 (mix).
+- `caduta.ogg`: impactSoft_heavy_001 + dropLeather (RPG Audio) ritardato 80 ms.
+- `passo_1/2/3.ogg`: footstep_concrete_000/001/002, pitch 1.00/1.05/1.10, picco ≈ −18 dB.
+
+### Radio, UI, turni (fonti 3/4 Kenney CC0; statica fonte 5 dichiarata)
+- `radio_click.ogg`: metalClick (RPG) + burst 0,14 s di radio_statica procedurale lowpass.
+- `radio_statica.ogg`: radio_statica procedurale originale, taglio 1,2 s, lowpass 4,5 kHz.
+- `selezione.ogg`: select_003 (Interface).
+- `fine_turno.ogg`: confirmation_001 + switch_002 ritardato 160 ms.
+- `ui_hover.ogg`: tick_004 (Interface), picco ≈ −23 dB.
+- `ui_click.ogg`: click_001 (Interface), picco ≈ −16 dB.
+- `vittoria.ogg`: confirmation_002 in sequenza pitch 1.00/1.25/1.50 a 0/190/380 ms (derivato).
+- `sconfitta.ogg`: error_002 in sequenza pitch 1.00/0.84/0.70 a 0/220/440 ms (derivato).
+
+### Medico, oggetti, carte (fonti 2/3/4 Kenney CC0; cura fonte 5 dichiarata)
+- `dardo.ogg`: knifeSlice (RPG) pitch 1.35 + impactSoft_medium_001 ritardato 340 ms.
+- `cura.ogg`: cura procedurale originale + pluck_001 (Interface) pitch 1.2 ritardato.
+- `rianima.ogg`: cura procedurale pitch 0.9 + confirmation_003 ritardato 450 ms.
+- `cassa.ogg`: metalLatch + handleCoins + creak1 (RPG, mix ritardati).
+- `carta.ogg`: bookFlip2 (RPG), highpass 300 Hz, taglio 0,55 s.
+- `equipaggiamento.ogg`: beltHandle1 + clothBelt + metalClick (RPG, mix ritardati).
+
+### Derivati dichiarati (nessuna registrazione dedicata verificata)
+- `granata.ogg`: impactMining_000 pitch 0.55 + impactPlate_heavy_000 pitch 0.7,
+  lowpass 2,6 kHz, eco doppia. NON è un'esplosione registrata: da giudicare in playtest.
+- `fumogeno.ogg`: radio_statica procedurale lowpass 1,1 kHz, 2,2 s fade lunghi (fruscio).
+- `drone.ogg`: neon_ronzio procedurale pitch 1.6 + tremolo 13 Hz, 2,5 s loopabile (fade bordi).
+- `ambiente_magazzino.ogg`: ambiente_vento + neon_ronzio procedurali (ronzio −15 dB,
+  lowpass), loop 20 s con crossfade reale di 1 s testa/coda, picco −20 dB.
+
+## Buchi / limiti
+- Nessun buco di nome: tutti i 29 nomi richiesti presenti (+10 varianti sparo _1/_2;
+  il nome base sparo_<ruolo>.ogg è copia identica di _1).
+- Limite qualità: 5 ruoli da sole 2 registrazioni kurt (differenziazione pitch/EQ/eco
+  dichiarata). Per spari davvero distinti per arma serve The Free Firearm Sound
+  Library CC0 (194 MB .7z) o altra fonte verificata.
+- granata/fumogeno/drone/vittoria/sconfitta sono compositi/derivati, non registrazioni
+  dedicate: MANUAL TEST REQUIRED all'ascolto di Nicholas.

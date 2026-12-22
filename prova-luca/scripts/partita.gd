@@ -24,8 +24,6 @@ var end_btn := Button.new()
 var cover := ColorRect.new()
 var cover_box := VBoxContainer.new()
 var select_ring := MeshInstance3D.new()
-var snd_shot := AudioStreamPlayer.new()
-var snd_step := AudioStreamPlayer.new()
 
 static func make_battle(board: Board, sd: int) -> Battle:
 	var us: Array[Unit] = []
@@ -37,7 +35,7 @@ static func make_cpu(t: int) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(ui); _sounds(); _build_ui()
+	map.build_rules(); add_child(map); map.build_view(); add_child(rig); add_child(ui); _build_ui()
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
@@ -46,6 +44,7 @@ func _ready() -> void:
 		_menu("WAR OR DEATH", "Prova Luca: elimina la squadra avversaria.\nDopo 15 round vince chi ha piu vita.")
 
 func start(vs_cpu: bool) -> void:
+	AudioGioco.ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	game += 1; cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
@@ -104,7 +103,9 @@ func _pick_card(i: int) -> void:
 	var id := viewer * 5 + i
 	if battle.get_unit(id).is_alive(): _select(id); rig.look(Mappa.at(battle.get_unit(id).cell))
 
-func _select(id: int) -> void: selected = id; _refresh()
+func _select(id: int) -> void:
+	if id >= 0 and id != selected: AudioGioco.suona("selezione")
+	selected = id; _refresh()
 
 func _select_next() -> void:
 	if not _my_turn(): return
@@ -129,6 +130,7 @@ func _act(a: Dictionary) -> void:
 
 func end_turn() -> void:
 	if not _my_turn(): return
+	AudioGioco.suona("fine_turno"); AudioGioco.suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
 	selected = -1; battle.apply({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
@@ -165,14 +167,14 @@ func _play(events: Array[Dictionary]) -> void:
 				var p := pieces[e.unit]; moved = p
 				if seen and p.visible:
 					if p.unit_id / 5 != viewer: rig.look(Mappa.at(e.to))
-					snd_step.pitch_scale = randf_range(0.85, 1.15); snd_step.play(); await p.step(e.to, true)
+					AudioGioco.passo(p.position, rig.goal); await p.step(e.to, true)
 				else: p.step(e.to, false)
 				if p.unit_id / 5 == viewer: _fog()
 			"spotted":
-				if seen: pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
+				if seen: AudioGioco.suona("radio_click"); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
 			"shot": await _shot(e)
-			"eliminated": pieces[e.unit].hp = 0; _fog(); await pieces[e.unit].die()
+			"eliminated": AudioGioco.suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); await pieces[e.unit].die()
 		if g == game: over.queue_redraw()
 	if g == game and moved != null: moved.rest(map.board)
 
@@ -182,11 +184,12 @@ func _shot(e: Dictionary) -> void:
 	var dir := (b.position - a.position).normalized(); var s := a.position + dir * 0.6 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else 0.45); var t := b.position + Vector3(0, 0.85, 0) + side
 	if not e.hit: t += dir * 1.2
 	for i in 3:
-		snd_shot.pitch_scale = randf_range(0.9, 1.1); snd_shot.play()
+		AudioGioco.sparo(battle.get_unit(e.unit).role, a.position, rig.goal, from_seen, 0.0 if i == 0 else -7.0)
 		if from_seen:
 			var l := OmniLight3D.new(); l.light_color = Color(1, 0.75, 0.4); l.light_energy = 5; l.omni_range = 3.5; l.position = s; add_child(l); get_tree().create_timer(0.05).timeout.connect(l.queue_free)
 		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7); q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.06, 0.06), randf_range(-0.1, 0.1), 0)
 		q.look_at_from_position(s if from_seen else t - dir * 2.0, t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.10); tw.tween_callback(q.queue_free); await get_tree().create_timer(0.08).timeout
+	AudioGioco.suona("impatto_operatore" if e.hit else "impatto_copertura", b.position, rig.goal, -3.0)
 	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
 
 func _pop(p: Vector3, s: String, c: Color) -> void:
@@ -195,6 +198,10 @@ func _pop(p: Vector3, s: String, c: Color) -> void:
 
 func _finish() -> void:
 	busy = true; _refresh()
+	AudioGioco.ambiente_ferma()
+	if battle.winner == viewer: AudioGioco.suona("vittoria")
+	elif battle.winner >= 0: AudioGioco.suona("sconfitta")
+	else: AudioGioco.suona("radio_statica")
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	var w := battle.winner
 	_menu("PAREGGIO" if w < 0 else "VINCE IL " + TEAM[w], "Vita rimasta: blu %d, rosso %d" % [battle.total_hp(0), battle.total_hp(1)])
@@ -291,10 +298,5 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _button(t: String, f: Callable) -> void:
-	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.pressed.connect(f); cover_box.add_child(b)
+	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: AudioGioco.ui_hover()); b.pressed.connect(func() -> void: AudioGioco.ui_click(); f.call()); cover_box.add_child(b)
 
-func _sounds() -> void:
-	for d in [[snd_shot, 0.16, 24.0, 0.55], [snd_step, 0.06, 70.0, 0.16]]:
-		var n := int(22050 * d[1]); var b := PackedByteArray(); b.resize(n * 2); var y := 0.0
-		for i in n: y = lerpf(y, randf_range(-1, 1), 0.45); b.encode_s16(i * 2, int(clampf(y * exp(-i / 22050.0 * d[2]) * d[3] * 1.8, -1, 1) * 32000))
-		var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_16_BITS; w.mix_rate = 22050; w.data = b; d[0].stream = w; add_child(d[0])

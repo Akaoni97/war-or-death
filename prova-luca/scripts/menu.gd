@@ -12,6 +12,7 @@ var panel_body: VBoxContainer
 var first_btn: Button
 
 func _ready() -> void:
+	AudioGioco.ambiente_ferma()
 	var map := Mappa.new()
 	map.build_rules()
 	add_child(map)
@@ -74,7 +75,9 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	for s in ["normal", "hover", "focus", "pressed"]: ## bassi: sette voci devono stare sopra il pie di pagina
 		b.get_theme_stylebox(s).content_margin_top = 8
 		b.get_theme_stylebox(s).content_margin_bottom = 8
-	b.pressed.connect(f)
+	b.mouse_entered.connect(func() -> void: AudioGioco.ui_hover())
+	b.focus_entered.connect(func() -> void: AudioGioco.ui_hover())
+	b.pressed.connect(func() -> void: AudioGioco.ui_click(); f.call())
 	parent.add_child(b)
 	return b
 
@@ -194,6 +197,22 @@ func _show_options() -> void:
 	slider.custom_minimum_size = Vector2(460, 36)
 	slider.value_changed.connect(func(v: float) -> void: Musica.set_volume(v / 100.0))
 	panel_body.add_child(slider)
+	_body_text("Volume effetti (spari, passi, radio) — tasto M in partita per mutarli")
+	var slider_fx := HSlider.new()
+	slider_fx.min_value = 0
+	slider_fx.max_value = 100
+	slider_fx.value = AudioGioco.volume * 100.0
+	slider_fx.custom_minimum_size = Vector2(460, 36)
+	slider_fx.value_changed.connect(func(v: float) -> void: AudioGioco.set_volume(v / 100.0))
+	slider_fx.drag_ended.connect(func(_c: bool) -> void: AudioGioco.suona("selezione"))
+	panel_body.add_child(slider_fx)
+	var mute_fx := CheckBox.new()
+	mute_fx.text = "Effetti muti"
+	mute_fx.button_pressed = AudioGioco.muto
+	mute_fx.add_theme_font_size_override("font_size", 20)
+	mute_fx.add_theme_color_override("font_color", ICE)
+	mute_fx.toggled.connect(func(on: bool) -> void: AudioGioco.set_muto(on))
+	panel_body.add_child(mute_fx)
 	var mute := CheckBox.new()
 	mute.text = "Musica muta"
 	mute.button_pressed = Musica.muto
@@ -215,4 +234,5 @@ func _show_credits() -> void:
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
 	_body_text("Musica: “Before the First Shell Falls”\nCreata da Nicholas con Gemini Pro.")
+	_body_text("Audio effetti: Kenney (kenney.nl) CC0; spari reali: kurt via OpenGameArt CC0. Dettaglio in docs/CREDITI-AUDIO.md.")
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
