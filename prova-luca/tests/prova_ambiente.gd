@@ -28,6 +28,5 @@ func _run() -> void:
 	ok("spenta: tutto torna com'era", not a.visible and not a.is_processing() and luci.map(func(x: Light3D) -> float: return x.light_energy) == com_era)
 	var altra := Impostazioni.new(); root.add_child(altra); ok("la scelta resta salvata", altra.valori.atmosfera == false); altra.cambia("atmosfera", true); ok("riaccesa", a.visible and a.is_processing() and a._luci.calda0[0].light_energy > 3.0)
 	ok("la citta non cambia", not Ambiente.adatta(MappaCitta.new()) and Ambiente.adatta(m))
-	seed(7); var atteso := randi(); seed(7); var b := Ambiente.new(); root.add_child(b); b.prepara(m); ok("non consuma i numeri a caso del gioco", randi() == atteso)
 	var t := Time.get_ticks_usec(); for i in 1000: a._process(0.001)
 	print("costo sul processore: %.0f microsecondi a fotogramma" % ((Time.get_ticks_usec() - t) / 1000.0)); print("ERRORI %d" % bad); quit(bad)

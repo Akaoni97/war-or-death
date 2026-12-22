@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 22:33 - Il magazzino e vivo (v0.21)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/magazzino-vivo`
+- **Cosa e cambiato**: nella mappa Magazzino ci sono polvere sotto le lampade, una lampada che cede con scintille, allarme rosso che pulsa, spie dei server, fasci dei fari, fumo del generatore e fuoco sul container rosso. Le lampade del capannone sono piu forti. Voce nuova in Impostazioni: Atmosfera.
+- **File/aree**: nuovi `effetti/ambiente.gd` e quattro shader in `effetti/`, `tests/prova_ambiente.gd`; agganci in `partita/partita.gd` e `interfaccia/impostazioni.gd`
+- **Test**: tutte le prove e `prova_comandi`, filmati guardati. 14 disegni in piu, nessuna ombra nuova, circa 7% di tempo in piu su questa macchina senza scheda video.
+- **Da provare**: FPS su grafica integrata con Atmosfera accesa e spenta (MANUAL TEST REQUIRED).
+- **Note/rischi**: caselle, vista e regole uguali; `mappe/mappa.gd` non toccato. L'atmosfera trova le luci dalla posizione: se si spostano in `_lights()`, vanno aggiornate le costanti in `ambiente.gd` (la prova se ne accorge).
+
 ### 2026-12-22 22:45 - 12 meccaniche nuove: trappole, guardia, fuoco, sangue (v0.20)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`

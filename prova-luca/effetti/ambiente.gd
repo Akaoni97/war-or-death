@@ -21,7 +21,7 @@ var _scintille: CPUParticles3D
 var _t := 0.0
 var _tra := 4.0               # secondi al prossimo guasto
 var _guasto := -1.0           # secondi dall'inizio del guasto, sotto zero = va bene
-var _caso := RandomNumberGenerator.new()   # suo: non consuma i numeri a caso delle regole
+var _caso := RandomNumberGenerator.new()
 
 
 static func adatta(m: Mappa) -> bool: return m.dimensione == Mappa.SIZE and not m is MappaCitta

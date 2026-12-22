@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.21 - 22/12/2026 - il magazzino è vivo
+
+- Capannone con luce calda, polvere nell'aria e una lampada che ogni tanto cede e fa scintille.
+- Allarme rosso che pulsa nel corridoio, spie accese sui server.
+- Fuori: fasci dei fari, fumo dal generatore, un container che brucia.
+- È solo grafica. Si spegne da Impostazioni, voce Atmosfera.
+
 ## v0.20 - 22/12/2026 - trappole, fuoco e sangue
 
 - Carte nuove: claymore, filo a strappo, molotov, barricata.

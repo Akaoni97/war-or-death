@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Kael (Nicholas) | Terza mappa tavola tecnica 60x60: nuovi `prova-luca/mappe/mappa_tavola.gd`, `prova-luca/tests/prova_mappa_tavola.gd`; integrazione selezione/docs solo quando area libera | kael/mappa-tavola-tecnica | In corso 22/12/2026 | Tavola tecnica Nicholas: cittadina 150x150, piazza/chiesa, commerciale, residenziale, checkpoint |
-| Claude (Nicholas) | Magazzino vivo (solo grafica): nuovi `effetti/ambiente.gd`, `tests/prova_ambiente.gd`; agganci in `partita/partita.gd`, opzione in `interfaccia/` impostazioni. Non tocco `mappe/mappa.gd` | claude/magazzino-vivo | In corso 22/12/2026 | Polvere, fumo, luci che sfarfallano, scintille; regole e mappa uguali |
 
 ## Decisioni prese
 
