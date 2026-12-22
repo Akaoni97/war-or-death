@@ -243,3 +243,11 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: fluidita e bilanciamento (vantaggio rosso noto nei test).
 - **Note/rischi**: la Prova Nico resta in repo invariata, non e la base.
 
+### 2026-12-22 21:48 - Menu: etichette DEATHMATCH / COOPERATIVA
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #33, branch `kael/menu-etichette`, binario v2 caricato `ca73877`
+- **Cosa e cambiato**: stessa schermata tavolo di guerra, placche allineate alle funzioni: DEATHMATCH vs CPU e COOPERATIVA locale e online. Stesso path immagine, zone cliccabili invariate.
+- **File/aree**: `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (binario v2 1920x1080), `MODIFICHE.md`
+- **Test**: immagine guardata (etichette corrette, composizione invariata); Godot 4.8 headless prova_menu OK voci=21, prova_interfaccia ERRORI 0
+- **Da provare**: click placche e leggibilita su PC Nicholas/Luca dopo merge e build
+- **Note/rischi**: zone cliccabili invariate, nessun codice toccato
