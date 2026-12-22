@@ -71,6 +71,9 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	b.add_theme_stylebox_override("hover", _style(Color(0.10, 0.07, 0.03, 0.92), ORANGE, 2))
 	b.add_theme_stylebox_override("focus", _style(Color(0.10, 0.07, 0.03, 0.92), ORANGE, 2))
 	b.add_theme_stylebox_override("pressed", _style(Color(0.22, 0.12, 0.04, 0.95), ORANGE, 2))
+	for s in ["normal", "hover", "focus", "pressed"]: ## bassi: sette voci devono stare sopra il pie di pagina
+		b.get_theme_stylebox(s).content_margin_top = 8
+		b.get_theme_stylebox(s).content_margin_bottom = 8
 	b.pressed.connect(f)
 	parent.add_child(b)
 	return b
@@ -101,11 +104,12 @@ func _build_ui() -> void:
 	ui.add_child(bottom)
 
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	col.set_anchors_preset(Control.PRESET_LEFT_WIDE) ## tutta l'altezza meno la fascia in basso
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.offset_left = 72
-	col.offset_top = -352
+	col.offset_top = 24
 	col.offset_right = 560
-	col.offset_bottom = 352
+	col.offset_bottom = -80
 	col.add_theme_constant_override("separation", 12)
 	ui.add_child(col)
 	_label("TACTICAL  •  5 CONTRO 5  •  A TURNI", 16, ORANGE, col)

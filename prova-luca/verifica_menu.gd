@@ -20,6 +20,20 @@ func _init() -> void:
 	for n in menu.find_children("*", "Button", true, false):
 		if "BOZZA CARTE" in n.text: bozza = true
 	assert(bozza, "voce BOZZA CARTE assente dal menu")
+	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
+		root.size = misura
+		await process_frame
+		await process_frame
+		var esci: Button
+		var piede: Label
+		for n in menu.find_children("*", "Button", true, false):
+			if "ESCI" in n.text: esci = n
+		for n in menu.find_children("*", "Label", true, false):
+			if n.text.begins_with("Un gioco di"): piede = n
+		if esci.get_global_rect().end.y > piede.get_global_rect().position.y or esci.get_parent().get_global_rect().position.y < 0.0:
+			print("ERRORE voci del menu fuori posto a ", misura)
+			quit(1)
+			return
 	menu.queue_free()
 	musica.pending = 1
 	var partita: Node = load("res://prototipo.tscn").instantiate()

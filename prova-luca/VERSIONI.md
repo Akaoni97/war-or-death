@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.06 - 22/12/2026 - menu
+
+- Il pulsante ESCI del menu principale non è più tagliato in fondo allo schermo.
+
 ## v0.05 - 22/12/2026 - operatori animati
 
 - Corsa, mira con rinculo, colpo subito, ginocchio al riparo e caduta. Regole e numeri invariati.
