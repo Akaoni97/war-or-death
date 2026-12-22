@@ -1,6 +1,6 @@
 class_name CpuCarte
 extends Cpu
-## La CPU attuale che, quando conviene, gioca una carta. Guarda solo le carte dei suoi.
+## La CPU attuale che, quando conviene, gioca una carta. Guarda solo le carte dei suoi e non sa chi ha il giubbotto.
 
 func choose(battle: Battle) -> Dictionary:
 	if not battle.is_over and battle.current_team == team:
@@ -48,6 +48,10 @@ func _rifornimento(b: BattagliaCarte) -> Dictionary:
 	return {}
 
 
+## Il giubbotto avversario e segreto anche per il computer.
+func _tiro(b: Battle, u: Unit, f: Unit) -> Dictionary: return (b as BattagliaCarte).tiro_noto(u, f)
+
+
 func _shot(danno: int, f: Unit) -> float:
 	var x := f as UnitaCarte
 	return Battle.HIT_CHANCE / 100.0 * (danno + (3.0 if danno >= x.hp + x.scudo else 0.0)) + (x.max_hp - x.hp) * 0.15
@@ -60,7 +64,7 @@ func _carta(b: BattagliaCarte) -> Dictionary:
 			var id: int = u.mano[pos]
 			var ok := b.bersagli(u, id)
 			if ok.is_empty(): continue
-			var tiri := nemici.map(func(f: Unit) -> Dictionary: return b.preview_shot(u, f)).filter(func(p: Dictionary) -> bool: return not p.is_empty())
+			var tiri := nemici.map(func(f: Unit) -> Dictionary: return _tiro(b, u, f)).filter(func(p: Dictionary) -> bool: return not p.is_empty())
 			var minacciato := nemici.any(func(f: Unit) -> bool: return b.board.has_line_of_sight(u.cell, f.cell))
 			var dove := Vector2i(-1, -1)
 			match id:

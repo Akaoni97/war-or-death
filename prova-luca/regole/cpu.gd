@@ -33,7 +33,7 @@ func choose(battle: Battle) -> Dictionary:
 		if u.ap < 1: continue
 		if not u.has_shot:
 			for f in foes:
-				var pv := battle.preview_shot(u, f)
+				var pv := _tiro(battle, u, f)
 				if not pv.is_empty() and _shot(pv.damage, f) + 0.4 > best_score: best_score = _shot(pv.damage, f) + 0.4; best = {type = "shoot", unit = u.id, target = f.id}
 		var here := _value(battle, u, u.cell, foes, walk, u.ap)
 		for c: Vector2i in battle.reachable(u):
@@ -50,6 +50,9 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 		if sees and d2 <= reach * reach and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(1 if b.board.is_covered(f.cell, c) else 2, f))
 		if sees and d2 <= fr * fr: v -= 0.3 if b.board.is_covered(c, f.cell) else 0.65
 	return v + shot * 0.9
+
+## Il tiro come lo conosce il computer: le regole con segreti lo cambiano (vedi CpuCarte).
+func _tiro(battle: Battle, u: Unit, f: Unit) -> Dictionary: return battle.preview_shot(u, f)
 
 func _shot(damage: int, f: Unit) -> float:
 	return Battle.HIT_CHANCE / 100.0 * (damage + (3.0 if damage >= f.hp else 0.0)) + (Unit.MAX_HP - f.hp) * 0.15

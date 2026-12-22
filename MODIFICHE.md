@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 22:05 - Il computer non sa chi ha il giubbotto (v0.19)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR "Il computer non sa chi ha il giubbotto (v0.19)"
+- **Cosa e cambiato**: scegliendo a chi sparare e se usare la carta Perforante, il computer ragiona come se nessuno avesse il giubbotto. Il danno vero resta ridotto a 1.
+- **File/aree**: `regole/cpu.gd`, `carte/cpu_carte.gd`, `tests/prova_carte.gd`, `CARTE.md`.
+- **Test**: tutte le prove, con un controllo nuovo che prima falliva.
+- **Note/rischi**: chi scrive nuove scelte del computer usi `_tiro`, non `preview_shot`.
+
 ### 2026-12-22 21:48 - Menu: etichette DEATHMATCH / COOPERATIVA
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #33, branch `kael/menu-etichette`, binario v2 caricato `ca73877`

@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.19 - 22/12/2026 - il computer non sbircia più
+
+- Il computer non sa più chi dei tuoi ha il giubbotto: sceglie a chi sparare alla cieca, come te.
+
 ## v0.18 - 22/12/2026 - giubbotto: lo sai solo tu
 
 - I tuoi operatori col giubbotto hanno un simbolo blu accanto alla vita e nel riquadro.
