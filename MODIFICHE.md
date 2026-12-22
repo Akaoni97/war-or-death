@@ -1,0 +1,107 @@
+# MODIFICHE - WAR OR DEATH
+
+Registro condiviso delle modifiche di Nicholas, Luca e tutte le AI.
+Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cosa hanno fatto gli altri.
+
+## Regole (decisione Nicholas, 22/12/2026)
+
+- **Prima di lavorare**: pull di main, leggere `IN-CORSO.md` (chi sta facendo cosa, prenotazioni attive) e le ultime voci qui sotto (cosa e cambiato). Poi prenotare la propria area in IN-CORSO come sempre: mai stesso file in parallelo resta valido.
+- **Pari potere Nicholas/Luca**: Nicholas e Luca hanno lo stesso potere di approvare il merge in main, uguale a uguale. **Nessuno deve aspettare nessuno**: le AI di Luca non devono aspettare check/ok di Nicholas prima di buttare in main, le AI di Nicholas non devono aspettare check/ok di Luca. Basta l'ok del proprio referente (Nicholas per le sue AI, Luca per le sue), dopo verifica/test e rispetto delle prenotazioni IN-CORSO. Nicholas e Luca si sentono e si aggiornano tra loro.
+- **A ogni merge in main**: aggiungere una voce **in cima** all'elenco qui sotto (piu recente prima), nello stesso PR/merge quando possibile, altrimenti subito dopo. Linguaggio semplice: deve capirla chi non c'era.
+- Nel merge aggiornare anche la propria riga in `IN-CORSO.md` a Fatto.
+
+## Template voce (copia-incolla)
+
+```markdown
+### AAAA-MM-GG HH:MM - Titolo breve della modifica
+- **Chi**: referente (Nicholas/Luca) + AI o persona
+- **PR/commit**: PR #N, merge `abcdefg` (release `build-...` se pubblicata)
+- **Cosa e cambiato**: in parole semplici, cosa vede/sente il giocatore o cosa cambia nel progetto
+- **File/aree**: cartelle o file principali toccati
+- **Test**: cosa e stato provato e con che esito (o NOT VERIFIED)
+- **Da provare**: cosa devono guardare Nicholas/Luca in playtest
+- **Note/rischi**: limiti, cose rimandate, decisioni da confermare
+```
+
+## Modifiche (piu recente prima)
+
+### 2026-12-22 12:24 - Pari potere Nicholas/Luca e registro MODIFICHE.md
+- **Chi**: Nicholas + Kael
+- **PR/commit**: questa modifica docs (branch `kael/modifiche-pari-potere`)
+- **Cosa e cambiato**: Nicholas e Luca pari potere di merge in main, nessuno aspetta l'altro; nasce questo registro. Aggiornati IN-CORSO, REGOLE, AGENTS, CLAUDE, README. Nessun codice di gioco toccato.
+- **File/aree**: `MODIFICHE.md`, `IN-CORSO.md`, `REGOLE.md`, `AGENTS.md`, `CLAUDE.md`, `README.md`
+- **Test**: solo documenti, rilettura da GitHub dopo il merge. Nessun test Godot necessario.
+- **Da provare**: niente in gioco; Luca deve far leggere la regola alle sue AI.
+- **Note/rischi**: voci sotto retroattive e sintetiche, ricostruite da IN-CORSO e cronologia main.
+
+### 2026-12-22 - Bozza carte v0.07: carte illustrate, mano per operatore
+- **Chi**: Nicholas + Claude
+- **PR/commit**: PR #14, merge `bf84b7b`
+- **Cosa e cambiato**: bozza carte con mano per operatore, casse di rifornimento ogni 5 round, fumogeno del Genio, carte illustrate con nuovo layout.
+- **File/aree**: `prova-luca/bozza_carte/`, `prova-luca/assets/carte/`, `prova-luca/BOZZA-CARTE.md`, test carte
+- **Test**: da IN-CORSO, lavoro dichiarato fatto; FPS grafica integrata MANUAL TEST REQUIRED.
+- **Da provare**: playtest bozza carte, numeri da confermare con Luca.
+- **Note/rischi**: numeri proposti e approvati da Nicholas, da confermare con Luca.
+
+### 2026-12-22 - Menu Prova Luca: pulsante ESCI visibile (v0.06)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: PR #13, merge `8c0a494`
+- **Cosa e cambiato**: ESCI non e piu tagliato in fondo al menu; nessuna voce o comando cambia.
+- **File/aree**: `prova-luca/scripts/menu.gd`, `prova-luca/verifica_menu.gd`
+- **Test**: controllo menu aggiornato in repo.
+- **Da provare**: menu sul PC di Nicholas/Luca.
+- **Note/rischi**: nessuna nota particolare.
+
+### 2026-12-22 - Operatori animati (v0.05)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: PR #12, merge `2f81874`
+- **Cosa e cambiato**: animazioni operatori: camminata, mira e sparo, colpito, caduta.
+- **File/aree**: `prova-luca/scripts/pedina.gd`, `prova-luca/scripts/scheletro.gd`, modelli operatori, shader
+- **Test**: da IN-CORSO, lavoro dichiarato fatto; FPS grafica integrata MANUAL TEST REQUIRED.
+- **Da provare**: resa animazioni e fluidita sui PC di Nicholas e Luca.
+- **Note/rischi**: nessun asset esterno.
+
+### 2026-12-22 - Bozza carte integrata nel menu + release build-20261222-0703
+- **Chi**: Nicholas + Kael (bozza originale Luca/Claude, PR #7)
+- **PR/commit**: PR #11, merge `37f620c`; release `build-20261222-0703`
+- **Cosa e cambiato**: bozza carte raggiungibile dal menu (voce BOZZA CARTE): mazzo di squadra, 10 casse, medico con dardi curativi e rianimazione, partite a 30 round. Vecchia icona desktop `avvio/` esclusa, superata dal launcher.
+- **File/aree**: `prova-luca/bozza_carte/`, `prova-luca/impostazioni/`, voce menu in `prova-luca/scripts/menu.gd`, test carte/impostazioni
+- **Test**: regole, partite, carte (40 CPU vs CPU), carte a schermo, impostazioni, verifica menu: tutti verdi.
+- **Da provare**: playtest carte Nicholas/Luca, numeri da decidere insieme.
+- **Note/rischi**: impostazioni grafiche restano nella bozza, da unificare col menu in seguito.
+
+### 2026-12-22 - Launcher radio autoaggiornante + prima release build-20261222-0147
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #10, merge `4fc8ea5`; release `build-20261222-0147`
+- **Cosa e cambiato**: launcher Windows premium radio militare: scarica il gioco da GitHub Releases e si aggiorna da solo, niente zip a mano per Nicholas e Luca.
+- **File/aree**: `launcher/` (nuova cartella, nessun file di gioco toccato)
+- **Test**: verifica launcher verde; download/avvio reali sui PC MANUAL TEST REQUIRED.
+- **Da provare**: primo avvio, download e fluidita sui PC di Nicholas e Luca.
+- **Note/rischi**: pubblicazione release con ok del referente, registrata qui.
+
+### 2026-12-22 - Menu principale Steam-grade + musica di Nicholas
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #8, merge `1beda75`; mp3 caricato in repo commit `c829e63`
+- **Cosa e cambiato**: menu principale con GIOCA vs CPU, 2 giocatori, come si gioca, opzioni, crediti; canzone "Before the First Shell Falls" di Nicholas in sottofondo, bassa in partita, in loop.
+- **File/aree**: `prova-luca/menu.tscn`, `prova-luca/scripts/menu.gd`, `prova-luca/scripts/musica.gd`, `prova-luca/assets/audio/`
+- **Test**: verifica menu OK, test regole/partite verdi; ascolto e FPS MANUAL TEST REQUIRED.
+- **Da provare**: volume/atmosfera musica e fluidita.
+- **Note/rischi**: nessuna nota particolare.
+
+### 2026-12-21 - Operatori riconoscibili per ruolo
+- **Chi**: Nicholas + Claude
+- **PR/commit**: PR #9 (dettagli in IN-CORSO)
+- **Cosa e cambiato**: operatori distinguibili per ruolo e prestazioni migliorate nella Prova Luca.
+- **File/aree**: `prova-luca/scripts/pedina.gd`, `prova-luca/meshes/`, strumenti ruoli
+- **Test**: da IN-CORSO, lavoro dichiarato fatto; FPS grafica integrata MANUAL TEST REQUIRED.
+- **Da provare**: leggibilita ruoli in partita.
+- **Note/rischi**: nessun asset esterno.
+
+### 2026-12-21 - Base di Luca in main: mappa magazzino/uffici 24x18
+- **Chi**: Luca + Claude, ok Nicholas
+- **PR/commit**: PR #6, merge `fa97f6c`
+- **Cosa e cambiato**: il prototipo di Luca diventa la base del gioco: diorama notturno piazzale/magazzino/uffici 24x18, turni a squadra, sparo a percentuale, nebbia di guerra, CPU.
+- **File/aree**: `prova-luca/` (progetto di lavoro)
+- **Test**: partite CPU vs CPU e scene verificate senza errori; grafica integrata MANUAL TEST REQUIRED.
+- **Da provare**: fluidita e bilanciamento (vantaggio rosso noto nei test).
+- **Note/rischi**: la Prova Nico resta in repo invariata, non e la base.

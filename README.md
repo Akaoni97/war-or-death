@@ -27,4 +27,4 @@ Gioco tattico a turni di guerra a squadre, in Godot 4.8, pensato per PC e per un
 
 ## Regole di lavoro
 
-Vedi `REGOLE.md` e `IN-CORSO.md`: prima di lavorare si fa pull, si legge IN-CORSO, si prenota la propria area. Nessuna pubblicazione senza l'ok esplicito di Nicholas.
+Vedi `REGOLE.md`, `IN-CORSO.md` e `MODIFICHE.md`: prima di lavorare si fa pull, si legge IN-CORSO (chi sta facendo cosa) e le ultime voci di MODIFICHE (cosa e cambiato), si prenota la propria area. **Nicholas e Luca hanno pari potere di merge in main, nessuno aspetta l'altro**; a ogni merge si scrive la voce in MODIFICHE.md. Nessuna pubblicazione senza l'ok esplicito del proprio referente (Nicholas o Luca).
