@@ -13,11 +13,10 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Cooperativa Locale: `partita/coop.gd` e `interfaccia/nomi.gd` (nuovi), agganci in `partita/partita.gd`, `partita/partita_carte.gd`, `interfaccia/menu.gd`, `interfaccia/stile.gd`, `audio/musica.gd` (solo avvio partita), `carte/carte.gd` (versione), `tests/prova_coop.gd` (nuovo), `tests/prova_menu.gd` | claude/coop-locale | In corso 22/12/2026 | Due giocatori, stessa squadra, un soldato a testa a ruota |
+| Kael | Menu principale immagine tavolo di guerra: `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (+.import), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `prova-luca/VERSIONI.md` | kael/menu-tavolo-guerra | In corso 22/12/2026 | Scelta Nicholas 22/12 21:01 stile C senza scritta black ops, immagine intera e placche cliccabili. Funzioni v0.13 invariate: DeathMatch, cooperative in arrivo, aiuto/opzioni/crediti/esci |
 
 ## Decisioni prese
 
-- 22/12/2026 Nicholas (in chat a Claude), **Cooperativa Locale**: due giocatori nella stessa squadra contro il computer, stesso PC. Si gioca a ruota, un soldato a testa (io uno, lui un altro, poi io un altro); il computer gioca dopo tutti e cinque. Prima di iniziare una finestra chiede i nomi dei due giocatori.
 - 22/12/2026 Nicholas (in chat a Claude): **DeathMatch e la modalita principale**. Le voci GIOCA e 2 GIOCATORI si tolgono; entrano **Cooperativa Locale** e **Cooperativa Online**. Come funzionano le due cooperative e ancora da decidere (voce 8 di `SOSPESI.md`).
 - 22/12/2026 Nicholas (in chat a Claude): **si tiene il gioco con le carte e la modalita si chiama "DeathMatch"** (scritto cosi). D'accordo quindi con la scelta di Luca della v0.11. Il nome entra nel menu e in partita appena si libera `prova-luca/`.
 - 22/12/2026 Nicholas: PR #5 (kit diorama) chiusa senza unirla; il branch `claude/diorama` resta.
