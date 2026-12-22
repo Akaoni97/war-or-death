@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:48 - Menu: etichette DEATHMATCH / COOPERATIVA
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/menu-etichette` (PR da non mergiare finche il binario non e caricato)
+- **Cosa e cambiato**: stessa schermata tavolo di guerra, placche allineate alle funzioni: DEATHMATCH vs CPU e COOPERATIVA locale e online. Stesso path immagine, zone cliccabili invariate.
+- **File/aree**: `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (binario v2 1920x1080 da caricare), `MODIFICHE.md`
+- **Test**: immagine guardata e verificata (etichette corrette, composizione invariata); test Godot menu NOT VERIFIED in questo pass (clone fermato da controllo rischio, da eseguire prima del merge)
+- **Da provare**: click placche e leggibilita su PC Nicholas/Luca dopo merge e build
+- **Note/rischi**: merge solo dopo upload binario sul branch e test menu verde
+
 ### 2026-12-22 21:42 - Il giubbotto si vede: barra blu in coda alla vita (v0.17)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR "Il giubbotto si vede (v0.17)"
