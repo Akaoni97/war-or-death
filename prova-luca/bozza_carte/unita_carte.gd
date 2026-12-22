@@ -1,0 +1,27 @@
+class_name UnitaCarte
+extends Unit
+## BOZZA. Operatore con vita diversa per ruolo, scudo ed effetti delle carte.
+
+const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6}
+const SCUDO := {Role.HEAVY: 3}
+
+var max_hp: int
+var scudo: int
+var mira := false
+var perforante := false
+var scatto := 0
+var giubbotto := 0            # turni di squadra rimasti (2 per round)
+var dardi := 0
+var a_terra := 0              # turni della sua squadra rimasti per rianimarlo
+
+
+func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> void:
+	super(unit_id, unit_team, unit_role, start)
+	max_hp = VITA[unit_role]; hp = max_hp; scudo = SCUDO.get(unit_role, 0); dardi = Carte.DARDI if unit_role == Role.MEDIC else 0
+
+
+## Lo scudo si consuma per primo e non ricresce. Restituisce {vita, scudo} persi.
+func subisci(danno: int) -> Dictionary:
+	var parato := mini(danno, scudo); scudo -= parato
+	var perso := mini(danno - parato, hp); hp -= perso
+	return {vita = perso, scudo = parato}

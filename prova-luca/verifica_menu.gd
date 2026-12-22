@@ -15,7 +15,11 @@ func _init() -> void:
 	var buttons := 0
 	for n in menu.find_children("*", "Button", true, false):
 		buttons += 1
-	assert(buttons >= 7, "voci menu mancanti: %d" % buttons)
+	assert(buttons >= 8, "voci menu mancanti: %d" % buttons)
+	var bozza := false
+	for n in menu.find_children("*", "Button", true, false):
+		if "BOZZA CARTE" in n.text: bozza = true
+	assert(bozza, "voce BOZZA CARTE assente dal menu")
 	menu.queue_free()
 	musica.pending = 1
 	var partita: Node = load("res://prototipo.tscn").instantiate()

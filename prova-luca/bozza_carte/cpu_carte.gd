@@ -1,0 +1,70 @@
+class_name CpuCarte
+extends Cpu
+## BOZZA. La CPU attuale che, quando conviene, gioca una carta. Guarda solo la propria mano.
+
+func choose(battle: Battle) -> Dictionary:
+	if not battle.is_over and battle.current_team == team:
+		var b := battle as BattagliaCarte
+		for idea in [_medico, _carta, _casse]:
+			var a: Dictionary = idea.call(b)
+			if not a.is_empty(): return a
+	return super(battle)
+
+
+func _medico(b: BattagliaCarte) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		if u.role != Unit.Role.MEDIC or u.ap < 1: continue
+		for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
+		if u.ap >= 2:
+			var vie := b.reachable(u)
+			for x in b.a_terra(team):
+				if not b._is_occupied(x.cell): for c: Vector2i in vie: if c != u.cell and b._accanto(c, x.cell): return {type = "move", unit = u.id, to = c}
+		for x: UnitaCarte in b.curabili(u): if x.max_hp - x.hp >= Carte.DARDO_VITA + 1: return {type = "dart", unit = u.id, target = x.id}
+	return {}
+
+
+## Cerca se e gia accanto; ci va solo se non vede nemici e ci arriva con un'azione.
+func _casse(b: BattagliaCarte) -> Dictionary:
+	if b.mani[team].size() >= Carte.MANO_MASSIMA: return {}
+	var calmo := b.visible_enemies(team).is_empty()
+	for u: UnitaCarte in b.living(team):
+		if u.ap < 1 or not (calmo or u.has_shot): continue
+		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
+		if not calmo or u.ap < 2: continue
+		var vie := b.reachable(u)
+		for c in b.casse: if not b.vuote_note[team].has(c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
+	return {}
+
+
+func _shot(danno: int, f: Unit) -> float:
+	var x := f as UnitaCarte
+	return Battle.HIT_CHANCE / 100.0 * (danno + (3.0 if danno >= x.hp + x.scudo else 0.0)) + (x.max_hp - x.hp) * 0.15
+
+
+func _carta(b: BattagliaCarte) -> Dictionary:
+	var nemici := b.visible_enemies(team)
+	for pos in b.mani[team].size():
+		var id: int = b.mani[team][pos]
+		for u: UnitaCarte in b.living(team):
+			var ok := b.bersagli(u, id)
+			if ok.is_empty(): continue
+			var tiri := nemici.map(func(f: Unit) -> Dictionary: return b.preview_shot(u, f)).filter(func(p: Dictionary) -> bool: return not p.is_empty())
+			var minacciato := nemici.any(func(f: Unit) -> bool: return b.board.has_line_of_sight(u.cell, f.cell))
+			var dove := Vector2i(-1, -1)
+			match id:
+				Carte.Id.MIRA: if u.ap >= 2 and not tiri.is_empty(): dove = u.cell
+				Carte.Id.PERFORANTE: if u.ap >= 2 and not tiri.is_empty() and tiri.all(func(p: Dictionary) -> bool: return p.damage == 1): dove = u.cell
+				Carte.Id.SCATTO: if nemici.is_empty() and u.ap >= 2: dove = u.cell
+				Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: if minacciato and u.has_shot: dove = u.cell
+				Carte.Id.KIT: for x: UnitaCarte in b.living(team): if x.cell in ok and x.max_hp - x.hp >= Carte.KIT_VITA: dove = x.cell
+				Carte.Id.FUMOGENO: if minacciato and u.has_shot and u.hp <= 2: dove = u.cell
+				Carte.Id.DRONE: if nemici.is_empty() and not _last_seen.is_empty(): dove = _last_seen.values()[0]
+				Carte.Id.GRANATA:
+					var migliore := 0
+					for c in ok:
+						var zona := b.area_granata(c); var punti := 0
+						for f: UnitaCarte in nemici: if f.cell in zona: punti += 5 if f.hp + f.scudo <= Carte.GRANATA_DANNO else 2
+						for x in b.living(team): if x.cell in zona: punti -= 4
+						if punti > maxi(migliore, 2): migliore = punti; dove = c
+			if dove in ok: return {type = "card", unit = u.id, card = pos, to = dove}
+	return {}
