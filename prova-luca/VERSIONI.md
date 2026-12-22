@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.16 - 22/12/2026 - seconda mappa: citta distrutta grande
+
+- Nuova mappa enorme 48x36, quartiere intero dalle foto di Nicholas: magazzino grande, strade diagonali, palazzine coi tetti marroni, parco centrale, macchine e furgoni distrutti.
+- Si cambia mappa dal menu di pausa in partita: "Mappa: Magazzino / Citta distrutta (cambia)". La scelta resta salvata.
+- Partenze lontane e specchiate, casse carte distribuite nel quartiere, camera con zoom piu ampio.
+
 ## v0.15 - 22/12/2026 - menu tavolo di guerra
 
 - Menu principale nuovo: immagine intera del tavolo di guerra scelta da Nicholas, placche cliccabili con luce ambra, pannelli in acciaio e khaki. DeathMatch e Cooperativa Locale come prima, Online in arrivo.

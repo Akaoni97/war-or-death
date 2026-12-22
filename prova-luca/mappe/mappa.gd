@@ -6,6 +6,13 @@ const SIZE := Vector2i(24, 18)
 const BLUE := Color(0.10, 0.36, 0.95)
 const RED := Color(0.92, 0.13, 0.08)
 const WALL_H := 0.92
+## Dati per mappa: la principale usa questi valori, la citta (mappa_citta.gd) li cambia nel suo _init.
+var dimensione := SIZE
+var nome := "Magazzino"
+var partenze: Array = [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
+var casse_carte: Array = []          # vuoto = Carte.CASSE della mappa principale
+var pattuglia: Array = []            # vuoto = punti CPU storici
+var raggio_vista := 99               # nebbia: oltre questa distanza non si calcola (performance mappe grandi)
 var board := Board.new(SIZE)
 var doors: Array = []
 var walls: Array = []
@@ -18,18 +25,32 @@ var _fog_now := PackedFloat32Array()
 var _fog_goal := PackedFloat32Array()
 
 
+## La mappa scelta dal giocatore (menu di pausa in partita): resta salvata sul suo computer.
+static func scelta() -> String:
+	var cfg := ConfigFile.new(); cfg.load("user://opzioni.cfg")
+	return str(cfg.get_value("partita", "mappa", "magazzino"))
+
+static func imposta_scelta(nome_mappa: String) -> void:
+	var cfg := ConfigFile.new(); cfg.load("user://opzioni.cfg")
+	cfg.set_value("partita", "mappa", nome_mappa); cfg.save("user://opzioni.cfg")
+
+static func crea() -> Mappa:
+	return MappaCitta.new() if scelta() == "citta" else Mappa.new()
+
+
 ## Solo la geometria, senza grafica: la usano anche i test.
 func build_rules() -> void:
+	if board.size != dimensione: board = Board.new(dimensione)
 	_layout()
 	_props()
 
 
 func build_view() -> void:
-	_fog_now.resize(SIZE.x * SIZE.y); _fog_goal.resize(SIZE.x * SIZE.y)
+	_fog_now.resize(dimensione.x * dimensione.y); _fog_goal.resize(dimensione.x * dimensione.y)
 	fog_tex = ImageTexture.create_from_image(_fog_image())
 	cell_tex = ImageTexture.create_from_image(_cell_image({}))
 	floor_mat = _arch(false); wall_mat = _arch(true)
-	for cx in 4: for cy in 3:
+	for cx in dimensione.x / 6: for cy in dimensione.y / 6:
 		var pm := PlaneMesh.new(); pm.size = Vector2(6, 6); var f := MeshInstance3D.new(); f.mesh = pm; f.material_override = floor_mat; f.position = Vector3(cx * 6 + 3, 0, cy * 6 + 3); add_child(f)
 	_build_walls(); _build_base()
 	var m := make_material(BLUE)
@@ -39,10 +60,10 @@ func build_view() -> void:
 
 ## Caselle viste da questa squadra. Il passaggio e graduale.
 func set_seen(viewers: Array[Vector2i], instant := false) -> void:
-	for y in SIZE.y:
-		for x in SIZE.x:
-			var ok := viewers.any(func(v: Vector2i) -> bool: return board.has_line_of_sight(v, Vector2i(x, y)))
-			_fog_goal[y * SIZE.x + x] = 1.0 if ok else 0.0
+	for y in dimensione.y:
+		for x in dimensione.x:
+			var ok := viewers.any(func(v: Vector2i) -> bool: return maxi(absi(v.x - x), absi(v.y - y)) <= raggio_vista and board.has_line_of_sight(v, Vector2i(x, y)))
+			_fog_goal[y * dimensione.x + x] = 1.0 if ok else 0.0
 	if instant: _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
 
 
@@ -57,15 +78,15 @@ func _process(dt: float) -> void:
 
 
 func _fog_image() -> Image:
-	var img := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_R8)
-	for y in SIZE.y: for x in SIZE.x: img.set_pixel(x, y, Color(_fog_now[y * SIZE.x + x], 0, 0))
+	var img := Image.create(dimensione.x, dimensione.y, false, Image.FORMAT_R8)
+	for y in dimensione.y: for x in dimensione.x: img.set_pixel(x, y, Color(_fog_now[y * dimensione.x + x], 0, 0))
 	return img
 
 
 func _cell_image(marks: Dictionary) -> Image:
-	var img := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
-	for y in SIZE.y:
-		for x in SIZE.x:
+	var img := Image.create(dimensione.x, dimensione.y, false, Image.FORMAT_RGBA8)
+	for y in dimensione.y:
+		for x in dimensione.x:
 			var z := 0
 			if y >= 3 and y < 14:
 				if x >= 7 and x < 17: z = 1
@@ -99,7 +120,7 @@ func _layout() -> void:
 func make_material(team: Color, rim := 0.0, enemy := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://mappe/uber.gdshader")
 	m.set_shader_parameter("team", team); m.set_shader_parameter("rim", rim); m.set_shader_parameter("detail", 0.0)
-	m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("fog_on", 1.0)
+	m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("fog_on", 1.0); m.set_shader_parameter("map_size", Vector2(dimensione))
 	if enemy:
 		m.set_shader_parameter("camo_a", Color(0.33, 0.31, 0.30)); m.set_shader_parameter("camo_b", Color(0.20, 0.19, 0.19)); m.set_shader_parameter("camo_c", Color(0.42, 0.36, 0.33)); m.set_shader_parameter("camo_d", Color(0.10, 0.09, 0.09))
 	mats.append(m); return m
@@ -109,7 +130,7 @@ func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> Mes
 	mi.position = pos; mi.rotation_degrees.y = rot; mi.scale = Vector3.ONE * s; add_child(mi); return mi
 
 func _arch(w: bool) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://mappe/arch.gdshader"); m.set_shader_parameter("is_wall", w); m.set_shader_parameter("cells", cell_tex); m.set_shader_parameter("fog_map", fog_tex); return m
+	var m := ShaderMaterial.new(); m.shader = load("res://mappe/arch.gdshader"); m.set_shader_parameter("is_wall", w); m.set_shader_parameter("cells", cell_tex); m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("map_size", Vector2(dimensione)); return m
 
 func _props() -> Array:
 	# mesh, celle occupate, rotazione, scarto
@@ -140,9 +161,10 @@ func _build_walls() -> void:
 	for w in walls:
 		var p := (at(w[0]) + at(w[1])) / 2; var vert: bool = w[0].y == w[1].y
 		t.append(Transform3D(Basis.from_scale(Vector3(0.12, WALL_H, 1.12) if vert else Vector3(1.12, WALL_H, 0.12)), p + Vector3(0, WALL_H / 2, 0)))
-	# a gruppi per non superare 8 luci: qui basta dividere in 4 quadranti
-	for q in 6:
-		var sel: Array[Transform3D] = t.filter(func(x): return int(x.origin.x / 8.01) + 3 * int(x.origin.z / 9.01) == q)
+	# a gruppi per non superare 8 luci: quadranti da circa 8x9 caselle
+	var qx := maxi(1, dimensione.x / 8); var qy := maxi(1, dimensione.y / 9)
+	for q in qx * qy:
+		var sel: Array[Transform3D] = t.filter(func(x): return int(x.origin.x / 8.01) + qx * int(x.origin.z / 9.01) == q)
 		var m2 := MultiMesh.new(); m2.transform_format = MultiMesh.TRANSFORM_3D; m2.mesh = b; m2.instance_count = sel.size()
 		for i in sel.size(): m2.set_instance_transform(i, sel[i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = m2; mi.material_override = wall_mat; add_child(mi)
@@ -152,15 +174,15 @@ func _build_walls() -> void:
 		for s in [-1, 1]:
 			var post := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.17, WALL_H + 0.05, 0.07) if vert else Vector3(0.07, WALL_H + 0.05, 0.17); post.mesh = bm; post.material_override = fr
 			post.position = p + (Vector3(0, 0, 0.465 * s) if vert else Vector3(0.465 * s, 0, 0)) + Vector3(0, WALL_H / 2, 0)
-			if d[0].x == 6 and ((d[0].y == 7 and s == 1) or (d[0].y == 8 and s == -1)): post.free(); continue
+			if dimensione == SIZE and d[0].x == 6 and ((d[0].y == 7 and s == 1) or (d[0].y == 8 and s == -1)): post.free(); continue
 			add_child(post)
 
 func _build_base() -> void:
-	for s in [[Vector3(25.0, 0.5, 19.0), -0.27, Color(0.035, 0.038, 0.042), 0.35, 0.6], [Vector3(25.5, 0.16, 19.5), -0.50, Color(0.30, 0.17, 0.07), 0.45, 0.0]]:
-		var b := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = s[0]; b.mesh = bm; b.position = Vector3(12, s[1], 9); var m := StandardMaterial3D.new(); m.albedo_color = s[2]; m.roughness = s[3]; m.metallic = s[4]; b.material_override = m; add_child(b)
-	var t := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(300, 300); t.mesh = pm; t.position = Vector3(12, -0.58, 9); var tm := StandardMaterial3D.new(); tm.albedo_color = Color(0.012, 0.014, 0.017); tm.roughness = 0.8; tm.metallic_specular = 0.15; t.material_override = tm; add_child(t)
-	for i in range(0, 24): _lab(str(i + 1), Vector3(i + 0.5, 0.01, 18.24), 36)
-	for i in range(0, 18): _lab(char(65 + i), Vector3(-0.24, 0.01, i + 0.5), 36)
+	for s in [[Vector3(dimensione.x + 1.0, 0.5, dimensione.y + 1.0), -0.27, Color(0.035, 0.038, 0.042), 0.35, 0.6], [Vector3(dimensione.x + 1.5, 0.16, dimensione.y + 1.5), -0.50, Color(0.30, 0.17, 0.07), 0.45, 0.0]]:
+		var b := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = s[0]; b.mesh = bm; b.position = Vector3(dimensione.x / 2.0, s[1], dimensione.y / 2.0); var m := StandardMaterial3D.new(); m.albedo_color = s[2]; m.roughness = s[3]; m.metallic = s[4]; b.material_override = m; add_child(b)
+	var t := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(300, 300); t.mesh = pm; t.position = Vector3(dimensione.x / 2.0, -0.58, dimensione.y / 2.0); var tm := StandardMaterial3D.new(); tm.albedo_color = Color(0.012, 0.014, 0.017); tm.roughness = 0.8; tm.metallic_specular = 0.15; t.material_override = tm; add_child(t)
+	for i in dimensione.x: _lab(str(i + 1), Vector3(i + 0.5, 0.01, dimensione.y + 0.24), 36)
+	for i in dimensione.y: _lab(char(65 + i % 26) + (str(i / 26) if i >= 26 else ""), Vector3(-0.24, 0.01, i + 0.5), 36)
 
 func _lab(s: String, p: Vector3, sz: int) -> void:
 	var l := Label3D.new(); l.text = s; l.font_size = sz; l.pixel_size = 0.007; l.position = p; l.rotation_degrees.x = -90; l.modulate = Color(0.62, 0.68, 0.72); l.outline_size = 0; add_child(l)
