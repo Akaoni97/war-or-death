@@ -25,12 +25,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-22 21:01 - Menu principale tavolo di guerra
 - **Chi**: Nicholas + Kael
-- **PR/commit**: branch `kael/menu-tavolo-guerra` (PR da mergiare dopo caricamento immagine)
-- **Cosa e cambiato**: menu principale con immagine intera tavolo di guerra scelta da Nicholas (stile C, nessuna scritta black ops): diorama, radio, bussola, elmetto e lampada; le sei placche disegnate sono cliccabili con luce ambra e frecce+invio. Pannelli aiuto/opzioni/crediti/cooperativa in acciaio rivettato khaki/ambra sopra l'immagine. Funzioni v0.13 invariate: DeathMatch, cooperative IN ARRIVO, FPS/grafica/audio, musica menu.
+- **PR/commit**: PR #27, branch `kael/menu-tavolo-guerra`
+- **Cosa e cambiato**: menu principale con immagine intera tavolo di guerra scelta da Nicholas (stile C, nessuna scritta black ops): diorama, radio, bussola, elmetto e lampada; le sei placche disegnate sono cliccabili con luce ambra e frecce+invio. Pannelli aiuto/opzioni/crediti/cooperativa in acciaio rivettato khaki/ambra sopra l'immagine. Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con finestra nomi, Cooperativa Online IN ARRIVO, FPS/grafica/audio, musica menu.
 - **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu-tavolo-guerra.jpg`, `prova-luca/tests/prova_menu.gd`, `prova-luca/VERSIONI.md`
 - **Test**: Godot 4.8 verdi prova_menu, prova_interfaccia, prova_carte, prova_audio, prova_impostazioni; screenshot menu 1600x900 guardato.
 - **Da provare**: click sulle placche, pannelli e leggibilita sul PC di Nicholas e Luca (MANUAL TEST REQUIRED).
-- **Note/rischi**: le placche disegnate dicono GIOCA vs CPU e 2 GIOCATORI, le funzioni restano DeathMatch e pannello Cooperativa IN ARRIVO secondo la decisione v0.13: etichette da allineare se Nicholas vuole.
+- **Note/rischi**: le placche disegnate dicono GIOCA vs CPU e 2 GIOCATORI, le funzioni restano DeathMatch e pannello Cooperativa (Locale giocabile, Online IN ARRIVO): etichette da allineare se Nicholas vuole.
+
+### 2026-12-22 21:13 - Cooperativa Locale (v0.14)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/coop-locale`
+- **Cosa e cambiato**: dal menu si apre la Cooperativa Locale. Una finestra chiede i due nomi (restano salvati), poi si gioca in due nella stessa squadra contro il computer: un soldato a testa a ruota, il computer dopo tutti e cinque. Finche non ha agito si puo cambiare soldato; dopo la prima azione quel soldato resta a chi lo ha scelto, fino a PASSA o ad azioni finite. A ogni round comincia l'altro (scelta di Claude: con cinque soldati uno ne muove 3 e l'altro 2).
+- **File/aree**: nuovi `partita/partita_coop.gd` e `.tscn`, `interfaccia/nomi.gd`, `tests/prova_coop.gd`; agganci in `partita/partita.gd` (`modo`, `_testo_turno()`, `_testo_fine()`, `_colore_turno()`), `interfaccia/stile.gd`, `interfaccia/menu.gd`, `audio/musica.gd`
+- **Test**: tutte le prove, compresa `prova_coop` (turni passo per passo e due partite intere), e `prova_comandi`; finestra dei nomi e partita guardate in schermata.
+- **Da provare**: una partita vera in due.
+- **Note/rischi**: carte, tiri e computer uguali a DeathMatch. La Cooperativa Online resta IN ARRIVO.
 
 ### 2026-12-22 21:05 - DeathMatch e la modalita principale (v0.13)
 - **Chi**: Nicholas + Claude

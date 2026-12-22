@@ -30,10 +30,11 @@ func _init() -> void:
 	await process_frame
 	var coop := {}
 	for n in menu.find_children("*", "Button", true, false): coop[n.text] = n
-	for c in ["Cooperativa Locale", "Cooperativa Online"]:
-		var trovata := false
-		for t in coop: if t.begins_with(c) and coop[t].disabled: trovata = true
-		assert(trovata, c + " deve vedersi IN ARRIVO ma non partire")
+	assert(coop.has("Cooperativa Locale") and not coop["Cooperativa Locale"].disabled, "Cooperativa Locale deve partire dal pannello")
+	var online := false
+	for t in coop: if t.begins_with("Cooperativa Online") and coop[t].disabled: online = true
+	assert(online, "Cooperativa Online deve vedersi IN ARRIVO ma non partire")
+	coop["Cooperativa Locale"].pressed.emit(); assert(menu.nomi.visible, "Cooperativa Locale deve chiedere i nomi"); menu.nomi.hide()
 	menu.panel.visible = false
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura

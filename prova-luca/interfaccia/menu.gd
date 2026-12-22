@@ -6,8 +6,8 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## (22/12/2026, stile C senza scritta black ops), niente ritagli.
 ## Le sei placche disegnate a sinistra sono le voci vere: zone invisibili
 ## esattamente sopra, luce ambra al passaggio e col fuoco da tastiera.
-## Funzioni v0.13 invariate: DeathMatch, cooperative in arrivo, aiuto,
-## opzioni, crediti, esci. Musica dall'autoload Musica.
+## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
+## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
 const KHAKI := Color(0.87, 0.80, 0.62)
 const CHIARO := Color(0.93, 0.91, 0.84)
@@ -30,6 +30,7 @@ var panel: PanelContainer
 var panel_title: Label
 var panel_body: VBoxContainer
 var first_btn: Button
+var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
 var impostazioni := Impostazioni.new()
 
 func _ready() -> void:
@@ -151,7 +152,9 @@ func _build_ui() -> void:
 	scroll.add_child(panel_body)
 	var close := _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
 	close.custom_minimum_size = Vector2(240, 48)
-	ui.add_child(impostazioni)
+	ui.add_child(nomi)
+	nomi.pronti.connect(func(due: Array[String]) -> void: _ag().ui_click(); Musica.vai_coop(due))
+	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -190,11 +193,11 @@ func _body_text(t: String) -> void:
 
 func _show_coop() -> void:
 	_open_panel("COOPERATIVA")
-	_body_text("La cooperativa arriva: stessa squadra, insieme contro il computer. Come funziona la stiamo decidendo con Nicholas e Luca.")
-	for nome in ["Cooperativa Locale", "Cooperativa Online"]:
-		var b := _button(nome + "   ·   IN ARRIVO", panel_body, func() -> void: pass)
-		b.disabled = true
-		b.focus_mode = Control.FOCUS_NONE
+	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
+	_button("Cooperativa Locale", panel_body, nomi.apri)
+	var online := _button("Cooperativa Online   ·   IN ARRIVO", panel_body, func() -> void: pass)
+	online.disabled = true
+	online.focus_mode = Control.FOCUS_NONE
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
@@ -202,6 +205,7 @@ func _show_help() -> void:
 	_body_text("Le coperture dimezzano il danno. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
+	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
