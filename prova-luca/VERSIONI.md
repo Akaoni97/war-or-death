@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.17 - 22/12/2026 - il giubbotto si vede
+
+- Chi indossa il giubbotto ha una barra blu in coda alla vita, sopra la testa e nel suo riquadro. Si accorcia a ogni round e sparisce quando finisce la protezione.
+- La regola è quella di prima: per 6 round ogni tiro toglie solo 1.
+
 ## v0.16 - 22/12/2026 - seconda mappa: citta distrutta grande
 
 - Nuova mappa enorme 48x36, quartiere intero dalle foto di Nicholas: magazzino grande, strade diagonali, palazzine coi tetti marroni, parco centrale, macchine e furgoni distrutti.

@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:42 - Il giubbotto si vede: barra blu in coda alla vita (v0.17)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR "Il giubbotto si vede (v0.17)"
+- **Cosa e cambiato**: il giubbotto allunga la barra della vita con un pezzo blu, che si accorcia a ogni round. Regola confermata da Luca: per 6 round ogni tiro toglie solo 1. La scritta "GIUB" vicino al nome non serve piu.
+- **File/aree**: `partita/partita_carte.gd`, `interfaccia/stile.gd`, `tests/prova_interfaccia.gd`, `CARTE.md`.
+- **Test**: tutte le prove; barre guardate in schermata su tutti i ruoli.
+- **Note/rischi**: il blu del giubbotto e piu scuro di quello dello scudo, perche dura a tempo e non assorbe colpi.
+
 ### 2026-12-22 21:40 - Seconda mappa citta distrutta grande 48x36 (v0.16)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/mappa-citta`

@@ -36,7 +36,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Piastra | +2 scudo |
 | Kit medico | +2 vita a sé o a un compagno accanto |
 | Drone | scopre i nemici in 5x5 per quel turno, ovunque |
-| Giubbotto | per 6 round i tiri fanno 1 danno, come in copertura |
+| Giubbotto | per 6 round i tiri fanno 1 danno, come in copertura. Si vede: barra blu in coda alla vita, si accorcia a ogni round |
 
 ## Grafica
 
