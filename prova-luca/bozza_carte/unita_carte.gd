@@ -5,6 +5,7 @@ extends Unit
 const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6}
 const SCUDO := {Role.HEAVY: 3}
 
+var mano: Array[int] = []      # le sue carte
 var max_hp: int
 var scudo: int
 var mira := false

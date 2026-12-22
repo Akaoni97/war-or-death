@@ -1,8 +1,8 @@
 # BOZZA: carte, vita per ruolo e scudo
 
-**Per Nicholas:** Luca dice di provare la nuova meccanica e di cambiare quello che ti va. È una bozza, niente è deciso. La grafica delle carte è lasciata a te: qui ci sono solo scritte.
+**Per Luca:** Nicholas ha guardato la tua idea e ha scelto la mano per operatore, i rifornimenti e il fumogeno del Genio più lungo (22/12/2026). È ancora una bozza: i numeri sono da confermare insieme.
 
-Per provarla: apri `prova-luca/project.godot` con Godot 4.8, poi la scena `bozza_carte.tscn`, e premi F6. Il gioco normale (F5) non cambia.
+Per provarla: menu principale, voce **BOZZA CARTE**. La partita normale non cambia.
 
 ## Regole
 
@@ -11,14 +11,15 @@ Per provarla: apri `prova-luca/project.godot` con Godot 4.8, poi la scena `bozza
 | Limite | 15 round | 30 round |
 | Vita | 4 per tutti | Medico 7, Pesante 7, Assalto 6, Genio 6, Cecchino 5 |
 | Scudo | no | Pesante 3. Si consuma prima della vita e non ricresce |
-| Carte | no | mazzo di squadra, si trovano nelle casse |
+| Carte | no | ogni operatore ha la sua mano, si trovano nelle casse |
 | Medico | come gli altri | 3 dardi curativi, rianima i compagni |
 
-- Si parte con 3 carte, massimo 5 in mano. A turno non si pesca.
-- **Casse:** 10 oggetti già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta. Ogni cassa vale una volta sola. L'avversario scopre che è vuota solo quando la vede.
-- Eliminare un nemico fa pescare una carta.
-- Mazzo di 18 carte, 2 copie per tipo. Quando finisce si rimescolano le usate.
-- L'avversario vede quante carte hai, non quali.
+- **Una mano per operatore:** 1 carta a testa all'inizio, massimo 3. Le usa solo lui. A turno non si pesca. Chi cade perde le sue carte.
+- **Casse:** 10 oggetti già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta. La carta va a chi apre. Ogni cassa vale una volta sola e poi resta vuota. L'avversario scopre che è vuota solo quando la vede.
+- **Rifornimenti:** ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
+- Eliminare un nemico fa trovare una carta a chi lo elimina.
+- Mazzo di squadra di 18 carte, 2 copie per tipo. Quando finisce si rimescolano le usate.
+- L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
 **Medico**
@@ -32,34 +33,42 @@ Per provarla: apri `prova-luca/project.godot` con Godot 4.8, poi la scena `bozza
 | Mira stabile | il prossimo tiro passa dal 75% al 95% |
 | Perforante | il prossimo tiro ignora coperture e giubbotto |
 | Granata | 2 danni in 3x3, amici compresi. Lancio 5 caselle, i muri riparano |
-| Fumogeno | blocca la vista in 3x3 per 2 round, da vicino ci si vede. Lancio 5 caselle |
+| Fumogeno | blocca la vista in 3x3 per 2 round, **4 se lo lancia il Genio**; da vicino ci si vede. Lancio 5 caselle |
 | Scatto | prossimo movimento +3 caselle |
 | Piastra | +2 scudo |
 | Kit medico | +2 vita a sé o a un compagno accanto |
 | Drone | scopre i nemici in 5x5 per quel turno, ovunque |
 | Giubbotto | per 6 round i tiri fanno 1 danno, come in copertura |
 
-## Cosa ha scelto Luca e cosa no
+## Grafica
 
-- **Luca:** 30 round, vita diversa per ruolo con più vita a Medico e Pesante, 3 di scudo, giubbotto per 6 round, 3 carte iniziali, carte da cercare in giro per la mappa, solo scritte. Medico: 3 dardi da +2 vita da lontano, rianimazione entro 2 turni.
-- **Proposto da Claude, da confermare:** vita esatta di ogni ruolo, mazzo unico di squadra, limite di 5 carte, carta per eliminazione, niente pescata a turno, numero e posizione delle casse, gittata dei dardi, 3 vita da rianimato, costi, numeri delle altre carte.
+- Illustrazione a tutta carta, nome, un numero grande con l'effetto. In alto a destra il costo: una tacca azzurra per azione, o GRATIS. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
+- In basso a destra c'è la mano dell'operatore scelto. Sotto il mouse la carta si ingrandisce e mostra la spiegazione. Le carte giocate o trovate compaiono in grande a sinistra.
+- Nei riquadri degli operatori i segnalini colorati dicono quante carte ha ognuno e di che tipo.
+- Illustrazioni fatte da noi: modelli 3D scritti in `strumenti/carte_arte.py` e resi con Blender, cornice in `strumenti/carte_cornice.py`. Nessun asset esterno. Font Black Ops One e Share Tech Mono (OFL), gli stessi del launcher.
+
+## Cosa hanno scelto Luca e Nicholas, e cosa no
+
+- **Luca:** 30 round, vita diversa per ruolo con più vita a Medico e Pesante, 3 di scudo, giubbotto per 6 round, carte da cercare in giro per la mappa. Medico: 3 dardi da +2 vita da lontano, rianimazione entro 2 turni.
+- **Nicholas:** casse che restano vuote, casse nuove dopo un po' con equipaggiamento, una mano per operatore, fumogeno a tutti e migliore per il Genio, carte illustrate. Ha detto sì ai numeri: 1 carta all'inizio, 3 al massimo, rifornimenti ogni 5 round, fumo del Genio 4 round.
+- **Proposto da Claude, da confermare:** vita esatta di ogni ruolo, carta per eliminazione, niente pescata a turno, numero e posizione delle casse, gittata dei dardi, 3 vita da rianimato, costi, numeri delle altre carte.
 
 ## Da decidere
 
-- Le casse restano vuote o si riempiono di nuovo dopo qualche round?
-- Mazzo di squadra, oppure una mano per ogni operatore come in Demeo?
-- Il fumogeno è anche il mestiere del Genio: resta a tutti, o il suo sarà migliore?
+- Armi nelle casse di rifornimento: quali, con che gittata e danno.
+- I numeri qui sopra, dopo averla provata insieme.
 
 ## Cosa dicono le prove
 
-40 partite CPU contro CPU: 10,6 round in media (da 6 a 18), 20 vittorie a testa. A partita si aprono in media 2 casse, con 2 dardi e 2 rianimazioni. Con le regole attuali: 6,8 round, 6 a 18 su 24 partite. Tra persone può andare diversamente.
+199 partite CPU contro CPU: 11,3 round in media, 111 vittorie del blu e 88 del rosso. Si aprono in media meno di 1 rifornimento a partita. Con le regole attuali: 6,8 round, 6 a 18 su 24 partite. Tra persone può andare diversamente.
 
     godot --headless --path . -s res://tests/prova_carte.gd
     godot --headless --path . -s res://tests/prova_carte_schermo.gd
 
 ## Dove si cambia
 
-- `bozza_carte/carte.gd`: versione, carte, casse, medico, testi, numeri. `PESCA_A_TURNO = 1` fa tornare la pescata automatica
+- `bozza_carte/carte.gd`: versione, carte, casse, medico, testi, numeri. le prime righe hanno mano, casse e rifornimenti
+- `bozza_carte/carta_vista.gd`: disegno della carta
 - `bozza_carte/unita_carte.gd`: vita e scudo
 - `bozza_carte/battaglia_carte.gd`: regole
 - `bozza_carte/partita_carte.gd`: comandi e scritte

@@ -1,6 +1,6 @@
 class_name CpuCarte
 extends Cpu
-## BOZZA. La CPU attuale che, quando conviene, gioca una carta. Guarda solo la propria mano.
+## BOZZA. La CPU attuale che, quando conviene, gioca una carta. Guarda solo le carte dei suoi.
 
 func choose(battle: Battle) -> Dictionary:
 	if not battle.is_over and battle.current_team == team:
@@ -25,14 +25,26 @@ func _medico(b: BattagliaCarte) -> Dictionary:
 
 ## Cerca se e gia accanto; ci va solo se non vede nemici e ci arriva con un'azione.
 func _casse(b: BattagliaCarte) -> Dictionary:
-	if b.mani[team].size() >= Carte.MANO_MASSIMA: return {}
 	var calmo := b.visible_enemies(team).is_empty()
 	for u: UnitaCarte in b.living(team):
-		if u.ap < 1 or not (calmo or u.has_shot): continue
+		if u.ap < 1 or not (calmo or u.has_shot) or u.mano.size() >= Carte.MANO_MASSIMA: continue
 		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
 		if not calmo or u.ap < 2: continue
 		var vie := b.reachable(u)
 		for c in b.casse: if not b.vuote_note[team].has(c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
+	return _rifornimento(b) if calmo else {}
+
+
+## Il piu vicino va a prendere il rifornimento, se non e troppo lontano.
+func _rifornimento(b: BattagliaCarte) -> Dictionary:
+	for c in b.rifornimenti:
+		if b.vuote_note[team].has(c): continue
+		var meta: Array[Vector2i] = [c]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null
+		for u: UnitaCarte in b.living(team): if u.mano.size() < Carte.MANO_MASSIMA and passi.get(u.cell, 99) <= 10 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
+		if chi == null or chi.ap < 1: continue
+		var dove := chi.cell
+		for v: Vector2i in b.reachable(chi): if passi.get(v, 99) < passi[dove]: dove = v
+		if dove != chi.cell: return {type = "move", unit = chi.id, to = dove}
 	return {}
 
 
@@ -43,9 +55,9 @@ func _shot(danno: int, f: Unit) -> float:
 
 func _carta(b: BattagliaCarte) -> Dictionary:
 	var nemici := b.visible_enemies(team)
-	for pos in b.mani[team].size():
-		var id: int = b.mani[team][pos]
-		for u: UnitaCarte in b.living(team):
+	for u: UnitaCarte in b.living(team):
+		for pos in u.mano.size():
+			var id: int = u.mano[pos]
 			var ok := b.bersagli(u, id)
 			if ok.is_empty(): continue
 			var tiri := nemici.map(func(f: Unit) -> Dictionary: return b.preview_shot(u, f)).filter(func(p: Dictionary) -> bool: return not p.is_empty())

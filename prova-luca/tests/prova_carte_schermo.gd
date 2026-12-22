@@ -20,16 +20,16 @@ func bottoni() -> Array: return g.cover_box.get_children().filter(func(c): retur
 func uguali() -> bool: return g.pieces.all(func(p): var u: UnitaCarte = g.battle.units[p.unit_id]; return p.hp == u.hp and g.scudi[u.id] == u.scudo and (p.cell == u.cell or not u.is_alive()) and p.visible == (u in g.battle.a_terra(u.team) if not u.is_alive() else (u.team == g.viewer or g.battle.visible_enemies(g.viewer).has(u))))
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 6.0; g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); Engine.max_fps = 0; for i in 3: await process_frame
-	await click(ctr(bottoni()[0])); ok("parte contro la CPU con 3 carte a schermo", g.battle is BattagliaCarte and g.mano.filter(func(b): return b.visible).size() == 3)
+	await click(ctr(bottoni()[0])); ok("parte contro la CPU con la carta dell'operatore a schermo", g.battle is BattagliaCarte and g.mano.filter(func(b): return b.visible).size() == 1)
 	for i in 30: await process_frame
-	var b: BattagliaCarte = g.battle; b.units[1].cell = Vector2i(9, 8); b.units[6].cell = Vector2i(11, 7); b.units[7].cell = Vector2i(12, 6); b.units[3].cell = Vector2i(7, 7); b._refresh_sight(); b.mani[0] = [Carte.Id.MIRA, Carte.Id.GRANATA, Carte.Id.FUMOGENO, Carte.Id.GIUBBOTTO, Carte.Id.SCATTO]
+	var b: BattagliaCarte = g.battle; b.units[1].cell = Vector2i(9, 8); b.units[6].cell = Vector2i(11, 7); b.units[7].cell = Vector2i(12, 6); b.units[3].cell = Vector2i(7, 7); b._refresh_sight(); b.units[1].mano = [Carte.Id.MIRA, Carte.Id.FUMOGENO, Carte.Id.SCATTO] as Array[int]; b.units[3].mano = [Carte.Id.GRANATA, Carte.Id.GIUBBOTTO] as Array[int]
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell); p.rest(g.map.board)
 	g._show_side(true); g._select(1); g.rig.look(Vector3(10, 0, 8)); g.rig.dist = 20; for i in 60: await process_frame
-	await click(ctr(g.mano[0])); await calm(); ok("mira giocata col click", b.units[1].mira and b.mani[0].size() == 4)
+	await click(ctr(g.mano[0])); await calm(); ok("mira giocata col click", b.units[1].mira and b.units[1].mano.size() == 2)
 	await move(cell(b.units[6].cell)); ok("anteprima: " + g.info.text, "95%" in g.info.text); await snap("mira")
 	g._select(3); await click(ctr(g.mano[0])); ok("granata aspetta il bersaglio", g.in_uso == 0); await move(cell(Vector2i(11, 7))); await snap("granata")
-	await click(ctr(g.mano[0])); ok("secondo click annulla", g.in_uso < 0 and b.mani[0].size() == 4)
-	await click(ctr(g.mano[0])); await click(cell(Vector2i(11, 7))); await calm(); ok("granata lanciata col click", b.mani[0].size() == 3 and b.units[6].hp == 4 and uguali())
+	await click(ctr(g.mano[0])); ok("secondo click annulla", g.in_uso < 0 and b.units[3].mano.size() == 2)
+	await click(ctr(g.mano[0])); await click(cell(Vector2i(11, 7))); await calm(); ok("granata lanciata col click", b.units[3].mano.size() == 1 and b.units[6].hp == 4 and uguali())
 	g._select(1); await click(ctr(g.mano[0])); await click(cell(Vector2i(10, 6))); await calm(); ok("fumogeno lanciato", (b.board as TavolaCarte).fumo.size() == 9 and uguali()); g.rig.look(Vector3(10, 0, 8)); for i in 60: await process_frame
 	await snap("fumo")
 	# casse e medico: cassa, dardo, rianimazione
@@ -39,10 +39,15 @@ func _run() -> void:
 	ok("il corpo resta a terra", g.pieces[3].visible and uguali()); await move(cell(b.units[2].cell)); ok("anteprima: " + g.info.text, "DARDO" in g.info.text); await snap("medico")
 	await click(cell(b.units[2].cell)); await calm(); ok("dardo sul compagno col click", b.units[2].hp == 4 and b.units[0].dardi == 2 and uguali())
 	await click(cell(b.units[3].cell)); await calm(); ok("rianimato col click", b.units[3].hp == 3 and g.pieces[3].visible and g.pieces[3].ring.visible and uguali())
-	g._select(1); await move(cell(Vector2i(12, 9))); ok("anteprima: " + g.info.text, "CERCA" in g.info.text); await click(cell(Vector2i(12, 9))); await calm(); ok("cassa aperta col click", b.mani[0].size() == 4 and not b.casse[Vector2i(12, 9)] and uguali())
+	g._select(1); await move(cell(Vector2i(12, 9))); ok("anteprima: " + g.info.text, "CERCA" in g.info.text); await click(cell(Vector2i(12, 9))); await calm(); ok("cassa aperta col click", b.units[1].mano.size() == 2 and not b.casse[Vector2i(12, 9)] and uguali())
 	for i in 40: await process_frame
 	await snap("cassa")
-	g.start(false); g.end_turn(); await snap("cambio"); ok("cambio giocatore: carte coperte", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0) and g.mano.all(func(b): return b.get_index() < g.cover.get_index()))
+	# rifornimenti: si arriva al round 6 passando i turni in due
+	g.start(false)
+	for i in 10: g.end_turn(); await process_frame; bottoni()[0].pressed.emit(); await process_frame
+	b = g.battle; ok("rifornimenti sulla mappa al round 6", b.round_number == 6 and g.rifornite.size() == 2 and g.rifornite.keys() == b.rifornimenti.keys()); g.rig.look(Mappa.at(b.rifornimenti.keys()[0])); g.rig.dist = 16; for i in 60: await process_frame
+	await snap("rifornimenti"); g.start(false); ok("nuova partita: mappa pulita", g.rifornite.is_empty() and g.segni.size() == Carte.CASSE.size() and not g.map.board.is_crate(b.rifornimenti.keys()[0]))
+	g.end_turn(); await snap("cambio"); ok("cambio giocatore: carte coperte", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0) and g.mano.all(func(b): return b.get_index() < g.cover.get_index()))
 	bottoni()[0].pressed.emit(); await process_frame; ok("tocca al rosso con la sua mano", g.viewer == 1 and g._my_turn())
 	Engine.time_scale = 40.0
 	for k in 2:
