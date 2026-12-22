@@ -16,18 +16,19 @@ var in_uso := -1              # carta scelta che aspetta un bersaglio
 var scudi := PackedInt32Array()   # scudo mostrato, al passo con le animazioni
 var segni := {}               # cassa -> riquadro luminoso a terra
 var _parato := 0
+var passati: Array[Dictionary] = []   # in due al computer: cosa e successo passando il turno, da mostrare a chi arriva
 var _etichetta := Label.new()
 var _oro := Pedina.glow(Color(1, 0.72, 0.2), 1.5)
 var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 
 
-static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE) -> BattagliaCarte:
+static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE) -> BattagliaTattica:
 	var us: Array[Unit] = []
 	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, Battle.SQUAD[i], partenze[t][i]))
-	return BattagliaCarte.new(tavola, us, sd, 0, casse_mappa)
+	return BattagliaTattica.new(tavola, us, sd, 0, casse_mappa)
 
 
-static func crea_cpu(t: int, pattuglia: Array = []) -> CpuCarte: return CpuCarte.new(t, make_cpu(t, pattuglia).patrol)
+static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTattica.new(t, make_cpu(t, pattuglia).patrol)
 
 
 func _ready() -> void:
@@ -134,7 +135,7 @@ func end_turn() -> void:
 	selected = -1; in_uso = -1; busy = true; var g := game; var ev := battle.apply({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
-		_refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
+		passati = ev; _refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	_refresh(); await _play(ev); await get_tree().create_timer(0.4).timeout
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
 		await _play(battle.apply(cpu.choose(battle))); if g != game: return
@@ -284,16 +285,13 @@ func _refresh() -> void:
 				Carte.Id.GRANATA: for c in bc.area_granata(hover): marks[c] = 4
 				Carte.Id.FUMOGENO: for c in Carte.area(hover, Carte.RAGGIO_AREA, map.board): marks[c] = 3
 				Carte.Id.DRONE: for c in Carte.area(hover, Carte.DRONE_RAGGIO, map.board): marks[c] = 3
-				_: marks[hover] = 2
+				_:
+					var zona := _zona_carta(id, hover)
+					if zona.is_empty(): marks[hover] = 2
+					marks.merge(zona, true)
 		reach = {}; map.set_marks(marks); info.text = "%s: scegli dove. Esc o la carta per annullare" % Carte.ELENCO[id].nome.to_upper()
 		return
-	# verde = qui l'operatore scelto puo curare, rianimare o cercare
-	var verdi := {}
-	for c in reach: verdi[c] = 1
-	for f in battle.visible_enemies(viewer): if not battle.preview_shot(u, f).is_empty(): verdi[f.cell] = 4
-	for x in bc.curabili(u) + bc.rianimabili(u): verdi[x.cell] = 2
-	for c in bc.casse_vicine(u): verdi[c] = 2
-	map.set_marks(verdi)
+	map.set_marks(_segni_base())
 	var a := _azione(hover)
 	if not a.is_empty():
 		match a.type:
@@ -306,6 +304,21 @@ func _refresh() -> void:
 		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
 	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
+
+
+## Verde = qui l'operatore scelto puo curare, rianimare o cercare. Rosso = puo sparargli.
+func _segni_base() -> Dictionary:
+	var bc := battle as BattagliaCarte; var u := _scelto(); var m := {}
+	for c in reach: m[c] = 1
+	for f in battle.visible_enemies(viewer): if not battle.preview_shot(u, f).is_empty(): m[f.cell] = 4
+	for x in bc.curabili(u) + bc.rianimabili(u): m[x.cell] = 2
+	for c in bc.casse_vicine(u): m[c] = 2
+	_altri_segni(u, m); return m
+
+
+## Per chi aggiunge regole (partita_tattica.gd): altre caselle da segnare, e la zona colpita da una carta.
+func _altri_segni(_u: UnitaCarte, _segni_mappa: Dictionary) -> void: pass
+func _zona_carta(_id: int, _c: Vector2i) -> Dictionary: return {}
 
 
 ## Round di giubbotto rimasti, da mostrare con barra e simbolo. Dei nemici non si sa mai: 0.

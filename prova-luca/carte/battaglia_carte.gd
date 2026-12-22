@@ -213,11 +213,11 @@ func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 			for c in Carte.area(to, Carte.RAGGIO_AREA, board): (board as TavolaCarte).fumo[c] = maxi((board as TavolaCarte).fumo.get(c, 0), 2 * (Carte.FUMO_ROUND_GENIO if u.role == Unit.Role.ENGINEER else Carte.FUMO_ROUND))
 			ev.append_array(_refresh_sight())
 		Carte.Id.DRONE: _droni[u.team].append(to); ev.append_array(_refresh_sight())
-		Carte.Id.GRANATA: ev.append_array(_esplode(u, to))
+		Carte.Id.GRANATA: ev.append_array(_esplode(to))
 	return ev
 
 
-func _esplode(chi: UnitaCarte, centro: Vector2i) -> Array[Dictionary]:
+func _esplode(centro: Vector2i) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = []; var zona := area_granata(centro); var morti: Array[Unit] = []
 	for x: UnitaCarte in units:
 		if not x.is_alive() or x.cell not in zona: continue
@@ -226,9 +226,7 @@ func _esplode(chi: UnitaCarte, centro: Vector2i) -> Array[Dictionary]:
 		var d := x.subisci(Carte.GRANATA_DANNO)
 		ev.append({type = "hurt", unit = x.id, damage = d.vita, absorbed = d.scudo, seen_by = visto})
 		if not x.is_alive(): _cade(x); morti.append(x)
-	for x in morti:
-		ev.append({type = "eliminated", unit = x.id, seen_by = [0, 1]})
-		if x.team != chi.team: ev.append_array(_pesca(chi))
+	for x in morti: ev.append({type = "eliminated", unit = x.id, seen_by = [0, 1]})
 	if not morti.is_empty(): ev.append_array(_refresh_sight())
 	var a := living(0).is_empty(); var b := living(1).is_empty()
 	if a or b: ev.append(_finish(NONE if a and b else (1 if a else 0)))
@@ -264,7 +262,12 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 		if other != unit: blocked[other.cell] = true
 	# il medico non calpesta chi deve rianimare
 	if unit.role == Unit.Role.MEDIC: for x in a_terra(unit.team): blocked[x.cell] = true
+	for c in _evita(unit): blocked[c] = true
 	return board.reachable(unit.cell, Unit.MOVE[unit.role] + (unit as UnitaCarte).scatto, blocked)
+
+
+## Altre caselle su cui non si passa: le trappole che la squadra conosce (BattagliaTattica).
+func _evita(_unit: Unit) -> Array: return []
 
 
 func preview_shot(unit: Unit, target: Unit) -> Dictionary:
@@ -300,7 +303,7 @@ func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = [{type = "shot", unit = u.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, seen_by = [0, 1]}]
 	if not t.is_alive():
 		_cade(t)
-		ev.append({type = "eliminated", unit = t.id, seen_by = [0, 1]}); ev.append_array(_refresh_sight()); ev.append_array(_pesca(u))
+		ev.append({type = "eliminated", unit = t.id, seen_by = [0, 1]}); ev.append_array(_refresh_sight())
 		if living(t.team).is_empty(): ev.append(_finish(u.team))
 	return ev
 

@@ -27,6 +27,7 @@ const ASPETTO := {
 	Carte.Id.MIRA: ["mira", Tipo.ATTACCO], Carte.Id.PERFORANTE: ["perforante", Tipo.ATTACCO], Carte.Id.GRANATA: ["granata", Tipo.ATTACCO],
 	Carte.Id.FUMOGENO: ["fumogeno", Tipo.TATTICA], Carte.Id.SCATTO: ["scatto", Tipo.TATTICA], Carte.Id.DRONE: ["drone", Tipo.TATTICA],
 	Carte.Id.PIASTRA: ["piastra", Tipo.DIFESA], Carte.Id.GIUBBOTTO: ["giubbotto", Tipo.DIFESA], Carte.Id.KIT: ["kit", Tipo.CURA],
+	Carte.Id.CLAYMORE: ["claymore", Tipo.ATTACCO], Carte.Id.FILO: ["filo", Tipo.ATTACCO], Carte.Id.MOLOTOV: ["molotov", Tipo.ATTACCO], Carte.Id.BARRICATA: ["barricata", Tipo.DIFESA],
 }
 
 var id := -1                  # -1 = retro

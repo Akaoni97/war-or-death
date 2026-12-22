@@ -234,6 +234,55 @@ def giubbotto():
     P.append(cil(.085, .5, ne, (-.62, .0, .62), (0, 8, 0))); P.append(tornio([(.022, 0), (.014, .6)], ne, (-.6, 0, .86), (0, 8, 0)))
     lega(P, (0, -.2, 1.0), (0, 0, 24), .98); scena(DIF, (.05, 0, 1.12), (0, -7.4, 1.5), 78, 2.2, seme=3)
 
+def claymore():
+    ol = oliva(.8); ne = nero(.5); ac = acciaio(.35); gi = mat((.62, .60, .46), 0, .6, .3)
+    c = [(-.92, -.42), (.92, -.42), (.98, -.34), (.98, .40), (.90, .50), (-.90, .50), (-.98, .40), (-.98, -.34)]
+    P = [lastra(c, .2, ol, w=.05, curva=.2)]; y = lambda x: .2 * x * x
+    for z in (-.27, .36): P += [box((.24, .03, .03), ol, (x, y(x) - .01, z), (0, 0, math.degrees(math.atan(.4 * x))), .01) for x in np.linspace(-.8, .8, 8)]
+    for i, r in enumerate(("FRONTE VERSO", "IL NEMICO")): P.append(testo(r, .17, gi, (0, -.03, .16 - i * .2), (90, 0, 0), .008))
+    for s in (-1, 1):   # gambe a forbice e detonatori
+        for a in (-24, 24): P.append(cil(.022, .85, ac, (s * .6 + math.sin(math.radians(a)) * .30, .10, -.72), (0, a, 0)))
+        P += [cil(.055, .16, ne, (s * .55, .16, .56)), tornio([(.035, .6), (.035, .86), (.02, .9)], ac, (s * .55, .16, 0))]
+    P.append(box((.34, .10, .09), ne, (0, .1, .54), w=.02)); P.append(tubo([(.55, .16, .88), (.7, .2, 1.05), (1.0, .3, .9), (1.15, .4, .2), (1.3, .2, -.9), (1.9, -.4, -1.02), (2.6, -.2, -1.02)], .016, mat((.35, .06, .03), 0, .5)))
+    lega(P, (0, 0, 1.08), (-6, 0, 20), .98); scena(ATT, (.05, 0, 1.0), (0, -7.2, 1.2), 80, 2.0, seme=11)
+def filo():
+    ol = oliva(.8); ac = acciaio(.3); le = mat((.17, .10, .05), 0, .85, .6, .03, 18, bordo=(.32, .22, .13)); P = []
+    for x, y, a in ((-.95, .2, 4), (1.35, 1.6, -5)): P.append(box((.17, .17, 1.9), le, (x, y, .9), (0, a, 8), .025))
+    z = 1.05; P.append(tubo([(-.86, .1, z), (.2, .75, z - .012), (1.28, 1.5, z)], .017, mat((.85, .86, .9), .6, .25, luce=.5)))
+    # carica legata al palo, con la sicura tirata dal filo
+    P += [tornio([(.0001, -.36), (.17, -.33), (.20, -.27), (.20, .22), (.16, .30), (.08, .32), (.08, .42), (.05, .46)], ol, (-.72, -.02, z - .28)), cil(.206, .05, mat((.75, .48, .04), 0, .5, .4), (-.72, -.02, z - .13))]
+    P += [anello(.105, .015, ac, (-.60, -.06, z + .16), (80, 20, 40)), tubo([(-.50, -.02, z + .14), (-.2, .3, z + .02), (.1, .68, z - .01)], .0095, ac)]
+    for dz in (-.42, -.2): P.append(anello(.235, .022, mat((.10, .10, .11), 0, .7), (-.80, .05, z + dz), (0, 4, 0)))
+    for i in range(5): P.append(anello(.13, .011, ac, (1.33, 1.58, z - .05 + i * .025), (0, -5, 0)))
+    scena(ATT, (-.12, 0, 1.0), (.5, -7.2, 1.45), 80, 2.6, seme=12, fuoco=(-.6, 0, 1))
+def molotov():
+    ve = mat((.10, .055, .012), 0, .05); b = ve.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = .85; b.inputs["IOR"].default_value = 1.45; b.inputs["Base Color"].default_value = (.55, .26, .06, 1)
+    P = [tornio([(.0001, 0), (.34, 0), (.37, .04), (.37, .86), (.34, 1.0), (.16, 1.28), (.125, 1.38), (.125, 1.66), (.15, 1.67), (.15, 1.74), (.12, 1.75)], ve)]
+    P.append(tornio([(.0001, .03), (.335, .03), (.345, .07), (.345, .72), (.0001, .72)], mat((.75, .30, .04), 0, .1, luce=.35)))
+    st = mat((.62, .56, .44), 0, .95, .5, .03, 26, bordo=(.7, .64, .52)); P.append(tubo([(0, 0, 1.3), (0, 0, 1.74), (.05, -.03, 1.88), (.17, -.06, 1.92), (.25, -.08, 1.78), (.27, -.09, 1.58)], .075, st)); P.append(tubo([(0, 0, 1.7), (-.04, .02, 1.9), (-.1, .02, 1.98)], .07, st))
+    P.append(cil(.376, .34, mat((.52, .45, .30), 0, .8, .4, bordo=(.62, .55, .4)), (0, 0, .5), w=.004)); P.append(testo("WOD", .19, mat((.10, .05, .03), 0, .8), (0, -.385, .5), (90, 0, 0)))
+    lega(P, (0, 0, .02), (0, -7, -14), .98)
+    # fiamme: gocce luminose sovrapposte, calde al centro
+    rg = np.random.default_rng(5)
+    for i in range(34):
+        h = rg.random(); r = (1 - h) * .15 + .025; x = -.12 + rg.normal(0, .07) + h * .16; z = 1.93 + h * .62; col = (1, .42 - .34 * h, .06 - .055 * h)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=14, location=(x, rg.normal(-.02, .06), z), rotation=(0, rg.normal(.1, .25), 0)); o = bpy.context.object; o.scale = (r * .62, r * .62, r * 1.9); o.data.shade_smooth()
+        m = bpy.data.materials.new("f"); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); u = n.nodes.new("ShaderNodeOutputMaterial"); mx = n.nodes.new("ShaderNodeMixShader"); tr = n.nodes.new("ShaderNodeBsdfTransparent"); em = n.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = (*col, 1); em.inputs[1].default_value = 1.9 - .9 * h; lw = n.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .35
+        inv = n.nodes.new("ShaderNodeMath"); inv.operation = "MULTIPLY_ADD"; inv.inputs[1].default_value = -.75; inv.inputs[2].default_value = .55; inv.use_clamp = True; n.links.new(lw.outputs["Facing"], inv.inputs[0]); n.links.new(inv.outputs[0], mx.inputs[0]); n.links.new(tr.outputs[0], mx.inputs[1]); n.links.new(em.outputs[0], mx.inputs[2]); n.links.new(mx.outputs[0], u.inputs[0]); o.data.materials.append(m)
+    l = bpy.data.lights.new("p", "POINT"); l.energy = 90; l.color = (1, .5, .15); l.shadow_soft_size = .15; o = bpy.data.objects.new("p", l); bpy.context.collection.objects.link(o); o.location = (.0, -.5, 2.2)
+    scena(ATT, (0, 0, 1.2), (0, -7.4, 1.5), 74, 2.0, seme=13)
+def barricata():
+    le = lambda c: mat(c, 0, .8, .7, .03, 16, bordo=(.42, .31, .2)); ac = acciaio(.35); rg = np.random.default_rng(4); P = []
+    for x in (-1.12, 1.12): P.append(box((.22, .24, 2.3), mat((.085, .09, .1), .3, .5, .8, bordo=(.4, .4, .4)), (x, .12, 1.1), w=.03))
+    for i, (z, a) in enumerate(((.32, 3), (.74, -5), (1.16, 6), (1.58, -3), (1.98, 4))):
+        c = ((.21, .125, .065), (.16, .09, .045), (.25, .16, .09))[i % 3]; P.append(box((2.62 - .1 * (i % 2), .075, .29), le(c), (rg.uniform(-.05, .05), -.05 - .035 * (i % 2), z), (0, a, 0), .015))
+        for x in (-1.1, 1.1):
+            for d in (-.06, .06): P.append(cil(.022, .03, ac, (x + d * .6, -.13, z - math.tan(math.radians(a)) * x + d), (90, 0, 0), w=.004))
+    P.append(box((2.95, .08, .25), le((.19, .11, .055)), (0, -.16, 1.12), (0, 37, 0), .015))
+    s = mat((.30, .27, .19), 0, .95, .3, .02, 90, bordo=(.36, .33, .25))
+    for x, y, z in ((-.75, -.5, .14), (.0, -.55, .14), (.72, -.48, .14), (-.38, -.5, .37), (.4, -.5, .37)): o = box((.74, .42, .25), s, (x, y, z), (rg.uniform(-3, 3), rg.uniform(-3, 3), rg.uniform(-6, 6)), .11); o.modifiers["b"].segments = 6
+    lega(P, (0, .1, 0), (0, 0, 14), .86); scena(DIF, (0, 0, .98), (0, -7.6, 1.6), 74, 2.6, chiave=1.3, seme=14)
+
 if __name__ == "__main__":
-    for nome in NOMI or ["mira", "perforante", "granata", "fumogeno", "scatto", "piastra", "kit", "drone", "giubbotto"]:
+    for nome in NOMI or ["mira", "perforante", "granata", "fumogeno", "scatto", "piastra", "kit", "drone", "giubbotto", "claymore", "filo", "molotov", "barricata"]:
         pulisci(); globals()[nome](); bpy.context.scene.render.filepath = os.path.join(OUT, nome + ".png"); bpy.ops.render.render(write_still=True); print("FATTO", nome, flush=True)

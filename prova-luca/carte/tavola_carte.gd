@@ -1,12 +1,14 @@
 class_name TavolaCarte
 extends Board
-## La stessa mappa, piu il fumo che blocca la vista.
+## La stessa mappa, piu cio che cambia in partita: fumo e fuoco, barili esplosi, passaggi sbarrati.
 
 var fumo: Dictionary[Vector2i, int] = {}   # casella -> turni di squadra rimasti
+var fuoco: Dictionary[Vector2i, int] = {}  # come il fumo
+var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della stessa barricata, come coppie di caselle
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); return t
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); return t
 
 
 ## Nel fumo o attraverso il fumo ci si vede solo da vicini.
@@ -33,6 +35,41 @@ func _nel_fumo(from: Vector2i, to: Vector2i) -> bool:
 
 
 func passa_turno() -> void:
-	for c: Vector2i in fumo.keys():
-		fumo[c] -= 1
-		if fumo[c] <= 0: fumo.erase(c)
+	for area: Dictionary in [fumo, fuoco]:
+		for c: Vector2i in area.keys():
+			area[c] -= 1
+			if area[c] <= 0: area.erase(c)
+
+
+# --- barili e barricate
+
+func togli_barile(c: Vector2i) -> void: barili.erase(c); _crates.erase(c)
+
+
+## Il passaggio stretto tra due caselle vicine, come bordi da sbarrare: porte e strettoie fino a `largo` caselle.
+## Vuoto se li il terreno e aperto o gia chiuso.
+func varco(a: Vector2i, b: Vector2i, largo: int) -> Array:
+	if not is_walkable(a) or not is_walkable(b) or has_wall(a, b): return []
+	var avanti := b - a; var fianco := Vector2i(avanti.y, avanti.x); var out := [[a, b]]
+	for s in [1, -1]:
+		var c := a
+		while true:
+			var n: Vector2i = c + fianco * s
+			if not is_walkable(n) or not is_walkable(n + avanti) or has_wall(n, n + avanti): break
+			if has_wall(c, n) and has_wall(c + avanti, n + avanti): break
+			out.append([n, n + avanti]); c = n
+			if out.size() > largo: return []
+	return out
+
+
+func sbarra(bordi: Array) -> void:
+	for b in bordi: add_wall(b[0], b[1]); barricate[_edge(b[0], b[1])] = bordi
+
+
+## I bordi della barricata tra due caselle vicine, vuoto se non c'e.
+func barricata(a: Vector2i, b: Vector2i) -> Array:
+	return barricate.get(_edge(a, b), []) if (a - b).length_squared() == 1 else []
+
+
+func libera(bordi: Array) -> void:
+	for b in bordi: var k := _edge(b[0], b[1]); _walls.erase(k); barricate.erase(k)
