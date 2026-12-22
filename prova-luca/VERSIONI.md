@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.05 - 22/12/2026 - operatori animati
+
+- Corsa, mira con rinculo, colpo subito, ginocchio al riparo e caduta. Regole e numeri invariati.
+
 ## v0.04 - 22/12/2026 - bozza integrata su ok di Nicholas
 
 - Bozza carte raggiungibile dal menu principale (voce BOZZA CARTE); numeri da decidere con Nicholas e Luca dopo il playtest.
