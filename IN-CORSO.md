@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Cooperativa Locale: `partita/coop.gd` e `interfaccia/nomi.gd` (nuovi), agganci in `partita/partita.gd`, `partita/partita_carte.gd`, `interfaccia/menu.gd`, `interfaccia/stile.gd`, `audio/musica.gd` (solo avvio partita), `carte/carte.gd` (versione), `tests/prova_coop.gd` (nuovo), `tests/prova_menu.gd` | claude/coop-locale | In corso 22/12/2026 | Due giocatori, stessa squadra, un soldato a testa a ruota |
 
 ## Decisioni prese
 

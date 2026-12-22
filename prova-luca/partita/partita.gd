@@ -27,6 +27,7 @@ var fps := Label.new()
 var end_btn := Button.new()
 var help := Control.new()
 var round_max := Battle.MAX_ROUNDS
+var modo := "DeathMatch"       # nome della modalita, come si legge a schermo
 var _sopra := -1               # riquadro operatore sotto il mouse
 var cover := ColorRect.new()
 var cover_box := VBoxContainer.new()
@@ -304,25 +305,31 @@ func _build_ui() -> void:
 ## Il giocatore non ha piu azioni da spendere.
 func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
 
+## Scritte che una modalita puo cambiare: [grande, piccola] nella barra del turno e nel pulsante in basso.
+func _testo_turno() -> Array: return ["TURNO " + TEAM[battle.current_team], modo]
+func _testo_fine() -> Array: return ["FINE TURNO", "SPAZIO"]
+func _colore_turno() -> Color: return Stile.SQUADRA[battle.current_team]
+
 func _draw_title() -> void:
 	if battle == null: return
-	var c: Color = Stile.SQUADRA[battle.current_team]; var m := title.size.x / 2; Stile.fascia(title, Rect2(0, -2, title.size.x, 60), c, 26.0)
-	Stile.scrivi(title, Stile.TITOLI, "TURNO " + TEAM[battle.current_team], Vector2(44, 33), 27, c); Stile.scrivi(title, Stile.PIANO, "DeathMatch", Vector2(45, 51), 14, Stile.GRIGIO)
+	var c := _colore_turno(); var testo := _testo_turno(); var corpo := 27; var m := title.size.x / 2; Stile.fascia(title, Rect2(0, -2, title.size.x, 60), c, 26.0)
+	while Stile.largo(Stile.TITOLI, testo[0], corpo) > m - 24: corpo -= 1
+	Stile.scrivi(title, Stile.TITOLI, testo[0], Vector2(44, 33), corpo, c); Stile.scrivi(title, Stile.PIANO, testo[1], Vector2(45, 51), 14, Stile.GRIGIO)
 	var n := str(battle.round_number); var su := " / %d" % round_max; var ln := Stile.largo(Stile.TITOLI, n, 34); var ls := Stile.largo(Stile.PIANO, su, 17); var x := title.size.x - 44 - ln - ls
 	title.draw_line(Vector2(m + 32, 14), Vector2(m + 32, 44), Color(1, 1, 1, 0.16), 1.0); Stile.scrivi(title, Stile.PIANO, "ROUND", Vector2(x - 66, 36), 16, Stile.GRIGIO)
 	Stile.scrivi(title, Stile.TITOLI, n, Vector2(x, 41), 34, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, su, Vector2(x + ln, 40), 17, Stile.GRIGIO)
 
 func _draw_help() -> void:
 	var y := 0.0
-	for r in [["CLICK", "scegli, muovi, spara"], ["1-5", "operatore"], ["SPAZIO", "fine turno"], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
+	for r in [["CLICK", "scegli, muovi, spara"], ["1-5", "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
 		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
 		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
 
 func _draw_end() -> void:
-	var c: Color = Stile.SQUADRA[viewer] if not end_btn.disabled else Color(0.3, 0.32, 0.35); var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005) if _finito() else 0.0
+	var c: Color = _colore_turno() if not end_btn.disabled else Color(0.3, 0.32, 0.35); var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005) if _finito() else 0.0
 	var fondo := Stile.FONDO.lerp(Color(c, 1), 0.10 + 0.14 * float(sopra) + 0.22 * batte) if not end_btn.disabled else Stile.FONDO
-	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo); var t := "FINE TURNO" if not end_btn.disabled else "ATTENDI"
-	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 38), 27, Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)); if not end_btn.disabled: Stile.centro(end_btn, Stile.PIANO, "SPAZIO", Vector2(end_btn.size.x / 2, 57), 12, Color(c, 0.95), 3)
+	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo); var t: String = _testo_fine()[0] if not end_btn.disabled else "ATTENDI"
+	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 38), 27, Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)); if not end_btn.disabled: Stile.centro(end_btn, Stile.PIANO, _testo_fine()[1], Vector2(end_btn.size.x / 2, 57), 12, Color(c, 0.95), 3)
 
 ## Cosa mostra il riquadro di un operatore. La partita con le carte aggiunge le sue voci.
 func _scheda(u: Unit) -> Dictionary:
@@ -347,7 +354,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Ricomincia DeathMatch" if resume else ("DeathMatch" if battle == null else "Rigioca DeathMatch"), start.bind(true)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
 	var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); cover_box.add_child(l); return l

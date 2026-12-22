@@ -13,6 +13,7 @@ var panel: PanelContainer
 var panel_title: Label
 var panel_body: VBoxContainer
 var first_btn: Button
+var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
 var impostazioni := Impostazioni.new() ## FPS e grafica: stesso pannello della partita
 
 func _ready() -> void:
@@ -162,7 +163,7 @@ func _build_ui() -> void:
 	spacer.custom_minimum_size = Vector2(1, 6)
 	col.add_child(spacer)
 	first_btn = _modalita("DeathMatch", "La tua squadra contro il computer", col)
-	_in_arrivo("Cooperativa Locale", col)
+	_button("Cooperativa Locale", col, nomi.apri)
 	_in_arrivo("Cooperativa Online", col)
 	_button("?    COME SI GIOCA", col, _show_help)
 	_button("⚙   OPZIONI", col, _show_options)
@@ -202,6 +203,8 @@ func _build_ui() -> void:
 	pv.add_child(panel_body)
 	var close := _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
 	close.custom_minimum_size = Vector2(240, 48)
+	ui.add_child(nomi)
+	nomi.pronti.connect(func(due: Array[String]) -> void: _ag().ui_click(); Musica.vai_coop(due))
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options()) ## rilegge lo schermo intero
 
@@ -223,6 +226,7 @@ func _show_help() -> void:
 	_body_text("Le coperture dimezzano il danno. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
+	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 

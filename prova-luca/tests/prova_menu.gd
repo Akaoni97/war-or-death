@@ -24,7 +24,8 @@ func _init() -> void:
 	for n in menu.find_children("*", "Button", true, false): voci[n.text] = n
 	for via in voci: assert(not "GIOCA  " in via and not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
 	assert(voci.has("DeathMatch") and not voci["DeathMatch"].disabled and menu.first_btn == voci["DeathMatch"], "DeathMatch deve essere la prima voce")
-	for c in ["Cooperativa Locale", "Cooperativa Online"]: assert(voci.has(c) and voci[c].disabled, c + " deve vedersi ma non partire")
+	assert(voci.has("Cooperativa Online") and voci["Cooperativa Online"].disabled, "Cooperativa Online deve vedersi ma non partire")
+	voci["Cooperativa Locale"].pressed.emit(); assert(menu.nomi.visible, "Cooperativa Locale deve chiedere i nomi"); menu.nomi.hide()
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
 		await process_frame

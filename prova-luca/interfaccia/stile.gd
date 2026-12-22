@@ -71,9 +71,9 @@ static func tema() -> Theme:
 
 
 ## Il riquadro di un operatore: ritratto, nome, vita, azioni. Dati gia pronti, cosi vale per la partita base e per quella con le carte.
-## d: ruolo, squadra, numero, nome, vita, vita_max, scudo, azioni, scelto, sopra, nota, nota_colore, carte (colori), carte_max
+## d: ruolo, squadra, numero, nome, vita, vita_max, scudo, azioni, scelto, sopra, nota, nota_colore, carte (colori), carte_max, velo (facoltativo: ha gia agito)
 static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
-	var k := mis.x / BASE.x; var vivo: bool = d.vita > 0; var luce := Color.WHITE if vivo else Color(0.32, 0.33, 0.36); var c: Color = SQUADRA[d.squadra] * luce; var r := Rect2(Vector2.ZERO, mis)
+	var k := mis.x / BASE.x; var vivo: bool = d.vita > 0; var luce := (Color(0.45, 0.46, 0.5) if d.get("velo", false) else Color.WHITE) if vivo else Color(0.32, 0.33, 0.36); var c: Color = SQUADRA[d.squadra] * luce; var r := Rect2(Vector2.ZERO, mis)
 	if d.scelto: bagliore(su, r, SQUADRA[d.squadra], 0.8)
 	elif d.sopra: bagliore(su, r, CHIARO, 0.35)
 	su.draw_texture_rect(ritratto(d.ruolo, d.squadra), Rect2(Vector2(7, 7) * k, Vector2(286, 410) * k), false, luce); su.draw_texture_rect(CORNICE, r, false, luce)

@@ -1,0 +1,116 @@
+extends "res://partita/partita_carte.gd"
+## COOPERATIVA LOCALE (Nicholas, 22/12/2026): due giocatori, una squadra, stesso PC, contro il computer.
+## Si gioca a ruota, un soldato a testa: chi tocca sceglie un soldato che non ha ancora agito, lo usa e passa.
+## Il computer gioca quando hanno agito tutti. A ogni round comincia l'altro, cosi con cinque soldati si va in pari.
+## Qui c'e solo di chi e il turno: carte, tiri e movimenti sono quelli di DeathMatch.
+
+const COLORI := [Color(0.42, 0.70, 1.0), Color(0.80, 0.58, 1.0)]
+var nomi: Array[String] = ["Giocatore 1", "Giocatore 2"]
+var tocca := 0           # quale dei due giocatori
+var in_campo := -1       # il soldato che sta agendo: finche non passa non si cambia
+var fatti := {}          # soldato -> giocatore che lo ha usato in questo round
+var _annuncio := Label.new()
+var _annuncio_tw: Tween
+
+
+func _init() -> void: modo = "Cooperativa"
+
+
+func start(_vs_cpu: bool) -> void:
+	var m := get_node_or_null("/root/Musica")
+	if m != null and m.nomi.size() == 2: nomi = m.nomi
+	tocca = 0; in_campo = -1; fatti.clear()
+	super(true); _tocca_a()
+
+
+## Soldati che in questo round possono ancora agire.
+func liberi() -> Array[Unit]:
+	return battle.living(viewer).filter(func(u: Unit) -> bool: return u.ap > 0 and not fatti.has(u.id))
+
+
+# --- a ruota
+
+func _select(id: int) -> void:
+	if id >= 0 and in_campo >= 0 and id != in_campo:
+		_annuncia("%s sta usando %s: finisci o premi PASSA" % [nomi[tocca], NAMES[battle.get_unit(in_campo).role]], 24); return
+	if fatti.has(id): _annuncia("%s ha già agito in questo round" % NAMES[battle.get_unit(id).role], 24); return
+	super(id)
+
+
+func _select_next() -> void:
+	if not _my_turn(): return
+	if in_campo >= 0: _select(in_campo); return
+	var ids := liberi().map(func(u: Unit) -> int: return u.id)
+	for k in range(1, 6):
+		var id := (maxi(selected, -1) + k) % 5
+		if id in ids: _select(id); rig.look(Mappa.at(battle.get_unit(id).cell)); return
+	_select(-1)
+
+
+func _act(a: Dictionary) -> void:
+	var g := game; var u := battle.get_unit(a.unit) as UnitaCarte; var prima := [u.ap, u.mano.size()]; var era := in_campo
+	in_campo = u.id; await super(a)
+	if g != game or battle.is_over: return
+	if not u.is_alive() or u.ap < 1: await _passa()
+	elif prima == [u.ap, u.mano.size()]: in_campo = era   # azione non valida: niente e cominciato
+
+
+## PASSA (o Spazio): il soldato scelto ha finito, anche con azioni avanzate.
+func end_turn() -> void:
+	if not _my_turn(): return
+	if selected < 0 and in_campo < 0: _select_next(); return
+	_ag().suona("fine_turno"); await _passa()
+
+
+func _passa() -> void:
+	fatti[in_campo if in_campo >= 0 else selected] = tocca
+	in_campo = -1; selected = -1; in_uso = -1
+	if not liberi().is_empty(): tocca = 1 - tocca; _tocca_a(); _select_next(); _refresh(); return
+	var g := game; tocca = battle.round_number % 2; fatti.clear()
+	await super.end_turn()
+	if g == game and not battle.is_over: _tocca_a()
+
+
+# --- interfaccia
+
+func _tocca_a() -> void: _annuncia("TOCCA A " + nomi[tocca].to_upper(), 46)
+
+
+func _annuncia(t: String, corpo: int) -> void:
+	if _annuncio_tw != null: _annuncio_tw.kill()
+	_annuncio.text = t; _annuncio.add_theme_font_size_override("font_size", corpo); _annuncio.add_theme_color_override("font_color", COLORI[tocca]); _annuncio.modulate.a = 0.0
+	_annuncio_tw = create_tween(); _annuncio_tw.tween_property(_annuncio, "modulate:a", 1.0, 0.15); _annuncio_tw.tween_interval(1.5); _annuncio_tw.tween_property(_annuncio, "modulate:a", 0.0, 0.4)
+
+
+func _build_ui() -> void:
+	super()
+	_annuncio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _annuncio.mouse_filter = Control.MOUSE_FILTER_IGNORE; _annuncio.modulate.a = 0.0
+	_annuncio.add_theme_font_override("font", Stile.TITOLI); _annuncio.add_theme_constant_override("outline_size", 14); _annuncio.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_place(_annuncio, 0.5, 0, Rect2(-450, 78, 900, 64)); ui.move_child(cover, -1)
+
+
+func _colore_turno() -> Color: return COLORI[tocca] if battle != null and battle.current_team == viewer else super()
+
+
+func _testo_turno() -> Array:
+	if battle.current_team != viewer: return super()
+	return [nomi[tocca].to_upper(), "%s, soldato %d di %d" % [modo, mini(fatti.size() + 1, 5), fatti.size() + liberi().size()]]
+
+
+func _testo_fine() -> Array: return ["PASSA", "SPAZIO"]
+
+
+func _finito() -> bool: return false   # a soldato finito si passa da soli
+
+
+func _scheda(b: Unit) -> Dictionary:
+	var d := super(b)
+	if b.team == viewer and b.is_alive() and fatti.has(b.id): d.merge({azioni = 0, velo = true, nota = nomi[fatti[b.id]], nota_colore = COLORI[fatti[b.id]]}, true)
+	return d
+
+
+func _menu(head: String, sub: String, resume := false, swap := false) -> void:
+	if head.begins_with("VINCE IL") or head == "PAREGGIO":
+		sub = "%s e %s\n%s" % [nomi[0], nomi[1], sub]
+		if head != "PAREGGIO": head = "VITTORIA" if battle.winner == viewer else "SCONFITTA"
+	super(head, sub, resume, swap)

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:40 - Cooperativa Locale (v0.14)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/coop-locale`
+- **Cosa e cambiato**: dal menu si apre la Cooperativa Locale. Una finestra chiede i due nomi (restano salvati), poi si gioca in due nella stessa squadra contro il computer: un soldato a testa a ruota, il computer dopo tutti e cinque. Finche non ha agito si puo cambiare soldato; dopo la prima azione quel soldato resta a chi lo ha scelto, fino a PASSA o ad azioni finite. A ogni round comincia l'altro (scelta di Claude: con cinque soldati uno ne muove 3 e l'altro 2).
+- **File/aree**: nuovi `partita/partita_coop.gd` e `.tscn`, `interfaccia/nomi.gd`, `tests/prova_coop.gd`; agganci in `partita/partita.gd` (`modo`, `_testo_turno()`, `_testo_fine()`, `_colore_turno()`), `interfaccia/stile.gd`, `interfaccia/menu.gd`, `audio/musica.gd`
+- **Test**: tutte le prove, compresa `prova_coop` (turni passo per passo e due partite intere), e `prova_comandi`; finestra dei nomi e partita guardate in schermata.
+- **Da provare**: una partita vera in due.
+- **Note/rischi**: carte, tiri e computer uguali a DeathMatch. La Cooperativa Online resta IN ARRIVO.
+
 ### 2026-12-22 21:05 - DeathMatch e la modalita principale (v0.13)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/deathmatch`

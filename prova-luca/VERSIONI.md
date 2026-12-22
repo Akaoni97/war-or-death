@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.14 - 22/12/2026 - Cooperativa Locale
+
+- In due nella stessa squadra contro il computer, sullo stesso PC. Prima di iniziare ognuno scrive il suo nome.
+- Si gioca a ruota, un soldato a testa. Il computer gioca dopo tutti e cinque, e a ogni round comincia l'altro.
+- Nome e colore di chi tocca si leggono in alto e sul pulsante PASSA. Chi ha già agito diventa scuro.
+
 ## v0.13 - 22/12/2026 - DeathMatch
 
 - La modalità principale si chiama DeathMatch ed è la prima voce del menu: la tua squadra contro il computer.
