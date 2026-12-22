@@ -27,6 +27,9 @@ func _run() -> void:
 		if carte:
 			var x: UnitaCarte = g.battle.units[1]; x.giubbotto = Carte.GIUBBOTTO_ROUND * 2; ok("giubbotto: barra piena", g._scheda(x).giubbotto == Carte.GIUBBOTTO_ROUND and "GIUBBOTTO" in g._scheda(x).nota)
 			x.giubbotto = 1; ok("giubbotto: ultimo round ancora visibile", g._scheda(x).giubbotto == 1); x.giubbotto = 0; ok("giubbotto finito: niente barra", g._scheda(x).giubbotto == 0 and g._scheda(x).nota == "")
+		if carte:
+			var n: UnitaCarte = g.battle.units[6]; n.giubbotto = 12; ok("giubbotto nemico: niente barra ne simbolo", g._giubbotto(n) == 0 and g._scheda(n).giubbotto == 0 and "GIUB" not in g._scheda(n).nota)
+			g.viewer = 1; ok("il suo giocatore invece lo vede", g._giubbotto(n) == 6); g.viewer = 0; n.giubbotto = 0
 		ok("round massimi giusti", g.round_max == (BattagliaCarte.ROUND_MASSIMI if carte else Battle.MAX_ROUNDS))
 		ok("FINE TURNO non pulsa finche ci sono azioni", not g._finito())
 		for u in g.battle.living(0): u.ap = 0
