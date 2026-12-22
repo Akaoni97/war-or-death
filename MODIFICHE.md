@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 22:45 - Il magazzino vissuto (v0.22)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/magazzino-dettagli`
+- **Cosa e cambiato**: scritte DEPOSITO 7 e CARICO, frecce, cartelli ai muri, segni di gomme, olio, cartoni, carte negli uffici, cavi del generatore e dei server.
+- **File/aree**: nuovi `effetti/dettagli.gd`, `effetti/dettagli.gdshader`, `effetti/texture/dettagli.png` (disegnata da `strumenti/dettagli_texture.py`, nessun asset esterno); aggancio in `effetti/ambiente.gd`; `tests/prova_ambiente.gd`
+- **Test**: tutte le prove e `prova_comandi`, immagini guardate da due lati. Tutto in un solo oggetto: un disegno in piu.
+- **Da provare**: FPS su grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: caselle e regole uguali. Se si sposta un muro o un oggetto, la prova dice quale cartello resta senza muro o quali gomme passano sotto un oggetto. I dettagli non brillano mai: a terra brillano solo trappole e cose da prendere.
+
 ### 2026-12-22 22:33 - Il magazzino e vivo (v0.21)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/magazzino-vivo`

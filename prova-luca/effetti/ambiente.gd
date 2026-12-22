@@ -32,6 +32,7 @@ func prepara(m: Mappa) -> void:
 	for l: Light3D in m.find_children("*", "OmniLight3D", true, false):
 		for k in [["guasta", GUASTA], ["allarme", ALLARME], ["server", SERVER], ["calda0", LAMPADE[0]], ["calda1", LAMPADE[1]], ["calda2", LAMPADE[2]]]:
 			if l.position.distance_to(k[1]) < 0.1: _luci[k[0]] = [l, l.light_energy]
+	var d := Dettagli.new(); m.add_child(d); d.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
 	_polvere(); _fari(); _rogo(); _spie()
 	_sciame(AABB(SCARICO, Vector3(0.05, 0, 0.05)), 9, Effetti.FUMO, {tinta = Color(0.52, 0.55, 0.62, 0.55), luce = 0.0, vita = 3.2, deriva = Vector3(0.35, 1.5, -0.2), ondeggia = 0.06, crescita = Vector2(0.35, 1.5)}, Vector2(0.45, 0.7))
 	_scintille = _fai_scintille(); aggiorna()

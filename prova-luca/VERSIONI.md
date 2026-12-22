@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.22 - 22/12/2026 - il magazzino vissuto
+
+- Scritte sui muri e a terra: DEPOSITO 7, zona di carico, frecce.
+- Cartelli: uscita, server, alta tensione, vietato fumare, estintore.
+- Segni di gomme del muletto, chiazze d'olio, cartoni, carte negli uffici.
+- Cavi dal generatore ai fari e dietro ai server. È solo grafica.
+
 ## v0.21 - 22/12/2026 - il magazzino è vivo
 
 - Capannone con luce calda, polvere nell'aria e una lampada che ogni tanto cede e fa scintille.
