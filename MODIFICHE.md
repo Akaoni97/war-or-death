@@ -27,7 +27,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-22 - FPS e grafica in tutti i menu (v0.09)
 - **Chi**: Luca + Claude
-- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **PR/commit**: PR #20
 - **Cosa e cambiato**: il limite FPS (da 30 a 180) e le impostazioni grafiche si aprono da OPZIONI nel menu principale e dal menu di pausa, in partita e nella bozza carte. Prima erano solo nella bozza. Lo schermo intero scelto nel menu non si perde piu entrando nella bozza.
 - **File/aree**: `prova-luca/impostazioni/impostazioni.gd`, `prova-luca/scripts/menu.gd`, `prova-luca/scripts/partita.gd`, `prova-luca/bozza_carte/partita_carte.gd`, test
 - **Test**: Godot 4.8 headless verdi: impostazioni, carte, carte_schermo, regole, partite, effetti, audio, ruoli, verifica_menu.
