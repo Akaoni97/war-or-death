@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Le carte diventano il gioco: prova-luca/scripts/menu.gd, scripts/musica.gd, scripts/partita.gd (solo testi e avvio), verifica_menu.gd, bozza_carte/*.gd, bozza_carte.tscn, tests/, VERSIONI.md, BOZZA-CARTE.md | claude/amazing-edison-mypmc6 | In corso 22/12/2026 | Scelta di Luca: sospeso 1. Regole e numeri non cambiano |
 
 ## Decisioni prese
 
