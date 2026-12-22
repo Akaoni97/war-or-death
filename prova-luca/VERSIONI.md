@@ -2,10 +2,6 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## Menu tavolo di guerra - 22/12/2026
-
-- Menu principale nuovo: immagine intera del tavolo di guerra scelta da Nicholas, placche cliccabili con luce ambra, pannelli in acciaio e khaki. DeathMatch e Cooperativa Locale come prima, Online in arrivo.
-
 ## v0.14 - 22/12/2026 - Cooperativa Locale
 
 - In due nella stessa squadra contro il computer, sullo stesso PC. Prima di iniziare ognuno scrive il suo nome.
@@ -81,3 +77,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 ## v0.01 - 21/12/2026 - su main
 
 - Prima Prova Luca giocabile: mappa 24x18, 5 contro 5, contro la CPU o in due.
+
+## Menu tavolo di guerra - 22/12/2026
+
+- Menu principale nuovo: immagine intera del tavolo di guerra scelta da Nicholas, placche cliccabili con luce ambra, pannelli in acciaio e khaki. DeathMatch e Cooperativa Locale come prima, Online in arrivo.
