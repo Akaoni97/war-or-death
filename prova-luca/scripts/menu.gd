@@ -13,6 +13,7 @@ var panel: PanelContainer
 var panel_title: Label
 var panel_body: VBoxContainer
 var first_btn: Button
+var impostazioni := Impostazioni.new() ## FPS e grafica: stesso pannello della partita
 
 func _ready() -> void:
 	_ag().ambiente_ferma()
@@ -165,6 +166,8 @@ func _build_ui() -> void:
 	pv.add_child(panel_body)
 	var close := _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
 	close.custom_minimum_size = Vector2(240, 48)
+	ui.add_child(impostazioni) ## per ultimo: copre tutto
+	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options()) ## rilegge lo schermo intero
 
 func _open_panel(t: String) -> void:
 	panel_title.text = t
@@ -192,6 +195,7 @@ func _show_help() -> void:
 
 func _show_options() -> void:
 	_open_panel("OPZIONI")
+	_button("FPS E GRAFICA", panel_body, impostazioni.apri)
 	_body_text("Volume musica")
 	var slider := HSlider.new()
 	slider.min_value = 0

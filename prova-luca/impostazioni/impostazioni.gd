@@ -20,17 +20,25 @@ var numero := SpinBox.new()
 var cursore := HSlider.new()
 var _rapidi: Array[Button] = []
 var _voci := {}
+var _prima: Control   # chi aveva il fuoco della tastiera
 
 
 func _ready() -> void:
 	color = Color(0.03, 0.04, 0.055); set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); visible = false
-	carica(); _costruisci(); applica()
+	carica(); _leggi_finestra(); _costruisci(); applica()
 
 
-func apri() -> void: visible = true; _mostra()
+func apri() -> void: _prima = get_viewport().gui_get_focus_owner(); visible = true; _leggi_finestra(); _mostra(); _voci.fine.grab_focus()
 
 
-func chiudi() -> void: numero.apply(); salva(); visible = false
+func chiudi() -> void:
+	numero.apply(); salva(); visible = false
+	if is_instance_valid(_prima) and _prima.is_inside_tree(): _prima.grab_focus()
+
+
+## Lo schermo intero lo ricorda Musica (opzioni del menu): qui si parte sempre da com'e la finestra adesso.
+func _leggi_finestra() -> void:
+	if DisplayServer.get_name() != "headless" and has_node("/root/Musica"): valori.schermo_intero = get_node("/root/Musica").schermo_intero()
 
 
 func _input(ev: InputEvent) -> void:
@@ -78,7 +86,9 @@ func applica() -> void:
 	if DisplayServer.get_name() == "headless": return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if valori.vsync else DisplayServer.VSYNC_DISABLED)
 	var pieno := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	if pieno != valori.schermo_intero: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if valori.schermo_intero else DisplayServer.WINDOW_MODE_WINDOWED)
+	if pieno == valori.schermo_intero: return
+	if has_node("/root/Musica"): get_node("/root/Musica").set_schermo_intero(valori.schermo_intero)
+	else: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if valori.schermo_intero else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 # --- aspetto: volutamente semplice

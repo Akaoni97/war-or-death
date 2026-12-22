@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.09 - 22/12/2026 - FPS e grafica ovunque
+
+- Il limite FPS da 30 a 180 e le impostazioni grafiche ora si aprono da OPZIONI nel menu principale e dal menu di pausa, in partita e nella bozza carte. Prima stavano solo nella bozza.
+- Lo schermo intero scelto nel menu non si perde più entrando nella bozza.
+
 ## v0.08 - 22/12/2026 - far sentire i colpi
 
 - Ogni ruolo spara a modo suo: il Pesante una raffica lunga, il Cecchino un colpo solo e forte, il Medico due colpi. Il danno non cambia.

@@ -10,6 +10,26 @@ func click(c: Control) -> void:
 	for d in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = d; b.position = p; b.global_position = p; root.push_input(b, true); await process_frame
 func bottone(t: String) -> Button: return g.cover_box.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion() and c.text == t)[0]
 func ombre() -> int: return root.find_children("*", "Light3D", true, false).filter(func(l): return l.shadow_enabled).size()
+## Lo stesso pannello dal menu principale e dalla partita normale, con le stesse scelte.
+func _altrove() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); var a := OS.get_cmdline_user_args()
+	var m: Node = load("res://menu.tscn").instantiate(); root.add_child(m); for i in 3: await process_frame
+	var trova := func(t: String) -> Button: return m.find_children("*", "Button", true, false).filter(func(b): return t in b.text and b.is_visible_in_tree() and not b.is_queued_for_deletion())[0]
+	await click(trova.call("OPZIONI")); for i in 3: await process_frame
+	var ind: Button = trova.call("INDIETRO"); ok("menu principale: opzioni dentro lo schermo", ind.get_global_rect().end.y <= root.get_visible_rect().size.y and m.panel.get_global_rect().position.y >= 0)
+	if a.size() > 0: await create_timer(0.5).timeout; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(a[0] + "/opzioni.png")
+	await click(trova.call("FPS E GRAFICA")); ok("menu principale: FPS si apre da OPZIONI", m.impostazioni.visible)
+	await click(m.impostazioni._rapidi[1]); ok("menu principale: 60 FPS", Engine.max_fps == 60)
+	if DisplayServer.get_name() != "headless":
+		var mus := root.get_node("Musica"); var prima: bool = mus.schermo_intero(); m.impostazioni.cambia("schermo_intero", true); for i in 20: await process_frame
+		ok("schermo intero acceso", mus.schermo_intero()); m.impostazioni.cambia("schermo_intero", false); for i in 20: await process_frame
+		ok("schermo intero spento", not mus.schermo_intero()); mus.set_schermo_intero(prima)
+	await click(m.impostazioni._voci.fine); await process_frame; ok("Indietro torna alle opzioni", not m.impostazioni.visible and m.panel.visible)
+	m.free(); Engine.max_fps = 0
+	g = load("res://prototipo.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
+	ok("partita normale: tiene i 60 scelti nel menu", Engine.max_fps == 60)
+	await click(bottone("Contro il computer")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("partita normale: si apre dalla pausa", g.impostazioni.visible)
+	await click(g.impostazioni._voci.fine); ok("partita normale: torna alla pausa", not g.impostazioni.visible and g.cover.visible); g.free()
 func _init() -> void: _run()
 func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); Impostazioni.percorso = F
@@ -33,4 +53,5 @@ func _run() -> void:
 	var due := Impostazioni.new(); root.add_child(due); ok("scelte ricordate", due.valori == s.valori and due.valori.fps == 30 and due.valori.risoluzione == 75)
 	var c := ConfigFile.new(); c.set_value("grafica", "fps", "boh"); c.set_value("grafica", "ombre", 99); c.save(F); due = Impostazioni.new(); root.add_child(due); ok("file rovinato: valori validi", due.valori.fps == 180 and due.valori.ombre == 2)
 	await click(bottone("Contro il computer")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("si apre anche dalla pausa", s.visible); await click(s._voci.fine); ok("Indietro torna alla pausa", not s.visible and g.cover.visible)
+	g.free(); await _altrove()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); print("ERRORI ", bad); quit(bad)
