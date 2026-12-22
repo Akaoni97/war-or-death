@@ -24,7 +24,7 @@ Serve a dividersi il lavoro: due persone su due aree diverse non si pestano i pi
 | **Regole** base | `scripts/battle.gd`, `scripts/board.gd` |
 | **Carte e casse** | `bozza_carte/`, `assets/carte/`, `BOZZA-CARTE.md` |
 | **Computer** avversario | `scripts/cpu.gd`, `bozza_carte/cpu_carte.gd` |
-| **Partita**: comandi, turni, interfaccia | `scripts/partita.gd`, `scripts/camera.gd` |
+| **Partita**: comandi, turni, interfaccia | `scripts/partita.gd`, `scripts/camera.gd`, `scripts/stile.gd` (aspetto comune: per pannelli nuovi `Stile.tema()`), `assets/ritratti/` |
 | **Menu e impostazioni** | `scripts/menu.gd`, `menu.tscn`, `impostazioni/` |
 | **Effetti visivi** | `scripts/effetti.gd`, `assets/effetti/` |
 | **Audio e musica** | `scripts/audio_gioco.gd`, `scripts/musica.gd`, `assets/audio/` |

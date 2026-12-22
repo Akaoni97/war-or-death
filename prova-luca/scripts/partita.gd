@@ -21,10 +21,13 @@ var reach: Dictionary[Vector2i, Vector2i] = {}
 var ui := CanvasLayer.new()
 var over := Control.new()
 var cards: Array[Panel] = []
-var title := Label.new()
+var title := Control.new()    # barra del turno, disegnata
 var info := Label.new()
 var fps := Label.new()
 var end_btn := Button.new()
+var help := Control.new()
+var round_max := Battle.MAX_ROUNDS
+var _sopra := -1               # riquadro operatore sotto il mouse
 var cover := ColorRect.new()
 var cover_box := VBoxContainer.new()
 var select_ring := MeshInstance3D.new()
@@ -207,7 +210,7 @@ func _shot(e: Dictionary) -> void:
 	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
 
 func _pop(p: Vector3, s: String, c: Color) -> void:
-	var l := Label3D.new(); l.text = s; l.font_size = 72; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)
+	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)
 	var tw := l.create_tween(); tw.tween_property(l, "position:y", 2.4, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
 
 func _finish() -> void:
@@ -242,12 +245,14 @@ func _refresh() -> void:
 	elif battle.current_team != viewer: text = "Turno avversario..."
 	else: text = "Azioni finite: chiudi il turno (Spazio)" if _my_turn() else ""
 	select_ring.visible = u != null and u.is_alive() and u.team == viewer
-	map.set_marks(marks); info.text = text; title.text = "TURNO %s     ROUND %d / %d" % [TEAM[battle.current_team], battle.round_number, Battle.MAX_ROUNDS]; end_btn.disabled = not _my_turn()
+	map.set_marks(marks); info.text = text; info.visible = text != ""; title.queue_redraw(); end_btn.disabled = not _my_turn(); end_btn.queue_redraw()
 	for i in 5:
-		var m := battle.get_unit(viewer * 5 + i); cards[i].self_modulate = Color(1.9, 1.9, 1.9) if m.id == selected else Color.WHITE; cards[i].modulate.a = 1.0 if m.is_alive() else 0.35; cards[i].queue_redraw()
+		var m := battle.get_unit(viewer * 5 + i); cards[i].offset_top = -SCHEDA.y - (28 if m.id == selected else 16); cards[i].offset_bottom = cards[i].offset_top + SCHEDA.y; cards[i].queue_redraw()
 	over.queue_redraw()
 
 func _process(_dt: float) -> void:
+	if not end_btn.disabled and _finito(): end_btn.queue_redraw()   # pulsa
+	info.size.x = 0   # largo quanto il testo
 	fps.text = "%d FPS" % Engine.get_frames_per_second()
 	if select_ring.visible: select_ring.position = pieces[selected].position * Vector3(1, 0, 1) + Vector3(0, 0.03, 0)
 	over.queue_redraw()
@@ -275,42 +280,84 @@ func _draw_over() -> void:
 	var foe := _foe(hover)
 	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
 
-func _style(border: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = Color(0.03, 0.045, 0.06, 0.9); s.border_color = border; s.set_border_width_all(1); s.border_width_top = 3; s.set_corner_radius_all(4); s.set_content_margin_all(12); return s
-
 func _place(c: Control, ax: float, ay: float, r: Rect2) -> void:
 	c.anchor_left = ax; c.anchor_right = ax; c.anchor_top = ay; c.anchor_bottom = ay; c.offset_left = r.position.x; c.offset_top = r.position.y; c.offset_right = r.end.x; c.offset_bottom = r.end.y; ui.add_child(c)
 
+const SCHEDA := Vector2(126, 178)
+
 func _build_ui() -> void:
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
-	for l in [title, info]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.add_theme_stylebox_override("normal", _style(Color(0.35, 0.45, 0.55)))
-	title.add_theme_font_size_override("font_size", 22); _place(title, 0.5, 0, Rect2(-210, 12, 420, 50)); info.add_theme_font_size_override("font_size", 18); _place(info, 0.5, 1, Rect2(-280, -150, 560, 44))
-	_place(fps, 0, 0, Rect2(14, 10, 100, 24))
-	var help := Label.new(); help.text = "Click: scegli, muovi, spara\nTab o 1-5: operatore\nSpazio: fine turno\nWASD sposta   Q/E o tasto destro ruota\nRotella: zoom   Esc: menu"; help.add_theme_font_size_override("font_size", 13); help.modulate = Color(1, 1, 1, 0.65); _place(help, 0, 0, Rect2(14, 36, 260, 100))
-	end_btn.text = "FINE TURNO"; end_btn.focus_mode = Control.FOCUS_NONE; end_btn.add_theme_font_size_override("font_size", 20); end_btn.pressed.connect(end_turn); _place(end_btn, 1, 1, Rect2(-190, -84, 172, 66))
+	_place(title, 0.5, 0, Rect2(-220, 0, 440, 62)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
+	# il suggerimento sta sopra i riquadri degli operatori
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
+	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.GRIGIO)
+	_place(help, 0, 0, Rect2(16, 38, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
+	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
+	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for i in 5:
-		var p := Panel.new(); p.add_theme_stylebox_override("panel", _style(Color(0.30, 0.42, 0.60))); _place(p, 0.5, 1, Rect2(-490 + i * 166, -92, 158, 78)); cards.append(p); p.draw.connect(_draw_card.bind(i))
+		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 8), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
+		p.mouse_entered.connect(func() -> void: _sopra = i; p.queue_redraw()); p.mouse_exited.connect(func() -> void: _sopra = -1; p.queue_redraw())
 		p.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _pick_card(i))
-	cover.color = Color(0.01, 0.015, 0.02, 0.82); cover.set_anchors_preset(Control.PRESET_FULL_RECT); ui.add_child(cover); cover_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE); cover_box.grow_horizontal = Control.GROW_DIRECTION_BOTH; cover_box.grow_vertical = Control.GROW_DIRECTION_BOTH; cover_box.add_theme_constant_override("separation", 14); cover.add_child(cover_box)
+	cover.color = Color(0.01, 0.015, 0.02, 0.82); cover.set_anchors_preset(Control.PRESET_FULL_RECT); cover.theme = Stile.tema(); impostazioni.theme = cover.theme; impostazioni.z_index = 10;   # sempre sopra al menu
+	ui.add_child(cover); cover_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE); cover_box.grow_horizontal = Control.GROW_DIRECTION_BOTH; cover_box.grow_vertical = Control.GROW_DIRECTION_BOTH; cover_box.add_theme_constant_override("separation", 10); cover.add_child(cover_box)
+
+## Il giocatore non ha piu azioni da spendere.
+func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
+
+func _draw_title() -> void:
+	if battle == null: return
+	var c: Color = Stile.SQUADRA[battle.current_team]; var m := title.size.x / 2; Stile.fascia(title, Rect2(0, -2, title.size.x, 60), c, 26.0)
+	Stile.scrivi(title, Stile.TITOLI, "TURNO " + TEAM[battle.current_team], Vector2(44, 38), 27, c)
+	var n := str(battle.round_number); var su := " / %d" % round_max; var ln := Stile.largo(Stile.TITOLI, n, 34); var ls := Stile.largo(Stile.PIANO, su, 17); var x := title.size.x - 44 - ln - ls
+	title.draw_line(Vector2(m + 32, 14), Vector2(m + 32, 44), Color(1, 1, 1, 0.16), 1.0); Stile.scrivi(title, Stile.PIANO, "ROUND", Vector2(x - 66, 36), 16, Stile.GRIGIO)
+	Stile.scrivi(title, Stile.TITOLI, n, Vector2(x, 41), 34, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, su, Vector2(x + ln, 40), 17, Stile.GRIGIO)
+
+func _draw_help() -> void:
+	var y := 0.0
+	for r in [["CLICK", "scegli, muovi, spara"], ["1-5", "operatore"], ["SPAZIO", "fine turno"], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
+		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
+		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
+
+func _draw_end() -> void:
+	var c: Color = Stile.SQUADRA[viewer] if not end_btn.disabled else Color(0.3, 0.32, 0.35); var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005) if _finito() else 0.0
+	var fondo := Stile.FONDO.lerp(Color(c, 1), 0.10 + 0.14 * float(sopra) + 0.22 * batte) if not end_btn.disabled else Stile.FONDO
+	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo); var t := "FINE TURNO" if not end_btn.disabled else "ATTENDI"
+	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 38), 27, Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)); if not end_btn.disabled: Stile.centro(end_btn, Stile.PIANO, "SPAZIO", Vector2(end_btn.size.x / 2, 57), 12, Color(c, 0.95), 3)
+
+## Cosa mostra il riquadro di un operatore. La bozza carte aggiunge le sue voci.
+func _scheda(u: Unit) -> Dictionary:
+	return {ruolo = u.role, squadra = u.team, numero = u.id % 5 + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = u.id % 5 == _sopra, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
 
 func _draw_card(i: int) -> void:
-	if battle == null: return
-	var p := cards[i]; var u := battle.get_unit(viewer * 5 + i); var f := ThemeDB.fallback_font
-	p.draw_string(f, Vector2(12, 25), "%d  %s" % [i + 1, NAMES[u.role]], HORIZONTAL_ALIGNMENT_LEFT, -1, 17); p.draw_string(f, Vector2(12, 46), "VITA", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.62, 0.7, 0.76)); p.draw_string(f, Vector2(98, 46), "AZIONI", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.62, 0.7, 0.76))
-	for k in 4: p.draw_rect(Rect2(12 + k * 17, 54, 14, 9), Color(0.25, 0.85, 0.4) if k < u.hp else Color(0.17, 0.21, 0.24))
-	for k in 2: p.draw_rect(Rect2(98 + k * 17, 54, 14, 9), Color(0.3, 0.7, 1) if k < u.ap and battle.current_team == viewer else Color(0.17, 0.21, 0.24))
+	if battle != null: Stile.operatore(cards[i], cards[i].size, _scheda(battle.get_unit(viewer * 5 + i)))
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	for c in cover_box.get_children(): c.queue_free()
 	cover.visible = true; cover.color.a = 1.0 if swap else 0.82
-	for t in [[head, 46], [sub, 18]]:
-		if t[0] == "": continue
-		var l := Label.new(); l.text = t[0]; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", t[1]); cover_box.add_child(l)
+	var col: Color = Stile.SQUADRA[0] if head.ends_with("BLU") else (Stile.SQUADRA[1] if head.ends_with("ROSSO") else Stile.CHIARO)
+	var l := _scritta_menu(head, 54, col); l.add_theme_font_override("font", Stile.TITOLI)
+	var riga := Control.new(); riga.custom_minimum_size = Vector2(420, 18); riga.mouse_filter = Control.MOUSE_FILTER_IGNORE; cover_box.add_child(riga)
+	riga.draw.connect(func() -> void:
+		var m := Vector2(riga.size.x / 2, 6); var c := col if col != Stile.CHIARO else Stile.ORO
+		for k in [-1, 1]: Stile.sfuma(riga, m + Vector2(16 * k, 0), m + Vector2(210 * k, 0), c)
+		var st := PackedVector2Array(); for k in 10: st.append(m + Vector2.UP.rotated(k * PI / 5) * (8.0 if k % 2 == 0 else 3.4))
+		riga.draw_colored_polygon(st, c))
+	if sub != "": _scritta_menu(sub, 18, Stile.GRIGIO)
+	if battle != null and battle.is_over and not resume and not swap: _squadre()
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
 		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
+func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
+	var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); cover_box.add_child(l); return l
+
+## A partita finita: le due squadre, con chi e rimasto in piedi.
+func _squadre() -> void:
+	var r := Control.new(); var m := Vector2(76, 107); r.custom_minimum_size = Vector2(10 * (m.x + 6) + 40, m.y + 12); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; cover_box.add_child(r)
+	var dati := battle.units.map(func(u: Unit) -> Dictionary: var d := _scheda(u); d.merge({azioni = 0, scelto = false, sopra = false, carte = [], carte_max = 0}, true); return d)
+	r.draw.connect(func() -> void: for i in 10: r.draw_set_transform(Vector2((r.size.x - r.custom_minimum_size.x) / 2 + i * (m.x + 6) + (40 if i > 4 else 0), 0)); Stile.operatore(r, m, dati[i]))
+
 func _button(t: String, f: Callable) -> void:
-	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(320, 50); b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); cover_box.add_child(b)
+	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(360, 50); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); cover_box.add_child(b)
 

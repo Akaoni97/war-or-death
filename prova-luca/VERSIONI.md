@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.10 - 22/12/2026 - interfaccia nello stile delle carte
+
+- I cinque operatori hanno un riquadro con ritratto, vita, scudo, azioni e carte in mano, in basso a sinistra.
+- Nuovi: barra del turno, FINE TURNO (pulsa quando le azioni sono finite), elenco dei comandi, menu di pausa e di fine partita con le due squadre.
+- Corretto: nella bozza carte le Impostazioni si aprivano dietro al menu di pausa.
+
 ## v0.09 - 22/12/2026 - FPS e grafica ovunque
 
 - Il limite FPS da 30 a 180 e le impostazioni grafiche ora si aprono da OPZIONI nel menu principale e dal menu di pausa, in partita e nella bozza carte. Prima stavano solo nella bozza.
