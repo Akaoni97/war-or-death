@@ -27,7 +27,7 @@ func choose(battle: Battle) -> Dictionary:
 	if goals.is_empty():
 		if battle.living(team).any(func(u: Unit) -> bool: return (u.cell - patrol[_leg]).length_squared() <= 9): _leg = (_leg + 1) % patrol.size()
 		goals.append(patrol[_leg])
-	var walk := distances(battle.board, goals)
+	var walk := _passi(battle, goals)
 	var best_score := 0.05
 	for u in battle.living(team):
 		if u.ap < 1: continue
@@ -56,6 +56,8 @@ func _tiro(battle: Battle, u: Unit, f: Unit) -> Dictionary: return battle.previe
 
 func _shot(damage: int, f: Unit) -> float:
 	return Battle.HIT_CHANCE / 100.0 * (damage + (3.0 if damage >= f.hp else 0.0)) + (Unit.MAX_HP - f.hp) * 0.15
+
+func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary: return distances(battle.board, goals)
 
 ## Passi a piedi da ogni casella alla meta piu vicina.
 static func distances(board: Board, goals: Array[Vector2i]) -> Dictionary:

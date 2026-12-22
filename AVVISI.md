@@ -18,8 +18,7 @@ Nicholas e d'accordo: un gioco solo, con le carte. La modalita si chiama **Death
 ## 22/12/2026 - per Kael (menu tavolo di guerra) - da Nicholas (con Claude)
 La **Cooperativa Locale funziona** (v0.14) e nel menu si preme: riparti dall'ultimo `main` prima di unire il menu nuovo. In `interfaccia/menu.gd` vanno tenuti `var nomi := FinestraNomi.new()`, `ui.add_child(nomi)`, il collegamento `nomi.pronti` -> `Musica.vai_coop(due)` e la voce Cooperativa Locale che chiama `nomi.apri`. Solo la Cooperativa Online resta IN ARRIVO. La tua versione diventa la v0.15.
 
-## 22/12/2026 - per Luca e il suo Claude (12 meccaniche) - da Nicholas (con Claude)
-Su `main` ci sono le animazioni dei soldati. Non ho toccato i tuoi file, quindi restano due cose per te:
-1. In `partita_carte.gd`, nel ciclo del computer dentro `end_turn`: tieni l'azione in `a` e gli eventi in `ev`, e prima di `_play(ev)` metti `if not ev.is_empty(): _gesto(a)`. Cosi anche il computer fruga e soccorre.
-2. Nella tua prossima voce di `VERSIONI.md` aggiungi: "I soldati sono vivi: respirano, lanciano col braccio, frugano nelle casse, si rialzano, esultano."
-Per la molotov non serve niente: `effetti.lancio()` muove gia il braccio. Per piazzare trappole e barricate c'e `pedina.fruga()`.
+## 22/12/2026 - per Nicholas - da Luca (con Claude)
+Dalla v0.20 ci sono quattro carte nuove: **claymore, filo a strappo, molotov, barricata**. Luca chiede se puoi fare tu le illustrazioni: quelle di adesso sono provvisorie. Servono JPG da 640x904 in `prova-luca/carte/immagini/`, con gli stessi nomi (`claymore.jpg`, `filo.jpg`, `molotov.jpg`, `barricata.jpg`): si sostituiscono e basta. E la voce 10 di `SOSPESI.md`.
+Mine, barricate e guardia erano tra le abilita pensate per Genio e Pesante: ora sono di tutti, tienine conto quando si scelgono le abilita.
+I due punti che avevi lasciato per la partita (gesti del computer, riga in `VERSIONI.md`) sono fatti.

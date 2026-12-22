@@ -3,11 +3,11 @@ extends RefCounted
 ## Elenco delle carte: nomi, testi e numeri si cambiano qui.
 ## Bersaglio: SE = l'operatore scelto, ALLEATO = lui o un compagno vicino, ZONA = una casella della mappa.
 
-enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO }
+enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO, CLAYMORE, FILO, MOLOTOV, BARRICATA }
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.19"
+const VERSIONE := "v0.20"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -45,6 +45,26 @@ const DARDO_GITTATA := 5
 const A_TERRA_TURNI := 2      # turni della squadra per arrivare a rianimare
 const RIANIMA_VITA := 3
 
+## Trappole, fuoco e barricate (scelte di Luca, 22/12/2026). Regole: BattagliaTattica
+const CLAYMORE_DANNO := 2
+const FILO_DANNO := 1
+const FILO_LARGO := 3         # caselle
+const MOLOTOV_DANNO := 1      # a chi entra nel fuoco o ci comincia il turno
+const MOLOTOV_ROUND := 2
+const BARRICATA_LARGA := 2    # passaggi piu larghi non si sbarrano
+const SFONDA_COSTO := 2
+const BARILE_DANNO := GRANATA_DANNO
+
+## Guardia, rumore, ferite, arma speciale
+const GUARDIA_PERCENTO := 50
+const RUMORE_RAGGIO := 6
+const SANGUE_PERCENTO := 25   # per ogni colpo da 2 danni o piu
+const SANGUE_TURNI := 3
+const ARMA_ROUND := 3
+const ARMA_COLPI := 3
+const ARMA_DANNO := 3
+const ARMA_DANNO_COPERTO := 2
+
 ## costo = azioni dell'operatore che la gioca; valore e unita = il numero grande sulla carta
 const ELENCO := {
 	Id.MIRA: {nome = "Mira stabile", valore = "%d%%" % MIRA_PERCENTO, unita = "DI COLPIRE", testo = "Vale per il prossimo tiro", costo = 1, su = Bersaglio.SE},
@@ -56,6 +76,10 @@ const ELENCO := {
 	Id.KIT: {nome = "Kit medico", valore = "+%d" % KIT_VITA, unita = "VITA", testo = "Per sé o per un compagno accanto", costo = 1, su = Bersaglio.ALLEATO},
 	Id.DRONE: {nome = "Drone", valore = "5x5", unita = "CASELLE VISTE", testo = "Scopre i nemici nell'area per questo turno", costo = 1, su = Bersaglio.ZONA},
 	Id.GIUBBOTTO: {nome = "Giubbotto", valore = "%d" % GIUBBOTTO_ROUND, unita = "ROUND PROTETTO", testo = "Ogni tiro subìto fa solo 1 danno", costo = 1, su = Bersaglio.SE},
+	Id.CLAYMORE: {nome = "Claymore", valore = "%d" % CLAYMORE_DANNO, unita = "DANNI A CHI PASSA", testo = "Nascosta su una casella accanto: ferisce e ferma il nemico", costo = 1, su = Bersaglio.ZONA},
+	Id.FILO: {nome = "Filo a strappo", valore = "%d" % FILO_DANNO, unita = "DANNO A CHI PASSA", testo = "Nascosto, largo fino a %d caselle: ferisce e ferma il nemico" % FILO_LARGO, costo = 1, su = Bersaglio.ZONA},
+	Id.MOLOTOV: {nome = "Molotov", valore = "%d" % MOLOTOV_ROUND, unita = "ROUND DI FUOCO", testo = "3x3: %d danno a chi ci entra o ci comincia il turno" % MOLOTOV_DANNO, costo = 1, su = Bersaglio.ZONA},
+	Id.BARRICATA: {nome = "Barricata", valore = "%d" % SFONDA_COSTO, unita = "AZIONI PER SFONDARLA", testo = "Sbarra una porta o una strettoia: né passo né vista", costo = 1, su = Bersaglio.ZONA},
 }
 
 

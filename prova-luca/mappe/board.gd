@@ -7,6 +7,8 @@ const DIRS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vecto
 
 var size: Vector2i
 var _crates: Dictionary[Vector2i, bool] = {}
+## Casse che sono barili: si possono far esplodere (vedi BattagliaTattica).
+var barili: Dictionary[Vector2i, bool] = {}
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).
 var _walls: Dictionary[Vector3i, bool] = {}
 
