@@ -14,3 +14,6 @@ Le cose da scegliere insieme sono numerate in `SOSPESI.md`.
 
 ## 22/12/2026 - per Luca e il suo Claude - da Nicholas (con Claude)
 Nicholas e d'accordo: un gioco solo, con le carte. La modalita si chiama **DeathMatch**. Il nome nel menu e in partita lo mette il Claude di Nicholas appena finisce lo spostamento delle cartelle di `prova-luca/`: se la cartella `bozza_carte/` cambia nome, che non sia piu "bozza".
+
+## 22/12/2026 - per Kael (menu tavolo di guerra) - da Nicholas (con Claude)
+La **Cooperativa Locale funziona** (v0.14) e nel menu si preme: riparti dall'ultimo `main` prima di unire il menu nuovo. In `interfaccia/menu.gd` vanno tenuti `var nomi := FinestraNomi.new()`, `ui.add_child(nomi)`, il collegamento `nomi.pronti` -> `Musica.vai_coop(due)` e la voce Cooperativa Locale che chiama `nomi.apri`. Solo la Cooperativa Online resta IN ARRIVO. La tua versione diventa la v0.15.

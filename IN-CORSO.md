@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael | Menu principale immagine tavolo di guerra: `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (+.import), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `prova-luca/VERSIONI.md` | kael/menu-tavolo-guerra | In corso 22/12/2026 | Scelta Nicholas 22/12 21:01 stile C senza scritta black ops, immagine intera e placche cliccabili. Funzioni v0.13 invariate: DeathMatch, cooperative in arrivo, aiuto/opzioni/crediti/esci |
 
 ## Decisioni prese
 
