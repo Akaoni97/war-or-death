@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Simbolo del giubbotto sui propri operatori, nascosto sui nemici: `prova-luca/partita/partita_carte.gd`, `carte/battaglia_carte.gd` (solo cosa vede l'avversario), `interfaccia/stile.gd`, `carte/carte.gd` (versione), `tests/prova_interfaccia.gd`, `tests/prova_carte.gd`, `VERSIONI.md`, `CARTE.md`, `MODIFICHE.md` | claude/amazing-edison-mypmc6 | In corso 22/12/2026 | Richiesta di Luca |
 
 ## Decisioni prese
 
