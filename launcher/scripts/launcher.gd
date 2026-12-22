@@ -8,14 +8,19 @@ const Agg := preload("res://scripts/aggiornamento.gd")
 const SFONDO: Texture2D = preload("res://assets/sfondo-a.jpg")
 const URL_RELEASE := "https://api.github.com/repos/Akaoni97/war-or-death/releases/latest"
 
-const BLU_NOTTE := Color(0.016, 0.031, 0.055)
-const BLU_PANNELLO := Color(0.035, 0.075, 0.13, 0.88)
-const ARANCIO := Color(0.96, 0.51, 0.12)
-const ARANCIO_CHIARO := Color(1.0, 0.65, 0.25)
-const TESTO := Color(0.92, 0.95, 1.0)
-const TESTO_FIOCO := Color(0.62, 0.72, 0.86)
-const VERDE := Color(0.35, 0.9, 0.55)
-const ROSSO := Color(1.0, 0.45, 0.4)
+## Palette militare (richiesta Nicholas 22/12/2026): oliva, kaki, gunmetal,
+## nero fumo, ambra/ottone. Niente blu/arancione neon.
+const OLIVA_SCURO := Color(0.075, 0.09, 0.045, 0.92)
+const GUNMETAL := Color(0.115, 0.125, 0.11, 0.94)
+const NERO_FUMO := Color(0.045, 0.05, 0.04)
+const KAKI := Color(0.62, 0.58, 0.42)
+const SABBIA := Color(0.84, 0.77, 0.59)
+const AMBRA := Color(0.85, 0.57, 0.15)
+const OTTONE := Color(0.96, 0.73, 0.31)
+const TESTO := Color(0.94, 0.93, 0.86)
+const TESTO_FIOCO := Color(0.69, 0.69, 0.58)
+const VERDE := Color(0.58, 0.78, 0.34)
+const ROSSO := Color(0.87, 0.27, 0.19)
 
 var _cartella_base := ""
 var _cartella_gioco := ""
@@ -214,9 +219,9 @@ func _imposta_stato(stato: String, titolo: String, dettaglio: String) -> void:
 		"aggiornato":
 			_punto_stato.color = VERDE
 		"disponibile", "scarico", "installo", "controllo":
-			_punto_stato.color = ARANCIO_CHIARO
+			_punto_stato.color = OTTONE
 		"offline":
-			_punto_stato.color = Color(0.95, 0.8, 0.3)
+			_punto_stato.color = SABBIA
 		_:
 			_punto_stato.color = ROSSO
 
@@ -254,9 +259,23 @@ func _pannello(pos: Vector2, dim: Vector2) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.position = pos
 	p.size = dim
-	p.add_theme_stylebox_override("panel", _stile(BLU_PANNELLO, Color(0.35, 0.55, 0.85, 0.35), 16))
+	p.add_theme_stylebox_override("panel", _stile(OLIVA_SCURO, Color(0.62, 0.58, 0.42, 0.55), 6, 2))
 	add_child(p)
 	return p
+
+
+func _viti(rect: Rect2) -> void:
+	# Viti agli angoli: pannelli come piastre di equipaggiamento.
+	for angolo in [rect.position + Vector2(9, 9),
+			rect.position + Vector2(rect.size.x - 15, 9),
+			rect.position + Vector2(9, rect.size.y - 15),
+			rect.position + Vector2(rect.size.x - 15, rect.size.y - 15)]:
+		var v := ColorRect.new()
+		v.color = Color(0.55, 0.5, 0.36, 0.9)
+		v.position = angolo
+		v.size = Vector2(6, 6)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(v)
 
 
 func _pulsante(testo: String, pos: Vector2, dim: Vector2, primario: bool) -> Button:
@@ -269,15 +288,15 @@ func _pulsante(testo: String, pos: Vector2, dim: Vector2, primario: bool) -> But
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.45))
 	if primario:
-		b.add_theme_stylebox_override("normal", _stile(Color(0.85, 0.42, 0.08), ARANCIO_CHIARO, 14, 2))
-		b.add_theme_stylebox_override("hover", _stile(Color(0.98, 0.52, 0.12), Color(1, 0.8, 0.45), 14, 2))
-		b.add_theme_stylebox_override("pressed", _stile(Color(0.7, 0.34, 0.06), ARANCIO, 14, 2))
-		b.add_theme_stylebox_override("disabled", _stile(Color(0.3, 0.22, 0.16, 0.8), Color(0.5, 0.4, 0.3, 0.5), 14, 1))
+		b.add_theme_stylebox_override("normal", _stile(Color(0.30, 0.37, 0.14), AMBRA, 6, 2))
+		b.add_theme_stylebox_override("hover", _stile(Color(0.40, 0.48, 0.18), OTTONE, 6, 2))
+		b.add_theme_stylebox_override("pressed", _stile(Color(0.23, 0.29, 0.10), AMBRA, 6, 2))
+		b.add_theme_stylebox_override("disabled", _stile(Color(0.16, 0.17, 0.12, 0.85), Color(0.45, 0.44, 0.34, 0.5), 6, 1))
 	else:
-		b.add_theme_stylebox_override("normal", _stile(Color(0.06, 0.13, 0.24, 0.92), Color(0.4, 0.62, 0.95, 0.6), 12, 1))
-		b.add_theme_stylebox_override("hover", _stile(Color(0.1, 0.2, 0.36, 0.95), ARANCIO_CHIARO, 12, 1))
-		b.add_theme_stylebox_override("pressed", _stile(Color(0.04, 0.09, 0.18, 0.95), ARANCIO, 12, 1))
-		b.add_theme_stylebox_override("disabled", _stile(Color(0.05, 0.08, 0.13, 0.7), Color(0.3, 0.4, 0.55, 0.4), 12, 1))
+		b.add_theme_stylebox_override("normal", _stile(GUNMETAL, Color(0.62, 0.58, 0.42, 0.65), 6, 1))
+		b.add_theme_stylebox_override("hover", _stile(Color(0.17, 0.19, 0.13, 0.96), OTTONE, 6, 1))
+		b.add_theme_stylebox_override("pressed", _stile(Color(0.08, 0.09, 0.06, 0.96), AMBRA, 6, 1))
+		b.add_theme_stylebox_override("disabled", _stile(Color(0.07, 0.08, 0.06, 0.75), Color(0.4, 0.4, 0.32, 0.45), 6, 1))
 	b.pivot_offset = dim / 2.0
 	b.mouse_entered.connect(func() -> void:
 		if not b.disabled:
@@ -290,16 +309,16 @@ func _pulsante(testo: String, pos: Vector2, dim: Vector2, primario: bool) -> But
 
 func _costruisci_ui() -> void:
 	# Titolo
-	var sopratitolo := _etichetta("TACTICAL  SQUAD  WARFARE", 17, ARANCIO_CHIARO)
+	var sopratitolo := _etichetta("[ TACTICAL  SQUAD  WARFARE ]", 17, OTTONE)
 	sopratitolo.position = Vector2(52, 44)
 	add_child(sopratitolo)
 	var titolo := _etichetta("WAR OR DEATH", 84)
 	titolo.position = Vector2(46, 66)
-	titolo.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.1))
+	titolo.add_theme_color_override("font_outline_color", Color(0.03, 0.035, 0.02))
 	titolo.add_theme_constant_override("outline_size", 10)
 	add_child(titolo)
 	var linea := ColorRect.new()
-	linea.color = ARANCIO
+	linea.color = AMBRA
 	linea.position = Vector2(52, 168)
 	linea.size = Vector2(300, 4)
 	add_child(linea)
@@ -309,16 +328,17 @@ func _costruisci_ui() -> void:
 
 	# Pannello note versione (destra)
 	var pannello_note := _pannello(Vector2(852, 44), Vector2(376, 400))
+	_viti(Rect2(852, 44, 376, 400))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	pannello_note.add_child(vb)
-	vb.add_child(_etichetta("NOTE DELLA BUILD", 16, ARANCIO_CHIARO))
+	vb.add_child(_etichetta("▸ NOTE DELLA BUILD", 16, OTTONE))
 	_lbl_installata = _etichetta("Installata:  %s" % String(_versione_locale.get("tag", "nessuna")), 17)
 	vb.add_child(_lbl_installata)
 	_lbl_disponibile = _etichetta("Ultima build:  controllo...", 17, TESTO_FIOCO)
 	vb.add_child(_lbl_disponibile)
 	var sep := ColorRect.new()
-	sep.color = Color(0.35, 0.55, 0.85, 0.4)
+	sep.color = Color(0.62, 0.58, 0.42, 0.45)
 	sep.custom_minimum_size = Vector2(330, 2)
 	vb.add_child(sep)
 	_note = RichTextLabel.new()
@@ -334,6 +354,7 @@ func _costruisci_ui() -> void:
 
 	# Pannello stato (basso, largo)
 	var pannello_stato := _pannello(Vector2(48, 548), Vector2(1184, 128))
+	_viti(Rect2(48, 548, 1184, 128))
 	var vs := VBoxContainer.new()
 	vs.add_theme_constant_override("separation", 6)
 	pannello_stato.add_child(vs)
@@ -341,7 +362,7 @@ func _costruisci_ui() -> void:
 	riga.add_theme_constant_override("separation", 12)
 	vs.add_child(riga)
 	_punto_stato = ColorRect.new()
-	_punto_stato.color = ARANCIO_CHIARO
+	_punto_stato.color = OTTONE
 	_punto_stato.custom_minimum_size = Vector2(14, 14)
 	_punto_stato.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	riga.add_child(_punto_stato)
@@ -355,10 +376,10 @@ func _costruisci_ui() -> void:
 	_barra.value = 0
 	_barra.show_percentage = false
 	_barra.custom_minimum_size = Vector2(1140, 16)
-	_barra.add_theme_stylebox_override("background", _stile(Color(0.03, 0.07, 0.13), Color(0.35, 0.55, 0.85, 0.4), 8))
-	_barra.add_theme_stylebox_override("fill", _stile(ARANCIO, ARANCIO_CHIARO, 8))
+	_barra.add_theme_stylebox_override("background", _stile(NERO_FUMO, Color(0.62, 0.58, 0.42, 0.5), 4))
+	_barra.add_theme_stylebox_override("fill", _stile(Color(0.72, 0.52, 0.18), OTTONE, 4))
 	vs.add_child(_barra)
-	_lbl_progresso = _etichetta("", 16, ARANCIO_CHIARO)
+	_lbl_progresso = _etichetta("", 16, OTTONE)
 	vs.add_child(_lbl_progresso)
 
 	# Pulsanti
@@ -416,25 +437,25 @@ func _draw() -> void:
 	origine.x += sin(_tempo * 0.05) * 10.0
 	origine.y += cos(_tempo * 0.04) * 5.0
 	draw_texture_rect(SFONDO, Rect2(origine, disegnata), false)
-	# Velo freddo generale: unifica artwork e pannelli.
-	draw_rect(Rect2(Vector2.ZERO, dim), Color(0.012, 0.03, 0.06, 0.18))
+	# Velo fumo-oliva generale: unifica artwork e pannelli.
+	draw_rect(Rect2(Vector2.ZERO, dim), Color(0.03, 0.04, 0.02, 0.20))
 	# Sfumatura sinistra: titolo e pulsante GIOCA sempre leggibili.
 	for i in 40:
 		var t := float(i) / 39.0
 		draw_rect(Rect2(dim.x * 0.62 * t, 0, dim.x * 0.62 / 39.0 + 1, dim.y),
-			Color(0.008, 0.02, 0.04, 0.55 * pow(1.0 - t, 1.6)))
+			Color(0.025, 0.03, 0.015, 0.55 * pow(1.0 - t, 1.6)))
 	# Sfumatura destra: pannello note leggibile.
 	for i in 24:
 		var t := float(i) / 23.0
 		draw_rect(Rect2(dim.x - dim.x * 0.36 * (1.0 - t), 0, dim.x * 0.36 / 23.0 + 1, dim.y),
-			Color(0.008, 0.02, 0.04, 0.42 * pow(t, 1.5)))
+			Color(0.025, 0.03, 0.015, 0.42 * pow(t, 1.5)))
 	# Sfumatura basso: pannello stato e barra leggibili.
 	for i in 24:
 		var t := float(i) / 23.0
 		draw_rect(Rect2(0, dim.y - dim.y * 0.34 * (1.0 - t), dim.x, dim.y * 0.34 / 23.0 + 1),
-			Color(0.008, 0.02, 0.04, 0.62 * pow(t, 1.4)))
-	# Linea d'orizzonte arancione tenue sopra il pannello stato.
-	draw_rect(Rect2(0, dim.y - 176, dim.x, 1), Color(0.96, 0.51, 0.12, 0.22))
+			Color(0.025, 0.03, 0.015, 0.62 * pow(t, 1.4)))
+	# Linea d'orizzonte ambra tenue sopra il pannello stato.
+	draw_rect(Rect2(0, dim.y - 176, dim.x, 1), Color(0.85, 0.57, 0.15, 0.28))
 	# Nebbia bassa alla deriva: bande morbide che scorrono piano.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 97
@@ -447,14 +468,14 @@ func _draw() -> void:
 		var alfa := rng.randf_range(0.016, 0.042)
 		for anello in 4:
 			var f := 1.0 - float(anello) * 0.22
-			draw_circle(Vector2(px, py), raggio * f, Color(0.62, 0.74, 0.92, alfa))
+			draw_circle(Vector2(px, py), raggio * f, Color(0.74, 0.73, 0.62, alfa))
 	# Polvere / cenere alla deriva nel cono delle lampade.
 	var rng2 := RandomNumberGenerator.new()
 	rng2.seed = 1234
 	for i in 90:
 		var px: float = fmod(rng2.randf() * dim.x + _tempo * rng2.randf_range(6, 20), dim.x)
 		var py: float = rng2.randf() * dim.y * 0.85 + sin(_tempo + float(i)) * 6.0
-		draw_circle(Vector2(px, py), rng2.randf_range(1.0, 2.4), Color(0.85, 0.9, 1.0, 0.15))
+		draw_circle(Vector2(px, py), rng2.randf_range(1.0, 2.4), Color(0.92, 0.88, 0.74, 0.15))
 	# Vignetta cinematografica.
 	for i in 14:
 		var a := 0.03 * float(14 - i)
