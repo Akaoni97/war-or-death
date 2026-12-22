@@ -41,6 +41,8 @@ var _barra: ProgressBar
 var _lbl_progresso: Label
 var _punto_stato: ColorRect
 
+var _radio: RadioOverlay
+
 var _http_check: HTTPRequest
 var _http_download: HTTPRequest
 var _scaricati_prec := 0
@@ -73,6 +75,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_tempo += delta
 	queue_redraw()
+	if _radio:
+		_radio.tempo = _tempo
+		_radio.stato = _stato
+		_radio.progresso = _barra.value if _barra else 0.0
+		_radio.queue_redraw()
 	if _punto_stato:
 		var s := 0.75 + 0.25 * sin(_tempo * 3.0)
 		_punto_stato.modulate.a = s
@@ -332,6 +339,11 @@ func _costruisci_ui() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	pannello_note.add_child(vb)
+	# Testata radio: griglia altoparlante, manopole, LED (disegnata dall'overlay).
+	var testata := Control.new()
+	testata.custom_minimum_size = Vector2(330, 66)
+	testata.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(testata)
 	vb.add_child(_etichetta("▸ NOTE DELLA BUILD", 16, OTTONE))
 	_lbl_installata = _etichetta("Installata:  %s" % String(_versione_locale.get("tag", "nessuna")), 17)
 	vb.add_child(_lbl_installata)
@@ -345,7 +357,7 @@ func _costruisci_ui() -> void:
 	_note.bbcode_enabled = false
 	_note.fit_content = false
 	_note.scroll_active = true
-	_note.custom_minimum_size = Vector2(330, 250)
+	_note.custom_minimum_size = Vector2(330, 168)
 	_note.add_theme_font_size_override("normal_font_size", 16)
 	_note.add_theme_color_override("default_color", TESTO)
 	_note.add_theme_stylebox_override("normal", _stile(Color(0, 0, 0, 0), Color.TRANSPARENT, 0))
@@ -375,7 +387,7 @@ func _costruisci_ui() -> void:
 	_barra.max_value = 100
 	_barra.value = 0
 	_barra.show_percentage = false
-	_barra.custom_minimum_size = Vector2(1140, 16)
+	_barra.custom_minimum_size = Vector2(848, 18)
 	_barra.add_theme_stylebox_override("background", _stile(NERO_FUMO, Color(0.62, 0.58, 0.42, 0.5), 4))
 	_barra.add_theme_stylebox_override("fill", _stile(Color(0.72, 0.52, 0.18), OTTONE, 4))
 	vs.add_child(_barra)
@@ -395,6 +407,226 @@ func _costruisci_ui() -> void:
 	# AGGIORNA sostituisce CONTROLLA quando c'e' una build nuova.
 	_btn_aggiorna.visibility_changed.connect(func() -> void:
 		btn_controlla.visible = not _btn_aggiorna.visible)
+
+	# Dettagli radio militare sopra i pannelli (richiesta Nicholas 22/12/2026):
+	# griglia, quadrante frequenza, manopole, LED, targhette, antenna, PTT.
+	_radio = RadioOverlay.new()
+	_radio.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_radio)
+
+
+# ------------------------------------------------------------------ radio
+# Banner come equipaggiamento radio militare vero (richiesta Nicholas
+# 22/12/2026: «i banner tipo più militari, magari una radio»): corpo in
+# metallo oliva vissuto, griglia altoparlante, quadrante frequenza con ago,
+# manopole zigrinate, levetta, LED di stato, targhette avvitate, antenna,
+# pulsante GIOCA come tasto di trasmissione PTT, scarico a segmenti segnale.
+class RadioOverlay:
+	extends Control
+	var tempo := 0.0
+	var stato := "avvio"
+	var progresso := 0.0
+
+	const OLIVA := Color(0.16, 0.19, 0.09)
+	const OLIVA_CHIARO := Color(0.30, 0.35, 0.17)
+	const GUN := Color(0.13, 0.14, 0.12)
+	const FUMO := Color(0.05, 0.055, 0.045)
+	const KAKI := Color(0.62, 0.58, 0.42)
+	const SABBIA := Color(0.84, 0.77, 0.59)
+	const AMBRA := Color(0.85, 0.57, 0.15)
+	const OTTONE := Color(0.96, 0.73, 0.31)
+	const LCD := Color(0.07, 0.11, 0.05)
+	const LCD_TESTO := Color(0.62, 0.85, 0.42)
+
+	func _colore_led() -> Color:
+		match stato:
+			"aggiornato":
+				return Color(0.45, 0.90, 0.35)
+			"disponibile", "scarico", "installo", "controllo":
+				return OTTONE
+			"offline":
+				return SABBIA
+			_:
+				return Color(0.95, 0.30, 0.20)
+
+	func _vite(centro: Vector2, angolo: float) -> void:
+		draw_circle(centro, 6.0, Color(0.03, 0.03, 0.025, 0.9))
+		draw_circle(centro, 5.0, Color(0.52, 0.50, 0.40))
+		draw_arc(centro, 5.0, 0, TAU, 24, Color(0.78, 0.74, 0.58), 1.2)
+		var d := Vector2(cos(angolo), sin(angolo)) * 3.6
+		draw_line(centro - d, centro + d, Color(0.10, 0.10, 0.08), 1.8)
+
+	func _viti_pannello(rect: Rect2) -> void:
+		var m := 13.0
+		_vite(rect.position + Vector2(m, m), 0.6)
+		_vite(rect.position + Vector2(rect.size.x - m, m), 2.1)
+		_vite(rect.position + Vector2(m, rect.size.y - m), 1.2)
+		_vite(rect.position + Vector2(rect.size.x - m, rect.size.y - m), 2.8)
+
+	func _piastra(rect: Rect2, riempimento: Color) -> void:
+		draw_rect(rect.grow(1.5), Color(0, 0, 0, 0.55))
+		draw_rect(rect, riempimento)
+		draw_rect(rect, Color(KAKI, 0.55), false, 1.5)
+		draw_line(rect.position + Vector2(2, 2), rect.position + Vector2(rect.size.x - 2, 2),
+			Color(1, 1, 1, 0.10), 1.5)
+
+	func _griglia(rect: Rect2) -> void:
+		_piastra(rect, Color(0.09, 0.10, 0.06))
+		var righe := 5
+		for r in righe:
+			var y := rect.position.y + 9.0 + float(r) * (rect.size.y - 18.0) / float(righe - 1)
+			draw_line(Vector2(rect.position.x + 10, y + 1.5),
+				Vector2(rect.position.x + rect.size.x - 10, y + 1.5), Color(0.45, 0.46, 0.33, 0.9), 3.0)
+			draw_line(Vector2(rect.position.x + 10, y),
+				Vector2(rect.position.x + rect.size.x - 10, y), FUMO, 3.4)
+		_vite(rect.position + Vector2(7, 7), 0.4)
+		_vite(rect.position + Vector2(rect.size.x - 7, rect.size.y - 7), 2.4)
+
+	func _manopola(centro: Vector2, raggio: float, rotazione: float) -> void:
+		draw_circle(centro + Vector2(0, 3), raggio + 2.0, Color(0, 0, 0, 0.5))
+		draw_circle(centro, raggio + 2.0, GUN)
+		# Zigrinatura: tacche tutto intorno al bordo.
+		for i in 24:
+			var a := float(i) / 24.0 * TAU
+			var d := Vector2(cos(a), sin(a))
+			draw_line(centro + d * (raggio - 2.5), centro + d * (raggio + 1.5),
+				Color(0.42, 0.43, 0.34), 2.0)
+		draw_circle(centro, raggio - 3.0, OLIVA_CHIARO)
+		draw_arc(centro, raggio - 3.0, 0, TAU, 40, Color(KAKI, 0.7), 1.5)
+		draw_circle(centro, raggio * 0.38, GUN)
+		var ago := Vector2(cos(rotazione), sin(rotazione))
+		draw_line(centro + ago * raggio * 0.30, centro + ago * (raggio - 5.0), OTTONE, 3.0)
+		draw_circle(centro, 2.6, SABBIA)
+
+	func _led(centro: Vector2, raggio: float) -> void:
+		var c := _colore_led()
+		var pulsa := 0.72 + 0.28 * sin(tempo * 3.2)
+		draw_circle(centro, raggio + 5.0, Color(c, 0.16 * pulsa))
+		draw_circle(centro, raggio + 1.8, GUN)
+		draw_circle(centro, raggio, Color(c, pulsa))
+		draw_circle(centro + Vector2(-raggio * 0.3, -raggio * 0.3), raggio * 0.32,
+			Color(1, 1, 1, 0.75))
+
+	func _levetta(rect: Rect2, attiva: bool) -> void:
+		_piastra(rect, GUN)
+		var centro := rect.get_center()
+		draw_circle(centro, 7.0, Color(0.30, 0.31, 0.26))
+		var punta := centro + Vector2(0, -13) if attiva else centro + Vector2(0, 13)
+		draw_line(centro, punta, Color(0.72, 0.70, 0.58), 5.0)
+		draw_circle(punta, 5.0, SABBIA)
+		draw_circle(punta + Vector2(-1.5, -1.5), 1.8, Color.WHITE)
+
+	func _targhetta(rect: Rect2, testo: String, colore := OTTONE) -> void:
+		_piastra(rect, Color(0.10, 0.11, 0.07, 0.96))
+		_vite(rect.position + Vector2(8, rect.size.y / 2), 0.9)
+		_vite(rect.position + Vector2(rect.size.x - 8, rect.size.y / 2), 2.2)
+		var font := get_theme_default_font()
+		var larghezza := font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string(font, rect.position + Vector2((rect.size.x - larghezza) / 2.0, rect.size.y / 2 + 4.5),
+			testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, colore)
+
+	func _quadrante(rect: Rect2) -> void:
+		# Finestra frequenza: LCD verde militare, tacche, ago sul progresso.
+		_piastra(rect, LCD)
+		var font := get_theme_default_font()
+		draw_string(font, rect.position + Vector2(10, 16), "CANALE  BUILD",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(LCD_TESTO, 0.75))
+		var x0 := rect.position.x + 14.0
+		var x1 := rect.position.x + rect.size.x - 14.0
+		var y := rect.position.y + rect.size.y - 16.0
+		draw_line(Vector2(x0, y), Vector2(x1, y), Color(LCD_TESTO, 0.55), 1.5)
+		for i in 21:
+			var t := float(i) / 20.0
+			var alto := 13.0 if i % 5 == 0 else 7.0
+			draw_line(Vector2(lerpf(x0, x1, t), y), Vector2(lerpf(x0, x1, t), y - alto),
+				Color(LCD_TESTO, 0.8), 1.5)
+			if i % 5 == 0:
+				draw_string(font, Vector2(lerpf(x0, x1, t) - 7, y - alto - 4),
+					str(30 + i * 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(LCD_TESTO, 0.85))
+		var frazione: float
+		if stato in ["scarico", "installo"]:
+			frazione = clampf(progresso / 100.0, 0.0, 1.0)
+		elif stato == "aggiornato":
+			frazione = 1.0
+		else:
+			frazione = 0.5 + 0.38 * sin(tempo * 0.9)
+		var ax := lerpf(x0, x1, frazione)
+		draw_line(Vector2(ax, rect.position.y + 8), Vector2(ax, y + 3), Color(0.95, 0.35, 0.20), 2.2)
+		draw_circle(Vector2(ax, rect.position.y + 8), 3.0, Color(0.95, 0.35, 0.20))
+		# Riflesso vetro.
+		draw_line(rect.position + Vector2(16, rect.size.y - 6),
+			rect.position + Vector2(rect.size.x * 0.45, 6), Color(1, 1, 1, 0.07), 12.0)
+
+	func _draw() -> void:
+		var note := Rect2(852, 44, 376, 400)
+		var stato_rect := Rect2(48, 548, 1184, 128)
+		# Antenna telescopica dal pannello note, punta con sfera.
+		var base_antenna := Vector2(1192, 46)
+		draw_circle(base_antenna, 9.0, GUN)
+		draw_circle(base_antenna, 5.5, OLIVA_CHIARO)
+		var punta := Vector2(1252, 6)
+		draw_line(base_antenna, punta, Color(0.55, 0.55, 0.46), 3.5)
+		draw_line(base_antenna.lerp(punta, 0.55), punta, Color(0.72, 0.71, 0.60), 2.2)
+		draw_circle(punta, 4.5, AMBRA)
+		# Cavo a spirale pulito tra pannello note e pannello stato.
+		var punti := PackedVector2Array()
+		for i in 41:
+			var t := float(i) / 40.0
+			var p := Vector2(1214, 446).lerp(Vector2(1218, 556), t)
+			p.x += sin(t * PI * 7.0) * 7.0 * sin(t * PI)
+			punti.append(p)
+		draw_polyline(punti, Color(0.04, 0.04, 0.03, 0.9), 4.5)
+		draw_polyline(punti, Color(0.30, 0.31, 0.23, 0.9), 1.6)
+		# Testata radio pannello note: griglia, manopole, LED, levetta.
+		_griglia(Rect2(874, 62, 152, 52))
+		_manopola(Vector2(1066, 88), 21.0, -2.2 + progresso / 100.0 * 2.6 + sin(tempo * 0.4) * 0.05)
+		_manopola(Vector2(1122, 88), 15.0, 0.8)
+		_led(Vector2(1166, 72), 6.0)
+		_levetta(Rect2(1148, 90, 40, 28), stato != "errore")
+		# Display frequenza intorno alle versioni installata/disponibile.
+		var display := Rect2(868, 164, 344, 68)
+		draw_rect(display, Color(LCD, 0.35))
+		draw_rect(display, Color(KAKI, 0.65), false, 1.5)
+		for i in 11:
+			var x := display.position.x + 12.0 + float(i) * (display.size.x - 24.0) / 10.0
+			draw_line(Vector2(x, display.position.y + display.size.y - 8),
+				Vector2(x, display.position.y + display.size.y - 3), Color(LCD_TESTO, 0.55), 1.5)
+		_targhetta(Rect2(1022, 152, 132, 20), "FREQ · BUILD", SABBIA)
+		# Pannello stato: quadrante, manopole, levetta, LED.
+		_quadrante(Rect2(946, 560, 266, 62))
+		_manopola(Vector2(982, 650), 16.0, -1.4 + progresso / 100.0 * 2.2)
+		_manopola(Vector2(1036, 650), 12.0, 2.0)
+		_levetta(Rect2(1070, 636, 46, 30), stato in ["aggiornato", "scarico", "installo"])
+		_led(Vector2(1140, 651), 7.0)
+		_targhetta(Rect2(1158, 640, 50, 22), "RX", SABBIA)
+		# LED di stato tondo sopra il quadratino UI.
+		_led(Vector2(77, 581), 7.0)
+		# Segmenti segnale sopra la barra di scarico.
+		if stato in ["scarico", "installo"]:
+			var barra := Rect2(70, 637, 848, 18)
+			draw_rect(barra.grow(3.0), Color(KAKI, 0.5), false, 1.5)
+			for i in 31:
+				var x := barra.position.x + float(i) * barra.size.x / 30.0
+				draw_line(Vector2(x, barra.position.y), Vector2(x, barra.position.y + barra.size.y),
+					Color(0.03, 0.035, 0.025, 0.85), 3.0)
+		# GIOCA come tasto di trasmissione PTT: cornice, viti, targhetta TX.
+		var ptt := Rect2(44, 422, 376, 108)
+		draw_rect(ptt, Color(0, 0, 0, 0.35), false, 7.0)
+		draw_rect(ptt, Color(KAKI, 0.75), false, 2.0)
+		_vite(ptt.position + Vector2(11, 11), 0.5)
+		_vite(ptt.position + Vector2(ptt.size.x - 11, 11), 2.0)
+		_vite(ptt.position + Vector2(11, ptt.size.y - 11), 1.4)
+		_vite(ptt.position + Vector2(ptt.size.x - 11, ptt.size.y - 11), 2.7)
+		_targhetta(Rect2(322, 410, 92, 22), "PTT ▸ TX")
+		_led(Vector2(74, 452), 5.5)
+		# Tasto secondario come pulsante radio: cornice e LED.
+		var secondario := Rect2(426, 442, 292, 68)
+		draw_rect(secondario, Color(KAKI, 0.55), false, 1.5)
+		_led(Vector2(448, 476), 4.5)
+		# Viti vere agli angoli dei pannelli, sopra i quadratini UI.
+		_viti_pannello(note)
+		_viti_pannello(stato_rect)
 
 
 func _mostra_demo() -> void:
