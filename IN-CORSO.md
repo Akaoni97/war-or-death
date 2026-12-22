@@ -16,6 +16,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 22/12/2026 Nicholas (in chat a Claude, "Confermo"): d'accordo con il metodo di Luca, ogni modifica del gioco caricata su `main` esce da sola nel launcher se le prove passano. Supera la sua regola precedente dell'ok a ogni pubblicazione, solo per il launcher: Steam, itch, social e altri link restano con ok esplicito.
 - 22/12/2026 Luca: **metodo di lavoro di Night Run anche qui**. Lui e Nicholas lavorano sulla stessa versione: ogni caricamento su `main` che cambia il gioco esce da solo nel launcher, se le prove passano. Nessuna approvazione: quello che non piace si cambia dopo. Riferisce che Nicholas e d'accordo.
 - 22/12/2026 Luca: riferisce il benestare di Nicholas a mettere in main le sue idee senza aspettare; poi si modificano insieme.
 - 22/12/2026 Nicholas: immagine launcher interattiva approvata («Ok mi piace» 15:31, «Monta l'immagine interattiva» 16:51): squadra nella nebbia citta distrutta all'alba, immagine intera a tutto schermo senza ritagli, zone cliccabili invisibili su GIOCA e AGGIORNA ORA disegnati, testi veri e barra progresso vera sopra i numeri finti disegnati.
