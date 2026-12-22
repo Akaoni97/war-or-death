@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Il computer non sa chi ha il giubbotto: `prova-luca/regole/cpu.gd`, `carte/cpu_carte.gd`, `carte/carte.gd` (versione), `tests/prova_carte.gd`, `VERSIONI.md`, `CARTE.md`, `MODIFICHE.md` | claude/amazing-edison-mypmc6 | In corso 22/12/2026 | Scelta di Luca |
 
 ## Decisioni prese
 
