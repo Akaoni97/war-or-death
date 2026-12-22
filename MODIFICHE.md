@@ -25,12 +25,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-22 21:48 - Menu: etichette DEATHMATCH / COOPERATIVA
 - **Chi**: Nicholas + Kael
-- **PR/commit**: branch `kael/menu-etichette` (PR da non mergiare finche il binario non e caricato)
+- **PR/commit**: PR #33, branch `kael/menu-etichette`, binario v2 caricato `ca73877`
 - **Cosa e cambiato**: stessa schermata tavolo di guerra, placche allineate alle funzioni: DEATHMATCH vs CPU e COOPERATIVA locale e online. Stesso path immagine, zone cliccabili invariate.
-- **File/aree**: `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (binario v2 1920x1080 da caricare), `MODIFICHE.md`
-- **Test**: immagine guardata e verificata (etichette corrette, composizione invariata); test Godot menu NOT VERIFIED in questo pass (clone fermato da controllo rischio, da eseguire prima del merge)
+- **File/aree**: `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (binario v2 1920x1080), `MODIFICHE.md`
+- **Test**: immagine guardata (etichette corrette, composizione invariata); Godot 4.8 headless prova_menu OK voci=21, prova_interfaccia ERRORI 0
 - **Da provare**: click placche e leggibilita su PC Nicholas/Luca dopo merge e build
-- **Note/rischi**: merge solo dopo upload binario sul branch e test menu verde
+- **Note/rischi**: zone cliccabili invariate, nessun codice toccato
+
+### 2026-12-22 21:48 - Simbolo del giubbotto, segreto per l'avversario (v0.18)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR "Simbolo del giubbotto, segreto per l'avversario (v0.18)"
+- **Cosa e cambiato**: chi porta il giubbotto ha un simbolo blu accanto alla vita e nel riquadro, solo per la sua squadra. L'avversario non vede simbolo, barra ne la carta mentre viene giocata; puntandolo legge "danno fino a 2".
+- **File/aree**: `partita/partita_carte.gd`, `carte/battaglia_carte.gd` (nuova `tiro_noto`), `interfaccia/stile.gd`, prove, `CARTE.md`.
+- **Test**: tutte le prove, con quattro controlli nuovi sul segreto; schermata.
+- **Note/rischi**: il computer usa ancora il danno vero quando sceglie a chi sparare, quindi sa chi ha il giubbotto.
 
 ### 2026-12-22 21:42 - Il giubbotto si vede: barra blu in coda alla vita (v0.17)
 - **Chi**: Luca + Claude

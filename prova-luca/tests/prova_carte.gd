@@ -36,6 +36,8 @@ func _regole() -> void:
 	b.apply({type = "move", unit = 1, to = b.reachable(a).keys()[-1]}); ok("lo scatto finisce col movimento", a.scatto == 0 and a.ap == 1)
 	b = scontro(); a = b.units[1]; gioca(b, 1, I.PIASTRA, a.cell); var d := a.subisci(3); ok("piastra: assorbe 2, il resto va alla vita", d == {vita = 1, scudo = 2} and a.hp == 5)
 	b = scontro(); a = b.units[1]; ok("kit rifiutato a vita piena", gioca(b, 1, I.KIT, a.cell).is_empty()); a.hp = 5; gioca(b, 1, I.KIT, a.cell); ok("kit non supera il massimo", a.hp == 6)
+	b = scontro(); a = b.units[1]; n = b.units[6]; var noto := b.tiro_noto(a, n); n.giubbotto = 12; ok("giubbotto nemico: il tiro previsto non lo rivela", b.tiro_noto(a, n) == noto and b.preview_shot(a, n).damage == 1)
+	b = scontro(); a = b.units[1]; a.mano = [I.GIUBBOTTO] as Array[int]; ok("indossarlo lo vede solo la propria squadra", b.apply({type = "card", unit = 1, card = 0, to = a.cell})[0].seen_by == [0])
 	b = scontro(); a = b.units[1]; gioca(b, 1, I.GIUBBOTTO, a.cell); passa(b, 11); ok("giubbotto attivo per 6 round", a.giubbotto == 1); passa(b, 1); ok("poi finisce", a.giubbotto == 0)
 	b = scontro(); a = b.units[1]; n = b.units[6]; n.hp = 2; gioca(b, 1, I.GRANATA, n.cell); ok("granata uccide e regala una carta a chi la lancia", not n.is_alive() and a.mano.size() == 1 and a.hp == 6); ok("chi cade perde le sue carte", n.mano.is_empty() and b.scarti[1].size() == 1)
 	b = scontro(); a = b.units[1]; gioca(b, 1, I.GRANATA, a.cell); ok("granata colpisce anche gli amici", a.hp == 4)

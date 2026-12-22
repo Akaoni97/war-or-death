@@ -303,13 +303,13 @@ func _refresh() -> void:
 	elif bc.casse.has(hover): info.text = "Cassa vuota" if bc.vuote_note[viewer].has(hover) else ("Mano piena: gioca una carta" if carte.size() >= Carte.MANO_MASSIMA else ("Rifornimento: equipaggiamento forte, vai accanto" if bc.rifornimenti.has(hover) else "Cassa: vai accanto per cercare una carta"))
 	elif bc.a_terra(viewer).any(func(x: Unit) -> bool: return x.cell == hover): info.text = "A terra: il medico deve arrivargli accanto"
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
-		var p := battle.preview_shot(u, foe); info.text = "SPARA A %s: %d%%, danno %d%s" % [NAMES[foe.role].to_upper(), p.chance, p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
+		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
 	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
 
 
-## Round di giubbotto rimasti: la barra blu in coda alla vita.
-func _giubbotto(u: UnitaCarte) -> int: return ceili(u.giubbotto / 2.0)
+## Round di giubbotto rimasti, da mostrare con barra e simbolo. Dei nemici non si sa mai: 0.
+func _giubbotto(u: UnitaCarte) -> int: return ceili(u.giubbotto / 2.0) if u.team == viewer else 0
 
 
 func _effetti(u: UnitaCarte, prima := "") -> String:
@@ -339,6 +339,7 @@ func _draw_over() -> void:
 		for k in tot:
 			if k < p.hp or k >= u.max_hp: over.draw_rect(Rect2(x0 + k * 8, s.y, 7, 5), Color(0.55, 0.8, 1) if k >= u.max_hp else (Color(0.3, 0.9, 0.45) if p.hp > 2 else Color(1, 0.35, 0.2)))
 		for k in giub: over.draw_rect(Rect2(x0 + tot * 8 + k * 4, s.y, 3, 5), Stile.GIUBBOTTO)
+		if giub > 0: Stile.simbolo_giubbotto(over, Vector2(x0 - 13, s.y + 1), 9)
 	if not _my_turn() or selected < 0 or in_uso >= 0: return
 	var a := battle.get_unit(selected); var up := Vector3(0, 0.05, 0)
 	if reach.has(hover):
