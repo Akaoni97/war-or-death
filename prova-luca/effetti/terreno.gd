@@ -103,7 +103,7 @@ func fuoco(c: Vector2i) -> Node3D:
 		var b := StandardMaterial3D.new(); b.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; b.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; b.albedo_texture = Effetti.ALONE; b.albedo_color = Color(1, 0.33, 0.06, 0.7); _mat["brace"] = b
 	var q := QuadMesh.new(); q.size = Vector2.ONE; var p := CPUParticles3D.new(); p.mesh = q; p.material_override = _mat["fuoco"]; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.amount = 12; p.lifetime = 0.8; p.lifetime_randomness = 0.4; p.preprocess = 0.6; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.42, 0.02, 0.42); p.position.y = 0.12
-	p.direction = Vector3.UP; p.spread = 8; p.initial_velocity_min = 0.5; p.initial_velocity_max = 1.25; p.gravity = Vector3(0, 0.6, 0); p.scale_amount_min = 0.35; p.scale_amount_max = 0.7; p.angle_min = -180; p.angle_max = 180
+	p.direction = Vector3.UP; p.spread = 8; p.initial_velocity_min = 0.5; p.initial_velocity_max = 1.5; p.gravity = Vector3(0, 0.6, 0); p.scale_amount_min = 0.55; p.scale_amount_max = 1.05; p.angle_min = -180; p.angle_max = 180
 	p.color_ramp = Effetti._rampa([[0.0, Color(1, 0.75, 0.3, 0)], [0.15, Color(1, 0.65, 0.2, 0.9)], [0.55, Color(1, 0.28, 0.04, 0.6)], [1.0, Color(0.5, 0.05, 0.01, 0)]]); p.scale_amount_curve = Effetti._curva(1.0, 0.35); n.add_child(p)
 	var pm := PlaneMesh.new(); pm.size = Vector2(1.5, 1.5); _pezzo(n, pm, _mat["brace"], Vector3(0, 0.04, 0), Vector3.ZERO, false)
 	# una luce ogni 3x3: basta per la zona e non pesa

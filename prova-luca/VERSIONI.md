@@ -7,9 +7,10 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - Carte nuove: claymore, filo a strappo, molotov, barricata.
 - Guardia (G), soppressione (R), fuoco incrociato da due lati.
 - I barili esplodono. Chi corre due volte si sente.
-- Un colpo pieno può far sanguinare: bendati (B).
-- Chi cade lascia uno zaino con le sue carte: niente più carta gratis per l'uccisione.
+- Le ferite sanguinano: bendati (B).
+- Chi cade lascia le sue carte a terra: vai a prenderle.
 - Dal round 3 un'arma speciale al centro.
+- I soldati sono vivi: respirano, lanciano, frugano, esultano.
 
 ## v0.19 - 22/12/2026 - il computer non sbircia più
 

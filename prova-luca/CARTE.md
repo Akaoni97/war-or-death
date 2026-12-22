@@ -12,13 +12,26 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Carte | no | ogni operatore ha la sua mano, si trovano nelle casse |
 | Medico | come gli altri | 3 dardi curativi, rianima i compagni |
 
-- **Una mano per operatore:** 1 carta a testa all'inizio, massimo 3. Le usa solo lui. A turno non si pesca. Chi cade perde le sue carte.
+- **Una mano per operatore:** 1 carta a testa all'inizio, massimo 3. Le usa solo lui. A turno non si pesca. Chi cade le lascia nello zaino.
 - **Casse:** 10 oggetti già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta. La carta va a chi apre. Ogni cassa vale una volta sola e poi resta vuota. L'avversario scopre che è vuota solo quando la vede.
 - **Rifornimenti:** ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
-- Eliminare un nemico fa trovare una carta a chi lo elimina.
-- Mazzo di squadra di 18 carte, 2 copie per tipo. Quando finisce si rimescolano le usate.
+- **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
+- Mazzo di squadra di 26 carte, 2 copie per tipo. Quando finisce si rimescolano le usate.
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
+
+**Combattimento** (v0.20, scelte di Luca)
+
+| | Come funziona |
+|---|---|
+| Trappole | la squadra nemica non le vede. Le scopre chi **finisce** il movimento lì accanto: chi passa di corsa no. Chi ci passa sopra si ferma lì. I compagni non le fanno scattare. Disinnescarle: 1 azione da accanto, 0 per il Genio |
+| Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che **entra** in vista e a tiro, al 50%. Chi era già sotto tiro non la fa scattare |
+| Soppressione (R) | 1 azione, al posto del tiro, nessun danno: il bersaglio comincia il suo turno con 1 azione in meno. Una volta per bersaglio. Il Pesante ne prende 2 vicini |
+| Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura. Vale anche se il primo ha mancato |
+| Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
+| Barili | si colpiscono al 75%: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
+| Rumore | chi si muove 2 volte nello stesso turno si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |
+| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se chi la porta cade, resta a terra con i colpi rimasti |
 
 **Medico**
 
@@ -37,19 +50,25 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Kit medico | +2 vita a sé o a un compagno accanto |
 | Drone | scopre i nemici in 5x5 per quel turno, ovunque |
 | Giubbotto | per 6 round i tiri fanno 1 danno, come in copertura. La tua squadra vede un simbolo e una barra blu che si accorcia a ogni round. **L'avversario non sa chi lo porta**, nemmeno il computer: contro di lui legge "danno fino a 2" |
+| Claymore | si piazza accanto: 2 danni e ferma chi ci passa |
+| Filo a strappo | fino a 3 caselle di traverso: 1 danno e ferma. Non rende visibile chi inciampa |
+| Molotov | fuoco in 3x3 per 2 round: 1 danno a chi ci entra o ci comincia il turno, amici compresi. Lancio 5 caselle |
+| Barricata | chiude un passaggio largo al massimo 2 caselle: blocca passo e vista. Si sfonda con 2 azioni, una granata o un barile |
 
 ## Grafica
 
 - Illustrazione a tutta carta, nome, un numero grande con l'effetto. In alto a destra il costo: una tacca azzurra per azione, o GRATIS. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
 - In basso a destra c'è la mano dell'operatore scelto. Sotto il mouse la carta si ingrandisce e mostra la spiegazione. Le carte giocate o trovate compaiono in grande a sinistra.
 - Nei riquadri degli operatori i segnalini colorati dicono quante carte ha ognuno e di che tipo.
+- Claymore, filo, molotov e barricata hanno illustrazioni **provvisorie**: le definitive sono chieste a Nicholas (640x904, JPG, in `carte/immagini/`).
 - Illustrazioni fatte da noi: modelli 3D scritti in `strumenti/carte_arte.py` e resi con Blender, cornice in `strumenti/carte_cornice.py`. Nessun asset esterno. Font Black Ops One e Share Tech Mono (OFL), gli stessi del launcher.
 
 ## Cosa hanno scelto Luca e Nicholas, e cosa no
 
 - **Luca:** 30 round, vita diversa per ruolo con più vita a Medico e Pesante, 3 di scudo, giubbotto per 6 round, carte da cercare in giro per la mappa. Medico: 3 dardi da +2 vita da lontano, rianimazione entro 2 turni.
 - **Nicholas:** casse che restano vuote, casse nuove dopo un po' con equipaggiamento, una mano per operatore, fumogeno a tutti e migliore per il Genio, carte illustrate. Ha detto sì ai numeri: 1 carta all'inizio, 3 al massimo, rifornimenti ogni 5 round, fumo del Genio 4 round.
-- **Proposto da Claude, da confermare:** vita esatta di ogni ruolo, carta per eliminazione, niente pescata a turno, numero e posizione delle casse, gittata dei dardi, 3 vita da rianimato, costi, numeri delle altre carte.
+- **Luca, v0.20:** le 12 meccaniche di combattimento con i loro numeri. Scartati: elicottero, infetti, coltello.
+- **Proposto da Claude, da confermare:** vita esatta di ogni ruolo, niente pescata a turno, numero e posizione delle casse, gittata dei dardi, 3 vita da rianimato, costi, numeri delle altre carte.
 
 ## Da decidere
 
@@ -58,10 +77,12 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 ## Cosa dicono le prove
 
-199 partite CPU contro CPU: 11,3 round in media, 111 vittorie del blu e 88 del rosso. Si aprono in media meno di 1 rifornimento a partita. Con le regole attuali: 6,8 round, 6 a 18 su 24 partite. Tra persone può andare diversamente.
+199 partite CPU contro CPU: 11,3 round in media, 111 vittorie del blu e 88 del rosso. Si aprono in media meno di 1 rifornimento a partita. Con le regole della v0.20: 11,4 round, 21 a 19 su 40 partite. Tra persone può andare diversamente.
 
     godot --headless --path . -s res://tests/prova_carte.gd
     godot --headless --path . -s res://tests/prova_carte_schermo.gd
+    godot --headless --path . -s res://tests/prova_tattica.gd
+    godot --headless --path . -s res://tests/prova_tattica_schermo.gd
 
 ## Dove si cambia
 
@@ -69,6 +90,8 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - `carte/carta_vista.gd`: disegno della carta
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole
-- `partita/partita_carte.gd`: comandi e scritte
+- `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione
+- `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento
+- `effetti/terreno.gd`: modelli a terra (trappole, zaini, arma, barricate, fuoco)
 - `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`
-- `carte/cpu_carte.gd`: come la CPU usa le carte
+- `carte/cpu_carte.gd`: come la CPU usa le carte; `carte/cpu_tattica.gd` il resto

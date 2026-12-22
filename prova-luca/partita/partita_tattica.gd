@@ -62,6 +62,12 @@ func _click(c: Vector2i) -> void:
 	await super(c)
 
 
+func _gesto(a: Dictionary) -> void:
+	super(a)
+	if a.type in ["disarm", "loot", "force"]: pieces[a.unit].face(a.to - pieces[a.unit].cell); pieces[a.unit].fruga()
+	elif a.type == "bandage": pieces[a.unit].fruga()
+
+
 ## Si puo morire nel proprio turno: trappole, fuoco, guardie.
 func _act(a: Dictionary) -> void:
 	var g := game; await super(a)
@@ -200,8 +206,8 @@ func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
 			var da := dove + Vector3(0, 5, 0)
 			if p.visible: p.face(Vector2i(e.to) - p.cell); da = p.position + Vector3(0, 1.2, 0)
 			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.65, 0.35, 0.08)); _ag().suona("fumogeno", dove, rig.goal); effetti.onda(dove, Color(1, 0.5, 0.15, 0.9), 2.0, 0.4); rig.scossa(0.3); _terreno(); await _aspetta(0.5)
-		Carte.Id.CLAYMORE, Carte.Id.FILO: _ag().suona("equipaggiamento", dove, rig.goal); _terreno(); await _aspetta(0.3)
-		Carte.Id.BARRICATA: _ag().suona("cassa", dove, rig.goal); _terreno(); effetti.polvere(dove, 1.0); rig.scossa(0.2); _fog(); await _aspetta(0.4)
+		Carte.Id.CLAYMORE, Carte.Id.FILO: p.face(Vector2i(e.to) - p.cell); p.fruga(); await _aspetta(0.5); _ag().suona("equipaggiamento", dove, rig.goal); _terreno(); await _aspetta(0.3)
+		Carte.Id.BARRICATA: p.face(Vector2i(e.to) - p.cell); p.fruga(); await _aspetta(0.5); _ag().suona("cassa", dove, rig.goal); _terreno(); effetti.polvere(dove, 1.0); rig.scossa(0.2); _fog(); await _aspetta(0.4)
 		_: await super(e, p, dove)
 
 
@@ -283,7 +289,7 @@ func _refresh() -> void:
 			elif b.trappole_note[viewer].has(hover): info.text = "Trappola nemica: vai accanto per disinnescarla"
 			elif b.trappola_di(viewer, hover): info.text = "La tua trappola"
 			elif b.zaini_noti[viewer].has(hover): info.text = "Zaino di un caduto: vai accanto per prendere una carta"
-			elif b.arma_cella == hover: info.text = "ARMA SPECIALE: passaci sopra e la prendi. %d colpi da %d danni" % [b.arma_colpi, Carte.ARMA_DANNO]
+			elif b.arma_cella == hover and hover != BattagliaTattica.NESSUNA: info.text = "ARMA SPECIALE: passaci sopra e la prendi. %d colpi da %d danni" % [b.arma_colpi, Carte.ARMA_DANNO]
 			elif tav.barili.has(hover): info.text = "Barile esplosivo: mettiti a tiro e sparagli"
 			elif tav.fuoco.has(hover): info.text = "Fuoco: %d danno a chi ci entra o ci comincia il turno" % Carte.MOLOTOV_DANNO
 			elif b.rumori[viewer].has(hover): info.text = "Da qui si è sentito correre qualcuno"

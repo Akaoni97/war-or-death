@@ -6,8 +6,9 @@ func _init() -> void:
 	var a := OS.get_cmdline_user_args(); out = a[0] if a.size() > 0 else ""; _run()
 func snap(n: String) -> void:
 	if out == "": return
-	for i in 40: await process_frame
-	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	for i in 60: await process_frame
+	RenderingServer.render_loop_enabled = true; for i in 3: await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, n]); RenderingServer.render_loop_enabled = false
 func move(p: Vector2) -> void: var m := InputEventMouseMotion.new(); m.position = p; m.global_position = p; root.push_input(m, true); await process_frame
 func click(p: Vector2) -> void:
 	await move(p)
@@ -32,9 +33,10 @@ func scena(posti: Dictionary, chi := 1, centro := Vector3(10, 0, 8)) -> Battagli
 	return b
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; g = load("res://partita/partita.tscn").instantiate(); g.get_script().file = "user://prova_ferita.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_ferita.cfg"))
-	Engine.time_scale = 6.0; root.add_child(g); Engine.max_fps = 0; for i in 3: await process_frame
+	Engine.time_scale = 6.0; root.add_child(g); if out != "": root.scaling_3d_scale = 0.6; RenderingServer.render_loop_enabled = false   # si disegna solo per le foto
+	Engine.max_fps = 0; for i in 3: await process_frame
 	var b := await scena({1: Vector2i(9, 8), 2: Vector2i(9, 6), 3: Vector2i(8, 8), 6: Vector2i(11, 7), 7: Vector2i(12, 6)}); var a := b.units[1] as UnitaCarte
-	# pulsanti
+	ok("nessuna arma inventata col mouse fuori mappa", not "ARMA" in g.info.text)
 	ok("pulsanti: guardia e sopprimi si, benda no", not g.tasti[0].disabled and not g.tasti[1].disabled and g.tasti[2].disabled); await snap("1_pulsanti")
 	await tasto(KEY_R); ok("R: scegli chi sopprimere", g.sopprime); await move(cell(b.units[6].cell)); ok("anteprima: " + g.info.text, "SOPPRIMI" in g.info.text); await click(cell(b.units[6].cell)); await calm(); ok("soppresso col click", (b.units[6] as UnitaCarte).soppresso and a.has_shot and uguali())
 	g._select(2); await click(ctr(g.tasti[0])); await calm(); ok("guardia col pulsante", (b.units[2] as UnitaCarte).guardia); await snap("2_soppresso_e_guardia")

@@ -138,7 +138,9 @@ func end_turn() -> void:
 		passati = ev; _refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	_refresh(); await _play(ev); await get_tree().create_timer(0.4).timeout
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
-		await _play(battle.apply(cpu.choose(battle))); if g != game: return
+		var a := cpu.choose(battle); ev = battle.apply(a)
+		if not ev.is_empty(): _gesto(a)
+		await _play(ev); if g != game: return
 		await get_tree().create_timer(0.12).timeout
 	if g != game: return
 	busy = false
