@@ -6,6 +6,11 @@ extends Control
 const Agg := preload("res://scripts/aggiornamento.gd")
 ## Sfondo scelto da Nicholas (22/12/2026): variante A «Squadra nella nebbia».
 const SFONDO: Texture2D = preload("res://assets/sfondo-a.jpg")
+## Font militari liberi (SIL OFL 1.1, licenze in assets/font/):
+## Black Ops One = stencil da equipaggiamento (titolo, targhette, pulsanti),
+## Share Tech Mono = strumentazione tecnica (numeri, stati, display).
+const FONT_STENCIL: Font = preload("res://assets/font/BlackOpsOne-Regular.ttf")
+const FONT_TECNICO: Font = preload("res://assets/font/ShareTechMono-Regular.ttf")
 const URL_RELEASE := "https://api.github.com/repos/Akaoni97/war-or-death/releases/latest"
 
 ## Palette militare (richiesta Nicholas 22/12/2026): oliva, kaki, gunmetal,
@@ -34,7 +39,8 @@ var _lbl_stato: Label
 var _lbl_dettaglio: Label
 var _lbl_installata: Label
 var _lbl_disponibile: Label
-var _note: RichTextLabel
+var _registro: Label
+var _pannello_radio: PanelContainer
 var _btn_gioca: Button
 var _btn_aggiorna: Button
 var _barra: ProgressBar
@@ -126,9 +132,10 @@ func _on_controllo_finito(risultato: int, codice: int, _h: PackedStringArray, co
 		return
 	_release = release
 	_lbl_disponibile.text = "Ultima build:  %s" % release["tag"]
-	_note.text = String(release.get("note", ""))
-	if _note.text.strip_edges() == "":
-		_note.text = "Nessuna nota per questa build."
+	# Niente descrizione nella radio (richiesta Nicholas 22/12/2026):
+	# le note build restano solo nel tooltip del pannello.
+	_pannello_radio.tooltip_text = String(release.get("note", "Nessuna nota per questa build."))
+	_aggiorna_registro("BUILD RILEVATA")
 	var tag_locale := String(_versione_locale.get("tag", ""))
 	if Agg.e_piu_nuova(String(release["tag"]), tag_locale):
 		if Agg.gioco_presente(_cartella_gioco):
@@ -251,12 +258,20 @@ func _stile(bg: Color, bordo: Color, raggio: int, spessore := 1) -> StyleBoxFlat
 	return s
 
 
-func _etichetta(testo: String, dimensione: int, colore := TESTO) -> Label:
+func _aggiorna_registro(evento: String) -> void:
+	if _registro:
+		_registro.text = "> CANALE APERTO\n> %s\n> IN ATTESA ORDINI" % evento
+
+
+func _etichetta(testo: String, dimensione: int, colore := TESTO, stencil := false) -> Label:
 	var l := Label.new()
 	l.text = testo
+	l.add_theme_font_override("font", FONT_STENCIL if stencil else FONT_TECNICO)
 	l.add_theme_font_size_override("font_size", dimensione)
 	l.add_theme_color_override("font_color", colore)
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	l.add_theme_constant_override("outline_size", 3)
 	l.add_theme_constant_override("shadow_offset_x", 2)
 	l.add_theme_constant_override("shadow_offset_y", 2)
 	return l
@@ -290,7 +305,8 @@ func _pulsante(testo: String, pos: Vector2, dim: Vector2, primario: bool) -> But
 	b.text = testo
 	b.position = pos
 	b.size = dim
-	b.add_theme_font_size_override("font_size", 34 if primario else 19)
+	b.add_theme_font_override("font", FONT_STENCIL)
+	b.add_theme_font_size_override("font_size", 32 if primario else 17)
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.45))
@@ -316,11 +332,11 @@ func _pulsante(testo: String, pos: Vector2, dim: Vector2, primario: bool) -> But
 
 func _costruisci_ui() -> void:
 	# Titolo
-	var sopratitolo := _etichetta("[ TACTICAL  SQUAD  WARFARE ]", 17, OTTONE)
+	var sopratitolo := _etichetta("[ T A C T I C A L   S Q U A D   W A R F A R E ]", 16, OTTONE)
 	sopratitolo.position = Vector2(52, 44)
 	add_child(sopratitolo)
-	var titolo := _etichetta("WAR OR DEATH", 84)
-	titolo.position = Vector2(46, 66)
+	var titolo := _etichetta("WAR OR DEATH", 72, TESTO, true)
+	titolo.position = Vector2(46, 74)
 	titolo.add_theme_color_override("font_outline_color", Color(0.03, 0.035, 0.02))
 	titolo.add_theme_constant_override("outline_size", 10)
 	add_child(titolo)
@@ -333,36 +349,33 @@ func _costruisci_ui() -> void:
 	firma.position = Vector2(52, 182)
 	add_child(firma)
 
-	# Pannello note versione (destra)
+	# Pannello radio (destra): niente descrizione (richiesta Nicholas
+	# 22/12/2026), solo equipaggiamento vero e registro telegrafico.
 	var pannello_note := _pannello(Vector2(852, 44), Vector2(376, 400))
+	_pannello_radio = pannello_note
 	_viti(Rect2(852, 44, 376, 400))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	pannello_note.add_child(vb)
-	# Testata radio: griglia altoparlante, manopole, LED (disegnata dall'overlay).
+	# Testata radio: griglia grande, manopole, LED, levetta (overlay).
 	var testata := Control.new()
-	testata.custom_minimum_size = Vector2(330, 66)
+	testata.custom_minimum_size = Vector2(330, 96)
 	testata.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(testata)
-	vb.add_child(_etichetta("▸ NOTE DELLA BUILD", 16, OTTONE))
-	_lbl_installata = _etichetta("Installata:  %s" % String(_versione_locale.get("tag", "nessuna")), 17)
+	var modello := _etichetta("RT-97 · RADIO DA CAMPO", 15, SABBIA, true)
+	modello.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(modello)
+	_lbl_installata = _etichetta("Installata:  %s" % String(_versione_locale.get("tag", "nessuna")), 17, Color(0.98, 0.97, 0.90))
 	vb.add_child(_lbl_installata)
-	_lbl_disponibile = _etichetta("Ultima build:  controllo...", 17, TESTO_FIOCO)
+	_lbl_disponibile = _etichetta("Ultima build:  controllo...", 17, SABBIA)
 	vb.add_child(_lbl_disponibile)
-	var sep := ColorRect.new()
-	sep.color = Color(0.62, 0.58, 0.42, 0.45)
-	sep.custom_minimum_size = Vector2(330, 2)
-	vb.add_child(sep)
-	_note = RichTextLabel.new()
-	_note.bbcode_enabled = false
-	_note.fit_content = false
-	_note.scroll_active = true
-	_note.custom_minimum_size = Vector2(330, 168)
-	_note.add_theme_font_size_override("normal_font_size", 16)
-	_note.add_theme_color_override("default_color", TESTO)
-	_note.add_theme_stylebox_override("normal", _stile(Color(0, 0, 0, 0), Color.TRANSPARENT, 0))
-	_note.text = "Controllo in corso..."
-	vb.add_child(_note)
+	# Strumenti: S-meter, batteria, selettore canale (disegnati dall'overlay).
+	var strumenti := Control.new()
+	strumenti.custom_minimum_size = Vector2(330, 84)
+	strumenti.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(strumenti)
+	_registro = _etichetta("> CANALE APERTO\n> IN ATTESA ORDINI", 14, Color(0.62, 0.85, 0.42))
+	vb.add_child(_registro)
 
 	# Pannello stato (basso, largo)
 	var pannello_stato := _pannello(Vector2(48, 548), Vector2(1184, 128))
@@ -411,6 +424,8 @@ func _costruisci_ui() -> void:
 	# Dettagli radio militare sopra i pannelli (richiesta Nicholas 22/12/2026):
 	# griglia, quadrante frequenza, manopole, LED, targhette, antenna, PTT.
 	_radio = RadioOverlay.new()
+	_radio.font_stencil = FONT_STENCIL
+	_radio.font_tecnico = FONT_TECNICO
 	_radio.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_radio)
@@ -427,6 +442,8 @@ class RadioOverlay:
 	var tempo := 0.0
 	var stato := "avvio"
 	var progresso := 0.0
+	var font_stencil: Font
+	var font_tecnico: Font
 
 	const OLIVA := Color(0.16, 0.19, 0.09)
 	const OLIVA_CHIARO := Color(0.30, 0.35, 0.17)
@@ -451,6 +468,7 @@ class RadioOverlay:
 				return Color(0.95, 0.30, 0.20)
 
 	func _vite(centro: Vector2, angolo: float) -> void:
+		draw_circle(centro + Vector2(1.2, 1.8), 6.0, Color(0, 0, 0, 0.55))
 		draw_circle(centro, 6.0, Color(0.03, 0.03, 0.025, 0.9))
 		draw_circle(centro, 5.0, Color(0.52, 0.50, 0.40))
 		draw_arc(centro, 5.0, 0, TAU, 24, Color(0.78, 0.74, 0.58), 1.2)
@@ -465,22 +483,56 @@ class RadioOverlay:
 		_vite(rect.position + Vector2(rect.size.x - m, rect.size.y - m), 2.8)
 
 	func _piastra(rect: Rect2, riempimento: Color) -> void:
-		draw_rect(rect.grow(1.5), Color(0, 0, 0, 0.55))
-		draw_rect(rect, riempimento)
+		# Metallo oliva usurato: ombra portata, gradiente verticale, bordi
+		# consumati chiari, graffi deterministici, sporco agli angoli.
+		draw_rect(rect.grow(2.0).grow_side(SIDE_BOTTOM, 3.0), Color(0, 0, 0, 0.55))
+		for i in 12:
+			var t := float(i) / 11.0
+			var c := riempimento.lerp(Color(0, 0, 0, riempimento.a), t * 0.35)
+			c = c.lerp(Color(1, 0.98, 0.88, riempimento.a), (1.0 - t) * 0.06)
+			draw_rect(Rect2(rect.position.x, rect.position.y + rect.size.y * t,
+				rect.size.x, rect.size.y / 11.0 + 1.0), c)
 		draw_rect(rect, Color(KAKI, 0.55), false, 1.5)
-		draw_line(rect.position + Vector2(2, 2), rect.position + Vector2(rect.size.x - 2, 2),
-			Color(1, 1, 1, 0.10), 1.5)
+		draw_line(rect.position + Vector2(2, 1.5), rect.position + Vector2(rect.size.x - 2, 1.5),
+			Color(1, 1, 1, 0.16), 1.5)
+		draw_line(rect.position + Vector2(1.5, 2), rect.position + Vector2(1.5, rect.size.y - 2),
+			Color(1, 1, 1, 0.07), 1.5)
+		draw_line(rect.position + Vector2(2, rect.size.y - 1.5),
+			rect.position + Vector2(rect.size.x - 2, rect.size.y - 1.5), Color(0, 0, 0, 0.5), 2.0)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(rect.position.x * 7.0 + rect.position.y * 13.0 + rect.size.x)
+		for i in 14:
+			var gx := rect.position.x + rng.randf() * rect.size.x
+			var gy := rect.position.y + rng.randf() * rect.size.y
+			var lung := rng.randf_range(6.0, 30.0)
+			var ang := rng.randf_range(-0.25, 0.25)
+			draw_line(Vector2(gx, gy), Vector2(gx + cos(ang) * lung, gy + sin(ang) * lung),
+				Color(0.85, 0.83, 0.68, rng.randf_range(0.05, 0.16)), 1.0)
+		for angolo in [rect.position, rect.position + Vector2(rect.size.x, 0),
+				rect.position + Vector2(0, rect.size.y), rect.position + rect.size]:
+			draw_circle(angolo, 16.0, Color(0, 0, 0, 0.10))
+			draw_circle(angolo, 8.0, Color(0, 0, 0, 0.12))
 
 	func _griglia(rect: Rect2) -> void:
-		_piastra(rect, Color(0.09, 0.10, 0.06))
-		var righe := 5
+		# Griglia altoparlante con profondita': incasso scuro, fori con
+		# luce sotto e ombra sopra, rete metallica fine.
+		_piastra(rect, Color(0.07, 0.08, 0.05))
+		var interno := rect.grow(-7.0)
+		draw_rect(interno, Color(0.015, 0.02, 0.012))
+		draw_rect(interno, Color(0, 0, 0, 0.8), false, 2.0)
+		var colonne := int(interno.size.x / 11.0)
+		var righe := int(interno.size.y / 11.0)
 		for r in righe:
-			var y := rect.position.y + 9.0 + float(r) * (rect.size.y - 18.0) / float(righe - 1)
-			draw_line(Vector2(rect.position.x + 10, y + 1.5),
-				Vector2(rect.position.x + rect.size.x - 10, y + 1.5), Color(0.45, 0.46, 0.33, 0.9), 3.0)
-			draw_line(Vector2(rect.position.x + 10, y),
-				Vector2(rect.position.x + rect.size.x - 10, y), FUMO, 3.4)
+			for c in colonne:
+				var centro := interno.position + Vector2(6.0 + float(c) * 11.0, 6.0 + float(r) * 11.0)
+				draw_circle(centro + Vector2(0, 1.2), 3.1, Color(0.42, 0.43, 0.31, 0.85))
+				draw_circle(centro, 3.1, Color(0.0, 0.0, 0.0))
+				draw_arc(centro, 3.1, PI * 0.15, PI * 0.85, 10, Color(0.65, 0.64, 0.48, 0.7), 1.0)
+		draw_line(interno.position + Vector2(8, interno.size.y - 4),
+			interno.position + Vector2(interno.size.x * 0.4, 4), Color(1, 1, 1, 0.05), 10.0)
 		_vite(rect.position + Vector2(7, 7), 0.4)
+		_vite(rect.position + Vector2(rect.size.x - 7, 7), 1.7)
+		_vite(rect.position + Vector2(7, rect.size.y - 7), 2.9)
 		_vite(rect.position + Vector2(rect.size.x - 7, rect.size.y - 7), 2.4)
 
 	func _manopola(centro: Vector2, raggio: float, rotazione: float) -> void:
@@ -493,6 +545,13 @@ class RadioOverlay:
 			draw_line(centro + d * (raggio - 2.5), centro + d * (raggio + 1.5),
 				Color(0.42, 0.43, 0.34), 2.0)
 		draw_circle(centro, raggio - 3.0, OLIVA_CHIARO)
+		draw_arc(centro, raggio - 5.0, PI * 0.9, PI * 1.9, 24, Color(1, 1, 1, 0.20), 3.0)
+		draw_arc(centro, raggio - 5.0, -PI * 0.1, PI * 0.9, 24, Color(0, 0, 0, 0.35), 3.0)
+		for i in 18:
+			var a2 := float(i) / 18.0 * TAU
+			var d2 := Vector2(cos(a2), sin(a2))
+			draw_line(centro + d2 * (raggio * 0.55), centro + d2 * (raggio - 6.0),
+				Color(0, 0, 0, 0.18), 1.6)
 		draw_arc(centro, raggio - 3.0, 0, TAU, 40, Color(KAKI, 0.7), 1.5)
 		draw_circle(centro, raggio * 0.38, GUN)
 		var ago := Vector2(cos(rotazione), sin(rotazione))
@@ -502,7 +561,8 @@ class RadioOverlay:
 	func _led(centro: Vector2, raggio: float) -> void:
 		var c := _colore_led()
 		var pulsa := 0.72 + 0.28 * sin(tempo * 3.2)
-		draw_circle(centro, raggio + 5.0, Color(c, 0.16 * pulsa))
+		draw_circle(centro, raggio + 10.0, Color(c, 0.07 * pulsa))
+		draw_circle(centro, raggio + 5.0, Color(c, 0.18 * pulsa))
 		draw_circle(centro, raggio + 1.8, GUN)
 		draw_circle(centro, raggio, Color(c, pulsa))
 		draw_circle(centro + Vector2(-raggio * 0.3, -raggio * 0.3), raggio * 0.32,
@@ -521,15 +581,15 @@ class RadioOverlay:
 		_piastra(rect, Color(0.10, 0.11, 0.07, 0.96))
 		_vite(rect.position + Vector2(8, rect.size.y / 2), 0.9)
 		_vite(rect.position + Vector2(rect.size.x - 8, rect.size.y / 2), 2.2)
-		var font := get_theme_default_font()
-		var larghezza := font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var font: Font = font_stencil if font_stencil else get_theme_default_font()
+		var larghezza := font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		draw_string(font, rect.position + Vector2((rect.size.x - larghezza) / 2.0, rect.size.y / 2 + 4.5),
-			testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, colore)
+			testo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, colore)
 
 	func _quadrante(rect: Rect2) -> void:
 		# Finestra frequenza: LCD verde militare, tacche, ago sul progresso.
 		_piastra(rect, LCD)
-		var font := get_theme_default_font()
+		var font: Font = font_tecnico if font_tecnico else get_theme_default_font()
 		draw_string(font, rect.position + Vector2(10, 16), "CANALE  BUILD",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(LCD_TESTO, 0.75))
 		var x0 := rect.position.x + 14.0
@@ -566,9 +626,16 @@ class RadioOverlay:
 		draw_circle(base_antenna, 9.0, GUN)
 		draw_circle(base_antenna, 5.5, OLIVA_CHIARO)
 		var punta := Vector2(1252, 6)
-		draw_line(base_antenna, punta, Color(0.55, 0.55, 0.46), 3.5)
-		draw_line(base_antenna.lerp(punta, 0.55), punta, Color(0.72, 0.71, 0.60), 2.2)
+		draw_line(base_antenna + Vector2(2, 2), punta + Vector2(2, 2), Color(0, 0, 0, 0.4), 4.0)
+		draw_line(base_antenna, base_antenna.lerp(punta, 0.38), Color(0.42, 0.42, 0.34), 5.0)
+		draw_line(base_antenna.lerp(punta, 0.36), base_antenna.lerp(punta, 0.72), Color(0.58, 0.57, 0.46), 3.4)
+		draw_line(base_antenna.lerp(punta, 0.70), punta, Color(0.78, 0.76, 0.63), 2.2)
+		for f in [0.38, 0.72]:
+			draw_circle(base_antenna.lerp(punta, f), 3.6, GUN)
+			draw_arc(base_antenna.lerp(punta, f), 3.6, 0, TAU, 16, Color(KAKI, 0.8), 1.2)
+		draw_circle(punta + Vector2(1, 1.5), 4.5, Color(0, 0, 0, 0.45))
 		draw_circle(punta, 4.5, AMBRA)
+		draw_circle(punta + Vector2(-1.4, -1.4), 1.6, Color(1, 1, 1, 0.8))
 		# Cavo a spirale pulito tra pannello note e pannello stato.
 		var punti := PackedVector2Array()
 		for i in 41:
@@ -578,21 +645,53 @@ class RadioOverlay:
 			punti.append(p)
 		draw_polyline(punti, Color(0.04, 0.04, 0.03, 0.9), 4.5)
 		draw_polyline(punti, Color(0.30, 0.31, 0.23, 0.9), 1.6)
-		# Testata radio pannello note: griglia, manopole, LED, levetta.
-		_griglia(Rect2(874, 62, 152, 52))
-		_manopola(Vector2(1066, 88), 21.0, -2.2 + progresso / 100.0 * 2.6 + sin(tempo * 0.4) * 0.05)
-		_manopola(Vector2(1122, 88), 15.0, 0.8)
-		_led(Vector2(1166, 72), 6.0)
-		_levetta(Rect2(1148, 90, 40, 28), stato != "errore")
+		# Testata radio: griglia grande, manopole, LED, levetta.
+		_griglia(Rect2(872, 60, 176, 84))
+		_manopola(Vector2(1092, 102), 27.0, -2.2 + progresso / 100.0 * 2.6 + sin(tempo * 0.4) * 0.05)
+		_manopola(Vector2(1156, 102), 19.0, 0.8)
+		_led(Vector2(1196, 70), 6.5)
+		_levetta(Rect2(1178, 96, 42, 30), stato != "errore")
+		_targhetta(Rect2(1062, 56, 66, 20), "VOL", SABBIA)
 		# Display frequenza intorno alle versioni installata/disponibile.
-		var display := Rect2(868, 164, 344, 68)
-		draw_rect(display, Color(LCD, 0.35))
+		var display := Rect2(868, 196, 344, 64)
+		draw_rect(display.grow(1.5), Color(0, 0, 0, 0.55))
+		draw_rect(display, Color(LCD, 0.16))
 		draw_rect(display, Color(KAKI, 0.65), false, 1.5)
 		for i in 11:
 			var x := display.position.x + 12.0 + float(i) * (display.size.x - 24.0) / 10.0
 			draw_line(Vector2(x, display.position.y + display.size.y - 8),
 				Vector2(x, display.position.y + display.size.y - 3), Color(LCD_TESTO, 0.55), 1.5)
-		_targhetta(Rect2(1022, 152, 132, 20), "FREQ · BUILD", SABBIA)
+		draw_line(display.position + Vector2(18, display.size.y - 5),
+			display.position + Vector2(display.size.x * 0.42, 5), Color(1, 1, 1, 0.08), 13.0)
+		# Strumenti: S-meter a barre, batteria, selettore canale.
+		var font_t: Font = font_tecnico if font_tecnico else get_theme_default_font()
+		var smeter := Rect2(872, 282, 196, 62)
+		_piastra(smeter, Color(0.08, 0.09, 0.055))
+		draw_string(font_t, smeter.position + Vector2(10, 16), "SEGNALE RX",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(SABBIA, 0.85))
+		var livello := 0.82 if stato == "aggiornato" else (0.55 + 0.3 * sin(tempo * 2.1) if stato in ["scarico", "controllo", "installo"] else 0.35)
+		for i in 10:
+			var bx := smeter.position.x + 12.0 + float(i) * 17.5
+			var bh := 8.0 + float(i) * 2.6
+			var accesa := float(i) / 10.0 < livello
+			var col := (Color(0.55, 0.85, 0.38) if i < 7 else OTTONE) if accesa else Color(0.16, 0.17, 0.12)
+			draw_rect(Rect2(bx, smeter.position.y + 52.0 - bh, 12.0, bh), col)
+		var batteria := Rect2(1084, 282, 128, 62)
+		_piastra(batteria, Color(0.08, 0.09, 0.055))
+		draw_string(font_t, batteria.position + Vector2(10, 16), "BATTERIA",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(SABBIA, 0.85))
+		for i in 5:
+			var bx2 := batteria.position.x + 12.0 + float(i) * 21.0
+			draw_rect(Rect2(bx2, batteria.position.y + 26.0, 16.0, 24.0),
+				Color(0.55, 0.85, 0.38) if i < 4 else Color(0.16, 0.17, 0.12))
+		draw_rect(Rect2(batteria.position.x + 117.0, batteria.position.y + 33.0, 5.0, 10.0), KAKI)
+		# Registro trasmissioni: cornice display sotto le righe telegrafiche.
+		var registro_rect := Rect2(868, 366, 344, 62)
+		draw_rect(registro_rect, Color(LCD, 0.14))
+		draw_rect(registro_rect, Color(KAKI, 0.45), false, 1.2)
+		draw_line(registro_rect.position + Vector2(14, registro_rect.size.y - 4),
+			registro_rect.position + Vector2(registro_rect.size.x * 0.36, 4), Color(1, 1, 1, 0.06), 10.0)
+		_targhetta(Rect2(1096, 370, 104, 20), "REGISTRO TX", SABBIA)
 		# Pannello stato: quadrante, manopole, levetta, LED.
 		_quadrante(Rect2(946, 560, 266, 62))
 		_manopola(Vector2(982, 650), 16.0, -1.4 + progresso / 100.0 * 2.2)
@@ -632,7 +731,7 @@ class RadioOverlay:
 func _mostra_demo() -> void:
 	_lbl_installata.text = "Installata:  build-20261221-2330"
 	_lbl_disponibile.text = "Ultima build:  build-20261222-0108"
-	_note.text = "Menù principale degno di Steam con la canzone di Nicholas, operatori riconoscibili per ruolo e base di Luca: magazzino notturno, uffici, nebbia di guerra.\n\nIl launcher scarica e installa da solo ogni nuova build: niente più zip a mano."
+	_aggiorna_registro("BUILD RILEVATA")
 	_btn_aggiorna.visible = true
 	_imposta_stato("scarico", "Scarico la nuova build...", "build-20261222-0108  -  non chiudere il launcher.")
 	_barra.value = 62

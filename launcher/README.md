@@ -78,3 +78,7 @@ godot --headless --path launcher --script tests/verifica_launcher.gd
 
 Export Windows: preset "Windows Launcher" (exe singolo, pck
 incorporato) in `export_presets.cfg`.
+
+Font (SIL Open Font License 1.1, licenze in `assets/font/`):
+Black Ops One (stencil militare, titolo/targhette/pulsanti) e
+Share Tech Mono (strumentazione, numeri/stati/display).
