@@ -308,7 +308,7 @@ func _finito() -> bool: return battle != null and _my_turn() and battle.living(v
 ## Scritte che una modalita puo cambiare: [grande, piccola] nella barra del turno e nel pulsante in basso.
 func _testo_turno() -> Array: return ["TURNO " + TEAM[battle.current_team], modo]
 func _testo_fine() -> Array: return ["FINE TURNO", "SPAZIO"]
-func _colore_turno() -> Color: return Stile.SQUADRA[battle.current_team]
+func _colore_turno() -> Color: return Stile.SQUADRA[battle.current_team if battle != null else 0]
 
 func _draw_title() -> void:
 	if battle == null: return

@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-22 21:40 - Cooperativa Locale (v0.14)
+### 2026-12-22 21:13 - Cooperativa Locale (v0.14)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/coop-locale`
 - **Cosa e cambiato**: dal menu si apre la Cooperativa Locale. Una finestra chiede i due nomi (restano salvati), poi si gioca in due nella stessa squadra contro il computer: un soldato a testa a ruota, il computer dopo tutti e cinque. Finche non ha agito si puo cambiare soldato; dopo la prima azione quel soldato resta a chi lo ha scelto, fino a PASSA o ad azioni finite. A ogni round comincia l'altro (scelta di Claude: con cinque soldati uno ne muove 3 e l'altro 2).
