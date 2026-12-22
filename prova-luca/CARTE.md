@@ -1,6 +1,6 @@
 # Il gioco: carte, vita per ruolo e scudo
 
-Dal 22/12/2026 questa è **la** partita (scelta di Luca): dal menu si apre con GIOCA o 2 GIOCATORI. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
+Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch** (Nicholas) e nel menu e la prima voce. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
 
 ## Regole
 

@@ -10,4 +10,4 @@ Ultimo numero usato: 9
 5. [impostazioni] Schermo intero e limite a 180 FPS da provare su Windows. (Luca)
 6. [operatori] Abilita speciali dei 5 ruoli: rimandate. Prima bilanciare la pistola curativa del medico. (Nicholas e Luca)
 7. [mappe] Prima mappa vera: dimensioni, magazzino, uffici, porte. (Nicholas e Luca)
-8. [regole] Coop: due umani nella stessa squadra contro il computer, o altro. (Nicholas e Luca)
+8. [regole] Cooperativa Locale e Cooperativa Online (nel menu dalla v0.13, IN ARRIVO): due umani nella stessa squadra contro il computer, o altro; come si dividono i 5 operatori. - senza questo non si costruiscono (Nicholas e Luca)

@@ -307,7 +307,7 @@ func _finito() -> bool: return battle != null and _my_turn() and battle.living(v
 func _draw_title() -> void:
 	if battle == null: return
 	var c: Color = Stile.SQUADRA[battle.current_team]; var m := title.size.x / 2; Stile.fascia(title, Rect2(0, -2, title.size.x, 60), c, 26.0)
-	Stile.scrivi(title, Stile.TITOLI, "TURNO " + TEAM[battle.current_team], Vector2(44, 38), 27, c)
+	Stile.scrivi(title, Stile.TITOLI, "TURNO " + TEAM[battle.current_team], Vector2(44, 33), 27, c); Stile.scrivi(title, Stile.PIANO, "DeathMatch", Vector2(45, 51), 14, Stile.GRIGIO)
 	var n := str(battle.round_number); var su := " / %d" % round_max; var ln := Stile.largo(Stile.TITOLI, n, 34); var ls := Stile.largo(Stile.PIANO, su, 17); var x := title.size.x - 44 - ln - ls
 	title.draw_line(Vector2(m + 32, 14), Vector2(m + 32, 44), Color(1, 1, 1, 0.16), 1.0); Stile.scrivi(title, Stile.PIANO, "ROUND", Vector2(x - 66, 36), 16, Stile.GRIGIO)
 	Stile.scrivi(title, Stile.TITOLI, n, Vector2(x, 41), 34, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, su, Vector2(x + ln, 40), 17, Stile.GRIGIO)
@@ -347,7 +347,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Contro il computer", start.bind(true)); _button("Due giocatori, stesso PC", start.bind(false)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Ricomincia DeathMatch" if resume else ("DeathMatch" if battle == null else "Rigioca DeathMatch"), start.bind(true)); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
 	var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); cover_box.add_child(l); return l

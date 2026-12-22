@@ -28,7 +28,7 @@ func _altrove() -> void:
 	m.free(); Engine.max_fps = 0
 	g = load("res://partita/partita_base.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
 	ok("partita normale: tiene i 60 scelti nel menu", Engine.max_fps == 60)
-	await click(bottone("Contro il computer")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("partita normale: si apre dalla pausa", g.impostazioni.visible)
+	await click(bottone("DeathMatch")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("partita normale: si apre dalla pausa", g.impostazioni.visible)
 	await click(g.impostazioni._voci.fine); ok("partita normale: torna alla pausa", not g.impostazioni.visible and g.cover.visible); g.free()
 func _init() -> void: _run()
 func _run() -> void:
@@ -52,6 +52,6 @@ func _run() -> void:
 	var e := InputEventKey.new(); e.keycode = KEY_ESCAPE; e.pressed = true; root.push_input(e, true); await process_frame; ok("Esc chiude solo le impostazioni", not s.visible and g.cover.visible)
 	var due := Impostazioni.new(); root.add_child(due); ok("scelte ricordate", due.valori == s.valori and due.valori.fps == 30 and due.valori.risoluzione == 75)
 	var c := ConfigFile.new(); c.set_value("grafica", "fps", "boh"); c.set_value("grafica", "ombre", 99); c.save(F); due = Impostazioni.new(); root.add_child(due); ok("file rovinato: valori validi", due.valori.fps == 180 and due.valori.ombre == 2)
-	await click(bottone("Contro il computer")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("si apre anche dalla pausa", s.visible); await click(s._voci.fine); ok("Indietro torna alla pausa", not s.visible and g.cover.visible)
+	await click(bottone("DeathMatch")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("si apre anche dalla pausa", s.visible); await click(s._voci.fine); ok("Indietro torna alla pausa", not s.visible and g.cover.visible)
 	g.free(); await _altrove()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); print("ERRORI ", bad); quit(bad)

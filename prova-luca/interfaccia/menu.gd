@@ -85,6 +85,41 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	parent.add_child(b)
 	return b
 
+## La modalita principale: piu grande delle altre voci, col carattere delle carte.
+func _modalita(nome: String, sotto: String, parent: Node) -> Button:
+	var b := _button(nome, parent, func() -> void: Musica.vai_partita(true))
+	b.custom_minimum_size.y = 86
+	b.add_theme_font_override("font", Stile.TITOLI)
+	b.add_theme_font_size_override("font_size", 36)
+	b.add_theme_color_override("font_color", ORANGE)
+	b.add_theme_stylebox_override("normal", _style(Color(0.08, 0.05, 0.02, 0.86), Color(ORANGE, 0.75), 2))
+	for s in ["normal", "hover", "focus", "pressed"]: ## il nome sta in alto, sotto resta il posto per la riga piccola
+		b.get_theme_stylebox(s).content_margin_top = 8
+		b.get_theme_stylebox(s).content_margin_bottom = 32
+	var l := _label(sotto, 16, ICE, b)
+	l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	l.offset_left = 16
+	l.offset_top = -34
+	return b
+
+## Modalita decisa ma non ancora costruita: si vede, non si preme.
+func _in_arrivo(nome: String, parent: Node) -> void:
+	var b := _button(nome, parent, func() -> void: pass)
+	b.disabled = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.69, 0.78))
+	b.add_theme_stylebox_override("disabled", _style(Color(0.02, 0.04, 0.07, 0.6), Color(0.22, 0.30, 0.40, 0.7)))
+	b.get_theme_stylebox("disabled").content_margin_top = 8
+	b.get_theme_stylebox("disabled").content_margin_bottom = 8
+	var l := _label("IN ARRIVO", 14, ORANGE, b)
+	l.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	l.offset_left = -110
+	l.offset_top = 0
+	l.offset_bottom = 0
+	l.offset_right = -14
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
 func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
@@ -126,8 +161,9 @@ func _build_ui() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(1, 6)
 	col.add_child(spacer)
-	first_btn = _button("▶   GIOCA  vs CPU", col, func() -> void: Musica.vai_partita(true))
-	_button("👥  2 GIOCATORI  ·  stesso PC", col, func() -> void: Musica.vai_partita(false))
+	first_btn = _modalita("DeathMatch", "La tua squadra contro il computer", col)
+	_in_arrivo("Cooperativa Locale", col)
+	_in_arrivo("Cooperativa Online", col)
 	_button("?    COME SI GIOCA", col, _show_help)
 	_button("⚙   OPZIONI", col, _show_options)
 	_button("★   CREDITI", col, _show_credits)

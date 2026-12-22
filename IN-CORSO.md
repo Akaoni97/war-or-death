@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Menu e modalita: `interfaccia/menu.gd`, `partita/partita.gd` e `partita_carte.gd` (solo menu di pausa/fine), `tests/prova_menu.gd`, `prova_partite.gd`, `prova_interfaccia.gd`, `prova_comandi.gd`, `carte/carte.gd` (versione) | claude/deathmatch | In corso 22/12/2026 | DeathMatch modalita principale, via GIOCA e 2 GIOCATORI, voci Cooperativa Locale e Online |
 
 ## Decisioni prese
 

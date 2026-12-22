@@ -20,6 +20,11 @@ func _init() -> void:
 	for n in menu.find_children("*", "Button", true, false):
 		if "BOZZA" in n.text: bozza = true
 	assert(not bozza, "il gioco e uno solo: niente voce BOZZA nel menu")
+	var voci := {}
+	for n in menu.find_children("*", "Button", true, false): voci[n.text] = n
+	for via in voci: assert(not "GIOCA  " in via and not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
+	assert(voci.has("DeathMatch") and not voci["DeathMatch"].disabled and menu.first_btn == voci["DeathMatch"], "DeathMatch deve essere la prima voce")
+	for c in ["Cooperativa Locale", "Cooperativa Online"]: assert(voci.has(c) and voci[c].disabled, c + " deve vedersi ma non partire")
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
 		await process_frame
@@ -42,6 +47,6 @@ func _init() -> void:
 	await process_frame
 	assert(partita.battle != null, "partita non partita da pending")
 	assert(musica.pending == -1, "pending non consumato")
-	assert(partita.battle is BattagliaCarte and not partita.cover.visible, "GIOCA deve aprire subito la partita con le carte")
+	assert(partita.battle is BattagliaCarte and not partita.cover.visible, "DeathMatch deve aprire subito la partita con le carte")
 	print("VERIFICA MENU OK: voci=", buttons, " volume=", musica.volume)
 	quit(0)

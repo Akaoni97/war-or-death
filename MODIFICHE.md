@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:05 - DeathMatch e la modalita principale (v0.13)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/deathmatch`
+- **Cosa e cambiato**: la prima voce del menu e DeathMatch (squadra contro il computer). Tolte GIOCA e 2 GIOCATORI. Si vedono Cooperativa Locale e Cooperativa Online, segnate IN ARRIVO e non premibili. Il nome si legge anche nella barra del turno e nei menu di pausa e fine partita. Regole e numeri uguali.
+- **File/aree**: `interfaccia/menu.gd`, `partita/partita.gd`, `partita/partita_carte.gd`, `carte/carte.gd` (versione), `CARTE.md`, `tests/prova_menu.gd`, `tests/prova_impostazioni.gd`
+- **Test**: tutte le prove di `crea_build.sh` e `prova_comandi` con click veri; menu, partita e pausa guardati in schermata.
+- **Da provare**: il menu sul vostro schermo.
+- **Note/rischi**: la partita in due uno contro uno sullo stesso PC non si apre piu da nessun menu, ma il codice resta (`start(false)`). Come funzionano le cooperative e la voce 8 di `SOSPESI.md`.
+
 ### 2026-12-22 20:41 - File del gioco in cartelle per area (v0.12)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR "File del gioco in cartelle per area (v0.12)"

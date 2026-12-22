@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.13 - 22/12/2026 - DeathMatch
+
+- La modalità principale si chiama DeathMatch ed è la prima voce del menu: la tua squadra contro il computer.
+- GIOCA e 2 GIOCATORI non ci sono più. Al loro posto si vedono Cooperativa Locale e Cooperativa Online, in arrivo.
+- Il nome si legge anche in partita, sotto il turno, e nel menu di pausa.
+
 ## v0.12 - 22/12/2026 - file in ordine
 
 - Per chi gioca non cambia niente: i file del gioco sono divisi in cartelle per area.

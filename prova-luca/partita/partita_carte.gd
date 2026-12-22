@@ -33,7 +33,7 @@ static func crea_cpu(t: int) -> CpuCarte: return CpuCarte.new(t, make_cpu(t).pat
 func _ready() -> void:
 	for c in Carte.CASSE: _segna(c)
 	super()
-	if battle == null: _menu("WAR OR DEATH", "%s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
+	if battle == null: _menu("DEATHMATCH", "%s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
 
 
 func _segna(c: Vector2i) -> void:
