@@ -51,6 +51,10 @@ void fragment() {
 			if (p.x < 7.7 && p.y > 7.0 && p.y < 9.0) c = mix(c, mix(vec3(0.6, 0.41, 0.03), vec3(0.03), step(0.5, fract((p.x + p.y) * 2.2))), 0.8 * step(0.35, n + 0.25 * g2));
 		} else if (zone == 2) { vec2 t = floor(p * 2.0); c = mix(vec3(0.20, 0.24, 0.23), vec3(0.32, 0.34, 0.31), mod(t.x + t.y, 2.0)) * (0.7 + 0.5 * n); r = 0.3 + 0.3 * n;
 		} else if (zone == 3) { c = vec3(0.10, 0.13, 0.17) * (0.7 + 0.5 * n) * (0.8 + 0.4 * vn(p * 60.0)); vec2 t = floor(p * 2.0); c *= 0.9 + 0.2 * mod(t.x + t.y, 2.0); r = 0.97;
+		} else if (zone == 5) { c = vec3(0.055, 0.115, 0.06) * (0.55 + 0.9 * n) * (0.8 + 0.45 * g2); r = 0.95;
+			c *= 0.75 + 0.25 * smoothstep(0.4, 0.7, fbm(p * 2.3 + 9.0));
+		} else if (zone == 6) { c = vec3(0.20, 0.205, 0.21) * (0.6 + 0.7 * n) * (0.88 + 0.24 * g2); r = 0.8;
+			vec2 sl = abs(fract(p - 0.5) - 0.5); c *= 0.72 + 0.28 * smoothstep(0.0, 0.035, 0.5 - max(sl.x, sl.y));
 		} else { vec2 t = abs(fract(p * 2.0) - 0.5); c = vec3(0.24, 0.26, 0.28) * (0.8 + 0.3 * n) * (0.4 + 0.6 * step(max(t.x, t.y), 0.475)); r = 0.35; m = 0.4; }
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed);
 		c = mix(c, c * 0.35 + vec3(0.03), gl * 0.65 * grid);

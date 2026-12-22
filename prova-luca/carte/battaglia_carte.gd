@@ -28,9 +28,9 @@ var _droni: Array[Array] = [[], []]
 var _posti: Dictionary[Vector2i, int] = {}                     # dove possono arrivare i rifornimenti
 
 
-func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0) -> void:
+func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Array = Carte.CASSE) -> void:
 	super(b, us, sd, first)
-	for c in Carte.CASSE: casse[c] = true
+	for c in casse_mappa: casse[c] = true
 	for t in 2:
 		for id: int in Carte.ELENCO:
 			for k in Carte.COPIE: mazzi[t].append(id)

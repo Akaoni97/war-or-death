@@ -13,8 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael | Seconda mappa citta semidistrutta GRANDE 48x36 (foto Nicholas 22/12 21:15, 'falla molto grande, usa tantissima estensione' 21:19): nuovo `prova-luca/mappe/mappa_citta.gd` (+.uid), `prova-luca/mappe/mappa.gd` (dimensione/partenze/casse per mappa), hook selezione `prova-luca/partita/partita.gd`, `partita_carte.gd`, `partita/camera.gd`, `prova-luca/carte/battaglia_carte.gd` (casse per mappa), nuovo `prova-luca/tests/prova_mappa_citta.gd` (+.uid), `MODIFICHE.md`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd` (solo numero versione). `menu.gd`/`menu.tscn` NON toccati (PR #27 tavolo di guerra in merge parallelo) | kael/mappa-citta | In corso 22/12/2026 | Quartiere intero dalle foto: magazzino grande sinistra, strada curva, diagonali, palazzine file diagonali, parco centrale, incrocio basso; interni combattibili, veicoli distrutti, niente nomi reali. Simmetria rotazionale per bilanciamento |
-| Kael | Menu principale immagine tavolo di guerra: `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (+.import), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `prova-luca/VERSIONI.md` | kael/menu-tavolo-guerra | In corso 22/12/2026 | Scelta Nicholas 22/12 21:01 stile C senza scritta black ops, immagine intera e placche cliccabili. Funzioni v0.13 invariate: DeathMatch, cooperative in arrivo, aiuto/opzioni/crediti/esci |
 
 ## Decisioni prese
 
