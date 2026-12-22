@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 19:39 - Release build-20261222-1939: interfaccia v0.10 nel launcher
+- **Chi**: Nicholas (ok pubblicazione 19:33) + Kael
+- **PR/commit**: export da main `4573875` (PR #22 interfaccia v0.10; main poi avanzato PR #21 solo docs/preset), release `build-20261222-1939`
+- **Cosa e cambiato**: interfaccia nuova nello stile delle carte nel launcher: ritratti, vita/azioni/carte in mano, barra turno, FINE TURNO pulsante, menu pausa/fine partita, FPS e grafica in tutti i menu, fix Impostazioni bozza carte.
+- **Test**: Godot 4.8 verdi interfaccia/regole/partite/carte/carte_schermo/impostazioni/audio/effetti/ruoli, verifica_menu OK, smoke exit 0; pck verificato stile/ritratti/menu/bozza/audio/mp3.
+- **Da provare**: leggibilita interfaccia e FPS grafica integrata (MANUAL TEST REQUIRED).
+
 ### 2026-12-22 19:34 - Main e launcher alla stessa versione, metodo di lavoro di Night Run
 - **Chi**: Luca + Claude
 - **PR/commit**: PR #21
