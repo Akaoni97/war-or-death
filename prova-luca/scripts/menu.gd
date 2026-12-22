@@ -117,6 +117,7 @@ func _build_ui() -> void:
 	col.add_child(spacer)
 	first_btn = _button("▶   GIOCA  vs CPU", col, func() -> void: Musica.vai_partita(true))
 	_button("👥  2 GIOCATORI  ·  stesso PC", col, func() -> void: Musica.vai_partita(false))
+	_button("🃏  BOZZA CARTE  ·  casse e medico", col, _vai_bozza)
 	_button("?    COME SI GIOCA", col, _show_help)
 	_button("⚙   OPZIONI", col, _show_options)
 	_button("★   CREDITI", col, _show_credits)
@@ -166,6 +167,11 @@ func _open_panel(t: String) -> void:
 func _body_text(t: String) -> void:
 	var l := _label(t, 18, ICE, panel_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _vai_bozza() -> void:
+	Musica.pending = -1
+	Musica.in_partita()
+	get_tree().change_scene_to_file("res://bozza_carte.tscn")
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
