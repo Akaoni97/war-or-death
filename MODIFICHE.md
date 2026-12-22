@@ -25,6 +25,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 13:12 - Audio di gioco completo: spari, passi, radio, colpi
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/audio-gioco` (merge dopo caricamento binari audio sul branch)
+- **Cosa e cambiato**: la partita suona: spari reali differenziati per ruolo con varianti, impatti e caduta, passi sul cemento sincronizzati al movimento, radio a selezione/contatto/fine turno, dardo/cura/rianima del medico, casse/carte/granata/fumogeno/drone nella bozza, hover/click menu, ambiente magazzino notturno in loop con ducking sotto gli spari. Bus Effetti separato, volume effetti in OPZIONI, tasto M per mutarli. Via i vecchi spari/passi sintetizzati.
+- **File/aree**: `prova-luca/scripts/audio_gioco.gd` (nuovo autoload), `prova-luca/assets/audio/effetti/`, agganci in partita/bozza/menu, `docs/CREDITI-AUDIO.md`, test `prova-luca/tests/prova_audio.gd`. Regole/numeri intatti.
+- **Test**: test audio nuovo + esistenti da eseguire con binari sul branch; ascolto/mix/FPS MANUAL TEST REQUIRED.
+- **Da provare**: volume spari/passi/radio, ambiente, carte e medico, sul PC di Nicholas e Luca.
+- **Note/rischi**: spari da 2 registrazioni reali CC0 differenziate per ruolo (pitch/EQ/eco dichiarati nei crediti); granata/fumogeno/drone derivati dichiarati, da giudicare all'ascolto.
+
 ### 2026-12-22 12:24 - Pari potere Nicholas/Luca e registro MODIFICHE.md
 - **Chi**: Nicholas + Kael
 - **PR/commit**: questa modifica docs (branch `kael/modifiche-pari-potere`)
