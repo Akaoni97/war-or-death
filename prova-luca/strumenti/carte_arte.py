@@ -159,8 +159,10 @@ def fumogeno():
     lega(P, (.12, -.2, 0), (0, 0, -30), .92)
     nube((-.25, .5, 1.75), (1.75, .9, 1.25), (.72, .74, .78), 5.5, 1.5, 3, .47); nube((-1.3, .9, .6), (1.5, .9, .7), (.7, .73, .78), 4.5, 1.7, 8, .47); nube((1.5, 1.3, .7), (1.2, .7, .7), (.7, .73, .78), 4, 1.7, 5, .48)
     scena(TAT, (.0, 0, 1.12), (0, -7.4, 1.6), 78, 2.0, chiave=1.2, seme=6)
-def scatto():
-    d = open(POSA, "rb").read(); nv, ni = np.frombuffer(d, "<u4", 2); k = 8
+MIMETICA = [(.36, .37, .26), (.23, .26, .17), (.45, .39, .28), (.13, .12, .09)]
+def operatore(posa, squadra=(.02, .1, .7), mimetica=MIMETICA):
+    """L'operatore esportato da posa_per_carta.gd, con gli stessi colori dello shader del gioco."""
+    d = open(posa, "rb").read(); nv, ni = np.frombuffer(d, "<u4", 2); k = 8
     def leggi(n, c, t="<f4"):
         nonlocal k; a = np.frombuffer(d, t, n * c, k).reshape(n, c); k += a.nbytes; return a
     v = leggi(nv, 3); r = leggi(nv, 3); c = leggi(nv, 4).copy(); uv = leggi(nv, 2); u2 = leggi(nv, 2); f = leggi(ni // 3, 3, "<i4")
@@ -171,12 +173,14 @@ def scatto():
             for b in (0, 1):
                 for e in (0, 1): s = s + h(i + [a, b, e]) * (q[:, 0] if a else 1 - q[:, 0]) * (q[:, 1] if b else 1 - q[:, 1]) * (q[:, 2] if e else 1 - q[:, 2])
         return s
-    col = c[:, :3] ** 1.45; kind = np.floor(u2[:, 0] + .5); q = r * [9, 13, 9]; ca = np.tile([.36, .37, .26], (nv, 1)) ** 2.2
-    for cc, s, a, b, o1, o2, t in (((.23, .26, .17), 1, 1, 2.7, 0, 0, .5), ((.45, .39, .28), 1.25, 1, 2.5, 17, 5, .56), ((.13, .12, .09), 1.7, 1, 2.5, 41, 9, .64)):
+    col = c[:, :3] ** 1.45; kind = np.floor(u2[:, 0] + .5); q = r * [9, 13, 9]; ca = np.tile(mimetica[0], (nv, 1)) ** 2.2
+    for cc, s, a, b, o1, o2, t in ((mimetica[1], 1, 1, 2.7, 0, 0, .5), (mimetica[2], 1.25, 1, 2.5, 17, 5, .56), (mimetica[3], 1.7, 1, 2.5, 41, 9, .64)):
         n = vn(q * s + o1) * .6 + vn(q * s * b + o2) * .4; ca[n > t] = np.array(cc) ** 2.2
-    col[kind == 1] = ca[kind == 1]; col[kind == 3] = (.02, .1, .7); col *= (.35 + .65 * c[:, 3:4]); p = np.c_[v[:, 0], -v[:, 2], v[:, 1]]
+    col[kind == 1] = ca[kind == 1]; col[kind == 3] = squadra; col *= (.35 + .65 * c[:, 3:4]); p = np.c_[v[:, 0], -v[:, 2], v[:, 1]]
     me = bpy.data.meshes.new("op"); me.from_pydata(p.tolist(), [], f[:, ::-1].tolist()); at = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.c_[col, np.ones(nv)].astype("f4").ravel()); m = mat((.2, .2, .2), .05, .6, 0, .002, 160, vcol=True)
-    alto = p[:, 2].max(); s = 2.3 / alto; o = ogg("op", me, m); o.scale = (s,) * 3; o.rotation_mode = "ZYX"; o.rotation_euler = (0, math.radians(9), math.radians(48)); o.location = (-.12, 0, .02)
+    return ogg("op", me, m), p[:, 2].max()
+def scatto():
+    o, alto = operatore(POSA); s = 2.3 / alto; o.scale = (s,) * 3; o.rotation_mode = "ZYX"; o.rotation_euler = (0, math.radians(9), math.radians(48)); o.location = (-.12, 0, .02)
     rg = np.random.default_rng(3)
     for i in range(26):   # scie dietro alla corsa
         z = rg.uniform(.2, 2.0); l = rg.uniform(.7, 1.9); x = -rg.uniform(.25, .9) - l / 2; y = rg.uniform(.25, .7); box((l, .008, .008), mat((1, .55, .2), luce=rg.uniform(1.5, 5)), (x, y, z), w=.002)

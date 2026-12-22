@@ -232,10 +232,10 @@ func _pop(p: Vector3, s: String, c: Color) -> void:
 # --- interfaccia
 
 func _build_ui() -> void:
-	super()
+	super(); round_max = BattagliaCarte.ROUND_MASSIMI
 	for i in Carte.MANO_MASSIMA:
 		var b := CartaVista.new(); b.ingrandibile = true; b.pressed.connect(_scegli_carta.bind(i)); ui.add_child(b); mano.append(b)
-	stato_mano.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; stato_mano.add_theme_font_override("font", CartaVista.TESTI); stato_mano.add_theme_font_size_override("font_size", 16); stato_mano.add_theme_constant_override("outline_size", 6); stato_mano.add_theme_color_override("font_outline_color", Color.BLACK)
+	stato_mano.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; stato_mano.add_theme_font_override("font", CartaVista.PIANO); stato_mano.add_theme_font_size_override("font_size", 16); stato_mano.add_theme_constant_override("outline_size", 6); stato_mano.add_theme_color_override("font_outline_color", Color.BLACK)
 	_place(stato_mano, 1, 1, Rect2(-618, -362, 600, 22))
 	in_mostra.visible = false; in_mostra.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(in_mostra); in_mostra.add_child(_etichetta)
 	_etichetta.add_theme_font_override("font", CartaVista.TITOLI); _etichetta.add_theme_font_size_override("font_size", 22); _etichetta.add_theme_constant_override("outline_size", 8); _etichetta.add_theme_color_override("font_outline_color", Color.BLACK); _etichetta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _etichetta.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -266,10 +266,8 @@ func _refresh() -> void:
 	var bc := battle as BattagliaCarte; if bc == null: return
 	var u := battle.get_unit(selected) as UnitaCarte; var carte: Array[int] = []
 	if u != null and u.team == viewer: carte = u.mano
-	title.text = "TURNO %s     ROUND %d / %d" % [TEAM[battle.current_team], battle.round_number, BattagliaCarte.ROUND_MASSIMI]
 	stato_mano.text = ("CARTE DI %s  %d/%d" % [NAMES[u.role].to_upper(), carte.size(), Carte.MANO_MASSIMA] if not carte.is_empty() else ("%s: NESSUNA CARTA, CERCA NELLE CASSE" % NAMES[u.role].to_upper() if u != null and u.team == viewer else "")) + "   |   AVVERSARIO %d" % bc.in_mano(1 - viewer)
 	_disponi()
-	for x in bc.a_terra(viewer): cards[x.id - viewer * 5].modulate.a = 0.8
 	for i in mano.size():
 		var b := mano[i]; b.visible = i < carte.size()
 		if not b.visible: continue
@@ -355,17 +353,10 @@ func _scritta(t: String, dove: Vector2, col: Color, corpo: int) -> void:
 	over.draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, 5, Color(0, 0, 0, 0.8)); over.draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, col)
 
 
-func _draw_card(i: int) -> void:
-	var u := battle.get_unit(viewer * 5 + i) as UnitaCarte if battle != null else null
-	if u == null: return
-	var p := cards[i]; var f := ThemeDB.fallback_font; var grigio := Color(0.62, 0.7, 0.76)
-	p.draw_string(f, Vector2(12, 25), "%d  %s" % [i + 1, NAMES[u.role]], HORIZONTAL_ALIGNMENT_LEFT, -1, 17)
-	var stato := "VITA %d/%d" % [u.hp, u.max_hp] + ("  +%d SCUDO" % u.scudo if u.scudo > 0 else "") + ("  DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else "")
-	if not u.is_alive(): stato = "A TERRA: %d turni" % mini(u.a_terra, Carte.A_TERRA_TURNI) if u in battle.a_terra(u.team) else "MORTO"
-	p.draw_string(f, Vector2(12, 46), stato, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, grigio)
-	for k in Carte.MANO_MASSIMA:   # le sue carte, col colore del tipo
-		var q := Rect2(113 + k * 13, 10, 10, 15)
-		if k < u.mano.size(): p.draw_rect(q, Color(CartaVista.colore(u.mano[k]) / p.self_modulate.r, 1)); p.draw_rect(q, Color(0, 0, 0, 0.6), false, 1)
-		else: p.draw_rect(q, Color(0.17, 0.21, 0.24), false, 1)
-	for k in u.max_hp: p.draw_rect(Rect2(12 + k * 11, 54, 9, 9), Color(0.25, 0.85, 0.4) if k < u.hp else Color(0.17, 0.21, 0.24))
-	for k in 2: p.draw_rect(Rect2(114 + k * 17, 54, 14, 9), Color(0.3, 0.7, 1) if k < u.ap and battle.current_team == viewer else Color(0.17, 0.21, 0.24))
+func _scheda(b: Unit) -> Dictionary:
+	var d := super(b); var u := b as UnitaCarte
+	if u == null: return d
+	d.vita_max = u.max_hp; d.scudo = u.scudo; d.carte = u.mano.map(func(c: int) -> Color: return CartaVista.colore(c)); d.carte_max = Carte.MANO_MASSIMA
+	if u.is_alive(): d.nota = "DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else ("SCUDO %d" % u.scudo if u.scudo > 0 else ""); d.nota_colore = Stile.VITA if u.role == Unit.Role.MEDIC else Stile.AZIONE
+	elif u in battle.a_terra(u.team): d.nota = "A TERRA: %d" % mini(u.a_terra, Carte.A_TERRA_TURNI)
+	return d
