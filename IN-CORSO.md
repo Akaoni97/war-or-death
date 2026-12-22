@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Menu etichette allineate: `prova-luca/interfaccia/menu-tavolo-guerra.jpg` (binario v2 DEATHMATCH vs CPU / COOPERATIVA locale e online, stesso path), `MODIFICHE.md` | kael/menu-etichette | In corso 22/12/2026 | Scelta Nicholas 21:48, PR da non mergiare finche binario non caricato |
 
 ## Decisioni prese
 
