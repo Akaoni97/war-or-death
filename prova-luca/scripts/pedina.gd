@@ -8,7 +8,12 @@ const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Ro
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
 ## Quando partono i colpi dopo pose("aim"): gli stessi tempi di partita.gd, cosi il rinculo cade sul lampo.
-const COLPI := [0.35, 0.43, 0.51]
+const MIRA := 0.35
+## Raffica di ogni ruolo: quanti colpi e ogni quanti secondi. Solo scena: il danno lo decide battle.gd.
+const RAFFICA := {Unit.Role.ASSAULT: [3, 0.09], Unit.Role.MEDIC: [2, 0.12], Unit.Role.HEAVY: [6, 0.08], Unit.Role.SNIPER: [1, 0.12], Unit.Role.ENGINEER: [3, 0.1]}
+const GROSSO := {Unit.Role.HEAVY: 1.35, Unit.Role.SNIPER: 1.7}   # vampa e rinculo
+var raffica: Array = [3, 0.09]
+var grosso := 1.0
 var unit_id: int
 var cell: Vector2i
 ## Se scende e l'operatore e vivo, accusa il colpo.
@@ -42,6 +47,7 @@ var _cade := false
 
 func setup(u: Unit, mat: Material, col: Color) -> void:
 	unit_id = u.id; cell = u.cell; position = Mappa.at(cell)
+	raffica = RAFFICA[u.role]; grosso = GROSSO.get(u.role, 1.0)
 	_size = SCALE * SIZE.get(u.role, 1.0)
 	fig.mesh = load("res://meshes/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa)
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
@@ -109,8 +115,8 @@ func _passo(dt: float) -> void:
 	_yaw = rotate_toward(_yaw, _yaw_meta, dt * 14.0); _orienta()
 	if _mira_da >= 0:
 		_mira_da += dt
-		while _spari < COLPI.size() and _mira_da >= COLPI[_spari]: _spari += 1; _rinculo = 1.0
-		if _spari == COLPI.size(): _mira_da = -1.0
+		while _spari < raffica[0] and _mira_da >= MIRA + _spari * raffica[1]: _spari += 1; _rinculo = grosso
+		if _spari == raffica[0]: _mira_da = -1.0
 	var p := _ora
 	if _corsa > 0: p = Scheletro.Posa.mix(p, Scheletro.corsa(_fase), smoothstep(0, 1, _corsa))
 	if _rinculo > 0 or _colpito > 0:

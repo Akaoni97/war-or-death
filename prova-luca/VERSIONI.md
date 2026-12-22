@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.08 - 22/12/2026 - far sentire i colpi
+
+- Ogni ruolo spara a modo suo: il Pesante una raffica lunga, il Cecchino un colpo solo e forte, il Medico due colpi. Il danno non cambia.
+- Vampa, bossoli, scintille e polvere. La vista trema un poco agli spari e di più alle esplosioni.
+- La granata vola, esplode e lascia una bruciatura. Il fumogeno riempie le caselle di fumo vero.
+- Il drone arriva in volo e resta sopra l'area fino a fine turno.
+- Casse, rifornimenti, cure e protezioni hanno il loro effetto.
+
 ## v0.07 - 22/12/2026 - bozza carte, scelte di Nicholas
 
 - Ogni operatore ha la sua mano: 1 carta all'inizio, 3 al massimo. Chi cade perde le sue carte.

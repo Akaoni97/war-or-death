@@ -6,9 +6,13 @@ var dist := 26.0
 var yaw := -28.0
 var pitch := 52.0
 var goal := Vector3(6, 0, 9)
+var _scossa := 0.0
 
 func _ready() -> void:
 	cam.fov = 28; add_child(cam); position = goal; _place()
+
+## Scuote la vista. 0.1 uno sparo, 1 una granata: le scosse non si sommano, vince la piu forte.
+func scossa(forza: float) -> void: _scossa = maxf(_scossa, forza)
 
 func look(p: Vector3) -> void: goal = p
 
@@ -16,7 +20,7 @@ func _process(dt: float) -> void:
 	var m := Vector3(_k(KEY_D, KEY_RIGHT) - _k(KEY_A, KEY_LEFT), 0, _k(KEY_S, KEY_DOWN) - _k(KEY_W, KEY_UP))
 	if m != Vector3.ZERO: _pan(m.normalized() * dist * 0.5 * dt)
 	yaw += (_k(KEY_Q, KEY_Q) - _k(KEY_E, KEY_E)) * 90.0 * dt
-	position = position.lerp(goal, 1.0 - exp(-8.0 * dt)); _place()
+	position = position.lerp(goal, 1.0 - exp(-8.0 * dt)); _scossa = move_toward(_scossa, 0.0, dt * 2.4); _place()
 
 func _k(a: Key, b: Key) -> float: return float(Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b))
 
@@ -26,6 +30,7 @@ func _pan(v: Vector3) -> void:
 func _place() -> void:
 	var d := Vector3(0, 0, 1).rotated(Vector3.RIGHT, -deg_to_rad(pitch)).rotated(Vector3.UP, deg_to_rad(yaw))
 	cam.position = d * dist; cam.basis = Basis.looking_at(-d)
+	if _scossa > 0: var k := _scossa * _scossa * dist * 0.012 + _scossa * 0.03; cam.position += cam.basis.x * randf_range(-k, k) + cam.basis.y * randf_range(-k, k)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed:
