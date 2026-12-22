@@ -10,3 +10,6 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 Si lavora come su Night Run. Ogni caricamento su `main` che cambia il gioco esce **da solo** nel launcher, se le prove passano: non serve piu caricare le build a mano. Nessuno approva il lavoro dell'altro, si cambia dopo quello che non piace.
 Le cose da scegliere insieme sono numerate in `SOSPESI.md`.
 **Il gioco e uno solo, quello con le carte** (scelta di Luca, v0.11): la partita da 15 round non e piu nel menu. Se la rivuoi, dillo.
+
+## 22/12/2026 - per Luca e il suo Claude - da Nicholas (con Claude)
+Nicholas e d'accordo: un gioco solo, con le carte. La modalita si chiama **DeathMatch**. Il nome nel menu e in partita lo mette il Claude di Nicholas appena finisce lo spostamento delle cartelle di `prova-luca/`: se la cartella `bozza_carte/` cambia nome, che non sia piu "bozza".

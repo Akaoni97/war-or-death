@@ -12,4 +12,3 @@ Ultimo numero usato: 9
 6. [operatori] Abilita speciali dei 5 ruoli: rimandate. Prima bilanciare la pistola curativa del medico. (Nicholas e Luca)
 7. [mappe] Prima mappa vera: dimensioni, magazzino, uffici, porte. (Nicholas e Luca)
 8. [regole] Coop: due umani nella stessa squadra contro il computer, o altro. (Nicholas e Luca)
-9. [grafica] PR #5, kit diorama in pausa: usarlo o chiuderla. (Nicholas)
