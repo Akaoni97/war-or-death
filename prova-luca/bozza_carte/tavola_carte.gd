@@ -1,6 +1,6 @@
 class_name TavolaCarte
 extends Board
-## BOZZA. La stessa mappa, piu il fumo che blocca la vista.
+## La stessa mappa, piu il fumo che blocca la vista.
 
 var fumo: Dictionary[Vector2i, int] = {}   # casella -> turni di squadra rimasti
 

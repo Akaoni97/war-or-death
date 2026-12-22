@@ -2,7 +2,7 @@ extends "res://scripts/partita.gd"
 
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
-## BOZZA. La partita di sempre con le carte sopra. In basso a destra la mano dell'operatore scelto (disegno: CartaVista).
+## IL GIOCO: la partita base (scripts/partita.gd) con carte, casse e medico. In basso a destra la mano dell'operatore scelto (disegno: CartaVista).
 
 const VERDE := Color(0.35, 1, 0.5)
 const CARTA := Vector2(162, 229)     # misura di una carta in mano
@@ -31,9 +31,9 @@ static func crea_cpu(t: int) -> CpuCarte: return CpuCarte.new(t, make_cpu(t).pat
 
 
 func _ready() -> void:
-	super()
 	for c in Carte.CASSE: _segna(c)
-	_menu("WAR OR DEATH", "BOZZA CARTE %s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
+	super()
+	if battle == null: _menu("WAR OR DEATH", "%s: elimina la squadra avversaria.\nDopo %d round vince chi ha piu vita." % [Carte.VERSIONE, BattagliaCarte.ROUND_MASSIMI])
 
 
 func _segna(c: Vector2i) -> void:

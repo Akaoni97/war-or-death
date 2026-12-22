@@ -76,7 +76,7 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	b.add_theme_stylebox_override("hover", _style(Color(0.10, 0.07, 0.03, 0.92), ORANGE, 2))
 	b.add_theme_stylebox_override("focus", _style(Color(0.10, 0.07, 0.03, 0.92), ORANGE, 2))
 	b.add_theme_stylebox_override("pressed", _style(Color(0.22, 0.12, 0.04, 0.95), ORANGE, 2))
-	for s in ["normal", "hover", "focus", "pressed"]: ## bassi: sette voci devono stare sopra il pie di pagina
+	for s in ["normal", "hover", "focus", "pressed"]: ## bassi: le voci devono stare sopra il pie di pagina
 		b.get_theme_stylebox(s).content_margin_top = 8
 		b.get_theme_stylebox(s).content_margin_bottom = 8
 	b.mouse_entered.connect(func() -> void: _ag().ui_hover())
@@ -122,13 +122,12 @@ func _build_ui() -> void:
 	_label("TACTICAL  •  5 CONTRO 5  •  A TURNI", 16, ORANGE, col)
 	var title := _label("WAR\nOR DEATH", 78, Color.WHITE, col)
 	title.add_theme_constant_override("line_spacing", -14)
-	_label("Elimina la squadra avversaria. Dopo 15 round\nvince chi ha piu vita. La nebbia nasconde il resto.", 18, Color(0.72, 0.80, 0.90), col)
+	_label("Elimina la squadra avversaria. Dopo %d round\nvince chi ha piu vita. La nebbia nasconde il resto." % BattagliaCarte.ROUND_MASSIMI, 18, Color(0.72, 0.80, 0.90), col)
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(1, 6)
 	col.add_child(spacer)
 	first_btn = _button("▶   GIOCA  vs CPU", col, func() -> void: Musica.vai_partita(true))
 	_button("👥  2 GIOCATORI  ·  stesso PC", col, func() -> void: Musica.vai_partita(false))
-	_button("🃏  BOZZA CARTE  ·  casse e medico", col, _vai_bozza)
 	_button("?    COME SI GIOCA", col, _show_help)
 	_button("⚙   OPZIONI", col, _show_options)
 	_button("★   CREDITI", col, _show_credits)
@@ -140,7 +139,7 @@ func _build_ui() -> void:
 	foot.offset_top = -44
 	foot.offset_right = 900
 	foot.offset_bottom = -14
-	var ver := _label("v0.1  •  Prova Luca", 15, Color(0.75, 0.82, 0.92, 0.9), ui)
+	var ver := _label(Carte.VERSIONE, 15, Color(0.75, 0.82, 0.92, 0.9), ui)
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ver.offset_left = -240
 	ver.offset_top = -44
@@ -155,6 +154,7 @@ func _build_ui() -> void:
 	panel.offset_top = -300
 	panel.offset_right = -64
 	panel.offset_bottom = 300
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH ## se il testo e lungo resta centrato
 	panel.visible = false
 	ui.add_child(panel)
 	var pv := VBoxContainer.new()
@@ -181,17 +181,14 @@ func _body_text(t: String) -> void:
 	var l := _label(t, 18, ICE, panel_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-func _vai_bozza() -> void:
-	Musica.pending = -1
-	Musica.in_partita()
-	get_tree().change_scene_to_file("res://bozza_carte.tscn")
-
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
 	_body_text("Comandi la tua squadra di 5 operatori: Assalto, Medico, Pesante, Cecchino e Genio. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno, 75% di colpire).")
-	_body_text("Le coperture dimezzano il danno: usa scaffali, casse, muri e angoli ciechi. Vedi solo cio che la tua squadra vede: il resto e nebbia di guerra.")
-	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo 15 round.")
-	_body_text("CONTROLLI\nClic: scegli, muovi, spara\nTab o 1-5: cambia operatore\nSpazio: fine turno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
+	_body_text("Le coperture dimezzano il danno. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
+	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
+	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
+	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
+	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
 func _show_options() -> void:
 	_open_panel("OPZIONI")

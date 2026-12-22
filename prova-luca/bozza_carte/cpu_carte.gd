@@ -1,6 +1,6 @@
 class_name CpuCarte
 extends Cpu
-## BOZZA. La CPU attuale che, quando conviene, gioca una carta. Guarda solo le carte dei suoi.
+## La CPU attuale che, quando conviene, gioca una carta. Guarda solo le carte dei suoi.
 
 func choose(battle: Battle) -> Dictionary:
 	if not battle.is_over and battle.current_team == team:

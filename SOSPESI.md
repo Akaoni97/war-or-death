@@ -5,7 +5,6 @@ Formato: `N. [area] cosa - perche conta (chi decide)`.
 
 Ultimo numero usato: 9
 
-1. [regole] Il menu ha due giochi: la partita normale (15 round, senza carte) e la BOZZA CARTE (30 round, carte, casse, medico). Quale diventa **il** gioco? - finche sono due, ogni modifica va fatta e provata due volte (Nicholas e Luca)
 2. [cartelle] Dividere `prova-luca/` in cartelle per area (operatori, mappe, carte, interfaccia, audio). - piu ordine e meno incroci; tocca tutti i file, quindi si fa quando non c'e nessuna prenotazione aperta (Luca)
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse. (Nicholas e Luca)

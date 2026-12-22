@@ -15,11 +15,11 @@ func _init() -> void:
 	var buttons := 0
 	for n in menu.find_children("*", "Button", true, false):
 		buttons += 1
-	assert(buttons >= 8, "voci menu mancanti: %d" % buttons)
+	assert(buttons >= 7, "voci menu mancanti: %d" % buttons)
 	var bozza := false
 	for n in menu.find_children("*", "Button", true, false):
-		if "BOZZA CARTE" in n.text: bozza = true
-	assert(bozza, "voce BOZZA CARTE assente dal menu")
+		if "BOZZA" in n.text: bozza = true
+	assert(not bozza, "il gioco e uno solo: niente voce BOZZA nel menu")
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
 		await process_frame
@@ -36,11 +36,12 @@ func _init() -> void:
 			return
 	menu.queue_free()
 	musica.pending = 1
-	var partita: Node = load("res://prototipo.tscn").instantiate()
+	var partita: Node = load("res://bozza_carte.tscn").instantiate()
 	root.add_child(partita)
 	await process_frame
 	await process_frame
 	assert(partita.battle != null, "partita non partita da pending")
 	assert(musica.pending == -1, "pending non consumato")
+	assert(partita.battle is BattagliaCarte and not partita.cover.visible, "GIOCA deve aprire subito la partita con le carte")
 	print("VERIFICA MENU OK: voci=", buttons, " volume=", musica.volume)
 	quit(0)
