@@ -54,6 +54,7 @@ Registro di coordinamento: chi lavora su cosa, in questo momento. **Nessuno pest
 - 21/12/2026 **BOZZA, per Nicholas**: Luca dice di provare la nuova meccanica (carte da cercare nelle casse, medico con dardi e rianimazione, vita diversa per ruolo, scudo, 30 round al posto di 15) e di cambiare quello che ti va. Grafica delle carte lasciata a Nicholas. Tutto in `prova-luca/BOZZA-CARTE.md`; le regole attuali restano valide finche non decidete insieme.
 
 - 22/12/2026 Nicholas: integrare la bozza carte PR #7 con aggiustamenti (voce BOZZA CARTE nel menu, via avvio/ superato dal launcher, impostazioni restano nella bozza), mergiare e pubblicare build nuova nel launcher. Numeri/regole carte invariati finche Nicholas e Luca non li decidono dopo playtest.
+- 22/12/2026 Nicholas (in chat a Claude), risposte alle domande della bozza carte, **da confermare con Luca e non ancora costruite**: le casse svuotate restano vuote; gli piacerebbe che dopo un po' ne arrivassero altre con armi o equipaggiamento (modo e tempi da definire); una mano di carte per ogni operatore, non di squadra; il fumogeno resta a tutti e quello del Genio ha un effetto in piu o dura di piu (quale, da definire).
 
 ## Da decidere insieme
 
