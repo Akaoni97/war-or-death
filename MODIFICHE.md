@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 21:01 - Menu principale tavolo di guerra
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #27, branch `kael/menu-tavolo-guerra`
+- **Cosa e cambiato**: menu principale con immagine intera tavolo di guerra scelta da Nicholas (stile C, nessuna scritta black ops): diorama, radio, bussola, elmetto e lampada; le sei placche disegnate sono cliccabili con luce ambra e frecce+invio. Pannelli aiuto/opzioni/crediti/cooperativa in acciaio rivettato khaki/ambra sopra l'immagine. Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con finestra nomi, Cooperativa Online IN ARRIVO, FPS/grafica/audio, musica menu.
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu-tavolo-guerra.jpg`, `prova-luca/tests/prova_menu.gd`, `prova-luca/VERSIONI.md`
+- **Test**: Godot 4.8 verdi prova_menu, prova_interfaccia, prova_carte, prova_audio, prova_impostazioni; screenshot menu 1600x900 guardato.
+- **Da provare**: click sulle placche, pannelli e leggibilita sul PC di Nicholas e Luca (MANUAL TEST REQUIRED).
+- **Note/rischi**: le placche disegnate dicono GIOCA vs CPU e 2 GIOCATORI, le funzioni restano DeathMatch e pannello Cooperativa (Locale giocabile, Online IN ARRIVO): etichette da allineare se Nicholas vuole.
+
 ### 2026-12-22 21:13 - Cooperativa Locale (v0.14)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/coop-locale`
@@ -208,3 +217,4 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: partite CPU vs CPU e scene verificate senza errori; grafica integrata MANUAL TEST REQUIRED.
 - **Da provare**: fluidita e bilanciamento (vantaggio rosso noto nei test).
 - **Note/rischi**: la Prova Nico resta in repo invariata, non e la base.
+

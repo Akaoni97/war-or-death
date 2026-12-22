@@ -24,8 +24,18 @@ func _init() -> void:
 	for n in menu.find_children("*", "Button", true, false): voci[n.text] = n
 	for via in voci: assert(not "GIOCA  " in via and not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
 	assert(voci.has("DeathMatch") and not voci["DeathMatch"].disabled and menu.first_btn == voci["DeathMatch"], "DeathMatch deve essere la prima voce")
-	assert(voci.has("Cooperativa Online") and voci["Cooperativa Online"].disabled, "Cooperativa Online deve vedersi ma non partire")
-	voci["Cooperativa Locale"].pressed.emit(); assert(menu.nomi.visible, "Cooperativa Locale deve chiedere i nomi"); menu.nomi.hide()
+	assert(voci.has("Cooperativa") and not voci["Cooperativa"].disabled, "placca Cooperativa deve aprire il pannello")
+	menu._show_coop()
+	await process_frame
+	await process_frame
+	var coop := {}
+	for n in menu.find_children("*", "Button", true, false): coop[n.text] = n
+	assert(coop.has("Cooperativa Locale") and not coop["Cooperativa Locale"].disabled, "Cooperativa Locale deve partire dal pannello")
+	var online := false
+	for t in coop: if t.begins_with("Cooperativa Online") and coop[t].disabled: online = true
+	assert(online, "Cooperativa Online deve vedersi IN ARRIVO ma non partire")
+	coop["Cooperativa Locale"].pressed.emit(); assert(menu.nomi.visible, "Cooperativa Locale deve chiedere i nomi"); menu.nomi.hide()
+	menu.panel.visible = false
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
 		await process_frame
@@ -36,7 +46,7 @@ func _init() -> void:
 			if "ESCI" in n.text: esci = n
 		for n in menu.find_children("*", "Label", true, false):
 			if n.text.begins_with("Un gioco di"): piede = n
-		if esci.get_global_rect().end.y > piede.get_global_rect().position.y or esci.get_parent().get_global_rect().position.y < 0.0:
+		if esci.get_global_rect().end.y > piede.get_global_rect().position.y or esci.get_global_rect().position.y < 0.0 or esci.get_global_rect().end.x > root.size.x:
 			print("ERRORE voci del menu fuori posto a ", misura)
 			quit(1)
 			return

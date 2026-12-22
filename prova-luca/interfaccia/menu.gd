@@ -2,33 +2,39 @@ extends Node3D
 
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
-## Menu principale: il magazzino di Luca vivo dietro, camera lenta in orbita,
-## titolo e voci a sinistra, pannelli a destra. Stile diorama notturno:
-## blu freddo, lampade arancioni. Musica dall'autoload Musica.
-const ORANGE := Color(1.0, 0.62, 0.25)
-const ICE := Color(0.82, 0.90, 1.0)
-var cam := Camera3D.new()
-var yaw := -0.6
+## Menu principale: immagine intera "tavolo di guerra" scelta da Nicholas
+## (22/12/2026, stile C senza scritta black ops), niente ritagli.
+## Le sei placche disegnate a sinistra sono le voci vere: zone invisibili
+## esattamente sopra, luce ambra al passaggio e col fuoco da tastiera.
+## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
+## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
+const AMBRA := Color(1.0, 0.62, 0.25)
+const KHAKI := Color(0.87, 0.80, 0.62)
+const CHIARO := Color(0.93, 0.91, 0.84)
+const ARTE: Texture2D = preload("res://interfaccia/menu-tavolo-guerra.jpg")
+## Placche disegnate nell'immagine, coordinate normalizzate 0..1 (misurate).
+const PLACCHE := [
+	Rect2(0.074, 0.454, 0.245, 0.074),
+	Rect2(0.074, 0.533, 0.245, 0.074),
+	Rect2(0.074, 0.613, 0.245, 0.073),
+	Rect2(0.074, 0.691, 0.245, 0.072),
+	Rect2(0.074, 0.769, 0.245, 0.071),
+	Rect2(0.074, 0.846, 0.245, 0.071),
+]
+var sfondo: TextureRect
+var placche: Array[Button] = []
+var piede: Label
+var versione: Label
+var fascia: ColorRect
 var panel: PanelContainer
 var panel_title: Label
 var panel_body: VBoxContainer
 var first_btn: Button
 var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
-var impostazioni := Impostazioni.new() ## FPS e grafica: stesso pannello della partita
+var impostazioni := Impostazioni.new()
 
 func _ready() -> void:
 	_ag().ambiente_ferma()
-	var map := Mappa.new()
-	map.build_rules()
-	add_child(map)
-	map.build_view()
-	var viewers: Array[Vector2i] = []
-	for x in range(0, 24, 3):
-		for y in range(0, 18, 3):
-			viewers.append(Vector2i(x, y))
-	map.set_seen(viewers, true) ## menu: tavolo tutto visibile, niente nebbia
-	cam.fov = 30.0
-	add_child(cam)
 	_build_ui()
 	Musica.in_menu()
 	first_btn.grab_focus()
@@ -38,18 +44,12 @@ func _ready() -> void:
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--screenshot="))
 			get_tree().quit()
 
-func _process(dt: float) -> void:
-	yaw += dt * 0.045
-	var c := Vector3(12, 0, 9)
-	cam.position = c + Vector3(sin(yaw), 0.95, cos(yaw)) * 27.0
-	cam.look_at(c + Vector3(0, 0.4, 0))
-
 func _style(bg: Color, border: Color, bw := 1) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = border
 	s.set_border_width_all(bw)
-	s.set_corner_radius_all(6)
+	s.set_corner_radius_all(4)
 	s.set_content_margin_all(14)
 	return s
 
@@ -69,144 +69,115 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	b.text = t
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(380, 47)
-	b.add_theme_font_size_override("font_size", 21)
-	b.add_theme_color_override("font_color", ICE)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_focus_color", Color.WHITE)
-	b.add_theme_stylebox_override("normal", _style(Color(0.02, 0.04, 0.07, 0.78), Color(0.30, 0.42, 0.58, 0.9)))
-	b.add_theme_stylebox_override("hover", _style(Color(0.10, 0.07, 0.03, 0.92), ORANGE, 2))
-	b.add_theme_stylebox_override("focus", _style(Color(0.10, 0.07, 0.03, 0.92), ORANGE, 2))
-	b.add_theme_stylebox_override("pressed", _style(Color(0.22, 0.12, 0.04, 0.95), ORANGE, 2))
-	for s in ["normal", "hover", "focus", "pressed"]: ## bassi: le voci devono stare sopra il pie di pagina
-		b.get_theme_stylebox(s).content_margin_top = 8
-		b.get_theme_stylebox(s).content_margin_bottom = 8
+	b.add_theme_font_override("font", Stile.TITOLI)
+	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_color_override("font_color", KHAKI)
+	b.add_theme_color_override("font_hover_color", Color(1, 0.86, 0.5))
+	b.add_theme_color_override("font_focus_color", Color(1, 0.86, 0.5))
+	b.add_theme_color_override("font_disabled_color", Color(0.55, 0.52, 0.45))
+	b.add_theme_stylebox_override("normal", _style(Color(0.07, 0.065, 0.05, 0.96), Color(0.45, 0.40, 0.30, 0.95)))
+	b.add_theme_stylebox_override("hover", _style(Color(0.16, 0.10, 0.04, 0.97), AMBRA, 2))
+	b.add_theme_stylebox_override("focus", _style(Color(0.16, 0.10, 0.04, 0.97), AMBRA, 2))
+	b.add_theme_stylebox_override("pressed", _style(Color(0.24, 0.14, 0.04, 0.98), AMBRA, 2))
+	b.add_theme_stylebox_override("disabled", _style(Color(0.05, 0.05, 0.045, 0.85), Color(0.28, 0.26, 0.22, 0.8)))
 	b.mouse_entered.connect(func() -> void: _ag().ui_hover())
 	b.focus_entered.connect(func() -> void: _ag().ui_hover())
 	b.pressed.connect(func() -> void: _ag().ui_click(); f.call())
 	parent.add_child(b)
 	return b
 
-## La modalita principale: piu grande delle altre voci, col carattere delle carte.
-func _modalita(nome: String, sotto: String, parent: Node) -> Button:
-	var b := _button(nome, parent, func() -> void: Musica.vai_partita(true))
-	b.custom_minimum_size.y = 86
-	b.add_theme_font_override("font", Stile.TITOLI)
-	b.add_theme_font_size_override("font_size", 36)
-	b.add_theme_color_override("font_color", ORANGE)
-	b.add_theme_stylebox_override("normal", _style(Color(0.08, 0.05, 0.02, 0.86), Color(ORANGE, 0.75), 2))
-	for s in ["normal", "hover", "focus", "pressed"]: ## il nome sta in alto, sotto resta il posto per la riga piccola
-		b.get_theme_stylebox(s).content_margin_top = 8
-		b.get_theme_stylebox(s).content_margin_bottom = 32
-	var l := _label(sotto, 16, ICE, b)
-	l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	l.offset_left = 16
-	l.offset_top = -34
+func _placca(nome: String, f: Callable, parent: Node) -> Button:
+	var b := Button.new()
+	b.text = nome
+	b.tooltip_text = nome
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, Color(0, 0, 0, 0))
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover", _style(Color(1.0, 0.55, 0.15, 0.16), Color(1.0, 0.66, 0.25, 0.95), 2))
+	b.add_theme_stylebox_override("focus", _style(Color(1.0, 0.55, 0.15, 0.16), Color(1.0, 0.66, 0.25, 0.95), 2))
+	b.add_theme_stylebox_override("pressed", _style(Color(1.0, 0.50, 0.12, 0.30), AMBRA, 3))
+	b.mouse_entered.connect(func() -> void: _ag().ui_hover(); b.grab_focus())
+	b.focus_entered.connect(func() -> void: _ag().ui_hover())
+	b.pressed.connect(func() -> void: _ag().ui_click(); f.call())
+	parent.add_child(b)
+	placche.append(b)
 	return b
-
-## Modalita decisa ma non ancora costruita: si vede, non si preme.
-func _in_arrivo(nome: String, parent: Node) -> void:
-	var b := _button(nome, parent, func() -> void: pass)
-	b.disabled = true
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.69, 0.78))
-	b.add_theme_stylebox_override("disabled", _style(Color(0.02, 0.04, 0.07, 0.6), Color(0.22, 0.30, 0.40, 0.7)))
-	b.get_theme_stylebox("disabled").content_margin_top = 8
-	b.get_theme_stylebox("disabled").content_margin_bottom = 8
-	var l := _label("IN ARRIVO", 14, ORANGE, b)
-	l.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	l.offset_left = -110
-	l.offset_top = 0
-	l.offset_bottom = 0
-	l.offset_right = -14
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0.005, 0.01, 0.02, 0.88))
-	grad.set_color(1, Color(0.005, 0.01, 0.02, 0.0))
-	var gt := GradientTexture2D.new()
-	gt.gradient = grad
-	gt.fill_from = Vector2(0, 0.5)
-	gt.fill_to = Vector2(1, 0.5)
-	gt.width = 1024
-	gt.height = 16
-	var veil := TextureRect.new()
-	veil.texture = gt
-	veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(veil)
-	var bottom := ColorRect.new()
-	bottom.color = Color(0.005, 0.01, 0.02, 0.45)
-	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -64
-	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(bottom)
-
-	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_LEFT_WIDE) ## tutta l'altezza meno la fascia in basso
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.offset_left = 72
-	col.offset_top = 24
-	col.offset_right = 560
-	col.offset_bottom = -80
-	col.add_theme_constant_override("separation", 12)
-	ui.add_child(col)
-	_label("TACTICAL  •  5 CONTRO 5  •  A TURNI", 16, ORANGE, col)
-	var title := _label("WAR\nOR DEATH", 78, Color.WHITE, col)
-	title.add_theme_constant_override("line_spacing", -14)
-	_label("Elimina la squadra avversaria. Dopo %d round\nvince chi ha piu vita. La nebbia nasconde il resto." % BattagliaCarte.ROUND_MASSIMI, 18, Color(0.72, 0.80, 0.90), col)
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(1, 6)
-	col.add_child(spacer)
-	first_btn = _modalita("DeathMatch", "La tua squadra contro il computer", col)
-	_button("Cooperativa Locale", col, nomi.apri)
-	_in_arrivo("Cooperativa Online", col)
-	_button("?    COME SI GIOCA", col, _show_help)
-	_button("⚙   OPZIONI", col, _show_options)
-	_button("★   CREDITI", col, _show_credits)
-	_button("✕   ESCI", col, func() -> void: get_tree().quit())
-
-	var foot := _label("Un gioco di Nicholas & Luca  •  Musica: “Before the First Shell Falls”  •  Prototipo", 15, Color(0.75, 0.82, 0.92, 0.9), ui)
-	foot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	foot.offset_left = 72
-	foot.offset_top = -44
-	foot.offset_right = 900
-	foot.offset_bottom = -14
-	var ver := _label(Carte.VERSIONE, 15, Color(0.75, 0.82, 0.92, 0.9), ui)
-	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	ver.offset_left = -240
-	ver.offset_top = -44
-	ver.offset_right = -36
-	ver.offset_bottom = -14
-	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
+	var nero := ColorRect.new()
+	nero.color = Color(0.01, 0.008, 0.006)
+	nero.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(nero)
+	sfondo = TextureRect.new()
+	sfondo.texture = ARTE
+	sfondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sfondo.stretch_mode = TextureRect.STRETCH_SCALE
+	sfondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(sfondo)
+	first_btn = _placca("DeathMatch", func() -> void: Musica.vai_partita(true), ui)
+	_placca("Cooperativa", _show_coop, ui)
+	_placca("COME SI GIOCA", _show_help, ui)
+	_placca("OPZIONI", _show_options, ui)
+	_placca("CREDITI", _show_credits, ui)
+	_placca("ESCI", func() -> void: get_tree().quit(), ui)
+	for i in placche.size():
+		placche[i].focus_neighbor_top = placche[i].get_path_to(placche[maxi(i - 1, 0)])
+		placche[i].focus_neighbor_bottom = placche[i].get_path_to(placche[mini(i + 1, placche.size() - 1)])
+	fascia = ColorRect.new()
+	fascia.color = Color(0.01, 0.008, 0.006, 0.72)
+	fascia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(fascia)
+	piede = _label("Un gioco di Nicholas & Luca  •  Musica: “Before the First Shell Falls”  •  Prototipo", 15, Color(KHAKI, 0.95), ui)
+	versione = _label(Carte.VERSIONE, 15, Color(KHAKI, 0.95), ui)
+	versione.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(Color(0.015, 0.03, 0.05, 0.94), Color(0.35, 0.48, 0.65), 2))
-	panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	panel.offset_left = -620
-	panel.offset_top = -300
-	panel.offset_right = -64
-	panel.offset_bottom = 300
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH ## se il testo e lungo resta centrato
+	panel.add_theme_stylebox_override("panel", _style(Color(0.045, 0.04, 0.032, 0.96), Color(0.55, 0.46, 0.30), 2))
 	panel.visible = false
 	ui.add_child(panel)
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 12)
 	panel.add_child(pv)
-	panel_title = _label("", 30, ORANGE, pv)
+	panel_title = _label("", 32, AMBRA, pv)
+	panel_title.add_theme_font_override("font", Stile.TITOLI)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pv.add_child(scroll)
 	panel_body = VBoxContainer.new()
+	panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel_body.add_theme_constant_override("separation", 10)
-	pv.add_child(panel_body)
+	scroll.add_child(panel_body)
 	var close := _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
 	close.custom_minimum_size = Vector2(240, 48)
 	ui.add_child(nomi)
 	nomi.pronti.connect(func(due: Array[String]) -> void: _ag().ui_click(); Musica.vai_coop(due))
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
-	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options()) ## rilegge lo schermo intero
+	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+func _layout() -> void:
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var k := minf(vp.x / 1920.0, vp.y / 1080.0)
+	var dim: Vector2 = Vector2(1920, 1080) * k
+	var orig: Vector2 = (vp - dim) / 2.0
+	sfondo.position = orig
+	sfondo.size = dim
+	for i in placche.size():
+		var r: Rect2 = PLACCHE[i]
+		placche[i].position = orig + r.position * dim
+		placche[i].size = r.size * dim
+	fascia.position = orig + Vector2(0, 0.932) * dim
+	fascia.size = Vector2(dim.x, dim.y * 0.068)
+	piede.position = orig + Vector2(0.035, 0.945) * dim
+	piede.size = Vector2(dim.x * 0.80, 30)
+	versione.position = orig + Vector2(0.86, 0.945) * dim
+	versione.size = Vector2(dim.x * 0.105, 30)
+	panel.position = orig + Vector2(0.395, 0.07) * dim
+	panel.size = Vector2(0.575, 0.845) * dim
 
 func _open_panel(t: String) -> void:
 	panel_title.text = t
@@ -217,8 +188,16 @@ func _open_panel(t: String) -> void:
 	create_tween().tween_property(panel, "modulate:a", 1.0, 0.25)
 
 func _body_text(t: String) -> void:
-	var l := _label(t, 18, ICE, panel_body)
+	var l := _label(t, 18, CHIARO, panel_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _show_coop() -> void:
+	_open_panel("COOPERATIVA")
+	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
+	_button("Cooperativa Locale", panel_body, nomi.apri)
+	var online := _button("Cooperativa Online   ·   IN ARRIVO", panel_body, func() -> void: pass)
+	online.disabled = true
+	online.focus_mode = Control.FOCUS_NONE
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
@@ -254,21 +233,21 @@ func _show_options() -> void:
 	mute_fx.text = "Effetti muti"
 	mute_fx.button_pressed = _ag().muto
 	mute_fx.add_theme_font_size_override("font_size", 20)
-	mute_fx.add_theme_color_override("font_color", ICE)
+	mute_fx.add_theme_color_override("font_color", CHIARO)
 	mute_fx.toggled.connect(func(on: bool) -> void: _ag().set_muto(on))
 	panel_body.add_child(mute_fx)
 	var mute := CheckBox.new()
 	mute.text = "Musica muta"
 	mute.button_pressed = Musica.muto
 	mute.add_theme_font_size_override("font_size", 20)
-	mute.add_theme_color_override("font_color", ICE)
+	mute.add_theme_color_override("font_color", CHIARO)
 	mute.toggled.connect(func(on: bool) -> void: Musica.set_muto(on))
 	panel_body.add_child(mute)
 	var full := CheckBox.new()
 	full.text = "Schermo intero"
 	full.button_pressed = Musica.schermo_intero()
 	full.add_theme_font_size_override("font_size", 20)
-	full.add_theme_color_override("font_color", ICE)
+	full.add_theme_color_override("font_color", CHIARO)
 	full.toggled.connect(func(on: bool) -> void: Musica.set_schermo_intero(on))
 	panel_body.add_child(full)
 	_body_text("In partita la musica si abbassa da sola e risale nel menu. Le scelte restano salvate.")
