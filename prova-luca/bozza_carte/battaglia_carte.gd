@@ -1,8 +1,9 @@
 class_name BattagliaCarte
 extends Battle
-## BOZZA (idea di Luca, 21/12/2026). Regole attuali piu carte, vita per ruolo, scudo e limite a 30 round.
+## BOZZA (idea di Luca, 21/12/2026; mani per operatore e rifornimenti: Nicholas, 22/12/2026).
+## Regole attuali piu carte, vita per ruolo, scudo e limite a 30 round.
 ## Azioni nuove, 1 azione dell'operatore ciascuna (le carte: vedi Carte):
-##   {type = "card", unit = id, card = posizione in mano, to = Vector2i}
+##   {type = "card", unit = id, card = posizione nella sua mano, to = Vector2i}
 ##   {type = "search", unit = id, to = cella della cassa}    da accanto
 ##   {type = "dart", unit = id medico, target = id}          cura da lontano
 ##   {type = "revive", unit = id medico, target = id}        da accanto
@@ -13,16 +14,18 @@ extends Battle
 ##   search {unit, to}
 ##   dart   {unit, target, amount}
 ##   revive {unit, target, hp}
-##   drew  {team, id}                    carta pescata (la vede solo chi pesca)
+##   drew  {team, unit, id}              carta trovata (la vede solo la sua squadra)
+##   supply {cells}                      casse di rifornimento arrivate, le vedono tutti
 
 const ROUND_MASSIMI := 30
 
-var mani: Array[Array] = [[], []]
 var mazzi: Array[Array] = [[], []]
 var scarti: Array[Array] = [[], []]
 var casse: Dictionary[Vector2i, bool] = {}                  # cella -> ancora piena
+var rifornimenti: Dictionary[Vector2i, int] = {}            # casse arrivate in partita -> carta dentro
 var vuote_note: Array[Dictionary] = [{}, {}]                # casse che ogni squadra sa vuote
 var _droni: Array[Array] = [[], []]
+var _posti: Dictionary[Vector2i, int] = {}                     # dove possono arrivare i rifornimenti
 
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0) -> void:
@@ -32,7 +35,8 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0) -> void:
 		for id: int in Carte.ELENCO:
 			for k in Carte.COPIE: mazzi[t].append(id)
 		_mescola(mazzi[t])
-		for k in Carte.MANO_INIZIALE: _pesca(t)
+	for k in Carte.MANO_INIZIALE: for u: UnitaCarte in units: _pesca(u)
+	_posti = _posti_equi()
 
 
 func apply(a: Dictionary) -> Array[Dictionary]:
@@ -57,7 +61,7 @@ func _accanto(a: Vector2i, b: Vector2i) -> bool:
 ## Casse che l'operatore puo aprire adesso.
 func casse_vicine(u: UnitaCarte) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if not _puo(u) or mani[u.team].size() >= Carte.MANO_MASSIMA: return out
+	if not _puo(u) or u.mano.size() >= Carte.MANO_MASSIMA: return out
 	for c in casse: if casse[c] and _accanto(u.cell, c): out.append(c)
 	return out
 
@@ -82,7 +86,49 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in casse_vicine(u): return []
 	u.ap -= 1; casse[to] = false
 	var ev: Array[Dictionary] = [{type = "search", unit = u.id, to = to, seen_by = _chi_vede(u)}]
-	ev.append_array(_pesca(u.team)); ev.append_array(_refresh_sight()); return ev
+	if rifornimenti.has(to): u.mano.append(rifornimenti[to]); ev.append({type = "drew", team = u.team, unit = u.id, id = rifornimenti[to], seen_by = [u.team]})
+	else: ev.append_array(_pesca(u))
+	ev.append_array(_refresh_sight()); return ev
+
+
+## Passi di vantaggio del rosso (positivo) o del blu (negativo) per arrivare a una casella dalla partenza.
+func _posti_equi() -> Dictionary[Vector2i, int]:
+	var da: Array[Dictionary] = []
+	for t in 2:
+		var via: Array[Vector2i] = []; for u in units: if u.team == t: via.append(u.cell)
+		da.append(Cpu.distances(board, via))
+	var out: Dictionary[Vector2i, int] = {}
+	for c: Vector2i in da[0]: if da[1].has(c) and absi(da[0][c] - da[1][c]) <= Carte.RIFORNIMENTO_SCARTO: out[c] = da[0][c] - da[1][c]
+	return out
+
+
+## Una cassa qui non chiude passaggi: chi le sta attorno si raggiunge ancora girandole accanto.
+func _non_chiude(c: Vector2i) -> bool:
+	if not board.is_walkable(c): return false
+	var lati: Array[Vector2i] = []
+	for d in Board.DIRS: if board.is_walkable(c + d) and not board.has_wall(c, c + d): lati.append(c + d)
+	if lati.size() < 3: return false
+	var giro: Array[Vector2i] = [lati[0]]; var i := 0
+	while i < giro.size():
+		for d in Board.DIRS:
+			var n := giro[i] + d; var q := (n - c).abs()
+			if n != c and maxi(q.x, q.y) == 1 and n not in giro and board.is_walkable(n) and not board.has_wall(giro[i], n): giro.append(n)
+		i += 1
+	return lati.all(func(n: Vector2i) -> bool: return n in giro)
+
+
+## Due casse lontane tra loro e, sommate, alla pari per le due squadre.
+func _rifornisci() -> Array[Dictionary]:
+	var liberi: Array = _posti.keys().filter(func(c: Vector2i) -> bool: return _non_chiude(c) and not units.any(func(u: UnitaCarte) -> bool: return u.cell == c and (u.is_alive() or u.a_terra > 0)))
+	var coppie := []
+	for i in liberi.size(): for j in i:
+		if (liberi[i] - liberi[j]).length() >= Carte.RIFORNIMENTO_LONTANE and absi(_posti[liberi[i]] + _posti[liberi[j]]) <= 1: coppie.append([liberi[i], liberi[j]])
+	if coppie.is_empty(): return []
+	var nuove: Array = coppie[_rng.randi_range(0, coppie.size() - 1)]
+	for c: Vector2i in nuove:
+		board.add_crate(c); casse[c] = true
+		rifornimenti[c] = Carte.RIFORNIMENTO_CARTE[_rng.randi_range(0, Carte.RIFORNIMENTO_CARTE.size() - 1)]
+	return [{type = "supply", cells = nuove, seen_by = [0, 1]}]
 
 
 func _dardo(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
@@ -108,6 +154,7 @@ func _chi_vede(u: Unit) -> Array: return [u.team, 1 - u.team] if _visible[1 - u.
 
 ## Se cade nel turno della propria squadra (granata amica) quel turno non conta. Il medico non lo salva nessuno.
 func _cade(x: UnitaCarte) -> void:
+	scarti[x.team].append_array(x.mano); x.mano.clear()
 	x.scudo = 0; x.mira = false; x.perforante = false; x.scatto = 0; x.giubbotto = 0
 	x.a_terra = 0 if x.role == Unit.Role.MEDIC else Carte.A_TERRA_TURNI + (1 if x.team == current_team else 0)
 
@@ -143,10 +190,10 @@ func area_granata(centro: Vector2i) -> Array[Vector2i]:
 
 func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	var u := _ready_unit(unit_id) as UnitaCarte
-	if u == null or not pos is int or not to is Vector2i or pos < 0 or pos >= mani[u.team].size(): return []
-	var id: int = mani[u.team][pos]
+	if u == null or not pos is int or not to is Vector2i or pos < 0 or pos >= u.mano.size(): return []
+	var id: int = u.mano[pos]
 	if to not in bersagli(u, id): return []
-	mani[u.team].remove_at(pos); scarti[u.team].append(id); u.ap -= Carte.ELENCO[id].costo
+	u.mano.remove_at(pos); scarti[u.team].append(id); u.ap -= Carte.ELENCO[id].costo
 	var nemico := 1 - u.team
 	var visto: Array = [u.team]
 	if _visible[nemico].has(u.id) or id == Carte.Id.GRANATA or id == Carte.Id.FUMOGENO: visto.append(nemico)
@@ -163,14 +210,14 @@ func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 				var cura := mini(Carte.KIT_VITA, x.max_hp - x.hp); x.hp += cura
 				ev.append({type = "heal", unit = x.id, amount = cura, seen_by = [0, 1] if _visible[nemico].has(x.id) else [u.team]})
 		Carte.Id.FUMOGENO:
-			for c in Carte.area(to, Carte.RAGGIO_AREA, board): (board as TavolaCarte).fumo[c] = Carte.FUMO_ROUND * 2
+			for c in Carte.area(to, Carte.RAGGIO_AREA, board): (board as TavolaCarte).fumo[c] = maxi((board as TavolaCarte).fumo.get(c, 0), 2 * (Carte.FUMO_ROUND_GENIO if u.role == Unit.Role.ENGINEER else Carte.FUMO_ROUND))
 			ev.append_array(_refresh_sight())
 		Carte.Id.DRONE: _droni[u.team].append(to); ev.append_array(_refresh_sight())
-		Carte.Id.GRANATA: ev.append_array(_esplode(u.team, to))
+		Carte.Id.GRANATA: ev.append_array(_esplode(u, to))
 	return ev
 
 
-func _esplode(squadra: int, centro: Vector2i) -> Array[Dictionary]:
+func _esplode(chi: UnitaCarte, centro: Vector2i) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = []; var zona := area_granata(centro); var morti: Array[Unit] = []
 	for x: UnitaCarte in units:
 		if not x.is_alive() or x.cell not in zona: continue
@@ -181,19 +228,27 @@ func _esplode(squadra: int, centro: Vector2i) -> Array[Dictionary]:
 		if not x.is_alive(): _cade(x); morti.append(x)
 	for x in morti:
 		ev.append({type = "eliminated", unit = x.id, seen_by = [0, 1]})
-		if x.team != squadra: ev.append_array(_pesca(squadra))
+		if x.team != chi.team: ev.append_array(_pesca(chi))
 	if not morti.is_empty(): ev.append_array(_refresh_sight())
 	var a := living(0).is_empty(); var b := living(1).is_empty()
 	if a or b: ev.append(_finish(NONE if a and b else (1 if a else 0)))
 	return ev
 
 
-func _pesca(t: int) -> Array[Dictionary]:
-	if mani[t].size() >= Carte.MANO_MASSIMA: return []
+func _pesca(u: UnitaCarte) -> Array[Dictionary]:
+	var t := u.team
+	if not u.is_alive() or u.mano.size() >= Carte.MANO_MASSIMA: return []
 	if mazzi[t].is_empty(): mazzi[t] = scarti[t]; scarti[t] = []; _mescola(mazzi[t])
 	if mazzi[t].is_empty(): return []
-	var id: int = mazzi[t].pop_back(); mani[t].append(id)
-	return [{type = "drew", team = t, id = id, seen_by = [t]}]
+	var id: int = mazzi[t].pop_back(); u.mano.append(id)
+	return [{type = "drew", team = t, unit = u.id, id = id, seen_by = [t]}]
+
+
+## Carte in mano a tutta la squadra: l'avversario sa quante, non quali.
+func in_mano(t: int) -> int:
+	var n := 0
+	for u: UnitaCarte in units: if u.team == t: n += u.mano.size()
+	return n
 
 
 func _mescola(m: Array) -> void:
@@ -239,7 +294,7 @@ func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = [{type = "shot", unit = u.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, seen_by = [0, 1]}]
 	if not t.is_alive():
 		_cade(t)
-		ev.append({type = "eliminated", unit = t.id, seen_by = [0, 1]}); ev.append_array(_refresh_sight()); ev.append_array(_pesca(u.team))
+		ev.append({type = "eliminated", unit = t.id, seen_by = [0, 1]}); ev.append_array(_refresh_sight()); ev.append_array(_pesca(u))
 		if living(t.team).is_empty(): ev.append(_finish(u.team))
 	return ev
 
@@ -257,7 +312,7 @@ func _end_turn() -> Array[Dictionary]:
 	current_team = 1 - current_team; _start_team_turn()
 	var ev: Array[Dictionary] = [{type = "turn", team = current_team, round = round_number, seen_by = [0, 1]}]
 	ev.append_array(_refresh_sight())
-	if round_number > 1: for k in Carte.PESCA_A_TURNO: ev.append_array(_pesca(current_team))
+	if current_team == _first_team and (round_number - 1) % Carte.RIFORNIMENTO_OGNI == 0: ev.append_array(_rifornisci())
 	return ev
 
 

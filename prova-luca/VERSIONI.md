@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.07 - 22/12/2026 - bozza carte, scelte di Nicholas
+
+- Ogni operatore ha la sua mano: 1 carta all'inizio, 3 al massimo. Chi cade perde le sue carte.
+- Ogni 5 round arrivano 2 casse di rifornimento con equipaggiamento forte.
+- Il fumogeno lanciato dal Genio dura 4 round invece di 2.
+- Carte illustrate, con layout nuovo e colore per tipo.
+
 ## v0.06 - 22/12/2026 - menu
 
 - Il pulsante ESCI del menu principale non è più tagliato in fondo allo schermo.
