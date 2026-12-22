@@ -13,10 +13,10 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Luca) | Le carte diventano il gioco: prova-luca/scripts/menu.gd, scripts/musica.gd, scripts/partita.gd (solo testi e avvio), verifica_menu.gd, bozza_carte/*.gd, bozza_carte.tscn, tests/, VERSIONI.md, BOZZA-CARTE.md | claude/amazing-edison-mypmc6 | In corso 22/12/2026 | Scelta di Luca: sospeso 1. Regole e numeri non cambiano |
 
 ## Decisioni prese
 
+- 22/12/2026 Luca: **il gioco e quello con le carte** ("Teniamo le carte"). La partita da 15 round senza carte esce dal menu; il suo codice resta come base di quella con le carte.
 - 22/12/2026 Nicholas (in chat a Claude, "Confermo"): d'accordo con il metodo di Luca, ogni modifica del gioco caricata su `main` esce da sola nel launcher se le prove passano. Supera la sua regola precedente dell'ok a ogni pubblicazione, solo per il launcher: Steam, itch, social e altri link restano con ok esplicito.
 - 22/12/2026 Luca: **metodo di lavoro di Night Run anche qui**. Lui e Nicholas lavorano sulla stessa versione: ogni caricamento su `main` che cambia il gioco esce da solo nel launcher, se le prove passano. Nessuna approvazione: quello che non piace si cambia dopo. Riferisce che Nicholas e d'accordo.
 - 22/12/2026 Luca: riferisce il benestare di Nicholas a mettere in main le sue idee senza aspettare; poi si modificano insieme.
@@ -36,9 +36,9 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 - 21/12/2026 Nicholas: canzone «Before the First Shell Falls» (creata da lui con Gemini Pro a pagamento) come sottofondo di gioco menu/partita + menu principale degno di Steam, sopra la base Prova Luca. Kael costruisce su kael/menu-musica.
 - 22/12/2026 Nicholas: vuole un'applicazione sul computer che si autoaggiorna, launcher da gioco premium (niente zip scaricati a mano per lui e Luca). Canale: GitHub Releases, launcher controlla/scarica/lancia.
 - 21/12/2026 Luca (in chat a Claude): sulle idee di gioco decidono Nicholas e Luca, le AI propongono; sulla grafica mano libera alle AI (regola 9 in REGOLE.md). Abilita dei 5 operatori rimandate: nessuno le costruisce finche non le decidono loro.
-- 21/12/2026 **BOZZA, per Nicholas**: Luca dice di provare la nuova meccanica (carte da cercare nelle casse, medico con dardi e rianimazione, vita diversa per ruolo, scudo, 30 round al posto di 15) e di cambiare quello che ti va. Grafica delle carte lasciata a Nicholas. Tutto in `prova-luca/BOZZA-CARTE.md`; le regole attuali restano valide finche non decidete insieme.
+- 21/12/2026 **BOZZA, per Nicholas**: Luca dice di provare la nuova meccanica (carte da cercare nelle casse, medico con dardi e rianimazione, vita diversa per ruolo, scudo, 30 round al posto di 15) e di cambiare quello che ti va. Grafica delle carte lasciata a Nicholas. Tutto in `prova-luca/CARTE.md`; le regole attuali restano valide finche non decidete insieme.
 
 - 22/12/2026 Nicholas: integrare la bozza carte PR #7 con aggiustamenti (voce BOZZA CARTE nel menu, via avvio/ superato dal launcher, impostazioni restano nella bozza), mergiare e pubblicare build nuova nel launcher. Numeri/regole carte invariati finche Nicholas e Luca non li decidono dopo playtest.
-- 22/12/2026 Nicholas (in chat a Claude), risposte alle domande della bozza carte, **da confermare con Luca**, costruite nella bozza carte v0.07 (numeri in prova-luca/BOZZA-CARTE.md): le casse svuotate restano vuote; gli piacerebbe che dopo un po' ne arrivassero altre con armi o equipaggiamento (modo e tempi da definire); una mano di carte per ogni operatore, non di squadra; il fumogeno resta a tutti e quello del Genio ha un effetto in piu o dura di piu (quale, da definire).
+- 22/12/2026 Nicholas (in chat a Claude), risposte alle domande della bozza carte, **da confermare con Luca**, costruite nella bozza carte v0.07 (numeri in prova-luca/CARTE.md): le casse svuotate restano vuote; gli piacerebbe che dopo un po' ne arrivassero altre con armi o equipaggiamento (modo e tempi da definire); una mano di carte per ogni operatore, non di squadra; il fumogeno resta a tutti e quello del Genio ha un effetto in piu o dura di piu (quale, da definire).
 
 - 22/12/2026 Nicholas: **pari potere di merge in main tra Nicholas e Luca, uguale a uguale, nessuno deve aspettare nessuno** (si sentono sempre e si aggiornano tra loro). Le AI di Luca non chiedono check/ok a Nicholas prima di buttare in main e le AI di Nicholas non chiedono check/ok a Luca: basta l'ok del proprio referente, dopo verifica/test e rispetto delle prenotazioni IN-CORSO. Nasce `MODIFICHE.md`: registro condiviso dove ogni merge scrive cosa e cambiato e dove tutti leggono le modifiche degli altri prima di lavorare.

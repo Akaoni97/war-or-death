@@ -1,13 +1,13 @@
 class_name Carte
 extends RefCounted
-## BOZZA. Elenco delle carte: nomi, testi e numeri si cambiano qui.
+## Elenco delle carte: nomi, testi e numeri si cambiano qui.
 ## Bersaglio: SE = l'operatore scelto, ALLEATO = lui o un compagno vicino, ZONA = una casella della mappa.
 
 enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO }
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.10"
+const VERSIONE := "v0.11"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3

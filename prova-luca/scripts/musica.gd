@@ -79,7 +79,7 @@ func _save() -> void:
 
 func vai_partita(vs_cpu: bool) -> void:
 	pending = 1 if vs_cpu else 0
-	get_tree().change_scene_to_file("res://prototipo.tscn")
+	get_tree().change_scene_to_file("res://bozza_carte.tscn")
 
 func torna_menu() -> void:
 	pending = -1

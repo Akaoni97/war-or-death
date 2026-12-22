@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 20:00 - Un gioco solo, con le carte (v0.11)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR "Un gioco solo, con le carte (v0.11)"
+- **Cosa e cambiato**: GIOCA e 2 GIOCATORI aprono la partita con le carte. Tolta la voce BOZZA CARTE. COME SI GIOCA spiega carte, rifornimenti e medico; nel menu si legge la versione vera. Regole e numeri uguali a prima.
+- **File/aree**: `scripts/menu.gd`, `scripts/musica.gd`, `bozza_carte/`, `verifica_menu.gd`; `BOZZA-CARTE.md` ora si chiama `CARTE.md`.
+- **Test**: tutte le prove di `crea_build.sh`; menu e partita guardati in schermata.
+- **Da provare**: la partita in due sullo stesso PC, aperta dal menu.
+- **Note/rischi**: `partita.gd` e `prototipo.tscn` restano, le carte ci stanno sopra. La cartella si chiama ancora `bozza_carte/`: si rinomina con la voce 2 di `SOSPESI.md`.
+
 ### 2026-12-22 19:39 - Release build-20261222-1939: interfaccia v0.10 nel launcher
 - **Chi**: Nicholas (ok pubblicazione 19:33) + Kael
 - **PR/commit**: export da main `4573875` (PR #22 interfaccia v0.10; main poi avanzato PR #21 solo docs/preset), release `build-20261222-1939`

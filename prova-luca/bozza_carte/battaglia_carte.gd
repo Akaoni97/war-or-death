@@ -1,6 +1,6 @@
 class_name BattagliaCarte
 extends Battle
-## BOZZA (idea di Luca, 21/12/2026; mani per operatore e rifornimenti: Nicholas, 22/12/2026).
+## Carte (idea di Luca, 21/12/2026; mani per operatore e rifornimenti: Nicholas, 22/12/2026).
 ## Regole attuali piu carte, vita per ruolo, scudo e limite a 30 round.
 ## Azioni nuove, 1 azione dell'operatore ciascuna (le carte: vedi Carte):
 ##   {type = "card", unit = id, card = posizione nella sua mano, to = Vector2i}

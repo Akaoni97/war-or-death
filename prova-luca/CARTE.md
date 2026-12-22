@@ -1,12 +1,10 @@
-# BOZZA: carte, vita per ruolo e scudo
+# Il gioco: carte, vita per ruolo e scudo
 
-**Per Luca:** Nicholas ha guardato la tua idea e ha scelto la mano per operatore, i rifornimenti e il fumogeno del Genio più lungo (22/12/2026). È ancora una bozza: i numeri sono da confermare insieme.
-
-Per provarla: menu principale, voce **BOZZA CARTE**. La partita normale non cambia.
+Dal 22/12/2026 questa è **la** partita (scelta di Luca): dal menu si apre con GIOCA o 2 GIOCATORI. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
 
 ## Regole
 
-| | Adesso | Bozza |
+| | Partita base | Gioco |
 |---|---|---|
 | Limite | 15 round | 30 round |
 | Vita | 4 per tutti | Medico 7, Pesante 7, Assalto 6, Genio 6, Cecchino 5 |

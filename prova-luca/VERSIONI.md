@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.11 - 22/12/2026 - un gioco solo, con le carte
+
+- GIOCA e 2 GIOCATORI aprono subito la partita con carte, casse e medico. La voce BOZZA CARTE non c'è più.
+- La vecchia partita da 15 round senza carte esce dal menu.
+- COME SI GIOCA spiega carte, rifornimenti e medico. Nel menu si legge la versione vera.
+
 ## v0.10 - 22/12/2026 - interfaccia nello stile delle carte
 
 - I cinque operatori hanno un riquadro con ritratto, vita, scudo, azioni e carte in mano, in basso a sinistra.
