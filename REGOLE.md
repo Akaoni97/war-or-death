@@ -12,6 +12,6 @@
    - **Idee e gioco** (regole, abilita, numeri, mappe, obiettivi, modalita): decidono Nicholas e Luca. Le AI danno spunti, osservazioni e critiche, poi aspettano la loro scelta prima di costruire.
    - **Grafica** (modelli, luci, materiali, effetti, resa visiva): le AI hanno mano libera e devono dare il massimo, dentro le altre regole.
 
-10. **Tracciare tutto**: a ogni lavoro una voce in cima a `MODIFICHE.md` e, se cambia il gioco, un passo in `prova-luca/VERSIONI.md` (stesso numero in `bozza_carte/carte.gd`): le sue righe sono le novita che mostra il launcher. Ogni commit finisce con `Per: Luca` o `Per: Nicholas`, prima delle righe Co-Authored-By.
+10. **Tracciare tutto**: a ogni lavoro una voce in cima a `MODIFICHE.md` e, se cambia il gioco, un passo in `prova-luca/VERSIONI.md` (stesso numero in `carte/carte.gd`): le sue righe sono le novita che mostra il launcher. Ogni commit finisce con `Per: Luca` o `Per: Nicholas`, prima delle righe Co-Authored-By.
 11. **Cose da decidere** in `SOSPESI.md`, in elenco numerato. Cose che l'altro deve sapere subito in `AVVISI.md`.
 12. **Controllo della sera**: quando Nicholas o Luca dicono "check", `bash .github/controllo_sera.sh` e rapporto (skill `war-or-death-sera`).

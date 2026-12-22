@@ -65,10 +65,10 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): dal menu si apre con G
 
 ## Dove si cambia
 
-- `bozza_carte/carte.gd`: versione, carte, casse, medico, testi, numeri. le prime righe hanno mano, casse e rifornimenti
-- `bozza_carte/carta_vista.gd`: disegno della carta
-- `bozza_carte/unita_carte.gd`: vita e scudo
-- `bozza_carte/battaglia_carte.gd`: regole
-- `bozza_carte/partita_carte.gd`: comandi e scritte
+- `carte/carte.gd`: versione, carte, casse, medico, testi, numeri. le prime righe hanno mano, casse e rifornimenti
+- `carte/carta_vista.gd`: disegno della carta
+- `carte/unita_carte.gd`: vita e scudo
+- `carte/battaglia_carte.gd`: regole
+- `partita/partita_carte.gd`: comandi e scritte
 - `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`
-- `bozza_carte/cpu_carte.gd`: come la CPU usa le carte
+- `carte/cpu_carte.gd`: come la CPU usa le carte

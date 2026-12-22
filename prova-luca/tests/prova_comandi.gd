@@ -2,7 +2,7 @@ extends SceneTree
 ## Gioca con click veri sullo schermo. Argomento: cartella per le immagini.
 var g: Node; var out := ""
 func _init() -> void:
-	out = OS.get_cmdline_user_args()[0]; g = load("res://prototipo.tscn").instantiate(); root.add_child(g); create_timer(85).timeout.connect(quit.bind(1)); _run()
+	out = OS.get_cmdline_user_args()[0]; g = load("res://partita/partita_base.tscn").instantiate(); root.add_child(g); create_timer(85).timeout.connect(quit.bind(1)); _run()
 func snap(n: String) -> void:
 	await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
 func click(p: Vector2) -> void:

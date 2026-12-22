@@ -8,7 +8,7 @@ func aspetta(s: float) -> void: await create_timer(s).timeout
 func _init() -> void: _run()
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 4.0
-	g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); await process_frame
+	g = load("res://partita/partita.tscn").instantiate(); root.add_child(g); await process_frame
 	g.start(true); var b: BattagliaCarte = g.battle; var e: Effetti = g.effetti; var tav := g.map.board as TavolaCarte
 	b.units[1].cell = Vector2i(9, 8); b.units[2].cell = Vector2i(9, 6); b.units[6].cell = Vector2i(11, 7); b._refresh_sight()
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell)

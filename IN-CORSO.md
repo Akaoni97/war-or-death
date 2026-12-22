@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Luca) | **Tutta `prova-luca/`**: i file si spostano in cartelle per area (operatori, mappe, regole, carte, partita, interfaccia, effetti, audio) | claude/amazing-edison-mypmc6 | In corso 22/12/2026 | Sospeso 2, ok di Luca. Dura poco: non aprire lavori su `prova-luca/` finche questa riga c'e. Il gioco non cambia |
 
 ## Decisioni prese
 

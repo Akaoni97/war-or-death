@@ -19,7 +19,7 @@ func gioca(b: BattagliaCarte, u: int, id: int, to: Vector2i) -> Array[Dictionary
 func passa(b: BattagliaCarte, n: int) -> void: for i in n: b.apply({type = "end_turn"})
 
 func _init() -> void:
-	P = load("res://bozza_carte/partita_carte.gd"); m = Mappa.new(); m.build_rules(); _regole(); _partite(); print("ERRORI ", bad); m.free(); quit(bad)
+	P = load("res://partita/partita_carte.gd"); m = Mappa.new(); m.build_rules(); _regole(); _partite(); print("ERRORI ", bad); m.free(); quit(bad)
 
 func _regole() -> void:
 	var b := scontro(); var a := b.units[1] as UnitaCarte; var n := b.units[6] as UnitaCarte; var I := Carte.Id

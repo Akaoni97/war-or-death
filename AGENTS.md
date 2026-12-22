@@ -17,20 +17,23 @@ Regole complete in `REGOLE.md`. Le idee di gioco le decidono Nicholas e Luca; su
 
 Serve a dividersi il lavoro: due persone su due aree diverse non si pestano i piedi. Percorsi da `prova-luca/`.
 
-| Area | File |
-|---|---|
-| **Operatori**: modelli, pose, ruoli | `scripts/pedina.gd`, `scripts/scheletro.gd`, `scripts/unit.gd` (movimento e gittata), `strumenti/man.py`, `ruoli.py`, `ossa.py`, `meshes/` |
-| **Mappe**: muri, oggetti, luci | `scripts/mappa.gd`, `strumenti/props.py`, `meshes/p_*`, `shaders/` |
-| **Regole** base | `scripts/battle.gd`, `scripts/board.gd` |
-| **Carte e casse** | `bozza_carte/`, `assets/carte/`, `CARTE.md` |
-| **Computer** avversario | `scripts/cpu.gd`, `bozza_carte/cpu_carte.gd` |
-| **Partita**: comandi, turni, interfaccia | `scripts/partita.gd`, `scripts/camera.gd`, `scripts/stile.gd` (aspetto comune: per pannelli nuovi `Stile.tema()`), `assets/ritratti/` |
-| **Menu e impostazioni** | `scripts/menu.gd`, `menu.tscn`, `impostazioni/` |
-| **Effetti visivi** | `scripts/effetti.gd`, `assets/effetti/` |
-| **Audio e musica** | `scripts/audio_gioco.gd`, `scripts/musica.gd`, `assets/audio/` |
-| **Launcher e build** | `../launcher/`, `../.github/`, `export_presets.cfg` |
+| Area | Cartella | Cosa c'e dentro |
+|---|---|---|
+| **Operatori** | `operatori/` | pose, movimento e gittata dei ruoli, `modelli/`, `ritratti/` |
+| **Mappe** | `mappe/` | muri, oggetti, luci, caselle e vista, materiali, `modelli/` |
+| **Regole** base | `regole/` | turni, tiri, danni, computer avversario |
+| **Carte e casse** | `carte/` | elenco e numeri, regole delle carte, come le usa il computer, `immagini/`. Spiegate in `CARTE.md` |
+| **Partita** | `partita/` | comandi, turni a schermo, camera. `partita.tscn` e il gioco, `partita_base.tscn` serve solo alle prove |
+| **Interfaccia** | `interfaccia/` | menu, impostazioni, aspetto comune (`stile.gd`: per pannelli nuovi `Stile.tema()`), `font/` |
+| **Effetti visivi** | `effetti/` | spari, granata, fumo, `texture/` |
+| **Audio e musica** | `audio/` | musica, suoni, `effetti/` |
+| **Prove** | `tests/` | `prova_*.gd` partono da sole prima di ogni build |
+| **Strumenti** | `strumenti/` | script che generano modelli e immagini; non entrano nel gioco |
+| **Launcher e build** | `../launcher/`, `../.github/` | piu `export_presets.cfg` |
 
-**File di tutti**, dove ci si incrocia piu spesso: `scripts/partita.gd`, `bozza_carte/partita_carte.gd`, `bozza_carte/carte.gd`. Si prenotano per poco e si toccano il minimo. Una funzione nuova va in un file suo, con un aggancio di poche righe in quelli di tutti.
+Un file nuovo va nella cartella della sua area, immagini e modelli compresi.
+
+**File di tutti**, dove ci si incrocia piu spesso: `partita/partita.gd`, `partita/partita_carte.gd`, `carte/carte.gd`. Si prenotano per poco e si toccano il minimo. Una funzione nuova va in un file suo, con un aggancio di poche righe in quelli di tutti.
 
 ## Vincoli
 

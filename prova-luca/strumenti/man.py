@@ -252,7 +252,7 @@ def man(pose='ready',gear='assalto'):
     sl=[W((.018,.0,.20)),chs+A(-.04,.07,.205) if not aim else W((.05,-.07,.12)),chs+A(.09,.17,.158),chs+A(.115,.222,.05),chs+A(.09,.21,-.06)]
     ad.osso=misto(ARMA,CHS,lambda p:liscio(ln(p-sl[0]),.03,.24))
     ad(strap(sl,[A(0,.2,1),A(0,.3,1),A(0,.8,.7),A(0,1,-.2)],.026,.0045),(.12,.12,.09),.95,0,2,.0024)
-    # giunti nella posa di riposo, nello stesso ordine di scripts/scheletro.gd
+    # giunti nella posa di riposo, nello stesso ordine di operatori/scheletro.gd
     ossa=[pel,A(0,1.03,0)+O,nk,st,shL,eL,wL,shR,eR,wR,hipL,kL,anL,hipR,kR,anR,G[:,0],G[:,1],G[:,2]]
     return s,np.array(ossa,F)
 if __name__=='__main__':

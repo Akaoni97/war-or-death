@@ -1,5 +1,5 @@
 """Ritratti degli operatori per i riquadri di partita: stessi modelli del gioco, resi con Blender come le carte.
-Alla fine schiarisce e salva in assets/ritratti. Uso, da prova-luca: python strumenti/ritratti.py CARTELLA_POSE CARTELLA_USCITA [nomi] [campioni]   (pose: NOME.bin da posa_per_carta.gd)"""
+Alla fine schiarisce e salva in operatori/ritratti. Uso, da prova-luca: python strumenti/ritratti.py CARTELLA_POSE CARTELLA_USCITA [nomi] [campioni]   (pose: NOME.bin da posa_per_carta.gd)"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 POSE, USCITA = sys.argv[1:3]; SCELTI = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else []; C = sys.argv[4] if len(sys.argv) > 4 else "64"
@@ -21,5 +21,5 @@ def finisci():
     for nome in GIRO:
         for sq in SQUADRE:
             f = os.path.join(USCITA, f"{nome}_{sq}.png")
-            if os.path.exists(f): Image.open(f).convert("RGB").point([min(255, round(262 * (i / 255) ** .72)) for i in range(256)] * 3).save(f"assets/ritratti/{nome}_{sq}.jpg", quality=92)
+            if os.path.exists(f): Image.open(f).convert("RGB").point([min(255, round(262 * (i / 255) ** .72)) for i in range(256)] * 3).save(f"operatori/ritratti/{nome}_{sq}.jpg", quality=92)
 finisci()

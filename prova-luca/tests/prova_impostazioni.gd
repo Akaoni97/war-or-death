@@ -13,7 +13,7 @@ func ombre() -> int: return root.find_children("*", "Light3D", true, false).filt
 ## Lo stesso pannello dal menu principale e dalla partita normale, con le stesse scelte.
 func _altrove() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); var a := OS.get_cmdline_user_args()
-	var m: Node = load("res://menu.tscn").instantiate(); root.add_child(m); for i in 3: await process_frame
+	var m: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(m); for i in 3: await process_frame
 	var trova := func(t: String) -> Button: return m.find_children("*", "Button", true, false).filter(func(b): return t in b.text and b.is_visible_in_tree() and not b.is_queued_for_deletion())[0]
 	await click(trova.call("OPZIONI")); for i in 3: await process_frame
 	var ind: Button = trova.call("INDIETRO"); ok("menu principale: opzioni dentro lo schermo", ind.get_global_rect().end.y <= root.get_visible_rect().size.y and m.panel.get_global_rect().position.y >= 0)
@@ -26,14 +26,14 @@ func _altrove() -> void:
 		ok("schermo intero spento", not mus.schermo_intero()); mus.set_schermo_intero(prima)
 	await click(m.impostazioni._voci.fine); await process_frame; ok("Indietro torna alle opzioni", not m.impostazioni.visible and m.panel.visible)
 	m.free(); Engine.max_fps = 0
-	g = load("res://prototipo.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
+	g = load("res://partita/partita_base.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
 	ok("partita normale: tiene i 60 scelti nel menu", Engine.max_fps == 60)
 	await click(bottone("Contro il computer")); g._menu("PAUSA", "", true); await process_frame; await click(bottone("Impostazioni")); ok("partita normale: si apre dalla pausa", g.impostazioni.visible)
 	await click(g.impostazioni._voci.fine); ok("partita normale: torna alla pausa", not g.impostazioni.visible and g.cover.visible); g.free()
 func _init() -> void: _run()
 func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); Impostazioni.percorso = F
-	g = load("res://bozza_carte.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
+	g = load("res://partita/partita.tscn").instantiate(); root.add_child(g); for i in 3: await process_frame
 	var s: Impostazioni = g.impostazioni; var accese := ombre(); ok("senza file: 180 FPS e ombre alte", Engine.max_fps == 180 and accese > 0)
 	await click(bottone("Impostazioni")); ok("si apre dal menu, a tutto schermo e al centro", s.visible and s.size == g.cover.size and absf(s.numero.get_parent().get_global_rect().get_center().x - s.size.x / 2) < 2)
 	var a := OS.get_cmdline_user_args()

@@ -3,7 +3,7 @@ extends SceneTree
 func _init() -> void:
 	Engine.time_scale = 12.0; _run()
 func _run() -> void:
-	var g: Node = load("res://prototipo.tscn").instantiate(); root.add_child(g); Engine.max_fps = 0; create_timer(70 * 12.0).timeout.connect(quit.bind(1)); await process_frame; var bad := 0
+	var g: Node = load("res://partita/partita_base.tscn").instantiate(); root.add_child(g); Engine.max_fps = 0; create_timer(70 * 12.0).timeout.connect(quit.bind(1)); await process_frame; var bad := 0
 	for k in 3:
 		g.start(k < 2); var bots := [g.make_cpu(0), g.make_cpu(1)]; var dead := 0
 		while not g.battle.is_over:

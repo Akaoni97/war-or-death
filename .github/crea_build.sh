@@ -23,7 +23,7 @@ prova() {
   fi
 }
 # prova_comandi vuole una finestra vera: si fa a mano
-PROVE=(verifica_menu.gd); for f in prova-luca/tests/prova_*.gd; do
+PROVE=(); for f in prova-luca/tests/prova_*.gd; do
   [[ $f == *prova_comandi.gd ]] || PROVE+=("${f#prova-luca/}")
 done
 # tre alla volta; xargs non vede le funzioni, quindi attese a mano

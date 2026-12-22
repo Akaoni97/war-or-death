@@ -2,13 +2,13 @@ config_version=5
 
 [application]
 config/name="WAR OR DEATH"
-run/main_scene="res://menu.tscn"
+run/main_scene="res://interfaccia/menu.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [autoload]
 
-Musica="*res://scripts/musica.gd"
-AudioGioco="*res://scripts/audio_gioco.gd"
+Musica="*res://audio/musica.gd"
+AudioGioco="*res://audio/audio_gioco.gd"
 
 [display]
 window/size/viewport_width=1600

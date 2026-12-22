@@ -1,5 +1,5 @@
 """Ossa degli operatori: a quale osso segue ogni pezzo, e come si piegano divisa e cinghie.
-L'ordine delle ossa e dei giunti e lo stesso di scripts/scheletro.gd."""
+L'ordine delle ossa e dei giunti e lo stesso di operatori/scheletro.gd."""
 from sdf import *
 PEL,CHS,HEAD,ARMA,AL,FL,AR,FR,TL,SL,FTL,TR,SR,FTR=range(14)
 def liscio(x,a,b):

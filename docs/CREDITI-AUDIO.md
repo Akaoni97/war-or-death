@@ -1,6 +1,6 @@
 # CREDITI AUDIO — WAR OR DEATH
 
-Campioni in `prova-luca/assets/audio/effetti/`, agganciati da `prova-luca/scripts/audio_gioco.gd`.
+Campioni in `prova-luca/audio/effetti/`, agganciati da `prova-luca/audio/audio_gioco.gd`.
 
 Preparato 2026-12-22, fix ritardo spari 22/12 sera (playtest Nicholas). Tutti i file: OGG Vorbis mono 44,1 kHz, normalizzati a picco
 con headroom (spari ≈ −3 dB, passi/UI molto più bassi), fade anti-click in/out.
