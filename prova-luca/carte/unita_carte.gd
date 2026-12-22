@@ -14,11 +14,22 @@ var scatto := 0
 var giubbotto := 0            # turni di squadra rimasti (2 per round)
 var dardi := 0
 var a_terra := 0              # turni della sua squadra rimasti per rianimarlo
+var sangue := 0               # turni di emorragia rimasti
+var guardia := false          # spara al primo che entra nel suo tiro
+var soppresso := false        # al prossimo turno ha un'azione in meno
+var mosse := 0                # movimenti fatti in questo turno
+var arma := 0                 # colpi rimasti dell'arma speciale
+var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
 
 
 func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> void:
 	super(unit_id, unit_team, unit_role, start)
 	max_hp = VITA[unit_role]; hp = max_hp; scudo = SCUDO.get(unit_role, 0); dardi = Carte.DARDI if unit_role == Role.MEDIC else 0
+
+
+func start_turn() -> void:
+	super(); if soppresso: ap -= 1
+	soppresso = false; guardia = false; mosse = 0
 
 
 ## Lo scudo si consuma per primo e non ricresce. Restituisce {vita, scudo} persi.

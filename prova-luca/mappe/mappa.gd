@@ -14,6 +14,7 @@ var casse_carte: Array = []          # vuoto = Carte.CASSE della mappa principal
 var pattuglia: Array = []            # vuoto = punti CPU storici
 var raggio_vista := 99               # nebbia: oltre questa distanza non si calcola (performance mappe grandi)
 var board := Board.new(SIZE)
+var barili_vista := {}               # casella -> modello del barile, da nascondere quando esplode
 var doors: Array = []
 var walls: Array = []
 var fog_tex: ImageTexture
@@ -42,7 +43,7 @@ static func crea() -> Mappa:
 func build_rules() -> void:
 	if board.size != dimensione: board = Board.new(dimensione)
 	_layout()
-	_props()
+	for p in _props(): if p[0] == "p_barile_m": board.barili[Vector2i(floori(p[1].x), floori(p[1].z))] = true
 
 
 func build_view() -> void:
@@ -54,7 +55,9 @@ func build_view() -> void:
 		var pm := PlaneMesh.new(); pm.size = Vector2(6, 6); var f := MeshInstance3D.new(); f.mesh = pm; f.material_override = floor_mat; f.position = Vector3(cx * 6 + 3, 0, cy * 6 + 3); add_child(f)
 	_build_walls(); _build_base()
 	var m := make_material(BLUE)
-	for p in _props(): put(p[0], p[1], p[2], m)
+	for p in _props():
+		var n := put(p[0], p[1], p[2], m)
+		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n
 	_lights()
 
 
