@@ -20,13 +20,15 @@ class Posa:
 	var polo := [Vector3(0.25, 0, 1), Vector3(-0.35, 0, 1)]                   # verso cui puntano le ginocchia
 	var arma := Vector3(-0.125, 0.355, 0.125)  # calcio dell'arma, visto dal busto
 	var arma_q := Quaternion.IDENTITY
+	var mano := Vector3(0.22, 0.10, 0.30)      # mano sinistra quando lascia l'arma, vista dal busto
+	var libera := 0.0                          # 0 = sull'arma, 1 = dove dice mano
 
 	static func mix(a: Posa, b: Posa, t: float) -> Posa:
 		var o := Posa.new()
 		o.pel = a.pel.lerp(b.pel, t); o.pel_q = a.pel_q.slerp(b.pel_q, t); o.chs_q = a.chs_q.slerp(b.chs_q, t); o.head_q = a.head_q.slerp(b.head_q, t)
 		for i in 2:
 			o.pie[i] = a.pie[i].lerp(b.pie[i], t); o.pie_q[i] = a.pie_q[i].slerp(b.pie_q[i], t); o.polo[i] = a.polo[i].lerp(b.polo[i], t)
-		o.arma = a.arma.lerp(b.arma, t); o.arma_q = a.arma_q.slerp(b.arma_q, t)
+		o.arma = a.arma.lerp(b.arma, t); o.arma_q = a.arma_q.slerp(b.arma_q, t); o.mano = a.mano.lerp(b.mano, t); o.libera = lerpf(a.libera, b.libera, t)
 		return o
 
 
@@ -73,7 +75,9 @@ func applica(p: Posa) -> void:
 	var w := c + cb * p.arma; var wb := cb * Basis(p.arma_q); _metti(ARMA, w, wb)
 	for i in 2:
 		var s: int = [J_SPL, J_SPR][i]; var h: int = [J_ANL, J_ANR][i]
-		_arto(i * 2, AL + i * 2, c + cb * (g[s] - g[J_VITA]), w + wb * (g[s + 2] - g[J_ARMA]), g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i])
+		var presa := w + wb * (g[s + 2] - g[J_ARMA])
+		if i == 0 and p.libera > 0: presa = presa.lerp(c + cb * p.mano, p.libera)
+		_arto(i * 2, AL + i * 2, c + cb * (g[s] - g[J_VITA]), presa, g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i])
 		var e := _arto(4 + i * 2, TL + i * 3, p.pel + pb * (g[h] - g[J_PEL]), p.pie[i], g[h].distance_to(g[h + 1]), g[h + 1].distance_to(g[h + 2]), p.polo[i])
 		_metti(FTL + i * 3, e, Basis(p.pie_q[i]))
 
@@ -123,3 +127,24 @@ static func a_terra() -> Posa:
 	p.pie = [Vector3(0.24, -0.40, 0.09), Vector3(-0.17, -0.17, 0.09)]; p.pie_q = [giro(32, 30), giro(55, -15)]; p.polo = [Vector3(0.5, 0, 0.8), Vector3(-0.35, 0, 1)]
 	# arma di traverso sul petto
 	p.arma += Vector3(-0.01, 0.0, 0.10); p.arma_q = Quaternion(Vector3(0.40, -0.36, 0.84).normalized(), Vector3(0.62, -0.76, 0.12).normalized()); return p
+
+## Lancio con la sinistra, la destra tiene l'arma bassa: caricato, rilascio, fine del gesto.
+static func lancio(k: int) -> Posa:
+	var p := Posa.new(); p.libera = 1.0; p.arma += Vector3(-0.03, -0.10, 0.0); p.arma_q = giro(14, 0, 0)
+	p.pie = [Vector3(0.165, 0.105, 0.20), Vector3(-0.185, 0.105, -0.20)]
+	match k:
+		0: p.pel = Vector3(-0.02, 0.90, -0.10); p.pel_q = giro(-4, 22); p.chs_q = giro(-12, 46, -6); p.head_q = giro(-6, 4); p.mano = Vector3(0.42, 0.52, -0.24)
+		1: p.pel = Vector3(0.02, 0.93, 0.07); p.pel_q = giro(6, -8); p.chs_q = giro(16, -20, 5); p.head_q = giro(0, 0); p.mano = Vector3(0.24, 0.66, 0.36)
+		_: p.pel = Vector3(0.02, 0.90, 0.09); p.pel_q = giro(8, -14); p.chs_q = giro(26, -34, 6); p.head_q = giro(4, 0); p.mano = Vector3(0.02, 0.16, 0.50)
+	return p
+
+## Chino in ginocchio con la sinistra che lavora davanti a se: casse e feriti. basso: quanto scende la mano; k muove la mano.
+func chino(basso: float, k: float) -> Posa:
+	var p := ginocchio(); p.pel = Vector3(0, 0.52, 0.02); p.chs_q = giro(lerpf(24, 44, basso), 10 + 8 * k, 0); p.head_q = giro(lerpf(20, 38, basso), 4 * k)
+	p.arma = Vector3(-0.17, 0.26, 0.10); p.arma_q = giro(18, 0, 0); p.libera = 1.0
+	p.mano = Vector3(0.10 + 0.13 * k, lerpf(0.16, 0.04, basso) + 0.05 * absf(k), 0.50); return p
+
+## Pugno sinistro alzato, l'arma resta nella destra. su: 0 raccolto, 1 in alto.
+static func esulta(su: float) -> Posa:
+	var p := Posa.new(); p.pel = Vector3(0, lerpf(0.86, 0.965, su), 0.0); p.chs_q = giro(lerpf(10, -9, su), lerpf(4, 14, su), 0); p.head_q = giro(lerpf(6, -18, su), 6)
+	p.arma += Vector3(-0.03, -0.05, 0.0); p.arma_q = giro(lerpf(6, -10, su)); p.libera = 1.0; p.mano = Vector3(0.27, lerpf(0.42, 0.98, su), lerpf(0.26, 0.10, su)); return p

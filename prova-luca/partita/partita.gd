@@ -30,6 +30,7 @@ var round_max := Battle.MAX_ROUNDS
 var modo := "DeathMatch"       # nome della modalita, come si legge a schermo
 var _sopra := -1               # riquadro operatore sotto il mouse
 var cover := ColorRect.new()
+var _cover_tw: Tween
 var cover_box := VBoxContainer.new()
 var select_ring := MeshInstance3D.new()
 var impostazioni := Impostazioni.new()
@@ -45,7 +46,7 @@ static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); add_child(ui); _build_ui(); ui.add_child(impostazioni)
+	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; add_child(ui); _build_ui(); ui.add_child(impostazioni)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
@@ -130,8 +131,17 @@ func _hover(c: Vector2i) -> void:
 
 # --- turno ed eventi
 
+## Il gesto di chi agisce, mentre l'azione si vede sulla mappa.
+func _gesto(a: Dictionary) -> void:
+	var p := pieces[a.unit] if a.has("unit") else null
+	match a.type:
+		"search": p.face(a.to - p.cell); p.fruga()
+		"revive": p.face(pieces[a.target].cell - p.cell); p.soccorre()
+
 func _act(a: Dictionary) -> void:
-	busy = true; var g := game; var ev := battle.apply(a); _refresh(); await _play(ev)
+	busy = true; var g := game; var ev := battle.apply(a); _refresh()
+	if not ev.is_empty(): _gesto(a)
+	await _play(ev)
 	if g != game: return
 	busy = false
 	if battle.is_over: _finish()
@@ -223,7 +233,13 @@ func _finish() -> void:
 	else: _ag().suona("radio_statica")
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	var w := battle.winner
+	var festa: Array[Pedina] = pieces.filter(func(p: Pedina) -> bool: return p.visible and p.hp > 0 and p.unit_id / 5 == w)
+	for p in festa: p.esulta()
 	_menu("PAREGGIO" if w < 0 else "VINCE IL " + TEAM[w], "Vita rimasta: blu %d, rosso %d" % [battle.total_hp(0), battle.total_hp(1)])
+	if festa.is_empty(): return
+	var lontano := func(p: Pedina) -> float: return festa.reduce(func(t: float, q: Pedina) -> float: return t + p.position.distance_to(q.position), 0.0)
+	festa.sort_custom(func(a: Pedina, b: Pedina) -> bool: return lontano.call(a) < lontano.call(b))
+	rig.look(festa[0].position); cover.modulate.a = 0.0; _cover_tw = create_tween(); _cover_tw.tween_interval(1.5); _cover_tw.tween_property(cover, "modulate:a", 1.0, 0.4)
 
 # --- interfaccia
 
@@ -252,7 +268,21 @@ func _refresh() -> void:
 		var m := battle.get_unit(viewer * 5 + i); cards[i].offset_top = -SCHEDA.y - (28 if m.id == selected else 16); cards[i].offset_bottom = cards[i].offset_top + SCHEDA.y; cards[i].queue_redraw()
 	over.queue_redraw()
 
+## I soldati fermi respirano e si guardano intorno. Pochi per fotogramma, a rotazione: 24 volte al secondo ognuno, a qualunque velocita vada il gioco.
+var _giro_fiato := 0.0
+func _respirano(dt: float) -> void:
+	if pieces.is_empty(): return
+	var da := floori(_giro_fiato); _giro_fiato += minf(dt * 24.0, 1.0) * pieces.size()
+	for i in range(da, floori(_giro_fiato)): pieces[i % pieces.size()].respira(maxf(dt, 1.0 / 24.0))
+	_giro_fiato = fposmod(_giro_fiato, pieces.size())
+
+## Il braccio di chi lancia: l'oggetto parte quando la mano si apre. Chi non si vede non fa aspettare.
+func _braccio(da: Vector3) -> void:
+	for p in pieces:
+		if p.visible and p.hp > 0 and da.distance_to(p.position + Vector3(0, 1.2, 0)) < 0.1: p.lancia(); await get_tree().create_timer(Pedina.RILASCIO).timeout; return
+
 func _process(_dt: float) -> void:
+	_respirano(_dt)
 	if not end_btn.disabled and _finito(): end_btn.queue_redraw()   # pulsa
 	info.size.x = 0   # largo quanto il testo
 	fps.text = "%d FPS" % Engine.get_frames_per_second()
@@ -341,7 +371,8 @@ func _draw_card(i: int) -> void:
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	for c in cover_box.get_children(): c.queue_free()
-	cover.visible = true; cover.color.a = 1.0 if swap else 0.82
+	if _cover_tw != null: _cover_tw.kill()
+	cover.modulate.a = 1.0; cover.visible = true; cover.color.a = 1.0 if swap else 0.82
 	var col: Color = Stile.SQUADRA[0] if head.ends_with("BLU") else (Stile.SQUADRA[1] if head.ends_with("ROSSO") else Stile.CHIARO)
 	var l := _scritta_menu(head, 54, col); l.add_theme_font_override("font", Stile.TITOLI)
 	var riga := Control.new(); riga.custom_minimum_size = Vector2(420, 18); riga.mouse_filter = Control.MOUSE_FILTER_IGNORE; cover_box.add_child(riga)

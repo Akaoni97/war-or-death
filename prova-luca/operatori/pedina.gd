@@ -44,9 +44,14 @@ var _rinculo := 0.0
 var _mira_da := -1.0
 var _spari := 0
 var _cade := false
+var _alza := false           # si rialza da terra
+var _riposo := "ready"       # posa a cui tornare dopo un gesto
+var _gesto: Tween
+var _vita := 0.0             # quanto si vede il respiro, da 0 a 1
+var _ore := 0.0              # tempo del respiro, diverso per ognuno
 
 func setup(u: Unit, mat: Material, col: Color) -> void:
-	unit_id = u.id; cell = u.cell; position = Mappa.at(cell)
+	unit_id = u.id; cell = u.cell; position = Mappa.at(cell); _ore = u.id * 7.31
 	raffica = RAFFICA[u.role]; grosso = GROSSO.get(u.role, 1.0)
 	_size = SCALE * SIZE.get(u.role, 1.0)
 	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa)
@@ -67,16 +72,41 @@ func _vivo() -> bool: return is_inside_tree() and is_visible_in_tree() and _ora 
 
 ## p: "ready", "aim" o "kneel" (accetta anche i vecchi nomi con _m)
 func pose(p: String) -> void:
-	posa = p.trim_suffix("_m"); _corre = false; _cade = false; _pitch = 0.0
+	var da_terra := posa == "morto" and _pitch < -0.1 and _vivo()
+	_ferma_gesto(); posa = p.trim_suffix("_m"); _corre = false; _cade = false; _alza = da_terra
 	_mira_da = 0.0 if posa == "aim" else -1.0; _spari = 0
-	_vai(_pose[posa], {ready = 0.22, aim = 0.2, kneel = 0.28}[posa])
+	if da_terra:   # prima in ginocchio, poi su
+		_da = Scheletro.a_terra(); _ora = _da; _vai(_pose.kneel, 0.42); var fine: Scheletro.Posa = _pose[posa]
+		_gesto = create_tween(); _gesto.tween_interval(0.43); _gesto.tween_callback(func() -> void: _alza = false; _pitch = 0.0; _vai(fine, 0.25)); return
+	_pitch = 0.0; _vai(_pose[posa], {ready = 0.22, aim = 0.2, kneel = 0.28}[posa])
+
+func _ferma_gesto() -> void:
+	if _gesto != null: _gesto.kill(); _gesto = null
+	_alza = false
+
+## Una sequenza di pose [posa, quanto ci mette, quanto resta], poi torna a riposo.
+func _fai(passi: Array) -> void:
+	if not _vivo() or posa == "morto": return
+	_ferma_gesto(); posa = "gesto"; _corre = false; _mira_da = -1.0; _gesto = create_tween()
+	for q in passi: _gesto.tween_callback(_vai.bind(q[0], q[1])); _gesto.tween_interval(q[1] + q[2])
+	_gesto.tween_callback(func() -> void: _gesto = null; pose(_riposo))
+
+const RILASCIO := 0.40   # da lancia() a quando la mano si apre
+func lancia() -> void: _fai([[Scheletro.lancio(0), 0.24, 0.05], [Scheletro.lancio(1), 0.11, 0.0], [Scheletro.lancio(2), 0.12, 0.22]])
+func fruga() -> void: _fai([[ossa.chino(0.2, 0), 0.24, 0.0], [ossa.chino(0.5, -1), 0.14, 0.0], [ossa.chino(0.4, 1), 0.16, 0.0], [ossa.chino(0.6, -0.6), 0.14, 0.0], [ossa.chino(0.2, 0.3), 0.14, 0.08]])
+func soccorre() -> void: _fai([[ossa.chino(0.9, 0), 0.24, 0.05], [ossa.chino(1.0, 0.7), 0.15, 0.0], [ossa.chino(0.9, -0.5), 0.15, 0.0], [ossa.chino(1.0, 0.5), 0.15, 0.1]])
+func esulta() -> void:
+	var p: Array = []; var ritardo := 0.05 * (unit_id * 3 % 5)
+	for k in 3: p.append_array([[Scheletro.esulta(0), 0.16 + (ritardo if k == 0 else 0.0), 0.0], [Scheletro.esulta(1), 0.15, 0.17]])
+	_fai(p)
 
 func _vai(p: Scheletro.Posa, dur: float) -> void:
 	_da = _ora; _a = p; _t = 0.0 if _vivo() else 1.0; _dur = dur; set_process(true)
 	if _t == 1.0: _corsa = 0.0; _passo(0.0)
 
 func face(d: Vector2i) -> void:
-	_yaw_meta = atan2(d.x, d.y); _pitch = 0.0
+	_yaw_meta = atan2(d.x, d.y)
+	if posa != "morto": _pitch = 0.0   # chi e a terra resta steso finche non si rialza
 	if not _vivo(): _yaw = _yaw_meta
 	_orienta(); set_process(true)
 
@@ -84,7 +114,8 @@ func _orienta() -> void: fig.basis = (Basis(Vector3.UP, _yaw) * Basis(Vector3.RI
 
 ## A riposo: in ginocchio se accanto c'e un riparo, altrimenti in piedi.
 func rest(board: Board) -> void:
-	pose("kneel" if Board.DIRS.any(func(d: Vector2i) -> bool: return board.is_crate(cell + d) and board.in_bounds(cell + d)) else "ready")
+	_riposo = "kneel" if Board.DIRS.any(func(d: Vector2i) -> bool: return board.is_crate(cell + d) and board.in_bounds(cell + d)) else "ready"
+	pose(_riposo)
 
 func step(to: Vector2i, animate: bool) -> void:
 	if to != cell: face(to - cell)
@@ -97,7 +128,7 @@ func step(to: Vector2i, animate: bool) -> void:
 	_attesa = 0.08   # se non arriva subito un altro passo, si ferma
 
 func die() -> void:
-	ring.visible = false; posa = "morto"; _corre = false; _mira_da = -1.0; _vai(Scheletro.cedimento(), 0.2)
+	_ferma_gesto(); ring.visible = false; posa = "morto"; _corre = false; _mira_da = -1.0; _vai(Scheletro.cedimento(), 0.2)
 	var tw := create_tween(); tw.tween_interval(0.16); tw.tween_callback(func() -> void: _cade = true; _vai(Scheletro.a_terra(), 0.36))
 	tw.tween_interval(0.95); tw.tween_property(self, "position:y", -0.5, 0.5)
 	await tw.finished; visible = false
@@ -107,12 +138,14 @@ func _process(dt: float) -> void: _passo(dt)
 func _passo(dt: float) -> void:
 	_t = minf(1.0, _t + dt / _dur); var s := _t * _t * (3 - 2 * _t)
 	if _cade: s = _t * _t; _pitch = -PI / 2 * s   # la caduta accelera
+	elif _alza: _pitch = -PI / 2 * (1.0 - s)
 	_ora = Scheletro.Posa.mix(_da, _a, s)
 	if _corre and _attesa > 0:
 		_attesa -= dt
 		if _attesa <= 0: _corre = false
 	_corsa = move_toward(_corsa, 1.0 if _corre else 0.0, dt / 0.11)
-	_yaw = rotate_toward(_yaw, _yaw_meta, dt * 14.0); _orienta()
+	if not _alza: _yaw = rotate_toward(_yaw, _yaw_meta, dt * 14.0)   # prima si alza, poi si gira
+	_orienta()
 	if _mira_da >= 0:
 		_mira_da += dt
 		while _spari < raffica[0] and _mira_da >= MIRA + _spari * raffica[1]: _spari += 1; _rinculo = grosso
@@ -125,6 +158,29 @@ func _passo(dt: float) -> void:
 		var c := sin(_colpito * PI) * _colpito * 1.6
 		p.chs_q = p.chs_q * Scheletro.giro(-17 * c, 14 * c, 6 * c); p.head_q = p.head_q * Scheletro.giro(-12 * c, 8 * c); p.pel += Vector3(0, -0.05, -0.05) * c
 		_rinculo = maxf(0, _rinculo - dt / 0.12); _colpito = maxf(0, _colpito - dt / 0.38)
+	_vita = move_toward(_vita, 0.0, dt / 0.15)
+	if _vita > 0: _ore += dt; p = _vivi(p)
 	ossa.applica(p)
 	# da fermo non costa niente
 	if _t >= 1 and not _corre and _corsa == 0 and _rinculo == 0 and _colpito == 0 and _mira_da < 0 and is_equal_approx(_yaw, _yaw_meta): set_process(false)
+
+# --- vivo anche da fermo
+
+## Chi muove la scena la chiama ogni tanto (partita.gd): da sola la pedina ferma non costa niente.
+func respira(dt: float) -> void:
+	if is_processing() or posa not in ["ready", "kneel"] or not _vivo(): return
+	_ore += dt; _vita = minf(1.0, _vita + dt / 0.6); ossa.applica(_vivi(_ora))
+
+## Numero a caso ma sempre uguale per lo stesso istante e la stessa pedina.
+func _caso(k: int) -> float: return float(hash(k * 31 + unit_id * 1009) % 1000) / 999.0
+
+## Dove guarda: ogni tanto gira la testa, si ferma, torna avanti.
+func _sguardo(k: int) -> float: return 0.0 if _caso(k) < 0.25 else lerpf(-60, 60, _caso(k + 5000))
+
+func _vivi(b: Scheletro.Posa) -> Scheletro.Posa:
+	var p := Scheletro.Posa.mix(b, b, 0.0); var v := smoothstep(0, 1, _vita); var f := 1.0 if posa != "kneel" else 0.45
+	var fiato := sin(_ore * TAU / 3.4); var peso := sin(_ore * TAU / 9.7 + unit_id) * f
+	var u := _ore / 2.9; var k := floori(u); var occhi := lerpf(_sguardo(k - 1), _sguardo(k), smoothstep(0, 1, minf(1, (u - k) * 4.5)))
+	p.pel += Vector3(0.04 * peso, 0.007 * fiato - 0.012 * absf(peso), 0) * v; p.pel_q = p.pel_q * Scheletro.giro(0, 0, -2.2 * peso * v)
+	p.chs_q = p.chs_q * Scheletro.giro(-2.3 * fiato * v, 0.22 * occhi * f * v, 2.0 * peso * v); p.head_q = p.head_q * Scheletro.giro(1.2 * fiato * v, 0.8 * occhi * v)
+	p.arma.y += 0.008 * fiato * v; return p

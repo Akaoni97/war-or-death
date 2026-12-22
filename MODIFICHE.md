@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: tutte le prove; quella della Cooperativa ripetuta sotto carico.
 - **Note/rischi**: nessuno.
 
+### 2026-12-22 22:16 - Soldati vivi: respiro, lancio, casse, rianimazione, esultanza
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/soldati-vivi`
+- **Cosa e cambiato**: da fermi i soldati respirano, spostano il peso e si guardano intorno. Granata e fumogeno partono dal braccio. Chi cerca nelle casse si china e fruga, il medico si inginocchia sul ferito e chi viene rianimato si rialza da terra. A fine partita chi ha vinto esulta, poi arriva il menu.
+- **File/aree**: `operatori/pedina.gd` (`respira`, `lancia`, `fruga`, `soccorre`, `esulta`), `operatori/scheletro.gd` (pose, mano sinistra libera), `partita/partita.gd` (`_respirano`, `_braccio`, `_gesto`, `_finish`), `effetti/effetti.gd` (`prima_del_lancio`), `tests/prova_animazioni.gd`
+- **Test**: tutte le prove e `prova_comandi`; gesti guardati in filmato. Il respiro costa 16 microsecondi a soldato, 24 volte al secondo.
+- **Da provare**: FPS su grafica integrata: chi si muove fa ridisegnare anche la sua ombra (MANUAL TEST REQUIRED).
+- **Note/rischi**: regole e numeri uguali. Versione non alzata: `VERSIONI.md` e `carte.gd` erano prenotati da Luca, la riga entra nella sua prossima versione. I gesti di casse e medico per ora si vedono solo per chi gioca, non per il computer (vedi `AVVISI.md`).
+
 ### 2026-12-22 22:05 - Il computer non sa chi ha il giubbotto (v0.19)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR "Il computer non sa chi ha il giubbotto (v0.19)"
