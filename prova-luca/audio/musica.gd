@@ -8,6 +8,7 @@ var player := AudioStreamPlayer.new()
 var volume := 0.7 ## 0..1, dal menu opzioni
 var muto := false
 var pending := -1 ## -1 nessuna, 1 vs CPU, 0 due giocatori (dal menu alla partita)
+var nomi: Array[String] = [] ## i due giocatori della cooperativa
 var _gain := 0.0 ## guadagno corrente in dB sopra il volume scelto (fade/duck)
 var _tween: Tween
 
@@ -80,6 +81,11 @@ func _save() -> void:
 func vai_partita(vs_cpu: bool) -> void:
 	pending = 1 if vs_cpu else 0
 	get_tree().change_scene_to_file("res://partita/partita.tscn")
+
+func vai_coop(due: Array[String]) -> void:
+	nomi = due
+	pending = 1
+	get_tree().change_scene_to_file("res://partita/partita_coop.tscn")
 
 func torna_menu() -> void:
 	pending = -1
