@@ -162,6 +162,9 @@ func _zaino(b: BattagliaTattica) -> Dictionary:
 ## Tiro solo in copertura su un bersaglio ancora sano, e nessun compagno messo meglio: gli toglie un'azione.
 func _invece_di_sparare(b: BattagliaTattica, a: Dictionary) -> Dictionary:
 	var u := b.units[a.unit] as UnitaCarte; var f := b.units[a.target] as UnitaCarte
+	# se non lo abbatte, meglio un colpo che ne prende due
+	if _tiro(b, u, f).damage < f.hp + f.scudo and b.trapassato(u, f) == null:
+		for x: UnitaCarte in b.visible_enemies(team): if b.trapassato(u, x) != null and _tiro(b, u, x).damage >= _tiro(b, u, f).damage: return {type = "shoot", unit = u.id, target = x.id}
 	if _tiro(b, u, f).damage > 1 or f.hp + f.scudo < 4 or f not in b.sopprimibili(u): return {}
 	if b.living(team).any(func(x: Unit) -> bool: var p := _tiro(b, x, f); return not p.is_empty() and p.damage > 1): return {}
 	return {type = "suppress", unit = u.id, target = f.id}
