@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Nicholas (con Claude) | Gambe nelle cadute: `prova-luca/operatori/` `corpo.gd`, `scheletro.gd`, `pedina.gd`; `tests/prova_cadute.gd`; `carte/carte.gd` (solo versione); `VERSIONI.md` | `claude/gambe` | in corso | gambe che si incrociano, si girano o vanno sotto il pavimento |
 
 
 ## Decisioni prese
