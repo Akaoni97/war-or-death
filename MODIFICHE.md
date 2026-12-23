@@ -23,6 +23,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 18:36 - Il sangue, livello "deciso" (v0.36)
+**Per:** Nicholas ("deciso, pero fatto meglio, sia direzioni che come macchie, che gocce")
+- `effetti/sangue.gd` + `sangue.gdshader`: ogni goccia vola con la sua parabola e macchia dove arriva (terra, muro, oggetto), allungata secondo l'angolo. Tutte le macchie sono un disegno solo, le gocce in volo un altro. Disegni fatti da `strumenti/sangue_texture.py`, niente di esterno.
+- Schizzi per arma, pozza sotto chi cade, gocce di chi e ferito (sempre con emorragia aperta, pochi passi altrimenti), impronte. Dentro i muri non finisce niente; un riparo che cede si porta via il suo sangue.
+- Nemici nascosti: nessuna goccia, scia o impronta. Se chi spara non si vede, il sangue cade intorno e non dice da dove arriva. Ogni macchia ricorda quali squadre possono vederla.
+- Impostazioni: voce "Sangue" (accesa). Serve anche per Steam, dove il sangue va dichiarato.
+- Corretti due errori della v0.35: corpo da rianimare che spariva dopo il rallentatore (`pedina.gd`, `fine_caduta`), e camera che per un attimo guardava altrove passando dietro a chi cade.
+- `Danni`: la ricerca degli ostacoli ora e `Danni.tra(...)`, usabile anche sulle mappe senza danni.
+- Provato: tutte le prove, piu la nuova `tests/prova_sangue.gd`. **Da provare a mano**: FPS su grafica integrata, eseguibile Windows.
+
 ### 2026-12-23 17:43 - Colpo decisivo al rallentatore e riepilogo di fine partita (v0.35)
 - **Chi**: Nicholas (con Claude)
 - **Cosa e cambiato**: l'ultima caduta della partita si vede sempre da vicino e al rallentatore, le altre ogni tanto; un clic salta. A fine partita c'e una schermata nuova col migliore in campo, quattro premi e il confronto (in Cooperativa: la sfida tra i due giocatori). Regole e bilanciamento uguali.

@@ -47,6 +47,7 @@ var _cade := false
 var _alza := false           # si rialza da terra
 var _riposo := "ready"       # posa a cui tornare dopo un gesto
 var _gesto: Tween
+var _caduta: Tween
 var _vita := 0.0             # quanto si vede il respiro, da 0 a 1
 var _ore := 0.0              # tempo del respiro, diverso per ognuno
 
@@ -130,9 +131,12 @@ func step(to: Vector2i, animate: bool) -> void:
 ## resta: quanto rimane a terra prima di sparire.
 func die(resta := 0.95) -> void:
 	_ferma_gesto(); ring.visible = false; posa = "morto"; _corre = false; _mira_da = -1.0; _vai(Scheletro.cedimento(), 0.2)
-	var tw := create_tween(); tw.tween_interval(0.16); tw.tween_callback(func() -> void: _cade = true; _vai(Scheletro.a_terra(), 0.36))
+	var tw := create_tween(); _caduta = tw; tw.tween_interval(0.16); tw.tween_callback(func() -> void: _cade = true; _vai(Scheletro.a_terra(), 0.36))
 	tw.tween_interval(resta); tw.tween_property(self, "position:y", -0.5, 0.5)
 	await tw.finished; visible = false
+
+## La caduta finisce subito. Se restasse a meta, piu tardi farebbe sparire un corpo che si puo rianimare.
+func fine_caduta() -> void: if _caduta != null and _caduta.is_running(): _caduta.custom_step(60.0)
 
 func _process(dt: float) -> void: _passo(dt)
 

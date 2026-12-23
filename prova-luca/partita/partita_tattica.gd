@@ -128,6 +128,17 @@ func _in_piedi(c: Vector2i) -> bool: return pieces.any(func(p: Pedina) -> bool: 
 
 # --- eventi
 
+func _perde(id: int) -> bool: return (battle.get_unit(id) as UnitaCarte).sangue > 0
+
+
+## Il fuoco brucia e basta. L'emorragia gocciola ai piedi.
+func _sanguina(e: Dictionary) -> void:
+	match e.get("causa", ""):
+		"fuoco": pass
+		"sangue": sangue.gocciola(pieces[e.unit].position, _chi_vede(e.unit))
+		_: super(e)
+
+
 func _causa(e: Dictionary) -> String: return "%s -%d" % ["EMORRAGIA" if e.get("causa") == "sangue" else "FUOCO", e.damage + e.absorbed]
 
 
@@ -197,6 +208,10 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			else: suoni.suona("mat_filo", dove); effetti.polvere(dove, 1.2); rig.scossa(0.3)
 			p.hp -= e.damage; scudi[e.unit] -= e.absorbed
 			if su: _parato = e.absorbed; _pop(p.position, "-%d" % e.damage, ROSSO); _parato = 0
+			if su and e.damage > 0:
+				if clay: sangue.scoppio(p.position, dove, e.damage / 3.0, _chi_vede(e.unit))
+				else: sangue.gocciola(p.position, _chi_vede(e.unit))
+				sangue.ferite[e.unit] = 1.0
 			_avvisa(("CLAYMORE" if clay else "FILO A STRAPPO") + (": ci sei finito sopra" if p.unit_id / 5 == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
 		"found":
 			if seen: _ag().suona("radio_click"); _terreno(); rig.look(Mappa.at(e.cells[0])); _pop(Mappa.at(e.cells[0]), "TRAPPOLA!", ROSSO); await _aspetta(0.6)
@@ -209,7 +224,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			for id in e.targets: _invece = "SOPPRESSO: -1 AZIONE"; await _shot({unit = e.unit, target = id, hit = false, damage = 0, absorbed = 0}); _invece = ""
 		"barrel": await _colpo_al_barile(e)
 		"boom":
-			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); effetti.esplosione(d); _scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
+			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); _centro_scoppio = d; effetti.esplosione(d); _scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
 		"force", "broken":
 			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
 		"cover":
@@ -221,6 +236,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 		"bleed":
 			_pop(pieces[e.unit].position + Vector3(0, 0.4, 0), "FERITA", ROSSO); await _aspetta(0.4); _prima_ferita()
 		"bandage":
+			sangue.ferite.erase(e.unit)
 			if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "FERITA CHIUSA", VERDE); await _aspetta(0.4)
 		"noise":
 			if seen: _ag().passo(Mappa.at(e.cell), rig.goal); _pop(Mappa.at(e.cell), "RUMORE", Color(0.85, 0.88, 0.9)); await _aspetta(0.35)

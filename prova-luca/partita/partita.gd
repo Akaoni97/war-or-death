@@ -37,6 +37,7 @@ var select_ring := MeshInstance3D.new()
 var impostazioni := Impostazioni.new()
 var decisivo := ColpoDecisivo.new()
 var cronaca := Cronaca.new()
+var sangue := Sangue.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START) -> Battle:
 	var us: Array[Unit] = []
@@ -60,13 +61,14 @@ func _ready() -> void:
 ## Il magazzino vivo. Le altre mappe per ora restano com'erano.
 func _atmosfera() -> void:
 	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
+	add_child(sangue); sangue.prepara(map, effetti.danni)
 	suoni = SuoniMateriali.new(); add_child(suoni); suoni.collega(self)
 
 func start(vs_cpu: bool) -> void:
 	_ag().imposta_mappa(map.nome); _ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
-	game += 1; effetti.pulisci(); cover.visible = false; rig.yaw = -28.0
+	game += 1; effetti.pulisci(); sangue.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
 	pieces.clear(); battle = make_battle(map.board, randi(), map.partenze); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = 0
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
@@ -182,7 +184,7 @@ func end_turn() -> void:
 func _show_side(instant: bool) -> void:
 	for p in pieces:
 		var u := battle.get_unit(p.unit_id); p.visible = u.is_alive() and (u.team == viewer or battle.visible_enemies(viewer).has(u))
-	_fog(instant); var c := Vector3.ZERO; var l := battle.living(viewer)
+	sangue.guarda(viewer); _fog(instant); var c := Vector3.ZERO; var l := battle.living(viewer)
 	for u in l: c += Mappa.at(u.cell)
 	rig.look(c / maxi(1, l.size())); _refresh()
 
@@ -199,7 +201,7 @@ func _play(events: Array[Dictionary]) -> void:
 		var seen: bool = viewer in e.seen_by
 		match e.type:
 			"step":
-				var p := pieces[e.unit]; moved = p
+				var p := pieces[e.unit]; moved = p; sangue.passo(e.unit, Mappa.at(p.cell), Mappa.at(e.to), _perde(e.unit), seen and p.visible, _chi_vede(e.unit))
 				if seen and p.visible:
 					if p.unit_id / 5 != viewer: rig.look(Mappa.at(e.to))
 					_ag().passo(p.position, rig.goal, "detriti" if effetti.danni != null and effetti.danni.rottami.sotto(Mappa.at(e.to)) else ""); await p.step(e.to, true)
@@ -246,9 +248,22 @@ func _apri_decisivo(id: int, spara: int, momento: int) -> void:
 ## Al rallentatore spariscono i segni di gioco.
 func _scena(aperta: bool) -> void: select_ring.layers = 0 if aperta else 1
 
+## Il sangue lo vedono la squadra di chi lo perde e chi sta guardando adesso.
+func _chi_vede(id: int) -> int: return 1 << viewer | 1 << (id / 5)
+
+## Emorragia aperta: solo dove le regole ce l'hanno.
+func _perde(_id: int) -> bool: return false
+
+func _ferito(e: Dictionary, i: int, n: int) -> void:
+	var a := pieces[e.unit]; var b := pieces[e.target]
+	if not e.hit or e.damage <= 0 or not b.visible: return
+	var r: int = battle.get_unit(e.unit).role; var arma := "precisa" if r == Unit.Role.SNIPER else ("pesante" if r == Unit.Role.HEAVY else "leggera")
+	sangue.colpo(b.position + Vector3(0, 0.85, 0), ((b.position - a.position) * Vector3(1, 0, 1)).normalized() if a.visible else Vector3.ZERO, arma, 1.0 / n, e.damage / 3.0, i == n - 1, _chi_vede(e.target)); sangue.ferite[e.target] = 1.0
+
 func _abbatti(id: int) -> void:
 	if _in_caduta.has(id): return
-	var p := pieces[id]; _in_caduta[id] = true; _ag().suona("caduta", p.position, rig.goal); _polvere_caduta(p); await p.die(2.6 if decisivo.attivo else 0.95); _in_caduta.erase(id)
+	var p := pieces[id]; if p.visible: sangue.cade(p.position, Vector3(-sin(p._yaw_meta), 0, -cos(p._yaw_meta)), 0.5, _chi_vede(id))
+	_in_caduta[id] = true; sangue.ferite.erase(id); sangue.suole.erase(id); _ag().suona("caduta", p.position, rig.goal); _polvere_caduta(p); await p.die(2.6 if decisivo.attivo else 0.95); _in_caduta.erase(id)
 
 func _cade(id: int) -> void:
 	var g := game; var p := pieces[id]
@@ -259,11 +274,11 @@ func _cade(id: int) -> void:
 	_abbatti(id); p.hp = 0; _fog()
 	var scena := decisivo.attivo
 	while g == game and ((_in_caduta.has(id) and not scena) or decisivo.attivo): await get_tree().process_frame
-	if scena and g == game: p.visible = false   # il corpo lo rimette chi sa se si puo rianimare
+	if scena and g == game: p.fine_caduta(); p.visible = false   # il corpo lo rimette chi sa se si puo rianimare
 
 func _arrivato(i: int, n: int, e: Dictionary) -> void:
 	if decisivo.attivo and i == n - 1: decisivo.colpo(); _ag().suona("impatto_operatore", pieces[e.target].position, rig.goal, -3.0); _abbatti(e.target)
-	_arriva(i, n, e)
+	_ferito(e, i, n); _arriva(i, n, e)
 
 func _shot(e: Dictionary) -> void:
 	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game

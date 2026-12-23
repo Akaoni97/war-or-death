@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.36 - 23/12/2026 - il sangue
+
+- **Schizzi secondo lo sparo**: vanno dalla parte opposta a chi ha sparato, a terra, sui muri e sulle casse. Cecchino lungo e stretto, Pesante largo, granata tutto intorno.
+- Una pozza si allarga sotto chi cade. Chi e ferito perde gocce, chi pesta una pozza lascia impronte per qualche passo. Resta tutto fino a fine partita.
+- Un nemico nascosto non lascia tracce visibili. Si spegne da Impostazioni, voce **Sangue**.
+- Corretto: dopo il rallentatore un compagno da rianimare a volte spariva, e la vista poteva inquadrare altrove. Regole uguali a prima.
+
 ## v0.35 - 23/12/2026 - il colpo decisivo e il riepilogo
 
 - **Colpo decisivo**: quando cade l'ultimo nemico la vista scende accanto a lui, si vede partire il colpo e il tempo rallenta. Succede anche per le altre cadute, circa una su quattro e mai due di fila. Un clic, Spazio o Esc salta.

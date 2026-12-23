@@ -122,7 +122,9 @@ func impatto(pos: Vector3, dir: Vector3, cosa: String) -> void:
 	var c := Color(1, 0.7, 0.35) if cosa != "scudo" else Color(0.4, 0.75, 1)
 	_getto(pos, _cubo(Vector3(0.02, 0.02, 0.09)), Pedina.glow(c, 2.6), 9 if cosa != "carne" else 5, 0.32, (-dir + Vector3.UP * 0.9).normalized(), 48, Vector2(1.8, 4.2), Vector2(0.5, 1.0), 9.0, null, Vector2(1, 0.1))
 	_guizzo(pos, LAMPO if cosa != "scudo" else ALONE, c, 2.4, 0.15, 0.5 if cosa != "scudo" else 1.1, 0.1)
-	if cosa == "carne": _getto(pos, _q(), _quadro(FUMO, false), 6, 0.45, -dir + Vector3.UP * 0.4, 40, Vector2(0.4, 1.3), Vector2(0.18, 0.38), 1.5, _rampa([[0.0, Color(0.42, 0.05, 0.04, 0.75)], [1.0, Color(0.22, 0.03, 0.03, 0)]]), Vector2(0.5, 1), 0.05, 1.0)
+	if cosa == "carne":   # nebbia fine: esce dalla parte opposta allo sparo, se chi spara si vede
+		var visto: bool = not _canna.is_empty() and _canna.dir.is_equal_approx(dir) and Time.get_ticks_msec() - _canna.ora < 3000
+		if Sangue.attivo: _getto(pos, _q(), _quadro(FUMO, false), 9, 0.34, dir + Vector3.UP * 0.15 if visto else Vector3.UP, 24 if visto else 80, Vector2(0.6, 2.6), Vector2(0.10, 0.26), 1.5, _rampa([[0.0, Color(0.34, 0.025, 0.02, 0.7)], [1.0, Color(0.20, 0.02, 0.02, 0)]]), Vector2(0.4, 1), 0.04, 2.5)
 	elif cosa == "terra":
 		polvere(pos, 0.7); _getto(pos, _cubo(Vector3.ONE * 0.035), _solido(Color(0.3, 0.3, 0.32)), 6, 0.5, Vector3.UP, 40, Vector2(1.2, 2.6), Vector2(0.5, 1.2), 8.0, null)
 

@@ -38,13 +38,10 @@ var _caso := RandomNumberGenerator.new()
 
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
-	for w in m.walls:
-		var vert: bool = w[0].y == w[1].y; var g := Vector3(0.12, Mappa.WALL_H, 1.0) if vert else Vector3(1.0, Mappa.WALL_H, 0.12)
-		_muri.append(AABB((Mappa.at(w[0]) + Mappa.at(w[1])) / 2 + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g))
+	_muri = muri_di(m); _cose = cose_di(m)
 	var rotta: ShaderMaterial
-	for n in m.get_children():
-		if not n is MeshInstance3D or n.mesh == null or not n.mesh.resource_path.begins_with("res://mappe/modelli/"): continue
-		var nome: String = n.mesh.resource_path.get_file().get_basename(); _cose.append([n, null, (n.transform * n.mesh.get_aabb()).grow(0.02), nome])
+	for x in _cose:
+		var n: MeshInstance3D = x[0]; var nome: String = x[3]
 		if nome == "p_cassa_m":
 			if rotta == null: rotta = n.material_override.duplicate(); rotta.shader = _legno_che_si_rompe(rotta.shader)
 			n.material_override = rotta; casse[n] = {scavi = [], base = n.transform, posa = n.transform, sfondata = false}
@@ -53,6 +50,22 @@ func prepara(m: Mappa) -> void:
 			for k in [1, 2]: Ripari.mesh(nome, n.mesh, k)   # pronti prima: a meta partita sarebbe uno scatto
 			ripari[n] = {nome = nome, intera = n.mesh, stadio = 0, resti = resti, centro = n.position, base = n.transform}
 	_su.resize(FORI); var q := Effetti._q(); _fori = _tanti(q, FORI, preload("res://effetti/danni.gdshader")); add_child(rottami); rottami.prepara(m, _muri, _cose); pulisci()
+
+
+static func muri_di(m: Mappa) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for w in m.walls:
+		var vert: bool = w[0].y == w[1].y; var g := Vector3(0.12, Mappa.WALL_H, 1.0) if vert else Vector3(1.0, Mappa.WALL_H, 0.12)
+		out.append(AABB((Mappa.at(w[0]) + Mappa.at(w[1])) / 2 + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g))
+	return out
+
+
+## [nodo, TriangleMesh fatta al primo colpo, scatola nel mondo, nome]
+static func cose_di(m: Mappa) -> Array:
+	var out := []
+	for n in m.get_children():
+		if n is MeshInstance3D and n.mesh != null and n.mesh.resource_path.begins_with("res://mappe/modelli/"): out.append([n, null, (n.transform * n.mesh.get_aabb()).grow(0.02), n.mesh.resource_path.get_file().get_basename()])
+	return out
 
 
 func _tanti(mesh: Mesh, quanti: int, sh: Shader) -> MultiMesh:
@@ -75,14 +88,17 @@ func pulisci() -> void:
 # --- dove arriva un colpo
 
 ## Il primo ostacolo tra da e a: {pos, normale, cosa, nodo}. Vuoto se non c'e niente.
-func ostacolo(da: Vector3, a: Vector3) -> Dictionary:
+func ostacolo(da: Vector3, a: Vector3) -> Dictionary: return tra(da, a, _muri, _cose)
+
+
+static func tra(da: Vector3, a: Vector3, muri: Array[AABB], cose: Array) -> Dictionary:
 	var meglio := INF; var r := {}
-	for b in _muri:
+	for b in muri:
 		var p: Variant = b.intersects_segment(da, a)
 		if p == null or b.has_point(da): continue
 		var d := da.distance_squared_to(p)
 		if d < meglio: meglio = d; r = {pos = p, normale = _faccia(b, p), cosa = "muro", nodo = null}
-	for c in _cose:
+	for c in cose:
 		if not c[0].visible or c[2].intersects_segment(da, a) == null: continue
 		if c[1] == null: c[1] = c[0].mesh.generate_triangle_mesh()
 		var t: Transform3D = c[0].transform; var inv := t.affine_inverse(); var h: Dictionary = c[1].intersect_segment(inv * da, inv * a)

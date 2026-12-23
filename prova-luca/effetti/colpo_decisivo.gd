@@ -102,8 +102,10 @@ func _aggiorna(dt: float) -> void:
 	var c := _posto + Vector3(0, lerpf(0.62, 0.34, smoothstep(0.3, 1.6, dopo)), 0) + _lato * lerpf(0.14, 0.02, vicino)
 	var occhio := _occhio(_ang + _verso * (_t * 2.0 + 12.0 * vicino), _alto - 4.0 * vicino, _lontano * (1.0 - VICINO * vicino)) + _posto
 	if dopo > 0.0 and dopo < 0.45: var s := 0.035 * pow(1.0 - dopo / 0.45, 2); occhio += Vector3(randf_range(-s, s), randf_range(-s, s), randf_range(-s, s))
-	var da := rig.cam.global_transform; var qui := Transform3D(Basis.looking_at(c - occhio), occhio)
-	cam.global_transform = Transform3D(Basis(da.basis.get_rotation_quaternion().slerp(qui.basis.get_rotation_quaternion(), su)), da.origin.lerp(occhio, su)); cam.fov = lerpf(rig.cam.fov, 31.0, su)
+	# gira intorno a chi cade guardandolo sempre, anche quando deve passargli dietro
+	var centro := rig.position.lerp(c, su); var via := occhio - c; var piano := Vector2(via.x, via.z).length()
+	var o := _occhio(rad_to_deg(lerp_angle(deg_to_rad(rig.yaw), atan2(via.x, via.z), su)), lerpf(rig.pitch, rad_to_deg(atan2(via.y, piano)), su), exp(lerpf(log(rig.dist), log(via.length()), su)))
+	cam.global_transform = Transform3D(Basis.looking_at(-o), centro + o); cam.fov = lerpf(rig.cam.fov, 31.0, su)
 	var m: ShaderMaterial = filtro.material; var mis := scritte.get_viewport_rect().size
 	m.set_shader_parameter("forza", su); m.set_shader_parameter("botta", exp(-dopo * 4.5) * su if _colpo >= 0 else 0.0); m.set_shader_parameter("fuoco", cam.unproject_position(_posto + Vector3(0, 0.55, 0)) / mis); m.set_shader_parameter("aspetto", mis.x / mis.y)
 	scritte.queue_redraw()
