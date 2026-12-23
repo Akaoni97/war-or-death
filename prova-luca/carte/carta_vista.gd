@@ -98,8 +98,8 @@ func _draw() -> void:
 	_scrivi(TITOLI, n, Vector2(x, yn), g, c.lightened(0.12), k)
 	for i in righe.size(): _scrivi(PIANO, righe[i], Vector2(x + ln + 12, yn - g * 0.36 + cu * 0.36 + (i - (righe.size() - 1) / 2.0) * (cu + 3)), cu, CHIARO * luce, k)
 	if esteso > 0.0:
-		var testo := _a_capo(v.testo, 18, 250); var yt := 383 - (testo.size() - 1) * 9.0
-		for r in testo: _centro(PIANO, r, Vector2(150, yt), 18, Color(0.86, 0.88, 0.90, esteso) * luce, k); yt += 22
+		var testo := _a_capo(v.testo, 18, 250); var tre := testo.size() > 2; var yt := 362.0 if tre else 383 - (testo.size() - 1) * 9.0   # tre righe: piu strette, staccate dal bordo
+		for r in testo: _centro(PIANO, r, Vector2(150, yt), 17 if tre else 18, Color(0.86, 0.88, 0.90, esteso) * luce, k); yt += 19 if tre else 22
 
 
 ## Tacca inclinata, come quelle delle azioni.

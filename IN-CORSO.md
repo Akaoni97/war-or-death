@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Illustrazioni definitive di claymore, filo, molotov, barricata: `prova-luca/carte/immagini/{claymore,filo,molotov,barricata}.jpg`, `prova-luca/strumenti/carte_arte.py`, `prova-luca/carte/carta_vista.gd` (testo su tre righe), `prova-luca/carte/carte.gd` (solo VERSIONE), `prova-luca/VERSIONI.md` | claude/carte-illustrazioni | In corso 23/12/2026 | Voce 10 di SOSPESI. Prima le vede Nicholas, poi si uniscono |
 
 ## Decisioni prese
 

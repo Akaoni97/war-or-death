@@ -11,5 +11,4 @@ Ultimo numero usato: 11
 6. [operatori] Abilita speciali dei 5 ruoli: rimandate. Prima bilanciare la pistola curativa del medico. (Nicholas e Luca)
 7. [mappe] Prima mappa vera: dimensioni, magazzino, uffici, porte. (Nicholas e Luca)
 8. [regole] Cooperativa Online (nel menu, IN ARRIVO): stesse regole di quella locale? Come ci si trova: codice da passarsi, amici di Steam, altro. - da decidere dopo aver provato quella locale (Nicholas e Luca)
-10. [grafica] Illustrazioni definitive di claymore, filo a strappo, molotov e barricata: le fa Nicholas? - quelle attuali sono provvisorie (Nicholas)
 11. [regole] Una cassa sfondata dai colpi deve smettere di fare da copertura? - oggi si rompe solo a vedersi e copre come prima; se smettesse, sparare alla copertura diventerebbe una tattica. Nicholas: per ora resta cosi, chiede il parere di Luca (Nicholas e Luca)

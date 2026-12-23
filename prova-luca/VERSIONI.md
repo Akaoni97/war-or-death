@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.25 - 23/12/2026 - carte illustrate e magazzino che si rovina
+
+- Illustrazioni definitive per Claymore, Filo a strappo, Molotov e Barricata.
+- Carte ingrandite: le spiegazioni di tre righe non toccano piu il bordo.
+- Il Magazzino si rovina dove arrivano i colpi: fori nei muri, casse che si sfondano, assi e calcinacci a terra. Le coperture restano.
+
 ## v0.24 - 23/12/2026 - scegli la mappa dal menu
 
 - DeathMatch e Cooperativa Locale aprono la scelta della mappa: tre carte grandi con anteprima vera, grandezza e descrizione tattica (Magazzino 24x18, Citta distrutta 48x36, Cittadina 60x60).

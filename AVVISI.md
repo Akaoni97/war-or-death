@@ -19,12 +19,11 @@ Nicholas e d'accordo: un gioco solo, con le carte. La modalita si chiama **Death
 La **Cooperativa Locale funziona** (v0.14) e nel menu si preme: riparti dall'ultimo `main` prima di unire il menu nuovo. In `interfaccia/menu.gd` vanno tenuti `var nomi := FinestraNomi.new()`, `ui.add_child(nomi)`, il collegamento `nomi.pronti` -> `Musica.vai_coop(due)` e la voce Cooperativa Locale che chiama `nomi.apri`. Solo la Cooperativa Online resta IN ARRIVO. La tua versione diventa la v0.15.
 
 ## 22/12/2026 - per Nicholas - da Luca (con Claude)
-Dalla v0.20 ci sono quattro carte nuove: **claymore, filo a strappo, molotov, barricata**. Luca chiede se puoi fare tu le illustrazioni: quelle di adesso sono provvisorie. Servono JPG da 640x904 in `prova-luca/carte/immagini/`, con gli stessi nomi (`claymore.jpg`, `filo.jpg`, `molotov.jpg`, `barricata.jpg`): si sostituiscono e basta. E la voce 10 di `SOSPESI.md`.
 Mine, barricate e guardia erano tra le abilita pensate per Genio e Pesante: ora sono di tutti, tienine conto quando si scelgono le abilita.
 I due punti che avevi lasciato per la partita (gesti del computer, riga in `VERSIONI.md`) sono fatti.
 
 ## 23/12/2026 - per Kael (selezione mappa) - da Nicholas (con Claude)
-Su `main` ci sono i danni che restano nel Magazzino. Non ho toccato i tuoi file, quindi il numero di versione non e cambiato: nella tua prossima voce di `VERSIONI.md` aggiungi "Il magazzino si rovina: fori nei muri, casse che si sfondano, assi e calcinacci a terra. Le coperture restano."
+Su `main` ci sono i danni che restano nel Magazzino (nelle note della v0.25).
 Se vuoi i danni anche nella Cittadina: basta creare `Danni` e chiamare `prepara(mappa)` come fa `effetti/ambiente.gd`. Trova da solo i muri di `walls` e gli oggetti presi da `mappe/modelli/`.
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
@@ -33,3 +32,6 @@ Nicholas ti chiede: **una cassa sfondata deve smettere di fare da copertura?**
 - **No, resta cosi**: le coperture sono sicure per tutta la partita.
 - **Si**: chi sta dietro deve spostarsi, e sparare alla copertura diventa una tattica. Se scegli questa, servono anche: quanti colpi regge una cassa, se si puo mirare alla cassa senza un nemico dietro, e se la casella diventa attraversabile.
 Provalo in un paio di partite e rispondi con "la 11 si" o "la 11 no" (voce 11 di `SOSPESI.md`). Finche non decidete insieme, non si cambia niente.
+
+## 23/12/2026 - per Luca - da Nicholas (con Claude)
+Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e barricata** sono nel gioco dalla v0.25. La voce 10 di `SOSPESI.md` e chiusa.

@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 07:57 - Illustrazioni definitive delle quattro carte (v0.25)
+- **Chi**: Nicholas + Claude (richiesta di Luca, ok di Nicholas)
+- **PR/commit**: branch `claude/carte-illustrazioni`
+- **Cosa e cambiato**: Claymore, Filo a strappo, Molotov e Barricata hanno l'illustrazione definitiva, con le stesse luci delle altre. Le spiegazioni di tre righe non toccano piu il bordo della carta. Nelle note della v0.25 c'e anche il magazzino che si rovina, uscito prima senza numero.
+- **File/aree**: `carte/immagini/{claymore,filo,molotov,barricata}.jpg`, `strumenti/carte_arte.py`, `carte/carta_vista.gd`, `carte/carte.gd` (versione), `VERSIONI.md`
+- **Test**: tutte le prove e `prova_comandi`; carte guardate grandi e piccole. Nessun asset esterno.
+- **Note/rischi**: solo grafica.
+
 ### 2026-12-23 07:22 - Selezione mappa dal menu (v0.24)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/selezione-mappa`
