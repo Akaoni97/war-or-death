@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 00:30 - Mappa Supermercato (v0.47)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: quarta mappa, 24x18 come il Magazzino. Corsie al posto dei muri, navata al centro, casse con il nastro a ovest, frigoriferi e deposito a est, ufficio e reparto frutta. Un portone doppio e due porte per lato, nessuna strada per girare intorno all'edificio. Nel menu e nel giro delle mappe in pausa viene dopo il Magazzino
+- **File/aree**: nuovi `mappe/mappa_supermercato.gd`, `mappe/supermercato.gdshader`, `effetti/ambiente_supermercato.gd`, `effetti/dettagli_supermercato.gd`, `strumenti/supermercato_texture.py`, 7 modelli in `mappe/modelli/`, `tests/prova_mappa_supermercato.gd`; `interfaccia/selezione_mappa.gd` (quattro carte), `anteprime_mappa.gd`, `effetti/ripari.gd`, `effetti/danni.gd` e `audio/suoni_materiali.gd` (banco della frutta), `mappe/mappa.gd`, `partita/partita.gd`, `partita/partita_tattica.gd`
+- **Test**: tutte le prove OK. 120 partite tra computer: blu 45%, rossi 55%, 10,8 round, primo sparo al round 2,3, 96% degli spari dal terzo centrale (Magazzino, stesso conto: 12,2 round, 2,9, 80%). Schermate guardate accanto a quelle del Magazzino. A tutta mappa 486 disegni contro 698
+- **Da provare**: se le corsie si leggono bene come muri, luci, FPS su un PC vero
+- **Note/rischi**: `supermercato.gdshader` ripete nebbia, griglia ed evidenziazioni di `arch.gdshader`: se cambiano la, cambiarle anche li. Niente quadri elettrici: per ora solo nel Magazzino. I suoni di ambiente e i passi sono quelli del Magazzino
+
 ### 2026-12-23 23:45 - Scheda degli operatori nella scelta della squadra (v0.46)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

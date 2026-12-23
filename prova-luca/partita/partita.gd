@@ -63,6 +63,7 @@ func _ready() -> void:
 ## Il magazzino vivo. Le altre mappe per ora restano com'erano.
 func _atmosfera() -> void:
 	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
+	if map is MappaSupermercato: var a := AmbienteSupermercato.new(); add_child(a); a.prepara(map)
 	add_child(sangue); sangue.prepara(map, effetti.danni)
 	suoni = SuoniMateriali.new(); add_child(suoni); suoni.collega(self)
 
@@ -520,12 +521,13 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		_button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:
-## Magazzino -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
+## Magazzino -> Supermercato -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
 func _prossima_mappa() -> Array:
 	match Mappa.scelta():
+		"supermercato": return ["citta", "Citta distrutta"]
 		"citta": return ["tavola", "Cittadina"]
 		"tavola": return ["magazzino", "Magazzino"]
-		_: return ["citta", "Citta distrutta"]
+		_: return ["supermercato", "Supermercato"]
 
 
 func _cambia_mappa() -> void:

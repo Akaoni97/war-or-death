@@ -59,7 +59,7 @@ func _run() -> void:
 	campo(1, 8, true); colpisci(1, 8); while not g.decisivo.attivo or g.decisivo._colpo < 0: await process_frame
 	ok("mentre e lento i suoni sono ovattati", filtri() == 2); g.free(); ok("uscire a meta: tempo e suoni normali", is_equal_approx(Engine.time_scale, 4.0) and filtri() == 0)
 	# da ogni posto della mappa la vista su chi cade e libera
-	for nome in ["magazzino", "citta", "tavola"]:
+	for nome in ["magazzino", "supermercato", "citta", "tavola"]:
 		Mappa.imposta_scelta(nome); g = load("res://partita/partita.tscn").instantiate(); root.add_child(g); g.start(false); var coperti := 0; var prove := 0; var b: Board = g.map.board; var passo := 3 if g.map.dimensione.x < 30 else 5
 		for y in range(0, g.map.dimensione.y, passo): for x in range(0, g.map.dimensione.x, passo):
 			if not b.is_walkable(Vector2i(x, y)): continue

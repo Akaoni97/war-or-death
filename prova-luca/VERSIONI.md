@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.47 - 24/12/2026 - Supermercato
+
+- **Mappa nuova: SUPERMERCATO**, grande come il Magazzino. Si entra dai due lati e ci si trova al centro.
+- **Le corsie fanno da muro**: tolgono la vista, coprono e non si sfondano. Casse di legno, bancali e banchi della frutta invece sì.
+- 10 casse da cercare, pianta uguale per le due squadre.
+
 ## v0.46 - 23/12/2026 - scheda degli operatori
 
 - **Scegli la squadra**: sotto ogni operatore scelto c'è in cosa è esperto e un riquadro con le sue specialità.

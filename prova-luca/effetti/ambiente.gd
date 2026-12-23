@@ -29,7 +29,7 @@ var _guasto := -1.0           # secondi dall'inizio del guasto, sotto zero = va 
 var _caso := RandomNumberGenerator.new()
 
 
-static func adatta(m: Mappa) -> bool: return m.dimensione == Mappa.SIZE and not m is MappaCitta
+static func adatta(m: Mappa) -> bool: return m.dimensione == Mappa.SIZE and not m is MappaCitta and not m is MappaSupermercato
 
 
 func prepara(m: Mappa) -> void:

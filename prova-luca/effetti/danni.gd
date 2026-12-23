@@ -13,7 +13,7 @@ signal saltato(dove: Vector3)                 # un gruppo di fusti
 
 const TEX := preload("res://effetti/texture/danni.png")
 const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector2(2, 0), sacco = Vector2(3, 0), muro_rotto = Vector2(0, 1), muro_rotto2 = Vector2(1, 1), terra = Vector2(2, 1), legno_rotto = Vector2(3, 1)}
-const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro"}   # il resto e metallo
+const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_frutta_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro"}   # il resto e metallo
 const FORI := 320             # segni sulle superfici: oltre, il piu vecchio lascia il posto
 const SCAVI := 6              # buchi veri per cassa
 const GRAFFIO := 0.14         # i colpi di striscio non aprono buchi piu grandi di cosi: quelli veri vogliono dire "rotta"
@@ -223,7 +223,7 @@ func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void
 		rottami.lancia(forma, g, p[1] * _caso.randf_range(1.15, 1.4), Transform3D(c.base.basis, c.base * b.get_center() + Vector3(0, 0.02, 0)), fuori * _caso.randf_range(0.6, 1.5) + via * _caso.randf_range(0.2, 0.9) + Vector3(0, _caso.randf_range(0.6, 1.8), 0), Vector3(_caso.randf_range(-3, 3), _caso.randf_range(-3, 3), _caso.randf_range(-3, 3)) * (0.35 if forma == "sacco" else 1.0))
 	var su: Vector3 = c.centro + Vector3(0, 0.45, 0); var tante := 1 if stadio < 3 else 2
 	match c.nome:
-		"p_cassa_m", "p_scrivania_m":
+		"p_cassa_m", "p_scrivania_m", "p_frutta_m":
 			for v in [-via, via, via.cross(Vector3.UP), -via.cross(Vector3.UP)].slice(0, 4 if stadio >= 3 else 1): _schizza({pos = su + v * 0.3, normale = v}, "asse", 2 + int(stadio < 3) * 2, 1.4); _schizza({pos = su + v * 0.3, normale = v}, "legno", 4, 1.5)
 		"p_pallet_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "polvere", 9 * tante, 1.3)
 		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m":
