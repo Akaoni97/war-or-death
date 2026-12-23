@@ -87,7 +87,7 @@ func cambia(nodo: Node3D, mesh: Mesh) -> void:
 		PhysicsServer3D.body_set_collision_layer(f[0], MONDO if mesh != null else 0)
 		if mesh == null: return
 		if not _forme_mesh.has(mesh): _forme_mesh[mesh] = mesh.create_trimesh_shape()
-		PhysicsServer3D.body_set_shape(f[0], 0, _forme_mesh[mesh].get_rid()); return
+		PhysicsServer3D.body_set_shape(f[0], 0, _forme_mesh[mesh].get_rid()); PhysicsServer3D.body_set_state(f[0], PhysicsServer3D.BODY_STATE_TRANSFORM, nodo.transform * Transform3D(Basis.IDENTITY, Vector3(0, 0.40 if _forme_mesh[mesh] is BoxShape3D else 0.0, 0))); return
 
 
 ## Un pezzo nuovo. misura: ingombro in metri; dove: posizione e verso di partenza.

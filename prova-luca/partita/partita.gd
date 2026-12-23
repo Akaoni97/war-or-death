@@ -223,7 +223,7 @@ func _shot(e: Dictionary) -> void:
 		if from_seen: effetti.sparo(bocca, dir, a.grosso)
 		rig.scossa(0.12 * a.grosso)
 		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
-		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa))
+		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa)); tw.tween_callback(_arriva.bind(i, n, e))
 		await get_tree().create_timer(a.raffica[1]).timeout
 	if e.hit:
 		_ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
@@ -235,6 +235,10 @@ func _shot(e: Dictionary) -> void:
 		_ag().ricarica(e.unit, a.position, rig.goal, from_seen)
 	if e.hit: rig.scossa(0.25)
 	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
+
+## Per chi aggiunge regole (partita_tattica.gd): il proiettile numero i e arrivato; una carica e esplosa.
+func _arriva(_i: int, _n: int, _e: Dictionary) -> void: pass
+func _scoppiato() -> void: pass
 
 func _pop(p: Vector3, s: String, c: Color) -> void:
 	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)

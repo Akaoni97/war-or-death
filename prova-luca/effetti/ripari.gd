@@ -43,7 +43,7 @@ static func posti(nome: String, m: Mesh, stadio: int) -> Array:
 
 
 static func mesh(nome: String, m: Mesh, stadio: int) -> Mesh:
-	if stadio == 0 or (nome == "p_cassa_m" and stadio < 3): return m   # la cassa rotta la scava lo shader
+	if stadio == 0: return m
 	var k := [m.resource_path, stadio]
 	if _montati.has(k): return _montati[k]
 	var s := smonta(m); var dove := posti(nome, m, stadio); var a: Array = s.dati.duplicate(); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX].duplicate(); var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL].duplicate(); var ix := PackedInt32Array(); var col: PackedColorArray = a[Mesh.ARRAY_COLOR].duplicate(); var di: PackedInt32Array = s.di
@@ -53,6 +53,7 @@ static func mesh(nome: String, m: Mesh, stadio: int) -> Mesh:
 		if t == null: v[i] = Vector3.ZERO
 		else: v[i] = t * v[i]; n[i] = (giri[di[i]] * n[i]).normalized(); col[i].a = maxf(col[i].a, 0.72)   # quello che era coperto ora prende luce
 	for i in range(0, a[Mesh.ARRAY_INDEX].size(), 3): if dove[di[a[Mesh.ARRAY_INDEX][i]]] != null: for j in 3: ix.append(a[Mesh.ARRAY_INDEX][i + j])
+	if nome == "p_cassa_m" and stadio < 3: _svuota(a, v, n, col, ix, s, stadio)
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = col; a[Mesh.ARRAY_INDEX] = ix; a[Mesh.ARRAY_TANGENT] = null
 	var nuova := ArrayMesh.new(); nuova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); _montati[k] = nuova; return nuova
 
@@ -65,6 +66,69 @@ static func persi(nome: String, m: Mesh, da: int, a: int) -> Array:
 		if prima[i] == null or dopo[i] != null or b.size.length() < 0.2 or b.size[b.size.max_axis_index()] > 0.7 or s.colore[i].is_equal_approx(NASTRO): continue
 		out.append([prima[i] * b, s.colore[i]])
 	return out
+
+
+# --- la cassa vuota
+
+## Quattro pareti di assi vere, sottili, con dentro il vuoto. Il lato colpito e +Z: Danni gira la cassa. Ogni fila: i pezzi rimasti, da -1 a 1.
+const PARETE := [[[[-1, 1]], [[-1, 1]], [[-1, 0.15]], [[-1, -0.42], [0.55, 1]], [[-1, -0.62], [0.30, 1]]], [[[-1, 1]], [[-1, -0.1], [0.72, 1]], [[-1, -0.66]], [[-1, -0.78], [0.66, 1]], [[0.80, 1]]]]
+const FIANCO := [[[-1, 1]], [[-1, 1]], [[-1, 0.35]], [[-1, -0.1]], [[-1, -0.45], [0.7, 1]]]
+
+static func _svuota(a: Array, v: PackedVector3Array, n: PackedVector3Array, col: PackedColorArray, ix: PackedInt32Array, s: Dictionary, stadio: int) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = 5; var file := []   # colori delle file originali, dal basso
+	for i in s.box.size(): if s.box[i].size.x > 0.7 and s.box[i].size.z > 0.7 and s.box[i].size.y < 0.2: file.append([s.box[i].position.y, s.colore[i]])
+	file.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	# il traverso del lato colpito si spezza: ne resta un moncone
+	var resto := PackedInt32Array()
+	for i in range(0, ix.size(), 3):
+		var m := (v[ix[i]] + v[ix[i + 1]] + v[ix[i + 2]]) / 3
+		if s.box[s.di[ix[i]]].size.y < 0.79 or m.z < 0.36 or absf(m.x) > 0.31 or m.y < 0.06 or m.y > 0.76: for j in 3: resto.append(ix[i + j])
+	ix.clear(); ix.append_array(resto)
+	var t := [v, n, col, ix, a[Mesh.ARRAY_TEX_UV].duplicate(), a[Mesh.ARRAY_TEX_UV2].duplicate(), r]
+	for lato in 4:
+		var fuori := Vector3(0, 0, 1).rotated(Vector3.UP, PI / 2 * lato).round(); var lungo := Vector3.UP.cross(fuori); var mezza := 0.396 if lato % 2 == 0 else 0.374
+		for f in 5:
+			var pezzi: Array = PARETE[stadio - 1][f] if lato == 0 else (FIANCO[f] if lato == 1 and stadio == 2 else [[-1, 1]])
+			for p in pezzi: _tavola(t, fuori * 0.3865 + Vector3(0, file[f][0] + 0.075, 0), lungo, Vector3.UP, p[0] * mezza, p[1] * mezza, 0.146, 0.018, file[f][1], p[0] > -0.99, p[1] < 0.99)
+	_tavola(t, Vector3(0, 0.03, 0), Vector3.RIGHT, Vector3.FORWARD, -0.375, 0.375, 0.75, 0.02, file[0][1], false, false)
+	var su := Vector3(0.62, 0.62, 0).normalized(); _tavola(t, Vector3(-0.33, 0.09, 0.407), su, Vector3(0, 0, 1).cross(su), 0.0, 0.34 if stadio == 1 else 0.2, 0.085, 0.024, file[1][1], false, true)
+	for x in ([0.0] if stadio == 1 else [-0.16, 0.0, 0.16]): _tavola(t, Vector3(x, 0.80, 0), Vector3.FORWARD, Vector3.RIGHT, {-0.16: 0.12, 0.0: 0.22, 0.16: 0.02}[x], 0.40, 0.146, 0.024, file[2][1], true, false)
+	for q in [[Vector3(-0.16, 0.05, -0.12), 0.3, 0.42, Vector3(0.9, 0.35, 0.1)], [Vector3(0.12, 0.05, 0.05), -0.5, 0.36, Vector3(0.6, 0.1, 0.9)], [Vector3(0.05, 0.075, -0.18), 1.1, 0.30, Vector3(1, 0.3, 0.2)]]:   # assi cadute dentro
+		var d := Vector3.RIGHT.rotated(Vector3.UP, q[1]); _tavola(t, q[0], d, Vector3.UP.cross(d), -q[2] / 2, q[2] / 2, 0.10, 0.018, file[4][1], true, true)
+	a[Mesh.ARRAY_TEX_UV] = t[4]; a[Mesh.ARRAY_TEX_UV2] = t[5]
+
+
+## Un'asse da u0 a u1 lungo `lungo`; le teste spezzate sono a denti, con il legno vivo solo sulla punta.
+static func _tavola(t: Array, c: Vector3, lungo: Vector3, alto: Vector3, u0: float, u1: float, largo: float, spesso: float, colore: Color, rotta0: bool, rotta1: bool) -> void:
+	var punta := minf(0.05, (u1 - u0) * 0.3); var a := u0 + (punta if rotta0 else 0.0); var b := u1 - (punta if rotta1 else 0.0); var h := largo / 2
+	_lastra(t, c, lungo, alto, PackedVector2Array([Vector2(a, -h), Vector2(b, -h), Vector2(b, h), Vector2(a, h)]), spesso, colore)
+	var r: RandomNumberGenerator = t[6]
+	for lato in 2:
+		if not (rotta1 if lato == 0 else rotta0): continue
+		var via := 1.0 if lato == 0 else -1.0; var da := b if lato == 0 else a; var g := PackedVector2Array([Vector2(da, h * via), Vector2(da, -h * via)])
+		for i in 7: g.append(Vector2(da + via * (r.randf_range(0.035, 0.085) if i % 2 == 0 else r.randf_range(0.004, 0.025)), lerpf(-h, h, (i + 0.5) / 7.0) * via))
+		_lastra(t, c, lungo, alto, g, spesso * 0.96, colore.lightened(0.16))
+
+
+static func _lastra(t: Array, c: Vector3, lungo: Vector3, alto: Vector3, g: PackedVector2Array, spesso: float, colore: Color) -> void:
+	var tri := Geometry2D.triangulate_polygon(g); var norma := lungo.cross(alto)
+	for faccia in [1.0, -1.0]:
+		var base: int = t[0].size()
+		for p in g: _vertice(t, c + lungo * p.x + alto * p.y + norma * spesso / 2 * faccia, norma * faccia, Color(colore, 0.92 if faccia > 0 else 0.6))
+		for i in range(0, tri.size(), 3): _tri(t, base + tri[i], base + tri[i + 1], base + tri[i + 2])
+	for i in g.size():
+		var p := g[i]; var q := g[(i + 1) % g.size()]; var m := (lungo * (q.y - p.y) - alto * (q.x - p.x)).normalized(); var base: int = t[0].size()
+		for w in [p, q]: for z in [1.0, -1.0]: _vertice(t, c + lungo * w.x + alto * w.y + norma * spesso / 2 * z, m, Color(colore.darkened(0.25), 0.4))
+		_tri(t, base, base + 1, base + 2); _tri(t, base + 2, base + 1, base + 3)
+
+
+static func _vertice(t: Array, p: Vector3, m: Vector3, c: Color) -> void:
+	t[0].append(p); t[1].append(m); t[2].append(c); t[4].append(Vector2(0.85, 0)); t[5].append(Vector2(0, 0.42))
+
+
+## Il giro giusto lo decide la normale.
+static func _tri(t: Array, i: int, j: int, k: int) -> void:
+	var gira: bool = (t[0][j] - t[0][i]).cross(t[0][k] - t[0][i]).dot(t[1][i]) > 0.0; t[3].append_array([i, k, j] if gira else [i, j, k])
 
 
 # --- le forme rotte
@@ -87,7 +151,9 @@ static func _posto(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: Ra
 	if stadio == 0: return io
 	match nome:
 		"p_cassa_m":
-			if stadio < 3: return io
+			if stadio < 3:   # il blocco pieno e le file di assi le rifa _svuota; restano telaio, angoli e le assi sane del coperchio
+				if b.size.x > 0.7 and b.size.z > 0.7: return io if b.size.y > 0.79 else null
+				return null if b.size.y < 0.05 and (absf(c.x) < 0.02 or stadio == 2 and absf(c.x) < 0.2) else io
 			if b.size.y < 0.05: return _steso(b, Vector2(-0.30 + 0.12 * (i % 6), 0) + caso * Vector2(0.05, 0.14), PI * 0.0 + caso.y * 0.7, 0.022 + 0.012 * (i % 3), 0.62)
 			return _steso(b, caso * 0.36, giro, 0.04) if b.size.x < 0.11 and i % 2 == 0 else null
 		"p_pallet_m":

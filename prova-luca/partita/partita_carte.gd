@@ -199,7 +199,7 @@ func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
 			if granata and p.visible: _ag().voce("granata", p.unit_id, p.position, rig.goal)
 			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.24, 0.3, 0.16) if granata else Color(0.4, 0.43, 0.46))
 			_ag().suona("granata" if granata else "fumogeno", dove, rig.goal)
-			if granata: effetti.esplosione(dove); rig.scossa(1.0); await get_tree().create_timer(0.15).timeout
+			if granata: effetti.esplosione(dove); _scoppiato(); rig.scossa(1.0); await get_tree().create_timer(0.15).timeout
 			else: effetti.polvere(dove, 1.4); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys()); await get_tree().create_timer(0.7).timeout
 		Carte.Id.DRONE: _ag().suona("drone", dove, rig.goal); await effetti.drone(dove, Carte.DRONE_RAGGIO * 2 + 1)
 		Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO:

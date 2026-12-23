@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.30 - 23/12/2026 - i ripari cedono mentre spari
+
+- Nel Magazzino il riparo si rompe mentre arrivano i proiettili o nel momento dello scoppio, non piu dopo.
+- La cassa rotta e vuota davvero: assi spezzate, si vede dentro e attraverso. E aperta dal lato da cui le hai sparato.
+
 ## v0.29 - 23/12/2026 - i ripari si distruggono
 
 - Nel Magazzino casse, bancali di sacchi, scrivanie, scaffali, server e fari si rompono. Dopo 3 attacchi contro chi ci sta dietro (anche mancati) il riparo e distrutto: non copre piu e ci si passa.

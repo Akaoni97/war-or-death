@@ -69,7 +69,7 @@ func pulisci() -> void:
 	_su.fill(null)
 	for n in ripari: ripari[n].stadio = 0; ripari[n].resti.visible = false; n.visible = true; n.transform = ripari[n].base; _forma(n, ripari[n].intera)
 	intero.emit()
-	for n in casse: casse[n].scavi = []; casse[n].sfondata = false; casse[n].posa = casse[n].base; n.transform = casse[n].base; _aggiorna_cassa(n)
+	for n in casse: casse[n].erase("giro"); casse[n].scavi = []; casse[n].sfondata = false; casse[n].posa = casse[n].base; n.transform = casse[n].base; _aggiorna_cassa(n)
 
 
 # --- dove arriva un colpo
@@ -156,7 +156,9 @@ func _foro(r: Dictionary, disegno: String, misura: float) -> void:
 
 ## Scava la cassa nel punto colpito. I colpi vicini allargano lo stesso buco.
 func _rompi(r: Dictionary, raggio: float) -> void:
-	var n: MeshInstance3D = r.nodo; var c: Dictionary = casse[n]; var q: Vector3 = n.transform.affine_inverse() * r.pos; var scavi: Array = c.scavi; var vicino := -1; var dist := INF
+	var n: MeshInstance3D = r.nodo
+	if ripari.has(n) and ripari[n].stadio > 0: return   # e gia vuota davvero: niente buchi dipinti
+	var c: Dictionary = casse[n]; var q: Vector3 = n.transform.affine_inverse() * r.pos; var scavi: Array = c.scavi; var vicino := -1; var dist := INF
 	for i in scavi.size():
 		var d: float = Vector3(scavi[i].x, scavi[i].y, scavi[i].z).distance_to(q)
 		if d < dist: dist = d; vicino = i
@@ -185,18 +187,16 @@ func rovina(celle: Array, stadio: int, da: Vector3) -> void:
 
 func _forma(n: MeshInstance3D, m: Mesh) -> void:
 	n.mesh = m
-	if not casse.has(n): rottami.cambia(n, m)
+	rottami.cambia(n, m)
 	for c in _cose: if c[0] == n: c[1] = null; c[2] = (n.transform * m.get_aabb()).grow(0.02)
 
 
-## La cassa rotta: assi saltate in alto e sul lato colpito, e si inclina.
+## La cassa rotta: vuota davvero, aperta dal lato da cui le hanno sparato la prima volta, e si inclina.
 func _sfonda(n: MeshInstance3D, stadio: int, via: Vector3) -> void:
-	var c: Dictionary = casse[n]; var inv: Basis = c.base.basis.inverse(); var q: Vector3 = inv * -via; var lato := Vector3(signf(q.x), 0, 0) if absf(q.x) > absf(q.z) else Vector3(0, 0, signf(q.z)); var fianco := lato.cross(Vector3.UP)
-	var buchi := [Vector4(lato.x * 0.4 + fianco.x * 0.1, 0.52, lato.z * 0.4 + fianco.z * 0.1, 0.17), Vector4(lato.x * 0.22, 0.80, lato.z * 0.22, 0.16)] if stadio == 1 else [Vector4(lato.x * 0.4 - fianco.x * 0.16, 0.34, lato.z * 0.4 - fianco.z * 0.16, 0.27), Vector4(-lato.x * 0.12 + fianco.x * 0.15, 0.80, -lato.z * 0.12 + fianco.z * 0.15, 0.27)]
-	for b in buchi:
-		if c.scavi.size() >= SCAVI: c.scavi.pop_front()
-		c.scavi.append(b)
-	c.posa = Transform3D(Basis(Vector3.UP.cross(via), 0.07 * stadio) * c.base.basis, c.base.origin + Vector3(0, -0.012 * stadio, 0)); n.transform = c.posa; _aggiorna_cassa(n); _scuoti(n, via, 0.8)
+	var c: Dictionary = casse[n]; var r: Dictionary = ripari[n]; c.scavi = []
+	if r.stadio < 2 or not c.has("giro"): var q: Vector3 = c.base.basis.inverse() * -via; c.giro = snappedf(atan2(q.x, q.z), PI / 2)
+	c.posa = Transform3D(Basis(Vector3.UP.cross(via), 0.045 * stadio) * c.base.basis * Basis(Vector3.UP, c.giro), c.base.origin + Vector3(0, -0.008 * stadio, 0)); n.transform = c.posa
+	_forma(n, Ripari.mesh(r.nome, r.intera, stadio)); _aggiorna_cassa(n); _scuoti(n, via, 0.8)
 
 
 ## Quello che si stacca cade davvero.

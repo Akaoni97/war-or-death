@@ -14,6 +14,8 @@ var sopprime := false                          # sceglie chi sopprimere
 var spiega := PanelContainer.new()
 var _avviso := Label.new()
 var _avviso_tw: Tween
+const ATTACCHI := ["shot", "suppress", "card", "boom"]
+var _crolli: Array[Dictionary] = []            # eventi "cover" non ancora mostrati
 var _invece := ""                              # scritta al posto di "MANCATO"
 
 
@@ -127,8 +129,10 @@ func _causa(e: Dictionary) -> String: return "%s -%d" % ["EMORRAGIA" if e.get("c
 
 func _play(events: Array[Dictionary]) -> void:
 	var g := game
-	for e in events:
+	for i in events.size():
+		var e := events[i]
 		if g != game: return
+		if e.type in ATTACCHI: _crolli = _dopo(events, i)
 		if e.type in NUOVE: await _nuovo(e, viewer in e.seen_by)
 		else:
 			if e.type == "shot": await _prima_del_colpo(e)
@@ -138,6 +142,36 @@ func _play(events: Array[Dictionary]) -> void:
 		if g != game: return
 		if e.type in NUOVE or e.type in ["card", "turn", "eliminated"]: _terreno()
 	if g == game: _terreno()
+
+
+## I ripari che cedono per questo attacco: si rompono mentre arrivano i colpi, non quando tocca al loro evento.
+static func _dopo(events: Array[Dictionary], i: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for k in range(i + 1, events.size()):
+		if events[k].type in ATTACCHI: break
+		if events[k].type == "cover": out.append(events[k])
+	return out
+
+
+## Cede al secondo proiettile della raffica: gli altri passano gia attraverso.
+func _arriva(i: int, n: int, e: Dictionary) -> void:
+	if i != mini(1, n - 1): return
+	var qui := battle.get_unit(e.target).cell; var fatti := []
+	for c in _crolli.duplicate(): if c.to not in fatti and c.celle.any(func(q: Vector2i) -> bool: return (q - qui).length_squared() == 1): fatti.append(c.to); _crolla(c)
+
+
+func _scoppiato() -> void: for c in _crolli.duplicate(): _crolla(c)
+
+
+func _crolla(e: Dictionary) -> void:
+	_crolli.erase(e)
+	if effetti.danni != null: effetti.danni.rovina(e.celle, 3 if e.giu else mini(e.colpi, 2), Mappa.at(e.da))
+	effetti.polvere(_centro(e), 1.7 if e.giu else 0.9); rig.scossa(0.35 if e.giu else 0.15)
+
+
+func _centro(e: Dictionary) -> Vector3:
+	var d := Vector3.ZERO; for c in e.celle: d += Mappa.at(c) / e.celle.size()
+	return d
 
 
 func _prima_del_colpo(e: Dictionary) -> void:
@@ -171,15 +205,15 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			for id in e.targets: _invece = "SOPPRESSO: -1 AZIONE"; await _shot({unit = e.unit, target = id, hit = false, damage = 0, absorbed = 0}); _invece = ""
 		"barrel": await _colpo_al_barile(e)
 		"boom":
-			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); effetti.esplosione(d); rig.scossa(1.0); _fog(); await _aspetta(0.25)
+			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); effetti.esplosione(d); _scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
 		"force", "broken":
 			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
 		"cover":
-			var d := Vector3.ZERO; for c in e.celle: d += Mappa.at(c) / e.celle.size()
-			if effetti.danni != null: effetti.danni.rovina(e.celle, 3 if e.giu else mini(e.colpi, 2), Mappa.at(e.da))
-			effetti.polvere(d, 1.7 if e.giu else 0.9); rig.scossa(0.35 if e.giu else 0.15)
-			if e.giu: _fog(); _pop(d, "RIPARO DISTRUTTO", ROSSO); await _aspetta(0.55)
-			else: _pop(d, "RIPARO %d/%d" % [e.colpi, Carte.RIPARO_REGGE], GIALLO); await _aspetta(0.35)
+			var d := _centro(e)
+			if e in _crolli: _crolla(e)   # di solito e gia successo, durante i colpi
+			if e.giu: _fog(); _pop(d, "RIPARO DISTRUTTO", ROSSO)
+			else: _pop(d, "RIPARO %d/%d" % [e.colpi, Carte.RIPARO_REGGE], GIALLO)
+			await _aspetta(0.3)
 		"bleed":
 			_pop(pieces[e.unit].position + Vector3(0, 0.4, 0), "FERITA", ROSSO); await _aspetta(0.4); _prima_ferita()
 		"bandage":

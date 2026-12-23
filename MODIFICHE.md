@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 14:34 - I ripari cedono mentre spari, cassa vuota davvero (v0.30)
+- **Chi**: Nicholas + Claude (chiesto da Nicholas dopo aver provato la v0.29)
+- **PR/commit**: branch `claude/ripari-in-diretta`
+- **Cosa e cambiato**: il riparo si rompe al secondo proiettile della raffica (o al primo, se e uno solo), oppure nell'istante dello scoppio; prima aspettava la fine della raffica e il danno. La cassa rotta e un modello vuoto con assi spezzate, aperto dal lato dello sparo; niente piu buco dipinto. Le regole non cambiano.
+- **File/aree**: `partita/partita.gd` (`_arriva`, `_scoppiato`), `partita/partita_carte.gd`, `partita/partita_tattica.gd` (`_crolli`), `effetti/ripari.gd` (`_svuota`), `effetti/danni.gd`, `effetti/rottami.gd`
+- **Test**: tutte le prove e `prova_comandi`; `prova_coperture` misura anche quando cede (circa 0,18 s dopo il primo colpo)
+- **Da provare**: FPS su PC con grafica integrata (MANUAL TEST REQUIRED)
+
 ### 2026-12-23 14:03 - I ripari si distruggono (v0.29)
 - **Chi**: Nicholas + Claude (regola scelta da Nicholas)
 - **PR/commit**: branch `claude/coperture-distruttibili`

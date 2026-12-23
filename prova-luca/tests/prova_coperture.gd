@@ -62,7 +62,14 @@ func _schermo() -> void:
 	ok("e al posto giusto", trovati == 25)
 	var c := Vector2i(16, 8); var nodo: MeshInstance3D; for n in d.ripari: if n.position.distance_to(Mappa.at(c)) < 0.2: nodo = n
 	for i in 3:
-		var ev: Array[Dictionary] = [{type = "cover", to = c, celle = [c], nome = "p_cassa_m", colpi = i + 1, giu = i == 2, da = Vector2i(16, 6), seen_by = [0, 1]}]; await g._play(ev); ok("a schermo, stadio %d" % (i + 1), d.ripari[nodo].stadio == i + 1 and nodo.visible == (i < 2) and d.ripari[nodo].resti.visible == (i == 2))
+		var ev: Array[Dictionary] = [{type = "cover", to = c, celle = [c], nome = "p_cassa_m", colpi = i + 1, giu = i == 2, da = Vector2i(16, 6), seen_by = [0, 1]}]; g._crolli = ev.duplicate(); await g._play(ev); ok("a schermo, stadio %d" % (i + 1), d.ripari[nodo].stadio == i + 1 and nodo.visible == (i < 2) and d.ripari[nodo].resti.visible == (i == 2))
+	# in diretta: cede mentre arrivano i colpi, prima che si veda il danno
+	g.start(false); await create_timer(0.2).timeout; Engine.time_scale = 1.0; var dove := {1: Vector2i(16, 6), 6: Vector2i(16, 9)}
+	for id in dove: g.battle.units[id].cell = dove[id]; g.pieces[id].cell = dove[id]; g.pieces[id].position = Mappa.at(dove[id]); g.battle.units[id].hp = 20; g.pieces[id].hp = 20
+	g.battle._refresh_sight(); var ev4: Array[Dictionary] = g.battle.apply({type = "shoot", unit = 1, target = 6}); var inizio := Time.get_ticks_msec(); var quando := [-1]; d.ceduto.connect(func(_n: String, _d: Vector3, _g: bool) -> void: if quando[0] < 0: quando[0] = Time.get_ticks_msec() - inizio)
+	await g._play(ev4); var fine := Time.get_ticks_msec() - inizio; ok("il riparo cede %d ms dopo l'inizio (mira 350 ms), tutto finisce a %d" % [quando[0], fine], quando[0] >= 350 and quando[0] < 750 and g._crolli.is_empty() and d.ripari[nodo].stadio == 1)
+	var vuota: Mesh = nodo.mesh; ok("la cassa rotta e un altro modello, vuoto", vuota != d.ripari[nodo].intera and vuota.get_aabb().size.x < 0.9 and d.casse[nodo].scavi.is_empty())
+	Engine.time_scale = 4.0; d.rovina([c], 3, Vector3(16, 0, 4))
 	ok("un colpo passa dove non c'e piu", d.ostacolo(Vector3(16.5, 0.4, 7.3), Vector3(16.5, 0.4, 9.3)).is_empty())
 	var amb: Ambiente = get_first_node_in_group("atmosfera"); var faro: Vector2i = Vector2i(6, 4); d.rovina([faro], 3, Vector3(3, 0, 4)); ok("il faro crollato si spegne", amb._coni.filter(func(x: Node3D) -> bool: return not x.visible).size() == 1 and amb._fari_luce.size() == 2 and amb._fari_luce.filter(func(x: Node3D) -> bool: return not x.visible).size() == 1)
 	for z in [7, 8, 9]: d.rovina([Vector2i(22, z)], 3, Vector3(20, 0, 8)); 
