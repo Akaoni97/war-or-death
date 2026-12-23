@@ -10,7 +10,9 @@ extends BattagliaCarte
 ##   {type = "force", unit, to}          2 azioni: butta giu la barricata verso quella casella
 ##   {type = "bandage", unit}            ferma il proprio sangue
 ##   {type = "loot", unit, to}           una carta da uno zaino a terra
+##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
+##   look {unit}
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
@@ -26,9 +28,22 @@ var zaini_noti: Array[Dictionary] = [{}, {}]
 var rumori: Array[Dictionary] = [{}, {}]              # caselle sentite da ogni squadra -> chi; durano fino alla fine del suo turno
 var arma_cella := NESSUNA                             # l'arma speciale a terra: la vedono tutti
 var arma_colpi := 0
+var scoperti: Array[Dictionary] = [{}, {}]            # nemici visti in questo turno: restano in vista finche c'e la linea libera
+var avvistati: Array[Dictionary] = [{}, {}]           # nemico -> ultima casella dove la squadra lo ha visto
+var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni squadra (bordi)
 
 
 func apply(a: Dictionary) -> Array[Dictionary]:
+	var ev := _applica(a)
+	if ev.is_empty() or is_over or a.get("type") in ["move", "look", "end_turn"]: return ev
+	# chi fa qualcosa si gira verso quello che fa
+	var u := get_unit(a.unit) as UnitaCarte; var t: Variant = a.get("to"); var chi: Variant = a.get("target")
+	if chi is int: t = units[chi].cell
+	if t is Vector2i and _gira(u, t): ev.append_array(_refresh_sight())
+	return ev
+
+
+func _applica(a: Dictionary) -> Array[Dictionary]:
 	if is_over: return []
 	var u := _ready_unit(a.get("unit")) as UnitaCarte; var to: Variant = a.get("to")
 	match a.get("type"):
@@ -39,13 +54,52 @@ func apply(a: Dictionary) -> Array[Dictionary]:
 		"force": return _sfonda(u, to)
 		"bandage": return _benda(u)
 		"loot": return _fruga(u, to)
-	return super(a)
+		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
+	return super.apply(a)
 
 
 func _tav() -> TavolaCarte: return board as TavolaCarte
 
 
 func _vicina(a: Vector2i, b: Vector2i) -> bool: return a == b or _accanto(a, b)
+
+
+# --- vista (carte/vista.gd)
+
+func vede(unit: Unit, cell: Vector2i) -> bool:
+	var u := unit as UnitaCarte
+	return (u.attorno or Vista.guarda(u.cell, u.verso, cell)) and board.has_line_of_sight(u.cell, cell)
+
+
+func _gira(u: UnitaCarte, c: Vector2i) -> bool:
+	if not Vista.ATTIVA or u.verso == Vector2i.ZERO or c == u.cell or not u.is_alive() or c - u.cell == u.verso: return false
+	u.verso = c - u.cell; return true
+
+
+func puo_guardarsi(u: UnitaCarte) -> bool:
+	return Vista.ATTIVA and u != null and not is_over and u.is_alive() and u.team == current_team and u.ap >= Vista.GUARDA_COSTO and u.verso != Vector2i.ZERO and not u.attorno
+
+
+## Vede tutto intorno finche resta li, e poi resta girato verso il nemico scoperto piu vicino.
+func _guardati(u: UnitaCarte) -> Array[Dictionary]:
+	if not puo_guardarsi(u): return []
+	u.ap -= Vista.GUARDA_COSTO; u.attorno = true
+	var ev: Array[Dictionary] = [{type = "look", unit = u.id, seen_by = _chi_vede(u)}]; var vista := _refresh_sight(); var vicino: Unit = null
+	for e in vista:
+		if e.type == "spotted" and u.team in e.seen_by and (vicino == null or (units[e.unit].cell - u.cell).length_squared() < (vicino.cell - u.cell).length_squared()): vicino = units[e.unit]
+	if vicino != null: _gira(u, vicino.cell)
+	ev.append_array(vista); return ev
+
+
+func _ancora_visto(t: int, e: Unit) -> bool:
+	return t == current_team and scoperti[t].has(e.id) and living(t).any(func(u: Unit) -> bool: return board.has_line_of_sight(u.cell, e.cell))
+
+
+## Uno sparo dal buio non dice chi e stato, ma si sente da dove.
+func _sparo_sentito(u: Unit, ev: Array[Dictionary]) -> void:
+	var t := 1 - u.team
+	if not Vista.ATTIVA or _visible[t].has(u.id): return
+	rumori[t][u.cell] = u.id; ev.append({type = "noise", unit = u.id, cell = u.cell, sparo = true, seen_by = [t]})
 
 
 # --- trappole
@@ -168,7 +222,7 @@ func _move(unit: Unit, to: Variant) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = []; var nemico := 1 - u.team
 	for cell in path:
 		if _is_occupied(cell): break   # un nemico scoperto strada facendo: ci si ferma prima
-		var from := u.cell; var was_seen := _visible[nemico].has(u.id); u.cell = cell
+		var from := u.cell; var was_seen := _visible[nemico].has(u.id); u.attorno = false; _gira_passo(u, from, cell); u.cell = cell
 		var vista := _refresh_sight(); var step := {type = "step", unit = u.id, from = from, to = cell, seen_by = [u.team]}
 		if was_seen and _visible[nemico].has(u.id): step.seen_by.append(nemico)
 		ev.append(step); ev.append_array(vista)
@@ -182,6 +236,9 @@ func _move(unit: Unit, to: Variant) -> Array[Dictionary]:
 	return ev
 
 
+func _gira_passo(u: UnitaCarte, from: Vector2i, to: Vector2i) -> void: if u.verso != Vector2i.ZERO: u.verso = to - from
+
+
 ## Cosa succede entrando in una casella. Falso: il movimento finisce qui.
 func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	var avanti := true
@@ -193,13 +250,16 @@ func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	if u.is_alive() and _tav().fuoco.has(u.cell) and not _tav().fuoco.has(from): _brucia(u, ev)
 	if not u.is_alive(): _muoiono([u], ev); return false
 	for g: UnitaCarte in living(1 - u.team):
-		if g.guardia and _a_tiro(g, u.cell) and not _a_tiro(g, from):
+		if g.guardia and _sorveglia(g, u.cell) and not _sorveglia(g, from):
 			_colpo_di_guardia(g, u, ev)
 			if not u.is_alive(): return false
 	return avanti
 
 
 func _a_tiro(u: Unit, c: Vector2i) -> bool: return (c - u.cell).length_squared() <= Unit.REACH[u.role] ** 2 and board.has_line_of_sight(u.cell, c)
+
+
+func _sorveglia(g: UnitaCarte, c: Vector2i) -> bool: return Vista.cono(g.cell, g.verso, c) and _a_tiro(g, c)
 
 
 func _brucia(u: UnitaCarte, ev: Array[Dictionary]) -> void:
@@ -238,7 +298,7 @@ func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	if unit == null or not target_id is int: return []
 	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte; var p := preview_shot(u, t); var ev := super(unit, target_id)
 	if ev.is_empty(): return ev
-	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1); return ev
+	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1); _sparo_sentito(u, ev); return ev
 
 
 ## Un colpo pieno andato a segno puo aprire una ferita. Lo scudo la evita.
@@ -262,6 +322,8 @@ func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary]) -> v
 	var dopo := ev.size()
 	if t.is_alive(): _ferisce(t, danno, ev, dopo)
 	_rovina(t.cell, g.cell, ev, dopo)
+	if _gira(g, t.cell): ev.append_array(_refresh_sight())
+	_sparo_sentito(g, ev)
 	if not t.is_alive(): _muoiono([t], ev)
 
 
@@ -389,10 +451,23 @@ func _guarda_zaini() -> void:
 		for c: Vector2i in zaini_noti[t].keys(): if not zaini.has(c) and _vede(t, c): zaini_noti[t].erase(c)
 
 
-func _vede(t: int, c: Vector2i) -> bool: return living(t).any(func(u: Unit) -> bool: return board.has_line_of_sight(u.cell, c))
+func _vede(t: int, c: Vector2i) -> bool: return living(t).any(func(u: Unit) -> bool: return vede(u, c))
 
 
-func _refresh_sight() -> Array[Dictionary]: var ev := super(); _guarda_zaini(); return ev
+func _refresh_sight() -> Array[Dictionary]:
+	var ev := super(); _guarda_zaini(); _guarda_barricate()
+	for t in 2:
+		for id: int in _visible[t]:
+			avvistati[t][id] = units[id].cell
+			if t == current_team: scoperti[t][id] = true
+	return ev
+
+
+func _guarda_barricate() -> void:
+	var tav := _tav()
+	for t in 2:
+		for k in sbarre_note[t].keys(): if not tav.barricate.has(k): sbarre_note[t].erase(k)
+		for k in tav.barricate: if not sbarre_note[t].has(k) and tav.barricate[k].any(func(b: Array) -> bool: return _vede(t, b[0]) or _vede(t, b[1])): sbarre_note[t][k] = true
 
 
 ## Al centro, a distanza pari dalle due partenze.
@@ -417,7 +492,8 @@ func _non_chiude(c: Vector2i) -> bool: return c != arma_cella and not trappole.h
 # --- turno
 
 func _end_turn() -> Array[Dictionary]:
-	for u: UnitaCarte in units: u.tiri_da.clear()
+	for u: UnitaCarte in units: u.tiri_da.clear(); u.attorno = false
+	scoperti = [{}, {}]
 	rumori[current_team].clear()
 	var ev := super()
 	if is_over: return ev

@@ -1,4 +1,4 @@
-extends "res://partita/partita_tattica.gd"
+extends "res://partita/partita_vista.gd"
 ## COOPERATIVA LOCALE (Nicholas, 22/12/2026): due giocatori, una squadra, stesso PC, contro il computer.
 ## Si gioca a ruota, un soldato a testa: chi tocca sceglie un soldato che non ha ancora agito, lo usa e passa.
 ## Il computer gioca quando hanno agito tutti. A ogni round comincia l'altro, cosi con cinque soldati si va in pari.

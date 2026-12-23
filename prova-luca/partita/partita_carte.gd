@@ -25,7 +25,7 @@ var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE) -> BattagliaTattica:
 	var us: Array[Unit] = []
 	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, Battle.SQUAD[i], partenze[t][i]))
-	return BattagliaTattica.new(tavola, us, sd, 0, casse_mappa)
+	Vista.schiera(us); return BattagliaTattica.new(tavola, us, sd, 0, casse_mappa)
 
 
 static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTattica.new(t, make_cpu(t, pattuglia).patrol)

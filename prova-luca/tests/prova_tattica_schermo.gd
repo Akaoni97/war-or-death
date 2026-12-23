@@ -25,6 +25,7 @@ func cose(tipo: String) -> int: return g.terreno.cose.keys().filter(func(k: Arra
 func scena(posti: Dictionary, chi := 1, centro := Vector3(10, 0, 8)) -> BattagliaTattica:
 	g.start(true); var b: BattagliaTattica = g.battle
 	for i in posti: b.units[i].cell = posti[i]
+	for u: UnitaCarte in b.units: u.verso = Vector2i.ZERO   # qui si provano le altre regole: vista tutto intorno
 	for u: UnitaCarte in b.units: u.mano.clear()
 	b._refresh_sight()
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell); p.rest(g.map.board)

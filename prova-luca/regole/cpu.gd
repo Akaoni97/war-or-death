@@ -22,7 +22,7 @@ func choose(battle: Battle) -> Dictionary:
 		for id: int in _last_seen.keys():
 			var c: Vector2i = _last_seen[id]
 			# Se la casella e in vista e vuota, la traccia e fredda.
-			if not battle.get_unit(id).is_alive() or battle.living(team).any(func(u: Unit) -> bool: return battle.board.has_line_of_sight(u.cell, c)): _last_seen.erase(id)
+			if not battle.get_unit(id).is_alive() or battle.living(team).any(func(u: Unit) -> bool: return battle.vede(u, c)): _last_seen.erase(id)
 			else: goals.append(c)
 	if goals.is_empty():
 		if battle.living(team).any(func(u: Unit) -> bool: return (u.cell - patrol[_leg]).length_squared() <= 9): _leg = (_leg + 1) % patrol.size()

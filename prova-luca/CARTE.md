@@ -21,12 +21,24 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
+**Vista in avanti** (v0.39, scelta di Luca, in prova)
+
+- Un soldato vede un cono di 120 gradi nella direzione dell'ultimo passo, senza limite di distanza; muri e fumo fermano la vista come prima. Chi è a una casella lo sente anche alle spalle.
+- Camminando vede lungo la strada. Un nemico scoperto resta in vista fino a fine turno, finché qualcuno della squadra ha la linea libera verso di lui.
+- **Guardati attorno (V):** 1 azione, vede in tutte le direzioni finché non si muove o finisce il turno. Poi resta girato verso il nemico scoperto più vicino, o com'era.
+- Chi spara, lancia, cura o apre si gira verso quello che fa. Per sparare basta che il nemico lo veda un compagno e che ci sia la linea libera.
+- La guardia spara solo a chi entra nel cono.
+- Uno sparo da chi non è in vista non dice chi è stato: segna con "?" la casella da cui è partito.
+- Fuoco e barricate si vedono solo se qualcuno li vede; una barricata vista resta segnata.
+- Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
+- Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
+
 **Combattimento** (v0.20, scelte di Luca)
 
 | | Come funziona |
 |---|---|
 | Trappole | la squadra nemica non le vede. Le scopre chi **finisce** il movimento lì accanto: chi passa di corsa no. Chi ci passa sopra si ferma lì. I compagni non le fanno scattare. Disinnescarle: 1 azione da accanto, 0 per il Genio |
-| Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che **entra** in vista e a tiro, al 50%. Chi era già sotto tiro non la fa scattare |
+| Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che gli **entra** davanti, in vista e a tiro, al 50%. Chi era già sotto tiro non la fa scattare |
 | Soppressione (R) | 1 azione, al posto del tiro, nessun danno: il bersaglio comincia il suo turno con 1 azione in meno. Una volta per bersaglio. Il Pesante ne prende 2 vicini |
 | Ripari che si distruggono | nel Magazzino casse, bancali, scrivanie, scaffali, server, fari e il lampione: 3 attacchi contro chi ci sta dietro (anche mancati, anche guardia e soppressione), o subito con granata e barile. Poi non coprono e ci si passa. La carta della cassa resta tra i rottami |
 | Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura. Vale anche se il primo ha mancato |
@@ -93,6 +105,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione
+- `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono, ventagli e GUARDATI ATTORNO
 - `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento
 - `effetti/terreno.gd`: modelli a terra (trappole, zaini, arma, barricate, fuoco)
 - `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`

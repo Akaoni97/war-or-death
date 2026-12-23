@@ -115,8 +115,8 @@ func _terreno() -> void:
 		else: v[["filo", t.celle[0], mia, t.celle.size()]] = [terreno.filo, [t.celle, mia]]
 	for c: Vector2i in b.zaini_noti[viewer]: if not _in_piedi(c): v[["zaino", c]] = [terreno.zaino, [c]]
 	if b.arma_cella != BattagliaTattica.NESSUNA: v[["arma", b.arma_cella]] = [terreno.arma, [b.arma_cella]]
-	for k in tav.barricate: v[["barricata", tav.barricate[k][0]]] = [terreno.barricata, [tav.barricate[k]]]
-	for c in tav.fuoco: v[["fuoco", c]] = [terreno.fuoco, [c]]
+	for k in b.sbarre_note[viewer]: if tav.barricate.has(k): v[["barricata", tav.barricate[k][0]]] = [terreno.barricata, [tav.barricate[k]]]
+	for c in tav.fuoco: if b._vede(viewer, c): v[["fuoco", c]] = [terreno.fuoco, [c]]
 	terreno.mostra(v)
 	if suoni != null: suoni.fiamme = tav.fuoco.keys()
 	for c in map.barili_vista: map.barili_vista[c].visible = tav.barili.has(c)
@@ -241,7 +241,8 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			sangue.ferite.erase(e.unit)
 			if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "FERITA CHIUSA", VERDE); await _aspetta(0.4)
 		"noise":
-			if seen: _ag().passo(Mappa.at(e.cell), rig.goal); _pop(Mappa.at(e.cell), "RUMORE", Color(0.85, 0.88, 0.9)); await _aspetta(0.35)
+			if seen and not e.get("sparo", false): _ag().passo(Mappa.at(e.cell), rig.goal)
+			if seen: _pop(Mappa.at(e.cell), "SPARO" if e.get("sparo", false) else "RUMORE", Color(0.85, 0.88, 0.9)); await _aspetta(0.35)
 		"loot":
 			if seen: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "ZAINO", GIALLO); await _aspetta(0.4)
 		"weapon": _arriva_arma(e); await _aspetta(1.2)
@@ -358,8 +359,8 @@ func _refresh() -> void:
 			elif b.zaini_noti[viewer].has(hover): info.text = "Zaino di un caduto: vai accanto per prendere una carta"
 			elif b.arma_cella == hover and hover != BattagliaTattica.NESSUNA: info.text = "ARMA SPECIALE: passaci sopra e la prendi. %d colpi da %d danni" % [b.arma_colpi, Carte.ARMA_DANNO]
 			elif tav.barili.has(hover): info.text = "Barile esplosivo: mettiti a tiro e sparagli"
-			elif tav.fuoco.has(hover): info.text = "Fuoco: %d danno a chi ci entra o ci comincia il turno" % Carte.MOLOTOV_DANNO
-			elif b.rumori[viewer].has(hover): info.text = "Da qui si è sentito correre qualcuno"
+			elif tav.fuoco.has(hover) and b._vede(viewer, hover): info.text = "Fuoco: %d danno a chi ci entra o ci comincia il turno" % Carte.MOLOTOV_DANNO
+			elif b.rumori[viewer].has(hover): info.text = "Da qui è arrivato un rumore: passi o uno sparo"
 
 
 func _riparo(o: Dictionary) -> String:

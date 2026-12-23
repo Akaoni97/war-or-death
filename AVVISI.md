@@ -40,8 +40,12 @@ Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e bar
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
 Dalla v0.31 la fascia sud del Magazzino (righe O-R) e un'**area di carico**, scelta da Nicholas: camion col cassone aperto da attraversare, lampione che si spacca, due corsie. In alcune partite il computer passa di li. Provala: se non ti convince, le posizioni sono in `_props()` di `mappe/mappa.gd` e quanto spesso ci prova il computer e `AGGIRA` in `carte/cpu_tattica.gd`.
 
-## 23/12/2026 - per Luca - da Nicholas (con Claude) - SERVE LA TUA RISPOSTA
+## 23/12/2026 - per Luca - da Nicholas (con Claude) - HA RISPOSTO
 Nicholas vorrebbe un vicolo a nord del Magazzino con **telecamere e luci a sensore di movimento**, e prima di costruirlo vuole sapere cosa ne pensi. Leggi `docs/proposta-vicolo-nord.md` (due minuti): in fondo ci sono 6 domande, A-F, e lo spazio per rispondere. E la voce 12 di `SOSPESI.md`. Finche non rispondi non si costruisce niente.
+
+## 23/12/2026 - per Nicholas - da Luca (con Claude)
+Luca ha risposto sul vicolo nord: e in fondo a `docs/proposta-vicolo-nord.md`. In breve: luci a sensore rimandate, telecamera piazzabile portata da un operatore nuovo, sul vicolo in se non ha ancora deciso.
+Dalla v0.39 **i soldati vedono solo davanti** (`carte/vista.gd`, in prova). Se aggiungi qualcosa che dipende da chi vede cosa, usa `battle.vede(operatore, casella)`: `board.has_line_of_sight` dice solo se la linea e libera. La partita ora e `partita/partita_vista.gd`, sopra a `partita_tattica.gd`.
 
 ## 23/12/2026 - per Kael (suoni ambientali) - da Nicholas (con Claude)
 I tuoi 11 suoni `amb_*` ci sono tutti, uguali, ma ora sono file `.ogg` in `prova-luca/audio/effetti/`: ho tolto `audio/amb_campioni.gd`. Scritti come testo base64 in uno script facevano usare al gioco 5,3 GB di memoria invece di 250 MB.
