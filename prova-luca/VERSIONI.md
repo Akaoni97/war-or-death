@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.27 - 23/12/2026 - suono realistico: voci, passi, ambiente
+
+- Voci di soldato vere (uomo e donna, radio): contatto, andiamo, granata, medico, coprimi, fuoco di copertura, bersaglio giu, ricarica, ferito. Niente voci robotiche.
+- Passi diversi per superficie: cemento e legno nel Magazzino, asfalto, detriti ed erba in Citta, asfalto, terra, erba e ghiaia in Cittadina.
+- Spari con eco interno nel Magazzino e versione lontana per tiratori nascosti o distanti; bossolo che cade, ricarica di Pesante e Cecchino, impatti su cemento e terra.
+- Ambiente per mappa: magazzino notturno, vento e grilli in Citta e Cittadina; si abbassa sotto gli spari.
+
 ## v0.26 - 23/12/2026 - fisica vera per le cose rotte
 
 - Nel Magazzino assi, schegge e calcinacci sbattono contro muri e oggetti, rotolano e si accatastano.

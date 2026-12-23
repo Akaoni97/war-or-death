@@ -59,7 +59,7 @@ func _atmosfera() -> void:
 	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
 
 func start(vs_cpu: bool) -> void:
-	_ag().ambiente_avvia()
+	_ag().imposta_mappa(map.nome); _ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	game += 1; effetti.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
@@ -119,7 +119,9 @@ func _pick_card(i: int) -> void:
 	if battle.get_unit(id).is_alive(): _select(id); rig.look(Mappa.at(battle.get_unit(id).cell))
 
 func _select(id: int) -> void:
-	if id >= 0 and id != selected: _ag().suona("selezione")
+	if id >= 0 and id != selected:
+		_ag().suona("selezione")
+		if id / 5 == viewer: _ag().voce("andiamo", id, pieces[id].position, rig.goal)
 	selected = id; _refresh()
 
 func _select_next() -> void:
@@ -195,7 +197,7 @@ func _play(events: Array[Dictionary]) -> void:
 				else: p.step(e.to, false)
 				if p.unit_id / 5 == viewer: _fog()
 			"spotted":
-				if seen: _ag().suona("radio_click"); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
+				if seen: _ag().suona("radio_click"); _ag().voce("contatto", viewer * 5, pieces[e.unit].position, rig.goal); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
 			"shot": await _shot(e)
 			"eliminated": _ag().suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); _polvere_caduta(pieces[e.unit]); await pieces[e.unit].die()
@@ -221,7 +223,14 @@ func _shot(e: Dictionary) -> void:
 		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
 		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa))
 		await get_tree().create_timer(a.raffica[1]).timeout
-	_ag().suona("impatto_operatore" if e.hit else "impatto_copertura", b.position, rig.goal, -3.0)
+	if e.hit:
+		_ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
+		if b.hp - e.damage <= 0 and e.unit / 5 == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
+		elif b.visible: _ag().voce("ferito", e.target, b.position, rig.goal)
+	else:
+		_ag().impatto("terra" if _ag().mappa != "magazzino" else "cemento", b.position, rig.goal)
+	if battle.get_unit(e.unit).role in [Unit.Role.HEAVY, Unit.Role.SNIPER]:
+		_ag().ricarica(e.unit, a.position, rig.goal, from_seen)
 	if e.hit: rig.scossa(0.25)
 	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
 

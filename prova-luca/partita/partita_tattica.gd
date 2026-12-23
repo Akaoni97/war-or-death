@@ -163,8 +163,9 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 		"disarm":
 			if seen: _ag().suona("radio_click", Mappa.at(e.to), rig.goal); _pop(Mappa.at(e.to), "DISINNESCATA", AZZURRO); await _aspetta(0.4)
 		"guard":
-			if seen and pieces[e.unit].visible: pieces[e.unit].pose("aim"); _ag().suona("radio_click"); _pop(pieces[e.unit].position, "GUARDIA", GIALLO); await _aspetta(0.4)
+			if seen and pieces[e.unit].visible: pieces[e.unit].pose("aim"); _ag().suona("radio_click"); _ag().voce("coprimi", e.unit, pieces[e.unit].position, rig.goal); _pop(pieces[e.unit].position, "GUARDIA", GIALLO); await _aspetta(0.4)
 		"suppress":
+			_ag().voce("fuoco_copertura", e.unit, pieces[e.unit].position, rig.goal, pieces[e.unit].visible)
 			for id in e.targets: _invece = "SOPPRESSO: -1 AZIONE"; await _shot({unit = e.unit, target = id, hit = false, damage = 0, absorbed = 0}); _invece = ""
 		"barrel": await _colpo_al_barile(e)
 		"boom":
@@ -176,7 +177,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 		"bandage":
 			if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "FERITA CHIUSA", VERDE); await _aspetta(0.4)
 		"noise":
-			if seen: _ag().suona("passo_1", Mappa.at(e.cell), rig.goal); _pop(Mappa.at(e.cell), "RUMORE", Color(0.85, 0.88, 0.9)); await _aspetta(0.35)
+			if seen: _ag().passo(Mappa.at(e.cell), rig.goal); _pop(Mappa.at(e.cell), "RUMORE", Color(0.85, 0.88, 0.9)); await _aspetta(0.35)
 		"loot":
 			if seen: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "ZAINO", GIALLO); await _aspetta(0.4)
 		"weapon": _arriva_arma(e); await _aspetta(1.2)

@@ -272,7 +272,7 @@ func _show_credits() -> void:
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
 	_body_text("Musica: “Before the First Shell Falls”\nCreata da Nicholas con Gemini Pro.")
-	_body_text("Audio effetti: Kenney (kenney.nl) CC0; spari reali: kurt via OpenGameArt CC0. Dettaglio in docs/CREDITI-AUDIO.md.")
+	_body_text("Audio effetti e voci soldato: Kenney (kenney.nl) CC0; spari reali: kurt via OpenGameArt CC0; passi e ambiente: TinyWorlds, Luke.RUSTLTD, Wolfgang_/Ted Kerr CC0. Dettaglio in docs/CREDITI-AUDIO.md.")
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
 
 
