@@ -23,6 +23,24 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 16:21 - Menu radio: luce sotto-placca e gracchio
+- **Chi**: Nicholas + Kael (feedback Nicholas: via contorno arancione storto, luce sotto il pulsante, animazioni e gracchio; canzone menu la passa lui)
+- **PR/commit**: branch `kael/menu-radio-luce`
+- **Cosa e cambiato**: la placca scelta non ha piu il contorno arancione storto: si accende una luce calda sotto/sotto-pulsante, alone ambra morbido che filtra in basso e LED sulla placca. DeathMatch, arancione gia nella foto, si spegne quando il fuoco e su un'altra placca. Quadrilateri placche ricalibrati sull'immagine radio vera. Animazioni: LED rosso PWR che pulsa, indicatore ambra che respira, ago sulla manopola grande che oscilla appena; ogni 9-16 secondi un gracchio breve di statica a basso volume sotto la musica, con sfarfallio LED e micro vibrazione della radio. Canzone menu NON cambiata: in `audio/musica.gd` dichiarato il punto di sostituzione `CANZONE_MENU`, si cambia quella riga quando Nicholas passa la sua canzone.
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_radio.gd` (coordinate placche), `prova-luca/audio/musica.gd` (solo punto sostituzione), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `IN-CORSO.md`
+- **Test**: prova_menu e prova_selezione_mappa Godot 4.8; screenshot hover 1600x900 guardato e iterato (fuoco DeathMatch e Cooperativa)
+- **Da provare**: giudizio Nicholas/Luca: luce sotto-placca, gracchio non disturbante, LED/ago, click/frecce, FPS grafica integrata (MANUAL TEST REQUIRED)
+- **Note/rischi**: file Claude area di carico intoccati, VERSIONI.md non toccato perche prenotato da Claude; musica invariata in attesa della canzone di Nicholas.
+
+### 2026-12-23 16:26 - Area di carico nel Magazzino (v0.31)
+- **Chi**: Nicholas + Claude (scelta di Nicholas: riempire la fascia sud, che nelle partite provate non usava nessuno)
+- **PR/commit**: branch `claude/area-di-carico`
+- **Cosa e cambiato**: nella fascia sud (righe O-R) c'e un camion col cassone aperto che si attraversa, coperto di fianco e scoperto dalle teste, con due corsie intorno: container frigo, bancali, sacchi, cemento, cisterne che perdono. Il lampione si distrugge con 3 attacchi e i fari si spengono colpendo il muso. La cassa con carta della fascia sud e ora accanto al cassone. Il computer in alcune partite passa di qui con tutta la squadra. La claymore ha il suo suono
+- **File/aree**: `mappe/mappa.gd`, 5 modelli nuovi in `mappe/modelli/` (da `strumenti/props.py`), `effetti/ambiente.gd`, `dettagli.gd`, `danni.gd`, `ripari.gd`, `carte/cpu_tattica.gd`, `carte/carte.gd`, `partita/partita_carte.gd`, `partita_tattica.gd`, `audio/suoni_materiali.gd`, nuovo `tests/prova_area_carico.gd`
+- **Test**: 23 prove headless e `prova_comandi` a schermo senza errori. Equilibrio tra computer: 300 partite, blu 51%, rossi 49%; i rossi passano dalla zona in 27 partite su 100
+- **Da provare**: se il cassone e una strada che vale il rischio, se la zona si legge bene col lampione spento, il volume della claymore
+- **Note/rischi**: NOT VERIFIED: FPS su grafica integrata e ascolto. Mandare solo 1, 2 o 3 soldati ad aggirare e stato provato e scartato: la squadra divisa perdeva 6 volte su 10. Il computer non sa ancora scegliere il cassone in base a cosa succede: lo decide a inizio partita. Difetto gia presente prima: chiudendo il gioco nei primissimi secondi di una partita puo restare appeso (visto solo qui su Linux, da controllare su Windows)
+
 ### 2026-12-23 16:05 - Riparata la build: menu radio nel launcher
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/fix-build-menu-radio`
