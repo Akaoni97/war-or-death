@@ -7,7 +7,7 @@ const BLUE := Color(0.10, 0.36, 0.95)
 const RED := Color(0.92, 0.13, 0.08)
 const WALL_H := 0.92
 const LAMPIONE := Vector3(13.5, 2.4, 15.02)   # la lampada, non il palo
-const FARI_CAMION := Vector3(8.0, 0.46, 16.5)
+const FARI_CAMION := Vector3(8.0, 0.54, 16.5)
 ## Dati per mappa: la principale usa questi valori, citta (mappa_citta.gd) e cittadina
 ## tavola tecnica (mappa_tavola.gd) li cambiano nel loro _init.
 var dimensione := SIZE

@@ -9,7 +9,7 @@ const CALDO := 2.0                         # quanto le lampade del capannone ren
 const ALLARME := Vector3(18, 2.2, 8.5)     # corridoio
 const SERVER := Vector3(21.2, 1.7, 8.5)
 const FARI := [[Vector3(6.4, 1.3, 12.3), Vector3(3.5, 0, 9.5)], [Vector3(6.4, 1.3, 4.6), Vector3(3.5, 0, 6.5)]]
-const ROGO := Vector3(3.8, 1.26, 1.7)      # tetto del container rosso
+const ROGO := Vector3(3.8, 1.60, 1.7)      # tetto del container rosso
 const SCARICO := Vector3(1.3, 0.85, 12.3)  # generatore
 
 static var attiva := true
