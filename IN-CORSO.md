@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Avversari con difficolta e tattiche diverse: nuovi `prova-luca/carte/avversari.gd`, `carte/cpu_squadra.gd`, `interfaccia/selezione_avversario.gd`, `tests/prova_avversari.gd`; pochi agganci in `interfaccia/menu.gd`, `partita/partita.gd`, `partita/partita_carte.gd`; alla fine `carte/carte.gd`, `VERSIONI.md`, `CARTE.md` | `claude/charming-dirac-g4dx0m` | in corso | Richiesta di Luca, v0.49 |
 
 
 ## Decisioni prese
