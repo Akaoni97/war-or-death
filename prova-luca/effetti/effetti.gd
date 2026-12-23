@@ -18,12 +18,15 @@ var droni: Array[Node3D] = []
 var _segni: Array[Node3D] = []
 var _mat := {}
 var _mat_fumo: ShaderMaterial
+var danni: Danni                # se la mappa li ha: i colpi lasciano il segno
+var _canna := {}              # ultimo sparo visto: {bocca, dir, grosso, ora}
 
 
 ## Nuova partita: via tutto.
 func pulisci() -> void:
 	for n in get_children(): n.queue_free()
-	fumo.clear(); droni.clear(); _segni.clear()
+	fumo.clear(); droni.clear(); _segni.clear(); _canna = {}
+	if danni != null: danni.pulisci()
 
 
 # --- mattoni
@@ -96,6 +99,7 @@ func polvere(pos: Vector3, forza := 1.0) -> void:
 
 ## Vampa alla bocca, un filo di fumo e un bossolo. grosso: 1 fucile, di piu per le armi pesanti.
 func sparo(bocca: Vector3, dir: Vector3, grosso := 1.0) -> void:
+	_canna = {bocca = bocca, dir = dir, grosso = grosso, ora = Time.get_ticks_msec()}
 	_guizzo(bocca, LAMPO, Color(1, 0.74, 0.36), 2.8, 0.6 * grosso, 1.15 * grosso, 0.07); _guizzo(bocca + dir * 0.22 * grosso, LAMPO, Color(1, 0.6, 0.25), 2.2, 0.35 * grosso, 0.7 * grosso, 0.06)
 	_luce(bocca, Color(1, 0.72, 0.38), 5.0 * grosso, 3.2 + grosso, 0.08)
 	_getto(bocca, _q(), _quadro(FUMO, false), 3, 0.7, dir, 14, Vector2(0.5, 1.4), Vector2(0.25, 0.45) * grosso, -0.4, _rampa([[0.0, Color(0.6, 0.62, 0.66, 0.35)], [1.0, Color(0.5, 0.52, 0.58, 0)]]), Vector2(0.4, 1), 0.0, 1.5)
@@ -105,12 +109,33 @@ func sparo(bocca: Vector3, dir: Vector3, grosso := 1.0) -> void:
 
 ## Il proiettile arriva. cosa: "carne", "scudo" o "terra".
 func impatto(pos: Vector3, dir: Vector3, cosa: String) -> void:
+	if danni != null:
+		# chi spara dal buio non si svela: senza vampa la linea parte da poco prima del bersaglio, come il tracciante
+		var vista: bool = not _canna.is_empty() and _canna.dir.is_equal_approx(dir) and Time.get_ticks_msec() - _canna.ora < 1000
+		var r := danni.colpo(_canna.bocca if vista else pos - dir * 2.0 + Vector3(0, 0.9 if cosa == "terra" else 0.0, 0), pos, dir, cosa != "terra", _canna.grosso if vista else 1.0)
+		if not r.is_empty():
+			if r.has("da"): _scia(r.da, r.pos)
+			_scheggia(r)
+			if cosa == "terra": return
 	var c := Color(1, 0.7, 0.35) if cosa != "scudo" else Color(0.4, 0.75, 1)
 	_getto(pos, _cubo(Vector3(0.02, 0.02, 0.09)), Pedina.glow(c, 2.6), 9 if cosa != "carne" else 5, 0.32, (-dir + Vector3.UP * 0.9).normalized(), 48, Vector2(1.8, 4.2), Vector2(0.5, 1.0), 9.0, null, Vector2(1, 0.1))
 	_guizzo(pos, LAMPO if cosa != "scudo" else ALONE, c, 2.4, 0.15, 0.5 if cosa != "scudo" else 1.1, 0.1)
 	if cosa == "carne": _getto(pos, _q(), _quadro(FUMO, false), 6, 0.45, -dir + Vector3.UP * 0.4, 40, Vector2(0.4, 1.3), Vector2(0.18, 0.38), 1.5, _rampa([[0.0, Color(0.42, 0.05, 0.04, 0.75)], [1.0, Color(0.22, 0.03, 0.03, 0)]]), Vector2(0.5, 1), 0.05, 1.0)
 	elif cosa == "terra":
 		polvere(pos, 0.7); _getto(pos, _cubo(Vector3.ONE * 0.035), _solido(Color(0.3, 0.3, 0.32)), 6, 0.5, Vector3.UP, 40, Vector2(1.2, 2.6), Vector2(0.5, 1.2), 8.0, null)
+
+
+## Il colpo che prosegue oltre il bersaglio.
+func _scia(da: Vector3, a: Vector3) -> void:
+	var n := MeshInstance3D.new(); n.mesh = _cubo(Vector3(0.025, 0.025, 0.6)); n.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); n.look_at_from_position(da, a)
+	var tw := n.create_tween(); tw.tween_property(n, "position", a, 0.05); tw.tween_callback(n.queue_free)
+
+
+## Scintille e polvere sulla superficie colpita, dalla parte giusta.
+func _scheggia(r: Dictionary) -> void:
+	var n: Vector3 = r.normale; var p: Vector3 = r.pos + n * 0.03; var legno: bool = r.cosa == "legno"; var c := Color(0.50, 0.38, 0.26, 0.55) if legno or r.cosa == "sacco" else Color(0.55, 0.54, 0.52, 0.55)
+	if not legno: _getto(p, _cubo(Vector3(0.02, 0.02, 0.08)), Pedina.glow(Color(1, 0.7, 0.35), 2.6), 8 if r.cosa == "metallo" else 4, 0.3, (n + Vector3.UP * 0.5).normalized(), 50, Vector2(1.6, 3.8), Vector2(0.5, 1.0), 9.0, null, Vector2(1, 0.1)); _guizzo(p, LAMPO, Color(1, 0.7, 0.35), 2.0, 0.12, 0.4, 0.08)
+	if r.cosa != "metallo": _getto(p, _q(), _quadro(FUMO, false), 6, 0.8, (n + Vector3.UP * 0.3).normalized(), 35, Vector2(0.4, 1.3), Vector2(0.22, 0.45), -0.1, _rampa([[0.0, c], [1.0, Color(c, 0)]]), Vector2(0.4, 1), 0.04, 1.8)
 
 
 # --- lanci
@@ -136,6 +161,7 @@ func esplosione(pos: Vector3) -> void:
 	_getto(p, _cubo(Vector3.ONE * 0.07), _solido(Color(0.2, 0.2, 0.21)), 18, 0.95, Vector3.UP, 62, Vector2(2.5, 6.0), Vector2(0.4, 1.3), 10.0, null)
 	_getto(p, _cubo(Vector3(0.025, 0.025, 0.13)), Pedina.glow(Color(1, 0.6, 0.22), 3.0), 20, 0.6, Vector3.UP, 75, Vector2(3.0, 7.5), Vector2(0.5, 1.0), 9.0, null, Vector2(1, 0.1))
 	onda(pos, Color(1, 0.75, 0.45, 0.8), 2.1, 0.4); polvere(pos, 1.8); _segno(pos)
+	if danni != null: danni.scoppio(pos)
 
 
 ## Bruciatura sul pavimento: resta fino a fine partita, le piu vecchie lasciano il posto.

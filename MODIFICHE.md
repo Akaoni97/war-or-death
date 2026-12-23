@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 07:31 - Il magazzino si rovina dove arrivano i colpi
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/magazzino-danni`
+- **Cosa e cambiato**: ogni proiettile segue la sua traiettoria e lascia il segno dove arriva: intonaco scheggiato sui muri, lamiera forata, sacchi bucati. Le casse di legno si scavano nel punto colpito, perdono assi e dopo molti colpi o un'esplosione si sfondano. Assi e calcinacci restano a terra fino a fine partita. Anche chi viene preso in copertura vede schegge sulla sua copertura.
+- **File/aree**: nuovi `effetti/danni.gd`, `effetti/danni.gdshader`, `effetti/pezzi.gdshader`, `effetti/texture/danni.png` (da `strumenti/danni_texture.py`), `tests/prova_danni.gd`; agganci in `effetti/effetti.gd` e `effetti/ambiente.gd`
+- **Test**: tutte le prove e `prova_comandi`; filmati di spari veri guardati. Un disegno in piu, 32 microsecondi a proiettile.
+- **Da provare**: FPS su grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: solo grafica: una cassa sfondata copre e blocca come prima. Solo nel Magazzino. Versione non alzata: `VERSIONI.md` e `carte.gd` sono prenotati da Kael (vedi `AVVISI.md`).
+
 ### 2026-12-23 00:01 - Terza mappa: cittadina dalla tavola tecnica (v0.23)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #39, branch `kael/mappa-tavola-tecnica`

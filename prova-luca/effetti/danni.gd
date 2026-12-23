@@ -1,0 +1,191 @@
+class_name Danni
+extends Node3D
+## I danni che restano: ogni colpo segue la sua traiettoria e lascia il segno dove arriva. Fori nei muri, casse scavate, assi e calcinacci.
+## Solo immagini: una cassa sfondata copre come prima, le caselle non cambiano. Tutto si azzera a ogni partita nuova.
+## Lo chiama Effetti (sparo, impatto, esplosione); chi gioca non deve sapere che esiste.
+
+const TEX := preload("res://effetti/texture/danni.png")
+const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector2(2, 0), sacco = Vector2(3, 0), muro_rotto = Vector2(0, 1), muro_rotto2 = Vector2(1, 1), terra = Vector2(2, 1), legno_rotto = Vector2(3, 1)}
+const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro"}   # il resto e metallo
+const FORI := 320             # segni sulle superfici: oltre, il piu vecchio lascia il posto
+const PEZZI := 260
+const SCAVI := 6              # buchi veri per cassa
+const RESISTE := 9.0          # quanto regge una cassa prima di sfondarsi
+const LONTANO := 8.0          # quanto prosegue un colpo a vuoto
+const SCOPPIO := 2.6
+
+var mappa: Mappa
+var fori := 0
+var pezzi := 0
+var casse := {}               # nodo -> {scavi: Array[Vector4], colpi: float, base: Transform3D, sfondata: bool}
+var _muri: Array[AABB] = []
+var _cose: Array = []         # [nodo, TriangleMesh, scatola nel mondo, nome]
+var _fori: MultiMesh
+var _pezzi: MultiMesh
+var _volano: Array = []
+var _caso := RandomNumberGenerator.new()
+
+
+func prepara(m: Mappa) -> void:
+	mappa = m; _caso.randomize()
+	for w in m.walls:
+		var vert: bool = w[0].y == w[1].y; var g := Vector3(0.12, Mappa.WALL_H, 1.0) if vert else Vector3(1.0, Mappa.WALL_H, 0.12)
+		_muri.append(AABB((Mappa.at(w[0]) + Mappa.at(w[1])) / 2 + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g))
+	var rotta: ShaderMaterial
+	for n in m.get_children():
+		if not n is MeshInstance3D or n.mesh == null or not n.mesh.resource_path.begins_with("res://mappe/modelli/"): continue
+		var nome: String = n.mesh.resource_path.get_file().get_basename(); _cose.append([n, null, (n.transform * n.mesh.get_aabb()).grow(0.02), nome])
+		if nome == "p_cassa_m":
+			if rotta == null: rotta = n.material_override.duplicate(); rotta.shader = _legno_che_si_rompe(rotta.shader)
+			n.material_override = rotta; casse[n] = {scavi = [], colpi = 0.0, base = n.transform, sfondata = false}
+	var q := Effetti._q(); _fori = _tanti(q, FORI, preload("res://effetti/danni.gdshader"), true); _pezzi = _tanti(Effetti._cubo(Vector3.ONE), PEZZI, preload("res://effetti/pezzi.gdshader"), false); pulisci()
+
+
+func _tanti(mesh: Mesh, quanti: int, sh: Shader, disegno: bool) -> MultiMesh:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = disegno; mm.use_colors = not disegno; mm.mesh = mesh; mm.instance_count = quanti
+	var m := ShaderMaterial.new(); m.shader = sh; m.set_shader_parameter("fog_map", mappa.fog_tex); m.set_shader_parameter("map_size", Vector2(mappa.dimensione))
+	if disegno: m.set_shader_parameter("disegno", TEX); m.render_priority = -1
+	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-1, -0.5, -1), Vector3(mappa.dimensione.x + 2, 4, mappa.dimensione.y + 2)); add_child(n); return mm
+
+
+## Partita nuova: tutto torna intero.
+func pulisci() -> void:
+	fori = 0; pezzi = 0; _volano.clear(); set_process(false); _fori.visible_instance_count = 0; _pezzi.visible_instance_count = 0
+	for n in casse: casse[n].scavi = []; casse[n].colpi = 0.0; casse[n].sfondata = false; n.transform = casse[n].base; _aggiorna_cassa(n)
+
+
+# --- dove arriva un colpo
+
+## Il primo ostacolo tra da e a: {pos, normale, cosa, nodo}. Vuoto se non c'e niente.
+func ostacolo(da: Vector3, a: Vector3) -> Dictionary:
+	var meglio := INF; var r := {}
+	for b in _muri:
+		var p: Variant = b.intersects_segment(da, a)
+		if p == null or b.has_point(da): continue
+		var d := da.distance_squared_to(p)
+		if d < meglio: meglio = d; r = {pos = p, normale = _faccia(b, p), cosa = "muro", nodo = null}
+	for c in _cose:
+		if not c[0].visible or c[2].intersects_segment(da, a) == null: continue
+		if c[1] == null: c[1] = c[0].mesh.generate_triangle_mesh()
+		var t: Transform3D = c[0].transform; var inv := t.affine_inverse(); var h: Dictionary = c[1].intersect_segment(inv * da, inv * a)
+		if h.is_empty(): continue
+		var p: Vector3 = t * h.position; var d := da.distance_squared_to(p)
+		if d < meglio:
+			var n: Vector3 = (t.basis * h.normal).normalized()
+			if n.dot(a - da) > 0.0: n = -n
+			meglio = d; r = {pos = p, normale = n, cosa = FATTO_DI.get(c[3], "metallo"), nodo = c[0], nome = c[3]}
+	return r
+
+
+static func _faccia(b: AABB, p: Vector3) -> Vector3:
+	var v := (p - b.get_center()) / (b.size / 2); var a := v.abs()
+	return Vector3(signf(v.x), 0, 0) if a.x >= a.y and a.x >= a.z else (Vector3(0, signf(v.y), 0) if a.y >= a.z else Vector3(0, 0, signf(v.z)))
+
+
+## Un proiettile. bocca e dove passano per la linea che si vede a schermo. Restituisce il punto vero: {pos, normale, cosa} e "da" se ha proseguito oltre.
+func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: float) -> Dictionary:
+	if preso:   # ha colpito il soldato: la copertura davanti a lui si prende qualche scheggia
+		if _caso.randf() > 0.6: return {}
+		var giu := Vector3(0, _caso.randf_range(0.35, 0.6), 0); var c := ostacolo(bocca - giu, dove - giu)
+		if c.is_empty() or c.pos.distance_to(dove - giu) > 1.4: return {}
+		_segna(c, grosso); return c
+	var r := ostacolo(bocca, dove + dir * 0.1 + Vector3(0, _caso.randf_range(0.2, 0.85), 0))   # ad altezza d'uomo: rasoterra non si vedrebbe
+	if r.is_empty() and _caso.randf() < 0.75:   # gli altri passano accanto al bersaglio e vanno a finire dietro
+		var lato := dir.cross(Vector3.UP) * _caso.randf_range(-0.06, 0.06); var da := dove - dir * 0.9 + Vector3(0, 0.75, 0); r = ostacolo(da, da + (dir + lato + Vector3(0, _caso.randf_range(-0.07, 0.0), 0)) * LONTANO)
+		if not r.is_empty(): r.da = da
+	if r.is_empty(): r = {pos = Vector3(dove.x, 0.0, dove.z), normale = Vector3.UP, cosa = "terra", nodo = null}
+	_segna(r, grosso); return r
+
+
+## Granata, claymore, barile: schegge tutto intorno, dove arrivano.
+func scoppio(pos: Vector3) -> void:
+	var da := pos + Vector3(0, 0.45, 0); var prese := {}
+	for i in 26:
+		var g := TAU * (i + _caso.randf() * 0.7) / 26.0; var r := ostacolo(da, da + Vector3(cos(g), _caso.randf_range(-0.12, 0.14), sin(g)) * SCOPPIO)
+		if r.is_empty(): continue
+		var vicino := 1.0 - da.distance_to(r.pos) / SCOPPIO; r.nero = clampf(vicino * 1.3, 0.0, 0.8)
+		if r.cosa == "muro" and i % 3 == 0: _foro(r, "muro_rotto" if i % 2 == 0 else "muro_rotto2", _caso.randf_range(0.40, 0.62) * (0.7 + 0.5 * vicino)); _schizza(r, "muro", 4, 1.5)
+		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino, 3.0 + 7.0 * vicino); _schizza(r, "legno", 4, 1.7)
+		else: _segna(r, 1.2)
+
+
+# --- cosa resta
+
+func _segna(r: Dictionary, grosso: float) -> void:
+	if r.get("nome", "") == "p_barile_m": return   # il barile sparisce quando esplode: un foro resterebbe in aria
+	if r.nodo != null and casse.has(r.nodo): _rompi(r, 0.055 + 0.022 * grosso, grosso); _schizza(r, "legno", 1 + int(_caso.randf() < 0.5), 1.0); return
+	var m: float = {muro = 0.20, legno = 0.11, metallo = 0.075, sacco = 0.13, terra = 0.17}[r.cosa]
+	_foro(r, r.cosa, m * _caso.randf_range(0.8, 1.25) * (0.75 + 0.25 * grosso))
+	if r.cosa in ["muro", "terra"]: _schizza(r, "muro", 1 + int(_caso.randf() < 0.4), 0.9)
+
+
+func _foro(r: Dictionary, disegno: String, misura: float) -> void:
+	var n: Vector3 = r.normale; var su := Vector3.UP if absf(n.y) < 0.8 else Vector3.RIGHT; var x := su.cross(n).normalized(); var y := n.cross(x); var p: Vector3 = r.pos
+	if r.cosa == "muro" and r.nodo == null:   # il segno non deve uscire dal muro
+		p.y = clampf(p.y, misura * 0.42, Mappa.WALL_H - misura * 0.42)
+	var g := _caso.randf() * TAU if r.cosa != "legno" else (PI if _caso.randf() < 0.5 else 0.0)
+	var b := Basis(x, y, n) * Basis(Vector3.BACK, g) * Basis.from_scale(Vector3(misura, misura, 1)); var i := fori % FORI
+	_fori.set_instance_transform(i, Transform3D(b, p + n * (0.009 + 0.0004 * (fori % 8)))); var c: Vector2 = RIQUADRI[disegno]; _fori.set_instance_custom_data(i, Color(c.x, c.y, r.get("nero", 0.0)))
+	fori += 1; _fori.visible_instance_count = mini(fori, FORI)
+
+
+## Scava la cassa nel punto colpito. I colpi vicini allargano lo stesso buco; quando non regge piu si sfonda e si inclina.
+func _rompi(r: Dictionary, raggio: float, forza: float) -> void:
+	var n: MeshInstance3D = r.nodo; var c: Dictionary = casse[n]; var q: Vector3 = n.transform.affine_inverse() * r.pos; var scavi: Array = c.scavi; var vicino := -1; var dist := INF
+	for i in scavi.size():
+		var d: float = Vector3(scavi[i].x, scavi[i].y, scavi[i].z).distance_to(q)
+		if d < dist: dist = d; vicino = i
+	if vicino >= 0 and (dist < scavi[vicino].w + raggio * 0.5 or scavi.size() >= SCAVI - 1): scavi[vicino].w = minf(0.30, sqrt(scavi[vicino].w ** 2 + raggio ** 2))
+	else: scavi.append(Vector4(q.x, q.y, q.z, raggio))
+	c.colpi += forza
+	if c.colpi >= RESISTE and not c.sfondata:
+		c.sfondata = true; var alto := Vector4(clampf(q.x, -0.2, 0.2), 0.80, clampf(q.z, -0.2, 0.2), 0.30)
+		if scavi.size() < SCAVI: scavi.append(alto)
+		else: scavi[0] = alto
+		var dentro: Vector3 = (n.position - r.pos).slide(Vector3.UP).normalized(); var asse := Vector3.UP.cross(dentro)
+		if asse.is_normalized(): n.transform = Transform3D(Basis(asse, -0.07) * c.base.basis, c.base.origin + Vector3(0, -0.012, 0))
+		_schizza({pos = n.position + Vector3(0, 0.75, 0) - dentro * 0.35, normale = -dentro}, "asse", 5, 1.5)
+	_aggiorna_cassa(n)
+
+
+func _aggiorna_cassa(n: MeshInstance3D) -> void:
+	for i in SCAVI: n.set_instance_shader_parameter("scavo%d" % i, casse[n].scavi[i] if i < casse[n].scavi.size() else Vector4.ZERO)
+
+
+## Pezzi che volano e restano a terra.
+func _schizza(r: Dictionary, cosa: String, quanti: int, forza: float) -> void:
+	for k in quanti:
+		var g: Vector3; var col: Color; var v := _caso.randf_range(0.7, 1.25)
+		match cosa:
+			"asse": g = Vector3(_caso.randf_range(0.32, 0.55), 0.022, 0.12); col = Color(0.50, 0.33, 0.18) * v
+			"legno": g = Vector3(_caso.randf_range(0.09, 0.24), 0.016, _caso.randf_range(0.02, 0.05)); col = Color(0.66, 0.46, 0.27) * v
+			_: g = Vector3(_caso.randf_range(0.02, 0.09), _caso.randf_range(0.012, 0.035), _caso.randf_range(0.02, 0.055)); col = Color(0.42, 0.40, 0.37) * v
+		var i := pezzi % PEZZI; pezzi += 1; _volano = _volano.filter(func(p: Dictionary) -> bool: return p.i != i)
+		var vel: Vector3 = (r.normale * _caso.randf_range(0.5, 1.3) + Vector3(_caso.randf_range(-0.6, 0.6), _caso.randf_range(0.7, 1.7), _caso.randf_range(-0.6, 0.6))) * forza
+		_volano.append({i = i, pos = r.pos + r.normale * 0.06, vel = vel, g = g, rot = Vector3(_caso.randf(), _caso.randf(), _caso.randf()) * TAU, gira = Vector3(_caso.randf_range(-9, 9), _caso.randf_range(-6, 6), _caso.randf_range(-9, 9))})
+		_pezzi.set_instance_color(i, col.srgb_to_linear()); _posa(_volano[-1])
+	_pezzi.visible_instance_count = mini(pezzi, PEZZI); set_process(true)
+
+
+func _posa(p: Dictionary) -> void: _pezzi.set_instance_transform(p.i, Transform3D(Basis.from_euler(p.rot) * Basis.from_scale(p.g), p.pos))
+
+
+func _process(dt: float) -> void:
+	dt = minf(dt, 0.05)
+	for p in _volano:
+		p.vel.y -= 9.0 * dt; var poi: Vector3 = p.pos + p.vel * dt
+		for b in _muri: if b.has_point(poi): p.vel.x *= -0.3; p.vel.z *= -0.3; poi = p.pos; break
+		p.pos = poi; p.rot += p.gira * dt
+		if p.pos.y <= p.g.y / 2: p.pos.y = p.g.y / 2 + 0.002; p.rot = Vector3(0, p.rot.y, 0); p.ferma = true
+		_posa(p)
+	_volano = _volano.filter(func(p: Dictionary) -> bool: return not p.has("ferma"))
+	if _volano.is_empty(): set_process(false)
+
+
+## Lo stesso materiale degli oggetti, con i buchi: le assi colpite spariscono e sotto si vede il buio. Parte dal codice originale, cosi resta uguale se quello cambia.
+static func _legno_che_si_rompe(s: Shader) -> Shader:
+	var testa := ""; var conto := ""
+	for i in SCAVI: testa += "instance uniform vec4 scavo%d = vec4(0.0);\n" % i; conto += "\tq = min(q, scavato(op, scavo%d));\n" % i
+	testa += "float scavato(vec3 p, vec4 b) { if (b.w <= 0.0) return 9.0; vec3 d = (p - b.xyz) * vec3(0.72, 1.12, 0.72); return length(d) / b.w + (vn(p * (p.y > 0.795 ? vec3(70.0, 1.0, 13.0) : vec3(16.0, 75.0, 16.0))) - 0.5) * 0.75; }\n"
+	var taglio := "\tfloat q = 9.0;\n" + conto + "\tbool fuori = max(abs(op.x), abs(op.z)) > 0.3775 || op.y > 0.7965;\n\tif (q < 1.0 && fuori) discard;\n\tif (q < 1.0) c = mix(vec3(0.030, 0.019, 0.011), vec3(0.085, 0.052, 0.028), smoothstep(0.45, 1.0, q)) * (0.35 + 0.65 * smoothstep(0.0, 0.14, abs(fract((op.y > 0.79 ? op.x : op.y) * 9.0) - 0.5))) * (0.6 + 0.8 * vn(op * vec3(20.0, 90.0, 20.0))); else c = mix(vec3(0.62, 0.42, 0.22), c, smoothstep(1.0, 1.28, q));\n"
+	var n := Shader.new(); n.code = s.code.replace("void vertex()", testa + "void vertex()").replace("\tALBEDO = c * mix(", taglio + "\tALBEDO = c * mix("); return n
