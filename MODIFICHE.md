@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 23:45 - Scheda degli operatori nella scelta della squadra (v0.46)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: sotto ogni operatore scelto, una didascalia ("Esperto in...") e un riquadro con le specialita. Mobilita, gittata, vita e scudo sono in confronto all'Assalto
+- **File/aree**: `interfaccia/selezione_squadra.gd`, `operatori/libreria.gd`, `tests/prova_squadra.gd`
+- **Test**: tutte le prove OK, piu una schermata
+- **Da provare**: leggibilita su schermi piccoli
+- **Note/rischi**: i numeri sono letti dalle regole e si aggiornano da soli. Operatore nuovo: aggiungere `esperto` alla sua riga e le specialita in `speciali()`
+
 ### 2026-12-23 23:20 - Coltellata, attacco corpo a corpo (v0.45)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

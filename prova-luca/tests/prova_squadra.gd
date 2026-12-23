@@ -20,7 +20,7 @@ func _run() -> void:
 	Libreria.file = "user://prova_squadra.cfg"; Mappa.file = "user://prova_squadra_mappa.cfg"; Impostazioni.percorso = "user://prova_impostazioni.cfg"
 	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	# la libreria e completa
-	for v in Libreria.ELENCO: ok("%s: numeri, modello, ritratti, testo" % v.nome, Unit.MOVE.has(v.ruolo) and Unit.REACH.has(v.ruolo) and UnitaCarte.VITA.has(v.ruolo) and Libreria.NOMI[v.ruolo] == v.nome and v.fa != "" and Stile.ritratto(v.ruolo, 0) != null and Stile.ritratto(v.ruolo, 1) != null and ResourceLoader.exists("res://operatori/modelli/%s_m.res" % Pedina.FILES[v.ruolo]))
+	for v in Libreria.ELENCO: ok("%s: numeri, modello, ritratti, testo" % v.nome, Unit.MOVE.has(v.ruolo) and Unit.REACH.has(v.ruolo) and UnitaCarte.VITA.has(v.ruolo) and Libreria.NOMI[v.ruolo] == v.nome and v.fa != "" and v.esperto != "" and not (Libreria.speciali(v.ruolo).is_empty() and Libreria.scarti(v.ruolo).is_empty()) and Stile.ritratto(v.ruolo, 0) != null and Stile.ritratto(v.ruolo, 1) != null and ResourceLoader.exists("res://operatori/modelli/%s_m.res" % Pedina.FILES[v.ruolo]))
 	ok("squadra di serie giusta, nessun doppione", Libreria.valida(Battle.SQUAD) and not Libreria.valida([R.MEDIC, R.MEDIC, R.HEAVY, R.SNIPER, R.SCOUT]) and not Libreria.valida([R.MEDIC]))
 	var sempre := true; var usciti := {}
 	for i in 100: var s := Libreria.a_caso(); sempre = sempre and Libreria.valida(s); for r in s: usciti[r] = true
