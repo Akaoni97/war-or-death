@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.38 - 23/12/2026 - le gambe di chi cade
+
+- **Le gambe cadono come gambe**: ginocchia, anche e caviglie si piegano solo come possono, non si attraversano piu e non girano su se stesse.
+- Niente piu piedi, zaini o armi sotto il pavimento.
+- Cadute piu fluide: chi e a terra si stende piano e si ferma, senza tremare. Il modo di cadere per ogni arma e quello di prima.
+
 ## v0.37 - 23/12/2026 - ogni arma uccide a modo suo
 
 - **Cadute fisiche**: il corpo cade davvero, sbatte contro muri e casse e non finisce mai uguale. Il cecchino sbatte via di netto, il Pesante fa barcollare e crollare, l'assalto fa arretrare e piegare, le carabine mettono in ginocchio, gli scoppi sollevano da terra.

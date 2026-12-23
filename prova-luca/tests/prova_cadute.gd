@@ -14,6 +14,25 @@ func osso_storto(c: Corpo) -> float:
 	var m := 0.0
 	for i in Corpo.OSSA.size(): m = maxf(m, absf(c.x[Corpo.OSSA[i][0]].distance_to(c.x[Corpo.OSSA[i][1]]) / c._l[i] - 1.0))
 	return m
+## Le gambe: non si attraversano, non girano di scatto, non entrano nel pavimento e alla fine stanno ferme.
+func gambe() -> void:
+	for arma: String in Corpo.MODI:
+		var vicine := 9.0; var giro := 0.0; var fondo := 9.0; var fine := 0.0; var tremito := 0.0
+		for s in 8:
+			var p := soldato([Unit.Role.HEAVY, Unit.Role.ASSAULT, Unit.Role.SNIPER, Unit.Role.MEDIC, Unit.Role.ENGINEER][s % 5], "kneel" if s % 4 == 3 else "aim"); p._nasce(niente); p.corpo._c.seed = 50 + s; p._muore(arma, Vector3(-1, 0, 0).rotated(Vector3.UP, s * 0.8), niente)
+			var g := p.ossa.g; var prima: Array[Quaternion] = []; var punti := []
+			for b in range(8, 14): for v in Scheletro.sagoma(p.fig.mesh, b): punti.append([b, v - p.ossa.get_bone_rest(b).origin])
+			while not p.corpo.fermo and p.corpo.tempo < 5.0:
+				p._passo(1.0 / 60); var ora: Array[Quaternion] = []; var t := {}
+				for b in range(8, 14): t[b] = p.fig.transform * p.ossa.get_bone_global_pose(b); ora.append(t[b].basis.orthonormalized().get_rotation_quaternion())
+				for i in prima.size(): giro = maxf(giro, rad_to_deg(prima[i].angle_to(ora[i])))
+				prima = ora
+				var q := Geometry3D.get_closest_points_between_segments(t[9].origin, t[10].origin, t[12].origin, t[13].origin); vicine = minf(vicine, q[0].distance_to(q[1]))
+				if p.corpo.tempo > 0.35: for v in punti: fondo = minf(fondo, (t[v[0]] * v[1]).y)
+				if p.corpo.tempo > p.corpo._da_terra + 0.1 and p.corpo._da_terra > 1.7: for i in p.corpo.x.size(): tremito = maxf(tremito, p.corpo.x[i].distance_to(p.corpo.o[i]))
+			fine = maxf(fine, p.corpo.tempo); p.free()
+		ok(arma + ": gambe a posto", vicine > 0.08 and giro < 50.0 and fondo > -0.04 and tremito < 0.004 and fine < 3.5, "distanza %.2f, giro %d gradi a fotogramma, fondo %.3f, tremito %.4f, ferme dopo %.1f s" % [vicine, giro, fondo, tremito, fine])
+
 func _init() -> void: _run()
 func _run() -> void:
 	await process_frame; var dir := Vector3(-1, 0, 0)   # il soldato guarda +X, il colpo arriva da davanti
@@ -32,6 +51,7 @@ func _run() -> void:
 	ok("il cecchino abbatte di netto, la ferita piega piano", dati.precisa.giu < dati.pesante.giu and dati.precisa.giu < dati.leggera.giu and dati.sfinito.giu > dati.precisa.giu * 1.5)
 	ok("colpito va indietro, ferito o carabina cade in avanti", dati.precisa.dove < -0.3 and dati.pesante.dove < -0.2 and dati.leggera.dove < -0.2 and dati.carabina.dove > 0.0 and dati.sfinito.dove > 0.0)
 	ok("solo lo scoppio solleva", dati.scoppio.alto > 0.12 and dati.leggera.alto < 0.05 and dati.sfinito.alto < 0.05)
+	gambe()
 	# contro un muro e contro una cassa: mai dentro
 	var ost: Array[AABB] = [AABB(Vector3(-0.56, 0, -0.5), Vector3(0.12, 0.92, 1)), AABB(Vector3(0.1, 0, 0.61), Vector3(0.78, 0.8, 0.78))]; var dentro := 0
 	for arma: String in Corpo.MODI: for s in 4:

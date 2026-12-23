@@ -86,14 +86,15 @@ func applica(p: Posa) -> void:
 
 ## Dove stanno i punti del corpo a riposo, in metri del modello, nell'ordine di Corpo.
 func punti_a_riposo() -> PackedVector3Array:
-	return PackedVector3Array([g[J_ANL], g[J_ANR], _pancia(), g[J_SPL], g[J_SPR], g[J_COLLO], g[J_COLLO] + Vector3(0, 0.17, 0.02), g[J_GOL], g[J_POL], g[J_GIL], g[J_CAL], g[J_GOR], g[J_POR], g[J_GIR], g[J_CAR], g[J_ARMA], g[J_ARMA] + g[J_GZ].normalized() * CANNA_LUNGA])
+	return PackedVector3Array([g[J_ANL], g[J_ANR], _pancia(), g[J_SPL], g[J_SPR], g[J_COLLO], g[J_COLLO] + Vector3(0, 0.17, 0.02), g[J_GOL], g[J_POL], g[J_GIL], g[J_CAL], g[J_GOR], g[J_POR], g[J_GIR], g[J_CAR], g[J_ARMA], g[J_ARMA] + g[J_GZ].normalized() * CANNA_LUNGA, g[J_CAL] + PUNTA, g[J_CAR] + PUNTA])
 
 const CANNA_LUNGA := 0.60
+const PUNTA := Vector3(0, -0.06, 0.17)   # del piede, vista dalla caviglia
 func _pancia() -> Vector3: return g[J_VITA].lerp(g[J_COLLO], 0.28)
 
 ## Dove stanno adesso, con le ossa come sono.
 func punti() -> PackedVector3Array:
-	var r := punti_a_riposo(); var di := [PEL, PEL, CHS, CHS, CHS, CHS, HEAD, FL, FL, SL, FTL, FR, FR, SR, FTR, ARMA, ARMA]
+	var r := punti_a_riposo(); var di := [PEL, PEL, CHS, CHS, CHS, CHS, HEAD, FL, FL, SL, FTL, FR, FR, SR, FTR, ARMA, ARMA, FTL, FTR]
 	for i in r.size(): r[i] = get_bone_pose(di[i]) * (get_bone_rest(di[i]).affine_inverse() * r[i])
 	return r
 
@@ -101,8 +102,8 @@ func arma_su() -> Vector3: return get_bone_pose(ARMA).basis * g[J_GY]
 
 static func _terna(lato: Vector3, su: Vector3) -> Basis: var y := su.normalized(); var x := (lato - y * lato.dot(y)).normalized(); return Basis(x, y, x.cross(y))
 
-## Mette le ossa dove dicono i punti di un Corpo. suolo: altezza del pavimento, sotto cui le punte dei piedi non vanno.
-func da_punti(p: PackedVector3Array, su_arma: Vector3, suolo: float) -> void:
+## Mette le ossa dove dicono i punti di un Corpo.
+func da_punti(p: PackedVector3Array, su_arma: Vector3) -> void:
 	var r := punti_a_riposo(); var mr := (r[0] + r[1]) / 2; var m := (p[0] + p[1]) / 2
 	var pb := _terna(p[0] - p[1], p[2] - m) * _terna(r[0] - r[1], r[2] - mr).transposed(); _metti(PEL, m + pb * (g[J_PEL] - mr), pb)
 	var cb := _terna(p[3] - p[4], p[5] - p[2]) * _terna(r[3] - r[4], r[5] - r[2]).transposed(); _metti(CHS, p[2] + cb * (g[J_VITA] - _pancia()), cb)
@@ -110,10 +111,8 @@ func da_punti(p: PackedVector3Array, su_arma: Vector3, suolo: float) -> void:
 	var gz := (p[16] - p[15]).normalized(); var gy := (su_arma - gz * su_arma.dot(gz)).normalized(); _metti(ARMA, p[15], Basis(gy.cross(gz), gy, gz) * Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized().transposed())
 	for i in 2:
 		var s := 3 + i; var e := 7 + i * 4; _segmenti(i * 2, AL + i * 2, p[s], p[e], p[e + 1], cb * POLO_GOMITO[i])
-		var k := 9 + i * 4; var sb := _segmenti(4 + i * 2, TL + i * 3, p[i], p[k], p[k + 1], pb.z)
-		var fb := sb; var punta := fb * Vector3(0, -0.06, 0.17)   # la punta del piede non entra nel pavimento
-		if p[k + 1].y + punta.y < suolo + 0.03: var giu := Vector3(punta.x, 0, punta.z); var h := clampf(suolo + 0.03 - p[k + 1].y, -0.17, 0.17); giu = giu.normalized() * sqrt(maxf(0.0001, punta.length_squared() - h * h)) if giu.length() > 0.01 else Vector3(0.18, 0, 0); fb = Basis(Quaternion(punta.normalized(), (giu + Vector3(0, h, 0)).normalized())) * fb
-		_metti(FTL + i * 3, p[k + 1], fb)
+		var k: Array = Corpo.GAMBA[i]; var t := Corpo.telaio(pb, r, p, k); _metti(TL + i * 3, p[k[0]], t[0]); _metti(SL + i * 3, p[k[1]], t[1])
+		_metti(FTL + i * 3, p[k[2]], Corpo._porta(t[1], PUNTA, p[k[3]] - p[k[2]]))
 
 func _segmenti(k: int, osso: int, a: Vector3, m: Vector3, c: Vector3, polo: Vector3) -> Basis:
 	var u := (c - a).normalized(); var piega := m - a - u * (m - a).dot(u); var h := piega.length(); polo = (polo - u * polo.dot(u)).normalized()
@@ -176,3 +175,20 @@ func chino(basso: float, k: float) -> Posa:
 static func esulta(su: float) -> Posa:
 	var p := Posa.new(); p.pel = Vector3(0, lerpf(0.86, 0.965, su), 0.0); p.chs_q = giro(lerpf(10, -9, su), lerpf(4, 14, su), 0); p.head_q = giro(lerpf(6, -18, su), 6)
 	p.arma += Vector3(-0.03, -0.05, 0.0); p.arma_q = giro(lerpf(6, -10, su)); p.libera = 1.0; p.mano = Vector3(0.27, lerpf(0.42, 0.98, su), lerpf(0.26, 0.10, su)); return p
+
+
+## I punti di un osso che sporgono di piu in ogni direzione. Si calcolano una volta per modello.
+static var _sagome := {}
+static func sagoma(m: Mesh, osso: int) -> PackedVector3Array:
+	var chi := [m, osso]
+	if _sagome.has(chi): return _sagome[chi]
+	var a := m.surface_get_arrays(0); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n: int = a[Mesh.ARRAY_BONES].size() / v.size(); var dirs: Array[Vector3] = []; var top: Array[float] = []; var out := PackedVector3Array()
+	for i in 27:
+		if i == 13: continue
+		dirs.append(Vector3(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1).normalized()); top.append(-INF); out.append(Vector3.ZERO)
+	for i in range(0, v.size(), 11):
+		if a[Mesh.ARRAY_BONES][i * n] != osso or a[Mesh.ARRAY_WEIGHTS][i * n] < 0.6: continue
+		for k in dirs.size():
+			var d := v[i].dot(dirs[k])
+			if d > top[k]: top[k] = d; out[k] = v[i]
+	_sagome[chi] = out; return out

@@ -11,10 +11,12 @@ const T_CASELLA := 0.24
 const MIRA := 0.35
 ## Raffica di ogni ruolo: quanti colpi e ogni quanti secondi. Solo scena: il danno lo decide battle.gd.
 const RAFFICA := {Unit.Role.ASSAULT: [3, 0.09], Unit.Role.MEDIC: [2, 0.12], Unit.Role.HEAVY: [6, 0.08], Unit.Role.SNIPER: [1, 0.12], Unit.Role.ENGINEER: [3, 0.1]}
+const CANNE := {Unit.Role.HEAVY: 0.98, Unit.Role.SNIPER: 1.17}   # lunghezza dell'arma, per non farla entrare nel pavimento
 const GROSSO := {Unit.Role.HEAVY: 1.35, Unit.Role.SNIPER: 1.7}   # vampa e rinculo
 var raffica: Array = [3, 0.09]
 var grosso := 1.0
 var unit_id: int
+var ruolo := Unit.Role.ASSAULT
 var cell: Vector2i
 signal a_terra(dove: Vector3)   # il busto tocca il pavimento
 ## Se scende e l'operatore e vivo, accusa il colpo. Se glielo ha gia dato accusa(), basta quello.
@@ -55,10 +57,10 @@ var _vita := 0.0             # quanto si vede il respiro, da 0 a 1
 var _ore := 0.0              # tempo del respiro, diverso per ognuno
 
 func setup(u: Unit, mat: Material, col: Color) -> void:
-	unit_id = u.id; cell = u.cell; position = Mappa.at(cell); _ore = u.id * 7.31
+	unit_id = u.id; ruolo = u.role; cell = u.cell; position = Mappa.at(cell); _ore = u.id * 7.31
 	raffica = RAFFICA[u.role]; grosso = GROSSO.get(u.role, 1.0)
 	_size = SCALE * SIZE.get(u.role, 1.0)
-	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa)
+	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
 	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
@@ -146,7 +148,7 @@ func _o_indietro(dir: Vector3) -> Vector3: return dir if dir != Vector3.ZERO els
 
 func _nasce(ostacoli: Array[AABB]) -> void:
 	var miei: Array[AABB] = []; for b in ostacoli: miei.append(AABB(b.position - Vector3(position.x, 0, position.z), b.size))
-	corpo = Corpo.new(_sul_tavolo(ossa.punti()), ossa.punti_a_riposo(), _size, miei); corpo.arma_su = Basis(Vector3.UP, _yaw) * ossa.arma_su(); _quanto = 1.0
+	corpo = Corpo.new(_sul_tavolo(ossa.punti()), ossa.punti_a_riposo(), _size, miei); corpo.sagoma = Scheletro.sagoma(fig.mesh, 1); corpo.canna = CANNE.get(ruolo, 0.82); corpo.arma_su = Basis(Vector3.UP, _yaw) * ossa.arma_su(); _quanto = 1.0
 
 func _sul_tavolo(p: PackedVector3Array) -> PackedVector3Array: return Transform3D(fig.basis, fig.position) * p
 
@@ -155,7 +157,7 @@ func _corpo_fa(dt: float) -> void:
 	if not corpo.morto: corpo.mira = _sul_tavolo(ossa.punti())
 	var prima := corpo.caduto; var da: Array[Transform3D] = []
 	if not corpo.morto: for i in 14: da.append(ossa.get_bone_pose(i))
-	var p := corpo.avanza(dt); ossa.da_punti(Transform3D(fig.basis, fig.position).affine_inverse() * p, Basis(Vector3.UP, -_yaw) * corpo.arma_su, -fig.position.y / _size)
+	var p := corpo.avanza(dt); ossa.da_punti(Transform3D(fig.basis, fig.position).affine_inverse() * p, Basis(Vector3.UP, -_yaw) * corpo.arma_su)
 	if corpo.morto:
 		_base.scale = Vector3.ONE * maxf(0.01, 1.0 - corpo.tempo / 0.3); _base.visible = corpo.tempo < 0.3
 		if corpo.caduto and not prima: a_terra.emit(position + corpo.busto() * Vector3(1, 0, 1))
