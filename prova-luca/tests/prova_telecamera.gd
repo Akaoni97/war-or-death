@@ -1,11 +1,12 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_telecamera.gd
-## Sesto soldato e telecamera: numeri, cono, muri e fumo, piazzare, riprendere, distruggere, segreto, computer.
+## Telecamera: numeri, cono, muri e fumo, piazzare, riprendere, distruggere, segreto, computer.
 var bad := 0
 const DX := Vector2i.RIGHT
 const SX := Vector2i.LEFT
-const E0 := 10   # Esploratore blu
-const E1 := 11   # Esploratore rosso
+const E0 := 4    # Esploratore blu
+const E1 := 9    # Esploratore rosso
+const CON := [Unit.Role.MEDIC, Unit.Role.ASSAULT, Unit.Role.ENGINEER, Unit.Role.HEAVY, Unit.Role.SCOUT]
 const P := preload("res://partita/partita_carte.gd")
 
 func ok(n: String, v: bool) -> void:
@@ -17,7 +18,7 @@ func campo(posti: Dictionary, versi := {}, sd := 7) -> BattagliaTelecamera:
 	var tav := TavolaCarte.new(Vector2i(30, 24)); var us: Array[Unit] = []
 	for x in 30: tav.add_wall(Vector2i(x, 11), Vector2i(x, 12))
 	for y in range(12, 24): tav.add_wall(Vector2i(14, y), Vector2i(15, y))
-	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], posti.get(id, Vector2i(2 + Battle.posto(id) * 2 + Battle.lato(id) * 16, 20))))
+	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), CON[Battle.posto(id)], posti.get(id, Vector2i(2 + Battle.posto(id) * 2 + Battle.lato(id) * 16, 20))))
 	for u: UnitaCarte in us: u.verso = versi.get(u.id, DX if u.team == 0 else SX)
 	var b := BattagliaTelecamera.new(tav, us, sd, 0, [])
 	for u: UnitaCarte in b.units: u.mano.clear()
@@ -35,14 +36,14 @@ func _numeri() -> void:
 	var bene := true; var visti := {}
 	for t in 2: for p in Battle.IN_SQUADRA:
 		var id := Battle.numero(t, p); visti[id] = true; bene = bene and Battle.lato(id) == t and Battle.posto(id) == p
-	ok("numeri dei soldati: da 0 a 11, andata e ritorno", bene and visti.size() == 12 and visti.keys().max() == 11)
+	ok("numeri dei soldati: andata e ritorno", bene and visti.size() == Battle.IN_SQUADRA * 2)
 	var giro := []; var s := -1
-	for k in 6: s = Battle.dopo(1, s, 1); giro.append(s)
-	ok("il giro della squadra rossa", giro == [5, 6, 7, 8, 9, 11] and Battle.dopo(1, s, 1) == 5)
+	for k in 5: s = Battle.dopo(1, s, 1); giro.append(s)
+	ok("il giro della squadra rossa", giro == [5, 6, 7, 8, 9] and Battle.dopo(1, s, 1) == 5)
 	for m: Mappa in [Mappa.new(), load("res://mappe/mappa_citta.gd").new(), load("res://mappe/mappa_tavola.gd").new()]:
-		m.build_rules(); var b := P.crea(TavolaCarte.da(m.board), 3, m.partenze, m.casse_carte if not m.casse_carte.is_empty() else Carte.CASSE); var celle := {}
+		m.build_rules(); var b := P.crea(TavolaCarte.da(m.board), 3, m.partenze, m.casse_carte if not m.casse_carte.is_empty() else Carte.CASSE, [CON, CON]); var celle := {}
 		for u in b.units: celle[u.cell] = m.board.is_walkable(u.cell)
-		ok("%s: 12 partenze libere, nessuno in vista" % m.nome, celle.size() == 12 and not celle.values().has(false) and b.visible_enemies(0).is_empty() and b.visible_enemies(1).is_empty()); m.free()
+		ok("%s: partenze libere, nessuno in vista" % m.nome, celle.size() == Battle.IN_SQUADRA * 2 and not celle.values().has(false) and b.visible_enemies(0).is_empty() and b.visible_enemies(1).is_empty()); m.free()
 
 func _cono() -> void:
 	var o := Vector2i(10, 10)
@@ -99,7 +100,7 @@ func _computer() -> void:
 	b = campo({E0: Vector2i(5, 5), 6: Vector2i(8, 6)}); piazza(b, Vector2i(5, 6), DX); un(b, E0).cell = Vector2i(1, 1); un(b, E0).verso = SX; passa(b); c = CpuTelecamera.new(1, [Vector2i(5, 5)] as Array[Vector2i]); ok("e spara a quella nemica", c._prima_di_finire(b).type == "camera_shot")
 	var m := Mappa.new(); m.build_rules(); var conta := {camera = 0, camera_shot = 0, camera_down = 0}; var finite := 0; var vuote := 0; var lento := 0
 	for g in 6:
-		seed(g); b = P.crea(TavolaCarte.da(m.board), 300 + g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var k := 0
+		seed(g); b = P.crea(TavolaCarte.da(m.board), 300 + g, m.partenze, Carte.CASSE, [CON, CON]); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var k := 0
 		while not b.is_over and k < 6000:
 			var t0 := Time.get_ticks_msec(); a = ai[b.current_team].choose(b); lento = maxi(lento, Time.get_ticks_msec() - t0); var ev := b.apply(a); if ev.is_empty(): vuote += 1; break
 			for e in ev: if conta.has(e.type): conta[e.type] += 1

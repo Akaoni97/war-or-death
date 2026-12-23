@@ -20,6 +20,8 @@ Una cartella per area, con dentro codice, modelli e immagini di quell'area: la m
 - `partita/partita.gd`: comandi, turni, interfaccia, partenze (`START`); `partita/partita_carte.gd` ci aggiunge carte, casse e medico; `partita/partita_tattica.gd` trappole, guardia, fuoco e il resto del combattimento; `partita/partita_vista.gd` la vista in avanti
 - `regole/cpu.gd`: avversario
 - `operatori/unit.gd`: movimento e gittata dei ruoli
+- `operatori/libreria.gd`: elenco degli operatori che si possono scegliere, squadra salvata, squadra a caso del computer
+- `interfaccia/selezione_squadra.gd`: schermata per scegliere la squadra
 - `regole/battle.gd`: regole (percentuale, danno, round)
 
 `board.gd`, `battle.gd` e `unit.gd` sono copie identiche di quelle in `scripts/rules/` della repo.

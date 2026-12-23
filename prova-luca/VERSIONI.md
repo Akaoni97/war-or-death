@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.41 - 23/12/2026 - scegli la squadra
+
+- **Prima della partita si sceglie la squadra**: in alto i tuoi 5, sotto la libreria degli operatori. Click per mettere, click per togliere.
+- La libreria parte da 6. I posti vuoti aspettano gli operatori che verranno.
+- **L'Esploratore ora si sceglie**: si torna in 5 contro 5.
+- Il computer pesca la sua squadra a caso.
+- La scelta resta salvata. A fine partita c'e CAMBIA SQUADRA.
+
 ## v0.40 - 23/12/2026 - l'Esploratore e la sua telecamera
 
 - **Sesto soldato: l'Esploratore.** Porta una telecamera, una sola.
