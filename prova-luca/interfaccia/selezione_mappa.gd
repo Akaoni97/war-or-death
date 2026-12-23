@@ -40,7 +40,7 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 
 func _init() -> void:
 	visible = false
-	color = Color(0.012, 0.012, 0.01, 0.975)
+	color = Color(0.012, 0.012, 0.01, 0.82) ## il Magazzino 3D vivo resta visibile dietro
 	z_index = 20
 
 
@@ -188,7 +188,12 @@ func _carta(i: int) -> Button:
 	distintivi.append(badge)
 	_senza_mouse(dentro)
 	b.mouse_entered.connect(func() -> void: if _ag(): _ag().ui_hover(); b.grab_focus())
-	b.focus_entered.connect(func() -> void: if _ag(): _ag().ui_hover())
+	b.focus_entered.connect(func() -> void:
+		if _ag(): _ag().ui_hover()
+		b.pivot_offset = b.size / 2.0
+		create_tween().tween_property(b, "scale", Vector2(1.03, 1.03), 0.18))
+	b.focus_exited.connect(func() -> void:
+		create_tween().tween_property(b, "scale", Vector2.ONE, 0.18))
 	b.pressed.connect(func() -> void: _scegli(d.id))
 	carte.append(b)
 	return b
