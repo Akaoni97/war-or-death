@@ -156,4 +156,10 @@ func _computer() -> void:
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		giri += b.round_number
 	print("16 partite, round medi %.1f\n%s" % [giri / 16.0, usi]); ok("stati sempre sensati", peggio == 0)
+	# in una trappola il computer finisce circa una volta ogni 13 partite: si gioca finche succede
+	var altre := 0
+	while not usi.has("evento trap") and altre < 64:
+		var b: BattagliaTattica = P.crea(TavolaCarte.da(m.board), 600 + altre); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; altre += 1; var k := 0
+		while not b.is_over and k < 6000 and not usi.has("evento trap"):
+			k += 1; for ev in b.apply(ai[b.current_team].choose(b)): if ev.type == "trap": usi["evento trap"] = 1
 	for c in ["guard", "suppress", "loot", "Claymore", "Filo a strappo", "Molotov", "evento trap", "evento noise", "evento bleed", "evento armed"]: ok("il computer lo usa: " + c, usi.get(c, 0) > 0)

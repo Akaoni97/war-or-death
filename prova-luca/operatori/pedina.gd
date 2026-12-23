@@ -103,6 +103,10 @@ func _fai(passi: Array) -> void:
 
 const RILASCIO := 0.40   # da lancia() a quando la mano si apre
 func lancia() -> void: _fai([[Scheletro.lancio(0), 0.24, 0.05], [Scheletro.lancio(1), 0.11, 0.0], [Scheletro.lancio(2), 0.12, 0.22]])
+const AFFONDO := 0.30    # da accoltella() a quando la lama arriva
+func accoltella() -> void:
+	_fai([[Scheletro.affondo(0), 0.18, 0.03], [Scheletro.affondo(1), 0.09, 0.14], [Scheletro.affondo(0), 0.16, 0.0]])
+	var l := ossa.lama(); _gesto.finished.connect(l.queue_free); get_tree().create_timer(1.5).timeout.connect(func() -> void: if is_instance_valid(l): l.queue_free())
 func fruga() -> void: _fai([[ossa.chino(0.2, 0), 0.24, 0.0], [ossa.chino(0.5, -1), 0.14, 0.0], [ossa.chino(0.4, 1), 0.16, 0.0], [ossa.chino(0.6, -0.6), 0.14, 0.0], [ossa.chino(0.2, 0.3), 0.14, 0.08]])
 func soccorre() -> void: _fai([[ossa.chino(0.9, 0), 0.24, 0.05], [ossa.chino(1.0, 0.7), 0.15, 0.0], [ossa.chino(0.9, -0.5), 0.15, 0.0], [ossa.chino(1.0, 0.5), 0.15, 0.1]])
 func esulta() -> void:

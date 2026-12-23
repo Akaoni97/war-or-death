@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Luca) | Coltellata, attacco corpo a corpo: `prova-luca/carte/battaglia_tattica.gd`, `carte/carte.gd`, `carte/passante.gd`, `carte/cpu_tattica.gd`, `partita/partita_tattica.gd`, `partita/partita_quadri.gd`, `partita/cronaca.gd`, `operatori/pedina.gd`; nuovo `tests/prova_coltello.gd`; `VERSIONI.md`, `CARTE.md` | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca |
 
 
 ## Decisioni prese
