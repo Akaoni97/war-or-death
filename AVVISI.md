@@ -39,3 +39,6 @@ Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e bar
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
 Dalla v0.31 la fascia sud del Magazzino (righe O-R) e un'**area di carico**, scelta da Nicholas: camion col cassone aperto da attraversare, lampione che si spacca, due corsie. In alcune partite il computer passa di li. Provala: se non ti convince, le posizioni sono in `_props()` di `mappe/mappa.gd` e quanto spesso ci prova il computer e `AGGIRA` in `carte/cpu_tattica.gd`.
+
+## 23/12/2026 - per Luca - da Nicholas (con Claude) - SERVE LA TUA RISPOSTA
+Nicholas vorrebbe un vicolo a nord del Magazzino con **telecamere e luci a sensore di movimento**, e prima di costruirlo vuole sapere cosa ne pensi. Leggi `docs/proposta-vicolo-nord.md` (due minuti): in fondo ci sono 6 domande, A-F, e lo spazio per rispondere. E la voce 12 di `SOSPESI.md`. Finche non rispondi non si costruisce niente.

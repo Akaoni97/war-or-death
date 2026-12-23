@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 17:17 - Proposta per Luca: vicolo nord con telecamere e luci a sensore
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/proposta-vicolo`
+- **Cosa e cambiato**: solo documenti, il gioco e uguale. Proposta e domande per Luca, voce 12 in `SOSPESI.md`, avviso in `AVVISI.md`
+- **File/aree**: nuovo `docs/proposta-vicolo-nord.md`
+- **Test**: non servono
+
 ### 2026-12-23 17:08 - Le luci del Magazzino al loro posto (v0.34)
 - **Chi**: Nicholas + Claude (Nicholas: "aggiusta i fari del camion e guarda se tutte le luci sono ok")
 - **PR/commit**: branch `claude/luci-magazzino`
