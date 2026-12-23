@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Menu 3D vivo nel Magazzino (scelta Nicholas 23/12): nuovo `prova-luca/interfaccia/menu_vivo.gd`, `interfaccia/menu.gd` (fuori aiuto Claude), `interfaccia/selezione_mappa.gd`, `tests/prova_menu.gd`, `tests/prova_selezione_mappa.gd`, `MODIFICHE.md` | kael/menu-3d-vivo | In corso 23/12/2026 | Mappa Magazzino riusata in lettura, file Claude intoccati |
 
 
 ## Decisioni prese
