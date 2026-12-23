@@ -3,7 +3,7 @@ extends RefCounted
 ## Come sono fatti i ripari quando si rompono: lo stesso modello, smontato nei suoi pezzi e rimontato rotto (stadio 1 e 2) o crollato a terra (3).
 ## Solo forme: quando succede lo decide BattagliaTattica, chi lo mostra e Danni.
 
-const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra"}   # cosa vola via
+const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra"}   # cosa vola via
 const NASTRO := Color(0.6, 0.5, 0.34)       # le fascette dei cartoni: seguono la scatola, non volano da sole
 
 static var _smontati := {}    # modello -> {box: Array[AABB], colore: Array[Color], di: vertice -> pezzo, dati}
@@ -201,6 +201,12 @@ static func _posto(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: Ra
 			if montante: return _gira(Vector3(c.x, 0, 0), Vector3.BACK, 0.05 * (stadio - 1))
 			var piega := (0.07 if stadio == 1 else 0.17) if ripiano == 2 else (-0.10 if ripiano == 1 and stadio == 2 else 0.0)
 			return _gira(Vector3(0, c.y, 0), Vector3.BACK, piega, Vector3(0, -0.10 * (stadio - 1) if ripiano == 2 else 0.0, 0))
+		"p_lampione_m":   # base, fascia, palo, testa, vetro
+			var su := b.position.y > 0.38
+			if stadio == 3:
+				if b.size.y > 1.5: var t := Basis(Vector3.UP, 0.9) * Basis(Vector3.BACK, PI / 2) * Basis.from_scale(Vector3(1, 0.42, 0.5)); return Transform3D(t, Vector3(0, 0.05, 0) - t * c)
+				return _steso(b, Vector2(-0.28, 0.24), 0.7, 0.05) if su and b.size.z > 0.35 else null
+			return _gira(Vector3(0, 0.40, 0), Vector3(1, 0, 0.35).normalized(), 0.07 * stadio + 0.10 * float(stadio == 2)) if su else io
 		"p_faro_m":
 			var testa := b.position.y > 1.2; var luce := testa and b.position.z > 0.0
 			if stadio == 3:

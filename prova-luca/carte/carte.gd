@@ -7,7 +7,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.30"
+const VERSIONE := "v0.31"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -30,7 +30,7 @@ const GIUBBOTTO_ROUND := 6
 const CASSE: Array[Vector2i] = [
 	Vector2i(9, 1), Vector2i(9, 4), Vector2i(9, 12), Vector2i(8, 15),
 	Vector2i(12, 9), Vector2i(12, 12),
-	Vector2i(16, 8), Vector2i(16, 16), Vector2i(14, 3), Vector2i(14, 12)]
+	Vector2i(16, 8), Vector2i(13, 17), Vector2i(14, 3), Vector2i(14, 12)]
 
 ## Rifornimenti: casse nuove che arrivano durante la partita, solo equipaggiamento forte.
 const RIFORNIMENTO_OGNI := 5      # round; ogni volta 2 casse

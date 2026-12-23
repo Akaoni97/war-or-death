@@ -22,6 +22,7 @@ var _spie_mm: MultiMesh
 var _armadi := 3              # server ancora in piedi
 var _fari_luce := []          # le lampade dei fari, sulla mappa
 var _scintille: CPUParticles3D
+var _lampione: Light3D; var _fari_camion: Light3D
 var _t := 0.0
 var _tra := 4.0               # secondi al prossimo guasto
 var _guasto := -1.0           # secondi dall'inizio del guasto, sotto zero = va bene
@@ -37,12 +38,17 @@ func prepara(m: Mappa) -> void:
 		for k in [["guasta", GUASTA], ["allarme", ALLARME], ["server", SERVER], ["calda0", LAMPADE[0]], ["calda1", LAMPADE[1]], ["calda2", LAMPADE[2]]]:
 			if l.position.distance_to(k[1]) < 0.1: _luci[k[0]] = [l, l.light_energy]
 	for l: Light3D in m.find_children("*", "SpotLight3D", true, false): for f in FARI: if l.position.distance_to(f[0]) < 0.1: _fari_luce.append(l)
+	for l: Light3D in m.find_children("*", "SpotLight3D", true, false):
+		if l.position.distance_to(Mappa.LAMPIONE) < 0.1: _lampione = l
+		elif l.position.distance_to(Mappa.FARI_CAMION) < 0.1: _fari_camion = l
 	var d := Dettagli.new(); m.add_child(d); d.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
 	var e: Effetti = get_parent().get("effetti") if get_parent() != null else null
 	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")   # sulla mappa, come i dettagli
 	_polvere(); _fari(); _rogo(); _spie()
 	_sciame(AABB(SCARICO, Vector3(0.05, 0, 0.05)), 9, Effetti.FUMO, {tinta = Color(0.52, 0.55, 0.62, 0.55), luce = 0.0, vita = 3.2, deriva = Vector3(0.35, 1.5, -0.2), ondeggia = 0.06, crescita = Vector2(0.35, 1.5)}, Vector2(0.45, 0.7))
-	if e != null: e.danni.ceduto.connect(_guasta); e.danni.intero.connect(_ripara)
+	for c in [Vector3(22.3, 0.15, 15.6), Vector3(21.2, 0.15, 16.6)]:   # quello che esce dalle cisterne evapora
+		_sciame(AABB(c, Vector3(0.7, 0.05, 0.7)), 7, Effetti.FUMO, {tinta = Color(0.35, 0.62, 0.38, 0.30), luce = 0.0, vita = 4.5, deriva = Vector3(0.25, 0.7, 0.15), ondeggia = 0.12, crescita = Vector2(0.5, 1.4)}, Vector2(0.5, 0.8))
+	if e != null: e.danni.ceduto.connect(_guasta); e.danni.intero.connect(_ripara); e.danni.colpito.connect(func(_c: String, dove: Vector3) -> void: _camion(dove, 0.55)); e.danni.tremato.connect(func(dove: Vector3) -> void: _camion(dove, 2.3))
 	_scintille = _fai_scintille(); aggiorna()
 
 
@@ -101,7 +107,7 @@ func _polvere() -> void:
 
 func _fari() -> void:
 	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/cono.gdshader")
-	for f in FARI:
+	for f in FARI + [[Mappa.FARI_CAMION, Vector3(4.6, 0.1, 15.65)], [Mappa.LAMPIONE, Mappa.LAMPIONE + Vector3(0, -2.4, 0.25)]]:
 		var lungo: float = f[0].distance_to(f[1]); var c := CylinderMesh.new(); c.top_radius = 0.16; c.bottom_radius = lungo * 0.42; c.height = lungo; c.radial_segments = 28; c.rings = 1; c.cap_top = false; c.cap_bottom = false
 		var n := MeshInstance3D.new(); n.mesh = c; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); _coni.append(n)
 		n.position = (f[0] + f[1]) / 2; n.basis = Basis(Quaternion(Vector3.DOWN, (f[1] - f[0]).normalized()))
@@ -132,11 +138,18 @@ func _guasta(nome: String, dove: Vector3, giu: bool) -> void:
 	if nome == "p_server_m":
 		var k := clampi(floori(dove.z) - 7, 0, 2); for i in range(k * 20, k * 20 + 20): _spie_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 		if giu: _armadi -= 1; _forza("server", _armadi / 3.0)
+	elif nome == "p_lampione_m" and giu: _lampione.visible = false; _coni[-1].visible = false
 	elif nome == "p_faro_m" and giu:
 		for i in FARI.size(): if FARI[i][0].distance_to(dove + Vector3(0, 1.3, 0)) < 0.6: _coni[i].visible = false; for l in _fari_luce: if l.position.distance_to(FARI[i][0]) < 0.1: l.visible = false
 
 
+## Un colpo sul muso del camion o uno scoppio vicino: i fari si spengono e restano spenti.
+func _camion(dove: Vector3, entro: float) -> void:
+	if _fari_camion.visible and Mappa.FARI_CAMION.distance_to(dove) < entro: _fari_camion.visible = false; _coni[-2].visible = false
+
+
 func _ripara() -> void:
+	_lampione.visible = true; _fari_camion.visible = true
 	_armadi = 3; _forza("server", 1.0); for i in 60: _spie_mm.set_instance_transform(i, _posto_spia(i))
 	for c in _coni: c.visible = true
 	for l in _fari_luce: l.visible = true

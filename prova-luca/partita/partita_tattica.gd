@@ -6,7 +6,7 @@ const ROSSO := Color(1, 0.3, 0.2)
 const GIALLO := Color(1, 0.8, 0.35)
 const AZZURRO := Color(0.6, 0.85, 1)
 const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover"]
-const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro"}
+const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro", p_lampione_m = "Lampione"}
 static var file := "user://opzioni.cfg"        # dove si ricorda la spiegazione gia letta; le prove lo cambiano
 var terreno := Terreno.new()
 var tasti: Array[Button] = []                  # guardia, sopprimi, benda
@@ -189,7 +189,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			var p := pieces[e.unit]; var clay: bool = e.tipo == Carte.Id.CLAYMORE; var su: bool = p.visible
 			# chi inciampa non viene svelato: del filo si sa solo che e saltato
 			var dove := Mappa.at(e.to) if su or clay else Mappa.at(e.celle[0]); rig.look(dove)
-			if clay: _ag().suona("granata", dove, rig.goal); effetti.esplosione(dove); rig.scossa(0.8)
+			if clay: suoni.suona("mat_claymore", dove); effetti.esplosione(dove); rig.scossa(0.8)
 			else: suoni.suona("mat_filo", dove); effetti.polvere(dove, 1.2); rig.scossa(0.3)
 			p.hp -= e.damage; scudi[e.unit] -= e.absorbed
 			if su: _parato = e.absorbed; _pop(p.position, "-%d" % e.damage, ROSSO); _parato = 0

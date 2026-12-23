@@ -101,6 +101,11 @@ def _():
 @suono("filo", -7)
 def _():   # corda tesa che salta, poi la leva a molla
     f = 392; m = int(R / f); b = rg.uniform(-1, 1, m); e = np.zeros(n(.55)); e[:m] = b; c = lfilter([1], np.r_[1, np.zeros(m - 1), -.4915, -.4915], e); return stanza(somma(.7, (0, c / np.abs(c).max(), .8), (0, botta(.02, 2000, 9000, .008), .7), (.085, disco(.2, 1350, .12) + .5 * botta(.2, 1500, 8000, .012), .9), (.125, disco(.2, 1650, .10), .5)), .12)
+@suono("claymore", -2)
+def _():   # carica piatta: schianto secco e corto, poi il ventaglio di biglie che sibila e arriva addosso alle cose
+    T = t(.5); b = np.sin(2 * np.pi * np.cumsum(46 + 95 * np.exp(-T * 38)) / R) * np.exp(-T * 13); s = filtra(rumore(.55), 1400, 9500) * np.exp(-t(.55) * 9) * np.clip(t(.55) / .02, 0, 1)
+    y = somma(1.25, (0, botta(.10, 700, 15000, .035), 1.2), (0, botta(.30, 110, 900, .15), .95), (0, b, 1.1), (.015, s / np.abs(s).max(), .32), (.07, grani(.95, 46, lambda: risuona(.10, rg.uniform(2100, 8200, 4), rg.uniform(.02, .08, 4)), 1.3), .30), (.09, grani(.8, 30, lambda: pietra(.03, rg.uniform(1500, 4500), .01), 1.3), .26))
+    return stanza(np.tanh(1.7 * y / np.abs(y).max()), .24, .8, .7)
 @suono("scintilla", -16)
 def _():
     T = t(.75); g = np.repeat(rg.uniform(0, 1, 38) ** 2, n(.02))[:len(T)]; g = np.r_[g, np.zeros(len(T) - len(g))]; g[: n(.03)] = 1; x = filtra(rumore(.75), 1800, 9000) * (np.sin(2 * np.pi * 100 * T) > .55) * g + .10 * np.sign(np.sin(2 * np.pi * 100 * T)) * g; return filtra(x * np.exp(-T * 2.5), 300, 10000)

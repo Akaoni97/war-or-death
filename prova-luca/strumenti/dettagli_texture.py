@@ -49,4 +49,9 @@ im,d=cartello(256,256,(214,212,204)); d.rectangle((70,122,176,140),fill=(24,24,2
 im,d=cartello(256,128,(18,112,62)); d.text((128,64),'USCITA',font=ImageFont.truetype(F,54),fill=(226,232,222),anchor='mm'); metti(2,3,sporca(im))
 im,d=cartello(256,128,(22,62,128)); d.text((128,64),'SERVER',font=ImageFont.truetype(F,54),fill=(224,228,234),anchor='mm'); metti(2,3.5,sporca(im))
 im,d=cartello(256,256,(172,26,20)); b=(228,226,218); d.rounded_rectangle((98,84,158,220),16,fill=b); d.rectangle((114,60,142,86),fill=b); d.line((128,62,176,46),fill=b,width=10); d.line((114,70,76,110),fill=b,width=9); d.line((76,108,76,150),fill=b,width=9); metti(3,3,sporca(im))
+# strisce a terra dell'area di carico: riga bianca e zebrato giallo, negli spazi liberi sopra e sotto DEPOSITO 7
+im=Image.new('RGBA',(512,40),(196,192,178,0)); ImageDraw.Draw(im).rectangle((0,6,511,33),fill=(196,192,178,255)); metti(0,2.02,consuma(im,0.46))
+im=Image.new('RGBA',(240,54),(206,150,20,0)); d=ImageDraw.Draw(im)
+for i in range(-1,8): d.polygon([(i*36,54),(i*36+18,54),(i*36+48,0),(i*36+30,0)],fill=(206,150,20,255))
+metti(0,2.77,consuma(im,0.46))
 A.save('effetti/texture/dettagli.png',optimize=True)

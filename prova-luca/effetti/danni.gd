@@ -210,7 +210,7 @@ func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void
 		"p_cassa_m", "p_scrivania_m":
 			for v in [-via, via, via.cross(Vector3.UP), -via.cross(Vector3.UP)].slice(0, 4 if stadio >= 3 else 1): _schizza({pos = su + v * 0.3, normale = v}, "asse", 2 + int(stadio < 3) * 2, 1.4); _schizza({pos = su + v * 0.3, normale = v}, "legno", 4, 1.5)
 		"p_pallet_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "polvere", 9 * tante, 1.3)
-		"p_server_m", "p_faro_m", "p_scaffale_m":
+		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m":
 			for k in 3 * tante: var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); rottami.lancia("lamiera", Vector3(_caso.randf_range(0.10, 0.22), 0.03, _caso.randf_range(0.12, 0.26)), Color(0.23, 0.25, 0.29) if c.nome != "p_faro_m" else Color(0.7, 0.48, 0.1), Transform3D(Basis(Vector3.UP, g), su + d * 0.25), d * _caso.randf_range(0.8, 2.2) + Vector3(0, _caso.randf_range(0.8, 2.0), 0), Vector3(_caso.randf_range(-9, 9), _caso.randf_range(-6, 6), _caso.randf_range(-9, 9)))
 
 
@@ -249,6 +249,7 @@ func _fusti(pos: Vector3) -> void:
 
 func _scuoti(n: MeshInstance3D, verso: Vector3, quanto: float) -> void:
 	if not n.visible: return
+	if n.mesh.get_aabb().get_longest_axis_size() > 1.7 and not ripari.has(n): quanto *= 0.12   # camion e container pesano: appena un sussulto
 	var asse := Vector3.UP.cross(Vector3(verso.x, 0, verso.z)).normalized()
 	if not asse.is_normalized(): return
 	if not _dondola.has(n): _dondola[n] = {asse = asse, ang = 0.0, vel = 0.0, fermo = casse[n].posa if casse.has(n) else n.transform}

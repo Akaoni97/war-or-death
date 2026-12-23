@@ -3,6 +3,12 @@ extends CpuCarte
 ## La CPU con trappole, guardia, barili, barricate, fuoco, zaini e arma speciale. Sa solo quello che sa la sua squadra.
 
 const LONTANO := 99
+const AGGIRA := 0.5            # in quante partite ci prova; in circa 3 su 10 ci arriva prima di incontrare qualcuno
+
+## Tappe della strada larga, date dalla mappa. Vuoto = la squadra va sempre tutta insieme.
+var giro: Array[Vector2i] = []
+var _tappa := {}               # chi aggira -> a che tappa e
+var _deciso := false
 
 
 func choose(battle: Battle) -> Dictionary:
@@ -16,7 +22,26 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _arma, _zaino, _casse]
+func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _arma, _zaino, _aggira, _casse]
+
+
+## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
+## Chi ha un tiro o un nemico vicino smette e combatte come sempre.
+func _aggira(b: BattagliaTattica) -> Dictionary:
+	if giro.is_empty(): return {}
+	if not _deciso:
+		_deciso = true
+		if randf() < AGGIRA: for u in b.living(team): _tappa[u.id] = 0
+	for id: int in _tappa.keys():
+		var u := b.get_unit(id)
+		if not u.is_alive() or _ha_tiro(b, u) or b.visible_enemies(team).any(func(f: Unit) -> bool: return (f.cell - u.cell).length_squared() <= 36): _tappa.erase(id); continue
+		if (u.cell - giro[_tappa[id]]).length_squared() <= 1: _tappa[id] += 1
+		if _tappa[id] >= giro.size(): _tappa.erase(id); continue
+		if u.ap < 1: continue
+		var passi := Cpu.distances(b.board, [giro[_tappa[id]]] as Array[Vector2i]); var dove := u.cell
+		for c: Vector2i in b.reachable(u): if passi.get(c, LONTANO) < passi.get(dove, LONTANO) and not (b.board as TavolaCarte).fuoco.has(c): dove = c
+		if dove != u.cell: return {type = "move", unit = id, to = dove}
+	return {}
 
 
 ## Le barricate si possono sfondare: contano come passi in piu, non come muri.

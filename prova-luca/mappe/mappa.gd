@@ -6,12 +6,18 @@ const SIZE := Vector2i(24, 18)
 const BLUE := Color(0.10, 0.36, 0.95)
 const RED := Color(0.92, 0.13, 0.08)
 const WALL_H := 0.92
+const LAMPIONE := Vector3(13.5, 2.4, 15.02)   # la lampada, non il palo
+const FARI_CAMION := Vector3(8.0, 0.46, 16.5)
 ## Dati per mappa: la principale usa questi valori, citta (mappa_citta.gd) e cittadina
 ## tavola tecnica (mappa_tavola.gd) li cambiano nel loro _init.
 var dimensione := SIZE
 var nome := "Magazzino"
 var partenze: Array = [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
 var casse_carte: Array = []          # vuoto = Carte.CASSE della mappa principale
+## Il cassone aperto dell'area di carico: ci si cammina dentro, coperti ai lati e scoperti dalle due teste.
+const RIMORCHIO: Array[Vector2i] = [Vector2i(11, 16), Vector2i(12, 16), Vector2i(13, 16), Vector2i(14, 16), Vector2i(15, 16)]
+## La strada larga dell'area di carico, per il computer: una serie di tappe per squadra.
+const GIRO := [[Vector2i(6, 15), Vector2i(10, 16), Vector2i(16, 16), Vector2i(17, 14)], [Vector2i(17, 14), Vector2i(16, 16), Vector2i(10, 16), Vector2i(6, 15)]]
 var pattuglia: Array = []            # vuoto = punti CPU storici
 var raggio_vista := 99               # nebbia: oltre questa distanza non si calcola (performance mappe grandi)
 var board := Board.new(SIZE)
@@ -126,6 +132,7 @@ func _layout() -> void:
 		_wall(Vector2i(x, 6), Vector2i(x, 7)); _wall(Vector2i(x, 9), Vector2i(x, 10))
 	for x in range(12, 15): _wall(Vector2i(x, 8), Vector2i(x, 9))
 	for y in range(10, 13): _wall(Vector2i(10, y), Vector2i(11, y))
+	for c: Vector2i in RIMORCHIO: board.add_wall(c, c + Vector2i.UP); board.add_wall(c, c + Vector2i.DOWN)   # le sponde: contano come muri, ma a disegnarle e il modello
 
 func make_material(team: Color, rim := 0.0, enemy := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://mappe/uber.gdshader")
@@ -152,11 +159,16 @@ func _props() -> Array:
 		["p_scrivania_m", [Vector2i(20, 3)], 180], ["p_scrivania_m", [Vector2i(22, 5)], -90], ["p_scrivania_m", [Vector2i(22, 3)], 180], ["p_scrivania_m", [Vector2i(20, 13)], 180], ["p_scrivania_m", [Vector2i(22, 13)], 180], ["p_scrivania_m", [Vector2i(20, 10)], 0], ["p_cassa_m", [Vector2i(22, 10)], 6],
 		["p_server_m", [Vector2i(22, 7)], -90], ["p_server_m", [Vector2i(22, 8)], -90], ["p_server_m", [Vector2i(22, 9)], -90],
 		["p_cassa_m", [Vector2i(9, 1)], 12], ["p_pallet_m", [Vector2i(10, 1)], 0], ["p_sacchi_m", [Vector2i(15, 1)], 0], ["p_jersey_m", [Vector2i(20, 1)], 0], ["p_barile_m", [Vector2i(22, 1)], 50],
-		["p_jersey_m", [Vector2i(12, 15)], 0], ["p_cassa_m", [Vector2i(15, 16)], 10], ["p_militare_m", [Vector2i(16, 16)], 0], ["p_sacchi_m", [Vector2i(19, 15)], 90], ["p_pallet_m", [Vector2i(8, 15)], 12]]
+		# area di carico: motrice, cassone, container frigo; la cassa premio sta a meta, dietro il cassone
+		["p_motrice_m", [Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_militare_m", [Vector2i(13, 17)], 4],
+		["p_pallet_m", [Vector2i(8, 15)], 12], ["p_jersey_m", [Vector2i(10, 15)], 0], ["p_lampione_m", [Vector2i(13, 14)], 0], ["p_pallet_m", [Vector2i(14, 15)], -7], ["p_cassa_m", [Vector2i(17, 15)], 10], ["p_sacchi_m", [Vector2i(19, 14)], 90],
+		["p_cisterna_m", [Vector2i(22, 15)], 14], ["p_cisterna_m", [Vector2i(21, 17)], -100]]
 	var out := []
 	for p in l:
 		var c := Vector3.ZERO
-		for q: Vector2i in p[1]: board.add_crate(q); c += at(q)
+		for q: Vector2i in p[1]:
+			c += at(q)
+			if p[0] != "p_rimorchio_m": board.add_crate(q)
 		if Ripari.PEZZO.has(p[0]): var o := {celle = p[1], nome = p[0], colpi = 0}; for q: Vector2i in p[1]: board.rompibili[q] = o   # legno, lamiera sottile, sacchi: si distruggono. Cemento, veicoli e casse militari no
 		out.append([p[0], c / p[1].size(), p[2]])
 	return out
@@ -218,4 +230,5 @@ func _lights() -> void:
 	_omni(Vector3(18, 2.2, 8.5), Color(1.0, 0.25, 0.15), 1.6, 4.5); _omni(Vector3(21.2, 1.7, 8.5), Color(0.2, 1.0, 0.65), 1.6, 3.4)
 	_spot(Vector3(6.4, 1.3, 12.3), Vector3(3.5, 0, 9.5), Color(1, 0.92, 0.75), 9, 8, 38); _spot(Vector3(6.4, 1.3, 4.6), Vector3(3.5, 0, 6.5), Color(1, 0.92, 0.75), 9, 8, 38)
 	_spot(Vector3(20.5, 3.5, 17.5), Vector3(21.5, 0, 16), Color(0.4, 1.0, 0.6), 4, 6, 40, false)
+	_spot(LAMPIONE, LAMPIONE + Vector3(0, -2.4, 0.5), Color(1.0, 0.78, 0.46), 7, 5.5, 62, false); _spot(FARI_CAMION, Vector3(3.6, 0, 15.4), Color(1, 0.93, 0.78), 7, 6.5, 34, false)
 
