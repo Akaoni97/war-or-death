@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 16:21 - Menu radio: luce sotto-placca e gracchio
+- **Chi**: Nicholas + Kael (feedback Nicholas: via contorno arancione storto, luce sotto il pulsante, animazioni e gracchio; canzone menu la passa lui)
+- **PR/commit**: branch `kael/menu-radio-luce-v2`
+- **Cosa e cambiato**: la placca scelta non ha piu il contorno arancione storto: si accende una luce calda sotto/sotto-pulsante, alone ambra morbido che filtra in basso e LED sulla placca. DeathMatch, arancione gia nella foto, si spegne quando il fuoco e su un'altra placca. Quadrilateri placche ricalibrati sull'immagine radio vera. Animazioni: LED rosso PWR che pulsa, indicatore ambra che respira, ago sulla manopola grande che oscilla appena; ogni 9-16 secondi un gracchio breve di statica a basso volume sotto la musica, con sfarfallio LED e micro vibrazione della radio. Canzone menu NON cambiata: in `audio/musica.gd` dichiarato il punto di sostituzione `CANZONE_MENU`, si cambia quella riga quando Nicholas passa la sua canzone.
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_radio.gd` (coordinate placche), `prova-luca/audio/musica.gd` (solo punto sostituzione), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `IN-CORSO.md`
+- **Test**: prova_menu e prova_selezione_mappa Godot 4.8; screenshot hover 1600x900 guardato e iterato (fuoco DeathMatch e Cooperativa)
+- **Da provare**: giudizio Nicholas/Luca: luce sotto-placca, gracchio non disturbante, LED/ago, click/frecce, FPS grafica integrata (MANUAL TEST REQUIRED)
+- **Note/rischi**: file Claude area di carico intoccati, VERSIONI.md non toccato perche prenotato da Claude; musica invariata in attesa della canzone di Nicholas.
+
 ### 2026-12-23 16:41 - I mezzi in proporzione ai soldati (v0.32)
 - **Chi**: Nicholas + Claude (scelta di Nicholas: solo le altezze, il camion resta largo una casella)
 - **PR/commit**: branch `claude/altezze-mezzi`
