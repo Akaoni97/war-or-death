@@ -13,9 +13,12 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Nicholas (con Claude) | Sangue: `prova-luca/effetti/` `sangue.gd`, `sangue.gdshader`, `texture/sangue.png` (nuovi), `effetti.gd`, `danni.gd`, `colpo_decisivo.gd`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`; `interfaccia/impostazioni.gd`; `carte/carte.gd` (solo versione); `VERSIONI.md`; `strumenti/sangue_texture.py`; `tests/prova_sangue.gd`, `tests/prova_impostazioni.gd` | `claude/sangue` | in corso | scelta di Nicholas: livello deciso, realistico. Regole invariate |
 
 
 ## Decisioni prese
+
+- 23/12/2026 Nicholas (in chat a Claude), **sangue**: livello "deciso" (non esagerato), ma fatto meglio nelle direzioni, nelle macchie e nelle gocce. Schizzi secondo lo sparo, pozze sotto chi cade, gocce di chi e ferito, impronte.
 
 - 23/12/2026 Nicholas: **menu radio rifinitura** — via il contorno arancione storto sulla placca selezionata, luce calda sotto/sotto-pulsante che si accende; animazioni radio con gracchio ogni tanto; canzone del menu principale la passa lui (musica non cambiata finche non arriva).
 
