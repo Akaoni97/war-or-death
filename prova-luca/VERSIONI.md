@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.29 - 23/12/2026 - i ripari si distruggono
+
+- Nel Magazzino casse, bancali di sacchi, scrivanie, scaffali, server e fari si rompono. Dopo 3 attacchi contro chi ci sta dietro (anche mancati) il riparo e distrutto: non copre piu e ci si passa.
+- Granate e barili distruggono subito i ripari vicini.
+- Finche e solo rotto, il riparo copre come prima. Passaci sopra col mouse per sapere quanto regge.
+- Resistono muri, barriere di cemento, sacchi di sabbia, veicoli, container, generatore e casse militari.
+- La carta di una cassa distrutta si trova ancora, tra i rottami.
+- Ogni riparo si rompe a modo suo: sacchi e cartoni che cadono, scaffali che si piegano, server che si spengono, fari che lasciano al buio.
+
 ## v0.28 - 23/12/2026 - il suono dei materiali
 
 - Nel Magazzino ogni pezzo suona quando tocca terra: assi, schegge, calcinacci, lamiere, bossoli. I coperchi dei barili girano su se stessi e si fermano.

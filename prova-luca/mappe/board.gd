@@ -9,6 +9,8 @@ var size: Vector2i
 var _crates: Dictionary[Vector2i, bool] = {}
 ## Casse che sono barili: si possono far esplodere (vedi BattagliaTattica).
 var barili: Dictionary[Vector2i, bool] = {}
+## Ripari che a forza di colpi si distruggono: casella -> {celle, nome del modello, colpi presi}. Su piu caselle e sempre lo stesso.
+var rompibili: Dictionary[Vector2i, Dictionary] = {}
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).
 var _walls: Dictionary[Vector3i, bool] = {}
 
@@ -125,6 +127,14 @@ func is_covered(target: Vector2i, shooter: Vector2i) -> bool:
 	if dist.x >= dist.y and _shields(target, Vector2i(signi(delta.x), 0)):
 		return true
 	return dist.y >= dist.x and _shields(target, Vector2i(0, signi(delta.y)))
+
+
+## Gli oggetti rompibili che lo riparano da quel tiro.
+func ripari(target: Vector2i, shooter: Vector2i) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []; var delta := shooter - target; var dist := delta.abs()
+	for dir: Vector2i in [Vector2i(signi(delta.x), 0) if dist.x >= dist.y else Vector2i.ZERO, Vector2i(0, signi(delta.y)) if dist.y >= dist.x else Vector2i.ZERO]:
+		if dir != Vector2i.ZERO and not has_wall(target, target + dir) and rompibili.has(target + dir) and not out.has(rompibili[target + dir]): out.append(rompibili[target + dir])
+	return out
 
 
 func _shields(cell: Vector2i, dir: Vector2i) -> bool:

@@ -214,6 +214,7 @@ func _show_help() -> void:
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
 	_body_text("TRAPPOLE: claymore (%d danni) e filo a strappo (%d) fermano chi ci passa. Quelle nemiche le scopri solo finendo il movimento li accanto: chi corre non le vede. Disinnescarle costa 1 azione, al Genio niente." % [Carte.CLAYMORE_DANNO, Carte.FILO_DANNO])
 	_body_text("AL POSTO DEL TIRO: GUARDIA (G) spara al primo nemico che spunta nel suo turno, al %d%%. SOPPRIMI (R) non fa danni ma toglie 1 azione al bersaglio; il Pesante ne prende due vicini." % Carte.GUARDIA_PERCENTO)
+	_body_text("RIPARI: nel Magazzino casse, bancali, scrivanie, scaffali, server e fari si rompono. Dopo %d attacchi contro chi ci sta dietro, o con un'esplosione, non coprono più e ci si passa." % Carte.RIPARO_REGGE)
 	_body_text("FUOCO INCROCIATO: se due compagni sparano allo stesso nemico da lati opposti, il secondo ignora la copertura.")
 	_body_text("FERITE: un colpo pieno puo far sanguinare: -1 vita a turno per %d turni. Si chiude con BENDA (B, 1 azione), un kit o un dardo." % Carte.SANGUE_TURNI)
 	_body_text("BARILI: sparaci e scoppiano, %d danni in 3x3. FUOCO: brucia chi ci entra o ci resta. BARRICATE: chiudono un passaggio; %d azioni o un'esplosione per buttarle giu." % [Carte.BARILE_DANNO, Carte.SFONDA_COSTO])

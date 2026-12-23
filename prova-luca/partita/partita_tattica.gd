@@ -5,7 +5,8 @@ extends "res://partita/partita_carte.gd"
 const ROSSO := Color(1, 0.3, 0.2)
 const GIALLO := Color(1, 0.8, 0.35)
 const AZZURRO := Color(0.6, 0.85, 1)
-const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed"]
+const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover"]
+const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro"}
 static var file := "user://opzioni.cfg"        # dove si ricorda la spiegazione gia letta; le prove lo cambiano
 var terreno := Terreno.new()
 var tasti: Array[Button] = []                  # guardia, sopprimi, benda
@@ -173,6 +174,12 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); effetti.esplosione(d); rig.scossa(1.0); _fog(); await _aspetta(0.25)
 		"force", "broken":
 			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
+		"cover":
+			var d := Vector3.ZERO; for c in e.celle: d += Mappa.at(c) / e.celle.size()
+			if effetti.danni != null: effetti.danni.rovina(e.celle, 3 if e.giu else mini(e.colpi, 2), Mappa.at(e.da))
+			effetti.polvere(d, 1.7 if e.giu else 0.9); rig.scossa(0.35 if e.giu else 0.15)
+			if e.giu: _fog(); _pop(d, "RIPARO DISTRUTTO", ROSSO); await _aspetta(0.55)
+			else: _pop(d, "RIPARO %d/%d" % [e.colpi, Carte.RIPARO_REGGE], GIALLO); await _aspetta(0.35)
 		"bleed":
 			_pop(pieces[e.unit].position + Vector3(0, 0.4, 0), "FERITA", ROSSO); await _aspetta(0.4); _prima_ferita()
 		"bandage":
@@ -285,9 +292,11 @@ func _refresh() -> void:
 			var m := _segni_base(); for c in b.area_granata(hover): m[c] = 4
 			map.set_marks(m)
 		"":
-			var foe := _foe(hover); var tav := map.board as TavolaCarte
+			var foe := _foe(hover); var tav := map.board as TavolaCarte; var tiro := foe != null and not b.tiro_noto(u, foe).is_empty()
 			if foe != null and b.tiro_noto(u, foe).get("incrociato", false): info.text += "   FUOCO INCROCIATO"
+			elif tiro and not tav.ripari(foe.cell, u.cell).is_empty(): info.text += "   IL RIPARO " + ("SARÀ DISTRUTTO" if tav.ripari(foe.cell, u.cell)[0].colpi >= Carte.RIPARO_REGGE - 1 else "REGGE")
 			elif foe != null: pass
+			elif tav.rompibili.has(hover): info.text = _riparo(tav.rompibili[hover]) + ("   " + info.text if b.casse.has(hover) else "")
 			elif b.trappole_note[viewer].has(hover): info.text = "Trappola nemica: vai accanto per disinnescarla"
 			elif b.trappola_di(viewer, hover): info.text = "La tua trappola"
 			elif b.zaini_noti[viewer].has(hover): info.text = "Zaino di un caduto: vai accanto per prendere una carta"
@@ -295,6 +304,10 @@ func _refresh() -> void:
 			elif tav.barili.has(hover): info.text = "Barile esplosivo: mettiti a tiro e sparagli"
 			elif tav.fuoco.has(hover): info.text = "Fuoco: %d danno a chi ci entra o ci comincia il turno" % Carte.MOLOTOV_DANNO
 			elif b.rumori[viewer].has(hover): info.text = "Da qui si è sentito correre qualcuno"
+
+
+func _riparo(o: Dictionary) -> String:
+	var n: int = Carte.RIPARO_REGGE - o.colpi; return "%s: ripara ancora per %d attacc%s" % [RIPARI[o.nome], n, "o" if n == 1 else "hi"]
 
 
 func _altri_segni(u: UnitaCarte, segni_mappa: Dictionary) -> void:

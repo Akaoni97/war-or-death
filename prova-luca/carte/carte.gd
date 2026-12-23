@@ -7,7 +7,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.28"
+const VERSIONE := "v0.29"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -54,6 +54,7 @@ const MOLOTOV_ROUND := 2
 const BARRICATA_LARGA := 2    # passaggi piu larghi non si sbarrano
 const SFONDA_COSTO := 2
 const BARILE_DANNO := GRANATA_DANNO
+const RIPARO_REGGE := 3        # attacchi contro chi ci sta dietro prima che il riparo sia distrutto; con un'esplosione subito
 
 ## Guardia, rumore, ferite, arma speciale
 const GUARDIA_PERCENTO := 50

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 14:03 - I ripari si distruggono (v0.29)
+- **Chi**: Nicholas + Claude (regola scelta da Nicholas)
+- **PR/commit**: branch `claude/coperture-distruttibili`
+- **Cosa e cambiato**: nel Magazzino 25 ripari (casse, bancali, scrivanie, scaffali, server, fari) reggono 3 attacchi contro chi ci sta dietro, a segno o no, compresi guardia e soppressione. Poi non coprono piu e la casella e libera. Granate e barili li distruggono subito. Un riparo rotto copre come intero. La carta di una cassa distrutta resta tra i rottami.
+- **File/aree**: regole in `mappe/board.gd`, `carte/tavola_carte.gd`, `carte/battaglia_tattica.gd` (evento `cover`), numero in `carte/carte.gd` (`RIPARO_REGGE`); forme rotte in `effetti/ripari.gd`; `effetti/danni.gd`, `effetti/rottami.gd`, `effetti/ambiente.gd`, `audio/suoni_materiali.gd`, `partita/partita_tattica.gd`, aiuto in `interfaccia/menu.gd`
+- **Test**: nuovo `tests/prova_coperture.gd`, tutte le prove e `prova_comandi`. 280 partite tra computer, meta con e meta senza la regola: circa 1 riparo distrutto a partita, vittorie blu 56% con e 57% senza.
+- **Da provare**: se 3 attacchi sono giusti, FPS su PC con grafica integrata e suoni (MANUAL TEST REQUIRED)
+- **Note/rischi**: Citta e Cittadina non cambiano. Il computer sa che il riparo non c'e piu, ma non spara apposta per distruggerlo.
+
 ### 2026-12-23 13:12 - Il suono dei materiali (v0.28)
 - **Chi**: Nicholas + Claude (richiesta di Nicholas)
 - **PR/commit**: branch `claude/suoni-materiali`

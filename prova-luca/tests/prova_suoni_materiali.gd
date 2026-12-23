@@ -16,11 +16,11 @@ func _run() -> void:
 	g.rig.goal = Vector3(10.5, 0, 6.5)
 	for f: String in Rottami.FORME:   # ogni forma lasciata cadere da un metro suona
 		s.suonati.clear(); r.pulisci(); var m: float = SuoniMateriali.GRANDE[f]; r.lancia(f, Vector3(0.022, 0.058, 0.022) if f == "bossolo" else (Vector3(m, 0.025, m) if f == "coperchio" else Vector3(m, 0.03, m * 0.4)), Color.WHITE, Transform3D(Basis(Vector3.RIGHT, 0.4), Vector3(10.5, 1.0, 6.5)), Vector3.ZERO, Vector3(2, 0, 3)); await create_timer(1.3).timeout
-		ok("%s che cade: %d suoni" % [f, s.suonati.get("mat_" + f, 0)], s.suonati.get("mat_" + f, 0) in range(1, 14))
+		ok("%s che cade: %d suoni" % [f, s.suonati.get("mat_" + ("lamiera" if f == "piastra" else f), 0)], s.suonati.get("mat_" + ("lamiera" if f == "piastra" else f), 0) in range(1, 14))
 	s.suonati.clear(); await create_timer(4.0).timeout; s.suonati.clear(); await create_timer(0.8).timeout; ok("a terra ferma non suona", s.suonati.keys().filter(func(k: String) -> bool: return k != "mat_scintilla").is_empty())
 	# il materiale colpito davvero
 	s.suonati.clear(); d.colpo(Vector3(10.5, 1, 7.5), Vector3(10.6, 0.05, 2.7), Vector3(0, 0, -1), false, 1.0); ok("colpo sul muro", s.suonati.has("mat_colpo_muro")); d.colpo(Vector3(13.5, 1, 12), Vector3(13.5, -0.2, 9.6), Vector3(0, 0, -1), false, 1.0); ok("colpo sulla cassa: legno", s.suonati.has("mat_colpo_legno"))
-	for i in 14: d.colpo(Vector3(13.5, 1, 12), Vector3(13.5, -0.2, 9.6), Vector3(0, 0, -1), false, 1.0)
+	d.rovina([Vector2i(13, 9)], 1, Vector3(13.5, 0, 12))
 	ok("la cassa che cede si sente", s.suonati.get("mat_crepa", 0) == 1)
 	# mai piu lettori del previsto, e i lettori degli spari restano liberi
 	await create_timer(1.5).timeout; s.suonati.clear(); var b: Node3D = g.map.barili_vista[Vector2i(16, 13)]; g.rig.goal = b.position; b.visible = false; ag.sparo(0, b.position, b.position); d.scoppio(b.position); await create_timer(0.3).timeout

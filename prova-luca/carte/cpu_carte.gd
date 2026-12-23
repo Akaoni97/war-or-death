@@ -35,7 +35,7 @@ func _casse(b: BattagliaCarte) -> Dictionary:
 		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
 		if not calmo or u.ap < 2: continue
 		var vie := b.reachable(u)
-		for c in b.casse: if not b.vuote_note[team].has(c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
+		for c in b.casse: if not b.vuote_note[team].has(c) and not b.living(team).any(func(x: Unit) -> bool: return x.cell == c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
 	return _rifornimento(b) if calmo else {}
 
 

@@ -14,6 +14,7 @@ extends BattagliaCarte
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
+##   cover {to, celle, nome, colpi, giu, da}   un riparo colpito; giu = distrutto
 ##   e hurt porta `causa`: "fuoco" o "sangue"
 
 const NESSUNA := Vector2i(-1, -1)
@@ -237,7 +238,7 @@ func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	if unit == null or not target_id is int: return []
 	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte; var p := preview_shot(u, t); var ev := super(unit, target_id)
 	if ev.is_empty(): return ev
-	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; t.tiri_da.append([u.id, u.cell]); _ferisce(t, p.damage, ev, 1); return ev
+	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1); return ev
 
 
 ## Un colpo pieno andato a segno puo aprire una ferita. Lo scudo la evita.
@@ -258,8 +259,10 @@ func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary]) -> v
 	if t.giubbotto > 0: danno = DAMAGE_COVERED
 	var hit := _rng.randi_range(1, 100) <= Carte.GUARDIA_PERCENTO; var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
 	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, guardia = true, seen_by = [0, 1]})
-	if t.is_alive(): _ferisce(t, danno, ev, ev.size())
-	else: _muoiono([t], ev)
+	var dopo := ev.size()
+	if t.is_alive(): _ferisce(t, danno, ev, dopo)
+	_rovina(t.cell, g.cell, ev, dopo)
+	if not t.is_alive(): _muoiono([t], ev)
 
 
 func sopprimibili(u: UnitaCarte) -> Array[Unit]:
@@ -283,7 +286,21 @@ func _sopprimi(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
 	if t == null or t not in sopprimibili(u): return []
 	u.ap -= 1; u.has_shot = true; var chi := soppressi(u, t)
 	for f: UnitaCarte in chi: f.soppresso = true
-	return [{type = "suppress", unit = u.id, targets = chi.map(func(f: Unit) -> int: return f.id), seen_by = [0, 1]}]
+	var ev: Array[Dictionary] = [{type = "suppress", unit = u.id, targets = chi.map(func(f: Unit) -> int: return f.id), seen_by = [0, 1]}]
+	for f: UnitaCarte in chi: _rovina(f.cell, u.cell, ev, ev.size())
+	return ev
+
+
+# --- ripari che si distruggono
+
+## Ogni attacco contro chi sta dietro rovina il riparo, a segno o no. Il colpo appena sparato trova ancora la copertura: vale dal prossimo.
+func _rovina(bersaglio: Vector2i, da: Vector2i, ev: Array[Dictionary], dove: int) -> void:
+	for o in board.ripari(bersaglio, da): o.colpi += 1; ev.insert(dove, _cede(o, da, o.colpi >= Carte.RIPARO_REGGE)); dove += 1
+
+
+func _cede(o: Dictionary, da: Vector2i, giu: bool) -> Dictionary:
+	if giu: _tav().abbatti(o)
+	return {type = "cover", to = o.celle[0], celle = o.celle, nome = o.nome, colpi = o.colpi, giu = giu, da = da, seen_by = [0, 1]}
 
 
 # --- barili, esplosioni, barricate
@@ -309,7 +326,7 @@ func _scoppia(c: Vector2i, ev: Array[Dictionary]) -> void:
 	_tav().togli_barile(c); ev.append({type = "boom", to = c, seen_by = [0, 1]}); ev.append_array(_esplode(c))
 
 
-## Granate e barili buttano giu le barricate e fanno saltare gli altri barili vicini.
+## Granate e barili distruggono i ripari che si rompono, buttano giu le barricate e fanno saltare gli altri barili vicini.
 func _esplode(centro: Vector2i) -> Array[Dictionary]:
 	var zona := area_granata(centro); var ev := super(centro); var giu := false
 	for k: Vector3i in _tav().barricate.keys():
@@ -317,6 +334,7 @@ func _esplode(centro: Vector2i) -> Array[Dictionary]:
 		var bordi: Array = _tav().barricate[k]
 		if bordi.any(func(b: Array) -> bool: return b[0] in zona or b[1] in zona): _tav().libera(bordi); giu = true; ev.append({type = "broken", to = bordi[0][0], seen_by = [0, 1]})
 	if giu: ev.append_array(_refresh_sight())
+	for c in zona: if board.rompibili.has(c): ev.append(_cede(board.rompibili[c], centro, true))
 	for c in zona: if not is_over and board.barili.has(c): _scoppia(c, ev)
 	return ev
 

@@ -62,7 +62,7 @@ func _accanto(a: Vector2i, b: Vector2i) -> bool:
 func casse_vicine(u: UnitaCarte) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not _puo(u) or u.mano.size() >= Carte.MANO_MASSIMA: return out
-	for c in casse: if casse[c] and _accanto(u.cell, c): out.append(c)
+	for c in casse: if casse[c] and (c == u.cell or _accanto(u.cell, c)) and not units.any(func(x: Unit) -> bool: return x != u and x.is_alive() and x.cell == c): out.append(c)   # se la cassa e distrutta, la carta e tra i rottami
 	return out
 
 

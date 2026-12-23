@@ -6,11 +6,14 @@ extends Node3D
 
 ## quanti al massimo (poi il piu vecchio lascia il posto), rimbalzo, attrito, materiale (0 legno, 1 sasso, 2 metallo), fa ombra
 const FORME := {
-	asse = {max = 60, rimbalzo = 0.18, attrito = 0.75, tipo = 0, ombra = true},
+	asse = {max = 80, rimbalzo = 0.18, attrito = 0.75, tipo = 0, ombra = true},
 	scheggia = {max = 100, rimbalzo = 0.15, attrito = 0.8, tipo = 0, ombra = false},
 	sasso = {max = 120, rimbalzo = 0.22, attrito = 0.85, tipo = 1, ombra = false},
 	lamiera = {max = 30, rimbalzo = 0.30, attrito = 0.45, tipo = 2, ombra = true},
 	coperchio = {max = 12, rimbalzo = 0.35, attrito = 0.40, tipo = 2, ombra = true},
+	sacco = {max = 24, rimbalzo = 0.02, attrito = 0.95, tipo = 1, ombra = true},
+	scatola = {max = 30, rimbalzo = 0.10, attrito = 0.8, tipo = 3, ombra = true},
+	piastra = {max = 24, rimbalzo = 0.25, attrito = 0.5, tipo = 2, ombra = true},
 	bossolo = {max = 60, rimbalzo = 0.40, attrito = 0.5, tipo = 2, ombra = false},
 }
 signal urto(forma: String, dove: Vector3, forza: float, misura: float)   # un pezzo ha toccato qualcosa: forza in m/s
@@ -75,6 +78,16 @@ func pulisci() -> void:
 ## Un oggetto nascosto (barile esploso) non ferma piu i pezzi. Si guarda alle esplosioni: solo li possono sparire.
 func _solidi(tutti := false) -> void:
 	for f in _fissi: if f[1] != null: PhysicsServer3D.body_set_collision_layer(f[0], MONDO if tutti or f[1].visible else 0)
+
+
+## L'oggetto ha cambiato forma (o e crollato: null): i pezzi cadono su quella di adesso.
+func cambia(nodo: Node3D, mesh: Mesh) -> void:
+	for f in _fissi:
+		if f[1] != nodo: continue
+		PhysicsServer3D.body_set_collision_layer(f[0], MONDO if mesh != null else 0)
+		if mesh == null: return
+		if not _forme_mesh.has(mesh): _forme_mesh[mesh] = mesh.create_trimesh_shape()
+		PhysicsServer3D.body_set_shape(f[0], 0, _forme_mesh[mesh].get_rid()); return
 
 
 ## Un pezzo nuovo. misura: ingombro in metri; dove: posizione e verso di partenza.
@@ -171,6 +184,13 @@ static func _mesh(forma: String) -> ArrayMesh:
 			var v := []
 			for i in 8: v.append(Vector3(0.5 if i & 1 else -0.5, 0.5 if i & 2 else -0.5, 0.5 if i & 4 else -0.5) * Vector3(r.randf_range(0.55, 1.0), r.randf_range(0.7, 1.0), r.randf_range(0.55, 1.0)))
 			for q in [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]: for k in [0, 1, 2, 0, 2, 3]: st.add_vertex(v[q[k]])
+		"sacco", "scatola", "piastra":   # scatole con gli spigoli smussati, il sacco gonfio
+			var k := {sacco = Vector3(0.43, 0.20, 0.43), scatola = Vector3(0.485, 0.485, 0.485), piastra = Vector3(0.49, 0.45, 0.49)}[forma] as Vector3; var c := PackedVector2Array([Vector2(k.x, 0.5), Vector2(-k.x, 0.5), Vector2(-0.5, k.z), Vector2(-0.5, -k.z), Vector2(-k.x, -0.5), Vector2(k.x, -0.5), Vector2(0.5, -k.z), Vector2(0.5, k.z)])
+			var giri := [[k.y, 1.0], [0.5, 0.74 if forma == "sacco" else 0.97]]
+			for i in 8:
+				var p := c[i]; var q := c[(i + 1) % 8]; var y: float = giri[0][0]; var s: float = giri[1][1]
+				for v in [Vector3(p.x, y, p.y), Vector3(q.x, y, q.y), Vector3(p.x, -y, p.y), Vector3(p.x, -y, p.y), Vector3(q.x, y, q.y), Vector3(q.x, -y, q.y)]: st.add_vertex(v)
+				for g in [1.0, -1.0]: for v in [Vector3(p.x, y * g, p.y), Vector3(q.x, y * g, q.y), Vector3(p.x * s, 0.5 * g, p.y * s), Vector3(p.x * s, 0.5 * g, p.y * s), Vector3(q.x, y * g, q.y), Vector3(q.x * s, 0.5 * g, q.y * s), Vector3(p.x * s, 0.5 * g, p.y * s), Vector3(q.x * s, 0.5 * g, q.y * s), Vector3(0, 0.5 * g, 0)]: st.add_vertex(v)
 		_:                    # coperchio e bossolo: cilindri
 			var c := PackedVector2Array(); var n := 16 if forma == "coperchio" else 7
 			for i in n: c.append(Vector2.from_angle(-TAU * i / n) * 0.5)

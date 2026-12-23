@@ -28,11 +28,11 @@ Se vuoi i danni anche nella Cittadina: basta creare `Danni` e chiamare `prepara(
 Dalla v0.26 i pezzi hanno la fisica (`effetti/rottami.gd`): dopo `prepara` collega anche `danni.rottami.gente` come in `ambiente.gd`. `VERSIONI.md` e `carte.gd` sono liberi. I suoni di pezzi e materiali li ha chiesti Nicholas e ci sono dalla v0.28 (`audio/suoni_materiali.gd`): funzionano da soli dove c'e `Danni`. I tuoi campioni non sono cambiati; se un volume stona con i tuoi, correggilo pure.
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
-Nel Magazzino i colpi ora lasciano il segno: fori nei muri e casse di legno che si sfondano. Per ora e **solo grafica**: una cassa sfondata copre come prima.
-Nicholas ti chiede: **una cassa sfondata deve smettere di fare da copertura?**
-- **No, resta cosi**: le coperture sono sicure per tutta la partita.
-- **Si**: chi sta dietro deve spostarsi, e sparare alla copertura diventa una tattica. Se scegli questa, servono anche: quanti colpi regge una cassa, se si puo mirare alla cassa senza un nemico dietro, e se la casella diventa attraversabile.
-Provalo in un paio di partite e rispondi con "la 11 si" o "la 11 no" (voce 11 di `SOSPESI.md`). Finche non decidete insieme, non si cambia niente.
+Ti aveva chiesto se una cassa sfondata deve smettere di coprire: intanto **Nicholas ha scelto di si**, e dalla v0.29 e nel gioco. La voce 11 di `SOSPESI.md` e chiusa.
+- Nel Magazzino casse, bancali, scrivanie, scaffali, server e fari reggono **3 attacchi** contro chi ci sta dietro, anche mancati. Una granata o un barile li distrugge subito. Poi non coprono piu e ci si passa.
+- Resistono muri, cemento, sacchi di sabbia, veicoli, container, generatore e casse militari.
+- Non si puo mirare a un riparo senza un nemico dietro.
+Provala: se 3 non ti convince, il numero e `RIPARO_REGGE` in `carte/carte.gd`.
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
 Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e barricata** sono nel gioco dalla v0.25. La voce 10 di `SOSPESI.md` e chiusa.

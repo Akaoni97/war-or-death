@@ -157,6 +157,7 @@ func _props() -> Array:
 	for p in l:
 		var c := Vector3.ZERO
 		for q: Vector2i in p[1]: board.add_crate(q); c += at(q)
+		if Ripari.PEZZO.has(p[0]): var o := {celle = p[1], nome = p[0], colpi = 0}; for q: Vector2i in p[1]: board.rompibili[q] = o   # legno, lamiera sottile, sacchi: si distruggono. Cemento, veicoli e casse militari no
 		out.append([p[0], c / p[1].size(), p[2]])
 	return out
 

@@ -1,11 +1,12 @@
 class_name Danni
 extends Node3D
 ## I danni che restano: ogni colpo segue la sua traiettoria e lascia il segno dove arriva. Fori nei muri, casse scavate, assi e calcinacci.
-## Solo immagini: una cassa sfondata copre come prima, le caselle non cambiano. Tutto si azzera a ogni partita nuova.
+## Solo immagini. Quando un riparo si rompe o crolla lo decidono le regole (evento "cover" di BattagliaTattica): qui arriva con `rovina`. Tutto si azzera a ogni partita nuova.
 ## Lo chiama Effetti (sparo, impatto, esplosione); chi gioca non deve sapere che esiste.
 
 signal colpito(cosa: String, dove: Vector3)   # un proiettile e arrivato: muro, legno, metallo, sacco, terra
-signal sfondata(dove: Vector3)                # una cassa ha ceduto
+signal ceduto(nome: String, dove: Vector3, giu: bool)   # un riparo si e rotto; giu = crollato
+signal intero()                               # partita nuova
 signal franato(dove: Vector3)                 # pezzi di muro venuti giu
 signal tremato(dove: Vector3)                 # oggetti di metallo scossi da uno scoppio
 signal saltato(dove: Vector3)                 # un gruppo di fusti
@@ -15,7 +16,7 @@ const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector
 const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro"}   # il resto e metallo
 const FORI := 320             # segni sulle superfici: oltre, il piu vecchio lascia il posto
 const SCAVI := 6              # buchi veri per cassa
-const RESISTE := 9.0          # quanto regge una cassa prima di sfondarsi
+const GRAFFIO := 0.14         # i colpi di striscio non aprono buchi piu grandi di cosi: quelli veri vogliono dire "rotta"
 const LONTANO := 8.0          # quanto prosegue un colpo a vuoto
 const SCOPPIO := 2.6
 
@@ -24,11 +25,13 @@ var fori := 0
 var rottami := Rottami.new()
 var pezzi: int:
 	get: return rottami.lanciati
-var casse := {}               # nodo -> {scavi: Array[Vector4], colpi: float, base: Transform3D, posa: Transform3D (dove sta adesso), sfondata: bool}
+var casse := {}               # nodo -> {scavi: Array[Vector4], base: Transform3D, posa: Transform3D (dove sta adesso), sfondata: bool}
+var ripari := {}              # nodo -> {nome, intera: Mesh, stadio, resti: MeshInstance3D, centro, base: Transform3D}
 var _muri: Array[AABB] = []
 var _cose: Array = []         # [nodo, TriangleMesh, scatola nel mondo, nome]
 var _fori: MultiMesh
 var _dondola := {}            # oggetto colpito -> oscillazione in corso
+var _su := []                 # foro -> oggetto su cui sta
 var _scoppiati := {}          # barili gia saltati
 var _caso := RandomNumberGenerator.new()
 
@@ -44,8 +47,12 @@ func prepara(m: Mappa) -> void:
 		var nome: String = n.mesh.resource_path.get_file().get_basename(); _cose.append([n, null, (n.transform * n.mesh.get_aabb()).grow(0.02), nome])
 		if nome == "p_cassa_m":
 			if rotta == null: rotta = n.material_override.duplicate(); rotta.shader = _legno_che_si_rompe(rotta.shader)
-			n.material_override = rotta; casse[n] = {scavi = [], colpi = 0.0, base = n.transform, posa = n.transform, sfondata = false}
-	var q := Effetti._q(); _fori = _tanti(q, FORI, preload("res://effetti/danni.gdshader")); add_child(rottami); rottami.prepara(m, _muri, _cose); pulisci()
+			n.material_override = rotta; casse[n] = {scavi = [], base = n.transform, posa = n.transform, sfondata = false}
+		if Ripari.PEZZO.has(nome):
+			var resti := MeshInstance3D.new(); resti.mesh = Ripari.mesh(nome, n.mesh, 3); resti.material_override = m.mats[0]; resti.transform = n.transform; resti.visible = false; add_child(resti)
+			for k in [1, 2]: Ripari.mesh(nome, n.mesh, k)   # pronti prima: a meta partita sarebbe uno scatto
+			ripari[n] = {nome = nome, intera = n.mesh, stadio = 0, resti = resti, centro = n.position, base = n.transform}
+	_su.resize(FORI); var q := Effetti._q(); _fori = _tanti(q, FORI, preload("res://effetti/danni.gdshader")); add_child(rottami); rottami.prepara(m, _muri, _cose); pulisci()
 
 
 func _tanti(mesh: Mesh, quanti: int, sh: Shader) -> MultiMesh:
@@ -59,7 +66,10 @@ func _tanti(mesh: Mesh, quanti: int, sh: Shader) -> MultiMesh:
 func pulisci() -> void:
 	for n in _dondola: n.transform = _dondola[n].fermo
 	fori = 0; _dondola.clear(); _scoppiati.clear(); set_process(false); _fori.visible_instance_count = 0; rottami.pulisci()
-	for n in casse: casse[n].scavi = []; casse[n].colpi = 0.0; casse[n].sfondata = false; casse[n].posa = casse[n].base; n.transform = casse[n].base; _aggiorna_cassa(n)
+	_su.fill(null)
+	for n in ripari: ripari[n].stadio = 0; ripari[n].resti.visible = false; n.visible = true; n.transform = ripari[n].base; _forma(n, ripari[n].intera)
+	intero.emit()
+	for n in casse: casse[n].scavi = []; casse[n].sfondata = false; casse[n].posa = casse[n].base; n.transform = casse[n].base; _aggiorna_cassa(n)
 
 
 # --- dove arriva un colpo
@@ -118,7 +128,7 @@ func scoppio(pos: Vector3) -> void:
 		var vicino := 1.0 - da.distance_to(r.pos) / SCOPPIO; r.nero = clampf(vicino * 1.3, 0.0, 0.8)
 		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; trema = trema or r.cosa == "metallo"; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
 		if r.cosa == "muro" and i % 3 == 0: frana = true; _foro(r, "muro_rotto" if i % 2 == 0 else "muro_rotto2", _caso.randf_range(0.40, 0.62) * (0.7 + 0.5 * vicino)); _schizza(r, "maceria", 2, 1.3); _schizza(r, "muro", 4, 1.5)
-		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino, 3.0 + 7.0 * vicino); _schizza(r, "legno", 4, 1.7)
+		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino); _schizza(r, "legno", 4, 1.7)
 		else: _segna(r, 1.2)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
@@ -128,7 +138,7 @@ func scoppio(pos: Vector3) -> void:
 
 func _segna(r: Dictionary, grosso: float) -> void:
 	if r.get("nome", "") == "p_barile_m": return   # il barile sparisce quando esplode: un foro resterebbe in aria
-	if r.nodo != null and casse.has(r.nodo): _rompi(r, 0.055 + 0.022 * grosso, grosso); _scuoti(r.nodo, -r.normale, 0.16 * grosso); _schizza(r, "legno", 1 + int(_caso.randf() < 0.5), 1.0); return
+	if r.nodo != null and casse.has(r.nodo): _rompi(r, 0.055 + 0.022 * grosso); _scuoti(r.nodo, -r.normale, 0.16 * grosso); _schizza(r, "legno", 1 + int(_caso.randf() < 0.5), 1.0); return
 	var m: float = {muro = 0.20, legno = 0.11, metallo = 0.075, sacco = 0.13, terra = 0.17}[r.cosa]
 	_foro(r, r.cosa, m * _caso.randf_range(0.8, 1.25) * (0.75 + 0.25 * grosso))
 	if r.cosa in ["muro", "terra"]: _schizza(r, "muro", 1 + int(_caso.randf() < 0.4), 0.9)
@@ -141,26 +151,67 @@ func _foro(r: Dictionary, disegno: String, misura: float) -> void:
 	var g := _caso.randf() * TAU if r.cosa != "legno" else (PI if _caso.randf() < 0.5 else 0.0)
 	var b := Basis(x, y, n) * Basis(Vector3.BACK, g) * Basis.from_scale(Vector3(misura, misura, 1)); var i := fori % FORI
 	_fori.set_instance_transform(i, Transform3D(b, p + n * (0.009 + 0.0004 * (fori % 8)))); var c: Vector2 = RIQUADRI[disegno]; _fori.set_instance_custom_data(i, Color(c.x, c.y, r.get("nero", 0.0)))
-	fori += 1; _fori.visible_instance_count = mini(fori, FORI)
+	_su[i] = r.nodo; fori += 1; _fori.visible_instance_count = mini(fori, FORI)
 
 
-## Scava la cassa nel punto colpito. I colpi vicini allargano lo stesso buco; quando non regge piu si sfonda e si inclina.
-func _rompi(r: Dictionary, raggio: float, forza: float) -> void:
+## Scava la cassa nel punto colpito. I colpi vicini allargano lo stesso buco.
+func _rompi(r: Dictionary, raggio: float) -> void:
 	var n: MeshInstance3D = r.nodo; var c: Dictionary = casse[n]; var q: Vector3 = n.transform.affine_inverse() * r.pos; var scavi: Array = c.scavi; var vicino := -1; var dist := INF
 	for i in scavi.size():
 		var d: float = Vector3(scavi[i].x, scavi[i].y, scavi[i].z).distance_to(q)
 		if d < dist: dist = d; vicino = i
-	if vicino >= 0 and (dist < scavi[vicino].w + raggio * 0.5 or scavi.size() >= SCAVI - 1): scavi[vicino].w = minf(0.30, sqrt(scavi[vicino].w ** 2 + raggio ** 2))
+	if vicino >= 0 and (dist < scavi[vicino].w + raggio * 0.5 or scavi.size() >= SCAVI - 1): scavi[vicino].w = minf(maxf(GRAFFIO, scavi[vicino].w), sqrt(scavi[vicino].w ** 2 + raggio ** 2))
 	else: scavi.append(Vector4(q.x, q.y, q.z, raggio))
-	c.colpi += forza
-	if c.colpi >= RESISTE and not c.sfondata:
-		c.sfondata = true; sfondata.emit(n.position); var alto := Vector4(clampf(q.x, -0.2, 0.2), 0.80, clampf(q.z, -0.2, 0.2), 0.30)
-		if scavi.size() < SCAVI: scavi.append(alto)
-		else: scavi[0] = alto
-		var dentro: Vector3 = (n.position - r.pos).slide(Vector3.UP).normalized(); var asse := Vector3.UP.cross(dentro)
-		if asse.is_normalized(): c.posa = Transform3D(Basis(asse, -0.07) * c.base.basis, c.base.origin + Vector3(0, -0.012, 0)); n.transform = c.posa; _dondola.erase(n); _scuoti(n, dentro, 0.8)
-		_schizza({pos = n.position + Vector3(0, 0.75, 0) - dentro * 0.45, normale = -dentro}, "asse", 6, 1.5)
 	_aggiorna_cassa(n)
+
+
+# --- i ripari che cedono
+
+## Lo dicono le regole. stadio 1 e 2: rotto ma regge ancora, 3: crollato. da: da dove e arrivato il colpo.
+func rovina(celle: Array, stadio: int, da: Vector3) -> void:
+	var qui := Vector3.ZERO; for c in celle: qui += Mappa.at(c) / celle.size()
+	for n: MeshInstance3D in ripari:
+		var c: Dictionary = ripari[n]
+		if c.centro.distance_to(qui) > 0.2 or c.stadio >= stadio: continue
+		var via := Vector3(qui.x - da.x, 0, qui.z - da.z).normalized() if da.distance_to(qui) > 0.1 else Vector3.RIGHT
+		_butta(n, c, stadio, via)
+		for i in FORI: if _su[i] == n: _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))   # la superficie si e mossa: i fori resterebbero in aria
+		c.stadio = stadio; _dondola.erase(n)
+		if stadio >= 3: n.visible = false; c.resti.visible = true; rottami.cambia(n, null)
+		elif casse.has(n): _sfonda(n, stadio, via)
+		else: n.transform = c.base; _forma(n, Ripari.mesh(c.nome, c.intera, stadio)); _scuoti(n, via, 0.9)
+		ceduto.emit(c.nome, qui, stadio >= 3); return
+
+
+func _forma(n: MeshInstance3D, m: Mesh) -> void:
+	n.mesh = m
+	if not casse.has(n): rottami.cambia(n, m)
+	for c in _cose: if c[0] == n: c[1] = null; c[2] = (n.transform * m.get_aabb()).grow(0.02)
+
+
+## La cassa rotta: assi saltate in alto e sul lato colpito, e si inclina.
+func _sfonda(n: MeshInstance3D, stadio: int, via: Vector3) -> void:
+	var c: Dictionary = casse[n]; var inv: Basis = c.base.basis.inverse(); var q: Vector3 = inv * -via; var lato := Vector3(signf(q.x), 0, 0) if absf(q.x) > absf(q.z) else Vector3(0, 0, signf(q.z)); var fianco := lato.cross(Vector3.UP)
+	var buchi := [Vector4(lato.x * 0.4 + fianco.x * 0.1, 0.52, lato.z * 0.4 + fianco.z * 0.1, 0.17), Vector4(lato.x * 0.22, 0.80, lato.z * 0.22, 0.16)] if stadio == 1 else [Vector4(lato.x * 0.4 - fianco.x * 0.16, 0.34, lato.z * 0.4 - fianco.z * 0.16, 0.27), Vector4(-lato.x * 0.12 + fianco.x * 0.15, 0.80, -lato.z * 0.12 + fianco.z * 0.15, 0.27)]
+	for b in buchi:
+		if c.scavi.size() >= SCAVI: c.scavi.pop_front()
+		c.scavi.append(b)
+	c.posa = Transform3D(Basis(Vector3.UP.cross(via), 0.07 * stadio) * c.base.basis, c.base.origin + Vector3(0, -0.012 * stadio, 0)); n.transform = c.posa; _aggiorna_cassa(n); _scuoti(n, via, 0.8)
+
+
+## Quello che si stacca cade davvero.
+func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void:
+	var forma: String = Ripari.PEZZO[c.nome]; var persi := Ripari.persi(c.nome, c.intera, c.stadio, stadio); persi.shuffle()
+	for p in persi.slice(0, 7 if stadio >= 3 else 5):
+		var b: AABB = p[0]; var g := b.size * (0.55 if stadio >= 3 and forma == "scatola" else (0.8 if forma != "sacco" else 0.94)); var fuori: Vector3 = (c.base.basis * (b.get_center() * Vector3(1, 0, 1))).normalized()
+		rottami.lancia(forma, g, p[1] * _caso.randf_range(1.15, 1.4), Transform3D(c.base.basis, c.base * b.get_center() + Vector3(0, 0.02, 0)), fuori * _caso.randf_range(0.6, 1.5) + via * _caso.randf_range(0.2, 0.9) + Vector3(0, _caso.randf_range(0.6, 1.8), 0), Vector3(_caso.randf_range(-3, 3), _caso.randf_range(-3, 3), _caso.randf_range(-3, 3)) * (0.35 if forma == "sacco" else 1.0))
+	var su: Vector3 = c.centro + Vector3(0, 0.45, 0); var tante := 1 if stadio < 3 else 2
+	match c.nome:
+		"p_cassa_m", "p_scrivania_m":
+			for v in [-via, via, via.cross(Vector3.UP), -via.cross(Vector3.UP)].slice(0, 4 if stadio >= 3 else 1): _schizza({pos = su + v * 0.3, normale = v}, "asse", 2 + int(stadio < 3) * 2, 1.4); _schizza({pos = su + v * 0.3, normale = v}, "legno", 4, 1.5)
+		"p_pallet_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "polvere", 9 * tante, 1.3)
+		"p_server_m", "p_faro_m", "p_scaffale_m":
+			for k in 3 * tante: var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); rottami.lancia("lamiera", Vector3(_caso.randf_range(0.10, 0.22), 0.03, _caso.randf_range(0.12, 0.26)), Color(0.23, 0.25, 0.29) if c.nome != "p_faro_m" else Color(0.7, 0.48, 0.1), Transform3D(Basis(Vector3.UP, g), su + d * 0.25), d * _caso.randf_range(0.8, 2.2) + Vector3(0, _caso.randf_range(0.8, 2.0), 0), Vector3(_caso.randf_range(-9, 9), _caso.randf_range(-6, 6), _caso.randf_range(-9, 9)))
 
 
 func _aggiorna_cassa(n: MeshInstance3D) -> void:
@@ -176,6 +227,7 @@ func _schizza(r: Dictionary, cosa: String, quanti: int, forza: float) -> void:
 			"asse": f = "asse"; g = Vector3(_caso.randf_range(0.30, 0.58), 0.024, _caso.randf_range(0.09, 0.13)); col = Color(0.50, 0.33, 0.18) * v
 			"legno": f = "scheggia"; g = Vector3(_caso.randf_range(0.09, 0.26), 0.016, _caso.randf_range(0.025, 0.055)); col = Color(0.66, 0.46, 0.27) * v
 			"maceria": g = Vector3(_caso.randf_range(0.06, 0.15), _caso.randf_range(0.04, 0.09), _caso.randf_range(0.05, 0.11)); col = Color(0.44, 0.42, 0.39) * v
+			"polvere": g = Vector3(_caso.randf_range(0.03, 0.08), _caso.randf_range(0.015, 0.03), _caso.randf_range(0.03, 0.07)); col = Color(0.62, 0.60, 0.54) * v
 			_: g = Vector3(_caso.randf_range(0.02, 0.09), _caso.randf_range(0.015, 0.035), _caso.randf_range(0.02, 0.055)); col = Color(0.42, 0.40, 0.37) * v
 		var vel := (n * _caso.randf_range(0.5, 1.3) + Vector3(_caso.randf_range(-0.6, 0.6), _caso.randf_range(0.7, 1.7), _caso.randf_range(-0.6, 0.6))) * forza
 		var b := Basis(lungo, Vector3.UP.cross(lungo) if absf(n.y) < 0.9 else Vector3.UP, Vector3.UP if absf(n.y) < 0.9 else Vector3.BACK).orthonormalized() * Basis(Vector3.UP, _caso.randf_range(-0.5, 0.5))
@@ -196,6 +248,7 @@ func _fusti(pos: Vector3) -> void:
 # --- il contraccolpo: gli oggetti colpiti oscillano e tornano al loro posto
 
 func _scuoti(n: MeshInstance3D, verso: Vector3, quanto: float) -> void:
+	if not n.visible: return
 	var asse := Vector3.UP.cross(Vector3(verso.x, 0, verso.z)).normalized()
 	if not asse.is_normalized(): return
 	if not _dondola.has(n): _dondola[n] = {asse = asse, ang = 0.0, vel = 0.0, fermo = casse[n].posa if casse.has(n) else n.transform}

@@ -17,6 +17,10 @@ static var attiva := true
 var guasti := 0               # quante volte ha ceduto la lampada
 var _luci := {}               # nome -> [luce, forza di partenza]
 var _fuoco: OmniLight3D
+var _coni := []               # fascio di ogni faro
+var _spie_mm: MultiMesh
+var _armadi := 3              # server ancora in piedi
+var _fari_luce := []          # le lampade dei fari, sulla mappa
 var _scintille: CPUParticles3D
 var _t := 0.0
 var _tra := 4.0               # secondi al prossimo guasto
@@ -32,11 +36,13 @@ func prepara(m: Mappa) -> void:
 	for l: Light3D in m.find_children("*", "OmniLight3D", true, false):
 		for k in [["guasta", GUASTA], ["allarme", ALLARME], ["server", SERVER], ["calda0", LAMPADE[0]], ["calda1", LAMPADE[1]], ["calda2", LAMPADE[2]]]:
 			if l.position.distance_to(k[1]) < 0.1: _luci[k[0]] = [l, l.light_energy]
+	for l: Light3D in m.find_children("*", "SpotLight3D", true, false): for f in FARI: if l.position.distance_to(f[0]) < 0.1: _fari_luce.append(l)
 	var d := Dettagli.new(); m.add_child(d); d.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
 	var e: Effetti = get_parent().get("effetti") if get_parent() != null else null
 	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")   # sulla mappa, come i dettagli
 	_polvere(); _fari(); _rogo(); _spie()
 	_sciame(AABB(SCARICO, Vector3(0.05, 0, 0.05)), 9, Effetti.FUMO, {tinta = Color(0.52, 0.55, 0.62, 0.55), luce = 0.0, vita = 3.2, deriva = Vector3(0.35, 1.5, -0.2), ondeggia = 0.06, crescita = Vector2(0.35, 1.5)}, Vector2(0.45, 0.7))
+	if e != null: e.danni.ceduto.connect(_guasta); e.danni.intero.connect(_ripara)
 	_scintille = _fai_scintille(); aggiorna()
 
 
@@ -50,7 +56,7 @@ func aggiorna() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	_forza("allarme", 0.4 + 2.4 * pow(0.5 + 0.5 * sin(_t * 1.9), 2.0))
-	_forza("server", 0.94 + 0.06 * sin(_t * 9.0) * sin(_t * 2.3))
+	_forza("server", (0.94 + 0.06 * sin(_t * 9.0) * sin(_t * 2.3)) * _armadi / 3.0)
 	_fuoco.light_energy = 2.3 + 0.45 * sin(_t * 11.0) + 0.35 * sin(_t * 17.3 + 1.0) + 0.3 * sin(_t * 5.1)
 	if _guasto >= 0.0:
 		_guasto += dt; _forza("guasta", CALDO * tremolio(_guasto))
@@ -97,7 +103,7 @@ func _fari() -> void:
 	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/cono.gdshader")
 	for f in FARI:
 		var lungo: float = f[0].distance_to(f[1]); var c := CylinderMesh.new(); c.top_radius = 0.16; c.bottom_radius = lungo * 0.42; c.height = lungo; c.radial_segments = 28; c.rings = 1; c.cap_top = false; c.cap_bottom = false
-		var n := MeshInstance3D.new(); n.mesh = c; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n)
+		var n := MeshInstance3D.new(); n.mesh = c; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); _coni.append(n)
 		n.position = (f[0] + f[1]) / 2; n.basis = Basis(Quaternion(Vector3.DOWN, (f[1] - f[0]).normalized()))
 
 
@@ -116,9 +122,27 @@ func _spie() -> void:
 	var b := BoxMesh.new(); b.size = Vector3(0.012, 0.014, 0.022); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = b; mm.instance_count = 3 * 10 * 2
 	var i := 0
 	for z in [7.5, 8.5, 9.5]: for riga in 10: for col in 2:
-		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(22.15, 0.2 + riga * 0.1, z + 0.06 + col * 0.05)))
+		mm.set_instance_transform(i, _posto_spia(i))
 		mm.set_instance_color(i, [Color(0.02, 1, 0.2), Color(0.02, 1, 0.2), Color(0.02, 1, 0.2), Color(1, 0.35, 0.02)][_caso.randi() % 4]); mm.set_instance_custom_data(i, Color(_caso.randf_range(0.3, 0.75), 0, _caso.randf_range(1.0, 3.0), _caso.randf())); i += 1
-	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/spie.gdshader"); _nodo(mm, m)
+	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/spie.gdshader"); _nodo(mm, m); _spie_mm = mm
+
+
+## Un riparo rotto che faceva luce: il faro crollato si spegne, le spie del server colpito pure.
+func _guasta(nome: String, dove: Vector3, giu: bool) -> void:
+	if nome == "p_server_m":
+		var k := clampi(floori(dove.z) - 7, 0, 2); for i in range(k * 20, k * 20 + 20): _spie_mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+		if giu: _armadi -= 1; _forza("server", _armadi / 3.0)
+	elif nome == "p_faro_m" and giu:
+		for i in FARI.size(): if FARI[i][0].distance_to(dove + Vector3(0, 1.3, 0)) < 0.6: _coni[i].visible = false; for l in _fari_luce: if l.position.distance_to(FARI[i][0]) < 0.1: l.visible = false
+
+
+func _ripara() -> void:
+	_armadi = 3; _forza("server", 1.0); for i in 60: _spie_mm.set_instance_transform(i, _posto_spia(i))
+	for c in _coni: c.visible = true
+	for l in _fari_luce: l.visible = true
+
+
+static func _posto_spia(i: int) -> Transform3D: return Transform3D(Basis(), Vector3(22.15, 0.2 + (i % 20) / 2 * 0.1, 7.56 + i / 20 + (i % 2) * 0.05))
 
 
 func _fai_scintille() -> CPUParticles3D:

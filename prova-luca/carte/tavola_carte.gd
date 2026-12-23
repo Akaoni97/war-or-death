@@ -8,7 +8,9 @@ var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); return t
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate()
+	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
+	return t
 
 
 ## Nel fumo o attraverso il fumo ci si vede solo da vicini.
@@ -42,6 +44,10 @@ func passa_turno() -> void:
 
 
 # --- barili e barricate
+
+## Un riparo distrutto: si passa, e non copre piu.
+func abbatti(o: Dictionary) -> void: for c: Vector2i in o.celle: rompibili.erase(c); _crates.erase(c)
+
 
 func togli_barile(c: Vector2i) -> void: barili.erase(c); _crates.erase(c)
 
