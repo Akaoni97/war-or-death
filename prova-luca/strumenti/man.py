@@ -161,6 +161,7 @@ def man(pose='ready',gear='assalto'):
     if gear=='pesante': altyn(ad,H)
     elif gear=='genio': caschetto(ad,H)
     elif gear=='cecchino': cappuccio(ad,H)
+    elif gear=='esploratore': cappello(ad,H)
     # elmetto taglio alto
     if elm:
         he=ell((0,.048,-.012),(.112,.118,.133));hi_=ell((0,.043,-.012),(.1035,.110,.1245))
@@ -236,6 +237,7 @@ def man(pose='ready',gear='assalto'):
     if gear=='medico': zaino_medico(ad,B,T);fascia_medico(ad,H,shL,eL,shR,eR)
     elif gear=='genio': zaino_genio(ad,B,T)
     elif gear=='cecchino': mantello(ad,H,pel,chs,kn)
+    elif gear=='esploratore': zaino_esploratore(ad,B,T)
     elif gear=='pesante':
         corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel);TT=rot(6 if aim else 0)
         a0,a1=TT@A(-.13,.02,-.21)+chs,W((-.040,.0,.345));ad.osso=misto(CHS,ARMA,lambda p:liscio(ln(p-a0)/(ln(p-a0)+ln(p-a1)),.1,.9))

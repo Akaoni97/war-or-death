@@ -23,8 +23,8 @@ func _run() -> void:
 	g.end_turn(); ok("PASSA: tocca all'altro", g.tocca == 1 and g.fatti == {1: 0} and g.in_campo == -1 and g.selected != 1); g._select(1); ok("chi ha agito non si riusa", g.selected != 1)
 	ok("il riquadro dice chi l'ha usato", g._scheda(g.battle.units[1]).nota == "Luca" and g._scheda(g.battle.units[1]).azioni == 0)
 	g._select(0); await g._click(g.reach.keys()[0]); await g._click(g.reach.keys()[0]); ok("finite le 2 azioni si passa da soli", g.tocca == 0 and g.fatti == {1: 0, 0: 1})
-	g._select(2); g.end_turn(); g._select(3); g.end_turn(); ok("quinto soldato al primo giocatore, il computer aspetta", g.tocca == 0 and g.battle.current_team == 0 and g.liberi().size() == 1)
-	g.end_turn(); ok("dopo il quinto tocca al computer", g.battle.current_team == 1 and g.busy); await calmo()
+	g._select(2); g.end_turn(); g._select(3); g.end_turn(); g._select(4); g.end_turn(); ok("sesto soldato al secondo giocatore, il computer aspetta", g.tocca == 1 and g.battle.current_team == 0 and g.liberi().size() == 1)
+	g.end_turn(); ok("dopo il sesto tocca al computer", g.battle.current_team == 1 and g.busy); await calmo()
 	ok("round 2: comincia l'altro, tutti liberi", g.battle.round_number == 2 and g.tocca == 1 and g.fatti.is_empty() and g.liberi().size() == g.battle.living(0).size())
 	g._menu("PAUSA", "", true); var testi: Array = g.cover_box.get_children().filter(func(c: Node) -> bool: return c is Button and not c.is_queued_for_deletion()).map(func(c: Button) -> String: return c.text); ok("pausa: ricomincia la cooperativa", "Ricomincia Cooperativa" in testi); g.cover.visible = false
 	# partite intere con mosse a caso: i turni devono sempre alternarsi

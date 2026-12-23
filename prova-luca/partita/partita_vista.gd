@@ -27,14 +27,14 @@ func _build_ui() -> void:
 	if not Vista.ATTIVA: return
 	var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.pressed.connect(_tasto.bind(GUARDATI)); b.draw.connect(_disegna_tasto.bind(GUARDATI)); b.mouse_entered.connect(_spiega_tasto.bind(GUARDATI)); b.mouse_exited.connect(_refresh)
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
-	_place(b, 1, 1, Rect2(-258 - 4 * 156, -78, 150, 54)); tasti.append(b); ui.move_child(cover, -1)
+	_place(b, 1, 1, _posto_tasto(4)); tasti.append(b); ui.move_child(cover, -1)
 
 
 func _disegna_tasto(i: int) -> void:
 	if i != GUARDATI: super(i); return
 	var b := tasti[i]; var si := not b.disabled
 	Stile.fascia(b, Rect2(Vector2.ZERO, b.size), CELESTE if si else Color(0.3, 0.32, 0.35), 12.0, Stile.FONDO.lerp(Color(CELESTE, 1), 0.28 if b.is_hovered() else 0.08) if si else Stile.FONDO); var tinta := Stile.CHIARO if si else Color(0.5, 0.52, 0.55)
-	Stile.centro(b, Stile.TITOLI, "GUARDATI ATTORNO", Vector2(b.size.x / 2, 26), 12, tinta); Stile.centro(b, Stile.PIANO, "V", Vector2(b.size.x / 2, 45), 12, Color(CELESTE, 0.95) if si else tinta, 3)
+	Stile.centro(b, Stile.TITOLI, "GUARDATI", Vector2(b.size.x / 2, 28), 17, tinta); Stile.centro(b, Stile.PIANO, "V", Vector2(b.size.x / 2, 45), 12, Color(CELESTE, 0.95) if si else tinta, 3)
 
 
 func _spiega_tasto(i: int) -> void:
@@ -48,10 +48,14 @@ func _spiega_tasto(i: int) -> void:
 func _fog(instant := false) -> void:
 	var chi: Array[Vector2i] = []; var versi: Array[Vector2i] = []
 	for p in pieces:
-		if p.unit_id / 5 != viewer or p.hp <= 0: continue
+		if Battle.lato(p.unit_id) != viewer or p.hp <= 0: continue
 		var u := battle.get_unit(p.unit_id) as UnitaCarte
 		chi.append(p.cell); versi.append(Vector2i.ZERO if u == null or u.attorno or u.verso == Vector2i.ZERO else p.verso)
-	map.set_seen(chi, instant, versi)
+	map.set_seen(chi, instant, versi, _altri_occhi())
+
+
+## Per chi aggiunge altri punti che vedono (partita_telecamera.gd).
+func _altri_occhi() -> Array[Callable]: return []
 
 
 ## Finita l'azione, i pezzi guardano dove dicono le regole.
@@ -94,7 +98,7 @@ func _draw_over() -> void:
 
 
 func _ventaglio(p: Pedina, raggio: float, forza: float) -> void:
-	var a := atan2(p.verso.y, p.verso.x); var c: Color = Stile.SQUADRA[p.unit_id / 5]; var da := p.position + Vector3(0, 0.04, 0); var u := battle.get_unit(p.unit_id) as UnitaCarte
+	var a := atan2(p.verso.y, p.verso.x); var c: Color = Stile.SQUADRA[Battle.lato(p.unit_id)]; var da := p.position + Vector3(0, 0.04, 0); var u := battle.get_unit(p.unit_id) as UnitaCarte
 	var mezzo := PI if u.attorno else deg_to_rad(Vista.GRADI / 2.0); var arco := PackedVector2Array(); var interno := PackedVector2Array()
 	for i in 17:
 		var g := a + lerpf(-mezzo, mezzo, i / 16.0); var v := Vector3(cos(g), 0, sin(g))

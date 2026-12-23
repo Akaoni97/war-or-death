@@ -102,7 +102,7 @@ func _premi() -> void:
 	for i in 4:
 		var p: Array = PREMI[i]; var id := _cr.primo(p[0]); var q := 0.8 + i * 0.18; var al := _posa(_sposta(Vector2(X + i * (w + 14) + w / 2, 14 + h / 2)), q)
 		if al <= 0: continue
-		var r := Rect2(-w / 2, -h / 2, w, h); var vivo := id >= 0; var c: Color = Stile.SQUADRA[id / 5] if vivo else Color(0.3, 0.32, 0.35)
+		var r := Rect2(-w / 2, -h / 2, w, h); var vivo := id >= 0; var c: Color = Stile.SQUADRA[Battle.lato(id)] if vivo else Color(0.3, 0.32, 0.35)
 		draw_rect(r, Color(Stile.FONDO, 0.94 * al))
 		if vivo:
 			var tx := Stile.ritratto(_schede[id].ruolo, _schede[id].squadra); var rx := Rect2(r.position, Vector2(118, h)); draw_texture_rect_region(tx, rx, Rect2(52, 8, 200, 200 * h / 118), Color(1, 1, 1, al))
@@ -144,9 +144,9 @@ func _stella(p: Vector2, r: float, a: float) -> void:
 
 ## Chi e rimasto in piedi.
 func _squadre() -> void:
-	var m := Vector2(91, 128.6); var salto := 40.0; var passo := (MISURA.x - X - salto - m.x) / 9.0
-	for i in 10:
-		var su := _su(2.3 + (i % 5) * 0.06, 0.25)
+	var n := Battle.IN_SQUADRA; var salto := 28.0; var passo := (MISURA.x - X - salto + 6.0) / (n * 2); var m := Vector2(minf(91.0, passo - 6.0), 0); m.y = m.x * 128.6 / 91.0
+	for i in n * 2:
+		var su := _su(2.3 + (i % n) * 0.06, 0.25)
 		if su <= 0: continue
-		draw_set_transform(_sposta(Vector2(X + i * passo + (salto if i > 4 else 0.0), 417 + 14 * (1.0 - su)))); Stile.operatore(self, m, _schede[i])
+		draw_set_transform(_sposta(Vector2(X + i * passo + (salto if i >= n else 0.0), 417 + 14 * (1.0 - su)))); Stile.operatore(self, m, _schede[Battle.numero(i / n, i % n)])
 	draw_set_transform(_sposta(Vector2.ZERO))

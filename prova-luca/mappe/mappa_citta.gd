@@ -26,8 +26,8 @@ func _init() -> void:
 	nome = "Citta distrutta"
 	raggio_vista = 18
 	partenze = [
-		[Vector2i(2, 26), Vector2i(4, 24), Vector2i(5, 27), Vector2i(3, 23), Vector2i(6, 25)],
-		[Vector2i(45, 9), Vector2i(43, 11), Vector2i(42, 8), Vector2i(44, 12), Vector2i(41, 10)],
+		[Vector2i(2, 26), Vector2i(4, 24), Vector2i(5, 27), Vector2i(3, 23), Vector2i(6, 25), Vector2i(4, 28)],
+		[Vector2i(45, 9), Vector2i(43, 11), Vector2i(42, 8), Vector2i(44, 12), Vector2i(41, 10), Vector2i(43, 7)],
 	]
 	casse_carte = [
 		Vector2i(12, 17), Vector2i(35, 18), Vector2i(23, 13), Vector2i(24, 22),

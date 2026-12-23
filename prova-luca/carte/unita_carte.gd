@@ -2,7 +2,7 @@ class_name UnitaCarte
 extends Unit
 ## Operatore con vita diversa per ruolo, scudo ed effetti delle carte.
 
-const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6}
+const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5}
 const SCUDO := {Role.HEAVY: 3}
 
 var mano: Array[int] = []      # le sue carte

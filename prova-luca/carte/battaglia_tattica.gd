@@ -451,9 +451,6 @@ func _guarda_zaini() -> void:
 		for c: Vector2i in zaini_noti[t].keys(): if not zaini.has(c) and _vede(t, c): zaini_noti[t].erase(c)
 
 
-func _vede(t: int, c: Vector2i) -> bool: return living(t).any(func(u: Unit) -> bool: return vede(u, c))
-
-
 func _refresh_sight() -> Array[Dictionary]:
 	var ev := super(); _guarda_zaini(); _guarda_barricate()
 	for t in 2:

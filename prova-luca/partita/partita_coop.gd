@@ -1,7 +1,7 @@
-extends "res://partita/partita_vista.gd"
+extends "res://partita/partita_telecamera.gd"
 ## COOPERATIVA LOCALE (Nicholas, 22/12/2026): due giocatori, una squadra, stesso PC, contro il computer.
 ## Si gioca a ruota, un soldato a testa: chi tocca sceglie un soldato che non ha ancora agito, lo usa e passa.
-## Il computer gioca quando hanno agito tutti. A ogni round comincia l'altro, cosi con cinque soldati si va in pari.
+## Il computer gioca quando hanno agito tutti. A ogni round comincia l'altro, cosi si va in pari anche con un numero dispari di soldati.
 ## Qui c'e solo di chi e il turno: carte, tiri e movimenti sono quelli di DeathMatch.
 
 const COLORI := [Color(0.42, 0.70, 1.0), Color(0.80, 0.58, 1.0)]
@@ -41,8 +41,8 @@ func _select_next() -> void:
 	if not _my_turn(): return
 	if in_campo >= 0: _select(in_campo); return
 	var ids := liberi().map(func(u: Unit) -> int: return u.id)
-	for k in range(1, 6):
-		var id := (maxi(selected, -1) + k) % 5
+	for k in range(1, Battle.IN_SQUADRA + 1):
+		var id := Battle.dopo(viewer, selected, k)
 		if id in ids: _select(id); rig.look(Mappa.at(battle.get_unit(id).cell)); return
 	_select(-1)
 
@@ -98,7 +98,7 @@ func _colore_turno() -> Color: return COLORI[tocca] if battle != null and battle
 
 func _testo_turno() -> Array:
 	if battle.current_team != viewer: return super()
-	return [nomi[tocca].to_upper(), "%s, soldato %d di %d" % [modo, mini(fatti.size() + 1, 5), fatti.size() + liberi().size()]]
+	return [nomi[tocca].to_upper(), "%s, soldato %d di %d" % [modo, mini(fatti.size() + 1, Battle.IN_SQUADRA), fatti.size() + liberi().size()]]
 
 
 func _sfidanti() -> Array: return nomi

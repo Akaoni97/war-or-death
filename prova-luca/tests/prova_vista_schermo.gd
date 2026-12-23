@@ -16,7 +16,7 @@ func _run() -> void:
 	await move(ctr(g.tasti[3])); ok("spiegazione: " + g.info.text, "GUARDATI" in g.info.text); await tasto(KEY_V); await calm()
 	ok("V: 1 azione, vista tutto intorno", a.attorno and a.ap == 1 and giusta() and chiare() > prima and g.tasti[3].disabled and uguali()); await snap("2_attorno")
 	var dove := Vector2i(9, 7); await click(cell(dove)); await calm(); ok("dopo il passo guarda avanti", a.cell == dove and a.verso == Vector2i.UP and g.pieces[1].verso == Vector2i.UP and giusta()); await snap("3_dopo_il_passo")
-	for p in g.pieces: if p.visible != (b.units[p.unit_id].is_alive() and (p.unit_id < 5 or b.visible_enemies(0).has(b.units[p.unit_id]))): ok("pezzo %d visibile come nelle regole" % p.unit_id, false)
+	for p in g.pieces: if p.visible != (b.units[p.unit_id].is_alive() and (Battle.lato(p.unit_id) == 0 or b.visible_enemies(0).has(b.units[p.unit_id]))): ok("pezzo %d visibile come nelle regole" % p.unit_id, false)
 	# partita vera: dalla partenza
 	g.start(true); for i in 5: await process_frame
 	ok("inizio partita: nessuno in vista, tutti girati", g.battle.visible_enemies(0).is_empty() and g.pieces.all(func(p: Pedina) -> bool: return p.verso == g.battle.units[p.unit_id].verso)); await snap("4_partenza")

@@ -3,14 +3,14 @@ extends Node3D
 ## Un operatore sul tavolo. Ogni ruolo ha il suo modello (strumenti/ruoli.py), mosso da uno scheletro (scheletro.gd).
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
-const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio"}
+const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
 ## Quando partono i colpi dopo pose("aim"): gli stessi tempi di partita.gd, cosi il rinculo cade sul lampo.
 const MIRA := 0.35
 ## Raffica di ogni ruolo: quanti colpi e ogni quanti secondi. Solo scena: il danno lo decide battle.gd.
-const RAFFICA := {Unit.Role.ASSAULT: [3, 0.09], Unit.Role.MEDIC: [2, 0.12], Unit.Role.HEAVY: [6, 0.08], Unit.Role.SNIPER: [1, 0.12], Unit.Role.ENGINEER: [3, 0.1]}
+const RAFFICA := {Unit.Role.ASSAULT: [3, 0.09], Unit.Role.MEDIC: [2, 0.12], Unit.Role.HEAVY: [6, 0.08], Unit.Role.SNIPER: [1, 0.12], Unit.Role.ENGINEER: [3, 0.1], Unit.Role.SCOUT: [2, 0.11]}
 const CANNE := {Unit.Role.HEAVY: 0.98, Unit.Role.SNIPER: 1.17}   # lunghezza dell'arma, per non farla entrare nel pavimento
 const GROSSO := {Unit.Role.HEAVY: 1.35, Unit.Role.SNIPER: 1.7}   # vampa e rinculo
 var verso := Vector2i.ZERO   # da che parte guarda: serve alla nebbia (partita_vista.gd)

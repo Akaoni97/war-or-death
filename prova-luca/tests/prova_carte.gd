@@ -23,9 +23,9 @@ func _init() -> void:
 
 func _regole() -> void:
 	var b := scontro(); var a := b.units[1] as UnitaCarte; var n := b.units[6] as UnitaCarte; var I := Carte.Id
-	ok("1 carta per operatore, mazzo da 26", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 21)
-	ok("vita per ruolo e 3 di scudo al pesante", b.units.slice(0, 5).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0]])
-	passa(b, 10); ok("a turno non si pesca", b.in_mano(0) == 5 and b.in_mano(1) == 5)
+	ok("1 carta per operatore, mazzo da 26", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 26 - Battle.IN_SQUADRA)
+	ok("vita per ruolo e 3 di scudo al pesante", (b.units.slice(0, 5) + [b.units[10]]).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0], [5, 5, 0]])
+	passa(b, 10); ok("a turno non si pesca", b.in_mano(0) == Battle.IN_SQUADRA and b.in_mano(1) == Battle.IN_SQUADRA)
 	ok("versione uguale a VERSIONI.md", ("## " + Carte.VERSIONE + " ") == FileAccess.get_file_as_string("res://VERSIONI.md").substr(FileAccess.get_file_as_string("res://VERSIONI.md").find("## v"), 9))
 	_casse(); _rifornimenti(); _medico()
 	b = scontro(); a = b.units[1]; n = b.units[6]; var base := b.preview_shot(a, n)
@@ -57,7 +57,7 @@ func _casse() -> void:
 	for c in Carte.CASSE: ok("cassa %s: e un oggetto e ci si arriva" % c, m.board.is_crate(c) and Board.DIRS.any(func(d): return m.board.is_walkable(c + d) and not m.board.has_wall(c, c + d)))
 	var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), 7); var c := Vector2i(12, 9); var a := b.units[1] as UnitaCarte
 	ok("da lontano non si cerca", b.apply({type = "search", unit = 1, to = c}).is_empty() and a.ap == 2)
-	a.cell = Vector2i(11, 9); b.apply({type = "search", unit = 1, to = c}); ok("cassa: 1 azione, 1 carta a chi la apre", a.ap == 1 and a.mano.size() == 2 and b.in_mano(0) == 6)
+	a.cell = Vector2i(11, 9); b.apply({type = "search", unit = 1, to = c}); ok("cassa: 1 azione, 1 carta a chi la apre", a.ap == 1 and a.mano.size() == 2 and b.in_mano(0) == Battle.IN_SQUADRA + 1)
 	ok("la seconda volta e vuota", b.apply({type = "search", unit = 1, to = c}).is_empty() and b.vuote_note[0].has(c)); ok("il nemico non lo sa finche non la vede", not b.vuote_note[1].has(c))
 	a.cell = Vector2i(12, 11); a.mano = [0, 0, 0] as Array[int]; ok("mano piena: non si cerca", b.apply({type = "search", unit = 1, to = Vector2i(12, 12)}).is_empty())
 

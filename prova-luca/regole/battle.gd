@@ -24,7 +24,9 @@ const DAMAGE := 2
 const DAMAGE_COVERED := 1
 const MAX_ROUNDS := 15
 const SQUAD: Array[Unit.Role] = [Unit.Role.MEDIC, Unit.Role.ASSAULT, Unit.Role.ENGINEER,
-	Unit.Role.HEAVY, Unit.Role.SNIPER]
+	Unit.Role.HEAVY, Unit.Role.SNIPER, Unit.Role.SCOUT]
+## Soldati per squadra. Con 5 l'Esploratore (e la sua telecamera) esce dal gioco: basta cambiare questo numero.
+const IN_SQUADRA := 6
 
 var board: Board
 var units: Array[Unit] = []
@@ -52,11 +54,22 @@ func _init(battle_board: Board, battle_units: Array[Unit], rng_seed: int, first_
 ## Partita standard 5 contro 5 sulla mappa di prova.
 static func first_slice(rng_seed: int, first_team := 0) -> Battle:
 	var squad_units: Array[Unit] = []
-	for i in SQUAD.size():
+	for i in 5:
 		squad_units.append(Unit.new(i, 0, SQUAD[i], Vector2i(0, i * 2)))
-	for i in SQUAD.size():
-		squad_units.append(Unit.new(SQUAD.size() + i, 1, SQUAD[i], Vector2i(13, 9 - i * 2)))
+	for i in 5:
+		squad_units.append(Unit.new(5 + i, 1, SQUAD[i], Vector2i(13, 9 - i * 2)))
 	return Battle.new(Board.first_slice(), squad_units, rng_seed, first_team)
+
+
+## I numeri dei soldati: 0-4 blu, 5-9 rossi, poi il sesto blu (10) e il sesto rosso (11).
+static func lato(id: int) -> int: return id / 5 if id < 10 else id % 2
+static func posto(id: int) -> int: return id % 5 if id < 10 else id / 2
+static func numero(team: int, quale: int) -> int: return team * 5 + quale if quale < 5 else quale * 2 + team
+
+
+## Il posto da cui si comincia a cercare il prossimo soldato, k passi dopo quello scelto.
+static func dopo(team: int, scelto: int, k: int) -> int:
+	return numero(team, ((posto(scelto) if scelto >= 0 else -1) + k) % IN_SQUADRA)
 
 
 func apply(action: Dictionary) -> Array[Dictionary]:

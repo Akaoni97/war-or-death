@@ -13,7 +13,7 @@ const FARI_CAMION := Vector3(7.0, 0.50, 16.5)
 ## tavola tecnica (mappa_tavola.gd) li cambiano nel loro _init.
 var dimensione := SIZE
 var nome := "Magazzino"
-var partenze: Array = [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
+var partenze: Array = [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7), Vector2i(1, 11)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6), Vector2i(21, 10)]]
 var casse_carte: Array = []          # vuoto = Carte.CASSE della mappa principale
 ## Il cassone aperto dell'area di carico: ci si cammina dentro, coperti ai lati e scoperti dalle due teste.
 const RIMORCHIO: Array[Vector2i] = [Vector2i(11, 16), Vector2i(12, 16), Vector2i(13, 16), Vector2i(14, 16), Vector2i(15, 16)]
@@ -77,13 +77,15 @@ func build_view() -> void:
 
 ## Caselle viste da questa squadra. Il passaggio e graduale.
 ## versi: da che parte guarda ognuno (Vista); senza, tutto intorno.
-func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i] = []) -> void:
+## occhi: altri punti che vedono, con la loro regola (le telecamere): ognuno e una funzione casella -> vista o no.
+func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i] = [], occhi: Array[Callable] = []) -> void:
 	for y in dimensione.y:
 		for x in dimensione.x:
 			var c := Vector2i(x, y); var ok := false
 			for i in viewers.size():
 				var v := viewers[i]
 				if maxi(absi(v.x - x), absi(v.y - y)) <= raggio_vista and (versi.is_empty() or Vista.guarda(v, versi[i], c)) and board.has_line_of_sight(v, c): ok = true; break
+			for o in occhi: ok = ok or o.call(c)
 			_fog_goal[y * dimensione.x + x] = 1.0 if ok else 0.0
 	if instant: _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
 

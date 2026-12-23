@@ -11,7 +11,7 @@ func campo(chi: int, cade: int, soli: bool, da := Vector2i(16, 6), a := Vector2i
 	g.start(false); var b = g.battle
 	for x in [[chi, da], [cade, a]]: b.units[x[0]].cell = x[1]; g.pieces[x[0]].cell = x[1]; g.pieces[x[0]].position = Mappa.at(x[1])
 	b.units[cade].hp = 1; b.units[cade].scudo = 0; g.pieces[cade].hp = 1; g.scudi[cade] = 0
-	if soli: for i in range(5, 10): if i != cade: b.units[i].hp = 0; g.pieces[i].hp = 0; g.pieces[i].visible = false
+	if soli: for i in b.units.size(): if Battle.lato(i) == Battle.lato(cade) and i != cade: b.units[i].hp = 0; g.pieces[i].hp = 0; g.pieces[i].visible = false
 	b._refresh_sight(); g._fog(true); g.pieces[cade].visible = true; g._select(chi); visti.clear()
 func filtri() -> int:
 	var k := 0

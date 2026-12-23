@@ -33,6 +33,16 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
 - Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
 
+**L'Esploratore e la telecamera** (v0.40, scelta di Luca, in prova)
+
+- Sesto soldato di ogni squadra: vita 5, movimento 4, gittata 3. Porta una telecamera, una sola.
+- **TELECAMERA** (T, 1 azione): si sceglie una casella libera accanto, poi da che parte guarda (otto versi). Vede un cono di 90 gradi fino a 8 caselle; muri e fumo la fermano.
+- È come un omino fermo che guarda: apre la nebbia e mostra chi passa. Non spara e non fa scattare la guardia. Per sparare a chi vede lei, un soldato deve avere la sua linea libera e la gittata.
+- Resta accesa anche se l'Esploratore cade. Non blocca il passaggio.
+- L'Esploratore accanto la riprende con 1 azione e la può rimettere altrove.
+- Il nemico la vede solo se qualcuno la guarda. La distrugge con un tiro (75%, al posto del tiro del turno) o con granate e barili, anche propri. Distrutta è persa per tutta la partita.
+- Numeri in `carte/telecamera.gd`. Per togliere soldato e telecamera: `IN_SQUADRA = 5` in `regole/battle.gd`.
+
 **Combattimento** (v0.20, scelte di Luca)
 
 | | Come funziona |
@@ -106,6 +116,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione
 - `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono, ventagli e GUARDATI ATTORNO
+- `carte/telecamera.gd`: numeri e cono della telecamera; `carte/battaglia_telecamera.gd` le regole, `carte/cpu_telecamera.gd` la CPU, `partita/partita_telecamera.gd` comandi e disegno
 - `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento
 - `effetti/terreno.gd`: modelli a terra (trappole, zaini, arma, barricate, fuoco)
 - `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Esporta un operatore per le illustrazioni: in corsa (carta Scatto) o fermo (ritratti). Serve uno schermo, anche finto.
-## godot --path . -s strumenti/posa_per_carta.gd -- uscita.bin [ruolo 0-4, fermo]
+## godot --path . -s strumenti/posa_per_carta.gd -- uscita.bin [ruolo 0-5, fermo]
 func _initialize() -> void:
 	var p := Pedina.new(); root.add_child(p); await process_frame
 	var a := OS.get_cmdline_user_args(); var fermo := a.size() > 1; var ruolo := int(a[1]) if fermo else 0

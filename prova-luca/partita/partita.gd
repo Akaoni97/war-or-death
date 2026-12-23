@@ -3,8 +3,8 @@ extends Node3D
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## PROTOTIPO GIOCABILE. Le regole sono quelle della repo (battle.gd, board.gd, unit.gd): qui ci sono solo comandi e scena.
-const NAMES := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio"}
-const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
+const NAMES := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore"}
+const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7), Vector2i(1, 11)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6), Vector2i(21, 12)]]
 const TEAM := ["BLU", "ROSSO"]
 var map := Mappa.crea()
 var rig := CameraTavolo.new()
@@ -41,7 +41,7 @@ var sangue := Sangue.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START) -> Battle:
 	var us: Array[Unit] = []
-	for t in 2: for i in 5: us.append(Unit.new(t * 5 + i, t, Battle.SQUAD[i], partenze[t][i]))
+	for id in Battle.IN_SQUADRA * 2: us.append(Unit.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
 	return Battle.new(board, us, sd)
 
 static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
@@ -85,7 +85,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_TAB: _select_next()
 		elif ev.keycode == KEY_SPACE: end_turn()
-		elif ev.keycode >= KEY_1 and ev.keycode <= KEY_5: _pick_card(ev.keycode - KEY_1)
+		elif ev.keycode >= KEY_1 and ev.keycode < KEY_1 + Battle.IN_SQUADRA: _pick_card(ev.keycode - KEY_1)
 		elif ev.keycode == KEY_ESCAPE: _menu("PAUSA", "", true)
 
 ## Prima le sagome, poi il pavimento: cliccare addosso a un soldato vale come cliccare la sua casella.
@@ -122,19 +122,19 @@ func _click(c: Vector2i) -> void:
 
 func _pick_card(i: int) -> void:
 	if not _my_turn(): return
-	var id := viewer * 5 + i
+	var id := Battle.numero(viewer, i)
 	if battle.get_unit(id).is_alive(): _select(id); rig.look(Mappa.at(battle.get_unit(id).cell))
 
 func _select(id: int) -> void:
 	if id >= 0 and id != selected:
 		_ag().suona("selezione")
-		if id / 5 == viewer: _ag().voce("andiamo", id, pieces[id].position, rig.goal)
+		if Battle.lato(id) == viewer: _ag().voce("andiamo", id, pieces[id].position, rig.goal)
 	selected = id; _refresh()
 
 func _select_next() -> void:
 	if not _my_turn(): return
-	for k in range(1, 6):
-		var id := viewer * 5 + (maxi(selected - viewer * 5, -1) + k) % 5; var u := battle.get_unit(id)
+	for k in range(1, Battle.IN_SQUADRA + 1):
+		var id := Battle.dopo(viewer, selected, k); var u := battle.get_unit(id)
 		if u.is_alive() and u.ap > 0: _select(id); rig.look(Mappa.at(u.cell)); return
 	_select(-1)
 
@@ -190,7 +190,7 @@ func _show_side(instant: bool) -> void:
 
 func _fog(instant := false) -> void:
 	var v: Array[Vector2i] = []
-	for p in pieces: if p.unit_id / 5 == viewer and p.hp > 0: v.append(p.cell)
+	for p in pieces: if Battle.lato(p.unit_id) == viewer and p.hp > 0: v.append(p.cell)
 	map.set_seen(v, instant)
 
 ## Mostra solo cio che la squadra di chi guarda puo sapere.
@@ -203,10 +203,10 @@ func _play(events: Array[Dictionary]) -> void:
 			"step":
 				var p := pieces[e.unit]; moved = p; sangue.passo(e.unit, Mappa.at(p.cell), Mappa.at(e.to), _perde(e.unit), seen and p.visible, _chi_vede(e.unit))
 				if seen and p.visible:
-					if p.unit_id / 5 != viewer: rig.look(Mappa.at(e.to))
+					if Battle.lato(p.unit_id) != viewer: rig.look(Mappa.at(e.to))
 					_ag().passo(p.position, rig.goal, "detriti" if effetti.danni != null and effetti.danni.rottami.sotto(Mappa.at(e.to)) else ""); await p.step(e.to, true)
 				else: p.step(e.to, false)
-				if p.unit_id / 5 == viewer: _fog()
+				if Battle.lato(p.unit_id) == viewer: _fog()
 			"spotted":
 				if seen: _ag().suona("radio_click"); _ag().voce("contatto", viewer * 5, pieces[e.unit].position, rig.goal); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
@@ -226,8 +226,8 @@ var _in_caduta := {}
 ## 0: si vede come sempre. 1: al rallentatore. 2: e quello che chiude la partita. Mai per chi non si vede.
 func _momento(id: int) -> int:
 	if not pieces[id].visible or cover.visible: return 0
-	var t := id / 5
-	if battle.is_over and battle.living(t).is_empty() and not _finale and not pieces.any(func(p: Pedina) -> bool: return p.unit_id / 5 == t and p.unit_id != id and p.hp > 0): _finale = true; return 2
+	var t := Battle.lato(id)
+	if battle.is_over and battle.living(t).is_empty() and not _finale and not pieces.any(func(p: Pedina) -> bool: return Battle.lato(p.unit_id) == t and p.unit_id != id and p.hp > 0): _finale = true; return 2
 	if battle.is_over: return 0
 	_senza += 1
 	if _senza < 2 or _caso.randf() > OGNI_TANTO: return 0
@@ -244,7 +244,7 @@ func _apri_decisivo(id: int, spara: int, momento: int) -> void:
 func _scena(aperta: bool) -> void: select_ring.layers = 0 if aperta else 1
 
 ## Il sangue lo vedono la squadra di chi lo perde e chi sta guardando adesso.
-func _chi_vede(id: int) -> int: return 1 << viewer | 1 << (id / 5)
+func _chi_vede(id: int) -> int: return 1 << viewer | 1 << (Battle.lato(id))
 
 ## Emorragia aperta: solo dove le regole ce l'hanno.
 func _perde(_id: int) -> bool: return false
@@ -327,7 +327,7 @@ func _shot(e: Dictionary) -> void:
 		if g != game: return   # hanno ricominciato a meta raffica
 	if e.hit:
 		if not _in_caduta.has(e.target): _ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
-		if mortale and e.unit / 5 == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
+		if mortale and Battle.lato(e.unit) == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
 		elif b.visible: _ag().voce("ferito", e.target, b.position, rig.goal)
 	elif effetti.danni == null:   # con i danni ogni proiettile suona sul materiale che colpisce
 		_ag().impatto("terra" if _ag().mappa != "magazzino" else "cemento", b.position, rig.goal)
@@ -355,7 +355,7 @@ func _finish() -> void:
 	else: _ag().suona("radio_statica")
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	var w := battle.winner
-	var festa: Array[Pedina] = pieces.filter(func(p: Pedina) -> bool: return p.visible and p.hp > 0 and p.unit_id / 5 == w)
+	var festa: Array[Pedina] = pieces.filter(func(p: Pedina) -> bool: return p.visible and p.hp > 0 and Battle.lato(p.unit_id) == w)
 	for p in festa: p.esulta()
 	_menu("PAREGGIO" if w < 0 else "VINCE IL " + TEAM[w], "Vita rimasta: blu %d, rosso %d" % [battle.total_hp(0), battle.total_hp(1)])
 	if festa.is_empty(): return
@@ -386,8 +386,8 @@ func _refresh() -> void:
 	else: text = "Azioni finite: chiudi il turno (Spazio)" if _my_turn() else ""
 	select_ring.visible = u != null and u.is_alive() and u.team == viewer
 	map.set_marks(marks); info.text = text; info.visible = text != ""; title.queue_redraw(); end_btn.disabled = not _my_turn(); end_btn.queue_redraw()
-	for i in 5:
-		var m := battle.get_unit(viewer * 5 + i); cards[i].offset_top = -SCHEDA.y - (28 if m.id == selected else 16); cards[i].offset_bottom = cards[i].offset_top + SCHEDA.y; cards[i].queue_redraw()
+	for i in cards.size():
+		var m := battle.get_unit(Battle.numero(viewer, i)); cards[i].offset_top = -SCHEDA.y - (28 if m.id == selected else 16); cards[i].offset_bottom = cards[i].offset_top + SCHEDA.y; cards[i].queue_redraw()
 	over.queue_redraw()
 
 ## I soldati fermi respirano e si guardano intorno. Pochi per fotogramma, a rotazione: 24 volte al secondo ognuno, a qualunque velocita vada il gioco.
@@ -437,19 +437,19 @@ func _draw_over() -> void:
 func _place(c: Control, ax: float, ay: float, r: Rect2) -> void:
 	c.anchor_left = ax; c.anchor_right = ax; c.anchor_top = ay; c.anchor_bottom = ay; c.offset_left = r.position.x; c.offset_top = r.position.y; c.offset_right = r.end.x; c.offset_bottom = r.end.y; ui.add_child(c)
 
-const SCHEDA := Vector2(126, 178)
+const SCHEDA := Vector2(108, 153)     # sei riquadri nello spazio di cinque
 
 func _build_ui() -> void:
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
 	_place(title, 0.5, 0, Rect2(-220, 0, 440, 62)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
 	# il suggerimento sta sopra i riquadri degli operatori
-	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -234, 60, 40))
 	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.GRIGIO)
 	_place(help, 0, 0, Rect2(16, 38, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
 	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
-	for i in 5:
-		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 8), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
+	for i in Battle.IN_SQUADRA:
+		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 6), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
 		p.mouse_entered.connect(func() -> void: _sopra = i; p.queue_redraw()); p.mouse_exited.connect(func() -> void: _sopra = -1; p.queue_redraw())
 		p.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _pick_card(i))
 	cover.color = Color(0.01, 0.015, 0.02, 0.82); cover.set_anchors_preset(Control.PRESET_FULL_RECT); cover.theme = Stile.tema(); impostazioni.theme = cover.theme; impostazioni.z_index = 10;   # sempre sopra al menu
@@ -474,7 +474,7 @@ func _draw_title() -> void:
 
 func _draw_help() -> void:
 	var y := 0.0
-	for r in [["CLICK", "scegli, muovi, spara"], ["1-5", "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
+	for r in [["CLICK", "scegli, muovi, spara"], ["1-%d" % Battle.IN_SQUADRA, "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
 		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
 		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
 
@@ -486,10 +486,10 @@ func _draw_end() -> void:
 
 ## Cosa mostra il riquadro di un operatore. La partita con le carte aggiunge le sue voci.
 func _scheda(u: Unit) -> Dictionary:
-	return {ruolo = u.role, squadra = u.team, numero = u.id % 5 + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = u.id % 5 == _sopra, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
+	return {ruolo = u.role, squadra = u.team, numero = Battle.posto(u.id) + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = Battle.posto(u.id) == _sopra, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
 
 func _draw_card(i: int) -> void:
-	if battle != null: Stile.operatore(cards[i], cards[i].size, _scheda(battle.get_unit(viewer * 5 + i)))
+	if battle != null: Stile.operatore(cards[i], cards[i].size, _scheda(battle.get_unit(Battle.numero(viewer, i))))
 
 var _fila: HBoxContainer     # a fine partita i pulsanti stanno in fila sotto il riepilogo
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 21:10 - L'Esploratore e la telecamera piazzabile (v0.40)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: sesto soldato per squadra, l'Esploratore. Con 1 azione (tasto T) mette una telecamera accanto e sceglie da che parte guarda: vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, non spara. Si riprende da accanto; il nemico la distrugge con un tiro o un'esplosione. La usa anche il computer. I tasti in basso sono piu stretti per farci stare il quinto, le schede per farci stare la sesta
+- **File/aree**: nuovi `carte/telecamera.gd`, `battaglia_telecamera.gd`, `cpu_telecamera.gd`, `partita/partita_telecamera.gd`, modello e ritratti `esploratore`; `regole/battle.gd` (numeri dei soldati), `operatori/`, `mappe/` (una partenza in piu per squadra), `effetti/terreno.gd`, `partita/`, `interfaccia/riepilogo.gd`
+- **Attenzione**: i soldati 0-9 hanno i numeri di prima, il sesto blu e il 10 e il sesto rosso l'11. Per squadra e posto usare `Battle.lato(id)`, `Battle.posto(id)`, `Battle.numero(squadra, posto)`: `id / 5` e `id % 5` non bastano piu
+- **Test**: tutte le prove, piu `prova_telecamera` e `prova_telecamera_schermo` nuove; schermate guardate. 120 partite tra computer sul Magazzino: round medi 14,4 (prima 14,0), vittorie del blu 43% (prima 41%)
+- **Note/rischi**: e una prova di Luca. Si toglie con `IN_SQUADRA = 5` in `regole/battle.gd` (voce 14 di `SOSPESI.md`). Il gioco a cinque e stato provato; insieme vanno tolte `prova_telecamera*` e le righe sul sesto soldato in `prova_carte` e `prova_coop`. NOT VERIFIED: partita giocata da persone, FPS su grafica integrata con 12 soldati
+
 ### 2026-12-23 20:40 - Vista in avanti e GUARDATI ATTORNO (v0.39)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`

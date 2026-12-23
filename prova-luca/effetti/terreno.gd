@@ -67,6 +67,20 @@ func filo(celle: Array, mia: bool) -> Node3D:
 	return n
 
 
+## Treppiede, corpo macchina e lente accesa. Sta sul bordo della casella, dal lato opposto a dove guarda: ci si passa accanto.
+func telecamera(c: Vector2i, verso: Vector2i, mia: bool) -> Node3D:
+	var n := Node3D.new(); var d := Vector3(verso.x, 0, verso.y).normalized(); n.position = Mappa.at(c) - d * 0.2; n.rotation.y = atan2(d.x, d.z); var col := AMICO if mia else NEMICO; _anello(n, col, 0.26)
+	var ferro := _solido(FERRO, 0.6); var nero := _solido(Color(0.10, 0.105, 0.12), 0.5)
+	for i in 3:
+		var g := i * TAU / 3 + PI / 3; var fuori := Vector3(sin(g), 0, cos(g)); var gamba := CylinderMesh.new(); gamba.top_radius = 0.018; gamba.bottom_radius = 0.026; gamba.height = 0.62; gamba.radial_segments = 8
+		_pezzo(n, gamba, ferro, fuori * 0.11 + Vector3(0, 0.29, 0), Vector3(-cos(g) * 0.35, 0, sin(g) * 0.35))
+	var testa := Node3D.new(); testa.position.y = 0.66; testa.rotation.x = 0.12; n.add_child(testa)
+	_pezzo(testa, _cubo(0.18, 0.17, 0.30), nero, Vector3.ZERO); _pezzo(testa, _cubo(0.20, 0.03, 0.34), _solido(OLIVA), Vector3(0, 0.1, 0.02)); _pezzo(testa, _cubo(0.05, 0.07, 0.05), ferro, Vector3(0, -0.11, 0))
+	var lente := CylinderMesh.new(); lente.top_radius = 0.075; lente.bottom_radius = 0.065; lente.height = 0.1; lente.radial_segments = 16; _pezzo(testa, lente, ferro, Vector3(0, 0, 0.19), Vector3(PI / 2, 0, 0))
+	var vetro := CylinderMesh.new(); vetro.top_radius = 0.055; vetro.bottom_radius = 0.055; vetro.height = 0.01; vetro.radial_segments = 16; _pezzo(testa, vetro, Pedina.glow(col, 1.6), Vector3(0, 0, 0.243), Vector3(PI / 2, 0, 0), false)
+	_pezzo(testa, _cubo(0.025, 0.025, 0.02), Pedina.glow(Color(1, 0.15, 0.08), 2.0), Vector3(0.06, 0.05, -0.155), Vector3.ZERO, false); return n
+
+
 func zaino(c: Vector2i) -> Node3D:
 	var n := Node3D.new(); n.position = Mappa.at(c) + Vector3(0.2, 0, 0.2); n.rotation.y = 0.7
 	_pezzo(n, _cubo(0.36, 0.42, 0.22), _solido(Color(0.25, 0.27, 0.17)), Vector3(0, 0.21, 0), Vector3(-0.15, 0, 0)); _pezzo(n, _cubo(0.28, 0.2, 0.1), _solido(Color(0.19, 0.21, 0.13)), Vector3(0, 0.15, 0.16), Vector3(-0.15, 0, 0))

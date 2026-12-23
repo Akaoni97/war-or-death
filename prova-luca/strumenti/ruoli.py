@@ -6,7 +6,8 @@ BLK=(.035,.037,.04);GUN=(.06,.063,.07);RUB=(.05,.047,.043);STEEL=(.30,.32,.34);B
 WHITE=(.88,.88,.84);GREEN=(.05,.52,.20);YEL=(.95,.68,.06);ORA=(.95,.38,.05);STRAW=(.55,.48,.27);MOSS=(.27,.31,.14);WOOD=(.50,.33,.17)
 # tessuto del giubbotto, tasche, fettucce
 VESTE={'assalto':((.20,.21,.15),(.23,.235,.17),(.25,.255,.185)),'medico':((.40,.38,.29),(.46,.43,.33),(.48,.46,.36)),'pesante':((.12,.13,.13),(.15,.155,.15),(.18,.185,.18)),
-    'cecchino':((.25,.24,.14),(.29,.28,.17),(.31,.30,.19)),'genio':((.34,.26,.13),(.42,.32,.16),(.44,.35,.19))}
+    'cecchino':((.25,.24,.14),(.29,.28,.17),(.31,.30,.19)),'genio':((.34,.26,.13),(.42,.32,.16),(.44,.35,.19)),
+    'esploratore':((.13,.21,.23),(.16,.26,.28),(.19,.30,.32))}
 
 def croce(c,h,w,t,R=None):
     "croce verde del pronto soccorso (la croce rossa e un emblema protetto)"
@@ -35,7 +36,7 @@ def fucile_lungo(base):
     for z in(.66,.76,.86): a(disp(cyl((0,.012,z-.022),(0,.012,z+.022),.020,.004),lambda p:.004*noise(p,70.),.005),MOSS,.95,0,2,.003,.1)
     return s
 def carabina(base): return [x for i,x in enumerate(base) if i not in (9,16,17)]
-ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
+ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
 
 # --- copricapo: H porta dal sistema della testa a quello del corpo
 def altyn(ad,H):
@@ -57,6 +58,15 @@ def cappuccio(ad,H):
     "cappuccio di iuta sfrangiato"
     he=U(ell((0,.045,-.022),(.138,.142,.158)),ell((0,-.075,-.045),(.150,.120,.130)),k=.05);cav=U(ell((0,.000,.030),(.100,.088,.160)),ell((0,-.06,.09),(.088,.115,.14)),k=.03)
     ad(H(disp(cut(he,cav),lambda p:.010*noise(p,26.)+.005*noise(p,60.),.015)),MOSS,.97,0,2,.0038,.15,1.4)
+def cappello(ad,H):
+    "cappello di tela a tesa larga: l'unica sagoma piatta e tonda della squadra"
+    tela=(.36,.33,.21)
+    cor=U(cone((0,.050,-.012),(0,.150,-.014),.119,.100),ell((0,.146,-.014),(.101,.030,.106)),k=.02)
+    tesa=S(lambda p:np.maximum(ln(np.stack([p[...,0],p[...,2]+.010],-1))-.205,np.abs(p[...,1]-.062+.030*(ln(np.stack([p[...,0],p[...,2]+.010],-1))/.2)**2-.020*np.abs(p[...,0]/.2)**3)-.0065),A(-.215,.015,-.225),A(.215,.10,.205))
+    cav=U(ell((0,.045,-.012),(.108,.118,.122)),k=0)
+    ad(H(disp(cut(U(cor,tesa,k=.010),cav),lambda p:.002*noise(p,30.),.004)),tela,.95,0,2,.0032,.3,1.5)
+    ad(H(tor((0,.078,-.012),(0,1,0),.117,.009)),(.05,.42,.50),.8,0,2,.0028,.3)
+    for sg in(1,-1): ad(H(U(ell((sg*.094,.008,-.010),(.026,.040,.035)),box((sg*.112,.010,-.010),(.009,.028,.022),.008),k=.008)),BLK,.6,h=.0025,w=.8)
 def frange(ad,pts,seed=3):
     "strisce di tela che pendono dai punti dati; tre colori"
     g=np.random.default_rng(seed);out=[[],[],[]]
@@ -144,3 +154,15 @@ def zaino_genio(ad,B,T):
     for sx in(1,-1): ad(T(strap([(sx*.088,-.02,.158),(sx*.090,.135,.150),(sx*.100,.212,.075),(sx*.100,.232,.0),(sx*.092,.200,-.095)],[A(0,.1,1),A(0,.5,1),A(0,1,.5),A(0,1,-.3)],.040,.012)),YEL,.75,0,0,.0032,.2)
     # tenaglia al fianco
     ad(T(U(cap((-.165,-.10,.055),(-.170,-.27,.060),.010),cap((-.165,-.10,.055),(-.195,-.27,.045),.010))),(.75,.10,.05),.5,0,0,.003,.4)
+def zaino_esploratore(ad,B,T):
+    "zaino stretto con il treppiede chiuso e la telecamera che sporge oltre la spalla"
+    ad(B(disp(U(box((0,-.03,-.060),(.108,.140,.056),.026),box((0,-.075,-.122),(.080,.070,.020),.013),k=.012),lambda p:.003*noise(p,22.),.006)),(.20,.23,.22),.93,0,2,.004,.12,1.2)
+    ad(B(U(*[box((x,-.03,-.062),(.008,.146,.060),.003) for x in(-.062,.062)])),(.05,.42,.50),.85,0,2,.0032,.2)
+    for x in(-.030,0,.030): ad(B(U(cap((x*1.5-.045,-.20,-.135),(x*.6-.045,.250,-.105),.0115),cyl((x*1.5-.045,-.215,-.136),(x*1.5-.045,-.185,-.134),.016))),STEEL,.35,.85,0,.003,.7,1.4)
+    ad(B(cyl((-.045,.235,-.108),(-.045,.285,-.104),.034,.006)),BLK,.5,.4,0,.003,.8)
+    ad(B(U(box((-.045,.345,-.085),(.050,.052,.092),.012),box((-.045,.408,-.105),(.012,.010,.050),.004),k=.004)),(.30,.33,.35),.45,.3,0,.0028,1.,1.8)
+    ad(B(U(cyl((-.045,.345,.000),(-.045,.345,.050),.036,.005),tor((-.045,.345,.050),(0,0,1),.034,.006))),BLK,.4,.4,0,.0026,.9,1.6)
+    ad(B(cyl((-.045,.345,.044),(-.045,.345,.053),.027,.002)),(.05,.75,.90),.05,.2,5,.0024)
+    ad(B(cyl((-.085,.385,-.150),(-.085,.385,-.146),.007)),(1.,.15,.08),.2,0,5,.002)
+    ad(B(cap((.085,.08,-.070),(.105,.46,-.080),.0050)),BLK,.6,.2,0,.0028,.4)
+    for sx in(1,-1): ad(T(strap([(sx*.088,-.02,.158),(sx*.090,.135,.150),(sx*.100,.212,.075),(sx*.100,.232,.0),(sx*.092,.200,-.095)],[A(0,.1,1),A(0,.5,1),A(0,1,.5),A(0,1,-.3)],.030,.012)),(.05,.42,.50),.8,0,0,.0032,.2)
