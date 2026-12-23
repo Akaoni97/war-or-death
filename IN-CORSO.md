@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Area di carico nella zona sud del Magazzino (scelta di Nicholas) e suono della claymore: `prova-luca/mappe/mappa.gd`, nuovi `mappe/modelli/p_*` e loro generatore, `effetti/ambiente.gd`, `effetti/dettagli.gd`, `effetti/danni.gd`, `effetti/ripari.gd`, `carte/carte.gd` (CASSE, VERSIONE), `audio/suoni_materiali.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `partita/partita_tattica.gd`, `docs/CREDITI-AUDIO.md`, `VERSIONI.md`, `CARTE.md`, `tests/prova_coperture.gd`, nuovo `tests/prova_area_carico.gd`, `carte/cpu_tattica.gd` e `partita/partita_carte.gd` (il computer a volte aggira), `strumenti/props.py`, `strumenti/dettagli_texture.py` | claude/area-di-carico | In corso 23/12/2026 | |
 
 
 ## Decisioni prese

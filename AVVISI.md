@@ -37,3 +37,5 @@ Provala: se 3 non ti convince, il numero e `RIPARO_REGGE` in `carte/carte.gd`.
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
 Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e barricata** sono nel gioco dalla v0.25. La voce 10 di `SOSPESI.md` e chiusa.
 
+## 23/12/2026 - per Luca - da Nicholas (con Claude)
+Dalla v0.31 la fascia sud del Magazzino (righe O-R) e un'**area di carico**, scelta da Nicholas: camion col cassone aperto da attraversare, lampione che si spacca, due corsie. In alcune partite il computer passa di li. Provala: se non ti convince, le posizioni sono in `_props()` di `mappe/mappa.gd` e quanto spesso ci prova il computer e `AGGIRA` in `carte/cpu_tattica.gd`.

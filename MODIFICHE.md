@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 16:26 - Area di carico nel Magazzino (v0.31)
+- **Chi**: Nicholas + Claude (scelta di Nicholas: riempire la fascia sud, che nelle partite provate non usava nessuno)
+- **PR/commit**: branch `claude/area-di-carico`
+- **Cosa e cambiato**: nella fascia sud (righe O-R) c'e un camion col cassone aperto che si attraversa, coperto di fianco e scoperto dalle teste, con due corsie intorno: container frigo, bancali, sacchi, cemento, cisterne che perdono. Il lampione si distrugge con 3 attacchi e i fari si spengono colpendo il muso. La cassa con carta della fascia sud e ora accanto al cassone. Il computer in alcune partite passa di qui con tutta la squadra. La claymore ha il suo suono
+- **File/aree**: `mappe/mappa.gd`, 5 modelli nuovi in `mappe/modelli/` (da `strumenti/props.py`), `effetti/ambiente.gd`, `dettagli.gd`, `danni.gd`, `ripari.gd`, `carte/cpu_tattica.gd`, `carte/carte.gd`, `partita/partita_carte.gd`, `partita_tattica.gd`, `audio/suoni_materiali.gd`, nuovo `tests/prova_area_carico.gd`
+- **Test**: 23 prove headless e `prova_comandi` a schermo senza errori. Equilibrio tra computer: 300 partite, blu 51%, rossi 49%; i rossi passano dalla zona in 27 partite su 100
+- **Da provare**: se il cassone e una strada che vale il rischio, se la zona si legge bene col lampione spento, il volume della claymore
+- **Note/rischi**: NOT VERIFIED: FPS su grafica integrata e ascolto. Mandare solo 1, 2 o 3 soldati ad aggirare e stato provato e scartato: la squadra divisa perdeva 6 volte su 10. Il computer non sa ancora scegliere il cassone in base a cosa succede: lo decide a inizio partita. Difetto gia presente prima: chiudendo il gioco nei primissimi secondi di una partita puo restare appeso (visto solo qui su Linux, da controllare su Windows)
+
 ### 2026-12-23 16:05 - Riparata la build: menu radio nel launcher
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/fix-build-menu-radio`
