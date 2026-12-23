@@ -13,9 +13,12 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Nicholas (con Claude) | Cadute fisiche e pozze diverse: `prova-luca/operatori/` `corpo.gd` (nuovo), `pedina.gd`, `scheletro.gd`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`; `effetti/sangue.gd`, `sangue.gdshader`, `texture/sangue.png`; `strumenti/sangue_texture.py`; `carte/carte.gd` (solo versione); `VERSIONI.md`; `tests/` `prova_cadute.gd` (nuovo), `prova_animazioni.gd`, `prova_ruoli.gd`, `prova_sangue.gd`, `prova_finale.gd` | `claude/cadute` | in corso | ogni arma fa cadere e accusare il colpo in modo diverso. Regole invariate |
 
 
 ## Decisioni prese
+
+- 23/12/2026 Nicholas (in chat a Claude), **cadute**: piu ragdoll, secondo il colpo e l'arma ("ogni arma deve avere anche il modo di uccidere diverso, anche come lo sente il soldato"). Pozze di varie dimensioni, sangue che sgorga.
 
 - 23/12/2026 Nicholas (in chat a Claude), **sangue**: livello "deciso" (non esagerato), ma fatto meglio nelle direzioni, nelle macchie e nelle gocce. Schizzi secondo lo sparo, pozze sotto chi cade, gocce di chi e ferito, impronte.
 
