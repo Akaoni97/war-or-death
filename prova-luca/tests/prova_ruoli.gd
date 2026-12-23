@@ -3,6 +3,7 @@ extends SceneTree
 var bad := 0
 func ok(n: String, v: bool) -> void:
 	if not v: bad += 1; print("ERRORE ", n)
+func testa(p: Pedina) -> float: return (p.fig.transform * p.ossa.get_bone_global_pose(Scheletro.HEAD).origin).y
 func _init() -> void: _run()
 func _run() -> void:
 	await process_frame
@@ -18,7 +19,7 @@ func _run() -> void:
 		ok("riposo deformato di %.3f, ruolo %d" % [storto, role], storto < 0.02)
 		for k in ["ready", "aim", "kneel"]: _mani(p, p._pose[k], k)
 		for i in 20: _mani(p, Scheletro.corsa(i / 20.0), "corsa %d" % i)
-		_mani(p, Scheletro.cedimento(), "cedimento"); _mani(p, Scheletro.a_terra(), "a terra"); p.ossa.applica(p._ora)
+		p.ossa.applica(p._ora)
 		p.rest(board); ok("accanto a un riparo si inginocchia", p.posa == "kneel")
 	await create_timer(0.8).timeout
 	for p in ps: ok("fermo in ginocchio", not p.is_processing() and p.ossa.get_bone_global_pose(Scheletro.PEL).origin.y < 0.6)
@@ -27,10 +28,10 @@ func _run() -> void:
 	await create_timer(0.8).timeout; ok("dopo la corsa si ferma", not a.is_processing() and a._corsa == 0.0)
 	a.pose("aim_m"); await create_timer(0.4).timeout; ok("rinculo", a._rinculo > 0 or a._spari > 0); a.rest(board); a.hp -= 1; ok("accusa il colpo", a._colpito > 0)
 	await create_timer(0.8).timeout; ok("dopo il colpo si ferma", not a.is_processing())
-	a.hp = 0; await a.die(); ok("caduto: sparisce sdraiato", not a.visible and is_equal_approx(a.fig.rotation.x, -PI / 2))
+	a.hp = 0; await a.die(); ok("caduto: sparisce sdraiato", not a.visible and a.corpo.caduto and testa(a) < 0.35)
 	# rianimato (bozza carte): torna in piedi
 	a.visible = true; a.position = Mappa.at(a.cell); a.face(Vector2i(1, 0)); a.rest(board); await create_timer(0.8).timeout
-	ok("si rialza", absf(a.fig.rotation.x) < 0.01 and a.ossa.get_bone_global_pose(Scheletro.HEAD).origin.y > 1.4)
+	ok("si rialza", absf(a.fig.rotation.x) < 0.01 and a.ossa.get_bone_global_pose(Scheletro.HEAD).origin.y > 1.4 and a.corpo == null and a._base.visible)
 	print("modelli ", seen.size(), " | ERRORI ", bad); quit(mini(bad, 1))
 func _mani(p: Pedina, posa: Scheletro.Posa, n: String) -> void:
 	p.ossa.applica(posa); var g := p.ossa.g; var arma := p.ossa.get_bone_global_pose(Scheletro.ARMA)

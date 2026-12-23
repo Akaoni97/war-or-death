@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.37 - 23/12/2026 - ogni arma uccide a modo suo
+
+- **Cadute fisiche**: il corpo cade davvero, sbatte contro muri e casse e non finisce mai uguale. Il cecchino sbatte via di netto, il Pesante fa barcollare e crollare, l'assalto fa arretrare e piegare, le carabine mettono in ginocchio, gli scoppi sollevano da terra.
+- Anche chi resta vivo accusa ogni proiettile in modo diverso.
+- **Sangue che sgorga** a fiotti dalla ferita. Pozze di cinque forme e di tante misure.
+- Chi si puo rianimare resta dov'e caduto e si rialza da li. Regole uguali a prima.
+
 ## v0.36 - 23/12/2026 - il sangue
 
 - **Schizzi secondo lo sparo**: vanno dalla parte opposta a chi ha sparato, a terra, sui muri e sulle casse. Cecchino lungo e stretto, Pesante largo, granata tutto intorno.

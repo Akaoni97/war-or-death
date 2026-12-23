@@ -82,6 +82,46 @@ func applica(p: Posa) -> void:
 		_metti(FTL + i * 3, e, Basis(p.pie_q[i]))
 
 
+# --- il corpo che cade (corpo.gd)
+
+## Dove stanno i punti del corpo a riposo, in metri del modello, nell'ordine di Corpo.
+func punti_a_riposo() -> PackedVector3Array:
+	return PackedVector3Array([g[J_ANL], g[J_ANR], _pancia(), g[J_SPL], g[J_SPR], g[J_COLLO], g[J_COLLO] + Vector3(0, 0.17, 0.02), g[J_GOL], g[J_POL], g[J_GIL], g[J_CAL], g[J_GOR], g[J_POR], g[J_GIR], g[J_CAR], g[J_ARMA], g[J_ARMA] + g[J_GZ].normalized() * CANNA_LUNGA])
+
+const CANNA_LUNGA := 0.60
+func _pancia() -> Vector3: return g[J_VITA].lerp(g[J_COLLO], 0.28)
+
+## Dove stanno adesso, con le ossa come sono.
+func punti() -> PackedVector3Array:
+	var r := punti_a_riposo(); var di := [PEL, PEL, CHS, CHS, CHS, CHS, HEAD, FL, FL, SL, FTL, FR, FR, SR, FTR, ARMA, ARMA]
+	for i in r.size(): r[i] = get_bone_pose(di[i]) * (get_bone_rest(di[i]).affine_inverse() * r[i])
+	return r
+
+func arma_su() -> Vector3: return get_bone_pose(ARMA).basis * g[J_GY]
+
+static func _terna(lato: Vector3, su: Vector3) -> Basis: var y := su.normalized(); var x := (lato - y * lato.dot(y)).normalized(); return Basis(x, y, x.cross(y))
+
+## Mette le ossa dove dicono i punti di un Corpo. suolo: altezza del pavimento, sotto cui le punte dei piedi non vanno.
+func da_punti(p: PackedVector3Array, su_arma: Vector3, suolo: float) -> void:
+	var r := punti_a_riposo(); var mr := (r[0] + r[1]) / 2; var m := (p[0] + p[1]) / 2
+	var pb := _terna(p[0] - p[1], p[2] - m) * _terna(r[0] - r[1], r[2] - mr).transposed(); _metti(PEL, m + pb * (g[J_PEL] - mr), pb)
+	var cb := _terna(p[3] - p[4], p[5] - p[2]) * _terna(r[3] - r[4], r[5] - r[2]).transposed(); _metti(CHS, p[2] + cb * (g[J_VITA] - _pancia()), cb)
+	var hb := _terna(cb.x, p[6] - p[5]) * _terna(Vector3.RIGHT, r[6] - r[5]).transposed(); _metti(HEAD, p[5], hb)
+	var gz := (p[16] - p[15]).normalized(); var gy := (su_arma - gz * su_arma.dot(gz)).normalized(); _metti(ARMA, p[15], Basis(gy.cross(gz), gy, gz) * Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized().transposed())
+	for i in 2:
+		var s := 3 + i; var e := 7 + i * 4; _segmenti(i * 2, AL + i * 2, p[s], p[e], p[e + 1], cb * POLO_GOMITO[i])
+		var k := 9 + i * 4; var sb := _segmenti(4 + i * 2, TL + i * 3, p[i], p[k], p[k + 1], pb.z)
+		var fb := sb; var punta := fb * Vector3(0, -0.06, 0.17)   # la punta del piede non entra nel pavimento
+		if p[k + 1].y + punta.y < suolo + 0.03: var giu := Vector3(punta.x, 0, punta.z); var h := clampf(suolo + 0.03 - p[k + 1].y, -0.17, 0.17); giu = giu.normalized() * sqrt(maxf(0.0001, punta.length_squared() - h * h)) if giu.length() > 0.01 else Vector3(0.18, 0, 0); fb = Basis(Quaternion(punta.normalized(), (giu + Vector3(0, h, 0)).normalized())) * fb
+		_metti(FTL + i * 3, p[k + 1], fb)
+
+func _segmenti(k: int, osso: int, a: Vector3, m: Vector3, c: Vector3, polo: Vector3) -> Basis:
+	var u := (c - a).normalized(); var piega := m - a - u * (m - a).dot(u); var h := piega.length(); polo = (polo - u * polo.dot(u)).normalized()
+	var n := u.cross((piega / maxf(h, 0.0001)).lerp(polo, 1.0 - smoothstep(0.01, 0.06, h)))   # arto teso: il verso lo da il corpo
+	if n.length() < 0.001: n = u.cross(polo)
+	n = n.normalized(); _metti(osso, a, _asse(m - a, n) * _arto0[k].transposed()); var b := _asse(c - m, n) * _arto0[k + 1].transposed(); _metti(osso + 1, m, b); return b
+
+
 # --- pose
 
 static func riposo() -> Posa: return Posa.new()
@@ -115,18 +155,6 @@ static func corsa(f: float) -> Posa:
 			p.pie[i] = Vector3(x, 0.105 + 0.09 * (1 - s) + 0.30 * sin(PI * pow(s, 0.75)), lerpf(-PASSO, PASSO, e)); p.pie_q[i] = giro(lerpf(42, -14, e) + 30 * sin(PI * s) * (1 - s))
 		p.polo[i] = Vector3(x, 0, 1)
 	p.arma += Vector3(0.012 * o, 0.012 * cos(f * 2 * TAU), 0); return p
-
-## Le ginocchia cedono.
-static func cedimento() -> Posa:
-	var p := Posa.new(); p.pel = Vector3(0.03, 0.62, -0.06); p.pel_q = giro(-8, 10, 4); p.chs_q = giro(16, 16, 8); p.head_q = giro(24, 6, 10)
-	p.pie_q = [giro(12), giro(24)]; p.arma += Vector3(0, -0.06, 0); return p
-
-## A terra sulla schiena. E scritta "in piedi": chi la usa ruota il modello di -90 gradi, quindi qui Z e l'altezza e Y va verso la testa.
-static func a_terra() -> Posa:
-	var p := Posa.new(); p.pel = Vector3(0, 0.38, 0.17); p.pel_q = giro(-3, 5, 3); p.chs_q = giro(9, -6, 5); p.head_q = giro(2, 24, 8)
-	p.pie = [Vector3(0.24, -0.40, 0.09), Vector3(-0.17, -0.17, 0.09)]; p.pie_q = [giro(32, 30), giro(55, -15)]; p.polo = [Vector3(0.5, 0, 0.8), Vector3(-0.35, 0, 1)]
-	# arma di traverso sul petto
-	p.arma += Vector3(-0.01, 0.0, 0.10); p.arma_q = Quaternion(Vector3(0.40, -0.36, 0.84).normalized(), Vector3(0.62, -0.76, 0.12).normalized()); return p
 
 ## Lancio con la sinistra, la destra tiene l'arma bassa: caricato, rilascio, fine del gesto.
 static func lancio(k: int) -> Posa:

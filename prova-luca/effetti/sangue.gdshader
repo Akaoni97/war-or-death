@@ -9,7 +9,7 @@ uniform int chi = 1;
 varying vec3 wp; varying float muro; varying vec3 dati;   // quanto si e allargata, quanto e piena, quanto e secca
 void vertex() {
 	int c = int(INSTANCE_CUSTOM.x + 0.5); int r = c & 31; float eta = ora - INSTANCE_CUSTOM.y;
-	if (r < 4) UV = (UV + vec2(float(r), 0.0)) / vec2(4.0, 2.0); else { r -= 4; UV = (UV + vec2(float(r % 8), 2.0 + float(r / 8))) / vec2(8.0, 4.0); }
+	if (r < 4 || r > 19) UV = (UV + vec2(float(r % 4), r < 4 ? 0.0 : 2.0)) / vec2(4.0, 3.0); else { r -= 4; UV = (UV + vec2(float(r % 8), 2.0 + float(r / 8))) / vec2(8.0, 6.0); }
 	float su = clamp(eta / max(INSTANCE_CUSTOM.z, 0.001), 0.0, 1.0); dati = vec3(1.0 - pow(1.0 - su, 2.2), INSTANCE_CUSTOM.w, smoothstep(8.0, 70.0, eta));
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	muro = 1.0 - abs(normalize(MODEL_NORMAL_MATRIX * NORMAL).y);

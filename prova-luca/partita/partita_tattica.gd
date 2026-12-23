@@ -206,6 +206,8 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			var dove := Mappa.at(e.to) if su or clay else Mappa.at(e.celle[0]); rig.look(dove)
 			if clay: suoni.suona("mat_claymore", dove); effetti.esplosione(dove); rig.scossa(0.8)
 			else: suoni.suona("mat_filo", dove); effetti.polvere(dove, 1.2); rig.scossa(0.3)
+			if su: _colpito_da(e.unit, "scoppio" if clay else "sfinito", Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) if clay else Vector3.ZERO, e.damage)
+			if p.hp > 0 and p.hp <= e.damage: _muore_ora(e.unit)
 			p.hp -= e.damage; scudi[e.unit] -= e.absorbed
 			if su: _parato = e.absorbed; _pop(p.position, "-%d" % e.damage, ROSSO); _parato = 0
 			if su and e.damage > 0:

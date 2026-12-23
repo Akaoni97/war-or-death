@@ -20,7 +20,7 @@ func _run() -> void:
 		ok(n + ": torna a riposo", ps.all(func(p: Pedina) -> bool: return p.posa == "ready" and p._ora.libera < 0.001 and not p.is_processing()))
 	var p := ps[1]; p.lancia(); await create_timer(0.1).timeout; await p.step(Vector2i(1, 1), true); p.rest(board); await create_timer(0.8).timeout; ok("camminare interrompe il gesto", p.posa == "ready" and p._gesto == null)
 	p.lancia(); p.hp = 0; await p.die(); ok("chi cade non finisce il gesto", p.posa == "morto" and not p.visible)
-	p.visible = true; p.position = Mappa.at(p.cell); p.fig.rotation.x = -PI / 2; p.hp = 2; p.face(Vector2i(0, 1)); p.rest(board); await create_timer(0.15).timeout; ok("rianimato: si sta rialzando", p._pitch < -0.1 and p._pitch > -PI / 2); await create_timer(0.8).timeout; ok("rianimato: in piedi", absf(p._pitch) < 0.01 and testa(p).origin.y > 1.4 and p.posa == "ready")
+	p.visible = true; p.position = Mappa.at(p.cell); p.steso([] as Array[AABB]); p.hp = 2; p.face(Vector2i(0, 1)); p.rest(board); await create_timer(0.15).timeout; ok("rianimato: si sta rialzando", p._alza and testa(p).origin.y < 1.3); await create_timer(0.8).timeout; ok("rianimato: in piedi", not p._alza and testa(p).origin.y > 1.4 and p.posa == "ready")
 	p.visible = false; p.lancia(); ok("chi non si vede non fa gesti", p.posa == "ready")
 	for x in ps: x.free()
 	# in partita: il lancio aspetta il braccio, la fine aspetta l'esultanza

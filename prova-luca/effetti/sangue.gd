@@ -8,12 +8,16 @@ const GRANDI := 140           # pozze e schizzi: le ultime a sparire
 const PICCOLE := 1300
 const VOLO := 220
 const PESO := 9.0
-const T := {ventaglio = 0, stretto = 1, pozza = 2, raggiera = 3, tonde = [4, 5, 6, 7], oblique = [8, 9], strisci = [10, 11], colate = [12, 13], suole = [14, 15], pioggia = 16, pioggia_dritta = [17, 18]}
+const T := {ventaglio = 0, stretto = 1, pozza = 2, raggiera = 3, tonde = [4, 5, 6, 7], oblique = [8, 9], strisci = [10, 11], colate = [12, 13], suole = [14, 15], pioggia = 16, pioggia_dritta = [17, 18], pozze = [2, 20, 21, 22, 23]}
 ## Il colpo secondo l'arma. gocce: in tutta la raffica. apre: quanto si allargano. forte: velocita. schizzo: lunghezza e larghezza di quello che resta a terra.
 const ARMA := {
 	leggera = {gocce = 54, apre = 0.24, forte = 4.4, schizzo = Vector2(1.35, 1.0), largo = true},
 	pesante = {gocce = 74, apre = 0.42, forte = 4.0, schizzo = Vector2(1.35, 1.3), largo = true},
-	precisa = {gocce = 60, apre = 0.10, forte = 6.6, schizzo = Vector2(2.15, 1.2), largo = false}}
+	precisa = {gocce = 60, apre = 0.10, forte = 6.6, schizzo = Vector2(2.15, 1.2), largo = false},
+	carabina = {gocce = 44, apre = 0.19, forte = 4.0, schizzo = Vector2(1.10, 0.85), largo = true}}
+## Quanto e larga la pozza sotto chi muore, da a, e quanto spesso ne ha altre accanto.
+const POZZE := {precisa = {da = 1.15, a = 2.35, altre = 0.30}, pesante = {da = 1.30, a = 2.60, altre = 0.60}, leggera = {da = 0.95, a = 2.10, altre = 0.45}, carabina = {da = 0.75, a = 1.70, altre = 0.35}, scoppio = {da = 0.85, a = 2.10, altre = 0.70}, sfinito = {da = 1.20, a = 2.20, altre = 0.25}}
+const SGORGA := {precisa = 1.25, pesante = 1.0, leggera = 0.8, carabina = 0.65, scoppio = 0.8, sfinito = 0.35}
 const PASSI_SPORCHI := 9
 static var attivo := true     # Impostazioni: "Sangue"
 
@@ -30,6 +34,7 @@ var _np := 0
 var segni := {}               # macchia -> {p, n, quale, su: oggetto su cui sta}
 var _volo: Array = []         # {p, v, da, dura, r, mm}
 var _pozze: Array = []        # {p, r, da, dura, chi}
+var _sgorghi: Array = []      # ferite che buttano
 var _muri: Array[AABB] = []
 var _cose: Array = []
 var _c := RandomNumberGenerator.new()
@@ -57,7 +62,7 @@ func _tanti(mesh: Mesh, n: int, mat: Material, dati: bool) -> MultiMesh:
 func pulisci() -> void:
 	if _mm == null: return
 	for i in GRANDI + PICCOLE: _mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
-	_ng = 0; _np = 0; macchie = 0; _ora = 0.0; _volo.clear(); _pozze.clear(); segni.clear(); ferite.clear(); suole.clear(); _mm.visible_instance_count = 0; _vm.visible_instance_count = 0; set_process(false)
+	_ng = 0; _np = 0; macchie = 0; _ora = 0.0; _volo.clear(); _pozze.clear(); _sgorghi.clear(); segni.clear(); ferite.clear(); suole.clear(); _mm.visible_instance_count = 0; _vm.visible_instance_count = 0; set_process(false)
 
 
 func aggiorna() -> void: visible = attivo
@@ -102,13 +107,45 @@ func scoppio(p: Vector3, centro: Vector3, forza: float, chi: int) -> void:
 	_grande(Vector3(p.x, 0, p.z) + via * 0.22, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), T.raggiera, Vector2(1.25, 1.25), 0.14, 0.9, chi, 0.05)
 
 
-## Chi cade: la pozza esce dal torso e cerca la parte libera. dietro: verso dove cade il corpo. tra: quando tocca terra.
-func cade(p: Vector3, dietro: Vector3, tra: float, chi: int) -> void:
+## Il corpo tocca terra: da li esce la pozza, e cerca la parte libera. p: dov'e il torso. dietro: verso dove e caduto. tra: fra quanto.
+func cade(p: Vector3, dietro: Vector3, tra: float, chi: int, arma := "leggera") -> void:
 	if _mm == null: return
-	var intorno := _vicini(p, 2.4); var q := Vector3(p.x, 0, p.z) + dietro * 0.62
+	var intorno := _vicini(p, 2.4); var q := Vector3(p.x, 0, p.z); var m: Dictionary = POZZE[arma]
 	for i in 16: var g := _c.randf() * TAU; _goccia(q + Vector3(0, 0.12, 0), Vector3(cos(g) * _c.randf_range(0.4, 1.6), _c.randf_range(0.2, 1.1), sin(g) * _c.randf_range(0.4, 1.6)), _raggio() * 0.9, intorno, chi, tra)
-	var r := 1.25 * _c.randf_range(0.92, 1.1); var c := _libero(q, r * 0.33, intorno)
-	_grande(c, dietro.rotated(Vector3.UP, _c.randfn(0, 0.5)), T.pozza, Vector2(r * 1.15, r), 7.0, 1.0, chi, tra + 0.05); _pozze.append({p = c, r = r * 0.32, da = _ora + tra, dura = 7.0, chi = chi})
+	var r := lerpf(m.da, m.a, pow(_c.randf(), 1.3)); _pozza(q, r, intorno, chi, tra)
+	# spesso il sangue trova un'altra strada: una seconda chiazza, piu piccola e piu lenta
+	for i in 2:
+		if _c.randf() < m.altre: var g := _c.randf() * TAU; _pozza(q + Vector3(cos(g), 0, sin(g)) * r * _c.randf_range(0.34, 0.60), r * _c.randf_range(0.28, 0.62), intorno, chi, tra + _c.randf_range(0.6, 2.4))
+
+
+var _ultima := -1            # mai due pozze uguali di fila
+
+func _pozza(q: Vector3, r: float, intorno: Array, chi: int, tra: float) -> void:
+	var k := _c.randi() % T.pozze.size(); if k == _ultima: k = (k + 1) % T.pozze.size()
+	_ultima = k; var c := _libero(q, minf(r * 0.36, 0.62), intorno); var dura := _c.randf_range(3.0, 4.5) + 2.2 * r; var tondo := _c.randf_range(0.72, 1.0)
+	_grande(c, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), T.pozze[k], Vector2(r * 1.15, r * tondo * 1.1), dura, _c.randf_range(0.86, 1.0), chi, tra + 0.05); _pozze.append({p = c, r = r * 0.32, da = _ora + tra, dura = dura, chi = chi})
+
+
+## La ferita butta: a fiotti, col battito, sempre piu piano. Chi cade la porta con se, anche per aria.
+func sgorga(p: Pedina, arma: String, chi: int) -> void:
+	if _mm == null: return
+	_sgorghi.append({chi_e = p, morto = p.posa == "morto", prossimo = _ora, fiotto = 0, forza = SGORGA[arma], chi = chi, giro = _c.randf() * TAU, intorno = _vicini(p.position, 2.2)}); set_process(true)
+
+
+func _butta(g: Dictionary) -> bool:
+	var p: Pedina = g.chi_e
+	if not is_instance_valid(p) or not p.visible or p.position.y < -0.02: return false
+	var c := p.corpo; var cade_ora := c != null and c.morto
+	if not g.morto and cade_ora: return false   # e morto intanto: ci pensa l'altra
+	if g.morto and not cade_ora: return g.fiotto == 0 and _ora - g.prossimo < 1.0
+	var qui := p.position + (c.busto() if c != null else Vector3(0, 0.80, 0)); var f: float = g.forza
+	if cade_ora and not c.caduto:   # in caduta lascia una scia
+		for i in 2: _goccia(qui, Vector3(_c.randfn(0, 0.5), _c.randf_range(0.1, 1.2), _c.randfn(0, 0.5)) * f, _raggio(), g.intorno, g.chi)
+		g.prossimo = _ora + 0.045; return true
+	if f < 0.16: return false
+	g.fiotto += 1; g.giro += _c.randfn(0, 0.5); var via := Vector3(cos(g.giro), 0, sin(g.giro)); var alto := 1.9 if cade_ora else 0.5
+	for i in int(6 + 14 * f): _goccia(qui + Vector3(0, 0.07, 0), (Vector3.UP * alto * _c.randf_range(0.6, 1.1) + via * _c.randf_range(0.2, 0.75) + Vector3(_c.randfn(0, 0.14), 0, _c.randfn(0, 0.14))) * sqrt(f), _raggio() * 1.05, g.intorno, g.chi, _c.randf() * 0.16)
+	g.forza = f * 0.74; g.prossimo = _ora + 0.46 + 0.05 * g.fiotto; return true
 
 
 ## Un passo da una casella all'altra. perde: ferita aperta. visto: se no si contano solo i passi.
@@ -170,12 +207,18 @@ func _vicini(p: Vector3, raggio: float) -> Array:
 	var b := AABB(Vector3(p.x - raggio, -0.1, p.z - raggio), Vector3(raggio * 2, 3.5, raggio * 2)); var m: Array[AABB] = _muri.filter(func(x: AABB) -> bool: return x.intersects(b)); return [m, _cose.filter(func(x: Array) -> bool: return x[0].visible and x[2].intersects(b))]
 
 
+## Le scatole contro cui puo cadere un corpo.
+func ingombri(p: Vector3) -> Array[AABB]:
+	var v := _vicini(p, 1.8); var out: Array[AABB] = v[0].duplicate(); for c in v[1]: out.append(c[2])
+	return out
+
+
 # --- le macchie
 
 func _metti(i: int, p: Vector3, n: Vector3, verso: Vector3, quale: int, mis: Vector2, dura: float, piena: float, chi: int, fra: float, su: Variant) -> void:
 	var x := verso - n * verso.dot(n); x = x.normalized() if x.length() > 0.001 else (Vector3.RIGHT if absf(n.y) > 0.8 else Vector3.UP.cross(n).normalized())
 	_mm.set_instance_transform(i, Transform3D(Basis(x * mis.x, n.cross(x) * mis.y, n), p + n * (0.011 + 0.0012 * (float(i) / (GRANDI + PICCOLE))))); _mm.set_instance_custom_data(i, Color(quale + 32 * chi, _ora + fra, dura, piena))
-	segni[i] = {p = p, n = n, quale = quale, su = su}
+	segni[i] = {p = p, n = n, quale = quale, su = su, mis = mis}
 	macchie += 1; _mm.visible_instance_count = GRANDI + mini(_np, PICCOLE); set_process(true)
 
 
@@ -185,7 +228,7 @@ func _piccola(p: Vector3, n: Vector3, verso: Vector3, quale: int, mis: Vector2, 
 
 ## A terra. Si stringe se di lato c'e un muro.
 func _grande(p: Vector3, verso: Vector3, quale: int, mis: Vector2, dura: float, piena: float, chi: int, fra := 0.0) -> void:
-	if quale != T.pozza:
+	if quale not in T.pozze:
 		var intorno := _vicini(p, 1.6); var lato := verso.cross(Vector3.UP).normalized(); var c := p + Vector3(0, 0.06, 0)
 		for s: float in [1.0, -1.0]:
 			var o := Danni.tra(c, c + lato * s * mis.y * 0.36, intorno[0], intorno[1])
@@ -223,7 +266,9 @@ func _cede(dove: Vector3) -> void:
 
 
 func _process(dt: float) -> void:
-	_ora += dt; _mat.set_shader_parameter("ora", _ora); var n := 0; var restano: Array = []
+	_ora += dt; _mat.set_shader_parameter("ora", _ora); var n := 0; var ancora: Array = []
+	for g in _sgorghi: if _ora < g.prossimo or _butta(g): ancora.append(g)
+	_sgorghi = ancora; var restano: Array = []
 	for g in _volo:
 		var t: float = _ora - g.da
 		if t > g.dura: continue

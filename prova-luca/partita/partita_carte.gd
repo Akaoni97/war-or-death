@@ -124,7 +124,7 @@ func _corpi() -> void:
 	for p in pieces:
 		if p.hp > 0: continue
 		p.visible = b.get_unit(p.unit_id) in salvabili
-		if p.visible: p.position = Mappa.at(p.cell); p.ring.visible = false; p.fig.rotation.x = -PI / 2
+		if p.visible: p.position = Mappa.at(p.cell); p.steso(sangue.ingombri(p.position))
 
 
 func _select(id: int) -> void: in_uso = -1; super(id)
@@ -173,6 +173,8 @@ func _play(events: Array[Dictionary]) -> void:
 			"hurt":
 				if seen: _ag().suona("impatto_operatore", pieces[e.unit].position, rig.goal, -2.0)
 				if seen and e.damage > 0 and pieces[e.unit].visible: _sanguina(e)
+				if pieces[e.unit].visible: _sentito(e)
+				if pieces[e.unit].hp > 0 and pieces[e.unit].hp <= e.damage: _muore_ora(e.unit)
 				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
 				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
 			"drew": if seen: _ag().suona("carta"); _refresh(); _mostra(e.id, battle.get_unit(e.unit).role, "TROVATA"); await get_tree().create_timer(0.7).timeout
@@ -193,6 +195,17 @@ func _play(events: Array[Dictionary]) -> void:
 
 
 var _centro_scoppio := Vector3.INF   # l'ultima granata o l'ultimo barile
+
+func _resta(id: int) -> bool: return battle.get_unit(id) in (battle as BattagliaCarte).a_terra(id / 5)
+
+
+## Scoppi e ferite: verso dove spinge, e come lo sente.
+func _sentito(e: Dictionary) -> void:
+	var p := pieces[e.unit]
+	if e.has("causa"): _colpito_da(e.unit, "sfinito", Vector3.ZERO, e.damage); return
+	var via := (p.position - _centro_scoppio) * Vector3(1, 0, 1) if _centro_scoppio.is_finite() else Vector3.ZERO
+	_colpito_da(e.unit, "scoppio", via.normalized() if via.length() > 0.2 else Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU), e.damage)
+
 
 func _sanguina(e: Dictionary) -> void:
 	var p := pieces[e.unit].position; sangue.scoppio(p, _centro_scoppio if _centro_scoppio.is_finite() else p, e.damage / 3.0, _chi_vede(e.unit)); sangue.ferite[e.unit] = 1.0

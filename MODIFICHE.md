@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 19:30 - Cadute fisiche per ogni arma, pozze diverse, sangue che sgorga (v0.37)
+**Per:** Nicholas ("ogni arma deve avere praticamente anche il modo di uccidere diverso, anche come lo sente il soldato")
+- Nuovo `operatori/corpo.gd`: 17 punti con un peso legati da ossa e giunti. Da vivo i muscoli lo tengono in posa (accusa il colpo), da morto cedono. Come cade ogni arma e nella tabella `MODI`, come la sente chi resta vivo in `ACCUSA`: per cambiare una caduta bastano quei numeri. Fatto a mano, non con la fisica del motore: fluido al rallentatore, uguale su tutte le mappe, circa 0,6 ms a fotogramma per corpo e zero da fermo.
+- `scheletro.gd`: `da_punti` mette le ossa dove dice il corpo. Tolte le pose finte `cedimento` e `a_terra`. `pedina.gd`: `accusa`, `die(resta, arma, verso, ostacoli, affonda)`, `steso`, segnale `a_terra`.
+- `partita/*.gd`: si cade quando arriva l'ultimo proiettile, non mezzo secondo dopo. Chi si puo rianimare non affonda piu. Chi spara dal buio non lascia un verso nemmeno nella caduta.
+- `sangue.gd`: quattro pozze nuove, misura secondo l'arma, a volte piu chiazze insieme; `sgorga` per i fiotti. La texture ora e 2048x1536.
+- Corretto: il rallentatore per le cadute normali si tirava a sorte due volte, quindi usciva piu spesso di una volta su quattro.
+- Provato: tutte le prove, piu la nuova `tests/prova_cadute.gd`. **Da provare a mano**: FPS su grafica integrata, eseguibile Windows, Cittadina e Tavola a occhio.
+
 ### 2026-12-23 18:36 - Il sangue, livello "deciso" (v0.36)
 **Per:** Nicholas ("deciso, pero fatto meglio, sia direzioni che come macchie, che gocce")
 - `effetti/sangue.gd` + `sangue.gdshader`: ogni goccia vola con la sua parabola e macchia dove arriva (terra, muro, oggetto), allungata secondo l'angolo. Tutte le macchie sono un disegno solo, le gocce in volo un altro. Disegni fatti da `strumenti/sangue_texture.py`, niente di esterno.

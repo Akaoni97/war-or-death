@@ -1,6 +1,6 @@
 """Macchie di sangue (effetti/texture/sangue.png). Uso: python sangue_texture.py ../effetti/texture/sangue.png
 Rosso: altezza del sangue, 0 fuori. Lo shader abbassa una soglia e la macchia si allarga da li. Verde: grana, per bordi e tono.
-2048x1024: sopra 4 riquadri grandi da 512, sotto 16 piccoli da 256. Tutto cio che ha un verso viaggia verso destra."""
+2048x1536: sopra 4 riquadri grandi da 512, in mezzo 16 piccoli da 256, sotto altre 4 pozze da 512. Tutto cio che ha un verso viaggia verso destra."""
 import sys
 import numpy as np
 from PIL import Image
@@ -54,13 +54,53 @@ def raggiera(seme):
     return f.esce()
 
 
+def _stesa(f, macchie, soglia, seme, grana=.16):
+    """Somma di cumuli morbidi: dove si toccano si fondono, come un liquido."""
+    q = np.zeros_like(f.h)
+    for x, y, s, k in macchie: q += k * np.exp(-((f.X - x) ** 2 + (f.Y - y) ** 2) / (2 * s * s))
+    q = q / q.max() * (1 + grana * nube(f.n, 10, seme + 7) + .07 * nube(f.n, 30, seme + 8)); f.h = np.clip((q - soglia) / (1 - soglia), 0, 1) ** .75
+
+
+def _briciole(f, n, da, a, grandi=.020):
+    for i in range(n): g = f.r.uniform(0, 6.28); d = f.r.uniform(da, a); f.goccia(np.cos(g) * d, np.sin(g) * d, f.r.uniform(.008, grandi), g, f.r.uniform(1, 1.6), .4)
+
+
 def pozza(seme):
     """Si allarga per lobi, come l'acqua che trova la strada."""
-    f = Foglio(512, seme, .07); r = f.r; q = np.zeros_like(f.h)
-    for i in range(12): a = r.uniform(0, 6.28); d = 0 if i == 0 else r.uniform(.22, .62); s = .26 if i == 0 else r.uniform(.09, .20); q += np.exp(-(((f.X - np.cos(a) * d) ** 2 + (f.Y - np.sin(a) * d) ** 2) / (2 * s * s))) * (1 if i == 0 else .60)
-    q = q / q.max() * (1 + .16 * nube(f.n, 10, seme + 7) + .07 * nube(f.n, 30, seme + 8)); f.h = np.clip((q - .17) / .83, 0, 1) ** .75
-    for i in range(9): a = r.uniform(0, 6.28); d = r.uniform(.55, .80); f.goccia(np.cos(a) * d, np.sin(a) * d, r.uniform(.008, .020), a, r.uniform(1, 1.4), .4)
-    return f.esce()
+    f = Foglio(512, seme, .07); r = f.r; m = [(0, 0, .26, 1)]
+    for i in range(11): a = r.uniform(0, 6.28); d = r.uniform(.22, .62); m.append((np.cos(a) * d, np.sin(a) * d, r.uniform(.09, .20), .60))
+    _stesa(f, m, .17, seme); _briciole(f, 9, .55, .80); return f.esce()
+
+
+def pozza_lunga(seme):
+    """Il pavimento pende: la pozza si allunga, storta, con un dito che va piu avanti."""
+    f = Foglio(512, seme, .10); r = f.r; m = []; y = 0
+    for i in range(9): x = -.62 + .13 * i; y += r.normal(0, .055); m.append((x, y, .15 * (1 - .05 * i) * r.uniform(.75, 1.2), .95 - .06 * i))
+    for i in range(6): x = r.uniform(-.5, .3); m.append((x, r.choice([-1, 1]) * r.uniform(.14, .26), r.uniform(.05, .10), .5))
+    for k in range(7): m.append((.44 + .05 * k, y + .03 * np.sin(k), .062 - .004 * k, .40 - .02 * k))
+    _stesa(f, m, .17, seme, .16); _briciole(f, 7, .60, .85); return f.esce()
+
+
+def pozza_piena(seme):
+    """Compatta, bordo quasi liscio con poche rientranze: tanto sangue in un punto solo."""
+    f = Foglio(512, seme, .06); r = f.r; m = [(0, 0, .36, 1)]
+    for i in range(7): a = r.uniform(0, 6.28); m.append((np.cos(a) * .36, np.sin(a) * .36, r.uniform(.14, .22), .38))
+    _stesa(f, m, .24, seme, .09); _briciole(f, 5, .78, .88, .014); return f.esce()
+
+
+def pozza_rotta(seme):
+    """Chiazze vicine che si sono toccate solo in parte, con isole e buchi asciutti."""
+    f = Foglio(512, seme, .08); r = f.r; m = []
+    for i in range(17): a = r.uniform(0, 6.28); d = .70 * np.sqrt(r.uniform(0, 1)); m.append((np.cos(a) * d, np.sin(a) * d, r.uniform(.07, .17) * (1.15 - .4 * d), r.uniform(.6, 1)))
+    _stesa(f, m, .30, seme, .34); _briciole(f, 26, .45, .88, .030); return f.esce()
+
+
+def pozza_rivolo(seme):
+    """Una pozza da cui scappa un rivolo sottile che gira, si assottiglia e finisce."""
+    f = Foglio(512, seme, .07); r = f.r; m = [(-.30, -.12, .22, 1)]; x, y, d = -.12, .0, .55
+    for i in range(8): a = r.uniform(0, 6.28); e = r.uniform(.15, .36); m.append((-.30 + np.cos(a) * e, -.12 + np.sin(a) * e, r.uniform(.07, .15), .62))
+    for k in range(22): x += .042 * np.cos(d); y += .042 * np.sin(d); d = d * .92 + r.normal(0, .26); m.append((x, y, .044 * (1 - .022 * k) * r.uniform(.8, 1.3), .42 - .009 * k))
+    _stesa(f, m, .16, seme, .14); _briciole(f, 10, .5, .85); return f.esce()
 
 
 def tonda(seme, punte, attorno, corpo=.60):
@@ -111,5 +151,6 @@ def striscia(seme):
 grandi = [ventaglio(11, .27, 430, 9), ventaglio(12, .115, 380, 12), pozza(5), raggiera(14)]
 piccole = [tonda(21, 0, 0, .74), tonda(22, 13, 5, .62), tonda(23, 19, 12, .52), tonda(24, 9, 2, .70), obliqua(25, 2.2, 3), obliqua(26, 2.2, 6), obliqua(27, 4.5, 4), obliqua(28, 4.5, 8),
            colata(29, 5), colata(30, 8), suola(31), suola(37), pioggia(33, 60, False), pioggia(34, 80, True), pioggia(35, 34, True), striscia(36)]
-h = np.vstack([np.hstack(grandi), np.hstack(piccole[:8]), np.hstack(piccole[8:])]); g = np.clip(.5 + .32 * nube(2048, 90, 1)[:1024] + .25 * nube(2048, 260, 2)[:1024], 0, 1)
+altre = [pozza_lunga(41), pozza_piena(42), pozza_rotta(43), pozza_rivolo(44)]
+h = np.vstack([np.hstack(grandi), np.hstack(piccole[:8]), np.hstack(piccole[8:]), np.hstack(altre)]); g = np.clip(.5 + .32 * nube(2048, 90, 1)[:1536] + .25 * nube(2048, 260, 2)[:1536], 0, 1)
 Image.fromarray((np.dstack([h, g, np.zeros_like(h)]) * 255).astype('uint8')).save(sys.argv[1], optimize=True)

@@ -16,10 +16,11 @@ var raffica: Array = [3, 0.09]
 var grosso := 1.0
 var unit_id: int
 var cell: Vector2i
-## Se scende e l'operatore e vivo, accusa il colpo.
+signal a_terra(dove: Vector3)   # il busto tocca il pavimento
+## Se scende e l'operatore e vivo, accusa il colpo. Se glielo ha gia dato accusa(), basta quello.
 var hp := Unit.MAX_HP:
 	set(v):
-		if v < hp and v > 0 and _vivo(): _colpito = 1.0; set_process(true)
+		if v < hp and v > 0 and _vivo() and corpo == null and posa != "morto": _colpito = 1.0; set_process(true)
 		hp = v
 var fig := MeshInstance3D.new()
 var ring := MeshInstance3D.new()
@@ -34,7 +35,10 @@ var _t := 1.0
 var _dur := 0.2
 var _yaw := 0.0
 var _yaw_meta := 0.0
-var _pitch := 0.0
+var corpo: Corpo             # quando c'e, comanda lui (corpo.gd)
+var _base := MeshInstance3D.new()
+var _quanto := 0.0           # quanto si vede il corpo rispetto alla posa
+var _steso: Array[Transform3D] = []   # le ossa a terra, da cui ci si rialza
 var _corre := false
 var _corsa := 0.0            # quanto si vede la corsa, da 0 a 1
 var _fase := 0.0
@@ -43,7 +47,6 @@ var _colpito := 0.0
 var _rinculo := 0.0
 var _mira_da := -1.0
 var _spari := 0
-var _cade := false
 var _alza := false           # si rialza da terra
 var _riposo := "ready"       # posa a cui tornare dopo un gesto
 var _gesto: Tween
@@ -58,10 +61,10 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa)
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
 	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
-	fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
+	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
 	_ora = _pose.ready; _a = _ora; _da = _ora; ossa.applica(_ora)
-	var b := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; b.mesh = c; b.position.y = 0.025
+	var b := _base; var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; b.mesh = c; b.position.y = 0.025
 	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.03, 0.032, 0.036); bm.roughness = 0.4; b.material_override = bm; add_child(b)
 	var t := TorusMesh.new(); t.inner_radius = 0.365; t.outer_radius = 0.41; t.rings = 32; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.6; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 1.6); add_child(ring)
 	face(Vector2i(1, 0) if u.team == 0 else Vector2i(-1, 0)); _yaw = _yaw_meta; _orienta(); set_process(false)
@@ -73,13 +76,16 @@ func _vivo() -> bool: return is_inside_tree() and is_visible_in_tree() and _ora 
 
 ## p: "ready", "aim" o "kneel" (accetta anche i vecchi nomi con _m)
 func pose(p: String) -> void:
-	var da_terra := posa == "morto" and _pitch < -0.1 and _vivo()
-	_ferma_gesto(); posa = p.trim_suffix("_m"); _corre = false; _cade = false; _alza = da_terra
+	var da_terra := posa == "morto" and corpo != null and _vivo()
+	if posa == "morto": _base.scale = Vector3.ONE; _base.visible = true
+	if da_terra: _steso.clear(); for i in 14: _steso.append(ossa.get_bone_pose(i))
+	if posa == "morto" or p.trim_suffix("_m") != "ready": corpo = corpo if corpo != null and not corpo.morto else null
+	_ferma_gesto(); posa = p.trim_suffix("_m"); _corre = false; _alza = da_terra
 	_mira_da = 0.0 if posa == "aim" else -1.0; _spari = 0
 	if da_terra:   # prima in ginocchio, poi su
-		_da = Scheletro.a_terra(); _ora = _da; _vai(_pose.kneel, 0.42); var fine: Scheletro.Posa = _pose[posa]
-		_gesto = create_tween(); _gesto.tween_interval(0.43); _gesto.tween_callback(func() -> void: _alza = false; _pitch = 0.0; _vai(fine, 0.25)); return
-	_pitch = 0.0; _vai(_pose[posa], {ready = 0.22, aim = 0.2, kneel = 0.28}[posa])
+		_ora = _pose.kneel; _vai(_pose.kneel, 0.5); var fine: Scheletro.Posa = _pose[posa]
+		_gesto = create_tween(); _gesto.tween_interval(0.52); _gesto.tween_callback(func() -> void: _alza = false; _vai(fine, 0.25)); return
+	_vai(_pose[posa], {ready = 0.22, aim = 0.2, kneel = 0.28}[posa])
 
 func _ferma_gesto() -> void:
 	if _gesto != null: _gesto.kill(); _gesto = null
@@ -107,11 +113,11 @@ func _vai(p: Scheletro.Posa, dur: float) -> void:
 
 func face(d: Vector2i) -> void:
 	_yaw_meta = atan2(d.x, d.y)
-	if posa != "morto": _pitch = 0.0   # chi e a terra resta steso finche non si rialza
+	if posa == "morto": return   # chi e a terra resta com'e finche non si rialza
 	if not _vivo(): _yaw = _yaw_meta
 	_orienta(); set_process(true)
 
-func _orienta() -> void: fig.basis = (Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch)).scaled(Vector3.ONE * _size)
+func _orienta() -> void: fig.basis = Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * _size)
 
 ## A riposo: in ginocchio se accanto c'e un riparo, altrimenti in piedi.
 func rest(board: Board) -> void:
@@ -128,27 +134,76 @@ func step(to: Vector2i, animate: bool) -> void:
 	await tw.finished
 	_attesa = 0.08   # se non arriva subito un altro passo, si ferma
 
-## resta: quanto rimane a terra prima di sparire.
-func die(resta := 0.95) -> void:
-	_ferma_gesto(); ring.visible = false; posa = "morto"; _corre = false; _mira_da = -1.0; _vai(Scheletro.cedimento(), 0.2)
-	var tw := create_tween(); _caduta = tw; tw.tween_interval(0.16); tw.tween_callback(func() -> void: _cade = true; _vai(Scheletro.a_terra(), 0.36))
-	tw.tween_interval(resta); tw.tween_property(self, "position:y", -0.5, 0.5)
-	await tw.finished; visible = false
+# --- quando comanda il corpo (corpo.gd)
+
+## Un proiettile o una scheggia arriva e il soldato lo sente. dir: verso cui viaggia; ZERO se non si deve sapere da dove.
+func accusa(dir: Vector3, arma: String, ostacoli: Array[AABB]) -> void:
+	if not _vivo() or posa == "morto" or _alza: return
+	if corpo == null: _nasce(ostacoli)
+	corpo.colpo(_o_indietro(dir), arma); _colpito = 0.0; set_process(true)
+
+func _o_indietro(dir: Vector3) -> Vector3: return dir if dir != Vector3.ZERO else Vector3(-sin(_yaw), 0, -cos(_yaw))
+
+func _nasce(ostacoli: Array[AABB]) -> void:
+	var miei: Array[AABB] = []; for b in ostacoli: miei.append(AABB(b.position - Vector3(position.x, 0, position.z), b.size))
+	corpo = Corpo.new(_sul_tavolo(ossa.punti()), ossa.punti_a_riposo(), _size, miei); corpo.arma_su = Basis(Vector3.UP, _yaw) * ossa.arma_su(); _quanto = 1.0
+
+func _sul_tavolo(p: PackedVector3Array) -> PackedVector3Array: return Transform3D(fig.basis, fig.position) * p
+
+func _corpo_fa(dt: float) -> void:
+	if corpo == null: set_process(false); return
+	if not corpo.morto: corpo.mira = _sul_tavolo(ossa.punti())
+	var prima := corpo.caduto; var da: Array[Transform3D] = []
+	if not corpo.morto: for i in 14: da.append(ossa.get_bone_pose(i))
+	var p := corpo.avanza(dt); ossa.da_punti(Transform3D(fig.basis, fig.position).affine_inverse() * p, Basis(Vector3.UP, -_yaw) * corpo.arma_su, -fig.position.y / _size)
+	if corpo.morto:
+		_base.scale = Vector3.ONE * maxf(0.01, 1.0 - corpo.tempo / 0.3); _base.visible = corpo.tempo < 0.3
+		if corpo.caduto and not prima: a_terra.emit(position + corpo.busto() * Vector3(1, 0, 1))
+		if corpo.fermo: set_process(false)
+		return
+	# vivo: quando i muscoli hanno ripreso, si torna alla posa senza scatti
+	if corpo.tempo > corpo._ripresa: _quanto = move_toward(_quanto, 0.0, dt / 0.22)
+	else: _quanto = 1.0
+	if _quanto < 1.0: for i in 14: _verso(i, da[i], 1.0 - smoothstep(0, 1, _quanto))
+	if _quanto <= 0.0: corpo = null
+
+func _verso(i: int, t: Transform3D, k: float) -> void:
+	ossa.set_bone_pose_position(i, ossa.get_bone_pose_position(i).lerp(t.origin, k)); ossa.set_bone_pose_rotation(i, ossa.get_bone_pose_rotation(i).slerp(t.basis.get_rotation_quaternion(), k))
+
+## Muore. arma e dir: cosa l'ha colpito e verso dove viaggiava (Corpo.MODI). resta: secondi a terra. affonda: poi sparisce; se no resta li, da rianimare.
+func die(resta := 0.95, arma := "sfinito", dir := Vector3.ZERO, ostacoli: Array[AABB] = [], affonda := true) -> void:
+	_muore(arma, dir, ostacoli)
+	var tw := create_tween(); _caduta = tw; tw.tween_interval(1.15 + resta)
+	if affonda: tw.tween_property(self, "position:y", -0.5, 0.5)
+	await tw.finished
+	if affonda: visible = false
+
+func _muore(arma: String, dir: Vector3, ostacoli: Array[AABB]) -> void:
+	_ferma_gesto(); ring.visible = false; posa = "morto"; _corre = false; _corsa = 0.0; _mira_da = -1.0; _rinculo = 0.0
+	if corpo == null or corpo.morto: _nasce(ostacoli)
+	corpo.muori(_o_indietro(dir), arma); set_process(true)
+
+## Gia a terra: per chi e caduto senza che nessuno guardasse. Chi e gia steso resta com'e.
+func steso(ostacoli: Array[AABB]) -> void:
+	ring.visible = false
+	if corpo == null or not corpo.morto: _muore("sfinito", Vector3.ZERO, ostacoli)
+	if not corpo.fermo and not _cadendo(): corpo.fino_in_fondo(); _corpo_fa(0.0)
+
+func _cadendo() -> bool: return _caduta != null and _caduta.is_running()
 
 ## La caduta finisce subito. Se restasse a meta, piu tardi farebbe sparire un corpo che si puo rianimare.
-func fine_caduta() -> void: if _caduta != null and _caduta.is_running(): _caduta.custom_step(60.0)
+func fine_caduta() -> void: if _cadendo(): _caduta.custom_step(60.0)
 
 func _process(dt: float) -> void: _passo(dt)
 
 func _passo(dt: float) -> void:
 	_t = minf(1.0, _t + dt / _dur); var s := _t * _t * (3 - 2 * _t)
-	if _cade: s = _t * _t; _pitch = -PI / 2 * s   # la caduta accelera
-	elif _alza: _pitch = -PI / 2 * (1.0 - s)
 	_ora = Scheletro.Posa.mix(_da, _a, s)
 	if _corre and _attesa > 0:
 		_attesa -= dt
 		if _attesa <= 0: _corre = false
 	_corsa = move_toward(_corsa, 1.0 if _corre else 0.0, dt / 0.11)
+	if posa == "morto": _corpo_fa(dt); return
 	if not _alza: _yaw = rotate_toward(_yaw, _yaw_meta, dt * 14.0)   # prima si alza, poi si gira
 	_orienta()
 	if _mira_da >= 0:
@@ -166,8 +221,10 @@ func _passo(dt: float) -> void:
 	_vita = move_toward(_vita, 0.0, dt / 0.15)
 	if _vita > 0: _ore += dt; p = _vivi(p)
 	ossa.applica(p)
+	if _alza: for i in 14: _verso(i, _steso[i], 1.0 - s)
+	if corpo != null: _corpo_fa(dt)
 	# da fermo non costa niente
-	if _t >= 1 and not _corre and _corsa == 0 and _rinculo == 0 and _colpito == 0 and _mira_da < 0 and is_equal_approx(_yaw, _yaw_meta): set_process(false)
+	if _t >= 1 and not _corre and _corsa == 0 and _rinculo == 0 and _colpito == 0 and _mira_da < 0 and corpo == null and is_equal_approx(_yaw, _yaw_meta): set_process(false)
 
 # --- vivo anche da fermo
 
