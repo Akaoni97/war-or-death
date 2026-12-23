@@ -7,7 +7,8 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## A sinistra la radio militare intera della foto B approvata da Nicholas
 ## (menu_radio.gd): badge, titolo, manopole, LED, griglia e cavo sopra il
 ## Magazzino vivo. Le sei placche disegnate sono cliccabili davvero: zone
-## invisibili esatte, luce ambra sul quadrilatero, frecce + Invio.
+## invisibili esatte, luce calda sotto la placca (niente contorno), frecce + Invio.
+## Ogni tanto un gracchio breve, LED e indicatore respirano.
 ## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
 ## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
@@ -23,22 +24,84 @@ var radio_img: TextureRect
 var luci: Array[Control] = []
 var _radio_scala := 1.0
 var _ultimo_vp := Vector2.ZERO
+var animazione_radio: Control
+var _tempo := 0.0
+var _prossimo_gracchio := 8.0 ## primo gracchio dopo qualche secondo, poi raro
+var _gracchio_resta := 0.0
+var _radio_pos_base := Vector2.ZERO
 
-## Luce ambra sul quadrilatero inclinato della placca disegnata.
+## Luce calda SOTTO la placca disegnata (Nicholas 23/12): alone ambra
+## morbido che si accende sotto il pulsante, nessun contorno arancione.
 class LucePlacca:
 	extends Control
 	var quad := PackedVector2Array()
+	var stile := "sotto_placca" ## per le prove: mai un bordo intorno
+	var neutralizza := false ## DeathMatch e arancione gia nella foto: spenta se non scelta
 	var attiva := 0.0:
 		set(v):
 			attiva = v
 			queue_redraw()
 	func _draw() -> void:
-		if attiva <= 0.01 or quad.size() < 4:
+		if quad.size() < 4:
 			return
-		draw_colored_polygon(quad, Color(1.0, 0.58, 0.16, 0.20 * attiva))
-		var bordo := PackedVector2Array(quad)
-		bordo.append(quad[0])
-		draw_polyline(bordo, Color(1.0, 0.72, 0.30, 0.95 * attiva), 4.0, true)
+		if neutralizza and attiva < 0.5:
+			draw_colored_polygon(quad, Color(0.10, 0.09, 0.06, 0.78 * (1.0 - attiva * 2.0)))
+		if attiva <= 0.01:
+			return
+		var a := clampf(attiva, 0.0, 1.6)
+		## Alone dietro/sotto: copie del quadrilatero spostate in giu,
+		## sempre piu larghe e trasparenti (luce che filtra da sotto).
+		for passo in 5:
+			var t := float(passo + 1) / 5.0
+			var allargato := PackedVector2Array()
+			var centro := (quad[0] + quad[1] + quad[2] + quad[3]) * 0.25
+			for idx in quad.size():
+				var punto := quad[idx]
+				var giu := 30.0 * t if idx >= 2 else 8.0 * t ## alone sotto, non sopra
+				allargato.append(Vector2(centro.x + (punto.x - centro.x) * (1.0 + 0.07 * t), punto.y + giu))
+			draw_colored_polygon(allargato, Color(1.0, 0.55, 0.14, 0.075 * a * (1.0 - t * 0.75)))
+		## Velo caldo sulla placca stessa, piu forte in basso.
+		draw_colored_polygon(quad, Color(1.0, 0.60, 0.18, 0.05 * a))
+		var basso := PackedVector2Array([quad[3].lerp(quad[0], 0.45), quad[2].lerp(quad[1], 0.45), quad[2], quad[3]])
+		draw_colored_polygon(basso, Color(1.0, 0.62, 0.20, 0.10 * a))
+		## Filo di luce sotto il bordo inferiore: strati morbidi, non una linea.
+		for strato in [[26.0, 0.10], [16.0, 0.16], [9.0, 0.26], [4.0, 0.42]]:
+			draw_line(quad[3] + Vector2(6, 3), quad[2] + Vector2(-6, 3), Color(1.0, 0.66, 0.24, strato[1] * a), strato[0], true)
+		## Indicatore LED acceso a destra della placca.
+		var led := quad[1].lerp(quad[2], 0.5) + Vector2(-24, 0)
+		draw_circle(led, 13.0, Color(1.0, 0.55, 0.15, 0.20 * a))
+		draw_circle(led, 6.0, Color(1.0, 0.72, 0.30, 0.75 * a))
+		draw_circle(led, 2.6, Color(1.0, 0.92, 0.72, 0.95 * a))
+
+## Animazioni della radio disegnata: LED rosso che pulsa, indicatore ambra
+## che respira, ago sulla manopola grande che si muove appena, sfarfallio
+## al gracchio. Coordinate nella radio (menu_radio.gd, 613x1100).
+class AnimazioneRadio:
+	extends Control
+	var tempo := 0.0:
+		set(v):
+			tempo = v
+			queue_redraw()
+	var gracchio := 0.0 ## 0..1, sfarfallio durante il gracchio
+	func _draw() -> void:
+		var pulso := 0.5 + 0.5 * sin(tempo * 2.6)
+		var flicker := gracchio * (0.5 + 0.5 * sin(tempo * 47.0))
+		## LED rosso PWR in alto a destra.
+		var led := Vector2(392, 57)
+		draw_circle(led, 20.0 + 5.0 * pulso, Color(1.0, 0.16, 0.06, 0.10 + 0.10 * pulso + 0.18 * flicker))
+		draw_circle(led, 8.0, Color(1.0, 0.22, 0.10, 0.35 + 0.40 * pulso + 0.25 * flicker))
+		draw_circle(led, 3.2, Color(1.0, 0.75, 0.62, 0.85))
+		## Indicatore ambra sotto le manopole PWR: respira.
+		var respiro := 0.5 + 0.5 * sin(tempo * 1.4)
+		var ind := Rect2(383, 138, 44, 20)
+		draw_rect(ind.grow(7.0), Color(1.0, 0.58, 0.16, 0.08 + 0.10 * respiro + 0.16 * flicker))
+		draw_rect(ind, Color(1.0, 0.64, 0.22, 0.16 + 0.22 * respiro + 0.30 * flicker))
+		## Ago sulla manopola grande in basso: oscilla appena, come sintonia.
+		var centro := Vector2(500, 888)
+		var angolo := -2.25 + sin(tempo * 0.35) * 0.16 + gracchio * sin(tempo * 31.0) * 0.05
+		var punta := centro + Vector2(cos(angolo), sin(angolo)) * 38.0
+		draw_line(centro, punta, Color(1.0, 0.70, 0.32, 0.55), 4.0, true)
+		draw_circle(punta, 5.0, Color(1.0, 0.78, 0.40, 0.80))
 var piede: Label
 var versione: Label
 var fascia: ColorRect
@@ -58,6 +121,8 @@ func _ready() -> void:
 	Musica.in_menu()
 	first_btn.grab_focus()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--focus="):
+			placche[clampi(int(a.trim_prefix("--focus=")), 0, placche.size() - 1)].grab_focus()
 		if a == "--selezione-mappa":
 			_apri_selezione("deathmatch")
 		if a.begins_with("--screenshot="):
@@ -123,6 +188,8 @@ func _placca(nome: String, f: Callable, parent: Node) -> Button:
 	b.size = MenuRadio.PLACCHE[i].size
 	var luce := LucePlacca.new()
 	luce.quad = PackedVector2Array(MenuRadio.QUAD[i])
+	luce.neutralizza = i == 0
+	luce.queue_redraw()
 	luce.size = MenuRadio.DIMENSIONE
 	luce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(luce)
@@ -165,6 +232,10 @@ func _build_ui() -> void:
 	radio_img.stretch_mode = TextureRect.STRETCH_SCALE
 	radio_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	radio.add_child(radio_img)
+	animazione_radio = AnimazioneRadio.new()
+	animazione_radio.size = MenuRadio.DIMENSIONE
+	animazione_radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radio.add_child(animazione_radio)
 	first_btn = _placca("DeathMatch", func() -> void: _apri_selezione("deathmatch"), radio)
 	_placca("Cooperativa", _show_coop, radio)
 	_placca("Come si gioca", _show_help, radio)
@@ -213,11 +284,27 @@ func _build_ui() -> void:
 func _process(dt: float) -> void:
 	if not radio:
 		return
+	_tempo += dt
 	if get_viewport().get_visible_rect().size != _ultimo_vp:
 		_layout()
 	var fuoco := placche.any(func(b: Button) -> bool: return b.has_focus())
 	var meta := Vector2.ONE * _radio_scala * (1.012 if fuoco else 1.0)
 	radio.scale = radio.scale.lerp(meta, minf(1.0, dt * 10.0))
+	## Gracchio raro e breve: statica bassa sotto la musica, LED che
+	## sfarfalla e micro vibrazione della radio. Mai sopra la canzone.
+	_prossimo_gracchio -= dt
+	if _prossimo_gracchio <= 0.0:
+		_prossimo_gracchio = randf_range(9.0, 16.0)
+		_gracchio_resta = 0.45
+		if _ag():
+			_ag().suona("radio_statica", Vector3.INF, Vector3.INF, -19.0, 0.10)
+	if _gracchio_resta > 0.0:
+		_gracchio_resta = maxf(_gracchio_resta - dt, 0.0)
+	var g := clampf(_gracchio_resta / 0.45, 0.0, 1.0)
+	if animazione_radio:
+		animazione_radio.tempo = _tempo
+		animazione_radio.gracchio = g
+	radio.position = _radio_pos_base + (Vector2(sin(_tempo * 61.0), cos(_tempo * 53.0)) * 1.6 * g if g > 0.0 else Vector2.ZERO)
 
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -227,7 +314,8 @@ func _layout() -> void:
 	var radio_h := vp.y - 112.0 * k
 	_radio_scala = radio_h / MenuRadio.DIMENSIONE.y
 	var radio_w := MenuRadio.DIMENSIONE.x * _radio_scala
-	radio.position = Vector2(14.0 * k, 6.0 * k)
+	_radio_pos_base = Vector2(14.0 * k, 6.0 * k)
+	radio.position = _radio_pos_base
 	radio.pivot_offset = MenuRadio.DIMENSIONE * Vector2(0.5, 0.5)
 	var fuoco := placche.any(func(b: Button) -> bool: return b.has_focus())
 	radio.scale = Vector2.ONE * _radio_scala * (1.012 if fuoco else 1.0)

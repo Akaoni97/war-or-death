@@ -8,21 +8,22 @@ extends RefCounted
 const DIMENSIONE := Vector2(613, 1100)
 ## Rettangoli delle sei placche nella radio (coordinate immagine).
 const PLACCHE: Array[Rect2] = [
-	Rect2(110, 370, 370, 90), ## DEATHMATCH
-	Rect2(130, 450, 375, 82), ## COOPERATIVA
-	Rect2(145, 520, 375, 82), ## COME SI GIOCA
-	Rect2(160, 595, 375, 82), ## OPZIONI
-	Rect2(175, 670, 375, 82), ## CREDITI
-	Rect2(190, 745, 375, 82), ## ESCI
+	Rect2(90, 385, 420, 95), ## DEATHMATCH
+	Rect2(105, 465, 420, 95), ## COOPERATIVA
+	Rect2(120, 545, 420, 95), ## COME SI GIOCA
+	Rect2(135, 620, 420, 95), ## OPZIONI
+	Rect2(150, 695, 420, 95), ## CREDITI
+	Rect2(165, 770, 420, 95), ## ESCI
 ]
-## Quadrilateri inclinati delle placche, per la luce ambra esatta.
+## Quadrilateri inclinati delle placche disegnate, misurati sull'immagine
+## (griglia 50px): la luce sotto-placca segue questi, niente contorno storto.
 const QUAD: Array = [
-	[Vector2(118, 398), Vector2(472, 372), Vector2(482, 438), Vector2(128, 462)],
-	[Vector2(138, 478), Vector2(492, 452), Vector2(502, 518), Vector2(148, 540)],
-	[Vector2(153, 550), Vector2(507, 524), Vector2(517, 590), Vector2(163, 612)],
-	[Vector2(168, 622), Vector2(522, 596), Vector2(532, 662), Vector2(178, 684)],
-	[Vector2(183, 694), Vector2(537, 668), Vector2(547, 734), Vector2(193, 756)],
-	[Vector2(198, 766), Vector2(552, 740), Vector2(562, 806), Vector2(208, 828)],
+	[Vector2(95, 415), Vector2(500, 388), Vector2(505, 448), Vector2(100, 478)],
+	[Vector2(110, 495), Vector2(515, 468), Vector2(520, 528), Vector2(115, 558)],
+	[Vector2(125, 575), Vector2(530, 548), Vector2(535, 608), Vector2(130, 638)],
+	[Vector2(140, 650), Vector2(545, 623), Vector2(550, 683), Vector2(145, 713)],
+	[Vector2(155, 725), Vector2(560, 698), Vector2(565, 758), Vector2(160, 788)],
+	[Vector2(170, 800), Vector2(575, 773), Vector2(580, 833), Vector2(175, 863)],
 ]
 
 static func texture() -> Texture2D:

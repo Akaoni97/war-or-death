@@ -2,7 +2,11 @@ extends Node
 ## Musica di sottofondo: "Before the First Shell Falls", canzone di Nicholas
 ## (creata con Gemini Pro). Parte nel menu, continua in partita abbassata,
 ## risale a fine partita. Volume e muto salvati nelle opzioni utente.
-const TRACK := "res://audio/Before_the_First_Shell_Falls.mp3"
+## PUNTO DI SOSTITUZIONE CANZONE MENU (Nicholas, 23/12/2026): quando
+## Nicholas passa la canzone del menu principale, si cambia SOLO questa
+## riga (e il file in prova-luca/audio/). Finche non arriva, resta questa.
+const CANZONE_MENU := "res://audio/Before_the_First_Shell_Falls.mp3"
+const TRACK := CANZONE_MENU
 const CFG := "user://opzioni.cfg"
 var player := AudioStreamPlayer.new()
 var volume := 0.7 ## 0..1, dal menu opzioni
