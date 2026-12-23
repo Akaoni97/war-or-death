@@ -12,6 +12,11 @@ var muto := false
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _ambiente := AudioStreamPlayer.new()
+var _pioggia := AudioStreamPlayer.new()
+var _neon := AudioStreamPlayer.new()
+var _ambiente_attivo := false
+var _prossimo_evento := 25.0
+var _pioggia_db := -14.0
 var _ultimo_hover := -1.0
 var _duck_tween: Tween
 var mappa := "magazzino" ## magazzino | citta | tavola: ambiente, passi e spari coerenti
@@ -35,8 +40,9 @@ func _ready() -> void:
 		p.bus = "Effetti"
 		add_child(p)
 		_players.append(p)
-	_ambiente.bus = "Effetti"
-	add_child(_ambiente)
+	for q in [_ambiente, _pioggia, _neon]:
+		q.bus = "Effetti"
+		add_child(q)
 	_apply()
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -70,6 +76,10 @@ func _stream(nome: String) -> AudioStream:
 	if _streams.has(nome): return _streams[nome]
 	var path := DIR + nome + ".ogg"
 	var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
+	if s == null and nome.begins_with("amb_"):
+		var dati: Dictionary = load("res://audio/amb_campioni.gd").DATI
+		if dati.has(nome):
+			s = AudioStreamOggVorbis.load_from_buffer(Marshalls.base64_to_raw(str(dati[nome])))
 	if s == null: push_warning("AudioGioco: campione mancante: " + path)
 	_streams[nome] = s
 	return s
@@ -102,8 +112,8 @@ func suona_ritardato(nome: String, secondi: float, pos := Vector3.INF, rif := Ve
 func imposta_mappa(nome_mappa: String) -> void:
 	var n := nome_mappa.to_lower()
 	mappa = "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
-	if _ambiente.playing:
-		_ambiente.stop()
+	if _ambiente_attivo:
+		ambiente_ferma()
 		ambiente_avvia()
 
 ## Sparo del ruolo (Unit.Role): interno con eco magazzino, lontano se il
@@ -167,27 +177,73 @@ func ui_click() -> void:
 
 ## Ambiente in loop per mappa: magazzino notturno, citta/cittadina vento e
 ## grilli. Basso sotto musica ed effetti, si abbassa sotto gli spari.
-func ambiente_avvia() -> void:
-	if _ambiente.playing: return
-	var s := _stream("ambiente_magazzino" if mappa == "magazzino" else "ambiente_citta_notte")
-	if s == null: s = _stream("ambiente_magazzino")
+func _loop_su(player: AudioStreamPlayer, nome: String, db: float) -> void:
+	var s := _stream(nome)
 	if s == null: return
 	var loop := s.duplicate() as AudioStreamOggVorbis
 	if loop: loop.loop = true
-	_ambiente.stream = loop if loop else s
-	_ambiente_db = -10.0 if mappa == "magazzino" else -7.0
-	_ambiente.volume_db = _ambiente_db
-	_ambiente.play()
+	player.stream = loop if loop else s
+	player.volume_db = db
+	player.play()
+
+## Strato vivo (23/12, Nicholas): pioggia su tetto/lamiere nel Magazzino,
+## su asfalto in Citta/Cittadina, neon solo Magazzino, eventi rari e bassi
+## (tuono, corvo, gocce, scricchiolio, raffica, guerra/sirena lontane).
+## Tutto sotto spari e musica: ducking in _duck_ambiente, volumi negativi.
+func ambiente_avvia() -> void:
+	if _ambiente_attivo: return
+	_ambiente_attivo = true
+	_ambiente_db = -12.0 if mappa == "magazzino" else -9.0
+	_loop_su(_ambiente, "ambiente_magazzino" if mappa == "magazzino" else "ambiente_citta_notte", _ambiente_db)
+	_pioggia_db = -13.0 if mappa == "magazzino" else -11.0
+	_loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
+	if mappa == "magazzino":
+		_loop_su(_neon, "amb_neon", -16.0)
+	_prossimo_evento = randf_range(16.0, 34.0)
 
 func ambiente_ferma() -> void:
+	_ambiente_attivo = false
 	_ambiente.stop()
+	_pioggia.stop()
+	_neon.stop()
+
+func _process(delta: float) -> void:
+	if not _ambiente_attivo: return
+	_prossimo_evento -= delta
+	if _prossimo_evento > 0.0: return
+	_prossimo_evento = randf_range(22.0, 48.0)
+	evento_ambientale()
+
+## Un evento raro a sorte, coerente con la mappa. Ritorna il nome (test).
+func evento_ambientale() -> String:
+	var tabella: Array = [["amb_tuono_lontano", 18, -6.0], ["amb_corvo", 16, -8.0],
+		["amb_raffica_vento", 16, -6.0], ["amb_spari_lontani", 14, -8.0],
+		["amb_artiglieria_lontana", 8, -8.0], ["amb_sirena_lontana", 5, -8.0]]
+	if mappa == "magazzino":
+		tabella.append_array([["amb_gocce", 14, -8.0], ["amb_scricchiolio", 14, -6.0]])
+	else:
+		tabella.append(["amb_scricchiolio", 8, -10.0])
+	var totale := 0
+	for v in tabella: totale += int(v[1])
+	var tiro := randi_range(1, totale)
+	for v in tabella:
+		tiro -= int(v[1])
+		if tiro <= 0:
+			suona(str(v[0]), Vector3.INF, Vector3.INF, float(v[2]), 0.03)
+			return str(v[0])
+	return ""
 
 func _duck_ambiente() -> void:
-	if not _ambiente.playing: return
+	if not _ambiente_attivo: return
 	if _duck_tween: _duck_tween.kill()
 	_ambiente.volume_db = _ambiente_db - 8.0
+	_pioggia.volume_db = _pioggia_db - 7.0
+	_neon.volume_db = -23.0
 	_duck_tween = create_tween()
+	_duck_tween.set_parallel(true)
 	_duck_tween.tween_property(_ambiente, "volume_db", _ambiente_db, 1.2)
+	_duck_tween.tween_property(_pioggia, "volume_db", _pioggia_db, 1.2)
+	_duck_tween.tween_property(_neon, "volume_db", -16.0, 1.2)
 
 ## Per i test: quanti campioni attesi sono davvero caricabili.
 func campioni_presenti() -> Array[String]:
@@ -205,7 +261,7 @@ func campioni_presenti() -> Array[String]:
 	for ev in ["contatto", "ricarica", "medico", "movimento", "coprimi", "giu", "cecchino", "granata", "bersaglio_giu", "rinforzi", "spalle", "fuoco_copertura", "occhio", "rpg", "andiamo", "sbrigati"]:
 		attesi.append("voce_" + ev + "_m")
 		attesi.append("voce_" + ev + "_f")
-	attesi.append_array(["voce_fermo_f", "voce_ferito", "ambiente_citta_notte", "ambiente_vento", "ricarica_arma", "bossolo", "impatto_cemento", "impatto_metallo", "impatto_legno", "impatto_terra"])
+	attesi.append_array(["voce_fermo_f", "voce_ferito", "ambiente_citta_notte", "ambiente_vento", "amb_pioggia_tetto", "amb_pioggia_asfalto", "amb_tuono_lontano", "amb_corvo", "amb_sirena_lontana", "amb_artiglieria_lontana", "amb_spari_lontani", "amb_scricchiolio", "amb_neon", "amb_gocce", "amb_raffica_vento", "ricarica_arma", "bossolo", "impatto_cemento", "impatto_metallo", "impatto_legno", "impatto_terra"])
 	var presenti: Array[String] = []
 	for n in attesi:
 		if _stream(n) != null: presenti.append(n)

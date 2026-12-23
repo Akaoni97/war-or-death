@@ -65,7 +65,16 @@ func _init() -> void:
 	audio.ambiente_avvia()
 	await process_frame
 	ok("ambiente in loop", audio._ambiente.playing or audio._stream("ambiente_magazzino") == null)
+	ok("pioggia tetto in loop", audio._pioggia.playing)
+	ok("neon magazzino in loop", audio._neon.playing)
+	ok("evento ambientale raro", audio.evento_ambientale() != "")
+	audio.imposta_mappa("Cittadina")
+	await process_frame
+	ok("pioggia asfalto cittadina", audio._pioggia.playing)
+	ok("neon spento fuori magazzino", not audio._neon.playing)
+	audio.imposta_mappa("Magazzino")
 	audio.ambiente_ferma()
+	ok("ambiente fermo", not audio._pioggia.playing and not audio._ambiente_attivo)
 	## Volume salvato in cfg temporaneo, chiavi Musica intatte.
 	var tmp := "user://prova_audio_opzioni.cfg"
 	var prima := ConfigFile.new()
