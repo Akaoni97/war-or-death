@@ -13,6 +13,7 @@ const MIRA := 0.35
 const RAFFICA := {Unit.Role.ASSAULT: [3, 0.09], Unit.Role.MEDIC: [2, 0.12], Unit.Role.HEAVY: [6, 0.08], Unit.Role.SNIPER: [1, 0.12], Unit.Role.ENGINEER: [3, 0.1]}
 const CANNE := {Unit.Role.HEAVY: 0.98, Unit.Role.SNIPER: 1.17}   # lunghezza dell'arma, per non farla entrare nel pavimento
 const GROSSO := {Unit.Role.HEAVY: 1.35, Unit.Role.SNIPER: 1.7}   # vampa e rinculo
+var verso := Vector2i.ZERO   # da che parte guarda: serve alla nebbia (partita_vista.gd)
 var raffica: Array = [3, 0.09]
 var grosso := 1.0
 var unit_id: int
@@ -114,7 +115,7 @@ func _vai(p: Scheletro.Posa, dur: float) -> void:
 	if _t == 1.0: _corsa = 0.0; _passo(0.0)
 
 func face(d: Vector2i) -> void:
-	_yaw_meta = atan2(d.x, d.y)
+	_yaw_meta = atan2(d.x, d.y); verso = d
 	if posa == "morto": return   # chi e a terra resta com'e finche non si rialza
 	if not _vivo(): _yaw = _yaw_meta
 	_orienta(); set_process(true)

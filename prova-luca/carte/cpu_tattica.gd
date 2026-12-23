@@ -3,6 +3,7 @@ extends CpuCarte
 ## La CPU con trappole, guardia, barili, barricate, fuoco, zaini e arma speciale. Sa solo quello che sa la sua squadra.
 
 const LONTANO := 99
+const CERCA_ENTRO := 8         # entro quante caselle da una traccia vale la pena guardarsi attorno
 const AGGIRA := 0.5            # in quante partite ci prova; in circa 3 su 10 ci arriva prima di incontrare qualcuno
 
 ## Tappe della strada larga, date dalla mappa. Vuoto = la squadra va sempre tutta insieme.
@@ -14,6 +15,8 @@ var _deciso := false
 func choose(battle: Battle) -> Dictionary:
 	if battle.is_over or battle.current_team != team: return super(battle)
 	var b := battle as BattagliaTattica
+	for id: int in b.avvistati[team]: _last_seen[id] = b.avvistati[team][id]
+	b.avvistati[team].clear()
 	for c: Vector2i in b.rumori[team]: _last_seen[b.rumori[team][c]] = c
 	var a := super(battle); var meglio := {}
 	match a.type:
@@ -22,7 +25,7 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _attorno, _arma, _zaino, _aggira, _casse]
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
@@ -39,7 +42,7 @@ func _aggira(b: BattagliaTattica) -> Dictionary:
 		if _tappa[id] >= giro.size(): _tappa.erase(id); continue
 		if u.ap < 1: continue
 		var passi := Cpu.distances(b.board, [giro[_tappa[id]]] as Array[Vector2i]); var dove := u.cell
-		for c: Vector2i in b.reachable(u): if passi.get(c, LONTANO) < passi.get(dove, LONTANO) and not (b.board as TavolaCarte).fuoco.has(c): dove = c
+		for c: Vector2i in b.reachable(u): if passi.get(c, LONTANO) < passi.get(dove, LONTANO) and not _fuoco(b, c): dove = c
 		if dove != u.cell: return {type = "move", unit = id, to = dove}
 	return {}
 
@@ -57,8 +60,12 @@ func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary:
 
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
 	var v := super(b, u, c, foes, walk, ap_left)
-	if (b.board as TavolaCarte).fuoco.has(c): v -= 2.0 if (u as UnitaCarte).hp > 1 else 6.0
+	if _fuoco(b as BattagliaTattica, c): v -= 2.0 if (u as UnitaCarte).hp > 1 else 6.0
 	return v
+
+
+## Il fuoco lo conosce solo se qualcuno dei suoi lo vede.
+func _fuoco(b: BattagliaTattica, c: Vector2i) -> bool: return (b.board as TavolaCarte).fuoco.has(c) and b._vede(team, c)
 
 
 func _vicino(b: BattagliaTattica, c: Vector2i) -> int:
@@ -72,6 +79,16 @@ func _ha_tiro(b: BattagliaTattica, u: Unit) -> bool: return b.visible_enemies(te
 
 
 # --- idee
+
+## Nessuno in vista ma ce n'e uno nei paraggi, visto o sentito: chi gli e piu vicino si guarda attorno.
+func _attorno(b: BattagliaTattica) -> Dictionary:
+	if not b.visible_enemies(team).is_empty(): return {}
+	var chi: UnitaCarte = null; var meno := CERCA_ENTRO + 1
+	for u: UnitaCarte in b.living(team):
+		if u.attorno: return {}   # uno per volta basta
+		if b.puo_guardarsi(u) and _vicino(b, u.cell) < meno: meno = _vicino(b, u.cell); chi = u
+	return {} if chi == null else {type = "look", unit = chi.id}
+
 
 func _benda(b: BattagliaTattica) -> Dictionary:
 	for u: UnitaCarte in b.living(team):
@@ -130,8 +147,8 @@ func _arma(b: BattagliaTattica) -> Dictionary:
 	var meta: Array[Vector2i] = [b.arma_cella]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null
 	for u: UnitaCarte in b.living(team): if passi.get(u.cell, LONTANO) <= 14 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
 	if chi == null or chi.ap < 1 or (_ha_tiro(b, chi) and passi[chi.cell] > Unit.MOVE[chi.role]): return {}
-	var dove := chi.cell; var fuoco := (b.board as TavolaCarte).fuoco
-	for v: Vector2i in b.reachable(chi): if not fuoco.has(v) and passi.get(v, LONTANO) < passi[dove]: dove = v
+	var dove := chi.cell
+	for v: Vector2i in b.reachable(chi): if not _fuoco(b, v) and passi.get(v, LONTANO) < passi[dove]: dove = v
 	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}
 
 
@@ -159,5 +176,6 @@ func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 			if mete.is_empty(): mete.append(patrol[_leg])
 			var passi := _passi(b, mete)
 			for c in b.sfondabili(u): if passi.get(c, LONTANO) < passi.get(u.cell, LONTANO): return {type = "force", unit = u.id, to = c}
+		if b.visible_enemies(team).is_empty() and b.puo_guardarsi(u) and not b.living(team).any(func(x: UnitaCarte) -> bool: return x.attorno and (x.cell - u.cell).length_squared() <= 16): return {type = "look", unit = u.id}
 		if not u.has_shot and not u.guardia and _vicino(b, u.cell) <= Unit.REACH[u.role] + 4: return {type = "guard", unit = u.id}
 	return {}

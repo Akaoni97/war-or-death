@@ -85,6 +85,11 @@ func living(team: int) -> Array[Unit]:
 	return units.filter(func(unit: Unit) -> bool: return unit.team == team and unit.is_alive())
 
 
+## Quell'operatore vede quella casella? Qui basta la linea libera; chi aggiunge regole la restringe (carte/vista.gd).
+func vede(unit: Unit, cell: Vector2i) -> bool:
+	return board.has_line_of_sight(unit.cell, cell)
+
+
 func visible_enemies(team: int) -> Array[Unit]:
 	return units.filter(func(unit: Unit) -> bool: return _visible[team].has(unit.id))
 
@@ -212,7 +217,7 @@ func _refresh_sight() -> Array[Dictionary]:
 		var now := {}
 		for enemy in living(1 - team):
 			for unit in living(team):
-				if board.has_line_of_sight(unit.cell, enemy.cell):
+				if vede(unit, enemy.cell):
 					now[enemy.id] = true
 					break
 		for id: int in now:

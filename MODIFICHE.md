@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 20:40 - Vista in avanti e GUARDATI ATTORNO (v0.39)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: i soldati vedono solo davanti (cono di 120 gradi verso l'ultimo passo, piu chi e addosso). Mossa nuova GUARDATI ATTORNO, tasto V, 1 azione. Ventaglio a terra per dove guarda ognuno. Guardia solo davanti. Uno sparo dal buio segna un "?" da dove e partito. Fuoco e barricate dietro i muri non si vedono piu: prima si vedevano, era un errore della v0.20
+- **File/aree**: nuovi `carte/vista.gd`, `partita/partita_vista.gd`; `carte/battaglia_carte.gd`, `battaglia_tattica.gd`, `unita_carte.gd`, `cpu_tattica.gd`; `regole/`; `mappe/mappa.gd` (`set_seen`); una riga in `operatori/pedina.gd` e `partita_carte.gd`
+- **Test**: tutte le prove, piu `prova_vista` e `prova_vista_schermo` nuove. 120 partite tra computer sul Magazzino (strada larga per entrambe le squadre) con e senza: round medi 14,0 contro 14,3, vittorie del blu 41% contro 35%
+- **Da provare**: quanto pesa spendere 1 azione per guardarsi attorno; se il ventaglio si legge bene
+- **Note/rischi**: e una prova di Luca. Si toglie con `ATTIVA = false` in `carte/vista.gd`; con `GUARDA_COSTO = 0` la mossa e gratis. NOT VERIFIED: partita giocata da persone, FPS su grafica integrata
+
 ### 2026-12-23 20:05 - Le gambe nelle cadute (v0.38)
 **Chi:** Nicholas (con Claude)
 **Perche:** Nicholas: le gambe svolazzavano, si giravano fra loro e finivano sotto il pavimento.

@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.39 - 23/12/2026 - occhio alle spalle
+
+- **I soldati vedono solo davanti**, nella direzione in cui camminano. Chi arriva alle spalle non si vede, a meno che sia a un passo.
+- **GUARDATI ATTORNO** (V, 1 azione): vede in ogni direzione finche resta li.
+- Un ventaglio a terra mostra dove guarda ognuno, nemici compresi.
+- La guardia copre solo davanti. Uno sparo dal buio si sente: un "?" segna da dove.
+- Fuoco e barricate dietro un muro non si vedono piu.
+- Regola in prova, vale anche per il computer.
+
 ## v0.38 - 23/12/2026 - le gambe di chi cade
 
 - **Le gambe cadono come gambe**: ginocchia, anche e caviglie si piegano solo come possono, non si attraversano piu e non girano su se stesse.

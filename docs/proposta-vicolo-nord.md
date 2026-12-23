@@ -56,4 +56,9 @@ Rispondi pure con "la A si, la B no".
 
 ## Risposta di Luca
 
-(da scrivere qui)
+Riportata dal suo Claude, 23/12/2026.
+
+- **Luci a sensore:** rimandate al futuro.
+- **Principio per tutte:** si rispetta la fisica della vista. Se qualcosa si accende dietro un muro, tra me e il nemico, non devo vederlo.
+- **Telecamere:** non fisse sulla mappa. Una sola, piazzabile, portata da un operatore nuovo. Si comporta come un omino fermo che guarda da una parte: se passa un nemico lo vede, e basta. Il nemico puo distruggerla. E da provare: se non piace si toglie.
+- **Punto A (il vicolo):** all'inizio non gli era chiaro che cosa fosse; gli e stato spiegato e non ha ancora detto si o no.

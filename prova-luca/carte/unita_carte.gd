@@ -19,6 +19,8 @@ var guardia := false          # spara al primo che entra nel suo tiro
 var soppresso := false        # al prossimo turno ha un'azione in meno
 var mosse := 0                # movimenti fatti in questo turno
 var arma := 0                 # colpi rimasti dell'arma speciale
+var verso := Vector2i.ZERO    # da che parte guarda (Vista); ZERO = tutto intorno
+var attorno := false          # si e guardato attorno: vede ovunque finche non si muove o finisce il turno
 var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
 
 

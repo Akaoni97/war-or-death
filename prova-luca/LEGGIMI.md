@@ -17,7 +17,7 @@ Apri `project.godot` con Godot 4.8 e premi F5.
 Una cartella per area, con dentro codice, modelli e immagini di quell'area: la mappa completa e in `AGENTS.md`.
 
 - `mappe/mappa.gd`: muri e porte in `_layout()`, oggetti in `_props()`, luci in `_lights()`
-- `partita/partita.gd`: comandi, turni, interfaccia, partenze (`START`); `partita/partita_carte.gd` ci aggiunge carte, casse e medico; `partita/partita_tattica.gd` trappole, guardia, fuoco e il resto del combattimento
+- `partita/partita.gd`: comandi, turni, interfaccia, partenze (`START`); `partita/partita_carte.gd` ci aggiunge carte, casse e medico; `partita/partita_tattica.gd` trappole, guardia, fuoco e il resto del combattimento; `partita/partita_vista.gd` la vista in avanti
 - `regole/cpu.gd`: avversario
 - `operatori/unit.gd`: movimento e gittata dei ruoli
 - `regole/battle.gd`: regole (percentuale, danno, round)

@@ -76,10 +76,14 @@ func build_view() -> void:
 
 
 ## Caselle viste da questa squadra. Il passaggio e graduale.
-func set_seen(viewers: Array[Vector2i], instant := false) -> void:
+## versi: da che parte guarda ognuno (Vista); senza, tutto intorno.
+func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i] = []) -> void:
 	for y in dimensione.y:
 		for x in dimensione.x:
-			var ok := viewers.any(func(v: Vector2i) -> bool: return maxi(absi(v.x - x), absi(v.y - y)) <= raggio_vista and board.has_line_of_sight(v, Vector2i(x, y)))
+			var c := Vector2i(x, y); var ok := false
+			for i in viewers.size():
+				var v := viewers[i]
+				if maxi(absi(v.x - x), absi(v.y - y)) <= raggio_vista and (versi.is_empty() or Vista.guarda(v, versi[i], c)) and board.has_line_of_sight(v, c): ok = true; break
 			_fog_goal[y * dimensione.x + x] = 1.0 if ok else 0.0
 	if instant: _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
 
