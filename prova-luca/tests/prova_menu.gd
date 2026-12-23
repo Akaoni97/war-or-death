@@ -35,7 +35,22 @@ func _init() -> void:
 	await create_timer(0.3).timeout
 	assert(menu.luci[2].attiva > 0.8, "menu radio: luce ambra al fuoco")
 	for luce in menu.luci:
-		assert(luce.stile == "sotto_placca", "menu radio: luce sotto placca, niente contorno storto")
+		assert(luce.stile == "sotto_placca_inclinata", "menu radio: luce sotto placca, niente contorno storto")
+		## La luce segue l'inclinazione della radio (placche circa -7,4
+		## gradi): asse del bordo inferiore inclinato, mai orizzontale.
+		var asse: Vector2 = luce.asse_luce()
+		assert(asse.y < -0.10 and asse.y > -0.16, "menu radio: asse luce inclinato come la placca, y=%f" % asse.y)
+		assert(absf(luce.normale_luce().dot(asse)) < 0.001, "menu radio: normale luce perpendicolare all'asse")
+		## Filo/alone: striscia parallela al bordo inferiore, estremita
+		## rientrate lungo l'asse, niente sbordi fuori dal pulsante.
+		var q: PackedVector2Array = luce.quad_corretto()
+		var filo: PackedVector2Array = luce.striscia_luce(1.0, 5.0, 24.0)
+		var pendenza_bordo := (q[2].y - q[3].y) / (q[2].x - q[3].x)
+		var pendenza_filo := (filo[1].y - filo[0].y) / (filo[1].x - filo[0].x)
+		assert(absf(pendenza_filo - pendenza_bordo) < 0.001, "menu radio: filo parallelo al bordo inclinato")
+		assert(filo[0].distance_to(q[3]) > 20.0 and filo[1].distance_to(q[2]) > 20.0, "menu radio: estremita luce rientrate")
+		for punto in filo:
+			assert(punto.x > q[3].x and punto.x < q[2].x, "menu radio: luce dentro la larghezza della placca")
 	assert(menu.animazione_radio != null, "menu radio: LED/indicatore/ago animati")
 	assert(menu._prossimo_gracchio > 0.0, "menu radio: gracchio raro programmato")
 	assert(musica.CANZONE_MENU == musica.TRACK and musica.CANZONE_MENU != "", "canzone menu: punto di sostituzione dichiarato")

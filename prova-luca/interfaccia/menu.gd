@@ -32,43 +32,84 @@ var _radio_pos_base := Vector2.ZERO
 
 ## Luce calda SOTTO la placca disegnata (Nicholas 23/12): alone ambra
 ## morbido che si accende sotto il pulsante, nessun contorno arancione.
+## La radio e girata di qualche grado: alone e filo seguono l'asse reale
+## del bordo inferiore della placca (paralleli, estremita rientrate lungo
+## l'asse), mai orizzontali e mai fuori dal pulsante.
 class LucePlacca:
 	extends Control
 	var quad := PackedVector2Array()
-	var stile := "sotto_placca" ## per le prove: mai un bordo intorno
+	var stile := "sotto_placca_inclinata" ## per le prove: mai un bordo intorno
 	var neutralizza := false ## DeathMatch e arancione gia nella foto: spenta se non scelta
 	var attiva := 0.0:
 		set(v):
 			attiva = v
 			queue_redraw()
+	## I quadrilateri misurati sono a circa -4 gradi, le placche disegnate
+	## a circa -7,4: ruota il quadrilatero sul suo centro finche i bordi
+	## sono paralleli alla placca vera nella foto.
+	func quad_corretto() -> PackedVector2Array:
+		var centro := (quad[0] + quad[1] + quad[2] + quad[3]) * 0.25
+		var q := PackedVector2Array()
+		for punto in quad:
+			q.append(centro + (punto - centro).rotated(-0.056))
+		return q
+	## Asse del bordo inferiore (sinistra -> destra, inclinato come la radio)
+	## e normale uscente verso il basso, perpendicolare all'asse.
+	func asse_luce() -> Vector2:
+		var q := quad_corretto()
+		return (q[2] - q[3]).normalized()
+	func normale_luce() -> Vector2:
+		var asse := asse_luce()
+		return Vector2(-asse.y, asse.x)
+	## Striscia di luce sotto il bordo inferiore: quadrilatero parallelo al
+	## bordo, estremita rientrate lungo l'asse (niente sbordi laterali).
+	func striscia_luce(profondita_da: float, profondita_a: float, rientro: float) -> PackedVector2Array:
+		var q := quad_corretto()
+		var asse := asse_luce()
+		var normale := normale_luce()
+		var b0 := q[3] + asse * rientro
+		var b1 := q[2] - asse * rientro
+		return PackedVector2Array([
+			b0 + normale * profondita_da, b1 + normale * profondita_da,
+			b1 + normale * profondita_a, b0 + normale * profondita_a])
 	func _draw() -> void:
 		if quad.size() < 4:
 			return
+		var q := quad_corretto()
+		var asse := asse_luce()
 		if neutralizza and attiva < 0.5:
-			draw_colored_polygon(quad, Color(0.10, 0.09, 0.06, 0.78 * (1.0 - attiva * 2.0)))
+			## Velo scuro solo dentro la placca: rientrato lungo l'asse e
+			## verso il centro, mai una banda fuori dal pulsante.
+			var centro := (q[0] + q[1] + q[2] + q[3]) * 0.25
+			var dentro := PackedVector2Array()
+			for idx in q.size():
+				var rientro := asse * (14.0 if idx == 0 or idx == 3 else -14.0)
+				dentro.append(q[idx].lerp(centro, 0.07) + rientro)
+			draw_colored_polygon(dentro, Color(0.10, 0.09, 0.06, 0.66 * (1.0 - attiva * 2.0)))
 		if attiva <= 0.01:
 			return
 		var a := clampf(attiva, 0.0, 1.6)
-		## Alone dietro/sotto: copie del quadrilatero spostate in giu,
-		## sempre piu larghe e trasparenti (luce che filtra da sotto).
-		for passo in 5:
-			var t := float(passo + 1) / 5.0
-			var allargato := PackedVector2Array()
-			var centro := (quad[0] + quad[1] + quad[2] + quad[3]) * 0.25
-			for idx in quad.size():
-				var punto := quad[idx]
-				var giu := 30.0 * t if idx >= 2 else 8.0 * t ## alone sotto, non sopra
-				allargato.append(Vector2(centro.x + (punto.x - centro.x) * (1.0 + 0.07 * t), punto.y + giu))
-			draw_colored_polygon(allargato, Color(1.0, 0.55, 0.14, 0.075 * a * (1.0 - t * 0.75)))
-		## Velo caldo sulla placca stessa, piu forte in basso.
-		draw_colored_polygon(quad, Color(1.0, 0.60, 0.18, 0.05 * a))
-		var basso := PackedVector2Array([quad[3].lerp(quad[0], 0.45), quad[2].lerp(quad[1], 0.45), quad[2], quad[3]])
+		## Alone sotto la placca: strisce parallele al bordo inferiore,
+		## sempre piu profonde, rientrate e trasparenti (luce che filtra
+		## da sotto seguendo l'inclinazione della radio).
+		for strato in [[0.0, 5.0, 22.0, 0.14], [5.0, 10.0, 30.0, 0.09], [10.0, 16.0, 40.0, 0.05], [16.0, 22.0, 52.0, 0.03]]:
+			draw_colored_polygon(striscia_luce(strato[0], strato[1], strato[2]),
+				Color(1.0, 0.55, 0.14, strato[3] * a))
+		## Velo caldo sulla placca stessa, piu forte in basso, rientrato
+		## lungo l'asse alle estremita.
+		draw_colored_polygon(q, Color(1.0, 0.60, 0.18, 0.05 * a))
+		var basso := PackedVector2Array([
+			q[3].lerp(q[0], 0.45) + asse * 12.0, q[2].lerp(q[1], 0.45) - asse * 12.0,
+			q[2] - asse * 12.0, q[3] + asse * 12.0])
 		draw_colored_polygon(basso, Color(1.0, 0.62, 0.20, 0.10 * a))
-		## Filo di luce sotto il bordo inferiore: strati morbidi, non una linea.
-		for strato in [[26.0, 0.10], [16.0, 0.16], [9.0, 0.26], [4.0, 0.42]]:
-			draw_line(quad[3] + Vector2(6, 3), quad[2] + Vector2(-6, 3), Color(1.0, 0.66, 0.24, strato[1] * a), strato[0], true)
-		## Indicatore LED acceso a destra della placca.
-		var led := quad[1].lerp(quad[2], 0.5) + Vector2(-24, 0)
+		## Filo di luce sotto il bordo inferiore: strisce parallele al
+		## bordo inclinato, non una linea orizzontale.
+		for strato in [[6.0, 11.0, 36.0, 0.08], [3.0, 7.0, 30.0, 0.18], [0.5, 3.5, 26.0, 0.36]]:
+			draw_colored_polygon(striscia_luce(strato[0], strato[1], strato[2]),
+				Color(1.0, 0.66, 0.24, strato[3] * a))
+		## Indicatore LED acceso a destra della placca, rientrato lungo
+		## l'asse inclinato (non in orizzontale).
+		var led := q[1].lerp(q[2], 0.5) - asse * 34.0
 		draw_circle(led, 13.0, Color(1.0, 0.55, 0.15, 0.20 * a))
 		draw_circle(led, 6.0, Color(1.0, 0.72, 0.30, 0.75 * a))
 		draw_circle(led, 2.6, Color(1.0, 0.92, 0.72, 0.95 * a))
