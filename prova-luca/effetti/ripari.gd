@@ -3,7 +3,7 @@ extends RefCounted
 ## Come sono fatti i ripari quando si rompono: lo stesso modello, smontato nei suoi pezzi e rimontato rotto (stadio 1 e 2) o crollato a terra (3).
 ## Solo forme: quando succede lo decide BattagliaTattica, chi lo mostra e Danni.
 
-const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra"}   # cosa vola via
+const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra", p_frutta_m = "asse"}   # cosa vola via
 const NASTRO := Color(0.6, 0.5, 0.34)       # le fascette dei cartoni: seguono la scatola, non volano da sole
 
 static var _smontati := {}    # modello -> {box: Array[AABB], colore: Array[Color], di: vertice -> pezzo, dati}
@@ -201,6 +201,15 @@ static func _posto(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: Ra
 			if montante: return _gira(Vector3(c.x, 0, 0), Vector3.BACK, 0.05 * (stadio - 1))
 			var piega := (0.07 if stadio == 1 else 0.17) if ripiano == 2 else (-0.10 if ripiano == 1 and stadio == 2 else 0.0)
 			return _gira(Vector3(0, c.y, 0), Vector3.BACK, piega, Vector3(0, -0.10 * (stadio - 1) if ripiano == 2 else 0.0, 0))
+		"p_frutta_m":   # telaio, sponda verde, quattro cassette e la frutta dentro, a mucchi
+			var telaio := b.size.x > 0.8; var cassetta := not telaio and b.size.y > 0.2
+			if stadio == 3:
+				if telaio: return _steso(b, Vector2.ZERO, 0.12, 0.05) if b.size.y > 0.3 else _steso(b, Vector2(0.05, 0.40), 0.3, 0.03)
+				if cassetta: return _steso(b, Vector2(c.x, c.z) * 0.95 + caso * 0.08, giro * 0.25, 0.10)
+				return _steso(b, Vector2(c.x, c.z) * 1.1 + caso * 0.12, giro, 0.055)
+			if telaio: return _gira(Vector3(-0.4, 0, 0), Vector3.BACK, -0.05) if stadio == 2 else io
+			if c.x > 0.0 and (stadio == 2 or c.z > 0.0): return null
+			return _gira(Vector3(-0.4, 0.4, 0), Vector3.BACK, -0.13) if stadio == 2 else io
 		"p_lampione_m":   # base, fascia, palo, testa, vetro
 			var su := b.position.y > 0.38
 			if stadio == 3:

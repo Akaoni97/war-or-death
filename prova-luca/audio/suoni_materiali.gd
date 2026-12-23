@@ -7,7 +7,7 @@ extends Node
 const LETTORI := 10
 const VARIANTI := {mat_asse = 3, mat_scheggia = 3, mat_sasso = 3, mat_lamiera = 3, mat_coperchio = 2, mat_bossolo = 3, mat_sacco = 2, mat_scatola = 2, mat_crepa = 2, mat_macerie = 2, mat_colpo_metallo = 3, mat_colpo_legno = 2, mat_colpo_muro = 2, mat_colpo_sacco = 2}
 const COLPI := {muro = "mat_colpo_muro", legno = "mat_colpo_legno", metallo = "mat_colpo_metallo", sacco = "mat_colpo_sacco", terra = "impatto_cemento"}
-const CEDE := {p_cassa_m = [["mat_crepa", 0.0]], p_scrivania_m = [["mat_crepa", -2.0]], p_pallet_m = [["mat_sacco", 0.0], ["mat_macerie", -5.0]], p_server_m = [["mat_lamiera", 0.0], ["mat_scintilla", 0.0]],
+const CEDE := {p_cassa_m = [["mat_crepa", 0.0]], p_frutta_m = [["mat_crepa", -2.0]], p_scrivania_m = [["mat_crepa", -2.0]], p_pallet_m = [["mat_sacco", 0.0], ["mat_macerie", -5.0]], p_server_m = [["mat_lamiera", 0.0], ["mat_scintilla", 0.0]],
 	p_lampione_m = [["mat_vetro", 0.0], ["mat_squarcio", -7.0]], p_scaffale_m = [["mat_squarcio", -5.0], ["mat_trema", 0.0]], p_faro_m = [["mat_vetro", 0.0], ["mat_lamiera", -5.0]]}   # riparo che cede -> [suono, volume]
 const GRANDE := {sacco = 0.38, scatola = 0.32, piastra = 0.40, asse = 0.45, scheggia = 0.17, sasso = 0.06, lamiera = 0.33, coperchio = 0.36, bossolo = 0.058}   # misura normale: piu piccolo = piu acuto
 const PAUSA := 0.045          # secondi tra due suoni uguali

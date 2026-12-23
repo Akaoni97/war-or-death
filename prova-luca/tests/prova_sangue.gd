@@ -73,6 +73,6 @@ func _run() -> void:
 	var ms := (Time.get_ticks_usec() - t0) / 30000.0; ok("un proiettile costa poco", ms < 6.0, "%.2f ms" % ms)
 	g.impostazioni.cambia("sangue", false); ok("si spegne", not s.visible and not Sangue.attivo); var altra := Impostazioni.new(); root.add_child(altra); ok("la scelta resta", altra.valori.sangue == false); altra.cambia("sangue", true); ok("si riaccende", s.visible)
 	g.start(true); ok("ricominciando sparisce", punti().is_empty() and s.ferite.is_empty()); g.free()
-	for m: Mappa in [MappaCitta.new(), MappaTavola.new()]:
+	for m: Mappa in [MappaCitta.new(), MappaTavola.new(), MappaSupermercato.new()]:
 		g = load("res://partita/partita.tscn").instantiate(); g.map = m; root.add_child(g); g.start(true); s = g.sangue; var q: Vector2i = m.partenze[1][0]; metti(7, q); metti(1, q + Vector2i(-3, 0)); spara(1); g.sangue.cade(Mappa.at(q), Vector3.RIGHT, 0.0, 3); ok("anche su " + m.nome, s.macchie > 30, s.macchie); g.free()
 	print("errori: ", bad); quit(bad)

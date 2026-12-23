@@ -50,6 +50,7 @@ static func crea() -> Mappa:
 	match scelta():
 		"citta": return MappaCitta.new()
 		"tavola": return MappaTavola.new()
+		"supermercato": return MappaSupermercato.new()
 		_: return Mappa.new()
 
 
@@ -206,8 +207,12 @@ func _build_walls() -> void:
 		for s in [-1, 1]:
 			var post := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.17, WALL_H + 0.05, 0.07) if vert else Vector3(0.07, WALL_H + 0.05, 0.17); post.mesh = bm; post.material_override = fr
 			post.position = p + (Vector3(0, 0, 0.465 * s) if vert else Vector3(0.465 * s, 0, 0)) + Vector3(0, WALL_H / 2, 0)
-			if dimensione == SIZE and d[0].x == 6 and ((d[0].y == 7 and s == 1) or (d[0].y == 8 and s == -1)): post.free(); continue
+			if _senza_stipite(d, s): post.free(); continue
 			add_child(post)
+
+## Il portone largo due caselle non ha lo stipite in mezzo.
+func _senza_stipite(d: Array, s: int) -> bool: return dimensione == SIZE and d[0].x == 6 and ((d[0].y == 7 and s == 1) or (d[0].y == 8 and s == -1))
+
 
 func _build_base() -> void:
 	for s in [[Vector3(dimensione.x + 1.0, 0.5, dimensione.y + 1.0), -0.27, Color(0.035, 0.038, 0.042), 0.35, 0.6], [Vector3(dimensione.x + 1.5, 0.16, dimensione.y + 1.5), -0.50, Color(0.30, 0.17, 0.07), 0.45, 0.0]]:

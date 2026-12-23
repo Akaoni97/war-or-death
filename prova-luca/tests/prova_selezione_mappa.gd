@@ -1,6 +1,6 @@
 extends SceneTree
-## Selezione mappa da menu: tre carte con anteprima, ultima scelta evidenziata
-## e col fuoco, click parte subito, CASUALE sceglie una delle tre, indietro/Esc
+## Selezione mappa da menu: una carta per mappa con anteprima, ultima scelta evidenziata
+## e col fuoco, click parte subito, CASUALE ne sceglie una, indietro/Esc
 ## torna al menu. DeathMatch e Cooperativa Locale partono sulla mappa scelta.
 ## Uso: godot --headless --path . -s res://tests/prova_selezione_mappa.gd
 
@@ -20,8 +20,8 @@ func _init() -> void:
 	Mappa.file = "user://prova_selezione_mappa.cfg"
 	Libreria.file = "user://prova_selezione_squadra.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
-	# anteprime vere per tutte e tre
-	for id in ["magazzino", "citta", "tavola"]:
+	# anteprime vere per tutte
+	for id in ["magazzino", "supermercato", "citta", "tavola"]:
 		var t := AnteprimeMappa.texture(id)
 		ok("anteprima " + id, t != null and t.get_width() == 720 and t.get_height() == 402)
 	# ultima scelta salvata: evidenziata e col fuoco all'apertura
@@ -31,22 +31,22 @@ func _init() -> void:
 	await process_frame
 	sel.apri("DEATHMATCH")
 	await process_frame
-	ok("tre carte", sel.carte.size() == 3)
-	ok("nomi carte", sel.carte[0].text == "MAGAZZINO" and sel.carte[1].text == "CITTA DISTRUTTA" and sel.carte[2].text == "CITTADINA")
-	ok("ultima scelta evidenziata", sel.distintivi[2].visible and not sel.distintivi[0].visible and not sel.distintivi[1].visible)
-	ok("fuoco sull'ultima scelta", sel.carte[2].has_focus())
-	ok("frecce tra le carte", sel.carte[0].focus_neighbor_right == sel.carte[0].get_path_to(sel.carte[1]) and sel.carte[2].focus_neighbor_left == sel.carte[2].get_path_to(sel.carte[1]))
+	ok("quattro carte", sel.carte.size() == 4)
+	ok("nomi carte", sel.carte[0].text == "MAGAZZINO" and sel.carte[1].text == "SUPERMERCATO" and sel.carte[2].text == "CITTA DISTRUTTA" and sel.carte[3].text == "CITTADINA")
+	ok("ultima scelta evidenziata", sel.distintivi[3].visible and range(3).all(func(i: int) -> bool: return not sel.distintivi[i].visible))
+	ok("fuoco sull'ultima scelta", sel.carte[3].has_focus())
+	ok("frecce tra le carte", sel.carte[0].focus_neighbor_right == sel.carte[0].get_path_to(sel.carte[1]) and sel.carte[3].focus_neighbor_left == sel.carte[3].get_path_to(sel.carte[2]))
 	ok("casuale evidente", sel.btn_casuale.visible and "CASUALE" in sel.btn_casuale.text)
 	# click su una carta: sceglie, salva, chiude
 	var scelte: Array[String] = []
 	sel.scelta.connect(func(id: String) -> void: scelte.append(id))
 	sel.carte[0].pressed.emit()
 	ok("click carta sceglie e salva", scelte == ["magazzino"] and Mappa.scelta() == "magazzino" and not sel.visible)
-	# casuale: una delle tre, salvata uguale a quella partita
+	# casuale: una delle quattro, salvata uguale a quella partita
 	sel.apri("DEATHMATCH")
 	await process_frame
 	sel.btn_casuale.pressed.emit()
-	ok("casuale sceglie una delle tre e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "citta", "tavola"] and Mappa.scelta() == scelte[1] and not sel.visible)
+	ok("casuale sceglie una delle quattro e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "supermercato", "citta", "tavola"] and Mappa.scelta() == scelte[1] and not sel.visible)
 	# indietro ed Esc chiudono senza cambiare la scelta salvata
 	var indietro := [0]
 	sel.indietro.connect(func() -> void: indietro[0] += 1)
@@ -71,7 +71,7 @@ func _init() -> void:
 	menu.first_btn.pressed.emit()
 	await process_frame
 	ok("DeathMatch apre la selezione", menu.selezione.visible)
-	menu.selezione.carte[1].pressed.emit()
+	menu.selezione.carte[2].pressed.emit()
 	ok("poi la squadra", menu.squadra.visible)
 	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
@@ -95,7 +95,7 @@ func _init() -> void:
 	menu.nomi.inizia.pressed.emit()
 	await process_frame
 	ok("dopo i nomi si sceglie la mappa", menu.selezione.visible and "COOPERATIVA" in menu.selezione._modo.text)
-	menu.selezione.carte[2].pressed.emit()
+	menu.selezione.carte[3].pressed.emit()
 	ok("poi la squadra", menu.squadra.visible)
 	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame

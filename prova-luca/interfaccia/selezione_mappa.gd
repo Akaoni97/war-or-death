@@ -1,10 +1,10 @@
 class_name SelezioneMappa
 extends ColorRect
 ## Selezione mappa prima della partita (Nicholas, 23/12/2026): DeathMatch e
-## Cooperativa Locale aprono questa schermata sul tavolo di guerra, tre carte
-## grandi con anteprima vera, nome, grandezza e descrizione tattica.
+## Cooperativa Locale aprono questa schermata sul tavolo di guerra, una carta
+## grande per mappa con anteprima vera, nome, grandezza e descrizione tattica.
 ## Click (o frecce + Invio) su una carta la sceglie, poi viene la squadra (selezione_squadra.gd);
-## CASUALE ne sceglie una delle tre. L'ultima scelta resta salvata
+## CASUALE ne sceglie una. L'ultima scelta resta salvata
 ## (Mappa.imposta_scelta, lo stesso posto del cambio mappa in pausa ESC)
 ## e alla riapertura e evidenziata col fuoco gia sopra.
 
@@ -19,6 +19,9 @@ const MAPPE := [
 	{"id": "magazzino", "nome": "MAGAZZINO", "misura": "24 x 18 caselle  ·  la prima mappa",
 		"desc": "Deposito e uffici: corridoi stretti, scaffali e coperture ovunque. Il contatto arriva subito.",
 		"tattica": "RITMO ALTO  ·  ANGOLI CIECHI  ·  CASSE VICINE"},
+	{"id": "supermercato", "nome": "SUPERMERCATO", "misura": "24 x 18 caselle  ·  grande come il Magazzino",
+		"desc": "Corsie al posto dei muri: tolgono la vista e non si sfondano. Si entra dai due lati, ci si trova al centro.",
+		"tattica": "RITMO ALTO  ·  CORSIE  ·  SCONTRO AL CENTRO"},
 	{"id": "citta", "nome": "CITTA DISTRUTTA", "misura": "48 x 36 caselle  ·  un quartiere intero",
 		"desc": "Palazzine, parco centrale e strade diagonali. Avanzare allo scoperto, qui, costa caro.",
 		"tattica": "LINEE LUNGHE  ·  FIANCHI APERTI  ·  PARTENZE LONTANE"},
@@ -83,7 +86,7 @@ func _ready() -> void:
 		carte[i].focus_neighbor_bottom = carte[i].get_path_to(btn_casuale)
 		carte[i].focus_neighbor_top = carte[i].get_path_to(carte[i])
 	btn_casuale.focus_neighbor_top = btn_casuale.get_path_to(carte[1])
-	btn_indietro.focus_neighbor_top = btn_indietro.get_path_to(carte[2])
+	btn_indietro.focus_neighbor_top = btn_indietro.get_path_to(carte[-1])
 	btn_casuale.focus_neighbor_right = btn_casuale.get_path_to(btn_indietro)
 	btn_indietro.focus_neighbor_left = btn_indietro.get_path_to(btn_casuale)
 
@@ -141,7 +144,7 @@ func _carta(i: int) -> Button:
 	b.text = d.nome
 	b.tooltip_text = d.nome + " — " + d.misura
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.custom_minimum_size = Vector2(330, 420)
+	b.custom_minimum_size = Vector2(270, 420)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.clip_contents = true
