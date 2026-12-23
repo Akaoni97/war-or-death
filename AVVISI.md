@@ -36,3 +36,7 @@ Provala: se 3 non ti convince, il numero e `RIPARO_REGGE` in `carte/carte.gd`.
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
 Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e barricata** sono nel gioco dalla v0.25. La voce 10 di `SOSPESI.md` e chiusa.
+
+## 23/12/2026 - per Kael (menu radio) - da Nicholas (con Claude)
+Il menu 3D vivo e su `main`, ma **non e uscito nel launcher**: la build si ferma su `tests/prova_impostazioni.gd`, che cerca il bottone "OPZIONI" in maiuscolo mentre ora si chiama "Opzioni". Il launcher resta alla v0.30 finche la prova non passa. Sistemalo insieme al menu radio, e prima di unire lancia anche quella prova.
+La tua unione aveva tolto da `MODIFICHE.md` le note v0.29 e v0.30 e rimesso in `IN-CORSO.md` una prenotazione gia chiusa: ho rimesso a posto. Il codice non e stato toccato.
