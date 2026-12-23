@@ -104,7 +104,7 @@ func _show_side(instant: bool) -> void:
 ## Porta i modelli a terra al passo con quello che sa chi guarda.
 func _terreno() -> void:
 	var b := _b()
-	if b == null: return
+	if b == null or decisivo.attivo: return
 	var v := {}; var tav := map.board as TavolaCarte; var viste := {}
 	for c in b.trappole: if b.trappole[c].team == viewer: viste[c] = true
 	viste.merge(b.trappole_note[viewer])
@@ -113,13 +113,17 @@ func _terreno() -> void:
 		var t: Dictionary = b.trappole[c]; var mia: bool = t.team == viewer
 		if t.tipo == Carte.Id.CLAYMORE: v[["claymore", c, mia]] = [terreno.claymore, [c, mia]]
 		else: v[["filo", t.celle[0], mia, t.celle.size()]] = [terreno.filo, [t.celle, mia]]
-	for c: Vector2i in b.zaini_noti[viewer]: v[["zaino", c]] = [terreno.zaino, [c]]
+	for c: Vector2i in b.zaini_noti[viewer]: if not _in_piedi(c): v[["zaino", c]] = [terreno.zaino, [c]]
 	if b.arma_cella != BattagliaTattica.NESSUNA: v[["arma", b.arma_cella]] = [terreno.arma, [b.arma_cella]]
 	for k in tav.barricate: v[["barricata", tav.barricate[k][0]]] = [terreno.barricata, [tav.barricate[k]]]
 	for c in tav.fuoco: v[["fuoco", c]] = [terreno.fuoco, [c]]
 	terreno.mostra(v)
 	if suoni != null: suoni.fiamme = tav.fuoco.keys()
 	for c in map.barili_vista: map.barili_vista[c].visible = tav.barili.has(c)
+
+
+## Lo zaino di chi sta per cadere compare quando e caduto.
+func _in_piedi(c: Vector2i) -> bool: return pieces.any(func(p: Pedina) -> bool: return p.visible and p.cell == c and p.posa != "morto" and not battle.get_unit(p.unit_id).is_alive())
 
 
 # --- eventi

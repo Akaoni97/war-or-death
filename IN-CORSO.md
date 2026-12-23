@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Colpo decisivo al rallentatore e riepilogo di fine partita (scelta di Nicholas, solo scena, regole uguali): nuovi `prova-luca/effetti/colpo_decisivo.gd`, `prova-luca/interfaccia/riepilogo.gd`, `prova-luca/partita/cronaca.gd`, `audio/effetti/decisivo_*.ogg`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`, `partita_coop.gd`, `strumenti/suoni_materiali.py`, nuovo `tests/prova_finale.gd`, `docs/CREDITI-AUDIO.md`, `carte/carte.gd` (VERSIONE), `VERSIONI.md`, `CARTE.md`, `MODIFICHE.md` | claude/colpo-decisivo | In corso 23/12/2026 | Non tocca menu, selezione mappa e musica |
 
 
 ## Decisioni prese

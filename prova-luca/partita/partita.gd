@@ -35,6 +35,8 @@ var _cover_tw: Tween
 var cover_box := VBoxContainer.new()
 var select_ring := MeshInstance3D.new()
 var impostazioni := Impostazioni.new()
+var decisivo := ColpoDecisivo.new()
+var cronaca := Cronaca.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START) -> Battle:
 	var us: Array[Unit] = []
@@ -47,7 +49,7 @@ static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; _atmosfera(); add_child(ui); _build_ui(); ui.add_child(impostazioni)
+	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; _atmosfera(); add_child(ui); _build_ui(); ui.add_child(impostazioni); decisivo.rig = rig; decisivo.mappa = map; decisivo.ui = ui; decisivo.aperto.connect(_scena); add_child(decisivo)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
@@ -63,6 +65,7 @@ func _atmosfera() -> void:
 func start(vs_cpu: bool) -> void:
 	_ag().imposta_mappa(map.nome); _ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
+	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
 	game += 1; effetti.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
 	pieces.clear(); battle = make_battle(map.board, randi(), map.partenze); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = 0
@@ -147,7 +150,7 @@ func _gesto(a: Dictionary) -> void:
 		"revive": p.face(pieces[a.target].cell - p.cell); p.soccorre()
 
 func _act(a: Dictionary) -> void:
-	busy = true; var g := game; var ev := battle.apply(a); _refresh()
+	busy = true; var g := game; var ev := _applica(a); _refresh()
 	if not ev.is_empty(): _gesto(a)
 	await _play(ev)
 	if g != game: return
@@ -156,16 +159,20 @@ func _act(a: Dictionary) -> void:
 	elif battle.get_unit(selected) != null and battle.get_unit(selected).ap < 1 and battle.current_team == viewer: _select_next()
 	_refresh()
 
+## Ogni comando passa di qui: le regole rispondono, la cronaca segna.
+func _applica(a: Dictionary) -> Array[Dictionary]:
+	var ev := battle.apply(a); cronaca.segna(a, ev); return ev
+
 func end_turn() -> void:
 	if not _my_turn(): return
 	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
-	selected = -1; battle.apply({type = "end_turn"})
+	selected = -1; _applica({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
 		busy = true; _refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	busy = true; _refresh(); var g := game; await get_tree().create_timer(0.5).timeout
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
-		var a := cpu.choose(battle); await _play(battle.apply(a)); if g != game: return
+		var a := cpu.choose(battle); await _play(_applica(a)); if g != game: return
 		await get_tree().create_timer(0.12).timeout
 	if g != game: return
 	busy = false
@@ -202,7 +209,7 @@ func _play(events: Array[Dictionary]) -> void:
 				if seen: _ag().suona("radio_click"); _ag().voce("contatto", viewer * 5, pieces[e.unit].position, rig.goal); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
 			"shot": await _shot(e)
-			"eliminated": _ag().suona("caduta", pieces[e.unit].position, rig.goal); pieces[e.unit].hp = 0; _fog(); _polvere_caduta(pieces[e.unit]); await pieces[e.unit].die()
+			"eliminated": await _cade(e.unit)
 		if g == game: over.queue_redraw()
 	if g == game and moved != null: moved.rest(map.board)
 
@@ -211,8 +218,57 @@ func _polvere_caduta(p: Pedina) -> void:
 	await get_tree().create_timer(0.5).timeout
 	if is_instance_valid(p) and p.visible: effetti.polvere(p.position, 1.2)
 
+# --- il colpo decisivo (effetti/colpo_decisivo.gd)
+
+const OGNI_TANTO := 0.35     # quante cadute normali si vedono al rallentatore, mai due di fila
+var _caso := RandomNumberGenerator.new()   # suo: non sposta i dadi della partita
+var _senza := 0              # cadute viste dall'ultima al rallentatore
+var _finale := false
+var _in_caduta := {}
+
+## 0: si vede come sempre. 1: al rallentatore. 2: e quello che chiude la partita. Mai per chi non si vede.
+func _momento(id: int) -> int:
+	if not pieces[id].visible or cover.visible: return 0
+	var t := id / 5
+	if battle.is_over and battle.living(t).is_empty() and not _finale and not pieces.any(func(p: Pedina) -> bool: return p.unit_id / 5 == t and p.unit_id != id and p.hp > 0): _finale = true; return 2
+	if battle.is_over: return 0
+	_senza += 1
+	if _senza < 2 or _caso.randf() > OGNI_TANTO: return 0
+	_senza = 0; return 1
+
+const CAUSE := {barile = "barile esplosivo", granata = "granata", claymore = "claymore", filo = "filo a strappo", fuoco = "molotov", sangue = "emorragia"}
+
+func _apri_decisivo(id: int, spara: int, momento: int) -> void:
+	var u := battle.get_unit(id); var a := pieces[spara] if spara >= 0 and pieces[spara].visible else null; var giu: String = NAMES[u.role].to_upper() + " A TERRA"
+	var c: String = cronaca.caduta.get(id, {causa = ""}).causa; var da: String = "colpito da " + NAMES[battle.get_unit(spara).role].to_upper() if a != null else CAUSE.get(c, "")
+	decisivo.apri(pieces[id], a, momento == 2, {titolo = "COLPO DECISIVO", colore = Stile.ORO, sotto = giu + ("   -   " + da if da != "" else "")} if momento == 2 else {titolo = giu, colore = Stile.SQUADRA[u.team], sotto = da})
+
+## Al rallentatore spariscono i segni di gioco.
+func _scena(aperta: bool) -> void: select_ring.layers = 0 if aperta else 1
+
+func _abbatti(id: int) -> void:
+	if _in_caduta.has(id): return
+	var p := pieces[id]; _in_caduta[id] = true; _ag().suona("caduta", p.position, rig.goal); _polvere_caduta(p); await p.die(2.6 if decisivo.attivo else 0.95); _in_caduta.erase(id)
+
+func _cade(id: int) -> void:
+	var g := game; var p := pieces[id]
+	if not _in_caduta.has(id) and not decisivo.attivo:
+		var m := _momento(id)
+		if m > 0: _apri_decisivo(id, -1, m); await get_tree().create_timer(0.6).timeout; if g != game: return
+		decisivo.colpo()
+	_abbatti(id); p.hp = 0; _fog()
+	var scena := decisivo.attivo
+	while g == game and ((_in_caduta.has(id) and not scena) or decisivo.attivo): await get_tree().process_frame
+	if scena and g == game: p.visible = false   # il corpo lo rimette chi sa se si puo rianimare
+
+func _arrivato(i: int, n: int, e: Dictionary) -> void:
+	if decisivo.attivo and i == n - 1: decisivo.colpo(); _ag().suona("impatto_operatore", pieces[e.target].position, rig.goal, -3.0); _abbatti(e.target)
+	_arriva(i, n, e)
+
 func _shot(e: Dictionary) -> void:
-	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible
+	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game
+	var m := _momento(e.target) if e.hit and b.hp - e.damage <= 0 else 0
+	if m > 0: _apri_decisivo(e.target, e.unit, m); a.face(d); await get_tree().create_timer(0.35).timeout; if g != game: return
 	a.face(d); a.pose("aim_m"); rig.look((a.position + b.position) / 2 if from_seen else b.position); await get_tree().create_timer(0.35).timeout
 	var dir := (b.position - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else (0.5 if randf() < 0.5 else -0.5))
 	var t := b.position + Vector3(0, 0.85, 0) + side
@@ -222,11 +278,13 @@ func _shot(e: Dictionary) -> void:
 		_ag().sparo(battle.get_unit(e.unit).role, a.position, rig.goal, from_seen, 0.0 if i == 0 else -7.0)
 		if from_seen: effetti.sparo(bocca, dir, a.grosso)
 		rig.scossa(0.12 * a.grosso)
-		var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
-		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa)); tw.tween_callback(_arriva.bind(i, n, e))
+		var q := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = bm; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
+		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa)); tw.tween_callback(_arrivato.bind(i, n, e))
+		if i == n - 1: decisivo.parte()
 		await get_tree().create_timer(a.raffica[1]).timeout
+		if g != game: return   # hanno ricominciato a meta raffica
 	if e.hit:
-		_ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
+		if not _in_caduta.has(e.target): _ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
 		if b.hp - e.damage <= 0 and e.unit / 5 == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
 		elif b.visible: _ag().voce("ferito", e.target, b.position, rig.goal)
 	elif effetti.danni == null:   # con i danni ogni proiettile suona sul materiale che colpisce
@@ -234,13 +292,16 @@ func _shot(e: Dictionary) -> void:
 	if battle.get_unit(e.unit).role in [Unit.Role.HEAVY, Unit.Role.SNIPER]:
 		_ag().ricarica(e.unit, a.position, rig.goal, from_seen)
 	if e.hit: rig.scossa(0.25)
-	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout; a.rest(map.board); a.face(d)
+	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout
+	if g != game: return
+	a.rest(map.board); a.face(d)
 
 ## Per chi aggiunge regole (partita_tattica.gd): il proiettile numero i e arrivato; una carica e esplosa.
 func _arriva(_i: int, _n: int, _e: Dictionary) -> void: pass
 func _scoppiato() -> void: pass
 
 func _pop(p: Vector3, s: String, c: Color) -> void:
+	if decisivo.attivo: return   # al rallentatore parlano le sue scritte
 	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)
 	var tw := l.create_tween(); tw.tween_property(l, "position:y", 2.4, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
 
@@ -388,6 +449,7 @@ func _scheda(u: Unit) -> Dictionary:
 func _draw_card(i: int) -> void:
 	if battle != null: Stile.operatore(cards[i], cards[i].size, _scheda(battle.get_unit(viewer * 5 + i)))
 
+var _fila: HBoxContainer     # a fine partita i pulsanti stanno in fila sotto il riepilogo
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	for c in cover_box.get_children(): c.queue_free()
 	if _cover_tw != null: _cover_tw.kill()
@@ -401,12 +463,14 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		var st := PackedVector2Array(); for k in 10: st.append(m + Vector2.UP.rotated(k * PI / 5) * (8.0 if k % 2 == 0 else 3.4))
 		riga.draw_colored_polygon(st, c))
 	if sub != "": _scritta_menu(sub, 18, Stile.GRIGIO)
-	if battle != null and battle.is_over and not resume and not swap: _squadre()
+	var fine := battle != null and battle.is_over and not resume and not swap; _fila = null
+	_comandi_via(fine)
+	if fine: _riepilogo(); _fila = HBoxContainer.new(); _fila.alignment = BoxContainer.ALIGNMENT_CENTER; _fila.add_theme_constant_override("separation", 12); cover_box.add_child(_fila)
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
 		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true))
-		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")", _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:
 ## Magazzino -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
@@ -426,12 +490,19 @@ func _cambia_mappa() -> void:
 func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
 	var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); cover_box.add_child(l); return l
 
-## A partita finita: le due squadre, con chi e rimasto in piedi.
-func _squadre() -> void:
-	var r := Control.new(); var m := Vector2(76, 107); r.custom_minimum_size = Vector2(10 * (m.x + 6) + 40, m.y + 12); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; cover_box.add_child(r)
-	var dati := battle.units.map(func(u: Unit) -> Dictionary: var d := _scheda(u); d.merge({azioni = 0, scelto = false, sopra = false, carte = [], carte_max = 0}, true); return d)
-	r.draw.connect(func() -> void: for i in 10: r.draw_set_transform(Vector2((r.size.x - r.custom_minimum_size.x) / 2 + i * (m.x + 6) + (40 if i > 4 else 0), 0)); Stile.operatore(r, m, dati[i]))
+## A partita finita: il migliore in campo, i premi e le due squadre.
+func _riepilogo() -> void:
+	var r := Riepilogo.new(); var dati := battle.units.map(func(u: Unit) -> Dictionary: var d := _scheda(u); d.merge({azioni = 0, scelto = false, sopra = false, velo = false, nota = "" if u.is_alive() else "A TERRA", nota_colore = Stile.POCA, carte = [], carte_max = 0}, true); return d)
+	r.prepara(cronaca, battle.winner, dati, _sfidanti(), _colori_sfida()); cover_box.add_child(r)
+
+## Sotto il riepilogo non si leggono i comandi della partita.
+func _comandi_via(via: bool) -> void:
+	for c in ui.get_children(): if c is CanvasItem and c != cover and c != impostazioni: c.visibility_layer = 0 if via else 1
+
+## Chi si sfida nel riepilogo: in cooperativa i due giocatori, altrove le due squadre.
+func _sfidanti() -> Array: return []
+func _colori_sfida() -> Array: return []
 
 func _button(t: String, f: Callable) -> void:
-	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(360, 50); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); cover_box.add_child(b)
+	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(360, 50) if _fila == null else Vector2(190, 50); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); (cover_box if _fila == null else _fila).add_child(b)
 

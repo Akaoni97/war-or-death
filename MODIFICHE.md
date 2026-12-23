@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 17:43 - Colpo decisivo al rallentatore e riepilogo di fine partita (v0.35)
+- **Chi**: Nicholas (con Claude)
+- **Cosa e cambiato**: l'ultima caduta della partita si vede sempre da vicino e al rallentatore, le altre ogni tanto; un clic salta. A fine partita c'e una schermata nuova col migliore in campo, quattro premi e il confronto (in Cooperativa: la sfida tra i due giocatori). Regole e bilanciamento uguali.
+- **File/aree**: nuovi `effetti/colpo_decisivo.gd` e `.gdshader`, `partita/cronaca.gd` (tiene i conti), `interfaccia/riepilogo.gd`, tre suoni `mat_decisivo*`, `mat_timbro`. Toccati `partita/*.gd`, `operatori/pedina.gd` (quanto si resta a terra). In partita ogni comando alle regole ora passa da `_applica`: chi ne aggiunge usi quello, non `battle.apply`, altrimenti i conti non lo vedono.
+- **Test**: 24 prove senza schermo (nuova `prova_finale.gd`) e `prova_comandi`, tutte giuste. NOT VERIFIED: fluidita su scheda integrata, volume dei suoni all'ascolto, Cooperativa in due.
+- **Da provare**: se il rallentatore dura il giusto e se una volta ogni quattro e troppo o poco (`OGNI_TANTO` in `partita/partita.gd`).
+
 ### 2026-12-23 17:17 - Proposta per Luca: vicolo nord con telecamere e luci a sensore
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/proposta-vicolo`

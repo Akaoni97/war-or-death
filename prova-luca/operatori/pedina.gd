@@ -127,10 +127,11 @@ func step(to: Vector2i, animate: bool) -> void:
 	await tw.finished
 	_attesa = 0.08   # se non arriva subito un altro passo, si ferma
 
-func die() -> void:
+## resta: quanto rimane a terra prima di sparire.
+func die(resta := 0.95) -> void:
 	_ferma_gesto(); ring.visible = false; posa = "morto"; _corre = false; _mira_da = -1.0; _vai(Scheletro.cedimento(), 0.2)
 	var tw := create_tween(); tw.tween_interval(0.16); tw.tween_callback(func() -> void: _cade = true; _vai(Scheletro.a_terra(), 0.36))
-	tw.tween_interval(0.95); tw.tween_property(self, "position:y", -0.5, 0.5)
+	tw.tween_interval(resta); tw.tween_property(self, "position:y", -0.5, 0.5)
 	await tw.finished; visible = false
 
 func _process(dt: float) -> void: _passo(dt)

@@ -133,13 +133,13 @@ func _select(id: int) -> void: in_uso = -1; super(id)
 func end_turn() -> void:
 	if not _my_turn(): return
 	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
-	selected = -1; in_uso = -1; busy = true; var g := game; var ev := battle.apply({type = "end_turn"})
+	selected = -1; in_uso = -1; busy = true; var g := game; var ev := _applica({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
 		passati = ev; _refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	_refresh(); await _play(ev); await get_tree().create_timer(0.4).timeout
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
-		var a := cpu.choose(battle); ev = battle.apply(a)
+		var a := cpu.choose(battle); ev = _applica(a)
 		if not ev.is_empty(): _gesto(a)
 		await _play(ev); if g != game: return
 		await get_tree().create_timer(0.12).timeout
@@ -216,6 +216,9 @@ func _tonfo(celle: Array) -> void:
 	if g != game: return
 	rig.scossa(0.4)
 	for c in celle: effetti.polvere(Mappa.at(c), 1.7)
+
+
+func _scena(aperta: bool) -> void: super(aperta); for c in segni: segni[c].visible = not aperta
 
 
 func _shot(e: Dictionary) -> void:

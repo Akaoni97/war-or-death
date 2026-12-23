@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.35 - 23/12/2026 - il colpo decisivo e il riepilogo
+
+- **Colpo decisivo**: quando cade l'ultimo nemico la vista scende accanto a lui, si vede partire il colpo e il tempo rallenta. Succede anche per le altre cadute, circa una su quattro e mai due di fila. Un clic, Spazio o Esc salta.
+- Chi spara dal buio resta nascosto: non se ne vede il nome ne la direzione.
+- **Riepilogo di fine partita**: migliore in campo, piu danni, mira migliore, demolitore, salvavita, confronto tra le squadre e chi e rimasto in piedi. In Cooperativa il confronto e tra i due giocatori.
+- Regole e numeri uguali a prima. Vale su tutte le mappe.
+
 ## v0.34 - 23/12/2026 - le luci al loro posto
 
 - Camion: un fascio per ogni faro, dritto davanti al muso. Un colpo sul muso li spegne tutti e due.

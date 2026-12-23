@@ -119,6 +119,15 @@ def _():
 def _():   # diesel piccolo: scoppi a 25 al secondo, corpo a 50 Hz e ventola
     d = 6.7; T = t(d); g = 1 + .004 * np.sin(2 * np.pi * .5 * T); f = np.cumsum(25 * g) / R; y = sum(k * np.sin(2 * np.pi * h * f + p) for h, k, p in ((1, .5, 0), (2, 1, 1), (3, .45, 2), (4, .6, .5), (6, .3, 1), (8, .22, 2), (12, .1, 0))); sc = np.exp(-(f % 1) * 9) * filtra(rumore(d), 120, 1400); return giro(filtra(y / np.abs(y).max() * .7 + .9 * sc / np.abs(sc).max() + .05 * filtra(rumore(d), 700, 3000), None, 2600))
 
+# il colpo decisivo: botta profonda che scende, aria che si ritira e, in quello lungo, due battiti di cuore. Il timbro: una carta pesante posata sul tavolo
+def decisivo(d, battiti):
+    T = t(d); f = 30 + 62 * np.exp(-T * 5); y = np.sin(2 * np.pi * np.cumsum(f) / R) * np.exp(-T * 2.3); s = filtra(rumore(d), 90, 700) * np.exp(-T * 2.8) * .35; s2 = filtra(rumore(d), 1500, 6000) * np.exp(-T * 1.9) * np.clip(T / .25, 0, 1) * .035
+    c = lambda k: np.sin(2 * np.pi * np.cumsum(44 + 30 * np.exp(-t(.3) * 30)) / R) * np.exp(-t(.3) * 13) * k
+    y = somma(d, (0, y, 1), (0, s, 1), (0, s2, 1), (0, botta(.12, 200, 2400, .035), .5), (0, lastra(min(d, 1.3), 62, 40, 1.4, .004), .22), *[(q, c(k), .6) for q, k in battiti]); return stanza(np.tanh(1.5 * y / np.abs(y).max()), .3, .8, .5)
+suono("decisivo", -4)(lambda: decisivo(2.7, [(.85, 1), (1.08, .7), (1.75, .9), (1.98, .6)]))
+suono("decisivo_breve", -7)(lambda: decisivo(1.3, []))
+suono("timbro", -9)(lambda: stanza(somma(.5, (0, botta(.16, 60, 260, .07), 1), (0, legno(.16, 190, .07), .5), (0, botta(.03, 1800, 7000, .010), .35), (.012, filtra(rumore(.2), 2500, 8000) * np.exp(-t(.2) * 26), .06)), .1, .3, .2))
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for nome, (f, picco) in S.items():

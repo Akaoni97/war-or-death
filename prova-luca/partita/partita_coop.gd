@@ -71,6 +71,10 @@ func _passa() -> void:
 	if g == game and not battle.is_over: _tocca_a()
 
 
+## La cronaca segna anche quale dei due ha giocato: alla fine c'e la sfida.
+func _applica(a: Dictionary) -> Array[Dictionary]: cronaca.giocatore = tocca; return super(a)
+
+
 # --- interfaccia
 
 func _tocca_a() -> void: _annuncia("TOCCA A " + nomi[tocca].to_upper(), 46)
@@ -95,6 +99,10 @@ func _colore_turno() -> Color: return COLORI[tocca] if battle != null and battle
 func _testo_turno() -> Array:
 	if battle.current_team != viewer: return super()
 	return [nomi[tocca].to_upper(), "%s, soldato %d di %d" % [modo, mini(fatti.size() + 1, 5), fatti.size() + liberi().size()]]
+
+
+func _sfidanti() -> Array: return nomi
+func _colori_sfida() -> Array: return COLORI
 
 
 func _testo_fine() -> Array: return ["PASSA", "SPAZIO"]
