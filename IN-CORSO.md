@@ -13,7 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Illustrazioni definitive di claymore, filo, molotov, barricata: `prova-luca/carte/immagini/{claymore,filo,molotov,barricata}.jpg`, `prova-luca/strumenti/carte_arte.py` | claude/carte-illustrazioni | In corso 23/12/2026 | Voce 10 di SOSPESI. Prima le vede Nicholas, poi si uniscono |
+| Kael (per Nicholas) | Selezione mappa da menu: `prova-luca/interfaccia/selezione_mappa.gd` (+uid, nuovo), `prova-luca/interfaccia/anteprime_mappa.gd` (+uid, nuovo), `prova-luca/interfaccia/menu.gd` (aggancio DeathMatch/Coop), `prova-luca/partita/partita.gd` (solo voce mappa in pausa), `prova-luca/mappe/mappa.gd` (solo percorso opzioni per le prove), `prova-luca/tests/prova_selezione_mappa.gd` (+uid, nuovo), `prova-luca/tests/prova_menu.gd` (flusso coop), `prova-luca/strumenti/anteprime_mappa.py` (nuovo), `prova-luca/carte/carte.gd` (solo VERSIONE), `prova-luca/VERSIONI.md`, `MODIFICHE.md`, `IN-CORSO.md` | `kael/selezione-mappa` | in corso 23/12/2026 | Tre carte mappa (Magazzino/Citta distrutta/Cittadina) + Casuale prima di DeathMatch e Cooperativa Locale; ultima scelta salvata; pausa ESC coerente. Ok Nicholas 23/12. |
 
 ## Decisioni prese
 
