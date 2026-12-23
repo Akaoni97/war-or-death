@@ -13,10 +13,13 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Rifinitura menu radio: via contorno arancione storto, luce sotto-placca, gracchio/animazioni radio, punto sostituzione canzone menu dichiarato: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_radio.gd`, `prova-luca/interfaccia/menu_vivo.gd`, `prova-luca/audio/musica.gd` (solo commento punto sostituzione), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `IN-CORSO.md` | kael/menu-radio-luce | In corso 23/12/2026 | Feedback Nicholas 16:21; canzone menu la passa lui, musica non cambiata |
 | Claude (Nicholas) | Area di carico nella zona sud del Magazzino (scelta di Nicholas) e suono della claymore: `prova-luca/mappe/mappa.gd`, nuovi `mappe/modelli/p_*` e loro generatore, `effetti/ambiente.gd`, `effetti/dettagli.gd`, `effetti/danni.gd`, `effetti/ripari.gd`, `carte/carte.gd` (CASSE, VERSIONE), `audio/suoni_materiali.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `partita/partita_tattica.gd`, `docs/CREDITI-AUDIO.md`, `VERSIONI.md`, `CARTE.md`, `tests/prova_coperture.gd`, nuovo `tests/prova_area_carico.gd`, `carte/cpu_tattica.gd` e `partita/partita_carte.gd` (il computer a volte aggira), `strumenti/props.py`, `strumenti/dettagli_texture.py` | claude/area-di-carico | In corso 23/12/2026 | |
 
 
 ## Decisioni prese
+
+- 23/12/2026 Nicholas: **menu radio rifinitura** — via il contorno arancione storto sulla placca selezionata, luce calda sotto/sotto-pulsante che si accende; animazioni radio con gracchio ogni tanto; canzone del menu principale la passa lui (musica non cambiata finche non arriva).
 
 - 23/12/2026 Nicholas: **menu radio militare B esattamente come foto approvata**, radio intera nel menu sopra Magazzino 3D vivo e placche DeathMatch/Cooperativa/Come si gioca/Opzioni/Crediti/Esci selezionabili, fatto bene.
 
