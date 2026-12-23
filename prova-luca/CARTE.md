@@ -29,6 +29,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Chi spara, lancia, cura o apre si gira verso quello che fa. Per sparare basta che il nemico lo veda un compagno e che ci sia la linea libera.
 - La guardia spara solo a chi entra nel cono.
 - Uno sparo da chi non è in vista non dice chi è stato: segna con "?" la casella da cui è partito.
+- **Ultima posizione vista** (v0.48, richiesta di Luca): un nemico perso di vista lascia una sagoma dove era. Quando comincia il suo turno diventa "?", che si muova o no: il segno non fa la spia. Se la casella torna in vista e lui non c'è, il segno sparisce. Se se ne va da una casella che la squadra vede, il "?" resta fino alla fine del proprio turno.
 - Fuoco e barricate si vedono solo se qualcuno li vede; una barricata vista resta segnata.
 - Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
 - Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
@@ -145,6 +146,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione
 - `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono e GUARDATI ATTORNO
+- `partita/partita_ricordi.gd`: sagome e "?" dei nemici visti (regola: `ricordi` in `carte/battaglia_tattica.gd`)
 - `carte/quadri.gd`: posti, zone e numeri dei quadri elettrici; `carte/tavola_carte.gd` il buio, `effetti/quadri_vista.gd` modello e lampade, `partita/partita_quadri.gd` comandi
 - `carte/telecamera.gd`: numeri e cono della telecamera; `carte/battaglia_telecamera.gd` le regole, `carte/cpu_telecamera.gd` la CPU, `partita/partita_telecamera.gd` comandi e disegno
 - `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento

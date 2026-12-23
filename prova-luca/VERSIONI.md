@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.48 - 24/12/2026 - dove l'ho visto
+
+- **Ultima posizione vista**: se perdi di vista un nemico, resta una sagoma rossa dov'era. Dopo il suo turno diventa un punto di domanda: può essersi mosso oppure no.
+- Se torni a guardare lì, il segno sparisce o si aggiorna. Il "?" giallo resta quello dei rumori.
+- **Azioni accanto al nome**: due quadratini blu per ogni tuo soldato, se ne spegne uno per azione.
+
 ## v0.47 - 24/12/2026 - Supermercato
 
 - **Mappa nuova: SUPERMERCATO**, grande come il Magazzino. Si entra dai due lati e ci si trova al centro.

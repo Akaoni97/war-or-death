@@ -375,6 +375,7 @@ func _draw_over() -> void:
 		var s := rig.cam.unproject_position(p.position + Vector3(0, 1.55, 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
 		var n: String = NAMES[u.role] + _effetti(u, "  "); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var giub := _giubbotto(u); var lungo := tot * 8 + giub * 4; var x0 := s.x - lungo / 2.0
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
+		_quadratini(u, s + Vector2(-w / 2, -6))
 		over.draw_rect(Rect2(x0 - 1, s.y - 1, lungo + 1, 7), Color(0, 0, 0, 0.75))
 		for k in tot:
 			if k < p.hp or k >= u.max_hp: over.draw_rect(Rect2(x0 + k * 8, s.y, 7, 5), Color(0.55, 0.8, 1) if k >= u.max_hp else (Color(0.3, 0.9, 0.45) if p.hp > 2 else Color(1, 0.35, 0.2)))
@@ -391,6 +392,16 @@ func _draw_over() -> void:
 				if (f.cell - hover).length_squared() <= Unit.REACH[a.role] ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
 	var foe := _foe(hover)
 	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
+
+
+## Azioni rimaste accanto al nome, solo per la propria squadra e nel proprio turno: acceso = da spendere, spento = usata.
+## Restano spenti invece di sparire: cosi si vede a colpo d'occhio chi ha finito.
+func _quadratini(u: Unit, nome: Vector2) -> void:
+	if u.team != viewer or battle.current_team != viewer or battle.is_over: return
+	var n: int = _scheda(u).azioni
+	for i in Unit.MAX_AP:
+		var r := Rect2(nome + Vector2(-5 - (Unit.MAX_AP - i) * 9, -8), Vector2(7, 7))
+		over.draw_rect(r.grow(1), Color(0, 0, 0, 0.8)); over.draw_rect(r, Stile.AZIONE if i < n else Color(0.17, 0.21, 0.27))
 
 
 func _scritta(t: String, dove: Vector2, col: Color, corpo: int) -> void:
