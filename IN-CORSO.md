@@ -13,7 +13,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Camion piu lungo e meno alto (richiesta di Nicholas): `prova-luca/strumenti/props.py`, `mappe/modelli/p_motrice_m.res`, `mappe/mappa.gd` (motrice e fari), `effetti/ambiente.gd`, `effetti/dettagli.gd`, `tests/prova_area_carico.gd`, `carte/carte.gd` (VERSIONE), `VERSIONI.md`, `MODIFICHE.md` | claude/camion-lungo | In corso 23/12/2026 | |
+| Claude (Nicholas) | Luci del Magazzino (richiesta di Nicholas: fari del camion e controllo di tutte): `prova-luca/mappe/mappa.gd` (luci, verso dei fari), `effetti/ambiente.gd`, `tests/prova_area_carico.gd`, `carte/carte.gd` (VERSIONE), `VERSIONI.md`, `MODIFICHE.md` | claude/luci-magazzino | In corso 23/12/2026 | |
+| Kael (Nicholas) | Rifinitura menu radio: via contorno arancione storto, luce sotto-placca, gracchio/animazioni radio, punto sostituzione canzone menu dichiarato: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_radio.gd`, `prova-luca/interfaccia/menu_vivo.gd`, `prova-luca/audio/musica.gd` (solo commento punto sostituzione), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `IN-CORSO.md` | kael/menu-radio-luce | In corso 23/12/2026 | Feedback Nicholas 16:21; canzone menu la passa lui, musica non cambiata |
 
 
 ## Decisioni prese

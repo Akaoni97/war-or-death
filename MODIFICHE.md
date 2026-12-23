@@ -23,14 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-23 16:21 - Menu radio: luce sotto-placca e gracchio
-- **Chi**: Nicholas + Kael (feedback Nicholas: via contorno arancione storto, luce sotto il pulsante, animazioni e gracchio; canzone menu la passa lui)
-- **PR/commit**: branch `kael/menu-radio-luce-v2`
-- **Cosa e cambiato**: la placca scelta non ha piu il contorno arancione storto: si accende una luce calda sotto/sotto-pulsante, alone ambra morbido che filtra in basso e LED sulla placca. DeathMatch, arancione gia nella foto, si spegne quando il fuoco e su un'altra placca. Quadrilateri placche ricalibrati sull'immagine radio vera. Animazioni: LED rosso PWR che pulsa, indicatore ambra che respira, ago sulla manopola grande che oscilla appena; ogni 9-16 secondi un gracchio breve di statica a basso volume sotto la musica, con sfarfallio LED e micro vibrazione della radio. Canzone menu NON cambiata: in `audio/musica.gd` dichiarato il punto di sostituzione `CANZONE_MENU`, si cambia quella riga quando Nicholas passa la sua canzone.
-- **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_radio.gd` (coordinate placche), `prova-luca/audio/musica.gd` (solo punto sostituzione), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `IN-CORSO.md`
-- **Test**: prova_menu e prova_selezione_mappa Godot 4.8; screenshot hover 1600x900 guardato e iterato (fuoco DeathMatch e Cooperativa)
-- **Da provare**: giudizio Nicholas/Luca: luce sotto-placca, gracchio non disturbante, LED/ago, click/frecce, FPS grafica integrata (MANUAL TEST REQUIRED)
-- **Note/rischi**: file Claude area di carico intoccati, VERSIONI.md non toccato perche prenotato da Claude; musica invariata in attesa della canzone di Nicholas.
+### 2026-12-23 16:54 - Il camion piu lungo e meno alto (v0.33)
+- **Chi**: Nicholas + Claude (Nicholas: "poco lungo e tanto alto")
+- **PR/commit**: branch `claude/camion-lungo`
+- **Cosa e cambiato**: la motrice passa da 1,9 a 2,9 di lunghezza e da 2,0 a 1,8 di altezza, con cabina piu profonda, serbatoi e tre assi. Occupa 3 caselle, riga Q 8-10: la casella Q8 prima era libera. Fari, riga del parcheggio e fascio di luce spostati
+- **File/aree**: `strumenti/props.py`, `mappe/modelli/p_motrice_m.res`, `mappe/mappa.gd`, `effetti/dettagli.gd`
+- **Test**: 23 prove headless e `prova_comandi` a schermo senza errori; 300 partite tra computer, blu 52%, rossi 48%
+- **Da provare**: se ora il camion convince accanto ai soldati
+- **Note/rischi**: NOT VERIFIED: FPS su grafica integrata
 
 ### 2026-12-23 16:41 - I mezzi in proporzione ai soldati (v0.32)
 - **Chi**: Nicholas + Claude (scelta di Nicholas: solo le altezze, il camion resta largo una casella)
