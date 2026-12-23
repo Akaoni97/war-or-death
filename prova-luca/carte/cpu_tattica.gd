@@ -25,7 +25,7 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _attorno, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_medico, _medica, _benda, _genio, _barile, _carta, _carta_tattica, _attorno, _arma, _zaino, _aggira, _casse]
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
@@ -88,6 +88,17 @@ func _attorno(b: BattagliaTattica) -> Dictionary:
 		if u.attorno: return {}   # uno per volta basta
 		if b.puo_guardarsi(u) and _vicino(b, u.cell) < meno: meno = _vicino(b, u.cell); chi = u
 	return {} if chi == null else {type = "look", unit = chi.id}
+
+
+## Accanto a un compagno messo male: chi perde sangue o e quasi a terra viene prima di sparare, gli altri quando non c'e un tiro.
+func _medica(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		var chi: UnitaCarte = null
+		for x: UnitaCarte in b.medicabili(u):
+			if not (x.sangue > 0 or x.hp <= 2 or not _ha_tiro(b, u)): continue
+			if chi == null or x.hp - x.sangue < chi.hp - chi.sangue: chi = x
+		if chi != null: return {type = "medica", unit = u.id, target = chi.id}
+	return {}
 
 
 func _benda(b: BattagliaTattica) -> Dictionary:

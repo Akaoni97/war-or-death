@@ -10,9 +10,10 @@ extends BattagliaCarte
 ##   {type = "force", unit, to}          2 azioni: butta giu la barricata verso quella casella
 ##   {type = "bandage", unit}            ferma il proprio sangue
 ##   {type = "loot", unit, to}           una carta da uno zaino a terra
+##   {type = "medica", unit, target}     il Medico cura un compagno accanto, quante volte vuole
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
-##   look {unit}
+##   look {unit}   medica {unit, target, amount}
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
@@ -54,6 +55,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"force": return _sfonda(u, to)
 		"bandage": return _benda(u)
 		"loot": return _fruga(u, to)
+		"medica": return _medica(u, a.get("target"))
 		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
 	return super.apply(a)
 
@@ -437,6 +439,20 @@ func _benda(u: UnitaCarte) -> Array[Dictionary]:
 	if u == null or u.sangue < 1: return []
 	u.ap -= 1; u.sangue = 0
 	return [{type = "bandage", unit = u.id, seen_by = _chi_vede(u)}]
+
+
+## Compagni accanto al Medico che hanno perso vita o sangue. Non serve un dardo.
+func medicabili(u: UnitaCarte) -> Array[Unit]:
+	if not _puo(u) or u.role != Unit.Role.MEDIC: return []
+	return living(u.team).filter(func(x: UnitaCarte) -> bool: return x != u and (x.hp < x.max_hp or x.sangue > 0) and _accanto(u.cell, x.cell))
+
+
+func _medica(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
+	if u == null or not id is int: return []
+	var x := get_unit(id) as UnitaCarte
+	if x == null or x not in medicabili(u): return []
+	u.ap -= 1; x.sangue = 0; var cura := mini(Carte.MEDICA_VITA, x.max_hp - x.hp); x.hp += cura
+	return [{type = "medica", unit = u.id, target = x.id, amount = cura, seen_by = _chi_vede(x)}]
 
 
 func frugabili(u: UnitaCarte) -> Array[Vector2i]:
