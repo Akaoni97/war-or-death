@@ -391,11 +391,19 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
 		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true))
-		_button("Mappa: " + map.nome + " (cambia)", _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")", _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+
+## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:
+## Magazzino -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
+func _prossima_mappa() -> Array:
+	match Mappa.scelta():
+		"citta": return ["tavola", "Cittadina"]
+		"tavola": return ["magazzino", "Magazzino"]
+		_: return ["citta", "Citta distrutta"]
+
 
 func _cambia_mappa() -> void:
-	# giro in pausa: Magazzino -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino
-	Mappa.imposta_scelta("tavola" if map is MappaCitta else ("magazzino" if map is MappaTavola else "citta"))
+	Mappa.imposta_scelta(_prossima_mappa()[0])
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null: musica.pending = 1
 	get_tree().reload_current_scene()

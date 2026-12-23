@@ -27,14 +27,17 @@ var _fog_now := PackedFloat32Array()
 var _fog_goal := PackedFloat32Array()
 
 
-## La mappa scelta dal giocatore (menu di pausa in partita): resta salvata sul suo computer.
+## La mappa scelta dal giocatore (selezione da menu o pausa ESC in partita):
+## resta salvata sul suo computer, un posto solo per entrambe le strade.
+static var file := "user://opzioni.cfg" ## le prove lo cambiano, per non toccare le opzioni vere
+
 static func scelta() -> String:
-	var cfg := ConfigFile.new(); cfg.load("user://opzioni.cfg")
+	var cfg := ConfigFile.new(); cfg.load(file)
 	return str(cfg.get_value("partita", "mappa", "magazzino"))
 
 static func imposta_scelta(nome_mappa: String) -> void:
-	var cfg := ConfigFile.new(); cfg.load("user://opzioni.cfg")
-	cfg.set_value("partita", "mappa", nome_mappa); cfg.save("user://opzioni.cfg")
+	var cfg := ConfigFile.new(); cfg.load(file)
+	cfg.set_value("partita", "mappa", nome_mappa); cfg.save(file)
 
 static func crea() -> Mappa:
 	match scelta():
