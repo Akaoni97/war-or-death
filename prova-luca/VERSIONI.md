@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.33 - 23/12/2026 - il camion piu lungo
+
+- Il camion dell'area di carico e lungo la meta in piu e un po' piu basso: cabina profonda, serbatoi, tre assi. Occupa 3 caselle invece di 2 (riga Q, 8-10): quella in piu e davanti al muso.
+
 ## v0.32 - 23/12/2026 - i mezzi in proporzione
 
 - Container, camion, furgone e muletto sono piu alti: accanto ai soldati non sembrano piu giocattoli. Le cisterne verdi sono piu basse.

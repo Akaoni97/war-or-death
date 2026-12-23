@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 16:54 - Il camion piu lungo e meno alto (v0.33)
+- **Chi**: Nicholas + Claude (Nicholas: "poco lungo e tanto alto")
+- **PR/commit**: branch `claude/camion-lungo`
+- **Cosa e cambiato**: la motrice passa da 1,9 a 2,9 di lunghezza e da 2,0 a 1,8 di altezza, con cabina piu profonda, serbatoi e tre assi. Occupa 3 caselle, riga Q 8-10: la casella Q8 prima era libera. Fari, riga del parcheggio e fascio di luce spostati
+- **File/aree**: `strumenti/props.py`, `mappe/modelli/p_motrice_m.res`, `mappe/mappa.gd`, `effetti/dettagli.gd`
+- **Test**: 23 prove headless e `prova_comandi` a schermo senza errori; 300 partite tra computer, blu 52%, rossi 48%
+- **Da provare**: se ora il camion convince accanto ai soldati
+- **Note/rischi**: NOT VERIFIED: FPS su grafica integrata
+
 ### 2026-12-23 16:41 - I mezzi in proporzione ai soldati (v0.32)
 - **Chi**: Nicholas + Claude (scelta di Nicholas: solo le altezze, il camion resta largo una casella)
 - **PR/commit**: branch `claude/altezze-mezzi`

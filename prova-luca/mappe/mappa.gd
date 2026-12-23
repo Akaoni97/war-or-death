@@ -7,7 +7,7 @@ const BLUE := Color(0.10, 0.36, 0.95)
 const RED := Color(0.92, 0.13, 0.08)
 const WALL_H := 0.92
 const LAMPIONE := Vector3(13.5, 2.4, 15.02)   # la lampada, non il palo
-const FARI_CAMION := Vector3(8.0, 0.54, 16.5)
+const FARI_CAMION := Vector3(7.0, 0.50, 16.5)
 ## Dati per mappa: la principale usa questi valori, citta (mappa_citta.gd) e cittadina
 ## tavola tecnica (mappa_tavola.gd) li cambiano nel loro _init.
 var dimensione := SIZE
@@ -160,7 +160,7 @@ func _props() -> Array:
 		["p_server_m", [Vector2i(22, 7)], -90], ["p_server_m", [Vector2i(22, 8)], -90], ["p_server_m", [Vector2i(22, 9)], -90],
 		["p_cassa_m", [Vector2i(9, 1)], 12], ["p_pallet_m", [Vector2i(10, 1)], 0], ["p_sacchi_m", [Vector2i(15, 1)], 0], ["p_jersey_m", [Vector2i(20, 1)], 0], ["p_barile_m", [Vector2i(22, 1)], 50],
 		# area di carico: motrice, cassone, container frigo; la cassa premio sta a meta, dietro il cassone
-		["p_motrice_m", [Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_militare_m", [Vector2i(12, 17)], 4],
+		["p_motrice_m", [Vector2i(7, 16), Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_militare_m", [Vector2i(12, 17)], 4],
 		["p_pallet_m", [Vector2i(8, 15)], 12], ["p_jersey_m", [Vector2i(10, 15)], 0], ["p_lampione_m", [Vector2i(13, 14)], 0], ["p_pallet_m", [Vector2i(14, 15)], -7], ["p_cassa_m", [Vector2i(17, 15)], 10], ["p_sacchi_m", [Vector2i(19, 14)], 90],
 		["p_cisterna_m", [Vector2i(22, 15)], 14], ["p_cisterna_m", [Vector2i(21, 17)], -100]]
 	var out := []
