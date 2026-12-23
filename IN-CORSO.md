@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Vista in avanti e mossa GUARDA (poi, a parte, sesto operatore con telecamera): nuovi `prova-luca/carte/vista.gd`, `partita/partita_vista.gd`, `tests/prova_vista.gd`, `tests/prova_vista_schermo.gd`; agganci in `carte/` `battaglia_carte.gd`, `battaglia_tattica.gd`, `unita_carte.gd`, `cpu_tattica.gd`; `regole/battle.gd`, `regole/cpu.gd`; `mappe/mappa.gd` (solo `set_seen`); `partita/partita_coop.gd`, `partita/partita.tscn`; `interfaccia/menu.gd` (solo aiuto); `CARTE.md` | claude/charming-dirac-g4dx0m | In corso 23/12/2026 | Scelta di Luca. Non tocco i file delle cadute: `VERSIONI.md` e `carte.gd` (versione) solo quando sono liberi |
 | Nicholas (con Claude) | Cadute fisiche e pozze diverse: `prova-luca/operatori/` `corpo.gd` (nuovo), `pedina.gd`, `scheletro.gd`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`; `effetti/sangue.gd`, `sangue.gdshader`, `texture/sangue.png`; `strumenti/sangue_texture.py`; `carte/carte.gd` (solo versione); `VERSIONI.md`; `tests/` `prova_cadute.gd` (nuovo), `prova_animazioni.gd`, `prova_ruoli.gd`, `prova_sangue.gd`, `prova_finale.gd` | `claude/cadute` | in corso | ogni arma fa cadere e accusare il colpo in modo diverso. Regole invariate |
 
 
