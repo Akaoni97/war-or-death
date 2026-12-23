@@ -6,7 +6,8 @@ const SIZE := Vector2i(24, 18)
 const BLUE := Color(0.10, 0.36, 0.95)
 const RED := Color(0.92, 0.13, 0.08)
 const WALL_H := 0.92
-## Dati per mappa: la principale usa questi valori, la citta (mappa_citta.gd) li cambia nel suo _init.
+## Dati per mappa: la principale usa questi valori, citta (mappa_citta.gd) e cittadina
+## tavola tecnica (mappa_tavola.gd) li cambiano nel loro _init.
 var dimensione := SIZE
 var nome := "Magazzino"
 var partenze: Array = [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6)]]
@@ -36,7 +37,10 @@ static func imposta_scelta(nome_mappa: String) -> void:
 	cfg.set_value("partita", "mappa", nome_mappa); cfg.save("user://opzioni.cfg")
 
 static func crea() -> Mappa:
-	return MappaCitta.new() if scelta() == "citta" else Mappa.new()
+	match scelta():
+		"citta": return MappaCitta.new()
+		"tavola": return MappaTavola.new()
+		_: return Mappa.new()
 
 
 ## Solo la geometria, senza grafica: la usano anche i test.

@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.23 - 23/12/2026 - terza mappa: cittadina dalla tavola tecnica
+
+- Nuova mappa 60x60 dalla tavola tecnica di Nicholas: cittadina 150x150 m con viale, piazza e chiesa in rovina, zona commerciale e residenziale, posti di blocco, crateri e mezzi in proporzione.
+- Si cambia mappa dal menu di pausa in partita: Magazzino, Citta distrutta, Cittadina (tavola tecnica), a giro. La scelta resta salvata.
+- Partenze, casse e geometria specchiate: nessuna squadra ha vantaggi.
+
 ## v0.22 - 22/12/2026 - il magazzino vissuto
 
 - Scritte sui muri e a terra: DEPOSITO 7, zona di carico, frecce.

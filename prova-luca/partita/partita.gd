@@ -394,7 +394,8 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		_button("Mappa: " + map.nome + " (cambia)", _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 func _cambia_mappa() -> void:
-	Mappa.imposta_scelta("magazzino" if map is MappaCitta else "citta")
+	# giro in pausa: Magazzino -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino
+	Mappa.imposta_scelta("tavola" if map is MappaCitta else ("magazzino" if map is MappaTavola else "citta"))
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null: musica.pending = 1
 	get_tree().reload_current_scene()
