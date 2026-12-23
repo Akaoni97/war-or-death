@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Blackout, quadri elettrici nel Magazzino: nuovi `prova-luca/carte/quadri.gd`, `effetti/quadri_vista.gd`; `carte/tavola_carte.gd`, `carte/battaglia_telecamera.gd`, `mappe/board.gd`, `mappe/mappa.gd`, `mappe/arch.gdshader`, `mappe/uber.gdshader`. Comandi in partita e prova solo d'accordo con chi ha prenotato `partita/` e `tests/` | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca, dopo il colpo passante |
 | Claude (Luca) | Colpo passante di Assalto, Pesante e Cecchino: nuovo `prova-luca/carte/passante.gd`; `carte/battaglia_tattica.gd`, `carte/cpu_tattica.gd`. Le poche righe in `partita/partita_tattica.gd` e la prova solo d'accordo con chi li ha prenotati | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca |
 
 
