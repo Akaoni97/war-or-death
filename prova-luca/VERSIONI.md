@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.44 - 23/12/2026 - blackout
+
+- **Quadri elettrici nel Magazzino**: tre, per capannone, uffici e piazzale. Vai accanto a uno e premi SPEGNI (L): 1 azione. Chiunque può riaccendere.
+- **Al buio** si vede solo entro 2 caselle, per tutti. Chi spara dal buio ti prende alle spalle.
+- Una molotov fa luce. Corridoio, server e area di carico restano accesi.
+
 ## v0.42 - 23/12/2026 - luce, passante, medico
 
 - **Via il ventaglio azzurro davanti ai soldati**: chi vede illumina, il resto è scuro.

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 22:55 - Blackout: quadri elettrici nel Magazzino (v0.44)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: tre quadri (capannone, uffici, piazzale). Da accanto, 1 azione: spegne o riaccende le luci della zona. In una zona spenta ci si vede solo entro 2 caselle, per tutti. Il fuoco fa luce. La v0.43 e lasciata libera per la scheda degli operatori
+- **File/aree**: nuovi `carte/quadri.gd`, `effetti/quadri_vista.gd`, `partita/partita_quadri.gd` (ora e la scena della partita), `tests/prova_quadri.gd`; `carte/tavola_carte.gd` (buio), `mappe/board.gd` (`si_distingue`), `carte/battaglia_tattica.gd`, `carte/battaglia_telecamera.gd`, `carte/cpu_tattica.gd`, `mappe/mappa.gd`, `effetti/ambiente.gd`, `partita/partita_tattica.gd`, `partita/partita_coop.gd`
+- **Test**: tutte le prove OK (34), piu una schermata col capannone spento
+- **Da provare**: il gioco con piu zone spente insieme
+- **Note/rischi**: il computer riaccende se trova spento, ma quasi mai spegne lui. Cittadina e Vicolo Nord non hanno quadri: basta riempire `board.quadri`
+
 ### 2026-12-23 22:30 - Luce al posto del ventaglio, colpo passante, alle spalle, Medico a mano (v0.42)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

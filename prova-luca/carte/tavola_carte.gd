@@ -4,11 +4,13 @@ extends Board
 
 var fumo: Dictionary[Vector2i, int] = {}   # casella -> turni di squadra rimasti
 var fuoco: Dictionary[Vector2i, int] = {}  # come il fumo
+var spenti: Dictionary[int, bool] = {}     # quadri staccati: posto nella lista `quadri`
+var _senza_luce: Dictionary[Vector2i, bool] = {}   # caselle delle zone spente
 var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della stessa barricata, come coppie di caselle
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate()
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
 	return t
 
@@ -41,6 +43,30 @@ func passa_turno() -> void:
 		for c: Vector2i in area.keys():
 			area[c] -= 1
 			if area[c] <= 0: area.erase(c)
+
+
+# --- luci
+
+## Stacca o riattacca un quadro. Restituisce se ora la luce c'e.
+func gira_quadro(i: int) -> bool:
+	if spenti.has(i): spenti.erase(i)
+	else: spenti[i] = true
+	_senza_luce.clear()
+	for k in spenti: for c in Quadri.caselle(quadri[k]): _senza_luce[c] = true
+	return not spenti.has(i)
+
+
+func al_buio(c: Vector2i) -> bool:
+	if not _senza_luce.has(c): return false
+	for f: Vector2i in fuoco:
+		var d := (f - c).abs()
+		if maxi(d.x, d.y) <= Quadri.LUCE_FUOCO and muri_liberi(f, c): return false
+	return true
+
+
+func si_distingue(from: Vector2i, to: Vector2i) -> bool:
+	if _senza_luce.is_empty(): return true
+	var d := (to - from).abs(); return maxi(d.x, d.y) <= Quadri.VISTA_BUIO or not al_buio(to)
 
 
 # --- barili e barricate

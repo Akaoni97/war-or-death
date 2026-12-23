@@ -27,7 +27,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 
 func camera_vede(t: int, c: Vector2i) -> bool:
 	var k := camere[t]
-	return not k.is_empty() and Telecamera.inquadra(k.cella, k.verso, c) and board.has_line_of_sight(k.cella, c)
+	return not k.is_empty() and Telecamera.inquadra(k.cella, k.verso, c) and board.si_distingue(k.cella, c) and board.has_line_of_sight(k.cella, c)
 
 
 func _vede(t: int, c: Vector2i) -> bool: return super(t, c) or camera_vede(t, c)

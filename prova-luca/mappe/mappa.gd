@@ -73,6 +73,7 @@ func build_view() -> void:
 		var n := put(p[0], p[1], p[2], m)
 		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n
 	_lights()
+	if not board.quadri.is_empty(): var qv := QuadriVista.new(); add_child(qv); qv.prepara(self)
 
 
 ## Caselle viste da questa squadra. Il passaggio e graduale.
@@ -84,7 +85,7 @@ func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i]
 			var c := Vector2i(x, y); var ok := false
 			for i in viewers.size():
 				var v := viewers[i]
-				if maxi(absi(v.x - x), absi(v.y - y)) <= raggio_vista and (versi.is_empty() or Vista.guarda(v, versi[i], c)) and board.has_line_of_sight(v, c): ok = true; break
+				if maxi(absi(v.x - x), absi(v.y - y)) <= raggio_vista and (versi.is_empty() or Vista.guarda(v, versi[i], c)) and board.si_distingue(v, c) and board.has_line_of_sight(v, c): ok = true; break
 			for o in occhi: ok = ok or o.call(c)
 			_fog_goal[y * dimensione.x + x] = 1.0 if ok else 0.0
 	if instant: _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
@@ -139,6 +140,7 @@ func _layout() -> void:
 		_wall(Vector2i(x, 6), Vector2i(x, 7)); _wall(Vector2i(x, 9), Vector2i(x, 10))
 	for x in range(12, 15): _wall(Vector2i(x, 8), Vector2i(x, 9))
 	for y in range(10, 13): _wall(Vector2i(10, y), Vector2i(11, y))
+	board.quadri = Quadri.MAGAZZINO
 	for c: Vector2i in RIMORCHIO: board.add_wall(c, c + Vector2i.UP); board.add_wall(c, c + Vector2i.DOWN)   # le sponde: contano come muri, ma a disegnarle e il modello
 
 func make_material(team: Color, rim := 0.0, enemy := false) -> ShaderMaterial:
