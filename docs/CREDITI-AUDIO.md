@@ -126,3 +126,29 @@ escluso dal taglio attacco (fade di loop).
 (risonanze e rumore calcolati, nessun campione esterno, nessuna licenza di terzi):
 assi, schegge, calcinacci, lamiere, coperchi, bossoli, legno che si spezza, macerie,
 colpi su muro/legno/metallo/sacchi, vetro, vampata, filo, scintilla, fuoco, generatore, sacchi e cartoni che cadono (v0.29), claymore (v0.31).
+
+## Strato ambientale vivo 23/12/2026 (richiesta Nicholas)
+
+11 campioni `amb_*.ogg` mono 44,1 kHz, picchi misurati -10,8..-22,1 dB,
+medie -20..-49 dB (sotto spari/musica, ducking -7/-8 dB sotto gli spari).
+Loop pioggia/neon con crossfade testa/coda 1 s. Eventi rari ogni 22-48 s.
+
+- `amb_pioggia_tetto` (24 s), `amb_gocce`: "Rain in the Gutter Loop" di
+  Ogrebane, OpenGameArt, **CC0** (pioggia su tetto/grondaia).
+  https://opengameart.org/content/rain-gutter-loop
+- `amb_pioggia_asfalto` (17 s), `amb_tuono_lontano`: "Rain + Long Thunder"
+  di WuxiaScrub, OpenGameArt, **CC0** (pioggia naturale, tuono al ~20 s;
+  tuono lowpass 420 Hz = lontano).
+  https://opengameart.org/content/rain-long-thunder
+- `amb_corvo`: "Crow caw" di zeroisnotnull, OpenGameArt, **CC0**
+  (registrato al Cairo), pitch 0,92 + secondo verso quieto ritardato.
+  https://opengameart.org/content/crow-caw
+- `amb_sirena_lontana`: "Sirens and Alarm Noise" di aquinn, OpenGameArt,
+  **CC0**, bandpass/lowpass + fade lunghi = lontanissima.
+  https://opengameart.org/content/sirens-and-alarm-noise
+- Derivati dichiarati da campioni gia in gioco (CC0/procedurali creditati
+  sopra): `amb_artiglieria_lontana` (granata pitch 0,68 lowpass 480 Hz +
+  sparo pesante lontano), `amb_spari_lontani` (spari lontano kurt CC0
+  lowpass 800-900 Hz in sequenza), `amb_scricchiolio` (mat_crepa pitch
+  0,78 + lamiera quieta), `amb_neon` (mat_generatore lowpass, loop 5 s),
+  `amb_raffica_vento` (ambiente_vento Luke.RUSTLTD CC0, fade raffica).

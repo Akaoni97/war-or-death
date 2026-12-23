@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Nicholas (con Claude) | Cadute fisiche e pozze diverse: `prova-luca/operatori/` `corpo.gd` (nuovo), `pedina.gd`, `scheletro.gd`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`; `effetti/sangue.gd`, `sangue.gdshader`, `texture/sangue.png`; `strumenti/sangue_texture.py`; `carte/carte.gd` (solo versione); `VERSIONI.md`; `tests/` `prova_cadute.gd` (nuovo), `prova_animazioni.gd`, `prova_ruoli.gd`, `prova_sangue.gd`, `prova_finale.gd` | `claude/cadute` | in corso | ogni arma fa cadere e accusare il colpo in modo diverso. Regole invariate |
-| Nicholas (con Kael) | Strato ambientale vivo: `prova-luca/audio/audio_gioco.gd`, nuovi `amb_*.ogg`+`.import` in `prova-luca/audio/effetti/`, `tests/prova_audio.gd`, `docs/CREDITI-AUDIO.md`, `MODIFICHE.md` | `kael/ambiente-vivo` | in corso | pioggia/tuoni/corvi/sirena/guerra lontana/scricchiolii/neon, eventi rari bassi; file Claude cadute intoccati |
 
 
 ## Decisioni prese
