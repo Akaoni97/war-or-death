@@ -16,6 +16,11 @@ func misura(p: Array, da: Vector3) -> Vector2:   # quanto va avanti lungo x, qua
 	var a := 0.0; var l := 0.0
 	for q: Vector3 in p: a += (q.x - da.x) / p.size(); l += absf(q.z - da.z) / p.size()
 	return Vector2(a, l)
+## Dodici colpi: uno solo e in mano al caso.
+func media(u: int, da: Vector3) -> Vector2:
+	var m := Vector2.ZERO
+	for i in 12: s.pulisci(); spara(u); m += misura(punti(), da) / 12.0
+	return m
 func passi(id: int, celle: Array, visto := true) -> void:
 	for i in celle.size() - 1: s.passo(id, Mappa.at(celle[i]), Mappa.at(celle[i + 1]), false, visto, 3); s._ora += 1.0
 func _init() -> void: _run()
@@ -26,8 +31,8 @@ func _run() -> void:
 	ok("partita nuova senza sangue", s.macchie == 0 and punti().is_empty())
 	metti(1, Vector2i(9, 7)); metti(4, Vector2i(9, 7)); metti(0, Vector2i(9, 7)); metti(7, Vector2i(12, 7)); var qui := Mappa.at(Vector2i(12, 7))
 	spara(1); var a := misura(punti(), qui); ok("schizza dalla parte opposta a chi spara", punti().size() > 30 and a.x > 0.4, a)
-	s.pulisci(); spara(4); var c := misura(punti(), qui); s.pulisci(); spara(0); var p := misura(punti(), qui); ok("cecchino lungo e stretto, pesante largo", c.x > p.x and c.y < p.y * 0.75, [c, p])
-	s.pulisci(); g.pieces[1].visible = false; spara(1); var n := misura(punti(), qui); ok("chi spara dal buio non lascia una direzione", punti().size() > 20 and absf(n.x) < 0.3, n)
+	var c := media(4, qui); var p := media(0, qui); ok("cecchino lungo e stretto, pesante largo", c.x > p.x and c.y / c.x < 0.6 * p.y / p.x, [c, p])
+	g.pieces[1].visible = false; var n := media(1, qui); s.pulisci(); spara(1); ok("chi spara dal buio non lascia una direzione", punti().size() > 20 and absf(n.x) < 0.3, n)
 	s.pulisci(); spara(1, 0); ok("colpo parato: niente sangue", s.macchie == 0)
 	g.pieces[7].visible = false; spara(1); passi(7, [Vector2i(12, 7), Vector2i(13, 7), Vector2i(14, 7)], false); ok("nemico nascosto: ne schizzi ne scia", s.macchie == 0); g.pieces[7].visible = true
 	# dentro i muri non deve finire niente
