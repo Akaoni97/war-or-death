@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 19:33 - Strato ambientale vivo: pioggia, tuoni, corvi, guerra lontana
+**Per:** Nicholas ("Vai" allo strato ambientale piu vivo)
+- **Chi**: Nicholas + Kael
+- **Cosa e cambiato**: in partita pioggia leggera in loop (tetto/lamiere nel Magazzino, asfalto in Citta/Cittadina), neon che ronza nel Magazzino, eventi rari ogni 22-48 s: tuono lontano, corvo, raffica, gocce, scricchiolio struttura, spari/artiglieria lontani molto bassi, sirena lontanissima rara. Ducking sotto gli spari, volumi bassi.
+- **File/aree**: `prova-luca/audio/audio_gioco.gd`, `amb_campioni.gd` (11 campioni CC0 base64), `tests/prova_audio.gd`, `docs/CREDITI-AUDIO.md`
+- **Test**: prova_audio OK (pioggia/neon loop, evento, cambio mappa); suite completa in CI
+- **Da provare**: ascolto Nicholas/Luca, mix pioggia/eventi sotto musica e spari
+- **Note/rischi**: derivati dichiarati in CREDITI-AUDIO; ascolto MANUAL TEST REQUIRED
+
 ### 2026-12-23 19:30 - Cadute fisiche per ogni arma, pozze diverse, sangue che sgorga (v0.37)
 **Per:** Nicholas ("ogni arma deve avere praticamente anche il modo di uccidere diverso, anche come lo sente il soldato")
 - Nuovo `operatori/corpo.gd`: 17 punti con un peso legati da ossa e giunti. Da vivo i muscoli lo tengono in posa (accusa il colpo), da morto cedono. Come cade ogni arma e nella tabella `MODI`, come la sente chi resta vivo in `ACCUSA`: per cambiare una caduta bastano quei numeri. Fatto a mano, non con la fisica del motore: fluido al rallentatore, uguale su tutte le mappe, circa 0,6 ms a fotogramma per corpo e zero da fermo.
