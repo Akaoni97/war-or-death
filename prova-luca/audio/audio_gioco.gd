@@ -16,6 +16,7 @@ var _ultimo_hover := -1.0
 var _duck_tween: Tween
 var mappa := "magazzino" ## magazzino | citta | tavola: ambiente, passi e spari coerenti
 var _ambiente_db := -10.0
+var bossoli_veri := false ## li fa suonare SuoniMateriali, quando toccano terra
 var _ultima_voce := -99.0
 var _voci_cooldown: Dictionary = {}
 
@@ -114,7 +115,8 @@ func sparo(ruolo: int, pos: Vector3, rif: Vector3, visibile := true, extra_db :=
 	var nome := "sparo_%s_lontano" % r if lontano else ("sparo_%s_interno" % r if mappa == "magazzino" else "sparo_%s_%d" % [r, randi_range(1, 2)])
 	if not suona(nome, pos, rif, extra_db + (0.0 if visibile else -6.0)):
 		suona("sparo_%s_%d" % [r, randi_range(1, 2)], pos, rif, extra_db + (0.0 if visibile else -9.0))
-	if extra_db == 0.0: ## primo colpo della raffica: bossolo che cade a terra
+	if extra_db == 0.0 and not (bossoli_veri and visibile): ## dove il bossolo cade davvero suona quando tocca terra (suoni_materiali.gd)
+		## primo colpo della raffica: bossolo che cade a terra
 		suona_ritardato("bossolo", 0.22, pos, rif)
 	_duck_ambiente()
 

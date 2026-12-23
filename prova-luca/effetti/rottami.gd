@@ -13,6 +13,10 @@ const FORME := {
 	coperchio = {max = 12, rimbalzo = 0.35, attrito = 0.40, tipo = 2, ombra = true},
 	bossolo = {max = 60, rimbalzo = 0.40, attrito = 0.5, tipo = 2, ombra = false},
 }
+signal urto(forma: String, dove: Vector3, forza: float, misura: float)   # un pezzo ha toccato qualcosa: forza in m/s
+signal gira(dove: Vector3)    # un coperchio che finisce di girare su se stesso
+
+const TOCCO := 0.7            # m/s cambiati di colpo: sotto e solo strisciare
 const MONDO := 1              # strati di collisione
 const PEZZO := 2
 const VELOCE := 9.0           # m/s: oltre, un pezzo potrebbe passare attraverso le cose
@@ -78,7 +82,7 @@ func lancia(forma: String, misura: Vector3, colore: Color, dove: Transform3D, ve
 	var d: Dictionary = FORME[forma]; var i: int = _dopo[forma] % d.max; _dopo[forma] += 1; lanciati += 1; var lista: Array = _corpi[forma]; var mm: MultiMesh = _mm[forma]; var c: Dictionary
 	if i < lista.size(): c = lista[i]; PhysicsServer3D.free_rid(c.shape); PhysicsServer3D.body_clear_shapes(c.rid)
 	else:
-		c = {rid = PhysicsServer3D.body_create(), mm = mm, i = i}; lista.append(c); PhysicsServer3D.body_set_mode(c.rid, PhysicsServer3D.BODY_MODE_RIGID); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_BOUNCE, d.rimbalzo); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_FRICTION, d.attrito)
+		c = {forma = forma, rid = PhysicsServer3D.body_create(), mm = mm, i = i}; lista.append(c); PhysicsServer3D.body_set_mode(c.rid, PhysicsServer3D.BODY_MODE_RIGID); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_BOUNCE, d.rimbalzo); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_FRICTION, d.attrito)
 		PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_ANGULAR_DAMP, 0.9 if forma != "bossolo" else 2.5); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_LINEAR_DAMP, 0.12); PhysicsServer3D.body_set_collision_layer(c.rid, PEZZO if d.ombra else 0)
 		PhysicsServer3D.body_set_collision_mask(c.rid, MONDO | PEZZO); PhysicsServer3D.body_set_enable_continuous_collision_detection(c.rid, true)   # i pezzi minuti cadono sulle assi, ma tra loro si ignorano
 	c.misura = misura; c.t = 0.0
@@ -91,7 +95,7 @@ func lancia(forma: String, misura: Vector3, colore: Color, dove: Transform3D, ve
 
 func _moto(c: Dictionary, vel: Vector3, gira: Vector3) -> void:
 	PhysicsServer3D.body_set_state(c.rid, PhysicsServer3D.BODY_STATE_SLEEPING, false); PhysicsServer3D.body_set_state(c.rid, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, vel.limit_length(VELOCE)); PhysicsServer3D.body_set_state(c.rid, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, gira)
-	c.t = 0.0; _svegli[c.rid] = c; set_physics_process(true)
+	c.t = 0.0; c.vel = vel.limit_length(VELOCE); c.tocco = -1.0; c.girato = false; _svegli[c.rid] = c; set_physics_process(true)
 
 
 func _posa(c: Dictionary, t: Transform3D) -> void: c.dove = t; c.mm.set_instance_transform(c.i, Transform3D(t.basis * Basis.from_scale(c.misura), t.origin))
@@ -110,6 +114,9 @@ func _physics_process(dt: float) -> void:
 	_piedi()
 	for r: RID in _svegli.keys():
 		var c: Dictionary = _svegli[r]; c.t += dt; var t: Transform3D = PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_TRANSFORM); _posa(c, t)
+		var v: Vector3 = PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY); var botta: float = (v - c.vel - Vector3(0, -9.8 * dt, 0)).length(); c.vel = v
+		if botta > TOCCO and c.t > c.tocco: c.tocco = c.t + 0.09; urto.emit(c.forma, t.origin, botta, c.misura.x if c.forma != "bossolo" else c.misura.y)
+		if c.forma == "coperchio" and not c.girato and c.tocco > 0.0 and t.origin.y < 0.25 and v.length() < 1.2 and (PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY) as Vector3).length() > 3.0: c.girato = true; gira.emit(t.origin)
 		if c.t > STANCO or t.origin.y < -1.0: PhysicsServer3D.body_set_state(r, PhysicsServer3D.BODY_STATE_SLEEPING, true); _svegli.erase(r)
 		elif c.t > 0.2 and PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_SLEEPING): _svegli.erase(r)
 	if lanciati == 0: set_physics_process(false)
@@ -130,6 +137,12 @@ func _piedi() -> void:
 			var v: Vector3 = c.dove.origin - qui
 			if absf(v.x) > PASSO or absf(v.z) > PASSO or v.y > 0.6: continue
 			var fuori := Vector3(v.x, 0, v.z).normalized(); _moto(c, fuori * randf_range(0.5, 0.9) + passo.limit_length(3.0) * randf_range(0.15, 0.4) + Vector3(0, randf_range(0.2, 0.6), 0), Vector3(randf_range(-4, 4), randf_range(-5, 5), randf_range(-4, 4)))
+
+
+## C'e qualcosa di rotto sotto i piedi?
+func sotto(pos: Vector3) -> bool:
+	for f in _corpi: for c in _corpi[f]: if f != "bossolo" and Vector2(c.dove.origin.x - pos.x, c.dove.origin.z - pos.z).length() < 0.4 and c.dove.origin.y < 0.3: return true
+	return false
 
 
 # --- come sono fatti

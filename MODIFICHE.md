@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 13:12 - Il suono dei materiali (v0.28)
+- **Chi**: Nicholas + Claude (richiesta di Nicholas)
+- **PR/commit**: branch `claude/suoni-materiali`
+- **Cosa e cambiato**: 39 campioni nuovi creati da zero. I pezzi con la fisica suonano al contatto, piu forte se l'urto e forte e piu acuti se sono piccoli. Colpi sul materiale giusto, casse che cedono, barili, macerie, molotov, filo a strappo, barricata, fuoco, generatore, lampada guasta, passi sui detriti.
+- **File/aree**: nuovi `audio/suoni_materiali.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `tests/prova_suoni_materiali.gd`; segnali in `effetti/danni.gd` e `effetti/rottami.gd`; agganci in `partita/partita.gd`, `partita/partita_tattica.gd`, `audio/audio_gioco.gd` (il bossolo a tempo tace dove cade quello vero); `docs/CREDITI-AUDIO.md`
+- **Test**: tutte le prove e `prova_comandi`. Audio del gioco registrato e misurato: picco massimo -1,8 dB, nessuna distorsione; attacco immediato.
+- **Da provare**: ascolto di Nicholas e Luca: realismo e volumi (MANUAL TEST REQUIRED). Claude misura i suoni ma non li sente.
+- **Note/rischi**: lettori separati, quindi spari e voci non vengono tagliati. I campioni di Kael non sono stati toccati. Cadute e colpi per materiale solo nel Magazzino, dove ci sono i danni; molotov, filo e barricata ovunque.
+
 ### 2026-12-23 11:47 - Pass suono realismo (v0.27): voci soldato, passi per superficie, ambiente per mappa
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #43, branch `kael/audio-realismo`

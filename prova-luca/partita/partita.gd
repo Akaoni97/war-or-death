@@ -9,6 +9,7 @@ const TEAM := ["BLU", "ROSSO"]
 var map := Mappa.crea()
 var rig := CameraTavolo.new()
 var effetti := Effetti.new()
+var suoni: SuoniMateriali
 var battle: Battle
 var pieces: Array[Pedina] = []
 var cpu: Cpu
@@ -57,6 +58,7 @@ func _ready() -> void:
 ## Il magazzino vivo. Le altre mappe per ora restano com'erano.
 func _atmosfera() -> void:
 	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
+	suoni = SuoniMateriali.new(); add_child(suoni); suoni.collega(self)
 
 func start(vs_cpu: bool) -> void:
 	_ag().imposta_mappa(map.nome); _ag().ambiente_avvia()
@@ -193,7 +195,7 @@ func _play(events: Array[Dictionary]) -> void:
 				var p := pieces[e.unit]; moved = p
 				if seen and p.visible:
 					if p.unit_id / 5 != viewer: rig.look(Mappa.at(e.to))
-					_ag().passo(p.position, rig.goal); await p.step(e.to, true)
+					_ag().passo(p.position, rig.goal, "detriti" if effetti.danni != null and effetti.danni.rottami.sotto(Mappa.at(e.to)) else ""); await p.step(e.to, true)
 				else: p.step(e.to, false)
 				if p.unit_id / 5 == viewer: _fog()
 			"spotted":
@@ -227,7 +229,7 @@ func _shot(e: Dictionary) -> void:
 		_ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
 		if b.hp - e.damage <= 0 and e.unit / 5 == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
 		elif b.visible: _ag().voce("ferito", e.target, b.position, rig.goal)
-	else:
+	elif effetti.danni == null:   # con i danni ogni proiettile suona sul materiale che colpisce
 		_ag().impatto("terra" if _ag().mappa != "magazzino" else "cemento", b.position, rig.goal)
 	if battle.get_unit(e.unit).role in [Unit.Role.HEAVY, Unit.Role.SNIPER]:
 		_ag().ricarica(e.unit, a.position, rig.goal, from_seen)

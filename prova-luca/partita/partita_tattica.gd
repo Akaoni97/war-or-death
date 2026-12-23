@@ -115,6 +115,7 @@ func _terreno() -> void:
 	for k in tav.barricate: v[["barricata", tav.barricate[k][0]]] = [terreno.barricata, [tav.barricate[k]]]
 	for c in tav.fuoco: v[["fuoco", c]] = [terreno.fuoco, [c]]
 	terreno.mostra(v)
+	if suoni != null: suoni.fiamme = tav.fuoco.keys()
 	for c in map.barili_vista: map.barili_vista[c].visible = tav.barili.has(c)
 
 
@@ -154,7 +155,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			# chi inciampa non viene svelato: del filo si sa solo che e saltato
 			var dove := Mappa.at(e.to) if su or clay else Mappa.at(e.celle[0]); rig.look(dove)
 			if clay: _ag().suona("granata", dove, rig.goal); effetti.esplosione(dove); rig.scossa(0.8)
-			else: _ag().suona("impatto_copertura", dove, rig.goal); effetti.polvere(dove, 1.2); rig.scossa(0.3)
+			else: suoni.suona("mat_filo", dove); effetti.polvere(dove, 1.2); rig.scossa(0.3)
 			p.hp -= e.damage; scudi[e.unit] -= e.absorbed
 			if su: _parato = e.absorbed; _pop(p.position, "-%d" % e.damage, ROSSO); _parato = 0
 			_avvisa(("CLAYMORE" if clay else "FILO A STRAPPO") + (": ci sei finito sopra" if p.unit_id / 5 == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
@@ -171,7 +172,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 		"boom":
 			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); effetti.esplosione(d); rig.scossa(1.0); _fog(); await _aspetta(0.25)
 		"force", "broken":
-			var d := Mappa.at(e.to); _terreno(); _ag().suona("impatto_copertura", d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
+			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
 		"bleed":
 			_pop(pieces[e.unit].position + Vector3(0, 0.4, 0), "FERITA", ROSSO); await _aspetta(0.4); _prima_ferita()
 		"bandage":
@@ -206,9 +207,9 @@ func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
 		Carte.Id.MOLOTOV:
 			var da := dove + Vector3(0, 5, 0)
 			if p.visible: p.face(Vector2i(e.to) - p.cell); da = p.position + Vector3(0, 1.2, 0)
-			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.65, 0.35, 0.08)); _ag().suona("fumogeno", dove, rig.goal); effetti.onda(dove, Color(1, 0.5, 0.15, 0.9), 2.0, 0.4); rig.scossa(0.3); _terreno(); await _aspetta(0.5)
+			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.65, 0.35, 0.08)); suoni.suona("mat_vetro", dove); suoni.suona("mat_vampata", dove); effetti.onda(dove, Color(1, 0.5, 0.15, 0.9), 2.0, 0.4); rig.scossa(0.3); _terreno(); await _aspetta(0.5)
 		Carte.Id.CLAYMORE, Carte.Id.FILO: p.face(Vector2i(e.to) - p.cell); p.fruga(); await _aspetta(0.5); _ag().suona("equipaggiamento", dove, rig.goal); _terreno(); await _aspetta(0.3)
-		Carte.Id.BARRICATA: p.face(Vector2i(e.to) - p.cell); p.fruga(); await _aspetta(0.5); _ag().suona("cassa", dove, rig.goal); _terreno(); effetti.polvere(dove, 1.0); rig.scossa(0.2); _fog(); await _aspetta(0.4)
+		Carte.Id.BARRICATA: p.face(Vector2i(e.to) - p.cell); p.fruga(); await _aspetta(0.5); _ag().suona("cassa", dove, rig.goal); _ag().suona_ritardato("mat_asse_2", 0.16, dove, rig.goal); _terreno(); effetti.polvere(dove, 1.0); rig.scossa(0.2); _fog(); await _aspetta(0.4)
 		_: await super(e, p, dove)
 
 

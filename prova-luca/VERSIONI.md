@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.28 - 23/12/2026 - il suono dei materiali
+
+- Nel Magazzino ogni pezzo suona quando tocca terra: assi, schegge, calcinacci, lamiere, bossoli. I coperchi dei barili girano su se stessi e si fermano.
+- I colpi suonano sul materiale che colpiscono: muro, legno, metallo, sacchi. Le casse che cedono scricchiolano e si schiantano.
+- Barile che scoppia con la lamiera che si squarcia, scaffali che tremano, pezzi di muro che franano.
+- Molotov: vetro che si rompe, vampata e fuoco che crepita finche brucia. Filo a strappo che scatta. Barricata che si spezza.
+- Vicino al generatore e al container in fiamme li senti; la lampada guasta sfrigola. Chi cammina sui detriti fa rumore di detriti.
+
 ## v0.27 - 23/12/2026 - suono realistico: voci, passi, ambiente
 
 - Voci di soldato vere (uomo e donna, radio): contatto, andiamo, granata, medico, coprimi, fuoco di copertura, bersaglio giu, ricarica, ferito. Niente voci robotiche.

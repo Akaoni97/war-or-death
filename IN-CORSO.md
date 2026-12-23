@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Suoni dei materiali e quelli che mancano (chiesti da Nicholas): nuovi `prova-luca/audio/suoni_materiali.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `tests/prova_suoni_materiali.gd`; agganci in `audio/audio_gioco.gd` (solo bossolo), `effetti/danni.gd`, `effetti/rottami.gd`, `effetti/ambiente.gd`, `partita/partita.gd`, `partita/partita_tattica.gd` (solo righe dei suoni), `docs/CREDITI-AUDIO.md`, `carte/carte.gd` (solo VERSIONE), `VERSIONI.md` | claude/suoni-materiali | In corso 23/12/2026 | I campioni di Kael non si toccano |
 
 
 ## Decisioni prese

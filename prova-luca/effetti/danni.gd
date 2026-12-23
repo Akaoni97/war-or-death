@@ -4,6 +4,12 @@ extends Node3D
 ## Solo immagini: una cassa sfondata copre come prima, le caselle non cambiano. Tutto si azzera a ogni partita nuova.
 ## Lo chiama Effetti (sparo, impatto, esplosione); chi gioca non deve sapere che esiste.
 
+signal colpito(cosa: String, dove: Vector3)   # un proiettile e arrivato: muro, legno, metallo, sacco, terra
+signal sfondata(dove: Vector3)                # una cassa ha ceduto
+signal franato(dove: Vector3)                 # pezzi di muro venuti giu
+signal tremato(dove: Vector3)                 # oggetti di metallo scossi da uno scoppio
+signal saltato(dove: Vector3)                 # un gruppo di fusti
+
 const TEX := preload("res://effetti/texture/danni.png")
 const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector2(2, 0), sacco = Vector2(3, 0), muro_rotto = Vector2(0, 1), muro_rotto2 = Vector2(1, 1), terra = Vector2(2, 1), legno_rotto = Vector2(3, 1)}
 const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro"}   # il resto e metallo
@@ -90,13 +96,13 @@ func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: flo
 		if _caso.randf() > 0.6: return {}
 		var giu := Vector3(0, _caso.randf_range(0.35, 0.6), 0); var c := ostacolo(bocca - giu, dove - giu)
 		if c.is_empty() or c.pos.distance_to(dove - giu) > 1.4: return {}
-		_segna(c, grosso); return c
+		_segna(c, grosso); colpito.emit(c.cosa, c.pos); return c
 	var r := ostacolo(bocca, dove + dir * 0.1 + Vector3(0, _caso.randf_range(0.2, 0.85), 0))   # ad altezza d'uomo: rasoterra non si vedrebbe
 	if r.is_empty() and _caso.randf() < 0.75:   # gli altri passano accanto al bersaglio e vanno a finire dietro
 		var lato := dir.cross(Vector3.UP) * _caso.randf_range(-0.06, 0.06); var da := dove - dir * 0.9 + Vector3(0, 0.75, 0); r = ostacolo(da, da + (dir + lato + Vector3(0, _caso.randf_range(-0.07, 0.0), 0)) * LONTANO)
 		if not r.is_empty(): r.da = da
 	if r.is_empty(): r = {pos = Vector3(dove.x, 0.0, dove.z), normale = Vector3.UP, cosa = "terra", nodo = null}
-	_segna(r, grosso); return r
+	_segna(r, grosso); colpito.emit(r.cosa, r.pos); return r
 
 
 ## Granata, claymore, barile: schegge tutto intorno, dove arrivano.
@@ -104,15 +110,18 @@ func scoppio(pos: Vector3) -> void:
 	var da := pos + Vector3(0, 0.45, 0); var prese := {}; var scossi := {}; rottami.spinta(pos, SCOPPIO, 5.5)   # prima quelli gia a terra, poi i nuovi
 	for c in mappa.barili_vista:
 		var b: Node3D = mappa.barili_vista[c]
-		if not b.visible and not _scoppiati.has(b): _scoppiati[b] = true; _fusti(b.position)
+		if not b.visible and not _scoppiati.has(b): _scoppiati[b] = true; _fusti(b.position); saltato.emit(b.position)
+	var frana := false; var trema := false
 	for i in 26:
 		var g := TAU * (i + _caso.randf() * 0.7) / 26.0; var r := ostacolo(da, da + Vector3(cos(g), _caso.randf_range(-0.12, 0.14), sin(g)) * SCOPPIO)
 		if r.is_empty(): continue
 		var vicino := 1.0 - da.distance_to(r.pos) / SCOPPIO; r.nero = clampf(vicino * 1.3, 0.0, 0.8)
-		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
-		if r.cosa == "muro" and i % 3 == 0: _foro(r, "muro_rotto" if i % 2 == 0 else "muro_rotto2", _caso.randf_range(0.40, 0.62) * (0.7 + 0.5 * vicino)); _schizza(r, "maceria", 2, 1.3); _schizza(r, "muro", 4, 1.5)
+		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; trema = trema or r.cosa == "metallo"; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
+		if r.cosa == "muro" and i % 3 == 0: frana = true; _foro(r, "muro_rotto" if i % 2 == 0 else "muro_rotto2", _caso.randf_range(0.40, 0.62) * (0.7 + 0.5 * vicino)); _schizza(r, "maceria", 2, 1.3); _schizza(r, "muro", 4, 1.5)
 		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino, 3.0 + 7.0 * vicino); _schizza(r, "legno", 4, 1.7)
 		else: _segna(r, 1.2)
+	if frana: franato.emit(pos)
+	if trema: tremato.emit(pos)
 
 
 # --- cosa resta
@@ -145,7 +154,7 @@ func _rompi(r: Dictionary, raggio: float, forza: float) -> void:
 	else: scavi.append(Vector4(q.x, q.y, q.z, raggio))
 	c.colpi += forza
 	if c.colpi >= RESISTE and not c.sfondata:
-		c.sfondata = true; var alto := Vector4(clampf(q.x, -0.2, 0.2), 0.80, clampf(q.z, -0.2, 0.2), 0.30)
+		c.sfondata = true; sfondata.emit(n.position); var alto := Vector4(clampf(q.x, -0.2, 0.2), 0.80, clampf(q.z, -0.2, 0.2), 0.30)
 		if scavi.size() < SCAVI: scavi.append(alto)
 		else: scavi[0] = alto
 		var dentro: Vector3 = (n.position - r.pos).slide(Vector3.UP).normalized(); var asse := Vector3.UP.cross(dentro)
