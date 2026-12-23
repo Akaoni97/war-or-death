@@ -47,8 +47,8 @@ void fragment() {
 	c *= mix(0.35, 1.0, ao);
 	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
 	seen = smoothstep(0.15, 0.85, seen);
-	vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.145, 0.17, 0.21);
-	ALBEDO = mix(ombra, min(c * mix(1.0, 1.15, fog_on), vec3(1.0)), seen);
+	// fuori dalla vista: scuro, spento e un po' freddo. L'inizio della riga serve a effetti/danni.gd, che ci mette prima i buchi.
+	ALBEDO = c * mix(vec3(0.05, 0.06, 0.074), vec3(mix(1.0, 1.15, fog_on)), seen) + dot(c, vec3(0.3, 0.59, 0.11)) * vec3(0.094, 0.11, 0.136) * (1.0 - seen);
 	AO = ao; AO_LIGHT_AFFECT = 0.55;
 	METALLIC = UV.y; ROUGHNESS = clamp(r + (grime - 0.5) * 0.25, 0.04, 1.0); SPECULAR = 0.45 * mix(0.15, 1.0, seen);
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);

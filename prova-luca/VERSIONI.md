@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.42 - 23/12/2026 - luce, passante, medico
+
+- **Via il ventaglio azzurro davanti ai soldati**: chi vede illumina, il resto è scuro.
+- **Colpo passante**: Assalto, Pesante e Cecchino, se colpiscono in pieno, tolgono 1 anche al nemico attaccato dietro, in fila o in diagonale.
+- **Alle spalle**: +1 danno a chi non ti vede.
+- **Medico**: cura a mano chi gli sta accanto, +1 vita e ferma il sangue, senza limite.
+
 ## v0.41 - 23/12/2026 - scegli la squadra
 
 - **Prima della partita si sceglie la squadra**: in alto i tuoi 5, sotto la libreria degli operatori. Click per mettere, click per togliere.

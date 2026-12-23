@@ -33,6 +33,13 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
 - Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
 
+**Colpo passante e colpo alle spalle** (v0.42, richiesta di Luca; numeri in `carte/passante.gd`)
+
+- **Passante**: Assalto, Pesante e Cecchino. Se il primo è colpito in pieno (niente copertura, niente giubbotto), il nemico nella casella subito dietro perde 1. I tre devono stare in fila, dritta o in diagonale. Un muro in mezzo ferma il colpo, i compagni non si colpiscono.
+- Vale anche con il Perforante, il fuoco incrociato, l'arma speciale e il tiro di guardia.
+- Se dietro c'è un nemico nascosto, il gioco non lo dice prima.
+- **Alle spalle**: +1 danno se il bersaglio non vede chi gli spara. Chi è attaccato ti sente, e chi si è guardato attorno ti vede. Con il giubbotto resta 1.
+
 **La squadra** (v0.41, richiesta di Luca)
 
 - Dopo la mappa si scelgono 5 operatori dalla libreria (`operatori/libreria.gd`), senza doppioni. L'ordine e quello dei posti in campo.
@@ -66,6 +73,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 **Medico**
 
 - **Dardi:** 3 per partita. Con il medico scelto, click su un compagno ferito entro 5 caselle e in vista: +2 vita, 1 azione.
+- **Medicare** (v0.42, richiesta di Luca): click su un compagno accanto che ha perso vita o sanguina. +1 vita e ferma il sangue, 1 azione, senza dardi e quante volte si vuole. Il numero è `MEDICA_VITA` in `carte/carte.gd`.
 - **Rianimare:** chi cade resta a terra per 2 turni della sua squadra. Il medico accanto spende 1 azione e lo rialza con 3 vita. Agisce dal turno dopo.
 - Se qualcuno sta sopra il corpo non si può rianimare. Se cade il medico non si salva più nessuno.
 

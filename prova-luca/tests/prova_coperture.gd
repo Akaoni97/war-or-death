@@ -9,7 +9,7 @@ func ok(n: String, v: bool) -> void:
 func _init() -> void: _run()
 func campo(posti: Dictionary, sd := 7) -> BattagliaTattica:
 	var b: BattagliaTattica = P.crea(TavolaCarte.da(m.board), sd)
-	for u: UnitaCarte in b.units: u.mano.clear(); u.hp = 40; u.max_hp = 40; if posti.has(u.id): u.cell = posti[u.id]
+	for u: UnitaCarte in b.units: u.mano.clear(); u.verso = Vector2i.ZERO; u.hp = 40; u.max_hp = 40; if posti.has(u.id): u.cell = posti[u.id]
 	b._refresh_sight(); return b
 func spara(b: BattagliaTattica, u: int, t: int) -> Array[Dictionary]: b.units[u].ap = 2; b.units[u].has_shot = false; return b.apply({type = "shoot", unit = u, target = t})
 func di(ev: Array[Dictionary], tipo: String) -> Array: return ev.filter(func(e: Dictionary) -> bool: return e.type == tipo)
@@ -66,6 +66,7 @@ func _schermo() -> void:
 	# in diretta: cede mentre arrivano i colpi, prima che si veda il danno
 	g.start(false); await create_timer(0.2).timeout; Engine.time_scale = 1.0; var dove := {1: Vector2i(16, 6), 6: Vector2i(16, 9)}
 	for id in dove: g.battle.units[id].cell = dove[id]; g.pieces[id].cell = dove[id]; g.pieces[id].position = Mappa.at(dove[id]); g.battle.units[id].hp = 20; g.pieces[id].hp = 20
+	g.battle.units[6].verso = Vector2i(0, -1)   # si guardano: niente colpo alle spalle, che ha una scritta in piu
 	g.battle._refresh_sight(); var ev4: Array[Dictionary] = g.battle.apply({type = "shoot", unit = 1, target = 6}); var inizio := Time.get_ticks_msec(); var quando := [-1]; d.ceduto.connect(func(_n: String, _d: Vector3, _g: bool) -> void: if quando[0] < 0: quando[0] = Time.get_ticks_msec() - inizio)
 	await g._play(ev4); var fine := Time.get_ticks_msec() - inizio; ok("il riparo cede %d ms dopo l'inizio (mira 350 ms), tutto finisce a %d" % [quando[0], fine], quando[0] >= 350 and quando[0] < 750 and g._crolli.is_empty() and d.ripari[nodo].stadio == 1)
 	var vuota: Mesh = nodo.mesh; ok("la cassa rotta e un altro modello, vuoto", vuota != d.ripari[nodo].intera and vuota.get_aabb().size.x < 0.9 and d.casse[nodo].scavi.is_empty())

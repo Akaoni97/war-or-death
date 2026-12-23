@@ -85,24 +85,3 @@ func _si_guarda(e: Dictionary) -> void:
 	for giro in [Vector2i(prima.y, -prima.x), Vector2i(-prima.y, prima.x), prima]:
 		p.face(giro); await _aspetta(0.2)
 		if g != game: return
-
-
-## Un ventaglio a terra davanti ai soldati: il proprio scelto e quello sotto il mouse, piu grande; gli altri in vista, piccolo.
-func _draw_over() -> void:
-	if Vista.ATTIVA and _b() != null and not cover.visible and not decisivo.attivo:
-		for p in pieces:
-			if not p.visible or p.hp <= 0 or p.posa == "morto" or p.verso == Vector2i.ZERO: continue
-			var grande := p.unit_id == selected or p.cell == hover
-			_ventaglio(p, 2.6 if grande else 0.85, 0.2 if grande else 0.34)
-	super()
-
-
-func _ventaglio(p: Pedina, raggio: float, forza: float) -> void:
-	var a := atan2(p.verso.y, p.verso.x); var c: Color = Stile.SQUADRA[Battle.lato(p.unit_id)]; var da := p.position + Vector3(0, 0.04, 0); var u := battle.get_unit(p.unit_id) as UnitaCarte
-	var mezzo := PI if u.attorno else deg_to_rad(Vista.GRADI / 2.0); var arco := PackedVector2Array(); var interno := PackedVector2Array()
-	for i in 17:
-		var g := a + lerpf(-mezzo, mezzo, i / 16.0); var v := Vector3(cos(g), 0, sin(g))
-		if rig.cam.is_position_behind(da + v * raggio): return
-		arco.append(rig.cam.unproject_position(da + v * raggio)); interno.append(rig.cam.unproject_position(da + v * minf(0.5, raggio * 0.6)))
-	for i in 16: over.draw_colored_polygon(PackedVector2Array([interno[i], arco[i], arco[i + 1], interno[i + 1]]), Color(c, forza))
-	over.draw_polyline(arco, Color(c, 0.75), 1.5, true)

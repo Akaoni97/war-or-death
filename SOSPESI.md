@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 15
+Ultimo numero usato: 16
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -15,3 +15,4 @@ Ultimo numero usato: 15
 13. [regole] Vista in avanti (v0.39), in prova: tenerla, toglierla, o rendere gratis GUARDATI ATTORNO? - cambia il ritmo di ogni turno (Luca, dopo averci giocato)
 14. [operatori] Esploratore e telecamera (v0.40), in prova: tenerli o toglierli? Piazzarla a 1 o 2 azioni? - dalla v0.41 si sceglie dalla libreria (Luca, dopo averci giocato)
 15. [operatori] Libreria (v0.41): quali operatori nuovi, uno alla volta. Va bene 5 per squadra, senza doppioni, e il computer a caso? - i posti vuoti della griglia aspettano (Luca e Nicholas)
+16. [regole] Colpo passante, alle spalle e Medico (v0.42): vanno bene le condizioni scelte da Claude? Passante solo se il primo non e in copertura e non ha il giubbotto; alle spalle vale per tutti i ruoli; Medico +1 vita per azione - cambiano quanto durano gli scontri (Luca, dopo averci giocato)

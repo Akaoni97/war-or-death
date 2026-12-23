@@ -7,7 +7,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.41"
+const VERSIONE := "v0.42"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -44,6 +44,7 @@ const DARDO_VITA := 2
 const DARDO_GITTATA := 5
 const A_TERRA_TURNI := 2      # turni della squadra per arrivare a rianimare
 const RIANIMA_VITA := 3
+const MEDICA_VITA := 1        # a mano, a un compagno accanto: 1 azione, senza dardi e senza limite
 
 ## Trappole, fuoco e barricate (scelte di Luca, 22/12/2026). Regole: BattagliaTattica
 const CLAYMORE_DANNO := 2
