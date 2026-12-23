@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Ultima posizione vista dei nemici (icona, poi "?"): nuovi `prova-luca/partita/partita_ricordi.gd`, `tests/prova_ricordi.gd`; `carte/battaglia_tattica.gd`, `partita/partita.tscn`, `partita/partita_coop.gd`, `carte/carte.gd`, `VERSIONI.md`, `CARTE.md` | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca, v0.48 |
 
 
 ## Decisioni prese
