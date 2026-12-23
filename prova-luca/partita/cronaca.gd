@@ -39,6 +39,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 			"shot":
 				autore = _chi(e.unit); causa = "tiro"; _conta(autore, "tiri")
 				if e.hit: _conta(autore, "segno"); _danno(autore, e.target, e, causa)
+			"knife": autore = _chi(e.unit); causa = "coltello"; _danno(autore, e.target, e, causa)
 			"barrel": autore = _chi(e.unit); causa = "barile"; _conta(autore, "tiri"); if e.hit: _conta(autore, "segno")
 			"card":
 				autore = _chi(e.unit); causa = "granata" if e.id == Carte.Id.GRANATA else "carta"

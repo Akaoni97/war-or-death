@@ -33,6 +33,13 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
 - Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
 
+**Coltellata** (v0.45, richiesta di Luca; numeri in `carte/coltello.gd`)
+
+- A un nemico nella casella accanto, anche in diagonale, senza muri in mezzo. 1 azione, una volta per turno, non sbaglia.
+- 2 danni; 3 se il bersaglio guarda da un'altra parte. Con il giubbotto 1. Lo scudo para come sempre.
+- Non conta come tiro: sparo e coltello stanno nello stesso turno, in qualsiasi ordine. Si può usare anche senza sparare.
+- Chi la prende si volta verso chi l'ha colpito. Non fa rumore e non apre ferite.
+
 **Quadri elettrici e blackout** (v0.44, idea di Luca; numeri, posti e zone in `carte/quadri.gd`)
 
 - Solo nel Magazzino. Capannone: sul muretto al centro, lato nord. Uffici: in corridoio. Piazzale: accanto al generatore, spegne i due fari.

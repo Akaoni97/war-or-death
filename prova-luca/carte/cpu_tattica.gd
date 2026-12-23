@@ -18,6 +18,8 @@ func choose(battle: Battle) -> Dictionary:
 	for id: int in b.avvistati[team]: _last_seen[id] = b.avvistati[team][id]
 	b.avvistati[team].clear()
 	for c: Vector2i in b.rumori[team]: _last_seen[b.rumori[team][c]] = c
+	var lama := _coltello(b)
+	if not lama.is_empty(): return lama
 	var a := super(battle); var meglio := {}
 	match a.type:
 		"shoot": meglio = _invece_di_sparare(b, a)
@@ -171,6 +173,13 @@ func _zaino(b: BattagliaTattica) -> Dictionary:
 # --- al posto di quello che avrebbe fatto
 
 ## Tiro solo in copertura su un bersaglio ancora sano, e nessun compagno messo meglio: gli toglie un'azione.
+## Coltello se ha gia sparato, se resta una sola azione, se il nemico e girato o se basta a metterlo a terra. Altrimenti prima spara.
+func _coltello(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team): for x: UnitaCarte in b.accoltellabili(u):
+		if u.has_shot or u.ap == 1 or Coltello.di_sorpresa(u, x) or Coltello.danno(u, x) >= x.hp + x.scudo: return {type = "knife", unit = u.id, target = x.id}
+	return {}
+
+
 func _invece_di_sparare(b: BattagliaTattica, a: Dictionary) -> Dictionary:
 	var u := b.units[a.unit] as UnitaCarte; var f := b.units[a.target] as UnitaCarte
 	# se non lo abbatte, meglio un colpo che ne prende due

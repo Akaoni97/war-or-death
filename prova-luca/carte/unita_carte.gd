@@ -21,6 +21,7 @@ var mosse := 0                # movimenti fatti in questo turno
 var arma := 0                 # colpi rimasti dell'arma speciale
 var verso := Vector2i.ZERO    # da che parte guarda (Vista); ZERO = tutto intorno
 var attorno := false          # si e guardato attorno: vede ovunque finche non si muove o finisce il turno
+var accoltellato := false     # ha gia usato il coltello in questo turno
 var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
 
 
@@ -31,7 +32,7 @@ func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> vo
 
 func start_turn() -> void:
 	super(); if soppresso: ap -= 1
-	soppresso = false; guardia = false; mosse = 0
+	soppresso = false; guardia = false; mosse = 0; accoltellato = false
 
 
 ## Lo scudo si consuma per primo e non ricresce. Restituisce {vita, scudo} persi.

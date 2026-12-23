@@ -3,16 +3,23 @@ class_name Libreria
 ##
 ## Operatore nuovo: ruolo in Unit.Role con MOVE e REACH (operatori/unit.gd), VITA (carte/unita_carte.gd),
 ## modello (operatori/pedina.gd, FILES) e ritratti (interfaccia/stile.gd, FILE), poi una riga qui: da quel momento si sceglie.
+## Le specialita proprie del ruolo vanno in speciali().
 ## Per ritirarne uno basta togliere la sua riga.
 
 ## Uno per riga, nell'ordine della griglia.
 const ELENCO := [
-	{ruolo = Unit.Role.MEDIC, nome = "Medico", fa = "Cura i compagni da lontano con i dardi e rialza chi è a terra."},
-	{ruolo = Unit.Role.ASSAULT, nome = "Assalto", fa = "Fucile e buona vita. Il soldato per ogni situazione."},
-	{ruolo = Unit.Role.ENGINEER, nome = "Genio", fa = "Disinnesca le trappole gratis. Il suo fumogeno dura il doppio."},
-	{ruolo = Unit.Role.HEAVY, nome = "Pesante", fa = "Lento e corazzato. Con SOPPRIMI blocca due nemici vicini."},
-	{ruolo = Unit.Role.SNIPER, nome = "Cecchino", fa = "La gittata più lunga, ma poca vita."},
-	{ruolo = Unit.Role.SCOUT, nome = "Esploratore", fa = "Piazza una telecamera che guarda al posto suo."},
+	{ruolo = Unit.Role.MEDIC, nome = "Medico", fa = "Cura i compagni da lontano con i dardi e rialza chi è a terra.",
+		esperto = "Esperto in cure sotto il fuoco"},
+	{ruolo = Unit.Role.ASSAULT, nome = "Assalto", fa = "Fucile e buona vita. Il soldato per ogni situazione.",
+		esperto = "Esperto in assalti frontali"},
+	{ruolo = Unit.Role.ENGINEER, nome = "Genio", fa = "Disinnesca le trappole gratis. Il suo fumogeno dura il doppio.",
+		esperto = "Esperto in trappole e fumo"},
+	{ruolo = Unit.Role.HEAVY, nome = "Pesante", fa = "Lento e corazzato. Con SOPPRIMI blocca due nemici vicini.",
+		esperto = "Esperto in fuoco di copertura"},
+	{ruolo = Unit.Role.SNIPER, nome = "Cecchino", fa = "La gittata più lunga, ma poca vita.",
+		esperto = "Esperto in tiri da distanza"},
+	{ruolo = Unit.Role.SCOUT, nome = "Esploratore", fa = "Piazza una telecamera che guarda al posto suo.",
+		esperto = "Esperto in ricognizione"},
 ]
 const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore"}
 
@@ -24,6 +31,27 @@ static var sorteggio := false                      # avversario a caso: lo accen
 static func voce(ruolo: int) -> Dictionary:
 	for v in ELENCO: if v.ruolo == ruolo: return v
 	return {}
+
+
+## Quanto si scosta dal soldato comune (l'Assalto), letto dai numeri veri: [scritta, a favore].
+static func scarti(r: int) -> Array:
+	var b := Unit.Role.ASSAULT; var out := []
+	for q in [["Mobilità", Unit.MOVE[r] - Unit.MOVE[b]], ["Gittata", Unit.REACH[r] - Unit.REACH[b]], ["Vita", UnitaCarte.VITA[r] - UnitaCarte.VITA[b]], ["Scudo", UnitaCarte.SCUDO.get(r, 0) - UnitaCarte.SCUDO.get(b, 0)]]:
+		if q[1] != 0: out.append(["%s %+d" % q, q[1] > 0])
+	return out
+
+
+## Quello che sa fare solo lui, in poche parole: una riga l'una nel riquadro.
+static func speciali(r: int) -> Array[String]:
+	var out: Array[String] = []
+	match r:
+		Unit.Role.ASSAULT: out = ["Equilibrato: niente punti deboli"]
+		Unit.Role.MEDIC: out = ["%d dardi curanti: +%d vita" % [Carte.DARDI, Carte.DARDO_VITA], "Cura chi è accanto, senza limite", "Rialza chi è a terra"]
+		Unit.Role.ENGINEER: out = ["Disinnesca trappole gratis", "Fumogeno: %d round" % Carte.FUMO_ROUND_GENIO]
+		Unit.Role.HEAVY: out = ["SOPPRIMI: due nemici vicini"]
+		Unit.Role.SCOUT: out = ["Telecamera da piazzare"]
+	if r in Passante.RUOLI: out.append("Colpo passante: %d a chi è dietro" % Passante.DANNO)
+	return out
 
 
 ## Giusta: tutti i posti pieni, solo operatori della libreria, nessun doppione.

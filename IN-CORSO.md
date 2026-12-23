@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Claude (Luca) | Mappa nuova Supermercato: nuovi `prova-luca/mappe/mappa_supermercato.gd`, `mappe/supermercato.gdshader`, `effetti/ambiente_supermercato.gd`, `tests/prova_mappa_supermercato.gd`, modelli `p_*` nuovi; `strumenti/props.py`, `strumenti/anteprime_mappa.py`; `interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`; `effetti/ripari.gd`, `effetti/ambiente.gd`; poche righe in `partita/partita.gd`, `partita/partita_carte.gd`; in `mappe/mappa.gd` solo la riga in `crea()` | `claude/charming-dirac-g4dx0m` | in corso | Richiesta di Luca |
-| Claude (Luca) | Coltellata, attacco corpo a corpo: `prova-luca/carte/battaglia_tattica.gd`, `carte/carte.gd`, `carte/passante.gd`, `carte/cpu_tattica.gd`, `partita/partita_tattica.gd`, `partita/partita_quadri.gd`, `partita/cronaca.gd`, `operatori/pedina.gd`; nuovo `tests/prova_coltello.gd`; `VERSIONI.md`, `CARTE.md` | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca |
 
 
 ## Decisioni prese

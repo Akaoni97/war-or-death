@@ -2,6 +2,18 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.46 - 23/12/2026 - scheda degli operatori
+
+- **Scegli la squadra**: sotto ogni operatore scelto c'è in cosa è esperto e un riquadro con le sue specialità.
+- In verde quello che ha in più dell'Assalto, in rosso quello che ha in meno: mobilità, gittata, vita, scudo. Sotto, quello che sa fare solo lui.
+- Gli operatori restano 5 per squadra.
+
+## v0.45 - 23/12/2026 - coltello
+
+- **Coltellata**: a un nemico attaccato puoi sparare e poi accoltellarlo. Dopo lo sparo cliccalo di nuovo, oppure premi COLTELLO (K).
+- 2 danni, 3 se è girato dall'altra parte. 1 azione, una volta per turno, non sbaglia e non fa rumore.
+- Il giubbotto la tiene a 1. Anche il computer la usa.
+
 ## v0.44 - 23/12/2026 - blackout
 
 - **Quadri elettrici nel Magazzino**: tre, per capannone, uffici e piazzale. Vai accanto a uno e premi SPEGNI (L): 1 azione. Chiunque può riaccendere.

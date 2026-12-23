@@ -23,6 +23,24 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 23:45 - Scheda degli operatori nella scelta della squadra (v0.46)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: sotto ogni operatore scelto, una didascalia ("Esperto in...") e un riquadro con le specialita. Mobilita, gittata, vita e scudo sono in confronto all'Assalto
+- **File/aree**: `interfaccia/selezione_squadra.gd`, `operatori/libreria.gd`, `tests/prova_squadra.gd`
+- **Test**: tutte le prove OK, piu una schermata
+- **Da provare**: leggibilita su schermi piccoli
+- **Note/rischi**: i numeri sono letti dalle regole e si aggiornano da soli. Operatore nuovo: aggiungere `esperto` alla sua riga e le specialita in `speciali()`
+
+### 2026-12-23 23:20 - Coltellata, attacco corpo a corpo (v0.45)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: a un nemico attaccato si puo sparare e poi dare una coltellata: 2 danni, 3 se e girato dall'altra parte, 1 azione, una per turno, non sbaglia
+- **File/aree**: nuovi `carte/coltello.gd`, `partita/partita_coltello.gd` (ora e la scena della partita), `tests/prova_coltello.gd`; `carte/battaglia_tattica.gd`, `carte/unita_carte.gd`, `carte/cpu_tattica.gd`, `operatori/pedina.gd`, `operatori/scheletro.gd`, `partita/partita_tattica.gd`, `partita/partita_coop.gd`, `partita/cronaca.gd`
+- **Test**: tutte le prove OK. `prova_tattica` gioca piu partite finche scatta una trappola: succede una volta ogni 13 partite e 16 non bastavano sempre. 120 partite tra computer: blu 62, rossi 58, circa 9 round l'una (prima 10)
+- **Da provare**: coltello di sorpresa piu sparo nello stesso turno toglie fino a 5: basta per mettere a terra il Cecchino
+- **Note/rischi**: numeri in `carte/coltello.gd`
+
 ### 2026-12-23 22:55 - Blackout: quadri elettrici nel Magazzino (v0.44)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`
