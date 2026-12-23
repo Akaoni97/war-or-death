@@ -25,6 +25,7 @@ I due punti che avevi lasciato per la partita (gesti del computer, riga in `VERS
 ## 23/12/2026 - per Kael (selezione mappa) - da Nicholas (con Claude)
 Su `main` ci sono i danni che restano nel Magazzino (nelle note della v0.25).
 Se vuoi i danni anche nella Cittadina: basta creare `Danni` e chiamare `prepara(mappa)` come fa `effetti/ambiente.gd`. Trova da solo i muri di `walls` e gli oggetti presi da `mappe/modelli/`.
+Dalla v0.26 i pezzi hanno la fisica (`effetti/rottami.gd`): dopo `prepara` collega anche `danni.rottami.gente` come in `ambiente.gd`. `VERSIONI.md` e `carte.gd` sono liberi. Se vuoi dare un suono ad assi, lamiere e bossoli che cadono, e area tua: dimmi dove ti serve l'aggancio.
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude)
 Nel Magazzino i colpi ora lasciano il segno: fori nei muri e casse di legno che si sfondano. Per ora e **solo grafica**: una cassa sfondata copre come prima.

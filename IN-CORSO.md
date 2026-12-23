@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Standard visivo Magazzino per tutte le mappe (regola + audit/pass grafica Citta/Cittadina, solo decorazioni): `REGOLE.md`, `docs/design.md`, `MODIFICHE.md`, `prova-luca/mappe/mappa_citta.gd`, `prova-luca/mappe/mappa_tavola.gd`, nuovi `prova-luca/mappe/decorazioni_citta.gd` + `.uid`, `prova-luca/mappe/decorazioni_cittadina.gd` + `.uid`, `prova-luca/tests/prova_mappa_citta.gd`, `prova-luca/tests/prova_mappa_tavola.gd` | kael/standard-magazzino | In corso 23/12/2026 | Regole, caselle, coperture, simmetria non cambiano; niente file effetti/ occupati da Claude; versione non alzata (VERSIONI/carte occupati) |
 
 ## Decisioni prese
 
