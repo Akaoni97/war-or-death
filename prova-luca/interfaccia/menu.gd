@@ -389,7 +389,7 @@ func _body_text(t: String) -> void:
 
 func _show_coop() -> void:
 	_open_panel("COOPERATIVA")
-	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
+	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e sei.")
 	_button("Cooperativa Locale", panel_body, nomi.apri)
 	var online := _button("Cooperativa Online   ·   IN ARRIVO", panel_body, func() -> void: pass)
 	online.disabled = true
@@ -397,9 +397,10 @@ func _show_coop() -> void:
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
-	_body_text("Comandi la tua squadra di 5 operatori: Assalto, Medico, Pesante, Cecchino e Genio. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno, 75% di colpire).")
+	_body_text("Comandi la tua squadra di 6 operatori: Assalto, Medico, Pesante, Cecchino, Genio ed Esploratore. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno, 75% di colpire).")
 	_body_text("Le coperture dimezzano il danno. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
 	_body_text("VISTA: un soldato vede solo davanti, nella direzione in cui ha camminato, piu chi gli e addosso. Il ventaglio a terra mostra dove guarda. GUARDATI ATTORNO (V, 1 azione) gli fa vedere tutto intorno finche resta li. Se ti sparano dal buio, un ? segna da dove.")
+	_body_text("TELECAMERA (T, 1 azione, solo l'Esploratore): si mette nella casella accanto e si sceglie da che parte guarda. Vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, e non spara. Ne ha una sola: da accanto la riprende con 1 azione, se il nemico la distrugge e persa. Si distrugge con un tiro (75%) o con un'esplosione.")
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
 	_body_text("TRAPPOLE: claymore (%d danni) e filo a strappo (%d) fermano chi ci passa. Quelle nemiche le scopri solo finendo il movimento li accanto: chi corre non le vede. Disinnescarle costa 1 azione, al Genio niente." % [Carte.CLAYMORE_DANNO, Carte.FILO_DANNO])
 	_body_text("AL POSTO DEL TIRO: GUARDIA (G) spara al primo nemico che gli spunta davanti nel turno avversario, al %d%%. SOPPRIMI (R) non fa danni ma toglie 1 azione al bersaglio; il Pesante ne prende due vicini." % Carte.GUARDIA_PERCENTO)
@@ -409,7 +410,7 @@ func _show_help() -> void:
 	_body_text("RUMORE: chi si muove due volte nello stesso turno si fa sentire entro %d caselle. ZAINI: chi cade lascia le sue carte, 1 azione per prenderne una." % Carte.RUMORE_RAGGIO)
 	_body_text("ARMA SPECIALE: dal round %d, una sola, al centro. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
-	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
+	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e sei.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 

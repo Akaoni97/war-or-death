@@ -8,7 +8,7 @@ func r(c: Control) -> Rect2: return c.get_global_rect()
 func _init() -> void: _run()
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; await process_frame
-	for i in 5: for t in 2: ok("ritratto %d squadra %d" % [i, t], Stile.ritratto(i, t) != null)
+	for i in Unit.Role.size(): for t in 2: ok("ritratto %d squadra %d" % [i, t], Stile.ritratto(i, t) != null)
 	for scena in ["res://partita/partita_base.tscn", "res://partita/partita.tscn"]:
 		var g: Node = load(scena).instantiate(); root.add_child(g); g.start(true); var carte: bool = g.battle is BattagliaCarte
 		if carte: g.battle.units[1].mano = [Carte.Id.MIRA, Carte.Id.GRANATA, Carte.Id.SCATTO] as Array[int]
@@ -23,7 +23,7 @@ func _run() -> void:
 			for i in pezzi.size(): for j in range(i + 1, pezzi.size()): if r(pezzi[i]).intersects(r(pezzi[j])): urti.append([i, j])
 			ok("%s %s: tutto dentro e niente sovrapposto %s %s" % [scena.get_file(), mis, fuori.map(func(c: Control) -> Rect2: return r(c)), urti], fuori.is_empty() and urti.is_empty())
 		for u in g.battle.living(0):
-			var d: Dictionary = g._scheda(u); ok("riquadro %s: vita %d/%d" % [d.nome, d.vita, d.vita_max], d.vita == u.hp and d.vita_max >= u.hp and d.azioni == u.ap and d.numero == u.id % 5 + 1 and d.scelto == (u.id == g.selected))
+			var d: Dictionary = g._scheda(u); ok("riquadro %s: vita %d/%d" % [d.nome, d.vita, d.vita_max], d.vita == u.hp and d.vita_max >= u.hp and d.azioni == u.ap and d.numero == Battle.posto(u.id) + 1 and d.scelto == (u.id == g.selected))
 		if carte:
 			var x: UnitaCarte = g.battle.units[1]; x.giubbotto = Carte.GIUBBOTTO_ROUND * 2; ok("giubbotto: barra piena", g._scheda(x).giubbotto == Carte.GIUBBOTTO_ROUND and "GIUBBOTTO" in g._scheda(x).nota)
 			x.giubbotto = 1; ok("giubbotto: ultimo round ancora visibile", g._scheda(x).giubbotto == 1); x.giubbotto = 0; ok("giubbotto finito: niente barra", g._scheda(x).giubbotto == 0 and g._scheda(x).nota == "")

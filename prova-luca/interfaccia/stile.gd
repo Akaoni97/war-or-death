@@ -15,7 +15,7 @@ const POCA := Color(1.0, 0.36, 0.22)
 const ORO := Color(1.0, 0.76, 0.28)
 const SPENTO := Color(0.16, 0.18, 0.21)
 const SQUADRA := [Color(0.40, 0.68, 1.0), Color(1.0, 0.40, 0.28)]
-const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio"}
+const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
 static var _ritratti := {}
 static var PIANO: Font = ThemeDB.fallback_font   # testo corrente
 

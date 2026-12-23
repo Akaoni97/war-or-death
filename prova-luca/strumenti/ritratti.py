@@ -7,8 +7,8 @@ sys.argv = ["", USCITA, "", C]
 import bpy, carte_arte as A
 ROSSI = [(.33, .31, .30), (.20, .19, .19), (.42, .36, .33), (.10, .09, .09)]
 SQUADRE = {"blu": ((.01, .11, .89), A.MIMETICA, A.DIF), "rosso": ((.82, .015, .007), ROSSI, (1, .16, .06))}
-GIRO = {"assalto": 28, "medico": 20, "pesante": 24, "cecchino": 30, "genio": 22}
-for nome in ["assalto", "medico", "pesante", "cecchino", "genio"]:
+GIRO = {"assalto": 28, "medico": 20, "pesante": 24, "cecchino": 30, "genio": 22, "esploratore": 24}
+for nome in GIRO:
     for sq, (col, mim, tinta) in SQUADRE.items():
         n = nome + "_" + sq
         if SCELTI and n not in SCELTI: continue

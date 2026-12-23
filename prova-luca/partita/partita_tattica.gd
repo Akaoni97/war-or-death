@@ -5,7 +5,7 @@ extends "res://partita/partita_carte.gd"
 const ROSSO := Color(1, 0.3, 0.2)
 const GIALLO := Color(1, 0.8, 0.35)
 const AZZURRO := Color(0.6, 0.85, 1)
-const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover"]
+const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover", "camera", "camera_take", "camera_shot", "camera_down"]
 const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro", p_lampione_m = "Lampione"}
 static var file := "user://opzioni.cfg"        # dove si ricorda la spiegazione gia letta; le prove lo cambiano
 var terreno := Terreno.new()
@@ -117,9 +117,13 @@ func _terreno() -> void:
 	if b.arma_cella != BattagliaTattica.NESSUNA: v[["arma", b.arma_cella]] = [terreno.arma, [b.arma_cella]]
 	for k in b.sbarre_note[viewer]: if tav.barricate.has(k): v[["barricata", tav.barricate[k][0]]] = [terreno.barricata, [tav.barricate[k]]]
 	for c in tav.fuoco: if b._vede(viewer, c): v[["fuoco", c]] = [terreno.fuoco, [c]]
-	terreno.mostra(v)
+	_altre_cose(v); terreno.mostra(v)
 	if suoni != null: suoni.fiamme = tav.fuoco.keys()
 	for c in map.barili_vista: map.barili_vista[c].visible = tav.barili.has(c)
+
+
+## Per chi aggiunge cose a terra (partita_telecamera.gd).
+func _altre_cose(_v: Dictionary) -> void: pass
 
 
 ## Lo zaino di chi sta per cadere compare quando e caduto.
@@ -214,7 +218,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 				if clay: sangue.scoppio(p.position, dove, e.damage / 3.0, _chi_vede(e.unit))
 				else: sangue.gocciola(p.position, _chi_vede(e.unit))
 				sangue.ferite[e.unit] = 1.0
-			_avvisa(("CLAYMORE" if clay else "FILO A STRAPPO") + (": ci sei finito sopra" if p.unit_id / 5 == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
+			_avvisa(("CLAYMORE" if clay else "FILO A STRAPPO") + (": ci sei finito sopra" if Battle.lato(p.unit_id) == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
 		"found":
 			if seen: _ag().suona("radio_click"); _terreno(); rig.look(Mappa.at(e.cells[0])); _pop(Mappa.at(e.cells[0]), "TRAPPOLA!", ROSSO); await _aspetta(0.6)
 		"disarm":
@@ -247,7 +251,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			if seen: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); _pop(Mappa.at(e.to), "ZAINO", GIALLO); await _aspetta(0.4)
 		"weapon": _arriva_arma(e); await _aspetta(1.2)
 		"armed":
-			_ag().suona("equipaggiamento", Mappa.at(e.cell), rig.goal); _avvisa("ARMA SPECIALE presa dalla squadra " + TEAM[e.unit / 5]); if pieces[e.unit].visible: effetti.aura(pieces[e.unit].position, GIALLO)
+			_ag().suona("equipaggiamento", Mappa.at(e.cell), rig.goal); _avvisa("ARMA SPECIALE presa dalla squadra " + TEAM[Battle.lato(e.unit)]); if pieces[e.unit].visible: effetti.aura(pieces[e.unit].position, GIALLO)
 			await _aspetta(0.6)
 
 
@@ -301,7 +305,7 @@ func _build_ui() -> void:
 	for i in 3:
 		var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.pressed.connect(_tasto.bind(i)); b.draw.connect(_disegna_tasto.bind(i)); b.mouse_entered.connect(_spiega_tasto.bind(i)); b.mouse_exited.connect(_refresh)
 		for k in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
-		_place(b, 1, 1, Rect2(-258 - (3 - i) * 156, -78, 150, 54)); tasti.append(b)
+		_place(b, 1, 1, _posto_tasto(3 - i)); tasti.append(b)
 	_avviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _avviso.mouse_filter = Control.MOUSE_FILTER_IGNORE; _avviso.modulate.a = 0.0; _avviso.add_theme_font_override("font", Stile.TITOLI); _avviso.add_theme_font_size_override("font_size", 26); _avviso.add_theme_constant_override("outline_size", 10); _avviso.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85)); _avviso.add_theme_color_override("font_color", GIALLO)
 	_place(_avviso, 0.5, 0, Rect2(-500, 146, 1000, 40))
 	spiega.theme = Stile.tema(); var s := Stile.scatola(Stile.FONDO, ROSSO); s.set_content_margin_all(20); spiega.add_theme_stylebox_override("panel", s); spiega.visible = false
@@ -310,6 +314,10 @@ func _build_ui() -> void:
 		var l := Label.new(); l.text = r[0]; l.add_theme_font_size_override("font_size", r[1]); l.add_theme_color_override("font_color", r[2]); v.add_child(l); if r[1] > 20: l.add_theme_font_override("font", Stile.TITOLI)
 	var ok := Button.new(); ok.text = "HO CAPITO"; ok.focus_mode = Control.FOCUS_NONE; ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; ok.custom_minimum_size = Vector2(200, 42); ok.pressed.connect(_capito); v.add_child(ok)
 	_place(spiega, 0.5, 0, Rect2(-290, 200, 580, 10)); ui.move_child(cover, -1)
+
+
+## I tasti stanno in fila a sinistra di FINE TURNO: da = quanti posti piu in la.
+func _posto_tasto(da: int) -> Rect2: return Rect2(-258 - da * 124, -78, 118, 54)
 
 
 func _avvisa(t: String) -> void:

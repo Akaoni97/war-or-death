@@ -33,8 +33,8 @@ func _init() -> void:
 	nome = "Cittadina (tavola tecnica)"
 	raggio_vista = 18
 	partenze = [
-		[Vector2i(28, 55), Vector2i(26, 53), Vector2i(33, 53), Vector2i(27, 57), Vector2i(32, 57)],
-		[Vector2i(31, 4), Vector2i(33, 6), Vector2i(26, 6), Vector2i(32, 2), Vector2i(27, 2)],
+		[Vector2i(28, 55), Vector2i(26, 53), Vector2i(33, 53), Vector2i(27, 57), Vector2i(32, 57), Vector2i(31, 55)],
+		[Vector2i(31, 4), Vector2i(33, 6), Vector2i(26, 6), Vector2i(32, 2), Vector2i(27, 2), Vector2i(28, 4)],
 	]
 	casse_carte = [
 		Vector2i(29, 27), Vector2i(30, 32), Vector2i(23, 23), Vector2i(36, 36),

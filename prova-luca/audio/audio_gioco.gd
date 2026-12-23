@@ -6,7 +6,7 @@ extends Node
 const DIR := "res://audio/effetti/"
 var CFG := "user://opzioni.cfg" ## sovrascrivibile nei test
 const POOL := 12
-const RUOLI := ["assalto", "medico", "pesante", "cecchino", "genio"] ## ordine Unit.Role
+const RUOLI := ["assalto", "medico", "pesante", "cecchino", "genio"] ## ordine Unit.Role; l'Esploratore ha la carabina del Medico
 var volume := 0.75 ## 0..1, dal menu opzioni
 var muto := false
 var _streams: Dictionary = {}
@@ -116,7 +116,7 @@ func imposta_mappa(nome_mappa: String) -> void:
 ## tiratore e nascosto o distante, variante _1/_2 all'aperto vicino.
 ## Attacco immediato misurato <10ms su tutti i campioni (docs/CREDITI-AUDIO.md).
 func sparo(ruolo: int, pos: Vector3, rif: Vector3, visibile := true, extra_db := 0.0) -> void:
-	var r: String = RUOLI[clampi(ruolo, 0, 4)]
+	var r: String = RUOLI[1 if ruolo == Unit.Role.SCOUT else clampi(ruolo, 0, 4)]
 	var lontano := not visibile or pos.distance_to(rif) > 18.0
 	var nome := "sparo_%s_lontano" % r if lontano else ("sparo_%s_interno" % r if mappa == "magazzino" else "sparo_%s_%d" % [r, randi_range(1, 2)])
 	if not suona(nome, pos, rif, extra_db + (0.0 if visibile else -6.0)):

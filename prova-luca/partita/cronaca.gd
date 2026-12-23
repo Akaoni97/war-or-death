@@ -16,7 +16,7 @@ var _trappole: Array[Dictionary] = []    # {to, da, team}
 var _molotov: Array[Dictionary] = []     # {to, da}
 
 
-func _init(quanti := 10) -> void:
+func _init(quanti := Battle.IN_SQUADRA * 2) -> void:
 	for i in quanti: soldati.append(VOCI.duplicate())
 	for i in 2: giocatori.append(VOCI.duplicate())
 
@@ -32,7 +32,7 @@ func _conta(chi: Dictionary, voce: String, n := 1) -> void:
 ## a: il comando dato alle regole. ev: cosa hanno risposto.
 func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 	if ev.is_empty(): return
-	if a.has("unit") and a.unit < 5 and giocatore >= 0: _usato[a.unit] = giocatore
+	if a.has("unit") and Battle.lato(a.unit) == 0 and giocatore >= 0: _usato[a.unit] = giocatore
 	var autore := NESSUNO; var causa := ""
 	for e in ev:
 		match e.type:
@@ -42,7 +42,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 			"barrel": autore = _chi(e.unit); causa = "barile"; _conta(autore, "tiri"); if e.hit: _conta(autore, "segno")
 			"card":
 				autore = _chi(e.unit); causa = "granata" if e.id == Carte.Id.GRANATA else "carta"
-				if e.id in [Carte.Id.CLAYMORE, Carte.Id.FILO]: _trappole.push_front({to = e.to, da = autore, team = e.unit / 5})
+				if e.id in [Carte.Id.CLAYMORE, Carte.Id.FILO]: _trappole.push_front({to = e.to, da = autore, team = Battle.lato(e.unit)})
 				elif e.id == Carte.Id.MOLOTOV: _molotov.push_front({to = e.to, da = autore})
 			"trap": _danno(_di_trappola(e), e.unit, e, "claymore" if e.tipo == Carte.Id.CLAYMORE else "filo")
 			"hurt":
@@ -53,7 +53,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 			"bleed": _feritore[e.unit] = autore
 			"eliminated":
 				caduta[e.unit] = _ultimo.get(e.unit, {da = NESSUNO, causa = ""}); var da: Dictionary = caduta[e.unit].da
-				if da.u >= 0 and da.u / 5 != e.unit / 5: _conta(da, "giu")
+				if da.u >= 0 and Battle.lato(da.u) != Battle.lato(e.unit): _conta(da, "giu")
 			"cover": if e.giu: _conta(autore, "ripari")
 			"revive": _conta(_chi(e.unit), "rialzati")
 			"dart": _conta(_chi(e.unit), "curati", e.amount)
@@ -63,7 +63,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 ## Il fuoco amico si subisce, ma non e un merito.
 func _danno(chi: Dictionary, id: int, e: Dictionary, causa: String) -> void:
 	var n: int = e.damage + e.get("absorbed", 0); soldati[id].subiti += n; _ultimo[id] = {da = chi, causa = causa}
-	if chi.u >= 0 and chi.u / 5 != id / 5: _conta(chi, "danni", n)
+	if chi.u >= 0 and Battle.lato(chi.u) != Battle.lato(id): _conta(chi, "danni", n)
 
 
 func _di_trappola(e: Dictionary) -> Dictionary:
@@ -79,7 +79,7 @@ static func punti(s: Dictionary) -> float: return s.danni + 3.0 * s.giu + 3.0 * 
 
 ## Il migliore in campo, di tutte e due le squadre. A pari merito chi ha vinto, poi chi ha preso meno danni.
 func migliore(vincitore: int) -> int:
-	return _primo(func(i: int) -> float: return punti(soldati[i]) + (0.2 if i / 5 == vincitore else 0.0) - soldati[i].subiti * 0.001)
+	return _primo(func(i: int) -> float: return punti(soldati[i]) + (0.2 if Battle.lato(i) == vincitore else 0.0) - soldati[i].subiti * 0.001)
 
 
 ## Chi e primo in una voce, oppure -1 se non l'ha fatto nessuno.
@@ -100,5 +100,5 @@ func _primo(valore: Callable) -> int:
 ## Somma di una squadra.
 func squadra(t: int) -> Dictionary:
 	var s := VOCI.duplicate()
-	for i in 5: for v in s: s[v] += soldati[t * 5 + i][v]
+	for i in soldati.size(): if Battle.lato(i) == t: for v in s: s[v] += soldati[i][v]
 	return s

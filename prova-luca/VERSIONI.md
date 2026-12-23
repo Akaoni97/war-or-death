@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.40 - 23/12/2026 - l'Esploratore e la sua telecamera
+
+- **Sesto soldato: l'Esploratore.** Porta una telecamera, una sola.
+- **TELECAMERA** (T, 1 azione): la mette nella casella accanto e sceglie da che parte guarda. Vede chi passa fino a 8 caselle, e basta: non spara.
+- Muri e fumo la fermano. Da accanto si riprende con 1 azione.
+- Il nemico la distrugge con un tiro o una granata: allora e persa.
+- In prova: anche il computer la usa.
+
 ## v0.39 - 23/12/2026 - occhio alle spalle
 
 - **I soldati vedono solo davanti**, nella direzione in cui camminano. Chi arriva alle spalle non si vede, a meno che sia a un passo.

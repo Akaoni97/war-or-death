@@ -26,7 +26,7 @@ func _run() -> void:
 	# in partita: il lancio aspetta il braccio, la fine aspetta l'esultanza
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 4.0
 	var g: Node = load("res://partita/partita.tscn").instantiate(); root.add_child(g); g.start(true); await create_timer(1.0).timeout
-	ok("in partita respirano", g.pieces.filter(func(q: Pedina) -> bool: return q.visible and q._vita > 0.5).size() == 5)
+	ok("in partita respirano", g.pieces.filter(func(q: Pedina) -> bool: return q.visible and q._vita > 0.5).size() == Battle.IN_SQUADRA)
 	var u: Unit = g.battle.units[1]; u.mano = [Carte.Id.GRANATA] as Array[int]; var dove: Array = g.battle.bersagli(u, Carte.Id.GRANATA); var ap := u.ap; var visto := [false]; var pz: Pedina = g.pieces[1]
 	var spia := func() -> void: if pz.posa == "gesto": visto[0] = true
 	process_frame.connect(spia); await g._act({type = "card", unit = 1, card = 0, to = dove[-1]}); process_frame.disconnect(spia); ok("la granata muove il braccio e costa come prima", visto[0] and u.ap == ap - 1)

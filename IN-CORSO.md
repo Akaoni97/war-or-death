@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Luca) | Sesto soldato, l'Esploratore con la telecamera piazzabile: nuovi `prova-luca/carte/telecamera.gd`, `partita/partita_telecamera.gd`, `tests/prova_telecamera.gd`, `tests/prova_telecamera_schermo.gd`, `operatori/modelli/esploratore_m.res`, `operatori/ritratti/esploratore_*`; `operatori/unit.gd`, `pedina.gd`; `carte/*.gd`; `partita/*`; `effetti/terreno.gd`; `mappe/mappa.gd`, `mappa_citta.gd`, `mappa_tavola.gd` (solo partenze); `interfaccia/stile.gd`, `riepilogo.gd`, `menu.gd` (aiuto); `audio/audio_gioco.gd` (ruoli); `strumenti/man.py`, `ruoli.py`, `ritratti.py`; `VERSIONI.md`, `CARTE.md` | claude/charming-dirac-g4dx0m | In corso 23/12/2026 | Scelta di Luca. La vista in avanti e gia uscita (v0.39) |
 
 
 ## Decisioni prese

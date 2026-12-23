@@ -24,11 +24,11 @@ var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 
 static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE) -> BattagliaTattica:
 	var us: Array[Unit] = []
-	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, Battle.SQUAD[i], partenze[t][i]))
-	Vista.schiera(us); return BattagliaTattica.new(tavola, us, sd, 0, casse_mappa)
+	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
+	Vista.schiera(us); return BattagliaTelecamera.new(tavola, us, sd, 0, casse_mappa)
 
 
-static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTattica.new(t, make_cpu(t, pattuglia).patrol)
+static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTelecamera.new(t, make_cpu(t, pattuglia).patrol)
 
 
 func _ready() -> void:
@@ -189,14 +189,14 @@ func _play(events: Array[Dictionary]) -> void:
 				if seen: effetti.aura(pieces[e.target].position, VERDE); _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
 			"revive":
 				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal); _ag().voce("medico", e.unit, pieces[e.unit].position, rig.goal)
-				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = p.unit_id / 5 == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
+				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = Battle.lato(p.unit_id) == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
 				if seen: p.visible = true; rig.look(p.position); effetti.aura(p.position, VERDE); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])
 
 
 var _centro_scoppio := Vector3.INF   # l'ultima granata o l'ultimo barile
 
-func _resta(id: int) -> bool: return battle.get_unit(id) in (battle as BattagliaCarte).a_terra(id / 5)
+func _resta(id: int) -> bool: return battle.get_unit(id) in (battle as BattagliaCarte).a_terra(Battle.lato(id))
 
 
 ## Scoppi e ferite: verso dove spinge, e come lo sente.

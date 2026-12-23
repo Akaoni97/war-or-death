@@ -24,7 +24,7 @@ Una cartella per area, con dentro codice, modelli e immagini di quell'area: la m
 
 `board.gd`, `battle.gd` e `unit.gd` sono copie identiche di quelle in `scripts/rules/` della repo.
 
-## I cinque ruoli
+## I sei ruoli
 
 Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruoli.py`. Ogni ruolo si riconosce dalla sagoma:
 
@@ -35,6 +35,7 @@ Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruol
 | Pesante | casco d'acciaio con feritoia, corazza, mitragliatrice con nastro |
 | Cecchino | cappuccio e mantella sfrangiati, fucile lungo con ottica |
 | Genio | caschetto giallo, pala, cavo arancione |
+| Esploratore | cappello a tesa larga, telecamera sullo zaino, bretelle verde acqua |
 
 La squadra si legge da base, mimetica e toppe. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
 

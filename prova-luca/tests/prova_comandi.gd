@@ -20,7 +20,7 @@ func _run() -> void:
 	await snap("menu"); var bt: Array = g.cover_box.get_children().filter(func(c): return c is Button)
 	await click(ctr(bt[0])); ok("menu avvia partita contro CPU", g.battle != null and g.cpu != null)
 	for i in 40: await process_frame
-	var hidden: int = g.pieces.filter(func(p): return not p.visible).size(); ok("nemici nascosti alla partenza: %d" % hidden, hidden == 5)
+	var hidden: int = g.pieces.filter(func(p): return not p.visible).size(); ok("nemici nascosti alla partenza: %d" % hidden, hidden == Battle.IN_SQUADRA)
 	await click(ctr(g.cards[1])); ok("scheda sceglie operatore", g.selected == 1)
 	for i in 30: await process_frame
 	var u: Unit = g.battle.get_unit(1); var goal: Vector2i = g.reach.keys().filter(func(c): return c.x > u.cell.x + 1)[-1]
