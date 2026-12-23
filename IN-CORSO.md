@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 
-| Kael (Nicholas) | Pass suono realismo (voci soldato reali CC0, passi per superficie, ambiente per mappa, spari interno/lontano, ricarica/bossolo/impatti): `prova-luca/audio/audio_gioco.gd`, nuovi campioni `prova-luca/audio/effetti/*.ogg` + `.import`, agganci minimi `prova-luca/partita/partita.gd`, `prova-luca/partita/partita_carte.gd`, `prova-luca/partita/partita_tattica.gd`, crediti `prova-luca/interfaccia/menu.gd` + `docs/CREDITI-AUDIO.md`, `prova-luca/tests/prova_audio.gd`, versione `prova-luca/VERSIONI.md` + `prova-luca/carte/carte.gd` | kael/audio-realismo | In corso 23/12/2026 | Solo audio: regole/numeri/mappe invariati; MODIFICHE.md prenotato dallo standard Magazzino, voce aggiunta in merge tenendo entrambe |
 
 ## Decisioni prese
 

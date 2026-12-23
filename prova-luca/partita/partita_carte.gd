@@ -166,7 +166,7 @@ func _play(events: Array[Dictionary]) -> void:
 					await _effetto_carta(e, p, dove); if g != game: return
 				if e.id == Carte.Id.PIASTRA: scudi[e.unit] += Carte.PIASTRA_SCUDO
 			"heal":
-				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal)
+				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); _ag().voce("medico", e.unit, pieces[e.unit].position, rig.goal)
 				pieces[e.unit].hp += e.amount
 				if seen: effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
 			"hurt":
@@ -184,7 +184,7 @@ func _play(events: Array[Dictionary]) -> void:
 				pieces[e.target].hp += e.amount
 				if seen: effetti.aura(pieces[e.target].position, VERDE); _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
 			"revive":
-				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal)
+				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal); _ag().voce("medico", e.unit, pieces[e.unit].position, rig.goal)
 				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = p.unit_id / 5 == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
 				if seen: p.visible = true; rig.look(p.position); effetti.aura(p.position, VERDE); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])
@@ -196,6 +196,7 @@ func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
 		Carte.Id.GRANATA, Carte.Id.FUMOGENO:
 			var granata: bool = e.id == Carte.Id.GRANATA; var da := dove + Vector3(0, 5, 0)   # chi non si vede non viene svelato
 			if p.visible: p.face(Vector2i(e.to) - p.cell); da = p.position + Vector3(0, 1.2, 0)
+			if granata and p.visible: _ag().voce("granata", p.unit_id, p.position, rig.goal)
 			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.24, 0.3, 0.16) if granata else Color(0.4, 0.43, 0.46))
 			_ag().suona("granata" if granata else "fumogeno", dove, rig.goal)
 			if granata: effetti.esplosione(dove); rig.scossa(1.0); await get_tree().create_timer(0.15).timeout

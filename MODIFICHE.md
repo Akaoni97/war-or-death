@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 11:47 - Pass suono realismo (v0.27): voci soldato, passi per superficie, ambiente per mappa
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #43, branch `kael/audio-realismo`
+- **Cosa e cambiato**: voci di soldato vere uomo/donna via radio (contatto, andiamo, granata, medico, coprimi, fuoco di copertura, bersaglio giu, ricarica, ferito; niente TTS), passi diversi per superficie e mappa, spari con eco interno nel Magazzino e versione lontana per tiratori nascosti/distanti, bossolo, ricarica Pesante/Cecchino, impatti cemento/terra, ambiente per mappa (magazzino notturno; vento e grilli in Citta/Cittadina) che si abbassa sotto gli spari. 76 campioni nuovi, onset <=10 ms su 76/76.
+- **File/aree**: `prova-luca/audio/audio_gioco.gd`, `prova-luca/audio/effetti/*.ogg` + `.import`, agganci partita, crediti `docs/CREDITI-AUDIO.md` e menu, `prova-luca/tests/prova_audio.gd`, v0.27 in `prova-luca/VERSIONI.md` + `prova-luca/carte/carte.gd`
+- **Test**: Godot 4.8 locali 20/20 OK con binari presenti; CI/build Actions verificate al merge.
+- **Da provare**: ascolto Nicholas/Luca: voci EN, mix spari/passi/ambiente, ducking (MANUAL TEST REQUIRED).
+- **Note/rischi**: campioni CC0 creditati; spari interno/lontano e alcuni effetti derivati dichiarati in `docs/CREDITI-AUDIO.md`.
+
 ### 2026-12-23 10:28 - Standard visivo Magazzino per tutte le mappe: Citta e Cittadina allineate
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/standard-magazzino`

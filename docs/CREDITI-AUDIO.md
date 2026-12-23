@@ -89,3 +89,33 @@ spari: kurt via OpenGameArt, CC0".
   Library CC0 (194 MB .7z) o altra fonte verificata.
 - granata/fumogeno/drone/vittoria/sconfitta sono compositi/derivati, non registrazioni
   dedicate: MANUAL TEST REQUIRED all'ascolto di Nicholas.
+
+## Pass realismo 23/12/2026 (v0.27, richiesta Nicholas)
+
+76 campioni nuovi in `prova-luca/audio/effetti/`. Onset misurato con ffmpeg
+(primo campione sopra -40 dB): **<=10 ms su 76/76** (`voce_giu_m` ritagliata
+da 14 ms a 0 ms). Picchi: voci circa -5 dB, spari interni circa -4 dB,
+lontani circa -12 dB, passi -14/-16 dB, ambiente -24/-27 dB. Ambiente
+escluso dal taglio attacco (fade di loop).
+
+- **Voci soldato uomo/donna** (contatto, ricarica, medico, movimento,
+  coprimi, giu, cecchino, granata, bersaglio_giu, rinforzi, spalle,
+  fuoco_copertura, occhio, rpg, andiamo, sbrigati, fermo solo donna,
+  ferito): Kenney Voiceover Pack, voci Jeffrey M. Smith / Giselle,
+  **CC0 1.0**. https://kenney.nl/assets/voiceover-pack -
+  https://opengameart.org/content/voiceover-pack-40-lines
+  Trattamento radio bandpass 350-3600 Hz. Nessun TTS.
+- **Passi 8 superfici x3** (cemento, asfalto, ghiaia, erba, terra, legno,
+  detriti, vetro): TinyWorlds "Different steps on wood, stone, leaves,
+  gravel and mud", **CC0**.
+  https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+  Asfalto e vetro derivati EQ/pitch dichiarati.
+- **Ambiente notte** (`ambiente_citta_notte` 30 s vento+grilli,
+  `ambiente_vento`): vento Luke.RUSTLTD **CC0**
+  https://opengameart.org/content/wind1 ; grilli Wolfgang_/Ted Kerr **CC0**
+  https://opengameart.org/content/crickets-ambient-noise-loopable
+- **Spari interno/lontano per ruolo**: derivati dagli spari reali kurt CC0
+  gia in gioco (eco magazzino / lowpass + eco lontano), dichiarati.
+- `ricarica_arma`, `bossolo`, impatti cemento/metallo/legno/terra,
+  `voce_ferito`: derivati dai campioni CC0/procedurali gia creditati sopra,
+  dichiarati derivati, da giudicare a orecchio (MANUAL TEST REQUIRED).
