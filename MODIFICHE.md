@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 10:28 - Standard visivo Magazzino per tutte le mappe: Citta e Cittadina allineate
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/standard-magazzino`
+- **Cosa e cambiato**: decisione di Nicholas registrata come regola 13 in `REGOLE.md` e sezione "Standard visivo Magazzino" in `docs/design.md`: il Magazzino e il riferimento visivo per tutte le mappe. Audit allo stesso zoom: la Citta distrutta era sotto standard (tetti piatti che coprivano gli interni, alberi a lecca-lecca, auto giocattolo, niente finestre/insegne/segni a terra) e ora ha tetti rotti con travature, interni arredati leggibili, finestre accese calde e fredde, insegne di magazzino e supermercato con tenda, manifesti, auto distrutte riconoscibili, alberi veri, parco vissuto (sentieri, panchine, fioriere, statua caduta), lampioni con braccio e cavi, olio/gomme/cartoni/carte/tombini/crepe/coni distanziati. La Cittadina era gia premium: aggiunti i segni vissuti del Magazzino che mancavano (carte, cartoni, olio, segni di gomme, frecce sul viale, cavi tra i lampioni, manifesti ai muretti della piazza, coni, vegetazione). Luci di entrambe piu contrastate caldo/freddo come il Magazzino, restando leggibili.
+- **File/aree**: `REGOLE.md`, `docs/design.md`, `IN-CORSO.md` (decisione), nuovi `prova-luca/mappe/decorazioni_citta.gd` e `decorazioni_cittadina.gd` (+ `.uid`), agganci e luci in `mappe/mappa_citta.gd` e `mappe/mappa_tavola.gd`, controlli in `tests/prova_mappa_citta.gd` e `tests/prova_mappa_tavola.gd`
+- **Test**: Godot 4.8, suite 19/19 verde (`prova_comandi` esclusa, vuole finestra vera; due flake da carico parallelo riprovate da sole e verdi). Citta: 3.412 istanze decorazioni in 142 MultiMesh (nodi mappa 541 -> 313), 12 partite CPU 8-4, round medio 15,6, scelta CPU piu lenta 48 ms. Cittadina: 498 istanze nuove in 17 MultiMesh, 12 partite 6-6, round medio 17,4, linea di tiro max 20 caselle = 50 m. Nuovi controlli: decorazioni presenti e istanziate, caselle/muri identici prima e dopo `build_view`. Screenshot prima/dopo allo stesso zoom guardati.
+- **Da provare**: playtest Nicholas/Luca: giudizio visivo Citta e Cittadina contro il Magazzino, leggibilita in partita e FPS su grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: solo grafica: regole, caselle, coperture e simmetria invariate. Versione non alzata: `VERSIONI.md` e `carte/carte.gd` erano occupati da Claude (fisica Magazzino) alla prenotazione; la riga entra nella prossima versione.
 ### 2026-12-23 10:15 - Fisica vera per le cose rotte (v0.26)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/magazzino-fisica`

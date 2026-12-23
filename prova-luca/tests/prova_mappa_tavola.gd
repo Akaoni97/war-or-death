@@ -56,6 +56,33 @@ func _init() -> void:
 				if b.has_line_of_sight(Vector2i(x, y), Vector2i(x2, y)): max_tiro = maxi(max_tiro, x2 - x)
 	print("linea di tiro massima su viale/secondarie/piazza: %d caselle = %.0f m" % [max_tiro, max_tiro * 2.5])
 	ok("linee di tiro interrotte (<= 20 caselle)", max_tiro <= 20)
+	# standard visivo Magazzino (regola 13): decorazioni istanziate, board invariata
+	var casse_prima := 0; var muri_prima := 0
+	for y in b.size.y:
+		for x in b.size.x:
+			var c := Vector2i(x, y)
+			if b.is_crate(c): casse_prima += 1
+			for d in [Vector2i.RIGHT, Vector2i.DOWN]:
+				if b.in_bounds(c + d) and b.has_wall(c, c + d): muri_prima += 1
+	m.build_view()
+	var decor: Node = null; var multimesh := 0
+	for figlio in m.get_children():
+		if figlio is DecorazioniCittadina: decor = figlio
+	if decor != null:
+		for nipote in decor.get_children():
+			if nipote is MultiMeshInstance3D: multimesh += 1
+	ok("decorazioni standard Magazzino presenti (%s istanze)" % (decor.totale if decor else 0),
+		decor != null and decor.totale > 300)
+	ok("decorazioni istanziate MultiMesh (%d draw call decorazioni)" % multimesh, multimesh > 0 and multimesh < 220)
+	var casse_dopo := 0; var muri_dopo := 0
+	for y in b.size.y:
+		for x in b.size.x:
+			var c := Vector2i(x, y)
+			if b.is_crate(c): casse_dopo += 1
+			for d in [Vector2i.RIGHT, Vector2i.DOWN]:
+				if b.in_bounds(c + d) and b.has_wall(c, c + d): muri_dopo += 1
+	ok("solo grafica: caselle e muri invariati dopo build_view",
+		casse_prima == casse_dopo and muri_prima == muri_dopo)
 	# partite CPU contro CPU con carte sulla cittadina
 	var P: GDScript = load("res://partita/partita_carte.gd")
 	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var lenta := 0
