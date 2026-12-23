@@ -1,0 +1,138 @@
+class_name CpuTattica
+extends CpuCarte
+## La CPU con trappole, guardia, barili, barricate, fuoco, zaini e arma speciale. Sa solo quello che sa la sua squadra.
+
+const LONTANO := 99
+
+
+func choose(battle: Battle) -> Dictionary:
+	if battle.is_over or battle.current_team != team: return super(battle)
+	var b := battle as BattagliaTattica
+	for c: Vector2i in b.rumori[team]: _last_seen[b.rumori[team][c]] = c
+	var a := super(battle); var meglio := {}
+	match a.type:
+		"shoot": meglio = _invece_di_sparare(b, a)
+		"end_turn": meglio = _prima_di_finire(b)
+	return a if meglio.is_empty() else meglio
+
+
+func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _arma, _zaino, _casse]
+
+
+## Le barricate si possono sfondare: contano come passi in piu, non come muri.
+func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary:
+	var out := super(battle, goals); var tav := battle.board as TavolaCarte
+	if tav.barricate.is_empty(): return out
+	var aperta := TavolaCarte.da(tav)
+	for k in tav.barricate: aperta._walls.erase(k)
+	var senza := Cpu.distances(aperta, goals)
+	for c: Vector2i in senza: out[c] = mini(out.get(c, LONTANO), senza[c] + 6)
+	return out
+
+
+func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
+	var v := super(b, u, c, foes, walk, ap_left)
+	if (b.board as TavolaCarte).fuoco.has(c): v -= 2.0 if (u as UnitaCarte).hp > 1 else 6.0
+	return v
+
+
+func _vicino(b: BattagliaTattica, c: Vector2i) -> int:
+	var d := LONTANO
+	for f in b.visible_enemies(team): d = mini(d, maxi(absi(f.cell.x - c.x), absi(f.cell.y - c.y)))
+	for x: Vector2i in _last_seen.values(): d = mini(d, maxi(absi(x.x - c.x), absi(x.y - c.y)))
+	return d
+
+
+func _ha_tiro(b: BattagliaTattica, u: Unit) -> bool: return b.visible_enemies(team).any(func(f: Unit) -> bool: return not _tiro(b, u, f).is_empty())
+
+
+# --- idee
+
+func _benda(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		if u.ap > 0 and u.sangue > 0 and (u.hp <= u.sangue or (u.sangue >= 2 and not _ha_tiro(b, u))): return {type = "bandage", unit = u.id}
+	return {}
+
+
+func _genio(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team): if u.role == Unit.Role.ENGINEER: for c in b.disinnescabili(u): return {type = "disarm", unit = u.id, to = c}
+	return {}
+
+
+## Quanto vale colpire quelle caselle: nemici in vista meno amici.
+func _punti(b: BattagliaTattica, zona: Array[Vector2i], danno: int) -> int:
+	var p := 0
+	for f: UnitaCarte in b.visible_enemies(team): if f.cell in zona: p += 5 if f.hp + f.scudo <= danno else 2
+	for x in b.living(team): if x.cell in zona: p -= 4
+	return p
+
+
+func _barile(b: BattagliaTattica) -> Dictionary:
+	if b.visible_enemies(team).is_empty(): return {}
+	for u: UnitaCarte in b.living(team):
+		for c: Vector2i in b.board.barili: if not b.tiro_barile(u, c).is_empty() and _punti(b, b.area_granata(c), Carte.BARILE_DANNO) >= (4 if _ha_tiro(b, u) else 2): return {type = "barrel", unit = u.id, to = c}
+	return {}
+
+
+func _carta_tattica(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		for pos in u.mano.size():
+			var id: int = u.mano[pos]; var dove := Vector2i(-1, -1)
+			if id not in [Carte.Id.CLAYMORE, Carte.Id.FILO, Carte.Id.MOLOTOV, Carte.Id.BARRICATA]: continue
+			var ok := b.bersagli(u, id)
+			if ok.is_empty(): continue
+			match id:
+				Carte.Id.MOLOTOV:
+					var migliore := 1
+					for c in ok:
+						var p := _punti(b, b.caselle_fuoco(c), Carte.MOLOTOV_DANNO)
+						if p > migliore: migliore = p; dove = c
+				Carte.Id.CLAYMORE, Carte.Id.FILO:
+					# finito di sparare, sul lato da cui arriva il nemico
+					if _ha_tiro(b, u) or _vicino(b, u.cell) > 9: continue
+					var meno := _vicino(b, u.cell)
+					for c in ok: if _vicino(b, c) < meno: meno = _vicino(b, c); dove = c
+				Carte.Id.BARRICATA:
+					if u.hp > 3 or _ha_tiro(b, u) or b.visible_enemies(team).is_empty(): continue
+					for c in ok: if _vicino(b, c) < _vicino(b, u.cell): dove = c
+			if dove in ok: return {type = "card", unit = u.id, card = pos, to = dove}
+	return {}
+
+
+## Il piu vicino va a prendere l'arma speciale.
+func _arma(b: BattagliaTattica) -> Dictionary:
+	if b.arma_cella == BattagliaTattica.NESSUNA: return {}
+	var meta: Array[Vector2i] = [b.arma_cella]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null
+	for u: UnitaCarte in b.living(team): if passi.get(u.cell, LONTANO) <= 14 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
+	if chi == null or chi.ap < 1 or (_ha_tiro(b, chi) and passi[chi.cell] > Unit.MOVE[chi.role]): return {}
+	var dove := chi.cell; var fuoco := (b.board as TavolaCarte).fuoco
+	for v: Vector2i in b.reachable(chi): if not fuoco.has(v) and passi.get(v, LONTANO) < passi[dove]: dove = v
+	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}
+
+
+func _zaino(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team): if not _ha_tiro(b, u): for c in b.frugabili(u): return {type = "loot", unit = u.id, to = c}
+	return {}
+
+
+# --- al posto di quello che avrebbe fatto
+
+## Tiro solo in copertura su un bersaglio ancora sano, e nessun compagno messo meglio: gli toglie un'azione.
+func _invece_di_sparare(b: BattagliaTattica, a: Dictionary) -> Dictionary:
+	var u := b.units[a.unit] as UnitaCarte; var f := b.units[a.target] as UnitaCarte
+	if _tiro(b, u, f).damage > 1 or f.hp + f.scudo < 4 or f not in b.sopprimibili(u): return {}
+	if b.living(team).any(func(x: Unit) -> bool: var p := _tiro(b, x, f); return not p.is_empty() and p.damage > 1): return {}
+	return {type = "suppress", unit = u.id, target = f.id}
+
+
+func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		if u.ap < 1: continue
+		if u.sangue > 0: return {type = "bandage", unit = u.id}
+		if u.ap >= Carte.SFONDA_COSTO:
+			var mete: Array[Vector2i] = []; mete.assign(b.visible_enemies(team).map(func(f: Unit) -> Vector2i: return f.cell) + _last_seen.values())
+			if mete.is_empty(): mete.append(patrol[_leg])
+			var passi := _passi(b, mete)
+			for c in b.sfondabili(u): if passi.get(c, LONTANO) < passi.get(u.cell, LONTANO): return {type = "force", unit = u.id, to = c}
+		if not u.has_shot and not u.guardia and _vicino(b, u.cell) <= Unit.REACH[u.role] + 4: return {type = "guard", unit = u.id}
+	return {}

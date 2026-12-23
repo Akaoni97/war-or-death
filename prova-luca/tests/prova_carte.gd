@@ -23,7 +23,7 @@ func _init() -> void:
 
 func _regole() -> void:
 	var b := scontro(); var a := b.units[1] as UnitaCarte; var n := b.units[6] as UnitaCarte; var I := Carte.Id
-	ok("1 carta per operatore, mazzo da 18", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 13)
+	ok("1 carta per operatore, mazzo da 26", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 21)
 	ok("vita per ruolo e 3 di scudo al pesante", b.units.slice(0, 5).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0]])
 	passa(b, 10); ok("a turno non si pesca", b.in_mano(0) == 5 and b.in_mano(1) == 5)
 	ok("versione uguale a VERSIONI.md", ("## " + Carte.VERSIONE + " ") == FileAccess.get_file_as_string("res://VERSIONI.md").substr(FileAccess.get_file_as_string("res://VERSIONI.md").find("## v"), 9))
@@ -42,7 +42,7 @@ func _regole() -> void:
 	b.get_unit(senza.get("target", 6)).giubbotto = 12; ok("il computer non sa chi ha il giubbotto: sceglie uguale", P.crea_cpu(0).choose(b) == senza)
 	b = scontro(); a = b.units[1]; a.mano = [I.GIUBBOTTO] as Array[int]; ok("indossarlo lo vede solo la propria squadra", b.apply({type = "card", unit = 1, card = 0, to = a.cell})[0].seen_by == [0])
 	b = scontro(); a = b.units[1]; gioca(b, 1, I.GIUBBOTTO, a.cell); passa(b, 11); ok("giubbotto attivo per 6 round", a.giubbotto == 1); passa(b, 1); ok("poi finisce", a.giubbotto == 0)
-	b = scontro(); a = b.units[1]; n = b.units[6]; n.hp = 2; gioca(b, 1, I.GRANATA, n.cell); ok("granata uccide e regala una carta a chi la lancia", not n.is_alive() and a.mano.size() == 1 and a.hp == 6); ok("chi cade perde le sue carte", n.mano.is_empty() and b.scarti[1].size() == 1)
+	b = scontro(); a = b.units[1]; n = b.units[6]; n.hp = 2; gioca(b, 1, I.GRANATA, n.cell); ok("granata uccide, nessuna carta in regalo", not n.is_alive() and a.mano.is_empty() and a.hp == 6); ok("chi cade lascia le sue carte a terra", n.mano.is_empty() and b.scarti[1].is_empty() and b.zaini[n.cell].size() == 1)
 	b = scontro(); a = b.units[1]; gioca(b, 1, I.GRANATA, a.cell); ok("granata colpisce anche gli amici", a.hp == 4)
 	b = scontro(); a = b.units[1]; ok("granata oltre 5 caselle rifiutata", gioca(b, 1, I.GRANATA, a.cell + Vector2i(6, 0)).is_empty() and a.ap == 2 and a.mano.size() == 1)
 	b = scontro(); a = b.units[1]; n = b.units[6]; gioca(b, 1, I.FUMOGENO, n.cell); ok("fumo: non ci si vede piu, nei due sensi", b.visible_enemies(0).is_empty() and not b.board.has_line_of_sight(a.cell, n.cell) and not b.board.has_line_of_sight(n.cell, a.cell))
@@ -96,7 +96,7 @@ func _medico() -> void:
 	b.units[2].cell = Vector2i(3, 10); ok("il medico non ci cammina sopra", not b.reachable(med).has(a.cell)); med.hp = 0; b._cade(med); ok("morto il medico non si salva piu nessuno", b.a_terra(0).is_empty())
 
 func _partite() -> void:
-	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {rifornimenti = 0, search = 0, dart = 0, revive = 0}
+	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {rifornimenti = 0, search = 0, dart = 0, revive = 0, guard = 0, suppress = 0, barrel = 0, disarm = 0, force = 0, bandage = 0, loot = 0}
 	for id in Carte.ELENCO: usate[Carte.ELENCO[id].nome] = 0
 	for g in 40:
 		var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0
@@ -106,8 +106,10 @@ func _partite() -> void:
 			if extra.has(a.type): extra[a.type] += 1
 			if a.type == "search" and b.rifornimenti.has(a.to): extra.rifornimenti += 1
 			if b.apply(a).is_empty(): ok("azione CPU valida %s" % a, false); break
+			var a_terra := 0
+			for z: Array in b.zaini.values(): a_terra += z.size()
 			var aperti := b.rifornimenti.keys().filter(func(c): return not b.casse[c]).size()
-			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() != 36 + aperti: ok("nessuna carta persa", false); break
+			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != 52 + aperti: ok("nessuna carta persa", false); break
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		wins[b.winner] += 1; rounds.append(b.round_number)
 	rounds.sort(); print("40 partite | vittorie %s | round: min %d, medio %.1f, max %d | scelta CPU piu lenta %.0f ms\ncarte giocate %s\naltre azioni %s" % [wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 40.0, rounds[-1], lenta / 1000.0, usate, extra])

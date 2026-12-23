@@ -5,10 +5,14 @@ extends Cpu
 func choose(battle: Battle) -> Dictionary:
 	if not battle.is_over and battle.current_team == team:
 		var b := battle as BattagliaCarte
-		for idea in [_medico, _carta, _casse]:
+		for idea: Callable in _idee():
 			var a: Dictionary = idea.call(b)
 			if not a.is_empty(): return a
 	return super(battle)
+
+
+## In ordine: la prima che dice qualcosa vince.
+func _idee() -> Array: return [_medico, _carta, _casse]
 
 
 func _medico(b: BattagliaCarte) -> Dictionary:

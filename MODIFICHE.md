@@ -23,6 +23,33 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-22 22:45 - Il magazzino vissuto (v0.22)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/magazzino-dettagli`
+- **Cosa e cambiato**: scritte DEPOSITO 7 e CARICO, frecce, cartelli ai muri, segni di gomme, olio, cartoni, carte negli uffici, cavi del generatore e dei server.
+- **File/aree**: nuovi `effetti/dettagli.gd`, `effetti/dettagli.gdshader`, `effetti/texture/dettagli.png` (disegnata da `strumenti/dettagli_texture.py`, nessun asset esterno); aggancio in `effetti/ambiente.gd`; `tests/prova_ambiente.gd`
+- **Test**: tutte le prove e `prova_comandi`, immagini guardate da due lati. Tutto in un solo oggetto: un disegno in piu.
+- **Da provare**: FPS su grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: caselle e regole uguali. Se si sposta un muro o un oggetto, la prova dice quale cartello resta senza muro o quali gomme passano sotto un oggetto. I dettagli non brillano mai: a terra brillano solo trappole e cose da prendere.
+
+### 2026-12-22 22:33 - Il magazzino e vivo (v0.21)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/magazzino-vivo`
+- **Cosa e cambiato**: nella mappa Magazzino ci sono polvere sotto le lampade, una lampada che cede con scintille, allarme rosso che pulsa, spie dei server, fasci dei fari, fumo del generatore e fuoco sul container rosso. Le lampade del capannone sono piu forti. Voce nuova in Impostazioni: Atmosfera.
+- **File/aree**: nuovi `effetti/ambiente.gd` e quattro shader in `effetti/`, `tests/prova_ambiente.gd`; agganci in `partita/partita.gd` e `interfaccia/impostazioni.gd`
+- **Test**: tutte le prove e `prova_comandi`, filmati guardati. 14 disegni in piu, nessuna ombra nuova, circa 7% di tempo in piu su questa macchina senza scheda video.
+- **Da provare**: FPS su grafica integrata con Atmosfera accesa e spenta (MANUAL TEST REQUIRED).
+- **Note/rischi**: caselle, vista e regole uguali; `mappe/mappa.gd` non toccato. L'atmosfera trova le luci dalla posizione: se si spostano in `_lights()`, vanno aggiornate le costanti in `ambiente.gd` (la prova se ne accorge).
+
+### 2026-12-22 22:45 - 12 meccaniche nuove: trappole, guardia, fuoco, sangue (v0.20)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: quattro carte nuove (claymore, filo a strappo, molotov, barricata), guardia, soppressione, fuoco incrociato, barili che esplodono, rumore di chi corre, ferite che sanguinano (spiegate la prima volta), zaino di chi cade, arma speciale al centro dal round 3. Eliminare un nemico non regala piu una carta. Il computer usa tutto e fa anche lui i gesti di frugare e soccorrere. Regole e numeri in `prova-luca/CARTE.md`.
+- **File/aree**: nuovi `carte/battaglia_tattica.gd`, `carte/cpu_tattica.gd`, `partita/partita_tattica.gd`, `effetti/terreno.gd`; agganci in `carte/`, `partita/partita_carte.gd`, `partita/partita_coop.gd`, `mappe/board.gd`, `mappe/mappa.gd`, `regole/cpu.gd`, aiuto in `interfaccia/menu.gd`
+- **Test**: tutte le 15 prove automatiche OK (nuove `prova_tattica.gd`, 92 controlli, e `prova_tattica_schermo.gd` coi click veri), esportazione Windows OK, schermate guardate. 40 partite tra computer: 11,4 round in media, 21 a 19. NOT VERIFIED: partita tra persone, prestazioni su una scheda grafica vera
+- **Da provare**: se i numeri reggono tra persone, se i pulsanti G/R/B sono comodi, fluidita con il fuoco sulla grafica integrata
+- **Note/rischi**: le illustrazioni delle quattro carte sono provvisorie, le definitive sono chieste a Nicholas. `partita.tscn` ora punta a `partita_tattica.gd`.
+
 ### 2026-12-22 22:16 - Soldati vivi: respiro, lancio, casse, rianimazione, esultanza
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/soldati-vivi`
