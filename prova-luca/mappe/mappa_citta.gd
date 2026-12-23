@@ -180,11 +180,11 @@ func build_view() -> void:
 
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.010, 0.014)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.80
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.72
 	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new(); sm.sky_top_color = Color(0.05, 0.08, 0.16); sm.sky_horizon_color = Color(0.22, 0.26, 0.36); sm.ground_bottom_color = Color(0.02, 0.02, 0.03); sm.ground_horizon_color = Color(0.1, 0.1, 0.14); sky.sky_material = sm; e.sky = sky; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.35; e.glow_enabled = true; e.glow_intensity = 0.55; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 1.20; s.shadow_enabled = true; s.directional_shadow_max_distance = 90; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 1.10; s.shadow_enabled = true; s.directional_shadow_max_distance = 90; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
 	var warm := Color(1.0, 0.66, 0.32)
 	for p in [Vector3(6, 3, 14), Vector3(42, 3, 22), Vector3(24, 3, 17), Vector3(12, 3, 26), Vector3(36, 3, 9),
 			Vector3(37, 3, 4), Vector3(11, 3, 32), Vector3(18, 3, 6), Vector3(30, 3, 30), Vector3(24, 3, 26), Vector3(24, 3, 9)]:
@@ -193,119 +193,8 @@ func _lights() -> void:
 	_spot(Vector3(36.6, 1.6, 14.6), Vector3(40, 0, 12), Color(1, 0.92, 0.75), 9, 9, 38)
 
 
-# --- decorazioni: tetti rotti, alberi, lampioni, macerie, macchine distrutte, strisce stradali.
-# Materiale con nebbia di guerra e sporco procedurale, come il resto della mappa.
-
-var _mat_cache := {}
-
-
-func _mat(colore: Color, emissione := 0.0) -> ShaderMaterial:
-	var chiave := "%s,%s" % [colore, emissione]
-	if _mat_cache.has(chiave): return _mat_cache[chiave]
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-uniform vec4 colore : source_color;
-uniform float emissione = 0.0;
-uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
-uniform vec2 map_size = vec2(48.0, 36.0);
-varying vec3 wp;
-float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-float vn(vec3 p) { vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
-		mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	float grime = vn(wp * 6.0) * 0.6 + vn(wp * 21.0) * 0.4;
-	float seen = texture(fog_map, wp.xz / map_size).r;
-	ALBEDO = colore.rgb * (0.62 + 0.55 * grime) * mix(0.30, 1.0, seen);
-	ROUGHNESS = 0.88; SPECULAR = 0.25;
-	EMISSION = colore.rgb * emissione * seen;
-}
-"""
-	var m := ShaderMaterial.new(); m.shader = sh
-	m.set_shader_parameter("colore", colore); m.set_shader_parameter("emissione", emissione)
-	m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("map_size", Vector2(dimensione))
-	_mat_cache[chiave] = m; return m
-
-
-func _box(pos: Vector3, size: Vector3, colore: Color, rot_y := 0.0, emissione := 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = size; mi.mesh = bm
-	mi.material_override = _mat(colore, emissione); mi.position = pos; mi.rotation_degrees.y = rot_y
-	add_child(mi); return mi
-
-
-func _cilindro(pos: Vector3, raggio: float, altezza: float, colore: Color, emissione := 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); var cm := CylinderMesh.new()
-	cm.top_radius = raggio; cm.bottom_radius = raggio; cm.height = altezza; cm.radial_segments = 10
-	mi.mesh = cm; mi.material_override = _mat(colore, emissione); mi.position = pos
-	add_child(mi); return mi
-
+# --- decorazioni allo standard visivo Magazzino (regola 13): vedi
+# decorazioni_citta.gd, istanziate MultiMesh. Solo grafica.
 
 func _decorazioni() -> void:
-	var rng := RandomNumberGenerator.new(); rng.seed = 2212
-	# tetti marroni semidistrutti sulle palazzine, lucernari sul magazzino: si vede dentro dai buchi
-	for e in _edifici_tutti():
-		var centro := Vector3(e[0] + e[2] / 2.0, 0, e[1] + e[3] / 2.0)
-		if e[4] == 1:
-			for i in range(1, e[2] - 1, 2):
-				_box(Vector3(e[0] + i + 0.5, 1.55, centro.z), Vector3(0.16, 0.12, e[3] - 0.4), Color(0.16, 0.17, 0.19))
-			_box(centro + Vector3(-2, 1.62, -3), Vector3(3.4, 0.08, 5.5), Color(0.23, 0.25, 0.28), 4)
-			_box(centro + Vector3(2.2, 1.62, 3.4), Vector3(3.0, 0.08, 4.6), Color(0.20, 0.22, 0.25), -6)
-		else:
-			var tetto := Color(0.44, 0.27, 0.17) if e[4] == 0 else Color(0.24, 0.26, 0.28)
-			_box(centro + Vector3(-e[2] * 0.22, 1.35, 0), Vector3(e[2] * 0.52, 0.14, e[3] + 0.3), tetto, rng.randf_range(-3, 3))
-			_box(centro + Vector3(e[2] * 0.30, 1.28, e[3] * 0.18), Vector3(e[2] * 0.34, 0.14, e[3] * 0.6), tetto.darkened(0.25), rng.randf_range(-9, 9))
-			_box(centro + Vector3(e[2] * 0.28, 1.05, -e[3] * 0.30), Vector3(1.1, 0.5, 1.1), Color(0.30, 0.28, 0.26))
-		# macerie agli angoli
-		for k in 5:
-			var a := Vector3(e[0] + rng.randf() * e[2], 0.10, e[1] + (0.2 if k % 2 else e[3] - 0.2) + rng.randf_range(-0.5, 0.5))
-			_box(a, Vector3(rng.randf_range(0.3, 0.8), rng.randf_range(0.12, 0.3), rng.randf_range(0.3, 0.7)), Color(0.34, 0.32, 0.30), rng.randf() * 180)
-	# alberi del parco e lungo le strade
-	var alberi := [Vector2i(21, 15), Vector2i(26, 15), Vector2i(20, 19), Vector2i(27, 19), Vector2i(23, 20),
-		Vector2i(11, 8), Vector2i(14, 22), Vector2i(30, 24), Vector2i(17, 29), Vector2i(36, 28)]
-	for c in alberi:
-		for q in [c, _specchio(c)]:
-			var p := at(q); var h := rng.randf_range(1.1, 1.7)
-			_cilindro(p + Vector3(0, h / 2, 0), 0.09, h, Color(0.20, 0.14, 0.10))
-			var chioma := MeshInstance3D.new(); var sm := SphereMesh.new()
-			sm.radius = rng.randf_range(0.55, 0.8); sm.height = sm.radius * 1.35; sm.radial_segments = 10; sm.rings = 6
-			chioma.mesh = sm; chioma.material_override = _mat(Color(0.075, 0.16, 0.085))
-			chioma.position = p + Vector3(rng.randf_range(-0.15, 0.15), h + 0.45, rng.randf_range(-0.15, 0.15))
-			add_child(chioma)
-	# lampioni lungo diagonale e strada bassa
-	for c in [Vector2i(33, 5), Vector2i(29, 11), Vector2i(25, 17), Vector2i(18, 25), Vector2i(28, 25), Vector2i(12, 12)]:
-		for q in [c, _specchio(c)]:
-			var p := at(q) + Vector3(0.35, 0, 0.35)
-			_cilindro(p + Vector3(0, 1.1, 0), 0.045, 2.2, Color(0.14, 0.15, 0.17))
-			_box(p + Vector3(0, 2.25, 0), Vector3(0.34, 0.09, 0.16), Color(1.0, 0.72, 0.38), 0, 1.6)
-	# strisce stradali: mezzeria della diagonale e strisce pedonali all'incrocio basso
-	for y in range(1, 35, 2):
-		var x := 36.0 - 0.657 * y
-		_box(Vector3(x + 0.5, 0.02, y + 0.5), Vector3(0.14, 0.015, 0.9), Color(0.55, 0.53, 0.45), 33)
-	for i in 5:
-		_box(Vector3(22.6 + i * 0.55, 0.02, 25.6), Vector3(0.34, 0.015, 1.5), Color(0.58, 0.57, 0.52))
-		_box(Vector3(22.6 + i * 0.55, 0.02, 10.4), Vector3(0.34, 0.015, 1.5), Color(0.58, 0.57, 0.52))
-	# macchine distrutte sulle celle di copertura
-	var colori := [Color(0.42, 0.16, 0.10), Color(0.16, 0.24, 0.34), Color(0.38, 0.36, 0.33), Color(0.22, 0.30, 0.20), Color(0.45, 0.34, 0.14)]
-	var celle := _auto_celle()
-	for i in range(0, celle.size(), 2):
-		var a: Vector2i = celle[i]; var b: Vector2i = celle[i + 1]
-		var centro := (at(a) + at(b)) / 2
-		var dir := Vector2(b - a).normalized()
-		var rot := -rad_to_deg(dir.angle()) + rng.randf_range(-7, 7)
-		var col: Color = colori[(i / 2) % colori.size()]
-		var car := Node3D.new(); car.position = centro; car.rotation_degrees.y = rot; add_child(car)
-		var corpo := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(1.85, 0.42, 0.86)
-		corpo.mesh = bm; corpo.material_override = _mat(col); corpo.position.y = 0.34; car.add_child(corpo)
-		var cabina := MeshInstance3D.new(); var cm := BoxMesh.new(); cm.size = Vector3(0.95, 0.38, 0.78)
-		cabina.mesh = cm; cabina.material_override = _mat(Color(0.08, 0.11, 0.14))
-		cabina.position = Vector3(-0.08, 0.72, 0); cabina.rotation_degrees.z = rng.randf_range(-4, 4); car.add_child(cabina)
-		for sx in [-0.62, 0.62]:
-			for sz in [-0.42, 0.42]:
-				var ruota := MeshInstance3D.new(); var wm := CylinderMesh.new()
-				wm.top_radius = 0.21; wm.bottom_radius = 0.21; wm.height = 0.14; wm.radial_segments = 10
-				ruota.mesh = wm; ruota.material_override = _mat(Color(0.05, 0.05, 0.06))
-				ruota.position = Vector3(sx, 0.21, sz); ruota.rotation_degrees.x = 90; car.add_child(ruota)
-		_box(centro + Vector3(rng.randf_range(-0.7, 0.7), 0.06, rng.randf_range(-0.8, 0.8)),
-			Vector3(0.5, 0.10, 0.4), Color(0.30, 0.28, 0.26), rng.randf() * 180)
+	var d := DecorazioniCitta.new(); add_child(d); d.prepara(self)

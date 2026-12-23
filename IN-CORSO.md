@@ -13,11 +13,12 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael (Nicholas) | Standard visivo Magazzino per tutte le mappe (regola + audit/pass grafica Citta/Cittadina, solo decorazioni): `REGOLE.md`, `docs/design.md`, `MODIFICHE.md`, `prova-luca/mappe/mappa_citta.gd`, `prova-luca/mappe/mappa_tavola.gd`, nuovi `prova-luca/mappe/decorazioni_citta.gd` + `.uid`, `prova-luca/mappe/decorazioni_cittadina.gd` + `.uid`, `prova-luca/tests/prova_mappa_citta.gd`, `prova-luca/tests/prova_mappa_tavola.gd` | kael/standard-magazzino | In corso 23/12/2026 | Regole, caselle, coperture, simmetria non cambiano; niente file effetti/ occupati da Claude; versione non alzata (VERSIONI/carte occupati) |
 
 | Kael (Nicholas) | Pass suono realismo (voci soldato reali CC0, passi per superficie, ambiente per mappa, spari interno/lontano, ricarica/bossolo/impatti): `prova-luca/audio/audio_gioco.gd`, nuovi campioni `prova-luca/audio/effetti/*.ogg` + `.import`, agganci minimi `prova-luca/partita/partita.gd`, `prova-luca/partita/partita_carte.gd`, `prova-luca/partita/partita_tattica.gd`, crediti `prova-luca/interfaccia/menu.gd` + `docs/CREDITI-AUDIO.md`, `prova-luca/tests/prova_audio.gd`, versione `prova-luca/VERSIONI.md` + `prova-luca/carte/carte.gd` | kael/audio-realismo | In corso 23/12/2026 | Solo audio: regole/numeri/mappe invariati; MODIFICHE.md prenotato dallo standard Magazzino, voce aggiunta in merge tenendo entrambe |
 
 ## Decisioni prese
+
+- 23/12/2026 Nicholas: **il Magazzino e lo standard visivo per tutte le altre mappe** ("la mappa magazzino deve essere di standard visivamente per tutte le altre mappe! La mappa magazzino sara il riferimento visivo per le altre mappe!"). Registrata come regola 13 in `REGOLE.md` e sezione "Standard visivo Magazzino" in `docs/design.md`; audit e pass Citta/Cittadina di Kael su `kael/standard-magazzino`.
 
 - 22/12/2026 Nicholas (in chat a Claude), **Cooperativa Locale**: due giocatori nella stessa squadra contro il computer, stesso PC. Si gioca a ruota, un soldato a testa (io uno, lui un altro, poi io un altro); il computer gioca dopo tutti e cinque. Prima di iniziare una finestra chiede i nomi dei due giocatori.
 - 22/12/2026 Nicholas (in chat a Claude): **DeathMatch e la modalita principale**. Le voci GIOCA e 2 GIOCATORI si tolgono; entrano **Cooperativa Locale** e **Cooperativa Online**. Come funzionano le due cooperative e ancora da decidere (voce 8 di `SOSPESI.md`).
