@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 10:15 - Fisica vera per le cose rotte (v0.26)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/magazzino-fisica`
+- **Cosa e cambiato**: i pezzi rotti del Magazzino usano il motore fisico (Jolt): urti, pile, rotolamenti. Le esplosioni rilanciano quelli a terra, i barili lasciano coperchi e lamiere, i bossoli restano, i soldati visibili spostano i pezzi, casse e oggetti colpiti oscillano.
+- **File/aree**: nuovo `effetti/rottami.gd`; `effetti/danni.gd`, `effetti/pezzi.gdshader`, `effetti/effetti.gd` (bossoli), `effetti/ambiente.gd`, `project.godot` (motore fisico), `tests/prova_danni.gd`, nuovo `tests/prova_rottami.gd`
+- **Test**: tutte le prove e `prova_comandi`; filmati guardati. Pezzi fermi: nessun calcolo. Caso peggiore, 329 pezzi tutti in volo: circa 2 ms per passo su questa macchina.
+- **Da provare**: FPS su grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: solo grafica, le regole non leggono la fisica. I soldati nascosti non muovono niente, per non svelarsi. Suoni di assi e lamiere: area di Kael.
+
 ### 2026-12-23 07:57 - Illustrazioni definitive delle quattro carte (v0.25)
 - **Chi**: Nicholas + Claude (richiesta di Luca, ok di Nicholas)
 - **PR/commit**: branch `claude/carte-illustrazioni`

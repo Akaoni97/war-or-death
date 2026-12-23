@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.26 - 23/12/2026 - fisica vera per le cose rotte
+
+- Nel Magazzino assi, schegge e calcinacci sbattono contro muri e oggetti, rotolano e si accatastano.
+- Un'esplosione rilancia in aria i pezzi che erano gia a terra. I muri riparano.
+- I barili che scoppiano lasciano coperchi e lamiere squarciate.
+- I bossoli cadono e restano a terra. I soldati, camminando, spostano i pezzi.
+- Casse e oggetti colpiti oscillano. È solo grafica: coperture e passaggi non cambiano.
+
 ## v0.25 - 23/12/2026 - carte illustrate e magazzino che si rovina
 
 - Illustrazioni definitive per Claymore, Filo a strappo, Molotov e Barricata.

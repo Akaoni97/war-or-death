@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Fisica dei pezzi rotti nel Magazzino (solo grafica): `prova-luca/effetti/danni.gd`, `effetti/pezzi.gdshader`, nuovo `effetti/rottami.gd`, `effetti/effetti.gd`, `effetti/ambiente.gd`, `tests/prova_danni.gd`, nuovo `tests/prova_rottami.gd`, `project.godot` (solo motore fisico), `carte/carte.gd` (solo VERSIONE), `VERSIONI.md` | claude/magazzino-fisica | In corso 23/12/2026 | Regole, caselle e coperture non cambiano |
 
 ## Decisioni prese
 

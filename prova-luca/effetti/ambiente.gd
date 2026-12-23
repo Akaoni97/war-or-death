@@ -34,7 +34,7 @@ func prepara(m: Mappa) -> void:
 			if l.position.distance_to(k[1]) < 0.1: _luci[k[0]] = [l, l.light_energy]
 	var d := Dettagli.new(); m.add_child(d); d.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
 	var e: Effetti = get_parent().get("effetti") if get_parent() != null else null
-	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m)   # sulla mappa, come i dettagli
+	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")   # sulla mappa, come i dettagli
 	_polvere(); _fari(); _rogo(); _spie()
 	_sciame(AABB(SCARICO, Vector3(0.05, 0, 0.05)), 9, Effetti.FUMO, {tinta = Color(0.52, 0.55, 0.62, 0.55), luce = 0.0, vita = 3.2, deriva = Vector3(0.35, 1.5, -0.2), ondeggia = 0.06, crescita = Vector2(0.35, 1.5)}, Vector2(0.45, 0.7))
 	_scintille = _fai_scintille(); aggiorna()

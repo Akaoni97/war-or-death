@@ -30,12 +30,12 @@ func _run() -> void:
 	ok("la cassa si scava nel punto colpito", r.nodo == cassa and info.scavi.size() == 1 and (cassa.transform * Vector3(info.scavi[0].x, info.scavi[0].y, info.scavi[0].z)).distance_to(r.pos) < 0.001 and not info.sfondata)
 	for i in 14: d.colpo(Vector3(13.5 + randf_range(-0.2, 0.2), 1, 12), Vector3(13.5, -0.2, 9.6), Vector3(0, 0, -1), false, 1.0)
 	ok("dopo tanti colpi si sfonda", info.sfondata and info.scavi.size() <= Danni.SCAVI and d.pezzi > 10)
-	ef.esplosione(Vector3(14.5, 0, 7.5)); await create_timer(3.0).timeout; ok("i pezzi si fermano a terra e non pesano piu", d._volano.is_empty() and not d.is_processing())
+	ef.esplosione(Vector3(14.5, 0, 7.5)); await create_timer(12.0).timeout; ok("i pezzi si fermano a terra e non pesano piu", d.rottami._svegli.is_empty() and d._dondola.is_empty() and not d.is_processing())
 	ok("caselle, coperture e vista uguali", _regole(g.map.board) == regole)
 	# il barile puo sparire: niente fori in aria
 	d.pulisci(); var b: Node3D = g.map.barili_vista[Vector2i(16, 13)]; var p := b.position; r = d.ostacolo(p + Vector3(-1.2, 0.4, 0.05), p + Vector3(0.3, 0.4, 0.05)); ok("il barile ferma i colpi", r.get("nome") == "p_barile_m"); d._segna(r, 1.0); ok("ma non tiene i fori", d.fori == 0); b.visible = false; ok("esploso, non ferma piu niente", d.ostacolo(p + Vector3(-0.8, 0.4, 0.05), p + Vector3(0.3, 0.4, 0.05)).is_empty()); b.visible = true
 	for i in Danni.FORI + 40: d.colpo(a, Vector3(10.6, 0.05, 2.7), Vector3(0, 0, -1), false, 1.0)
-	ok("oltre il massimo i vecchi lasciano il posto", d._fori.visible_instance_count == Danni.FORI and d._pezzi.visible_instance_count <= Danni.PEZZI)
+	ok("oltre il massimo i vecchi lasciano il posto", d._fori.visible_instance_count == Danni.FORI and d.rottami._mm.sasso.visible_instance_count <= Rottami.FORME.sasso.max)
 	# lo sparo vero della partita
 	d.pulisci(); var u: Unit = g.battle.units[1]; var v: Unit = g.battle.units[6]; u.cell = Vector2i(10, 6); v.cell = Vector2i(10, 3); for x in [u, v]: g.pieces[x.id].cell = x.cell; g.pieces[x.id].position = Mappa.at(x.cell); g.pieces[x.id].visible = true
 	await g._shot({unit = 1, target = 6, hit = false, damage = 0, absorbed = 0}); ok("in partita un tiro a vuoto lascia i fori (%d)" % d.fori, d.fori == g.pieces[1].raffica[0])

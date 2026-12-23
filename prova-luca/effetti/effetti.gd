@@ -104,6 +104,8 @@ func sparo(bocca: Vector3, dir: Vector3, grosso := 1.0) -> void:
 	_luce(bocca, Color(1, 0.72, 0.38), 5.0 * grosso, 3.2 + grosso, 0.08)
 	_getto(bocca, _q(), _quadro(FUMO, false), 3, 0.7, dir, 14, Vector2(0.5, 1.4), Vector2(0.25, 0.45) * grosso, -0.4, _rampa([[0.0, Color(0.6, 0.62, 0.66, 0.35)], [1.0, Color(0.5, 0.52, 0.58, 0)]]), Vector2(0.4, 1), 0.0, 1.5)
 	var lato := dir.cross(Vector3.UP).normalized()
+	if danni != null:   # dove c'e la fisica il bossolo cade, rotola e resta
+		danni.rottami.lancia("bossolo", Vector3(0.022, 0.058, 0.022) * (0.8 + 0.3 * grosso), Color(0.86, 0.62, 0.22), Transform3D(Basis(lato, dir, lato.cross(dir)).orthonormalized(), bocca - dir * 0.42 + lato * 0.06), lato * randf_range(0.9, 1.5) + Vector3(0, randf_range(1.3, 1.9), 0) - dir * randf_range(0.0, 0.4), Vector3(randf_range(-20, 20), randf_range(-9, 9), randf_range(-20, 20))); return
 	var b := _getto(bocca - dir * 0.42, _cubo(Vector3(0.02, 0.02, 0.055) * (0.8 + 0.3 * grosso)), _solido(Color(0.86, 0.62, 0.22), 0.8), 1, 0.55, (lato + Vector3.UP * 1.1).normalized(), 12, Vector2(1.7, 2.3), Vector2.ONE, 8.0, null); b.lifetime_randomness = 0.0
 
 
