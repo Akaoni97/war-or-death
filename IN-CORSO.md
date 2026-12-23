@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Nicholas) | Coperture che si distruggono nel Magazzino (scelta di Nicholas): `prova-luca/mappe/board.gd`, `mappe/mappa.gd`, `carte/tavola_carte.gd`, `carte/battaglia_carte.gd`, `carte/battaglia_tattica.gd`, `carte/cpu_carte.gd`, `carte/cpu_tattica.gd`, `effetti/danni.gd`, `effetti/rottami.gd`, `effetti/ambiente.gd`, `audio/suoni_materiali.gd`, `partita/partita.gd`, `partita/partita_carte.gd`, `partita/partita_tattica.gd`, nuovo `tests/prova_coperture.gd`, `tests/prova_danni.gd`, `CARTE.md`, `carte/carte.gd`, `VERSIONI.md`, `SOSPESI.md` | claude/coperture-distruttibili | In corso 23/12/2026 | |
 
 
 ## Decisioni prese
