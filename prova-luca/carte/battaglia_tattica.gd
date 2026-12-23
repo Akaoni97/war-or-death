@@ -10,9 +10,10 @@ extends BattagliaCarte
 ##   {type = "force", unit, to}          2 azioni: butta giu la barricata verso quella casella
 ##   {type = "bandage", unit}            ferma il proprio sangue
 ##   {type = "loot", unit, to}           una carta da uno zaino a terra
+##   {type = "medica", unit, target}     il Medico cura un compagno accanto, quante volte vuole
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
-##   look {unit}
+##   look {unit}   medica {unit, target, amount}
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
@@ -54,6 +55,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"force": return _sfonda(u, to)
 		"bandage": return _benda(u)
 		"loot": return _fruga(u, to)
+		"medica": return _medica(u, a.get("target"))
 		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
 	return super.apply(a)
 
@@ -281,7 +283,19 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
 	p.incrociato = p.damage < DAMAGE and _incrociato(u, target as UnitaCarte)
-	p.damage = _danno(u, p.damage >= DAMAGE or p.incrociato); return p
+	p.pieno = p.damage >= DAMAGE or p.incrociato; p.spalle = Passante.alle_spalle(self, u, target) > 0
+	p.damage = _danno(u, p.pieno) + Passante.alle_spalle(self, u, target); return p
+
+
+## Il nemico dietro che questo tiro trapasserebbe, se chi spara lo vede. Per l'anteprima e per la CPU.
+func trapassato(u: UnitaCarte, t: UnitaCarte) -> UnitaCarte:
+	var p := tiro_noto(u, t); var x := Passante.secondo(self, u, t) if p.get("pieno", false) else null
+	return x if x != null and _visible[u.team].has(x.id) else null
+
+
+## Il colpo e passato dal primo: ferisce subito quello dietro.
+func _trapassa(x: UnitaCarte, ev: Array[Dictionary], dove: int) -> void:
+	var d := x.subisci(Passante.DANNO); ev.insert(dove, {type = "hurt", unit = x.id, damage = d.vita, absorbed = d.scudo, trapassa = true, seen_by = _chi_vede(x)})
 
 
 func _danno(u: UnitaCarte, pieno: bool) -> int:
@@ -296,9 +310,13 @@ func _incrociato(u: UnitaCarte, t: UnitaCarte) -> bool:
 
 func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	if unit == null or not target_id is int: return []
-	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte; var p := preview_shot(u, t); var ev := super(unit, target_id)
+	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte; var p := preview_shot(u, t); var x := Passante.secondo(self, u, t) if p.get("pieno", false) and (t.giubbotto < 1 or u.perforante) else null; var ev := super(unit, target_id)
 	if ev.is_empty(): return ev
-	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1); _sparo_sentito(u, ev); return ev
+	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; ev[0].spalle = p.spalle; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1)
+	if x != null and ev[0].hit:
+		_trapassa(x, ev, 1)
+		if not x.is_alive(): _muoiono([x], ev)
+	_sparo_sentito(u, ev); return ev
 
 
 ## Un colpo pieno andato a segno puo aprire una ferita. Lo scudo la evita.
@@ -315,16 +333,18 @@ func _guardia(u: UnitaCarte) -> Array[Dictionary]:
 
 func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary]) -> void:
 	g.guardia = false
-	var danno := _danno(g, not board.is_covered(t.cell, g.cell)); g.arma = maxi(0, g.arma - 1)
+	var pieno := not board.is_covered(t.cell, g.cell); var x := Passante.secondo(self, g, t) if pieno and t.giubbotto < 1 else null
+	var danno := _danno(g, pieno) + Passante.alle_spalle(self, g, t); var spalle := Passante.alle_spalle(self, g, t) > 0; g.arma = maxi(0, g.arma - 1)
 	if t.giubbotto > 0: danno = DAMAGE_COVERED
 	var hit := _rng.randi_range(1, 100) <= Carte.GUARDIA_PERCENTO; var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
-	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, guardia = true, seen_by = [0, 1]})
+	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, guardia = true, spalle = spalle, seen_by = [0, 1]})
 	var dopo := ev.size()
 	if t.is_alive(): _ferisce(t, danno, ev, dopo)
 	_rovina(t.cell, g.cell, ev, dopo)
 	if _gira(g, t.cell): ev.append_array(_refresh_sight())
+	if x != null and hit: _trapassa(x, ev, dopo)
 	_sparo_sentito(g, ev)
-	if not t.is_alive(): _muoiono([t], ev)
+	_muoiono([t, x].filter(func(q: UnitaCarte) -> bool: return q != null and not q.is_alive()), ev)
 
 
 func sopprimibili(u: UnitaCarte) -> Array[Unit]:
@@ -419,6 +439,20 @@ func _benda(u: UnitaCarte) -> Array[Dictionary]:
 	if u == null or u.sangue < 1: return []
 	u.ap -= 1; u.sangue = 0
 	return [{type = "bandage", unit = u.id, seen_by = _chi_vede(u)}]
+
+
+## Compagni accanto al Medico che hanno perso vita o sangue. Non serve un dardo.
+func medicabili(u: UnitaCarte) -> Array[Unit]:
+	if not _puo(u) or u.role != Unit.Role.MEDIC: return []
+	return living(u.team).filter(func(x: UnitaCarte) -> bool: return x != u and (x.hp < x.max_hp or x.sangue > 0) and _accanto(u.cell, x.cell))
+
+
+func _medica(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
+	if u == null or not id is int: return []
+	var x := get_unit(id) as UnitaCarte
+	if x == null or x not in medicabili(u): return []
+	u.ap -= 1; x.sangue = 0; var cura := mini(Carte.MEDICA_VITA, x.max_hp - x.hp); x.hp += cura
+	return [{type = "medica", unit = u.id, target = x.id, amount = cura, seen_by = _chi_vede(x)}]
 
 
 func frugabili(u: UnitaCarte) -> Array[Vector2i]:

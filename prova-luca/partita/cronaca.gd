@@ -56,7 +56,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 				if da.u >= 0 and Battle.lato(da.u) != Battle.lato(e.unit): _conta(da, "giu")
 			"cover": if e.giu: _conta(autore, "ripari")
 			"revive": _conta(_chi(e.unit), "rialzati")
-			"dart": _conta(_chi(e.unit), "curati", e.amount)
+			"dart", "medica": _conta(_chi(e.unit), "curati", e.amount)
 			"heal": if autore.u >= 0: _conta(autore, "curati", e.amount)
 
 

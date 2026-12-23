@@ -65,5 +65,8 @@ void fragment() {
 			c = mix(c, c * mc * 0.9, 0.75 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
 		}
 	}
-	ALBEDO = c * mix(0.28, 1.0, seen); ROUGHNESS = r; METALLIC = m; SPECULAR = 0.4; EMISSION = em * mix(0.5, 1.0, seen);
+	// fuori dalla vista: scuro, spento e un po' freddo. In vista: piena luce.
+	seen = smoothstep(0.15, 0.85, seen);
+	vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.125, 0.145, 0.185);
+	ALBEDO = mix(ombra, min(c * 1.22, vec3(1.0)), seen); ROUGHNESS = r; METALLIC = m; SPECULAR = 0.4 * mix(0.15, 1.0, seen); EMISSION = em * mix(0.5, 1.0, seen);
 }

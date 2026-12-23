@@ -25,7 +25,7 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _benda, _genio, _barile, _carta, _carta_tattica, _attorno, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_medico, _medica, _benda, _genio, _barile, _carta, _carta_tattica, _attorno, _arma, _zaino, _aggira, _casse]
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
@@ -88,6 +88,17 @@ func _attorno(b: BattagliaTattica) -> Dictionary:
 		if u.attorno: return {}   # uno per volta basta
 		if b.puo_guardarsi(u) and _vicino(b, u.cell) < meno: meno = _vicino(b, u.cell); chi = u
 	return {} if chi == null else {type = "look", unit = chi.id}
+
+
+## Accanto a un compagno messo male: chi perde sangue o e quasi a terra viene prima di sparare, gli altri quando non c'e un tiro.
+func _medica(b: BattagliaTattica) -> Dictionary:
+	for u: UnitaCarte in b.living(team):
+		var chi: UnitaCarte = null
+		for x: UnitaCarte in b.medicabili(u):
+			if not (x.sangue > 0 or x.hp <= 2 or not _ha_tiro(b, u)): continue
+			if chi == null or x.hp - x.sangue < chi.hp - chi.sangue: chi = x
+		if chi != null: return {type = "medica", unit = u.id, target = chi.id}
+	return {}
 
 
 func _benda(b: BattagliaTattica) -> Dictionary:
@@ -162,6 +173,9 @@ func _zaino(b: BattagliaTattica) -> Dictionary:
 ## Tiro solo in copertura su un bersaglio ancora sano, e nessun compagno messo meglio: gli toglie un'azione.
 func _invece_di_sparare(b: BattagliaTattica, a: Dictionary) -> Dictionary:
 	var u := b.units[a.unit] as UnitaCarte; var f := b.units[a.target] as UnitaCarte
+	# se non lo abbatte, meglio un colpo che ne prende due
+	if _tiro(b, u, f).damage < f.hp + f.scudo and b.trapassato(u, f) == null:
+		for x: UnitaCarte in b.visible_enemies(team): if b.trapassato(u, x) != null and _tiro(b, u, x).damage >= _tiro(b, u, f).damage: return {type = "shoot", unit = u.id, target = x.id}
 	if _tiro(b, u, f).damage > 1 or f.hp + f.scudo < 4 or f not in b.sopprimibili(u): return {}
 	if b.living(team).any(func(x: Unit) -> bool: var p := _tiro(b, x, f); return not p.is_empty() and p.damage > 1): return {}
 	return {type = "suppress", unit = u.id, target = f.id}

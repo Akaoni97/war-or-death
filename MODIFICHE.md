@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 22:30 - Luce al posto del ventaglio, colpo passante, alle spalle, Medico a mano (v0.42)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: tolto il ventaglio azzurro a terra; le caselle viste sono in piena luce, le altre scure e spente. Assalto, Pesante e Cecchino, se colpiscono in pieno, tolgono 1 al nemico attaccato dietro in fila. +1 danno a chi non vede chi gli spara. Il Medico cura a mano chi gli sta accanto: +1 vita e ferma il sangue, 1 azione, senza dardi e senza limite
+- **File/aree**: nuovi `carte/passante.gd`, `tests/prova_passante.gd`, `tests/prova_medica.gd`; `carte/battaglia_tattica.gd`, `carte/cpu_tattica.gd`, `carte/carte.gd`, `partita/partita_vista.gd`, `partita/partita_tattica.gd`, `partita/cronaca.gd`, `mappe/arch.gdshader`, `mappe/uber.gdshader`, `tests/prova_coperture.gd`
+- **Test**: tutte le prove OK. 120 partite tra computer con le tre regole: blu 53, rossi 67, circa 10 round l'una, un colpo passante quasi ogni partita, circa 4 tiri a segno su 10 alle spalle
+- **Da provare**: se 4 tiri su 10 alle spalle sono troppi, e se il Medico senza limite allunga le partite tra persone
+- **Note/rischi**: condizioni e numeri in `carte/passante.gd` (0 = regola spenta) e `MEDICA_VITA` in `carte/carte.gd`. In `uber.gdshader` la riga `ALBEDO = c * mix(` serve a `effetti/danni.gd` per i buchi: non cambiarne l'inizio
+
 ### 2026-12-23 22:00 - Libreria degli operatori e scelta della squadra (v0.41)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
