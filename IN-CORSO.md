@@ -14,6 +14,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Kael (Nicholas) | Menu radio militare come foto B approvata: `prova-luca/interfaccia/menu.gd` (fuori aiuto Claude), nuovo `prova-luca/interfaccia/menu_radio.gd` + `.uid`, nuovo asset radio codificato/testo o binario `prova-luca/interfaccia/menu-radio.*`, `prova-luca/interfaccia/selezione_mappa.gd` solo coerenza pannelli se serve, `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md` | kael/menu-radio | In corso 23/12/2026 | Radio intera sopra Magazzino 3D vivo, placche disegnate cliccabili; aiuto Claude intoccato |
+| Claude (Nicholas) | Area di carico nella zona sud del Magazzino (scelta di Nicholas) e suono della claymore: `prova-luca/mappe/mappa.gd`, nuovi `mappe/modelli/p_*` e loro generatore, `effetti/ambiente.gd`, `effetti/dettagli.gd`, `effetti/danni.gd`, `effetti/ripari.gd`, `carte/carte.gd` (CASSE, VERSIONE), `audio/suoni_materiali.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `partita/partita_tattica.gd`, `docs/CREDITI-AUDIO.md`, `VERSIONI.md`, `CARTE.md`, `tests/prova_coperture.gd`, nuovo `tests/prova_area_carico.gd` | claude/area-di-carico | In corso 23/12/2026 | |
 
 
 ## Decisioni prese
