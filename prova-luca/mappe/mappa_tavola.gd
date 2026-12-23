@@ -246,15 +246,17 @@ func _cell_image(marks: Dictionary) -> Image:
 func build_view() -> void:
 	super()
 	_decorazioni()
+	# segni vissuti allo standard Magazzino (regola 13): carte, olio, cavi
+	var d := DecorazioniCittadina.new(); add_child(d); d.prepara(self)
 
 
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.010, 0.014)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.85
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.76
 	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new(); sm.sky_top_color = Color(0.05, 0.08, 0.16); sm.sky_horizon_color = Color(0.22, 0.26, 0.36); sm.ground_bottom_color = Color(0.02, 0.02, 0.03); sm.ground_horizon_color = Color(0.1, 0.1, 0.14); sky.sky_material = sm; e.sky = sky; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.35; e.glow_enabled = true; e.glow_intensity = 0.55; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 1.25; s.shadow_enabled = true; s.directional_shadow_max_distance = 110; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 1.12; s.shadow_enabled = true; s.directional_shadow_max_distance = 110; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
 	var warm := Color(1.0, 0.66, 0.32)
 	for p in [Vector3(30, 4, 30), Vector3(30, 3, 12), Vector3(30, 3, 48), Vector3(8, 3, 8), Vector3(52, 3, 52),
 			Vector3(52, 3, 8), Vector3(8, 3, 52), Vector3(15, 3, 30), Vector3(45, 3, 30), Vector3(30, 3, 30)]:
