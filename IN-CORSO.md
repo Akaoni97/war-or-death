@@ -13,10 +13,13 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Menu radio militare come foto B approvata: `prova-luca/interfaccia/menu.gd` (fuori aiuto Claude), nuovo `prova-luca/interfaccia/menu_radio.gd` + `.uid`, nuovo asset radio codificato/testo o binario `prova-luca/interfaccia/menu-radio.*`, `prova-luca/interfaccia/selezione_mappa.gd` solo coerenza pannelli se serve, `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md` | kael/menu-radio | In corso 23/12/2026 | Radio intera sopra Magazzino 3D vivo, placche disegnate cliccabili; aiuto Claude intoccato |
 | Claude (Nicholas) | Coperture che si distruggono nel Magazzino (scelta di Nicholas): `prova-luca/mappe/board.gd`, `mappe/mappa.gd`, `carte/tavola_carte.gd`, `carte/battaglia_carte.gd`, `carte/battaglia_tattica.gd`, `carte/cpu_carte.gd`, `carte/cpu_tattica.gd`, `effetti/danni.gd`, `effetti/rottami.gd`, `effetti/ambiente.gd`, `audio/suoni_materiali.gd`, `partita/partita.gd`, `partita/partita_carte.gd`, `partita/partita_tattica.gd`, `effetti/pezzi.gdshader`, nuovo `effetti/ripari.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `docs/CREDITI-AUDIO.md`, `interfaccia/menu.gd` (solo aiuto), nuovo `tests/prova_coperture.gd`, `tests/prova_danni.gd`, `CARTE.md`, `carte/carte.gd`, `VERSIONI.md`, `SOSPESI.md` | claude/coperture-distruttibili | In corso 23/12/2026 | |
 
 
 ## Decisioni prese
+
+- 23/12/2026 Nicholas: **menu radio militare B esattamente come foto approvata**, radio intera nel menu sopra Magazzino 3D vivo e placche DeathMatch/Cooperativa/Come si gioca/Opzioni/Crediti/Esci selezionabili, fatto bene.
 
 - 23/12/2026 Nicholas: **il Magazzino e lo standard visivo per tutte le altre mappe** ("la mappa magazzino deve essere di standard visivamente per tutte le altre mappe! La mappa magazzino sara il riferimento visivo per le altre mappe!"). Registrata come regola 13 in `REGOLE.md` e sezione "Standard visivo Magazzino" in `docs/design.md`; audit e pass Citta/Cittadina di Kael su `kael/standard-magazzino`.
 
