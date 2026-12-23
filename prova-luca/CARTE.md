@@ -33,6 +33,14 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
 - Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
 
+**Quadri elettrici e blackout** (v0.44, idea di Luca; numeri, posti e zone in `carte/quadri.gd`)
+
+- Solo nel Magazzino. Capannone: sul muretto al centro, lato nord. Uffici: in corridoio. Piazzale: accanto al generatore, spegne i due fari.
+- Da accanto, 1 azione: spegne o riaccende. Resta così finché qualcuno non lo tocca. Lo vedono tutti.
+- Chi sta in una zona spenta si vede solo da 2 caselle o meno, anche dalla telecamera. Chi sta al buio vede normalmente chi sta alla luce. Il drone vede lo stesso.
+- Il fuoco rischiara 2 caselle attorno.
+- Non si spengono: corridoio (emergenza a batteria), server (gruppo di continuità), area di carico (lampione della strada).
+
 **Colpo passante e colpo alle spalle** (v0.42, richiesta di Luca; numeri in `carte/passante.gd`)
 
 - **Passante**: Assalto, Pesante e Cecchino. Se il primo è colpito in pieno (niente copertura, niente giubbotto), il nemico nella casella subito dietro perde 1. I tre devono stare in fila, dritta o in diagonale. Un muro in mezzo ferma il colpo, i compagni non si colpiscono.
@@ -129,7 +137,8 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione
-- `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono, ventagli e GUARDATI ATTORNO
+- `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono e GUARDATI ATTORNO
+- `carte/quadri.gd`: posti, zone e numeri dei quadri elettrici; `carte/tavola_carte.gd` il buio, `effetti/quadri_vista.gd` modello e lampade, `partita/partita_quadri.gd` comandi
 - `carte/telecamera.gd`: numeri e cono della telecamera; `carte/battaglia_telecamera.gd` le regole, `carte/cpu_telecamera.gd` la CPU, `partita/partita_telecamera.gd` comandi e disegno
 - `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento
 - `effetti/terreno.gd`: modelli a terra (trappole, zaini, arma, barricate, fuoco)

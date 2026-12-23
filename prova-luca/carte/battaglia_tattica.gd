@@ -11,9 +11,10 @@ extends BattagliaCarte
 ##   {type = "bandage", unit}            ferma il proprio sangue
 ##   {type = "loot", unit, to}           una carta da uno zaino a terra
 ##   {type = "medica", unit, target}     il Medico cura un compagno accanto, quante volte vuole
+##   {type = "quadro", unit, to}         accanto a un quadro elettrico: spegne o riaccende la sua zona (vedi Quadri)
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
-##   look {unit}   medica {unit, target, amount}
+##   look {unit}   medica {unit, target, amount}   quadro {unit, to, quale, acceso}
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
@@ -56,6 +57,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"bandage": return _benda(u)
 		"loot": return _fruga(u, to)
 		"medica": return _medica(u, a.get("target"))
+		"quadro": return _quadro(u, to)
 		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
 	return super.apply(a)
 
@@ -70,7 +72,7 @@ func _vicina(a: Vector2i, b: Vector2i) -> bool: return a == b or _accanto(a, b)
 
 func vede(unit: Unit, cell: Vector2i) -> bool:
 	var u := unit as UnitaCarte
-	return (u.attorno or Vista.guarda(u.cell, u.verso, cell)) and board.has_line_of_sight(u.cell, cell)
+	return (u.attorno or Vista.guarda(u.cell, u.verso, cell)) and board.si_distingue(u.cell, cell) and board.has_line_of_sight(u.cell, cell)
 
 
 func _gira(u: UnitaCarte, c: Vector2i) -> bool:
@@ -94,7 +96,7 @@ func _guardati(u: UnitaCarte) -> Array[Dictionary]:
 
 
 func _ancora_visto(t: int, e: Unit) -> bool:
-	return t == current_team and scoperti[t].has(e.id) and living(t).any(func(u: Unit) -> bool: return board.has_line_of_sight(u.cell, e.cell))
+	return t == current_team and scoperti[t].has(e.id) and living(t).any(func(u: Unit) -> bool: return board.si_distingue(u.cell, e.cell) and board.has_line_of_sight(u.cell, e.cell))
 
 
 ## Uno sparo dal buio non dice chi e stato, ma si sente da dove.
@@ -439,6 +441,24 @@ func _benda(u: UnitaCarte) -> Array[Dictionary]:
 	if u == null or u.sangue < 1: return []
 	u.ap -= 1; u.sangue = 0
 	return [{type = "bandage", unit = u.id, seen_by = _chi_vede(u)}]
+
+
+## I quadri che l'operatore puo toccare, come posti nella lista della mappa.
+func quadri_vicini(u: UnitaCarte) -> Array[int]:
+	var out: Array[int] = []
+	if not _puo(u) or u.ap < Quadri.COSTO: return out
+	for i in board.quadri.size(): if _vicina(u.cell, board.quadri[i].cella): out.append(i)
+	return out
+
+
+## Le luci le vedono tutti cambiare; chi e stato, solo chi lo vede.
+func _quadro(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
+	if u == null or not to is Vector2i: return []
+	for i in quadri_vicini(u):
+		if board.quadri[i].cella != to: continue
+		u.ap -= Quadri.COSTO; var ev: Array[Dictionary] = [{type = "quadro", unit = u.id, to = to, quale = i, acceso = _tav().gira_quadro(i), seen_by = [0, 1]}]
+		ev.append_array(_refresh_sight()); return ev
+	return []
 
 
 ## Compagni accanto al Medico che hanno perso vita o sangue. Non serve un dardo.

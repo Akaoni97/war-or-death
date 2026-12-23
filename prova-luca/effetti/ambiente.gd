@@ -69,12 +69,17 @@ func _process(dt: float) -> void:
 		if _guasto > 1.6: _guasto = -1.0; _tra = _caso.randf_range(7.0, 16.0)
 	else:
 		_tra -= dt
-		if _tra <= 0.0: _guasto = 0.0; guasti += 1; _scintille.restart()
+		if _tra <= 0.0: _guasto = 0.0; guasti += 1; if _luci["guasta"][0].light_cull_mask != 0: _scintille.restart()   # senza corrente niente scintille
 
 
 ## La lampada che cede: due cali morbidi e poi si riprende. Mai lampi veloci: danno fastidio agli occhi.
 static func tremolio(t: float) -> float:
 	return clampf(1.0 - 0.75 * exp(-pow((t - 0.22) / 0.10, 2.0)) - 0.88 * exp(-pow((t - 0.85) / 0.20, 2.0)), 0.0, 1.0)
+
+
+## Un quadro elettrico ha spento o riacceso delle lampade: via anche il fascio dei fari.
+func segui_luci() -> void:
+	for i in FARI.size(): for l: Light3D in _fari_luce: if l.position.distance_to(FARI[i][0]) < 0.1: _coni[i].layers = 1 if l.light_cull_mask != 0 else 0
 
 
 func _forza(k: String, f: float) -> void:
