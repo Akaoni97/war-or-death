@@ -14,7 +14,7 @@ func ombre() -> int: return root.find_children("*", "Light3D", true, false).filt
 func _altrove() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F)); var a := OS.get_cmdline_user_args()
 	var m: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(m); for i in 3: await process_frame
-	var trova := func(t: String) -> Button: return m.find_children("*", "Button", true, false).filter(func(b): return t in b.text and b.is_visible_in_tree() and not b.is_queued_for_deletion())[0]
+	var trova := func(t: String) -> Button: return m.find_children("*", "Button", true, false).filter(func(b): return t.to_lower() in b.text.to_lower() and b.is_visible_in_tree() and not b.is_queued_for_deletion())[0] ## le placche radio si chiamano "Opzioni", non "OPZIONI": il caso non deve bloccare la build
 	await click(trova.call("OPZIONI")); for i in 3: await process_frame
 	var ind: Button = trova.call("INDIETRO"); ok("menu principale: opzioni dentro lo schermo", ind.get_global_rect().end.y <= root.get_visible_rect().size.y and m.panel.get_global_rect().position.y >= 0)
 	if a.size() > 0: await create_timer(0.5).timeout; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(a[0] + "/opzioni.png")
