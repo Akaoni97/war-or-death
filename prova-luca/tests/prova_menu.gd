@@ -21,10 +21,12 @@ func _init() -> void:
 		if "BOZZA" in n.text: bozza = true
 	assert(not bozza, "il gioco e uno solo: niente voce BOZZA nel menu")
 	var voci := {}
-	for n in menu.find_children("*", "Button", true, false): voci[n.text] = n
+	for n in menu.find_children("*", "Button", true, false): voci[n.text.trim_prefix("▸  ")] = n
 	for via in voci: assert(not "GIOCA  " in via and not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
 	assert(voci.has("DeathMatch") and not voci["DeathMatch"].disabled and menu.first_btn == voci["DeathMatch"], "DeathMatch deve essere la prima voce")
 	assert(voci.has("Cooperativa") and not voci["Cooperativa"].disabled, "placca Cooperativa deve aprire il pannello")
+	assert(menu.vivo != null and menu.vivo.operatori.size() == 5, "menu 3D vivo: 5 operatori in pattuglia")
+	assert(menu.vivo.cam != null and menu.titolo.text == "WAR OR DEATH", "menu 3D vivo: camera e titolo")
 	menu._show_coop()
 	await process_frame
 	await process_frame
@@ -43,7 +45,7 @@ func _init() -> void:
 		var esci: Button
 		var piede: Label
 		for n in menu.find_children("*", "Button", true, false):
-			if "ESCI" in n.text: esci = n
+			if "Esci" in n.text: esci = n
 		for n in menu.find_children("*", "Label", true, false):
 			if n.text.begins_with("Un gioco di"): piede = n
 		if esci.get_global_rect().end.y > piede.get_global_rect().position.y or esci.get_global_rect().position.y < 0.0 or esci.get_global_rect().end.x > root.size.x:

@@ -2,26 +2,19 @@ extends Node3D
 
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
-## Menu principale: immagine intera "tavolo di guerra" scelta da Nicholas
-## (22/12/2026, stile C senza scritta black ops), niente ritagli.
-## Le sei placche disegnate a sinistra sono le voci vere: zone invisibili
-## esattamente sopra, luce ambra al passaggio e col fuoco da tastiera.
+## Menu principale 3D vivo nel Magazzino (Nicholas, 23/12/2026): diorama
+## vero dietro, camera cinematografica, operatori in pattuglia (menu_vivo.gd).
+## A sinistra le sei placche in acciaio/khaki/ambra: hover con luce e scala,
+## frecce + Invio da tastiera, transizioni animate dei pannelli.
 ## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
 ## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
 const KHAKI := Color(0.87, 0.80, 0.62)
 const CHIARO := Color(0.93, 0.91, 0.84)
-const ARTE: Texture2D = preload("res://interfaccia/menu-tavolo-guerra.jpg")
-## Placche disegnate nell'immagine, coordinate normalizzate 0..1 (misurate).
-const PLACCHE := [
-	Rect2(0.074, 0.454, 0.245, 0.074),
-	Rect2(0.074, 0.533, 0.245, 0.074),
-	Rect2(0.074, 0.613, 0.245, 0.073),
-	Rect2(0.074, 0.691, 0.245, 0.072),
-	Rect2(0.074, 0.769, 0.245, 0.071),
-	Rect2(0.074, 0.846, 0.245, 0.071),
-]
-var sfondo: TextureRect
+var vivo := MenuVivo.new()
+var titolo: Label
+var sottotitolo: Label
+var velo: ColorRect
 var placche: Array[Button] = []
 var piede: Label
 var versione: Label
@@ -93,41 +86,56 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 
 func _placca(nome: String, f: Callable, parent: Node) -> Button:
 	var b := Button.new()
-	b.text = nome
+	b.text = "▸  " + nome
 	b.tooltip_text = nome
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(c, Color(0, 0, 0, 0))
-	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	b.add_theme_stylebox_override("hover", _style(Color(1.0, 0.55, 0.15, 0.16), Color(1.0, 0.66, 0.25, 0.95), 2))
-	b.add_theme_stylebox_override("focus", _style(Color(1.0, 0.55, 0.15, 0.16), Color(1.0, 0.66, 0.25, 0.95), 2))
-	b.add_theme_stylebox_override("pressed", _style(Color(1.0, 0.50, 0.12, 0.30), AMBRA, 3))
+	b.add_theme_font_override("font", Stile.TITOLI)
+	b.add_theme_font_size_override("font_size", 25)
+	b.add_theme_color_override("font_color", KHAKI)
+	b.add_theme_color_override("font_hover_color", Color(1, 0.88, 0.55))
+	b.add_theme_color_override("font_focus_color", Color(1, 0.88, 0.55))
+	b.add_theme_color_override("font_pressed_color", Color(1, 0.80, 0.40))
+	var riposo := _style(Color(0.055, 0.06, 0.055, 0.92), Color(0.48, 0.42, 0.30, 0.95), 2)
+	riposo.set_content_margin_all(16)
+	var sopra := _style(Color(0.20, 0.12, 0.04, 0.96), AMBRA, 3)
+	sopra.set_content_margin_all(16)
+	sopra.shadow_color = Color(1.0, 0.55, 0.15, 0.45)
+	sopra.shadow_size = 10
+	b.add_theme_stylebox_override("normal", riposo)
+	b.add_theme_stylebox_override("hover", sopra)
+	b.add_theme_stylebox_override("focus", sopra)
+	b.add_theme_stylebox_override("pressed", sopra)
+	b.pivot_offset = Vector2(0, 32)
 	b.mouse_entered.connect(func() -> void: _ag().ui_hover(); b.grab_focus())
-	b.focus_entered.connect(func() -> void: _ag().ui_hover())
+	b.focus_entered.connect(func() -> void:
+		_ag().ui_hover()
+		create_tween().tween_property(b, "scale", Vector2(1.045, 1.045), 0.16))
+	b.focus_exited.connect(func() -> void:
+		create_tween().tween_property(b, "scale", Vector2.ONE, 0.16))
 	b.pressed.connect(func() -> void: _ag().ui_click(); f.call())
 	parent.add_child(b)
 	placche.append(b)
 	return b
 
 func _build_ui() -> void:
+	add_child(vivo)
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	var nero := ColorRect.new()
-	nero.color = Color(0.01, 0.008, 0.006)
-	nero.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ui.add_child(nero)
-	sfondo = TextureRect.new()
-	sfondo.texture = ARTE
-	sfondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sfondo.stretch_mode = TextureRect.STRETCH_SCALE
-	sfondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(sfondo)
+	velo = ColorRect.new()
+	velo.color = Color(0.01, 0.008, 0.006, 0.20)
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(velo)
+	titolo = _label("WAR OR DEATH", 76, CHIARO, ui)
+	titolo.add_theme_font_override("font", Stile.TITOLI)
+	sottotitolo = _label("[ TACTICAL SQUAD WARFARE ]", 20, AMBRA, ui)
+	sottotitolo.add_theme_font_override("font", Stile.TITOLI)
 	first_btn = _placca("DeathMatch", func() -> void: _apri_selezione("deathmatch"), ui)
 	_placca("Cooperativa", _show_coop, ui)
-	_placca("COME SI GIOCA", _show_help, ui)
-	_placca("OPZIONI", _show_options, ui)
-	_placca("CREDITI", _show_credits, ui)
-	_placca("ESCI", func() -> void: get_tree().quit(), ui)
+	_placca("Come si gioca", _show_help, ui)
+	_placca("Opzioni", _show_options, ui)
+	_placca("Crediti", _show_credits, ui)
+	_placca("Esci", func() -> void: get_tree().quit(), ui)
 	for i in placche.size():
 		placche[i].focus_neighbor_top = placche[i].get_path_to(placche[maxi(i - 1, 0)])
 		placche[i].focus_neighbor_bottom = placche[i].get_path_to(placche[mini(i + 1, placche.size() - 1)])
@@ -170,22 +178,27 @@ func _build_ui() -> void:
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var k := minf(vp.x / 1920.0, vp.y / 1080.0)
-	var dim: Vector2 = Vector2(1920, 1080) * k
-	var orig: Vector2 = (vp - dim) / 2.0
-	sfondo.position = orig
-	sfondo.size = dim
+	velo.position = Vector2.ZERO
+	velo.size = Vector2(vp.x * 0.34, vp.y)
+	titolo.position = Vector2(56 * k, 44 * k)
+	titolo.size = Vector2(760 * k, 100 * k)
+	titolo.add_theme_font_size_override("font_size", int(76 * k))
+	sottotitolo.position = Vector2(60 * k, 138 * k)
+	sottotitolo.size = Vector2(620 * k, 34 * k)
+	sottotitolo.add_theme_font_size_override("font_size", int(20 * k))
 	for i in placche.size():
-		var r: Rect2 = PLACCHE[i]
-		placche[i].position = orig + r.position * dim
-		placche[i].size = r.size * dim
-	fascia.position = orig + Vector2(0, 0.932) * dim
-	fascia.size = Vector2(dim.x, dim.y * 0.068)
-	piede.position = orig + Vector2(0.035, 0.945) * dim
-	piede.size = Vector2(dim.x * 0.80, 30)
-	versione.position = orig + Vector2(0.86, 0.945) * dim
-	versione.size = Vector2(dim.x * 0.105, 30)
-	panel.position = orig + Vector2(0.395, 0.07) * dim
-	panel.size = Vector2(0.575, 0.845) * dim
+		placche[i].position = Vector2(56 * k, (300 + i * 92) * k)
+		placche[i].size = Vector2(470 * k, 72 * k)
+		placche[i].pivot_offset = Vector2(0, 36 * k)
+		placche[i].add_theme_font_size_override("font_size", int(25 * k))
+	fascia.position = Vector2(0, vp.y - 52 * k)
+	fascia.size = Vector2(vp.x, 52 * k)
+	piede.position = Vector2(56 * k, vp.y - 40 * k)
+	piede.size = Vector2(vp.x * 0.78, 30)
+	versione.position = Vector2(vp.x - 260 * k, vp.y - 40 * k)
+	versione.size = Vector2(204 * k, 30)
+	panel.position = Vector2(vp.x * 0.43, 64 * k)
+	panel.size = Vector2(vp.x * 0.535, vp.y - 150 * k)
 
 func _open_panel(t: String) -> void:
 	panel_title.text = t
@@ -193,7 +206,11 @@ func _open_panel(t: String) -> void:
 		c.queue_free()
 	panel.visible = true
 	panel.modulate.a = 0.0
-	create_tween().tween_property(panel, "modulate:a", 1.0, 0.25)
+	var meta := panel.position.x
+	panel.position.x = meta + 46.0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(panel, "modulate:a", 1.0, 0.25)
+	tw.tween_property(panel, "position:x", meta, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _body_text(t: String) -> void:
 	var l := _label(t, 18, CHIARO, panel_body)
@@ -214,7 +231,6 @@ func _show_help() -> void:
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
 	_body_text("TRAPPOLE: claymore (%d danni) e filo a strappo (%d) fermano chi ci passa. Quelle nemiche le scopri solo finendo il movimento li accanto: chi corre non le vede. Disinnescarle costa 1 azione, al Genio niente." % [Carte.CLAYMORE_DANNO, Carte.FILO_DANNO])
 	_body_text("AL POSTO DEL TIRO: GUARDIA (G) spara al primo nemico che spunta nel suo turno, al %d%%. SOPPRIMI (R) non fa danni ma toglie 1 azione al bersaglio; il Pesante ne prende due vicini." % Carte.GUARDIA_PERCENTO)
-	_body_text("RIPARI: nel Magazzino casse, bancali, scrivanie, scaffali, server e fari si rompono. Dopo %d attacchi contro chi ci sta dietro, o con un'esplosione, non coprono più e ci si passa." % Carte.RIPARO_REGGE)
 	_body_text("FUOCO INCROCIATO: se due compagni sparano allo stesso nemico da lati opposti, il secondo ignora la copertura.")
 	_body_text("FERITE: un colpo pieno puo far sanguinare: -1 vita a turno per %d turni. Si chiude con BENDA (B, 1 azione), un kit o un dardo." % Carte.SANGUE_TURNI)
 	_body_text("BARILI: sparaci e scoppiano, %d danni in 3x3. FUOCO: brucia chi ci entra o ci resta. BARRICATE: chiudono un passaggio; %d azioni o un'esplosione per buttarle giu." % [Carte.BARILE_DANNO, Carte.SFONDA_COSTO])

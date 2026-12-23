@@ -23,22 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-23 14:34 - I ripari cedono mentre spari, cassa vuota davvero (v0.30)
-- **Chi**: Nicholas + Claude (chiesto da Nicholas dopo aver provato la v0.29)
-- **PR/commit**: branch `claude/ripari-in-diretta`
-- **Cosa e cambiato**: il riparo si rompe al secondo proiettile della raffica (o al primo, se e uno solo), oppure nell'istante dello scoppio; prima aspettava la fine della raffica e il danno. La cassa rotta e un modello vuoto con assi spezzate, aperto dal lato dello sparo; niente piu buco dipinto. Le regole non cambiano.
-- **File/aree**: `partita/partita.gd` (`_arriva`, `_scoppiato`), `partita/partita_carte.gd`, `partita/partita_tattica.gd` (`_crolli`), `effetti/ripari.gd` (`_svuota`), `effetti/danni.gd`, `effetti/rottami.gd`
-- **Test**: tutte le prove e `prova_comandi`; `prova_coperture` misura anche quando cede (circa 0,18 s dopo il primo colpo)
-- **Da provare**: FPS su PC con grafica integrata (MANUAL TEST REQUIRED)
-
-### 2026-12-23 14:03 - I ripari si distruggono (v0.29)
-- **Chi**: Nicholas + Claude (regola scelta da Nicholas)
-- **PR/commit**: branch `claude/coperture-distruttibili`
-- **Cosa e cambiato**: nel Magazzino 25 ripari (casse, bancali, scrivanie, scaffali, server, fari) reggono 3 attacchi contro chi ci sta dietro, a segno o no, compresi guardia e soppressione. Poi non coprono piu e la casella e libera. Granate e barili li distruggono subito. Un riparo rotto copre come intero. La carta di una cassa distrutta resta tra i rottami.
-- **File/aree**: regole in `mappe/board.gd`, `carte/tavola_carte.gd`, `carte/battaglia_tattica.gd` (evento `cover`), numero in `carte/carte.gd` (`RIPARO_REGGE`); forme rotte in `effetti/ripari.gd`; `effetti/danni.gd`, `effetti/rottami.gd`, `effetti/ambiente.gd`, `audio/suoni_materiali.gd`, `partita/partita_tattica.gd`, aiuto in `interfaccia/menu.gd`
-- **Test**: nuovo `tests/prova_coperture.gd`, tutte le prove e `prova_comandi`. 280 partite tra computer, meta con e meta senza la regola: circa 1 riparo distrutto a partita, vittorie blu 56% con e 57% senza.
-- **Da provare**: se 3 attacchi sono giusti, FPS su PC con grafica integrata e suoni (MANUAL TEST REQUIRED)
-- **Note/rischi**: Citta e Cittadina non cambiano. Il computer sa che il riparo non c'e piu, ma non spara apposta per distruggerlo.
+### 2026-12-23 14:14 - Menu 3D vivo nel Magazzino
+- **Chi**: Nicholas + Kael (scelta di Nicholas: piu 3D e piu animazioni nel menu)
+- **PR/commit**: branch `kael/menu-3d-vivo`
+- **Cosa e cambiato**: via l'immagine ferma del tavolo di guerra. Dietro le placche ora c'e il diorama vero del Magazzino con camera cinematografica lenta, i 5 operatori in pattuglia/copertura/mira, polvere nell'aria, LED radio che pulsa e insegna "MAGAZZINO - SETTORE 7". Placche in acciaio/khaki/ambra con luce e scala al passaggio, pannelli che entrano scorrendo, selezione mappa traslucida sul 3D vivo con carte che si sollevano al fuoco. Musica invariata.
+- **File/aree**: nuovo `prova-luca/interfaccia/menu_vivo.gd`, `interfaccia/menu.gd` (fuori aiuto Claude), `interfaccia/selezione_mappa.gd`, `tests/prova_menu.gd`. Mappa Magazzino riusata in lettura, file mappa/partita/effetti intoccati.
+- **Test**: prova_menu e prova_selezione_mappa verdi Godot 4.8; screenshot 1600x900 guardato e iterato due volte.
+- **Da provare**: giudizio Nicholas/Luca su menu vivo, leggibilita, animazioni e FPS grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: Claude continua sulle coperture distruttibili, nessuna sovrapposizione.
 
 ### 2026-12-23 13:12 - Il suono dei materiali (v0.28)
 - **Chi**: Nicholas + Claude (richiesta di Nicholas)
