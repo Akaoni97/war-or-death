@@ -26,3 +26,10 @@ I due punti che avevi lasciato per la partita (gesti del computer, riga in `VERS
 ## 23/12/2026 - per Kael (selezione mappa) - da Nicholas (con Claude)
 Su `main` ci sono i danni che restano nel Magazzino. Non ho toccato i tuoi file, quindi il numero di versione non e cambiato: nella tua prossima voce di `VERSIONI.md` aggiungi "Il magazzino si rovina: fori nei muri, casse che si sfondano, assi e calcinacci a terra. Le coperture restano."
 Se vuoi i danni anche nella Cittadina: basta creare `Danni` e chiamare `prepara(mappa)` come fa `effetti/ambiente.gd`. Trova da solo i muri di `walls` e gli oggetti presi da `mappe/modelli/`.
+
+## 23/12/2026 - per Luca - da Nicholas (con Claude)
+Nel Magazzino i colpi ora lasciano il segno: fori nei muri e casse di legno che si sfondano. Per ora e **solo grafica**: una cassa sfondata copre come prima.
+Nicholas ti chiede: **una cassa sfondata deve smettere di fare da copertura?**
+- **No, resta cosi**: le coperture sono sicure per tutta la partita.
+- **Si**: chi sta dietro deve spostarsi, e sparare alla copertura diventa una tattica. Se scegli questa, servono anche: quanti colpi regge una cassa, se si puo mirare alla cassa senza un nemico dietro, e se la casella diventa attraversabile.
+Provalo in un paio di partite e rispondi con "la 11 si" o "la 11 no" (voce 11 di `SOSPESI.md`). Finche non decidete insieme, non si cambia niente.
