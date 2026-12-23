@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 16:41 - I mezzi in proporzione ai soldati (v0.32)
+- **Chi**: Nicholas + Claude (scelta di Nicholas: solo le altezze, il camion resta largo una casella)
+- **PR/commit**: branch `claude/altezze-mezzi`
+- **Cosa e cambiato**: rispetto a un soldato (1,25) i container passano da alti uguale a 1,25 volte, la motrice da 1,2 a 1,6, il furgone da 1,1 a 1,25, il muletto da 1,1 a 1,25; le cisterne scendono da 0,85 a 0,7. Ruote e vetri ridisegnati, non stirati. Telone del cassone alzato. Fuoco sul container rosso e fari del camion spostati di conseguenza
+- **File/aree**: `strumenti/props.py`, 8 modelli in `mappe/modelli/`, `mappe/mappa.gd` (posizione fari), `effetti/ambiente.gd` (posizione fuoco)
+- **Test**: 23 prove headless e `prova_comandi` a schermo senza errori. Visibilita dei soldati dietro ai mezzi, dalla vista iniziale: in media si vede il 66% (prima 77%), quasi nascosto 1 caso su 193
+- **Da provare**: se i container danno fastidio inclinando la visuale
+- **Note/rischi**: con la visuale abbassata a 40 gradi un soldato accanto a un container puo sparire quasi del tutto (51 casi su 320, prima 0): basta girare o rialzare la vista. Gli stessi modelli sono in Cittadina e Tavola: crescono anche li, da guardare. NOT VERIFIED: FPS su grafica integrata
+
 ### 2026-12-23 16:26 - Area di carico nel Magazzino (v0.31)
 - **Chi**: Nicholas + Claude (scelta di Nicholas: riempire la fascia sud, che nelle partite provate non usava nessuno)
 - **PR/commit**: branch `claude/area-di-carico`

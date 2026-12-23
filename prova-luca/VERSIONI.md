@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.32 - 23/12/2026 - i mezzi in proporzione
+
+- Container, camion, furgone e muletto sono piu alti: accanto ai soldati non sembrano piu giocattoli. Le cisterne verdi sono piu basse.
+- Il telone del cassone e piu in alto: chi e dentro si vede meglio.
+- Caselle, coperture e regole non cambiano.
+
 ## v0.31 - 23/12/2026 - l'area di carico
 
 - Nel Magazzino la fascia a sud (righe O-R) non e piu vuota: c'e un camion col cassone aperto. Ci si entra da una testa e si esce dall'altra: di fianco nessuno ti vede e nessuno ti colpisce, ma dalle due teste ti vedono in pieno.
