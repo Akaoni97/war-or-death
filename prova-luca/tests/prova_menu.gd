@@ -27,6 +27,15 @@ func _init() -> void:
 	assert(voci.has("Cooperativa") and not voci["Cooperativa"].disabled, "placca Cooperativa deve aprire il pannello")
 	assert(menu.vivo != null and menu.vivo.operatori.size() == 5, "menu 3D vivo: 5 operatori in pattuglia")
 	assert(menu.vivo.cam != null and menu.titolo.text == "WAR OR DEATH", "menu 3D vivo: camera e titolo")
+	assert(menu.radio != null and menu.radio_img.texture != null, "menu radio: radio intera caricata")
+	assert(menu.placche.size() == 6 and menu.luci.size() == 6, "menu radio: sei placche con luce")
+	for i in 6:
+		assert(menu.placche[i].position == MenuRadio.PLACCHE[i].position and menu.placche[i].size == MenuRadio.PLACCHE[i].size, "menu radio: zona esatta placca %d" % i)
+	menu.placche[2].grab_focus()
+	await create_timer(0.3).timeout
+	assert(menu.luci[2].attiva > 0.8, "menu radio: luce ambra al fuoco")
+	menu.first_btn.grab_focus()
+	await process_frame
 	menu._show_coop()
 	await process_frame
 	await process_frame
@@ -49,7 +58,7 @@ func _init() -> void:
 		for n in menu.find_children("*", "Label", true, false):
 			if n.text.begins_with("Un gioco di"): piede = n
 		if esci.get_global_rect().end.y > piede.get_global_rect().position.y or esci.get_global_rect().position.y < 0.0 or esci.get_global_rect().end.x > root.size.x:
-			print("ERRORE voci del menu fuori posto a ", misura)
+			print("ERRORE voci del menu fuori posto a ", misura, " esci=", esci.get_global_rect(), " piede=", piede.get_global_rect(), " radio=", menu.radio.get_global_rect(), " scala=", menu.radio.scale)
 			quit(1)
 			return
 	menu.queue_free()
