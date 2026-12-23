@@ -131,7 +131,8 @@ def perforante():
         lega(P, loc, rot, s)
     colpo((-.05, 0, 0), (0, 0, 0), .78); colpo((-.85, .5, 0), (0, 0, 0), .78); colpo((.72, .45, 0), (0, 0, 0), .78); colpo((1.55, -.6, .24), (0, -90, -28), .78); colpo((-1.25, -.75, .24), (90, 0, 62), .78)
     scena(ATT, (0, 0, 1.02), (.3, -7.2, 1.25), 82, 1.8, seme=4)
-def granata():
+def bomba():
+    """Granata a mano: corpo a spicchi, leva e anello della sicura."""
     ol = oliva(.9); ac = acciaio(.35); P = []
     prof = [(.0001, -.86)] + [(.66 * math.cos(a) ** .8, .86 * math.sin(a)) for a in np.linspace(-1.45, 1.2, 30)] + [(.24, .84), (.24, .95)]
     c = tornio(prof, ol, n=128); P.append(c)
@@ -149,6 +150,9 @@ def granata():
     vs = []; [vs.extend([(x, -.11, z), (x, .11, z)]) for x, z in prof]; me = bpy.data.meshes.new("leva"); me.from_pydata(vs, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(prof) - 1)]); o = ogg("leva", me, ol); su = o.modifiers.new("s", "SUBSURF"); su.levels = su.render_levels = 3; so = o.modifiers.new("t", "SOLIDIFY"); so.thickness = .035; P.append(o)
     P.append(anello(.27, .026, ac, (-.42, -.16, 1.18), (78, 12, 20))); P.append(tubo([(-.17, -.1, 1.3), (0, -.2, 1.3), (.2, -.1, 1.31)], .02, ac)); P.append(tubo([(-.2, -.1, 1.33), (-.3, -.14, 1.42), (-.38, -.16, 1.42)], .018, ac))
     P.append(anello(.415, .016, mat((.8, .5, .04), 0, .5), (0, 0, .73), (0, 0, 0)))
+    return P
+def granata():
+    P = bomba()
     lega(P, (0, 0, .83), (0, -9, -24), .93); scena(ATT, (.05, 0, 1.02), (0, -7.2, 1.5), 82, 2.0, seme=2)
 def fumogeno():
     g = mat((.10, .115, .10), .3, .45, .8, .01, 40, bordo=(.42, .42, .4)); ac = acciaio(.35); P = [tornio([(.40, 0), (.43, .03), (.43, .12), (.40, .14), (.40, 1.42), (.43, 1.44), (.43, 1.54), (.38, 1.58), (.36, 1.58)], g)]
@@ -234,54 +238,162 @@ def giubbotto():
     P.append(cil(.085, .5, ne, (-.62, .0, .62), (0, 8, 0))); P.append(tornio([(.022, 0), (.014, .6)], ne, (-.6, 0, .86), (0, 8, 0)))
     lega(P, (0, -.2, 1.0), (0, 0, 24), .98); scena(DIF, (.05, 0, 1.12), (0, -7.4, 1.5), 78, 2.2, seme=3)
 
+# --- pezzi per le carte di trappole e fuoco
+def nodi(m): n = m.node_tree; return n, n.nodes["Principled BSDF"], n.links.new
+def mesh(vs, fs, m, liscio=True):
+    me = bpy.data.meshes.new("m"); me.from_pydata([tuple(map(float, v)) for v in vs], [], fs); me.validate(); return ogg("m", me, m, liscio=liscio)
+def testo_su(t, dim, m, x, z, su, sp=.006):
+    """Scritta in rilievo che segue una superficie curva: su(x) da la y del pezzo."""
+    c = bpy.data.curves.new("x", "FONT"); c.body = t; c.size = dim; c.extrude = sp; c.bevel_depth = .002; c.align_x = "CENTER"; c.align_y = "CENTER"; c.font = bpy.data.fonts.load(FONT); o = bpy.data.objects.new("x", c); bpy.context.collection.objects.link(o)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    for v in me.vertices: a, b, h = v.co; v.co = (a + x, su(a + x) - h, b + z)
+    me.materials.clear(); return ogg("x", me, m, liscio=False)
+def legno(col, seme=0.0, asse=0):
+    """Legno grezzo: venature lunghe, crepe scure, spigoli chiari."""
+    m = bpy.data.materials.new("l"); m.use_nodes = True; n, b, L = nodi(m); b.inputs["Roughness"].default_value = .82; tc = n.nodes.new("ShaderNodeTexCoord"); f = []
+    for lungo, fitto in ((.7, 13), (1.6, 60)):
+        mp = n.nodes.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (seme, seme * 1.7, seme * .6); mp.inputs["Scale"].default_value = [lungo if k == asse else fitto for k in range(3)]; L(tc.outputs["Object"], mp.inputs[0])
+        no = n.nodes.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1; no.inputs["Detail"].default_value = 5; no.inputs["Distortion"].default_value = .5; L(mp.outputs[0], no.inputs["Vector"]); f.append(no.outputs["Fac"])
+    me = n.nodes.new("ShaderNodeMath"); me.operation = "MULTIPLY_ADD"; me.inputs[1].default_value = .55; L(f[1], me.inputs[0]); h = n.nodes.new("ShaderNodeMath"); h.operation = "MULTIPLY"; h.inputs[1].default_value = .5; L(f[0], h.inputs[0]); L(h.outputs[0], me.inputs[2])
+    r = n.nodes.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position = .38; e[0].color = (*[c * .13 for c in col], 1); e[1].position = .68; e[1].color = (*[min(1, c * 1.5) for c in col], 1); q = e.new(.47); q.color = (*[c * .7 for c in col], 1); L(me.outputs[0], r.inputs[0]); L(r.outputs[0], b.inputs["Base Color"])
+    bu = n.nodes.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .75; bu.inputs["Distance"].default_value = .02; L(me.outputs[0], bu.inputs["Height"]); L(bu.outputs[0], b.inputs["Normal"]); return m
+def rum(x, y, s, rg_seme=0):
+    """Rumore morbido per le forme (somma di onde storte)."""
+    r = np.random.default_rng(rg_seme); t = 0
+    for i in range(9): a = r.uniform(0, 2 * math.pi); f = s * r.uniform(.6, 2.6); t = t + np.sin((x * math.cos(a) + y * math.sin(a)) * f + r.uniform(0, 6.3)) / (1 + f / s)
+    return t / 4
+def terra(cx=0, cy=0, lx=2.2, ly=1.5, alt=.12, seme=1, ciuffi=0, sassi=60):
+    """Terreno smosso con sassi e ciuffi d'erba secca, sopra il pavimento del set."""
+    n = 220; X, Y = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); d = np.sqrt(X ** 2 + Y ** 2) + .16 * rum(X, Y, 5, seme); q = np.clip((1 - d) / .5, 0, 1); q = q * q * (3 - 2 * q)
+    H = lambda x, y, q: q * (alt + alt * .35 * rum(x, y, 5, seme + 1) + .018 * rum(x, y, 34, seme + 2)) - .02
+    x = X * lx + cx; y = Y * ly + cy; z = H(x, y, q); f = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]
+    m = mat((.075, .052, .034), 0, .95, .5, .035, 22, bordo=(.14, .10, .065)); mesh(np.c_[x.ravel(), y.ravel(), z.ravel()], f, m)
+    rg = np.random.default_rng(seme); ms = [mat(c, 0, .85, .5, .02, 14, bordo=(.3, .28, .25)) for c in ((.12, .11, .10), (.17, .14, .11), (.08, .075, .075))]
+    for i in range(sassi):
+        a = rg.uniform(0, 6.28); k = rg.uniform(.1, 1.05) ** .6; u, v = k * math.cos(a), k * math.sin(a); j = min(n - 1, int((v + 1) / 2 * (n - 1))), min(n - 1, int((u + 1) / 2 * (n - 1))); r = rg.uniform(.012, .05) if i % 7 else rg.uniform(.05, .085)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(u * lx + cx, v * ly + cy, max(0, z[j]) + r * .3), rotation=tuple(rg.uniform(0, 6, 3))); o = bpy.context.object; o.scale = (1, rg.uniform(.6, .9), rg.uniform(.45, .8)); o.data.materials.append(ms[i % 3])
+        for w in o.data.vertices: w.co *= rg.uniform(.8, 1.12)
+    er = [mat(c, 0, .8) for c in ((.20, .17, .07), (.12, .13, .045), (.27, .21, .10))]
+    for i in range(ciuffi):
+        a = rg.uniform(0, 6.28); k = rg.uniform(.35, .95); gx, gy = k * math.cos(a) * lx + cx, k * math.sin(a) * ly + cy; vs = []; fs = []
+        for g in range(16):
+            b = rg.uniform(0, 6.28); l = rg.uniform(.10, .34); p = rg.uniform(.3, 1.0) * l; ox, oy = rg.normal(0, .035, 2); s = len(vs); w = rg.uniform(.004, .008)
+            for t in np.linspace(0, 1, 6): px = gx + ox + math.cos(b) * p * t * t; py = gy + oy + math.sin(b) * p * t * t; pz = l * t * (1 - .25 * t) + .02; e = w * (1 - t * .92); vs += [(px - e, py, pz), (px + e, py, pz)]
+            fs += [(s + 2 * h, s + 2 * h + 1, s + 2 * h + 3, s + 2 * h + 2) for h in range(5)]
+        mesh(vs, fs, er[i % 3])
+def fuoco(seme=4, lingue=9, b=360, h=600):
+    """Fiamma a lingue: ognuna sale ondeggiando e si assottiglia, il bordo e strappato dal rumore. Torna il calore, base in basso."""
+    from scipy.ndimage import map_coordinates, gaussian_filter
+    rg = np.random.default_rng(seme); Y, X = np.mgrid[0:1:h * 1j, -1:1:b * 1j]; T = np.zeros((h, b))
+    def r(fx, fy):   # rumore allungato verso l'alto
+        g = rg.random((fy + 4, fx + 4)); a = map_coordinates(g, [Y * fy + 1, (X + 1) / 2 * fx + 1], order=3); return (a - .5) * 2
+    x = X + (r(4, 5) * .30 + r(9, 11) * .11) * np.clip(Y * 1.6, 0, 1) + r(22, 26) * .035 * np.clip(Y * 3, 0, 1); y = Y + r(12, 9) * .03
+    for i in range(lingue):
+        c = rg.normal(0, .20) if i else 0; al = rg.uniform(.38, .80) * (1 - .7 * abs(c)) if i else .93; w = rg.uniform(.13, .22) if i else .30; f, q = rg.uniform(3, 6), rg.uniform(0, 6.3); t = np.clip(y / al, 0, 1.2)
+        cx = c * (1 - .25 * t) + .10 * t * np.sin(f * t + q); la = w * np.clip(t / .16 + .35, 0, 1) * np.clip(1 - t, 0, 1) ** .72 + 1e-4; d = np.clip(1 - np.abs(x - cx) / la, 0, 1); T = np.maximum(T, (d ** .75) * (1.12 - .72 * t))
+    for k in range(9):   # lembi staccati in alto
+        u, v, l = rg.normal(0, .22), rg.uniform(.68, .95), rg.uniform(.02, .045); T = np.maximum(T, .45 * np.clip(1 - np.hypot((x - u) / l, (y - v) / l / 1.6), 0, 1))
+    T *= 1 - .38 * np.clip(r(8, 5) + .15, 0, 1) * np.clip(Y * 2.2, 0, 1); T *= np.clip(Y / .05, 0, 1) * np.clip((1 - np.abs(X)) / .1, 0, 1); return gaussian_filter(T, 1.1)
+def fiamma(loc, alta, T, forza=7.0, specchio=False, larga=1.0):
+    """La fiamma simulata su un piano verso la camera: il colore va dal rosso al giallo quasi bianco con il calore."""
+    h, b = T.shape; T = T[:, ::-1] if specchio else T; t = np.clip(T, 0, 1); im = np.zeros((h, b, 4), "f4"); q = np.clip(t * 1.25, 0, 1)
+    im[..., 0] = np.clip(q * 2.4, 0, 1); im[..., 1] = np.clip(q ** 1.7 * .80, 0, 1); im[..., 2] = np.clip(q ** 4.2 * .42, 0, 1); im[..., 3] = np.clip((t - .035) / .30, 0, 1) ** 1.25
+    i = bpy.data.images.new("f", b, h, alpha=True, float_buffer=True); i.colorspace_settings.name = "Linear Rec.709"; i.alpha_mode = "CHANNEL_PACKED"; i.pixels.foreach_set(im.ravel()); i.update(); l = alta * b / h * larga
+    me = bpy.data.meshes.new("f"); me.from_pydata([(-l / 2, 0, 0), (l / 2, 0, 0), (l / 2, 0, alta), (-l / 2, 0, alta)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[k], "uv", c) for k, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
+    m = bpy.data.materials.new("f"); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); L = n.links.new; tx = n.nodes.new("ShaderNodeTexImage"); tx.image = i; tx.interpolation = "Cubic"; em = n.nodes.new("ShaderNodeEmission"); L(tx.outputs[0], em.inputs[0]); em.inputs[1].default_value = forza
+    tr = n.nodes.new("ShaderNodeBsdfTransparent"); mx = n.nodes.new("ShaderNodeMixShader"); u = n.nodes.new("ShaderNodeOutputMaterial"); L(tx.outputs[1], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); L(mx.outputs[0], u.inputs[0]); o = ogg("f", me, m, loc, liscio=False); o.visible_shadow = False; return o
+
 def claymore():
-    ol = oliva(.8); ne = nero(.5); ac = acciaio(.35); gi = mat((.62, .60, .46), 0, .6, .3)
-    c = [(-.92, -.42), (.92, -.42), (.98, -.34), (.98, .40), (.90, .50), (-.90, .50), (-.98, .40), (-.98, -.34)]
-    P = [lastra(c, .2, ol, w=.05, curva=.2)]; y = lambda x: .2 * x * x
-    for z in (-.27, .36): P += [box((.24, .03, .03), ol, (x, y(x) - .01, z), (0, 0, math.degrees(math.atan(.4 * x))), .01) for x in np.linspace(-.8, .8, 8)]
-    for i, r in enumerate(("FRONTE VERSO", "IL NEMICO")): P.append(testo(r, .17, gi, (0, -.03, .16 - i * .2), (90, 0, 0), .008))
-    for s in (-1, 1):   # gambe a forbice e detonatori
-        for a in (-24, 24): P.append(cil(.022, .85, ac, (s * .6 + math.sin(math.radians(a)) * .30, .10, -.72), (0, a, 0)))
-        P += [cil(.055, .16, ne, (s * .55, .16, .56)), tornio([(.035, .6), (.035, .86), (.02, .9)], ac, (s * .55, .16, 0))]
-    P.append(box((.34, .10, .09), ne, (0, .1, .54), w=.02)); P.append(tubo([(.55, .16, .88), (.7, .2, 1.05), (1.0, .3, .9), (1.15, .4, .2), (1.3, .2, -.9), (1.9, -.4, -1.02), (2.6, -.2, -1.02)], .016, mat((.35, .06, .03), 0, .5)))
-    lega(P, (0, 0, 1.08), (-6, 0, 20), .98); scena(ATT, (.05, 0, 1.0), (0, -7.2, 1.2), 80, 2.0, seme=11)
+    ol = oliva(1.0); ne = nero(.5); ac = acciaio(.35); K = .3; y = lambda x: K * x * x; P = []
+    c = [(-.94, -.44), (.94, -.44), (1.0, -.37), (1.0, .42), (.92, .50), (-.92, .50), (-1.0, .42), (-1.0, -.37)]
+    P.append(lastra(c, .26, ol, w=.045, curva=K, passi=48)); d = [(-.86, -.31), (.86, -.31), (.90, -.27), (.90, .33), (.86, .37), (-.86, .37), (-.90, .33), (-.90, -.27)]
+    P.append(lastra(d, .06, ol, (0, -.035, 0), w=.03, curva=K, passi=48))
+    gi = mat((.55, .50, .30), 0, .7, .8, .01, 40, bordo=(.10, .12, .05))
+    for r, z, s in (("FRONTE VERSO", .17, .205), ("IL NEMICO", -.09, .235)): P.append(testo_su(r, s, gi, 0, z, lambda x: y(x) - .034, .012))
+    for s in (-1, 1):
+        for k in range(2): P.append(cil(.022, .03, ac, (s * .955, y(.955) + .0, -.25 + k * .5), (90, 0, s * 25), w=.005))
+        for a in (-21, 21): P.append(cil(.024, 1.0, ac, (s * .62 + math.sin(math.radians(a)) * .33, y(.62) + .13, -.80), (0, a, 0), w=.005))
+        P += [cil(.075, .10, ne, (s * .52, .20, .54)), cil(.058, .10, ne, (s * .52, .20, .62), n=6), tornio([(.034, .62), (.034, .90), (.026, .93), (.018, .94)], ac, (s * .52, .20, 0))]
+    P += [box((.40, .13, .05), ol, (0, .13, .52), w=.015), box((.05, .13, .10), ol, (-.13, .13, .57), w=.012), box((.05, .13, .10), ol, (.13, .13, .57), w=.012)]
+    P.append(tubo([(.52, .2, .92), (.56, .2, 1.05), (.75, .25, 1.10), (1.0, .4, .8), (1.12, .5, .1), (1.2, .3, -.7), (1.6, -.1, -1.0), (2.1, -.4, -1.02), (3.0, -.3, -1.05)], .019, mat((.30, .035, .02), 0, .4)))
+    P.append(tubo([(-.52, .2, .92), (-.54, .24, 1.02), (-.70, .5, .95), (-.85, .7, .3), (-.8, .9, -.6), (-.4, 1.1, -1.05)], .019, mat((.30, .035, .02), 0, .4)))
+    lega(P, (-.04, 0, 1.16), (-7, 0, 27), .98); terra(0, .15, 2.1, 1.25, .10, 3, 9); scena(ATT, (.0, 0, 1.0), (0, -7.0, 1.0), 78, 6.0, chiave=1.25, seme=11, fuoco=(-.1, -.2, 1.1))
 def filo():
-    ol = oliva(.8); ac = acciaio(.3); le = mat((.17, .10, .05), 0, .85, .6, .03, 18, bordo=(.32, .22, .13)); P = []
-    for x, y, a in ((-.95, .2, 4), (1.35, 1.6, -5)): P.append(box((.17, .17, 1.9), le, (x, y, .9), (0, a, 8), .025))
-    z = 1.05; P.append(tubo([(-.86, .1, z), (.2, .75, z - .012), (1.28, 1.5, z)], .017, mat((.85, .86, .9), .6, .25, luce=.5)))
-    # carica legata al palo, con la sicura tirata dal filo
-    P += [tornio([(.0001, -.36), (.17, -.33), (.20, -.27), (.20, .22), (.16, .30), (.08, .32), (.08, .42), (.05, .46)], ol, (-.72, -.02, z - .28)), cil(.206, .05, mat((.75, .48, .04), 0, .5, .4), (-.72, -.02, z - .13))]
-    P += [anello(.105, .015, ac, (-.60, -.06, z + .16), (80, 20, 40)), tubo([(-.50, -.02, z + .14), (-.2, .3, z + .02), (.1, .68, z - .01)], .0095, ac)]
-    for dz in (-.42, -.2): P.append(anello(.235, .022, mat((.10, .10, .11), 0, .7), (-.80, .05, z + dz), (0, 4, 0)))
-    for i in range(5): P.append(anello(.13, .011, ac, (1.33, 1.58, z - .05 + i * .025), (0, -5, 0)))
-    scena(ATT, (-.12, 0, 1.0), (.5, -7.2, 1.45), 80, 2.6, seme=12, fuoco=(-.6, 0, 1))
+    ac = acciaio(.28); P = bomba(); g = lega(P, (-.60, -.02, .80), (0, 5, 172), .43)
+    P = [box((.24, .22, 2.3), legno((.20, .125, .065), 3, 2), (-.93, .16, .95), (0, 4, 14), .03), box((.13, .13, 1.0), legno((.17, .11, .06), 8, 2), (1.62, 2.3, .42), (0, -7, 20), .02)]
+    na = mat((.055, .058, .062), .1, .55, .3, .004, 80)   # nastro telato attorno al palo e alla granata
+    from scipy.spatial import ConvexHull
+    for z, h, k in ((.66, .085, .0), (.735, .07, .012), (.86, .06, .0)):
+        q = np.array([(-.60 + (.292 + k) * math.cos(a), -.02 + (.292 + k) * math.sin(a)) for a in np.linspace(0, 6.28, 48)] + [(-.95 + dx * (.135 + k), .16 + dy * (.13 + k)) for dx in (-1, 1) for dy in (-1, 1)]); q = q[ConvexHull(q).vertices]; n = len(q); t = [.018 * math.sin(z * 90 + 3 * x) + .05 * (x + .7) * (1 if k else -1) for x, y in q]
+        o = mesh([(x, y, z - h / 2 + e) for (x, y), e in zip(q, t)] + [(x, y, z + h / 2 + e) for (x, y), e in zip(q, t)], [(a, (a + 1) % n, n + (a + 1) % n, n + a) for a in range(n)], na, False); o.modifiers.new("s", "SOLIDIFY").thickness = .01
+    # il filo: teso dalla sicura al paletto in fondo, all'altezza delle gambe
+    A = Vector((-.43, -.12, 1.30)); fe = mat((.75, .74, .70), 1, .22, luce=0); fe.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1, .72, .45, 1); fe.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .55
+    B = Vector((1.60, 2.18, .80)); tubo([tuple(A.lerp(B, t) + Vector((0, 0, -.03 * math.sin(math.pi * t)))) for t in np.linspace(0, 1, 9)], .0065, fe)
+    for i in range(4): anello(.095, .009, ac, (1.60, 2.28, .77 + i * .02), (0, -7, 0))
+    for i in range(5): t = .012 + i * .007; anello(.016, .006, fe, tuple(A.lerp(B, t)), (60, 40, 20))
+    if POSA:   # chi sta per passarci
+        o, alto = operatore(POSA, (.75, .03, .02)); s = 2.35 / alto; o.scale = (s,) * 3; o.rotation_mode = "ZYX"; o.rotation_euler = (0, math.radians(6), math.radians(-28)); o.location = (.95, 4.0, .0); area((3.4, 5.6, 2.6), (.95, 4.0, 1.2), (1, .30, .10), 700, 1.0); area((-.6, 1.6, 3.0), (.95, 4.0, 1.1), (1, .8, .62), 170, 1.0)
+    terra(-.2, 1.0, 2.6, 1.9, .07, 7, 16, 80); scena(ATT, (.0, 0, 1.0), (.35, -6.6, 1.25), 74, 6.5, chiave=1.3, seme=12, fuoco=(-.6, -.25, 1))
+def lembo(punti, largo, m, seme=0):
+    """Striscia di stoffa a pieghe lungo un percorso, con il fondo sfilacciato."""
+    q = np.array(punti, float); t = np.linspace(0, len(q) - 1, 46); c = np.stack([np.interp(t, range(len(q)), q[:, k]) for k in range(3)], 1)
+    for _ in range(5): c[1:-1] = (c[:-2] + c[2:] + 2 * c[1:-1]) / 4
+    rg = np.random.default_rng(seme); d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; n = 22; vs = []; a0 = np.array([.45, 1, 0]) / 1.097; u = np.linspace(-1, 1, n); fr = rg.uniform(-.5, 1, n)
+    for i in range(46):
+        k = i / 45; a = a0 - d[i] * (a0 @ d[i]); a /= np.linalg.norm(a); b = np.cross(d[i], a); w = largo * (.55 + .6 * min(1, k * 1.8)); pi = .22 * np.sin(u * 5.5 + seme + k * 2.2) + .10 * np.sin(u * 11 + 2 * seme - k * 3)
+        for j in range(n): vs.append(c[i] + a * u[j] * w + b * pi[j] * w + d[i] * (.05 * fr[j] if i == 45 else 0))
+    o = mesh(vs, [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(45) for j in range(n - 1)], m); o.modifiers.new("s", "SOLIDIFY").thickness = .010; return o
 def molotov():
-    ve = mat((.10, .055, .012), 0, .05); b = ve.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = .85; b.inputs["IOR"].default_value = 1.45; b.inputs["Base Color"].default_value = (.55, .26, .06, 1)
-    P = [tornio([(.0001, 0), (.34, 0), (.37, .04), (.37, .86), (.34, 1.0), (.16, 1.28), (.125, 1.38), (.125, 1.66), (.15, 1.67), (.15, 1.74), (.12, 1.75)], ve)]
-    P.append(tornio([(.0001, .03), (.335, .03), (.345, .07), (.345, .72), (.0001, .72)], mat((.75, .30, .04), 0, .1, luce=.35)))
-    st = mat((.62, .56, .44), 0, .95, .5, .03, 26, bordo=(.7, .64, .52)); P.append(tubo([(0, 0, 1.3), (0, 0, 1.74), (.05, -.03, 1.88), (.17, -.06, 1.92), (.25, -.08, 1.78), (.27, -.09, 1.58)], .075, st)); P.append(tubo([(0, 0, 1.7), (-.04, .02, 1.9), (-.1, .02, 1.98)], .07, st))
-    P.append(cil(.376, .34, mat((.52, .45, .30), 0, .8, .4, bordo=(.62, .55, .4)), (0, 0, .5), w=.004)); P.append(testo("WOD", .19, mat((.10, .05, .03), 0, .8), (0, -.385, .5), (90, 0, 0)))
-    lega(P, (0, 0, .02), (0, -7, -14), .98)
-    # fiamme: gocce luminose sovrapposte, calde al centro
-    rg = np.random.default_rng(5)
-    for i in range(34):
-        h = rg.random(); r = (1 - h) * .15 + .025; x = -.12 + rg.normal(0, .07) + h * .16; z = 1.93 + h * .62; col = (1, .42 - .34 * h, .06 - .055 * h)
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=14, location=(x, rg.normal(-.02, .06), z), rotation=(0, rg.normal(.1, .25), 0)); o = bpy.context.object; o.scale = (r * .62, r * .62, r * 1.9); o.data.shade_smooth()
-        m = bpy.data.materials.new("f"); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); u = n.nodes.new("ShaderNodeOutputMaterial"); mx = n.nodes.new("ShaderNodeMixShader"); tr = n.nodes.new("ShaderNodeBsdfTransparent"); em = n.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = (*col, 1); em.inputs[1].default_value = 1.9 - .9 * h; lw = n.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .35
-        inv = n.nodes.new("ShaderNodeMath"); inv.operation = "MULTIPLY_ADD"; inv.inputs[1].default_value = -.75; inv.inputs[2].default_value = .55; inv.use_clamp = True; n.links.new(lw.outputs["Facing"], inv.inputs[0]); n.links.new(inv.outputs[0], mx.inputs[0]); n.links.new(tr.outputs[0], mx.inputs[1]); n.links.new(em.outputs[0], mx.inputs[2]); n.links.new(mx.outputs[0], u.inputs[0]); o.data.materials.append(m)
-    l = bpy.data.lights.new("p", "POINT"); l.energy = 90; l.color = (1, .5, .15); l.shadow_soft_size = .15; o = bpy.data.objects.new("p", l); bpy.context.collection.objects.link(o); o.location = (.0, -.5, 2.2)
-    scena(ATT, (0, 0, 1.2), (0, -7.4, 1.5), 74, 2.0, seme=13)
+    ve = mat((.7, .36, .10), 0, .03); b = ve.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 1; b.inputs["IOR"].default_value = 1.35; bn = b.inputs["Normal"]; [ve.node_tree.links.remove(l) for l in list(bn.links)]
+    P = [tornio([(.0001, .05), (.20, .03), (.33, 0), (.37, .05), (.375, .10), (.375, .86), (.35, .98), (.27, 1.12), (.17, 1.28), (.135, 1.40), (.128, 1.62), (.155, 1.63), (.16, 1.70), (.15, 1.73), (.115, 1.735), (.105, 1.62), (.105, 1.40), (.14, 1.27), (.24, 1.10), (.32, .96), (.345, .85), (.345, .11), (.0001, .08)], ve)]
+    li = mat((.95, .42, .05), 0, .02); b = li.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = .75; b.inputs["IOR"].default_value = 1.2; b.inputs["Emission Color"].default_value = (1, .30, .03, 1); b.inputs["Emission Strength"].default_value = .10; [li.node_tree.links.remove(l) for l in list(b.inputs["Normal"].links)]
+    P.append(tornio([(.0001, .085), (.338, .115), (.340, .80), (.335, .82), (.0001, .815)], li))
+    ca = mat((.50, .42, .27), 0, .85, .8, .012, 34, bordo=(.62, .55, .4)); n = 60; an = np.linspace(-1.75, 1.75, n); rg = np.random.default_rng(2); st = rg.uniform(-.012, .012, (2, n))
+    vs = [(.379 * math.sin(a), -.379 * math.cos(a), z) for k, z0 in enumerate((.26, .66)) for i, a in enumerate(an) for z in (z0 + st[k][i],)]; o = mesh(vs, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], ca); P.append(o); so = o.modifiers.new("s", "SOLIDIFY"); so.thickness = .006; so.offset = 1
+    ro = mat((.28, .03, .015), 0, .8, .7, bordo=(.5, .42, .27)); su = lambda x: -math.sqrt(max(.0001, .387 ** 2 - x * x)); P.append(testo_su("WOD", .235, ro, 0, .46, su, .003))
+    # straccio: piu lembi ritorti che escono dal collo
+    st = mat((.44, .38, .28), 0, .95, .8, .03, 60, bordo=(.62, .56, .45)); ne = mat((.03, .022, .018), 0, .95, .5, .03, 60)
+    P.append(tubo([(0, 0, .95), (.02, 0, 1.3), (0, 0, 1.70)], .075, st))
+    for k, (p, l, m) in enumerate((([(0, .02, 1.66), (.05, -.02, 1.83), (.16, -.08, 1.85), (.235, -.12, 1.70), (.25, -.13, 1.50), (.30, -.12, 1.30)], .125, st), ([(0, 0, 1.66), (.02, -.08, 1.82), (.08, -.17, 1.80), (.12, -.20, 1.62), (.11, -.19, 1.47)], .10, st), ([(0, 0, 1.64), (-.03, 0, 1.82), (-.06, -.02, 1.96)], .10, ne), ([(0, 0, 1.64), (.04, .02, 1.84), (.05, .01, 1.94)], .09, ne))): P.append(lembo(p, l, m, k))
+    lega(P, (.05, 0, .01), (0, -11, -12), .98); fiamma((-.31, -.04, 1.66), 1.12, fuoco(4), 2.6, larga=1.5); fiamma((-.20, -.26, 1.70), .66, fuoco(9, 6), 2.0, True, 1.5)
+    rg = np.random.default_rng(8)
+    for i in range(26): h = rg.random(); bpy.ops.mesh.primitive_uv_sphere_add(radius=rg.uniform(.004, .010), segments=8, ring_count=6, location=(-.36 + rg.normal(0, .12 + .35 * h), rg.uniform(-.5, .3), 2.0 + h * 1.1)); bpy.context.object.data.materials.append(mat((1, .32, .05), luce=rg.uniform(6, 18)))
+    for z, e in ((2.1, 55), (2.45, 35)): l = bpy.data.lights.new("p", "POINT"); l.energy = e; l.color = (1, .42, .10); l.shadow_soft_size = .16; o = bpy.data.objects.new("p", l); bpy.context.collection.objects.link(o); o.location = (-.40, -.40, z)
+    scena(ATT, (-.05, 0, 1.18), (0, -7.4, 1.4), 74, 2.2, chiave=.8, seme=13)
+def sacco(m, loc, rot, d=(.80, .48, .30), seme=0):
+    """Sacco di sabbia: pieno al centro, schiacciato sotto, bocche cucite ai lati, pieghe nella tela."""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=2); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=34, use_grid_fill=True); c = np.array([v.co for v in bm.verts]); r = (np.abs(c) ** 4.5).sum(1) ** (1 / 4.5); c = c / r[:, None]; x, y, z = c.T; e = np.clip((np.abs(x) - .72) / .28, 0, 1)
+    z = z * (1 - .55 * e ** 2.2); y = y * (1 + .05 * e); z = np.where(z < 0, z * .82, z) + .07 * rum(x + seme, y, 1.3, seme); pi = np.sin(y * 19 + 3 * rum(x, y, 2, seme)) * e * .06 + .020 * rum(x * 2, y + z, 9, seme + 5); z = z + pi * np.sign(z + .01); y = y + .03 * rum(x, z, 4, seme + 9)
+    for v, q in zip(bm.verts, np.c_[x * d[0] / 2, y * d[1] / 2, z * d[2] / 2]): v.co = q
+    me = bpy.data.meshes.new("s"); bm.to_mesh(me); bm.free(); P = [ogg("s", me, m, loc, rot)]; cu = mat((.10, .085, .06), 0, .9)
+    for s in (-1, 1): q = tubo([(s * d[0] * .47, yy * d[1] * .40, .012 * math.sin(yy * 9 + seme)) for yy in np.linspace(-1, 1, 9)], .011, cu); q.parent = P[0]
+    return P
+def tela(col, seme): return mat(col, 0, .97, 0, .014, 80)
 def barricata():
-    le = lambda c: mat(c, 0, .8, .7, .03, 16, bordo=(.42, .31, .2)); ac = acciaio(.35); rg = np.random.default_rng(4); P = []
-    for x in (-1.12, 1.12): P.append(box((.22, .24, 2.3), mat((.085, .09, .1), .3, .5, .8, bordo=(.4, .4, .4)), (x, .12, 1.1), w=.03))
-    for i, (z, a) in enumerate(((.32, 3), (.74, -5), (1.16, 6), (1.58, -3), (1.98, 4))):
-        c = ((.21, .125, .065), (.16, .09, .045), (.25, .16, .09))[i % 3]; P.append(box((2.62 - .1 * (i % 2), .075, .29), le(c), (rg.uniform(-.05, .05), -.05 - .035 * (i % 2), z), (0, a, 0), .015))
+    ac = acciaio(.4); ru = mat((.20, .11, .07), .7, .6, .6, .01, 60, bordo=(.45, .40, .36)); rg = np.random.default_rng(4); P = []; buio = mat((.008, .007, .006), 0, 1)
+    for i, x in enumerate((-1.12, 1.12)): P.append(box((.21, .21, 2.35), legno((.15, .10, .06), 20 + i, 2), (x, .14, 1.1), (0, (-2, 2)[i], 0), .025))
+    fori = []
+    for i, (z, a) in enumerate(((.30, 2), (.70, -4), (1.10, 3), (1.50, -2), (1.90, 4))):
+        c = ((.25, .155, .085), (.19, .125, .075), (.30, .20, .115))[i % 3]; l = 2.75 - .18 * (i % 2); cx = rg.uniform(-.07, .07); yy = -.02 - .045 * (i % 2); n = 14   # assi con le teste spezzate
+        zz = np.linspace(-.165, .165, n); sx = -l / 2 + rg.uniform(-.05, .05, n); dx = l / 2 + rg.uniform(-.05, .05, n); P.append(lastra([(dx[k], zz[k]) for k in range(n)] + [(sx[k], zz[k]) for k in range(n)][::-1], .075, legno(c, i * 3.1), (cx, yy - .04, z), (0, a, 0), .008))
         for x in (-1.1, 1.1):
-            for d in (-.06, .06): P.append(cil(.022, .03, ac, (x + d * .6, -.13, z - math.tan(math.radians(a)) * x + d), (90, 0, 0), w=.004))
-    P.append(box((2.95, .08, .25), le((.19, .11, .055)), (0, -.16, 1.12), (0, 37, 0), .015))
-    s = mat((.30, .27, .19), 0, .95, .3, .02, 90, bordo=(.36, .33, .25))
-    for x, y, z in ((-.75, -.5, .14), (.0, -.55, .14), (.72, -.48, .14), (-.38, -.5, .37), (.4, -.5, .37)): o = box((.74, .42, .25), s, (x, y, z), (rg.uniform(-3, 3), rg.uniform(-3, 3), rg.uniform(-6, 6)), .11); o.modifiers["b"].segments = 6
-    lega(P, (0, .1, 0), (0, 0, 14), .86); scena(DIF, (0, 0, .98), (0, -7.6, 1.6), 74, 2.6, chiave=1.3, seme=14)
+            for d in (-.08, .07): P.append(cil(.024, .02, ac, (x + d * .5, yy - .05, z - math.tan(math.radians(a)) * x + d), (90, 0, 0), w=.005))
+        if i in (1, 2, 3, 4):
+            for q in range(1 + i % 2): x = (-.35, .55, -.62, .2, .75, -.1)[(i + q * 2) % 6]; fori.append((x, yy - .043, z - math.tan(math.radians(a)) * x + rg.uniform(-.05, .05), c))
+    P.append(box((3.0, .07, .27), legno((.22, .14, .08), 31), (0, -.15, 1.10), (0, 37, 0), .014))
+    for x, z in ((-1.05, 1.9), (1.05, .31)): P += [cil(.026, .02, ac, (x + d, -.19, z + d * .4), (90, 0, 0), w=.005) for d in (-.05, .05)]
+    for x, y, z, c in fori:   # colpi presi: foro scuro e legno vivo scheggiato attorno
+        P.append(cil(.026, .012, buio, (x, y - .001, z), (90, 0, 0), n=14, w=.002)); k = 17; an = np.linspace(0, 6.283, k, endpoint=False); r = [(rg.uniform(.05, .13) if abs(math.cos(a)) > .6 else rg.uniform(.032, .045)) for a in an]
+        o = mesh([(.027 * math.cos(a), .0, .027 * math.sin(a)) for a in an] + [(q * math.cos(a), .004, q * math.sin(a)) for a, q in zip(an, r)], [(j, (j + 1) % k, k + (j + 1) % k, k + j) for j in range(k)], mat([min(1, q * 2.1) for q in c], 0, .9, .5, .02, 60), False); o.location = (x, y - .004, z); P.append(o)
+    # filo spinato in cima
+    for f, r in ((0, .20), (math.pi, .18)): P.append(tubo([(-1.45 + 2.9 * t, .10 + r * math.cos(t * 41 + f), 2.33 + r * math.sin(t * 41 + f)) for t in np.linspace(0, 1, 150)], .0095, ru))
+    for t in np.linspace(.01, .99, 58):
+        c = Vector((-1.45 + 2.9 * t, .10 + .20 * math.cos(t * 41), 2.33 + .20 * math.sin(t * 41)))
+        for q in range(2): d = Vector(rg.normal(0, 1, 3)).normalized() * .055; P.append(tubo([tuple(c - d), tuple(c), tuple(c + d)], .0055, ru))
+    ts = [tela(c, i) for i, c in enumerate(((.33, .265, .165), (.27, .22, .14), (.38, .31, .20)))]; k = 0
+    for z, y, xs in ((.13, -.62, (-1.12, -.37, .39, 1.13)), (.345, -.60, (-.75, .02, .77)), (.555, -.56, (-.40, .38))):
+        for x in xs: P += sacco(ts[k % 3], (x, y + rg.uniform(-.03, .03), z), (rg.uniform(-3, 3), rg.uniform(-3, 3), rg.uniform(-7, 7)), seme=k); k += 1
+    lega(P, (0, .15, .0), (0, 0, 17), .80); terra(0, .0, 1.9, 1.1, .035, 5, 3, 60); scena(DIF, (0, 0, .98), (0, -7.6, 1.45), 76, 5.0, chiave=1.7, seme=14)
 
 if __name__ == "__main__":
     for nome in NOMI or ["mira", "perforante", "granata", "fumogeno", "scatto", "piastra", "kit", "drone", "giubbotto", "claymore", "filo", "molotov", "barricata"]:
