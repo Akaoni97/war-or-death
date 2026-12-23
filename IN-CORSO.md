@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Menu 3D vivo nel Magazzino (scelta Nicholas 23/12): nuovo `prova-luca/interfaccia/menu_vivo.gd`, `interfaccia/menu.gd` (fuori aiuto Claude), `interfaccia/selezione_mappa.gd`, `tests/prova_menu.gd`, `tests/prova_selezione_mappa.gd`, `MODIFICHE.md` | kael/menu-3d-vivo | In corso 23/12/2026 | Mappa Magazzino riusata in lettura, file Claude intoccati |
 | Claude (Nicholas) | Coperture che si distruggono nel Magazzino (scelta di Nicholas): `prova-luca/mappe/board.gd`, `mappe/mappa.gd`, `carte/tavola_carte.gd`, `carte/battaglia_carte.gd`, `carte/battaglia_tattica.gd`, `carte/cpu_carte.gd`, `carte/cpu_tattica.gd`, `effetti/danni.gd`, `effetti/rottami.gd`, `effetti/ambiente.gd`, `audio/suoni_materiali.gd`, `partita/partita.gd`, `partita/partita_carte.gd`, `partita/partita_tattica.gd`, `effetti/pezzi.gdshader`, nuovo `effetti/ripari.gd`, `audio/effetti/mat_*.ogg`, `strumenti/suoni_materiali.py`, `docs/CREDITI-AUDIO.md`, `interfaccia/menu.gd` (solo aiuto), nuovo `tests/prova_coperture.gd`, `tests/prova_danni.gd`, `CARTE.md`, `carte/carte.gd`, `VERSIONI.md`, `SOSPESI.md` | claude/coperture-distruttibili | In corso 23/12/2026 | |
 
 
