@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 15:38 - Menu radio militare come foto B
+- **Chi**: Nicholas + Kael (scelta di Nicholas: radio B esattamente come foto, placche selezionabili)
+- **PR/commit**: branch `kael/menu-radio`
+- **Cosa e cambiato**: nel menu 3D vivo del Magazzino ora a sinistra c'e la radio militare intera estratta dalla foto approvata: badge con teschio e fucili, titolo WAR OR DEATH, manopole PWR, LED rosso, sei placche disegnate DEATHMATCH / COOPERATIVA / COME SI GIOCA / OPZIONI / CREDITI / ESCI, griglia altoparlante, manopola, targhetta FIELD RADIO e cavo a spirale. Le placche disegnate sono cliccabili davvero con zone invisibili esatte sul quadrilatero inclinato: passaggio/fuoco accende la luce ambra sulla placca, la radio si solleva appena di scala, suono hover/click, frecce + Invio da tastiera. Pannelli cooperativa/aiuto/opzioni/crediti in stile radio oliva/ambra a destra, selezione mappa invariata sul 3D vivo, musica invariata.
+- **File/aree**: nuovo `prova-luca/interfaccia/menu_radio.gd` (+ `.uid`, radio WebP trasparente base64 nel codice come le anteprime mappa, niente binario separato), `interfaccia/menu.gd` fuori aiuto Claude, `tests/prova_menu.gd`
+- **Test**: prova_menu verde (radio caricata, sei zone esatte, luce al fuoco, misure 1600x900/1280x720/1920x1200/2560x1080) e prova_selezione_mappa verde Godot 4.8; screenshot 1600x900 guardato e iterato.
+- **Da provare**: giudizio Nicholas/Luca stasera: radio come foto, click/frecce sulle placche, pannelli, leggibilita e FPS grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: Claude continua sulle coperture distruttibili, aiuto menu intoccato, nessuna sovrapposizione.
+
 ### 2026-12-23 14:34 - I ripari cedono mentre spari, cassa vuota davvero (v0.30)
 - **Chi**: Nicholas + Claude (chiesto da Nicholas dopo aver provato la v0.29)
 - **PR/commit**: branch `claude/ripari-in-diretta`

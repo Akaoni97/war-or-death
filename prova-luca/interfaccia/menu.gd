@@ -4,8 +4,10 @@ extends Node3D
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## Menu principale 3D vivo nel Magazzino (Nicholas, 23/12/2026): diorama
 ## vero dietro, camera cinematografica, operatori in pattuglia (menu_vivo.gd).
-## A sinistra le sei placche in acciaio/khaki/ambra: hover con luce e scala,
-## frecce + Invio da tastiera, transizioni animate dei pannelli.
+## A sinistra la radio militare intera della foto B approvata da Nicholas
+## (menu_radio.gd): badge, titolo, manopole, LED, griglia e cavo sopra il
+## Magazzino vivo. Le sei placche disegnate sono cliccabili davvero: zone
+## invisibili esatte, luce ambra sul quadrilatero, frecce + Invio.
 ## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
 ## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
@@ -16,6 +18,27 @@ var titolo: Label
 var sottotitolo: Label
 var velo: ColorRect
 var placche: Array[Button] = []
+var radio: Control
+var radio_img: TextureRect
+var luci: Array[Control] = []
+var _radio_scala := 1.0
+var _ultimo_vp := Vector2.ZERO
+
+## Luce ambra sul quadrilatero inclinato della placca disegnata.
+class LucePlacca:
+	extends Control
+	var quad := PackedVector2Array()
+	var attiva := 0.0:
+		set(v):
+			attiva = v
+			queue_redraw()
+	func _draw() -> void:
+		if attiva <= 0.01 or quad.size() < 4:
+			return
+		draw_colored_polygon(quad, Color(1.0, 0.58, 0.16, 0.20 * attiva))
+		var bordo := PackedVector2Array(quad)
+		bordo.append(quad[0])
+		draw_polyline(bordo, Color(1.0, 0.72, 0.30, 0.95 * attiva), 4.0, true)
 var piede: Label
 var versione: Label
 var fascia: ColorRect
@@ -85,34 +108,33 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	return b
 
 func _placca(nome: String, f: Callable, parent: Node) -> Button:
+	var i := placche.size()
 	var b := Button.new()
-	b.text = "▸  " + nome
+	b.text = nome
 	b.tooltip_text = nome
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override("font", Stile.TITOLI)
-	b.add_theme_font_size_override("font_size", 25)
-	b.add_theme_color_override("font_color", KHAKI)
-	b.add_theme_color_override("font_hover_color", Color(1, 0.88, 0.55))
-	b.add_theme_color_override("font_focus_color", Color(1, 0.88, 0.55))
-	b.add_theme_color_override("font_pressed_color", Color(1, 0.80, 0.40))
-	var riposo := _style(Color(0.055, 0.06, 0.055, 0.92), Color(0.48, 0.42, 0.30, 0.95), 2)
-	riposo.set_content_margin_all(16)
-	var sopra := _style(Color(0.20, 0.12, 0.04, 0.96), AMBRA, 3)
-	sopra.set_content_margin_all(16)
-	sopra.shadow_color = Color(1.0, 0.55, 0.15, 0.45)
-	sopra.shadow_size = 10
-	b.add_theme_stylebox_override("normal", riposo)
-	b.add_theme_stylebox_override("hover", sopra)
-	b.add_theme_stylebox_override("focus", sopra)
-	b.add_theme_stylebox_override("pressed", sopra)
-	b.pivot_offset = Vector2(0, 32)
+	## Invisibile: si vede la placca disegnata sulla radio, il testo resta
+	## per accessibilita e prove.
+	for stato in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(stato, Color(0, 0, 0, 0))
+	for stato in ["normal", "hover", "focus", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(stato, StyleBoxEmpty.new())
+	b.position = MenuRadio.PLACCHE[i].position
+	b.size = MenuRadio.PLACCHE[i].size
+	var luce := LucePlacca.new()
+	luce.quad = PackedVector2Array(MenuRadio.QUAD[i])
+	luce.size = MenuRadio.DIMENSIONE
+	luce.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(luce)
+	luci.append(luce)
 	b.mouse_entered.connect(func() -> void: _ag().ui_hover(); b.grab_focus())
 	b.focus_entered.connect(func() -> void:
 		_ag().ui_hover()
-		create_tween().tween_property(b, "scale", Vector2(1.045, 1.045), 0.16))
+		create_tween().tween_property(luce, "attiva", 1.0, 0.14))
 	b.focus_exited.connect(func() -> void:
-		create_tween().tween_property(b, "scale", Vector2.ONE, 0.16))
+		create_tween().tween_property(luce, "attiva", 0.0, 0.14))
+	b.button_down.connect(func() -> void: luce.attiva = 1.6)
+	b.button_up.connect(func() -> void: luce.attiva = 1.0)
 	b.pressed.connect(func() -> void: _ag().ui_click(); f.call())
 	parent.add_child(b)
 	placche.append(b)
@@ -123,19 +145,32 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	velo = ColorRect.new()
-	velo.color = Color(0.01, 0.008, 0.006, 0.20)
+	velo.color = Color(0.01, 0.008, 0.006, 0.10)
 	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(velo)
 	titolo = _label("WAR OR DEATH", 76, CHIARO, ui)
 	titolo.add_theme_font_override("font", Stile.TITOLI)
 	sottotitolo = _label("[ TACTICAL SQUAD WARFARE ]", 20, AMBRA, ui)
 	sottotitolo.add_theme_font_override("font", Stile.TITOLI)
-	first_btn = _placca("DeathMatch", func() -> void: _apri_selezione("deathmatch"), ui)
-	_placca("Cooperativa", _show_coop, ui)
-	_placca("Come si gioca", _show_help, ui)
-	_placca("Opzioni", _show_options, ui)
-	_placca("Crediti", _show_credits, ui)
-	_placca("Esci", func() -> void: get_tree().quit(), ui)
+	titolo.visible = false ## titolo e badge sono disegnati sulla radio
+	sottotitolo.visible = false
+	radio = Control.new()
+	radio.size = MenuRadio.DIMENSIONE
+	radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(radio)
+	radio_img = TextureRect.new()
+	radio_img.texture = MenuRadio.texture()
+	radio_img.size = MenuRadio.DIMENSIONE
+	radio_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	radio_img.stretch_mode = TextureRect.STRETCH_SCALE
+	radio_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radio.add_child(radio_img)
+	first_btn = _placca("DeathMatch", func() -> void: _apri_selezione("deathmatch"), radio)
+	_placca("Cooperativa", _show_coop, radio)
+	_placca("Come si gioca", _show_help, radio)
+	_placca("Opzioni", _show_options, radio)
+	_placca("Crediti", _show_credits, radio)
+	_placca("Esci", func() -> void: get_tree().quit(), radio)
 	for i in placche.size():
 		placche[i].focus_neighbor_top = placche[i].get_path_to(placche[maxi(i - 1, 0)])
 		placche[i].focus_neighbor_bottom = placche[i].get_path_to(placche[mini(i + 1, placche.size() - 1)])
@@ -147,7 +182,7 @@ func _build_ui() -> void:
 	versione = _label(Carte.VERSIONE, 15, Color(KHAKI, 0.95), ui)
 	versione.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(Color(0.045, 0.04, 0.032, 0.96), Color(0.55, 0.46, 0.30), 2))
+	panel.add_theme_stylebox_override("panel", _style(Color(0.075, 0.075, 0.045, 0.97), Color(0.72, 0.55, 0.28), 3))
 	panel.visible = false
 	ui.add_child(panel)
 	var pv := VBoxContainer.new()
@@ -175,30 +210,37 @@ func _build_ui() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
+func _process(dt: float) -> void:
+	if not radio:
+		return
+	if get_viewport().get_visible_rect().size != _ultimo_vp:
+		_layout()
+	var fuoco := placche.any(func(b: Button) -> bool: return b.has_focus())
+	var meta := Vector2.ONE * _radio_scala * (1.012 if fuoco else 1.0)
+	radio.scale = radio.scale.lerp(meta, minf(1.0, dt * 10.0))
+
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_ultimo_vp = vp
 	var k := minf(vp.x / 1920.0, vp.y / 1080.0)
+	## Radio intera a sinistra, alta quasi tutto lo schermo come in foto.
+	var radio_h := vp.y - 112.0 * k
+	_radio_scala = radio_h / MenuRadio.DIMENSIONE.y
+	var radio_w := MenuRadio.DIMENSIONE.x * _radio_scala
+	radio.position = Vector2(14.0 * k, 6.0 * k)
+	radio.pivot_offset = MenuRadio.DIMENSIONE * Vector2(0.5, 0.5)
+	var fuoco := placche.any(func(b: Button) -> bool: return b.has_focus())
+	radio.scale = Vector2.ONE * _radio_scala * (1.012 if fuoco else 1.0)
 	velo.position = Vector2.ZERO
-	velo.size = Vector2(vp.x * 0.34, vp.y)
-	titolo.position = Vector2(56 * k, 44 * k)
-	titolo.size = Vector2(760 * k, 100 * k)
-	titolo.add_theme_font_size_override("font_size", int(76 * k))
-	sottotitolo.position = Vector2(60 * k, 138 * k)
-	sottotitolo.size = Vector2(620 * k, 34 * k)
-	sottotitolo.add_theme_font_size_override("font_size", int(20 * k))
-	for i in placche.size():
-		placche[i].position = Vector2(56 * k, (300 + i * 92) * k)
-		placche[i].size = Vector2(470 * k, 72 * k)
-		placche[i].pivot_offset = Vector2(0, 36 * k)
-		placche[i].add_theme_font_size_override("font_size", int(25 * k))
+	velo.size = Vector2(radio_w + 70.0 * k, vp.y)
 	fascia.position = Vector2(0, vp.y - 52 * k)
 	fascia.size = Vector2(vp.x, 52 * k)
-	piede.position = Vector2(56 * k, vp.y - 40 * k)
-	piede.size = Vector2(vp.x * 0.78, 30)
+	piede.position = Vector2(radio_w + 44.0 * k, vp.y - 40 * k)
+	piede.size = Vector2(maxf(vp.x - radio_w - 340.0 * k, 200.0), 30)
 	versione.position = Vector2(vp.x - 260 * k, vp.y - 40 * k)
 	versione.size = Vector2(204 * k, 30)
-	panel.position = Vector2(vp.x * 0.43, 64 * k)
-	panel.size = Vector2(vp.x * 0.535, vp.y - 150 * k)
+	panel.position = Vector2(radio_w + 64.0 * k, 64 * k)
+	panel.size = Vector2(vp.x - radio_w - 128.0 * k, vp.y - 150 * k)
 
 func _open_panel(t: String) -> void:
 	panel_title.text = t
