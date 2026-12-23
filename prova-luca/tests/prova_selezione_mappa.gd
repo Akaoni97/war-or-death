@@ -18,6 +18,7 @@ func ok(nome: String, cond: bool) -> void:
 func _init() -> void:
 	await process_frame
 	Mappa.file = "user://prova_selezione_mappa.cfg"
+	Libreria.file = "user://prova_selezione_squadra.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
 	# anteprime vere per tutte e tre
 	for id in ["magazzino", "citta", "tavola"]:
@@ -71,6 +72,8 @@ func _init() -> void:
 	await process_frame
 	ok("DeathMatch apre la selezione", menu.selezione.visible)
 	menu.selezione.carte[1].pressed.emit()
+	ok("poi la squadra", menu.squadra.visible)
+	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
 	ok("DeathMatch parte sulla Citta distrutta scelta", current_scene != null and current_scene.map is MappaCitta and current_scene.battle != null and Mappa.scelta() == "citta")
 	ok("pausa ESC coerente con la scelta", current_scene._prossima_mappa() == ["tavola", "Cittadina"])
@@ -93,6 +96,8 @@ func _init() -> void:
 	await process_frame
 	ok("dopo i nomi si sceglie la mappa", menu.selezione.visible and "COOPERATIVA" in menu.selezione._modo.text)
 	menu.selezione.carte[2].pressed.emit()
+	ok("poi la squadra", menu.squadra.visible)
+	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
 	ok("Cooperativa parte sulla Cittadina scelta coi nomi", current_scene != null and current_scene.map is MappaTavola and current_scene.nomi == ["Nicholas", "Luca"] and Mappa.scelta() == "tavola")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))

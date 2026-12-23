@@ -22,9 +22,9 @@ var _oro := Pedina.glow(Color(1, 0.72, 0.2), 1.5)
 var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 
 
-static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE) -> BattagliaTattica:
+static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> BattagliaTattica:
 	var us: Array[Unit] = []
-	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
+	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), schiere[Battle.lato(id)][Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
 	Vista.schiera(us); return BattagliaTelecamera.new(tavola, us, sd, 0, casse_mappa)
 
 
@@ -48,7 +48,7 @@ func start(vs_cpu: bool) -> void:
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
-	busy = true; battle = crea(map.board, randi(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE); cpu = crea_cpu(1, map.pattuglia) if vs_cpu else null; scudi.clear()
+	busy = true; battle = crea(map.board, randi(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); cpu = crea_cpu(1, map.pattuglia) if vs_cpu else null; scudi.clear()
 	if cpu != null and Ambiente.adatta(map): cpu.giro.assign(Mappa.GIRO[1])
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	busy = false; selected = -1; _show_side(true); _select_next()

@@ -1,7 +1,7 @@
 class_name Telecamera
 ## I numeri della telecamera dell'Esploratore (scelta di Luca, 23/12/2026; in prova) e il suo campo visivo.
 ## E un omino fermo che guarda da una parte: non spara, non fa scattare la guardia, vede e basta.
-## Per toglierla insieme all'Esploratore: Battle.IN_SQUADRA = 5.
+## Per toglierla insieme all'Esploratore: via la sua riga da operatori/libreria.gd.
 
 const COSTO := 1               # azioni per piazzarla, e per riprenderla
 const RAGGIO := 8              # caselle

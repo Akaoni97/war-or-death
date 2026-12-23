@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 22:00 - Libreria degli operatori e scelta della squadra (v0.41)
+- **Chi**: Luca (con Claude)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: dopo la mappa si apre SCEGLI LA SQUADRA: in alto i 5 posti, sotto la griglia con tutti gli operatori (oggi 6, posti vuoti fino a 20). Sotto il mouse si leggono vita, movimento, gittata e specialita. Vale per DeathMatch e Cooperativa. Si torna in 5 contro 5, l'Esploratore e uno dei sei tra cui scegliere e il tasto TELECAMERA c'e solo se e in squadra. Il computer pesca la squadra a caso. La scelta resta salvata; a fine partita c'e il bottone "Cambia squadra"
+- **File/aree**: nuovi `operatori/libreria.gd`, `interfaccia/selezione_squadra.gd`, `tests/prova_squadra.gd`; `regole/battle.gd` (`IN_SQUADRA` 5), `partita/`, `interfaccia/menu.gd`
+- **Test**: 31 prove automatiche OK, compresa la nuova `prova_squadra` (schermata dal menu alla partita e partite del computer con squadre a caso); schermate guardate. `prova_comandi` non fatta (vuole una finestra vera). NOT VERIFIED: partita giocata da una persona, equilibrio tra squadre diverse
+- **Da provare**: se la schermata e comoda, e se una squadra senza Medico o senza Pesante regge ancora
+- **Note/rischi**: 5 per squadra, niente doppioni e computer a caso li ha scelti Claude, si cambiano in una riga (voce 15 di `SOSPESI.md`). Per aggiungere un operatore: istruzioni in cima a `operatori/libreria.gd`
+
 ### 2026-12-23 21:10 - L'Esploratore e la telecamera piazzabile (v0.40)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
