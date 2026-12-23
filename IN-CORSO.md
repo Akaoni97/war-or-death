@@ -13,6 +13,11 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Luca) | Scheda degli operatori nella scelta della squadra (immagine, didascalia, riquadro specialita): `prova-luca/interfaccia/selezione_squadra.gd`, `operatori/libreria.gd` e la loro prova | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca |
+<<<<<<< HEAD
+=======
+| Claude (Luca) | Mappa nuova Supermercato: nuovi `prova-luca/mappe/mappa_supermercato.gd`, `mappe/supermercato.gdshader`, `effetti/ambiente_supermercato.gd`, `tests/prova_mappa_supermercato.gd`, modelli `p_*` nuovi; `strumenti/props.py`, `strumenti/anteprime_mappa.py`; `interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`; `effetti/ripari.gd`, `effetti/ambiente.gd`; poche righe in `partita/partita.gd`, `partita/partita_carte.gd`; in `mappe/mappa.gd` solo la riga in `crea()` | `claude/charming-dirac-g4dx0m` | in corso | Richiesta di Luca |
+>>>>>>> origin/main
 
 
 ## Decisioni prese
