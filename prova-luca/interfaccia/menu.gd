@@ -31,6 +31,9 @@ var panel_title: Label
 var panel_body: VBoxContainer
 var first_btn: Button
 var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
+var selezione := SelezioneMappa.new() ## scelta mappa prima di DeathMatch e Cooperativa Locale
+var _modo_partenza := "" ## "deathmatch" o "coop": cosa parte dopo la carta mappa
+var _nomi_coop: Array[String] = []
 var impostazioni := Impostazioni.new()
 
 func _ready() -> void:
@@ -39,6 +42,8 @@ func _ready() -> void:
 	Musica.in_menu()
 	first_btn.grab_focus()
 	for a in OS.get_cmdline_user_args():
+		if a == "--selezione-mappa":
+			_apri_selezione("deathmatch")
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--screenshot="))
@@ -117,7 +122,7 @@ func _build_ui() -> void:
 	sfondo.stretch_mode = TextureRect.STRETCH_SCALE
 	sfondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(sfondo)
-	first_btn = _placca("DeathMatch", func() -> void: Musica.vai_partita(true), ui)
+	first_btn = _placca("DeathMatch", func() -> void: _apri_selezione("deathmatch"), ui)
 	_placca("Cooperativa", _show_coop, ui)
 	_placca("COME SI GIOCA", _show_help, ui)
 	_placca("OPZIONI", _show_options, ui)
@@ -153,7 +158,10 @@ func _build_ui() -> void:
 	var close := _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
 	close.custom_minimum_size = Vector2(240, 48)
 	ui.add_child(nomi)
-	nomi.pronti.connect(func(due: Array[String]) -> void: _ag().ui_click(); Musica.vai_coop(due))
+	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
+	ui.add_child(selezione)
+	selezione.scelta.connect(_parti)
+	selezione.indietro.connect(_torna_da_selezione)
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	get_viewport().size_changed.connect(_layout)
@@ -266,3 +274,22 @@ func _show_credits() -> void:
 	_body_text("Musica: “Before the First Shell Falls”\nCreata da Nicholas con Gemini Pro.")
 	_body_text("Audio effetti: Kenney (kenney.nl) CC0; spari reali: kurt via OpenGameArt CC0. Dettaglio in docs/CREDITI-AUDIO.md.")
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
+
+
+## DeathMatch e Cooperativa Locale passano dalla scelta della mappa:
+## click su una carta (o CASUALE) e la modalita parte subito su quella mappa.
+func _apri_selezione(modo: String) -> void:
+	_modo_partenza = modo
+	panel.visible = false
+	selezione.apri("DEATHMATCH  ·  tu contro il computer" if modo == "deathmatch" else "COOPERATIVA LOCALE  ·  in due contro il computer")
+
+
+func _parti(_id_mappa: String) -> void:
+	if _modo_partenza == "coop":
+		Musica.vai_coop(_nomi_coop)
+	else:
+		Musica.vai_partita(true)
+
+
+func _torna_da_selezione() -> void:
+	(placche[1] if _modo_partenza == "coop" else first_btn).grab_focus()

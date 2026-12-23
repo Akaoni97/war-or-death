@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 07:22 - Selezione mappa dal menu (v0.24)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/selezione-mappa`
+- **Cosa e cambiato**: DeathMatch e Cooperativa Locale (dopo i nomi) aprono la scelta della mappa in stile tavolo di guerra: tre carte grandi acciaio/khaki/ambra con anteprima vera, nome, grandezza e descrizione tattica di Magazzino 24x18, Citta distrutta 48x36 e Cittadina 60x60. Click su una carta parte subito la modalita su quella mappa; CASUALE evidente sotto le carte sceglie una delle tre e parte; frecce + Invio da tastiera, hover ambra, Indietro ed Esc tornano al menu. L'ultima scelta resta salvata, evidenziata col distintivo ULTIMA SCELTA e col fuoco gia sopra. In pausa ESC il cambio mappa usa la stessa scelta salvata e la voce dice in quale mappa si passa.
+- **File/aree**: nuovi `prova-luca/interfaccia/selezione_mappa.gd`, `prova-luca/interfaccia/anteprime_mappa.gd` (anteprime JPG 720x402 codificate base64 in testo, rigenerabili con `prova-luca/strumenti/anteprime_mappa.py`: il connettore GitHub accetta solo testo UTF-8, niente binari separati), `prova-luca/tests/prova_selezione_mappa.gd`; agganci `interfaccia/menu.gd`, `partita/partita.gd` (solo pausa mappa), `mappe/mappa.gd` (solo percorso opzioni per le prove); v0.24 in `VERSIONI.md` e `carte/carte.gd`
+- **Test**: nuova prova_selezione_mappa verde (anteprime, ultima scelta/fuoco/frecce, click, casuale, indietro/Esc, DeathMatch e Cooperativa partono sulla mappa scelta, pausa coerente); suite completa 18/18 verde in Godot 4.8 (prova_comandi esclusa, vuole finestra vera); screenshot 1600x900 e 1280x720 guardati e corretti (distintivo, anteprima Citta schiarita).
+- **Da provare**: playtest Nicholas/Luca: click e frecce sulle carte, CASUALE, ultima scelta ricordata al riavvio, cambio mappa in pausa, leggibilita a tutto schermo (MANUAL TEST REQUIRED).
+- **Note/rischi**: anteprima Magazzino rigenerata dalla build attuale; Citta e Cittadina dalle schermate esistenti. Cooperativa Online resta IN ARRIVO e non passa dalla selezione.
+
 ### 2026-12-23 07:31 - Il magazzino si rovina dove arrivano i colpi
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/magazzino-danni`

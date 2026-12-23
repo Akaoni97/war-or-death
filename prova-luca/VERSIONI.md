@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.24 - 23/12/2026 - scegli la mappa dal menu
+
+- DeathMatch e Cooperativa Locale aprono la scelta della mappa: tre carte grandi con anteprima vera, grandezza e descrizione tattica (Magazzino 24x18, Citta distrutta 48x36, Cittadina 60x60).
+- Click su una carta e si parte subito su quella mappa; CASUALE ne sceglie una a sorpresa. Frecce + Invio da tastiera, Esc indietro.
+- L'ultima mappa scelta resta salvata ed evidenziata; il cambio mappa in pausa ESC usa la stessa scelta e dice in quale mappa si passa.
+
 ## v0.23 - 23/12/2026 - terza mappa: cittadina dalla tavola tecnica
 
 - Nuova mappa 60x60 dalla tavola tecnica di Nicholas: cittadina 150x150 m con viale, piazza e chiesa in rovina, zona commerciale e residenziale, posti di blocco, crateri e mezzi in proporzione.
