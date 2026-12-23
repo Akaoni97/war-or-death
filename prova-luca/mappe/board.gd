@@ -11,6 +11,8 @@ var _crates: Dictionary[Vector2i, bool] = {}
 var barili: Dictionary[Vector2i, bool] = {}
 ## Ripari che a forza di colpi si distruggono: casella -> {celle, nome del modello, colpi presi}. Su piu caselle e sempre lo stesso.
 var rompibili: Dictionary[Vector2i, Dictionary] = {}
+## Quadri elettrici della mappa (vedi Quadri). Vuoto = luci fisse.
+var quadri: Array = []
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).
 var _walls: Dictionary[Vector3i, bool] = {}
 
@@ -116,6 +118,10 @@ func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
 		cell += move
 		crossed += move.abs()
 	return true
+
+
+## C'e abbastanza luce per vedere quella casella da li? Le luci si spengono solo in TavolaCarte.
+func si_distingue(_from: Vector2i, _to: Vector2i) -> bool: return true
 
 
 ## Vero se `target` ha un muro o una cassa sul lato da cui arriva il tiro.

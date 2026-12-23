@@ -25,7 +25,7 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _medica, _benda, _genio, _barile, _carta, _carta_tattica, _attorno, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_medico, _medica, _benda, _genio, _barile, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
@@ -181,10 +181,32 @@ func _invece_di_sparare(b: BattagliaTattica, a: Dictionary) -> Dictionary:
 	return {type = "suppress", unit = u.id, target = f.id}
 
 
+## Luci spente e nessuno in vista: chi arriva a un quadro staccato con un movimento ci va e lo riattacca.
+func _riaccendi(b: BattagliaTattica) -> Dictionary:
+	var spenti := (b.board as TavolaCarte).spenti
+	if spenti.is_empty() or not b.visible_enemies(team).is_empty(): return {}
+	for u: UnitaCarte in b.living(team):
+		for i in b.quadri_vicini(u): if spenti.has(i): return {type = "quadro", unit = u.id, to = b.board.quadri[i].cella}
+	for u: UnitaCarte in b.living(team):
+		if u.ap < 1 + Quadri.COSTO: continue
+		for v: Vector2i in b.reachable(u): for i: int in spenti: if v != u.cell and b._vicina(v, b.board.quadri[i].cella) and not _fuoco(b, v): return {type = "move", unit = u.id, to = v}
+	return {}
+
+
+## Con un'azione d'avanzo accanto a un quadro: malconcio e sotto gli occhi del nemico spegne, sano e senza nessuno in vista riaccende.
+func _luce(b: BattagliaTattica, u: UnitaCarte) -> Dictionary:
+	for i in b.quadri_vicini(u):
+		var q: Dictionary = b.board.quadri[i]; var spento := (b.board as TavolaCarte).spenti.has(i); var visti := not b.visible_enemies(team).is_empty()
+		if (not spento and visti and u.hp <= 3 and u.cell in Quadri.caselle(q)) or (spento and not visti and u.hp > 3): return {type = "quadro", unit = u.id, to = q.cella}
+	return {}
+
+
 func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1: continue
 		if u.sangue > 0: return {type = "bandage", unit = u.id}
+		var luce := _luce(b, u)
+		if not luce.is_empty(): return luce
 		if u.ap >= Carte.SFONDA_COSTO:
 			var mete: Array[Vector2i] = []; mete.assign(b.visible_enemies(team).map(func(f: Unit) -> Vector2i: return f.cell) + _last_seen.values())
 			if mete.is_empty(): mete.append(patrol[_leg])
