@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 16:05 - Riparata la build: menu radio nel launcher
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/fix-build-menu-radio`
+- **Cosa e cambiato**: i run Actions 53 (menu 3D vivo) e 55 (menu radio PR #45) si fermavano su `prova_impostazioni.gd`, che cercava il bottone "OPZIONI" in maiuscolo mentre le placche radio si chiamano "Opzioni". La prova ora cerca senza distinguere maiuscole/minuscole: gioco invariato, menu radio come foto B finalmente pubblicabile nel launcher.
+- **File/aree**: `prova-luca/tests/prova_impostazioni.gd`, `MODIFICHE.md`, `AVVISI.md`, `IN-CORSO.md`
+- **Test**: suite completa `crea_build.sh` in locale come GitHub (prova_impostazioni e prova_menu verdi, export Windows riuscito); verifica finale sul run Actions dopo il merge.
+- **Da provare**: dal launcher AGGIORNA ORA: radio come foto, click/frecce sulle sei placche, pannelli, FPS grafica integrata (MANUAL TEST REQUIRED).
+- **Note/rischi**: file Claude area di carico intoccati; note launcher ancora da VERSIONI v0.30 perche VERSIONI.md e prenotato da Claude.
+
 ### 2026-12-23 15:38 - Menu radio militare come foto B
 - **Chi**: Nicholas + Kael (scelta di Nicholas: radio B esattamente come foto, placche selezionabili)
 - **PR/commit**: branch `kael/menu-radio`
