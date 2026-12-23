@@ -299,7 +299,7 @@ func _cade(id: int) -> void:
 	if scena and g == game: p.fine_caduta(); p.visible = _resta(id)
 
 func _arrivato(i: int, n: int, e: Dictionary) -> void:
-	var fine: bool = i == n - 1 and e.hit and pieces[e.target].hp > 0 and pieces[e.target].hp - e.damage <= 0
+	var fine: bool = i == n - 1 and e.get("mortale", false)
 	if decisivo.attivo and i == n - 1: decisivo.colpo(); _ag().suona("impatto_operatore", pieces[e.target].position, rig.goal, -3.0); fine = true
 	_ferito(e, i, n)
 	if fine: _botta[e.target] = _botta.get(e.target, [_arma(battle.get_unit(e.unit).role), Vector3.ZERO]); _abbatti(e.target)
@@ -307,8 +307,9 @@ func _arrivato(i: int, n: int, e: Dictionary) -> void:
 
 func _shot(e: Dictionary) -> void:
 	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game
-	var m := _momento(e.target) if e.hit and b.hp - e.damage <= 0 else 0
-	if e.hit and b.hp - e.damage <= 0: _momenti[e.target] = 0   # deciso adesso, non si tira due volte
+	var mortale: bool = e.hit and b.hp > 0 and b.hp - e.damage <= 0; e = e.duplicate(); e.mortale = mortale   # deciso qui: se il PC rallenta il proiettile arriva quando la vita e gia stata tolta
+	var m := _momento(e.target) if mortale else 0
+	if mortale: _momenti[e.target] = 0   # deciso adesso, non si tira due volte
 	if m > 0: _apri_decisivo(e.target, e.unit, m); a.face(d); await get_tree().create_timer(0.35).timeout; if g != game: return
 	a.face(d); a.pose("aim_m"); rig.look((a.position + b.position) / 2 if from_seen else b.position); await get_tree().create_timer(0.35).timeout
 	var dir := (b.position - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else (0.5 if randf() < 0.5 else -0.5))
@@ -326,7 +327,7 @@ func _shot(e: Dictionary) -> void:
 		if g != game: return   # hanno ricominciato a meta raffica
 	if e.hit:
 		if not _in_caduta.has(e.target): _ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
-		if b.hp - e.damage <= 0 and e.unit / 5 == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
+		if mortale and e.unit / 5 == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
 		elif b.visible: _ag().voce("ferito", e.target, b.position, rig.goal)
 	elif effetti.danni == null:   # con i danni ogni proiettile suona sul materiale che colpisce
 		_ag().impatto("terra" if _ag().mappa != "magazzino" else "cemento", b.position, rig.goal)

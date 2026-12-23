@@ -7,6 +7,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Le gambe cadono come gambe**: ginocchia, anche e caviglie si piegano solo come possono, non si attraversano piu e non girano su se stesse.
 - Niente piu piedi, zaini o armi sotto il pavimento.
 - Cadute piu fluide: chi e a terra si stende piano e si ferma, senza tremare. Il modo di cadere per ogni arma e quello di prima.
+- Corretto: se il PC rallentava, un soldato ancora vivo poteva cadere e sparire. Il gioco usa molta meno memoria.
 
 ## v0.37 - 23/12/2026 - ogni arma uccide a modo suo
 

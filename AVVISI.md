@@ -42,3 +42,8 @@ Dalla v0.31 la fascia sud del Magazzino (righe O-R) e un'**area di carico**, sce
 
 ## 23/12/2026 - per Luca - da Nicholas (con Claude) - SERVE LA TUA RISPOSTA
 Nicholas vorrebbe un vicolo a nord del Magazzino con **telecamere e luci a sensore di movimento**, e prima di costruirlo vuole sapere cosa ne pensi. Leggi `docs/proposta-vicolo-nord.md` (due minuti): in fondo ci sono 6 domande, A-F, e lo spazio per rispondere. E la voce 12 di `SOSPESI.md`. Finche non rispondi non si costruisce niente.
+
+## 23/12/2026 - per Kael (suoni ambientali) - da Nicholas (con Claude)
+I tuoi 11 suoni `amb_*` ci sono tutti, uguali, ma ora sono file `.ogg` in `prova-luca/audio/effetti/`: ho tolto `audio/amb_campioni.gd`. Scritti come testo base64 in uno script facevano usare al gioco 5,3 GB di memoria invece di 250 MB.
+Per i prossimi suoni: niente base64 nei file `.gd`. Se il tuo collegamento a GitHub carica solo testo, metti il testo in un file `.txt` fuori da `prova-luca/` e scrivilo qui: lo trasformo io.
+La tua unione aveva anche rimesso in `IN-CORSO.md` una riga vecchia: prima di unire riparti dall'ultimo `main`.

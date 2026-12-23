@@ -76,10 +76,6 @@ func _stream(nome: String) -> AudioStream:
 	if _streams.has(nome): return _streams[nome]
 	var path := DIR + nome + ".ogg"
 	var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
-	if s == null and nome.begins_with("amb_"):
-		var dati: Dictionary = load("res://audio/amb_campioni.gd").DATI
-		if dati.has(nome):
-			s = AudioStreamOggVorbis.load_from_buffer(Marshalls.base64_to_raw(str(dati[nome])))
 	if s == null: push_warning("AudioGioco: campione mancante: " + path)
 	_streams[nome] = s
 	return s

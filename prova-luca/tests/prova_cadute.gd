@@ -85,6 +85,6 @@ func _run() -> void:
 	for x in [[1, Vector2i(16, 6)], [8, Vector2i(16, 9)]]: g.battle.units[x[0]].cell = x[1]; g.pieces[x[0]].cell = x[1]; g.pieces[x[0]].position = Mappa.at(x[1]); g.pieces[x[0]].visible = true
 	var e := {type = "shot", unit = 1, target = 8, hit = true, damage = 1, absorbed = 0, seen_by = [0, 1]}; var v: Pedina = g.pieces[8]
 	g._ferito(e, 0, 3); ok("ogni proiettile si sente", v.corpo != null and not v.corpo.morto and v.corpo._dir.z > 0.9)
-	g.battle.units[8].hp = 0; v.hp = 1; g._arrivato(2, 3, e); ok("cade quando arriva l'ultimo", v.posa == "morto" and v.corpo.morto and v.corpo.modo.spinta == Corpo.MODI.leggera.spinta); await g._cade(8); ok("una volta sola, poi si va avanti", not g._in_caduta.has(8) and g._botta.is_empty())
+	v.hp = 2; g._arrivato(2, 3, e); ok("se il proiettile arriva tardi, chi ha ancora vita resta in piedi", v.posa != "morto"); e.mortale = true; g.battle.units[8].hp = 0; v.hp = 1; g._arrivato(2, 3, e); ok("cade quando arriva l'ultimo", v.posa == "morto" and v.corpo.morto and v.corpo.modo.spinta == Corpo.MODI.leggera.spinta); await g._cade(8); ok("una volta sola, poi si va avanti", not g._in_caduta.has(8) and g._botta.is_empty())
 	g.pieces[1].visible = false; g.pieces[7].visible = true; g.pieces[7].corpo = null; e.target = 7; g._ferito(e, 0, 3); var suo: Pedina = g.pieces[7]; ok("dal buio: cade all'indietro rispetto a se", suo.corpo._dir.is_equal_approx(Vector3(-sin(suo._yaw), 0, -cos(suo._yaw))))
 	g.free(); print("ERRORI ", bad); quit(bad)

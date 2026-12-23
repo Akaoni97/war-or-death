@@ -23,11 +23,22 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 20:05 - Le gambe nelle cadute (v0.38)
+**Chi:** Nicholas (con Claude)
+**Perche:** Nicholas: le gambe svolazzavano, si giravano fra loro e finivano sotto il pavimento.
+- `operatori/corpo.gd`: anche, ginocchia e caviglie con limiti veri, gambe con uno spessore, punta del piede, contraccolpo sul busto, attrito nei giunti. Un corpo morto non puo guadagnare energia, quindi non trema e non scivola da solo. A terra si assesta e si ferma in 2-3 secondi.
+- `operatori/scheletro.gd`: la gamba disegnata segue il bacino senza ribaltarsi; `sagoma()` misura zaini e borse di ogni modello per tenerli sopra il pavimento.
+- `tests/prova_cadute.gd`: controlla distanza fra le gambe, scatti, pavimento e tremolio per ogni arma.
+- **Bug della v0.37 corretto** (`partita/partita.gd`): se il PC rallentava, l'ultimo proiettile arrivava dopo che la vita era gia scesa e un soldato vivo cadeva e spariva. Ora chi muore si decide all'inizio dello sparo.
+- **Memoria** (`audio/`, area di Kael): `amb_campioni.gd` teneva i suoni come testo in 8.000 pezzi e il gioco usava **5,3 GB** invece di 250 MB. Gli stessi suoni, byte per byte, ora sono 11 file `effetti/amb_*.ogg`; volumi ed eventi non toccati.
+- **Da provare a mano**: FPS su grafica integrata, eseguibile Windows, cadute su Cittadina e Tavola a occhio.
+- La riga di prenotazione delle cadute v0.37 era tornata in `IN-CORSO.md` con un'unione: tolta.
+
 ### 2026-12-23 19:33 - Strato ambientale vivo: pioggia, tuoni, corvi, guerra lontana
 **Per:** Nicholas ("Vai" allo strato ambientale piu vivo)
 - **Chi**: Nicholas + Kael
 - **Cosa e cambiato**: in partita pioggia leggera in loop (tetto/lamiere nel Magazzino, asfalto in Citta/Cittadina), neon che ronza nel Magazzino, eventi rari ogni 22-48 s: tuono lontano, corvo, raffica, gocce, scricchiolio struttura, spari/artiglieria lontani molto bassi, sirena lontanissima rara. Ducking sotto gli spari, volumi bassi.
-- **File/aree**: `prova-luca/audio/audio_gioco.gd`, `amb_campioni.gd` (11 campioni CC0 base64), `tests/prova_audio.gd`, `docs/CREDITI-AUDIO.md`
+- **File/aree**: `prova-luca/audio/audio_gioco.gd`, `amb_campioni.gd` (11 campioni CC0 base64, poi diventati file .ogg), `tests/prova_audio.gd`, `docs/CREDITI-AUDIO.md`
 - **Test**: prova_audio OK (pioggia/neon loop, evento, cambio mappa); suite completa in CI
 - **Da provare**: ascolto Nicholas/Luca, mix pioggia/eventi sotto musica e spari
 - **Note/rischi**: derivati dichiarati in CREDITI-AUDIO; ascolto MANUAL TEST REQUIRED
