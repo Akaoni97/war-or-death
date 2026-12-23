@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael (Nicholas) | Terza mappa tavola tecnica 60x60: nuovi `prova-luca/mappe/mappa_tavola.gd`, `prova-luca/tests/prova_mappa_tavola.gd`; integrazione selezione/docs solo quando area libera | kael/mappa-tavola-tecnica | In corso 22/12/2026 | Tavola tecnica Nicholas: cittadina 150x150, piazza/chiesa, commerciale, residenziale, checkpoint |
 
 ## Decisioni prese
 

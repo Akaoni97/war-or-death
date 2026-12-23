@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 00:01 - Terza mappa: cittadina dalla tavola tecnica (v0.23)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #39, branch `kael/mappa-tavola-tecnica`
+- **Cosa e cambiato**: terza mappa giocabile 60x60 dalla tavola tecnica di Nicholas: cittadina 150x150 m (casella 2,5 m), viale 10 m, secondarie 7,5 m, vicoli 2,5 m, piazza con chiesa in rovina, commerciale, residenziale, posti di blocco, crateri, carro/camion/auto in proporzione. Dal menu di pausa si gira Magazzino -> Citta distrutta -> Cittadina (tavola tecnica); scelta salvata. Magazzino e Citta 48x36 invariate.
+- **File/aree**: nuovi `prova-luca/mappe/mappa_tavola.gd`, `prova-luca/tests/prova_mappa_tavola.gd`; agganci `mappe/mappa.gd` (crea), `partita/partita.gd` (giro mappe in pausa), `carte/carte.gd` + `VERSIONI.md` v0.23
+- **Test**: tutte le 17 prove automatiche OK (prova_comandi esclusa, vuole finestra vera); prova_mappa_tavola ERRORI 0: collegamento totale, simmetria rotazionale, 12 casse, linee di tiro max 20 caselle = 50 m, 12 partite CPU vs CPU 6-6, round medio 17,4, scelta CPU piu lenta 105 ms. Screenshot guardato.
+- **Da provare**: playtest Nicholas/Luca sulla cittadina: leggibilita, tempi di contatto, numeri, FPS grafica integrata con mappa 60x60 (MANUAL TEST REQUIRED).
+- **Note/rischi**: nebbia calcolata entro raggio 18 caselle come sulla citta, per performance. Selezione mappa nel menu principale da agganciare in futuro (ora in pausa, come la citta).
+
 ### 2026-12-22 22:45 - Il magazzino vissuto (v0.22)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/magazzino-dettagli`
