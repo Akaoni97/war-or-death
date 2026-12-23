@@ -64,6 +64,7 @@ static func persi(nome: String, m: Mesh, da: int, a: int) -> Array:
 	for i in s.box.size():
 		var b: AABB = s.box[i]
 		if prima[i] == null or dopo[i] != null or b.size.length() < 0.2 or b.size[b.size.max_axis_index()] > 0.7 or s.colore[i].is_equal_approx(NASTRO): continue
+		if nome == "p_frutta_m" and b.size.y < 0.2: continue   # la frutta e un mucchio solo: volerebbe via come un blocco
 		out.append([prima[i] * b, s.colore[i]])
 	return out
 
