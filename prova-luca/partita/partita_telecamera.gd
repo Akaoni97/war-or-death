@@ -103,7 +103,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 
 func _build_ui() -> void:
 	super()
-	if not Vista.ATTIVA or Battle.IN_SQUADRA < 6: return
+	if not Vista.ATTIVA: return
 	var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.pressed.connect(_tasto.bind(TELECAMERA)); b.draw.connect(_disegna_tasto.bind(TELECAMERA)); b.mouse_entered.connect(_spiega_tasto.bind(TELECAMERA)); b.mouse_exited.connect(_refresh)
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	_place(b, 1, 1, _posto_tasto(5)); tasti.append(b); ui.move_child(cover, -1)
@@ -124,6 +124,7 @@ func _spiega_tasto(i: int) -> void:
 
 func _refresh() -> void:
 	super()
+	if tasti.size() > TELECAMERA and battle != null: tasti[TELECAMERA].visible = squadre.is_empty() or Unit.Role.SCOUT in squadre[viewer]
 	if _t() == null or _scelto() == null or not _my_turn(): return
 	if fase == Fase.NIENTE:
 		match _azione(hover).get("type", ""):

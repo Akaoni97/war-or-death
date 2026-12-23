@@ -88,7 +88,7 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	su.draw_texture_rect(ritratto(d.ruolo, d.squadra), Rect2(Vector2(7, 7) * k, Vector2(286, 410) * k), false, luce); su.draw_texture_rect(CORNICE, r, false, luce)
 	su.draw_rect(Rect2(8 * k, mis.y - 12 * k, 284 * k, 6 * k), c)
 	# tasto da premere, azioni rimaste
-	su.draw_rect(Rect2(8 * k, 8 * k, 50 * k, 50 * k), Color(0, 0, 0, 0.62)); centro(su, TITOLI, str(d.numero), Vector2(33, 47) * k, roundi(38 * k), CHIARO if d.scelto else GRIGIO, 3)
+	if str(d.numero) != "": su.draw_rect(Rect2(8 * k, 8 * k, 50 * k, 50 * k), Color(0, 0, 0, 0.62)); centro(su, TITOLI, str(d.numero), Vector2(33, 47) * k, roundi(38 * k), CHIARO if d.scelto else GRIGIO, 3)
 	if vivo: for i in Unit.MAX_AP: tacca(su, Rect2(Vector2(252 - i * 46, 18) * k, Vector2(40, 22) * k), AZIONE if i < d.azioni else Color(0, 0, 0, 0.62))
 	# carte in mano: una linguetta per carta, col colore del tipo
 	for i in d.carte_max:

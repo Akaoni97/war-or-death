@@ -33,15 +33,21 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Il computer segue le stesse regole. In 120 partite tra computer durata ed equilibrio restano quelli di prima.
 - Per toglierla: `ATTIVA = false` in `carte/vista.gd`. Per renderla gratis: `GUARDA_COSTO = 0`.
 
+**La squadra** (v0.41, richiesta di Luca)
+
+- Dopo la mappa si scelgono 5 operatori dalla libreria (`operatori/libreria.gd`), senza doppioni. L'ordine e quello dei posti in campo.
+- Il computer ne pesca 5 a caso dalla stessa libreria.
+- Operatore nuovo: le istruzioni sono in cima a `operatori/libreria.gd`. Quanti per squadra: `IN_SQUADRA` in `regole/battle.gd`.
+
 **L'Esploratore e la telecamera** (v0.40, scelta di Luca, in prova)
 
-- Sesto soldato di ogni squadra: vita 5, movimento 4, gittata 3. Porta una telecamera, una sola.
+- Dalla v0.41 si sceglie dalla libreria, come gli altri. Vita 5, movimento 4, gittata 3. Porta una telecamera, una sola.
 - **TELECAMERA** (T, 1 azione): si sceglie una casella libera accanto, poi da che parte guarda (otto versi). Vede un cono di 90 gradi fino a 8 caselle; muri e fumo la fermano.
 - È come un omino fermo che guarda: apre la nebbia e mostra chi passa. Non spara e non fa scattare la guardia. Per sparare a chi vede lei, un soldato deve avere la sua linea libera e la gittata.
 - Resta accesa anche se l'Esploratore cade. Non blocca il passaggio.
 - L'Esploratore accanto la riprende con 1 azione e la può rimettere altrove.
 - Il nemico la vede solo se qualcuno la guarda. La distrugge con un tiro (75%, al posto del tiro del turno) o con granate e barili, anche propri. Distrutta è persa per tutta la partita.
-- Numeri in `carte/telecamera.gd`. Per togliere soldato e telecamera: `IN_SQUADRA = 5` in `regole/battle.gd`.
+- Numeri in `carte/telecamera.gd`. Per togliere soldato e telecamera: via la sua riga da `operatori/libreria.gd`.
 
 **Combattimento** (v0.20, scelte di Luca)
 

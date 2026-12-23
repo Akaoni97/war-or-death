@@ -1,0 +1,145 @@
+class_name SelezioneSquadra
+extends ColorRect
+## Prima della partita: in alto la squadra, sotto la libreria degli operatori (Luca, 23/12/2026).
+## Click su un operatore = entra nel primo posto libero; click su chi e gia in squadra = esce. Si parte a squadra piena.
+
+signal pronta
+signal indietro
+
+const COLONNE := 10
+const CASELLE := 20            # la griglia mostra almeno questi posti: quelli vuoti aspettano operatori nuovi
+const GRANDE := Vector2(150, 212)
+const PICCOLA := Vector2(118, 167)
+
+var squadra: Array = []        # per posto: ruolo, o -1 se vuoto
+var posti: Array[Button] = []
+var griglia: Array[Button] = []
+var inizia := Button.new()
+var btn_indietro := Button.new()
+var _modo := Label.new()
+var _nome := Label.new()
+var _testo := Label.new()
+var _guarda := -1              # ruolo sotto il mouse
+
+
+func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
+
+
+func _init() -> void:
+	visible = false; color = Color(0.012, 0.012, 0.01, 0.9); theme = Stile.tema(); z_index = 20
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var centro := CenterContainer.new(); centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(centro)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); centro.add_child(v)
+	_riga(v, Label.new(), "SCEGLI LA SQUADRA", 40, Stile.ORO, true); _riga(v, _modo, "", 17, Stile.GRIGIO)
+	var su := HBoxContainer.new(); su.alignment = BoxContainer.ALIGNMENT_CENTER; su.add_theme_constant_override("separation", 14); v.add_child(su)
+	for i in Battle.IN_SQUADRA: posti.append(_casella(su, GRANDE, _disegna_posto.bind(i), _togli.bind(i), func() -> int: return squadra[i] if i < squadra.size() else -1))
+	_riga(v, _nome, "", 20, Stile.CHIARO, true); _riga(v, _testo, "", 17, Stile.GRIGIO)
+	var scorri := ScrollContainer.new(); scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scorri.follow_focus = true; v.add_child(scorri)
+	scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, 2 * (PICCOLA.y + 10) + 4)
+	var g := GridContainer.new(); g.columns = COLONNE; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); scorri.add_child(g)
+	for i in maxi(CASELLE, ceili(Libreria.ELENCO.size() / float(COLONNE)) * COLONNE):
+		var pieno := i < Libreria.ELENCO.size(); var b := _casella(g, PICCOLA, _disegna_libreria.bind(i), _scegli.bind(i), func() -> int: return Libreria.ELENCO[i].ruolo if pieno else -1)
+		b.disabled = not pieno; b.focus_mode = Control.FOCUS_ALL if pieno else Control.FOCUS_NONE
+		griglia.append(b)
+	var giu := HBoxContainer.new(); giu.alignment = BoxContainer.ALIGNMENT_CENTER; giu.add_theme_constant_override("separation", 16); v.add_child(giu)
+	for x in [[btn_indietro, "INDIETRO", _indietro, 240], [inizia, "INIZIA", _via, 420]]:
+		var b: Button = x[0]; b.text = x[1]; b.custom_minimum_size = Vector2(x[3], 54); b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 22); b.pressed.connect(x[2]); giu.add_child(b)
+		b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), Stile.ORO))
+
+
+func _riga(v: Node, l: Label, t: String, corpo: int, c: Color, titolo := false) -> void:
+	l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c)
+	if titolo: l.add_theme_font_override("font", Stile.TITOLI)
+	v.add_child(l)
+
+
+## ruolo: chi c'e in quella casella adesso, per la descrizione.
+func _casella(su: Node, mis: Vector2, disegna: Callable, premi: Callable, ruolo: Callable) -> Button:
+	var b := Button.new(); b.custom_minimum_size = mis; b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for k in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
+	b.draw.connect(disegna); b.pressed.connect(premi)
+	b.mouse_entered.connect(func() -> void: _mostra(ruolo.call())); b.mouse_exited.connect(func() -> void: _mostra(-1))
+	b.focus_entered.connect(func() -> void: _mostra(ruolo.call()))
+	su.add_child(b); return b
+
+
+# --- scelta
+
+func apri(modo: String) -> void:
+	_modo.text = modo; squadra = Libreria.ricorda(); visible = true; _mostra(-1); inizia.grab_focus()
+
+
+func piena() -> bool: return Libreria.valida(squadra)
+
+
+func _scegli(i: int) -> void:
+	var r: int = Libreria.ELENCO[i].ruolo; var dove := squadra.find(r)
+	if dove >= 0: _togli(dove); return
+	dove = squadra.find(-1)
+	if dove < 0: _mostra(r); _testo.text = "Squadra piena: prima togli qualcuno."; _testo.add_theme_color_override("font_color", Stile.POCA); return
+	squadra[dove] = r
+	if _ag(): _ag().ui_click()
+	_mostra(r)
+
+
+func _togli(posto: int) -> void:
+	if squadra[posto] < 0: return
+	squadra[posto] = -1
+	if _ag(): _ag().ui_click()
+	_mostra(-1)
+
+
+func _via() -> void:
+	if not piena(): return
+	if _ag(): _ag().ui_click()
+	Libreria.scegli(squadra); visible = false; pronta.emit()
+
+
+func _indietro() -> void:
+	if _ag(): _ag().ui_click()
+	visible = false; indietro.emit()
+
+
+func _input(ev: InputEvent) -> void:
+	if visible and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE: _indietro(); get_viewport().set_input_as_handled()
+
+
+# --- disegno
+
+func _mostra(ruolo: int) -> void:
+	_guarda = ruolo; var mancano := squadra.count(-1); inizia.disabled = not piena(); _testo.add_theme_color_override("font_color", Stile.GRIGIO)
+	if ruolo >= 0:
+		var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0)
+		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo], Unit.REACH[ruolo]]; _testo.text = Libreria.voce(ruolo).fa
+	else:
+		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo."
+	for b in posti + griglia: b.queue_redraw()
+
+
+func _dati(ruolo: int, b: Button, numero: String) -> Dictionary:
+	var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0); var vita: int = UnitaCarte.VITA[ruolo]
+	return {ruolo = ruolo, squadra = 0, numero = numero, nome = Libreria.NOMI[ruolo], vita = vita, vita_max = vita, scudo = scudo, azioni = Unit.MAX_AP, scelto = false, sopra = b.is_hovered() or b.has_focus(), nota = "", nota_colore = Stile.AZIONE, carte = [], carte_max = 0}
+
+
+func _disegna_posto(i: int) -> void:
+	var b := posti[i]
+	if i >= squadra.size(): return
+	if squadra[i] >= 0: Stile.operatore(b, b.size, _dati(squadra[i], b, str(i + 1))); return
+	_vuota(b, str(i + 1), "LIBERO", Color(Stile.ORO, 0.7))
+
+
+func _disegna_libreria(i: int) -> void:
+	var b := griglia[i]
+	if i >= Libreria.ELENCO.size(): _vuota(b, "?", "", Color(0.42, 0.45, 0.48, 0.3)); return
+	var r: int = Libreria.ELENCO[i].ruolo; var d := _dati(r, b, ""); var dove := squadra.find(r)
+	if dove >= 0: d.velo = true; d.numero = str(dove + 1); d.nota = "IN SQUADRA"
+	Stile.operatore(b, b.size, d)
+
+
+func _vuota(b: Button, segno: String, sotto: String, c: Color) -> void:
+	var r := Rect2(Vector2.ZERO, b.size).grow(-3); b.draw_rect(r, Color(Stile.FONDO, 0.8)); b.draw_rect(r, c, false, 1.5)
+	Stile.centro(b, Stile.TITOLI, segno, b.size * Vector2(0.5, 0.56), roundi(b.size.x * 0.34), c)
+	if sotto != "": Stile.centro(b, Stile.PIANO, sotto, b.size * Vector2(0.5, 0.78), 15, c)

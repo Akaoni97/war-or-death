@@ -23,10 +23,11 @@ const HIT_CHANCE := 75
 const DAMAGE := 2
 const DAMAGE_COVERED := 1
 const MAX_ROUNDS := 15
+## La squadra di serie. Quella scelta sta in operatori/libreria.gd.
 const SQUAD: Array[Unit.Role] = [Unit.Role.MEDIC, Unit.Role.ASSAULT, Unit.Role.ENGINEER,
-	Unit.Role.HEAVY, Unit.Role.SNIPER, Unit.Role.SCOUT]
-## Soldati per squadra. Con 5 l'Esploratore (e la sua telecamera) esce dal gioco: basta cambiare questo numero.
-const IN_SQUADRA := 6
+	Unit.Role.HEAVY, Unit.Role.SNIPER]
+## Soldati per squadra, da 1 a 6. Con 6 serve un ruolo in piu in SQUAD.
+const IN_SQUADRA := 5
 
 var board: Board
 var units: Array[Unit] = []
@@ -61,7 +62,7 @@ static func first_slice(rng_seed: int, first_team := 0) -> Battle:
 	return Battle.new(Board.first_slice(), squad_units, rng_seed, first_team)
 
 
-## I numeri dei soldati: 0-4 blu, 5-9 rossi, poi il sesto blu (10) e il sesto rosso (11).
+## I numeri dei soldati: 0-4 blu, 5-9 rossi. Con sei per squadra il sesto blu e il 10, il sesto rosso l'11.
 static func lato(id: int) -> int: return id / 5 if id < 10 else id % 2
 static func posto(id: int) -> int: return id % 5 if id < 10 else id / 2
 static func numero(team: int, quale: int) -> int: return team * 5 + quale if quale < 5 else quale * 2 + team

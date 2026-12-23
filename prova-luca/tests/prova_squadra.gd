@@ -1,0 +1,63 @@
+extends SceneTree
+## Libreria degli operatori e scelta della squadra, fino alla partita. Argomento facoltativo: cartella per le immagini.
+var bad := 0; var out := ""
+const R := Unit.Role
+func ok(n: String, v: bool) -> void:
+	print("OK      " if v else "ERRORE  ", n)
+	if not v: bad += 1
+func snap(n: String) -> void:
+	if out == "": return
+	for i in 20: await process_frame
+	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("%s/%s.png" % [out, n])
+func casella(s: SelezioneSquadra, ruolo: int) -> Button: return s.griglia[range(Libreria.ELENCO.size()).filter(func(i: int) -> bool: return Libreria.ELENCO[i].ruolo == ruolo)[0]]
+func clic(b: Control) -> void:
+	var p := b.get_global_rect().get_center(); var m := InputEventMouseMotion.new(); m.position = p; m.global_position = p; root.push_input(m, true); await process_frame
+	for giu in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = giu; e.position = p; e.global_position = p; root.push_input(e, true); await process_frame
+
+func _init() -> void: _run()
+func _run() -> void:
+	var a := OS.get_cmdline_user_args(); out = a[0] if a.size() > 0 else ""; await process_frame
+	Libreria.file = "user://prova_squadra.cfg"; Mappa.file = "user://prova_squadra_mappa.cfg"; Impostazioni.percorso = "user://prova_impostazioni.cfg"
+	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	# la libreria e completa
+	for v in Libreria.ELENCO: ok("%s: numeri, modello, ritratti, testo" % v.nome, Unit.MOVE.has(v.ruolo) and Unit.REACH.has(v.ruolo) and UnitaCarte.VITA.has(v.ruolo) and Libreria.NOMI[v.ruolo] == v.nome and v.fa != "" and Stile.ritratto(v.ruolo, 0) != null and Stile.ritratto(v.ruolo, 1) != null and ResourceLoader.exists("res://operatori/modelli/%s_m.res" % Pedina.FILES[v.ruolo]))
+	ok("squadra di serie giusta, nessun doppione", Libreria.valida(Battle.SQUAD) and not Libreria.valida([R.MEDIC, R.MEDIC, R.HEAVY, R.SNIPER, R.SCOUT]) and not Libreria.valida([R.MEDIC]))
+	var sempre := true; var usciti := {}
+	for i in 100: var s := Libreria.a_caso(); sempre = sempre and Libreria.valida(s); for r in s: usciti[r] = true
+	ok("avversario a caso: sempre valido, prima o poi escono tutti", sempre and usciti.size() == Libreria.ELENCO.size())
+	var c := ConfigFile.new(); c.set_value("squadra", "operatori", ["Medico", "Fantasma"]); c.save(Libreria.file); ok("file rovinato: squadra di serie", Libreria.ricorda() == Array(Battle.SQUAD))
+	# il computer gioca con qualunque squadra: partite intere, senza errori
+	var P := preload("res://partita/partita_carte.gd"); var m := Mappa.new(); m.build_rules(); var finite := 0
+	for k in 4:
+		var schiere := [Libreria.a_caso(), Libreria.a_caso()]; var b := P.crea(TavolaCarte.da(m.board), 900 + k, m.partenze, Carte.CASSE, schiere); var cpu := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var passi := 0
+		while not b.is_over and passi < 6000:
+			passi += 1
+			if b.apply(cpu[b.current_team].choose(b)).is_empty(): break
+		finite += int(b.is_over and range(10).all(func(i: int) -> bool: return b.units[i].role == schiere[Battle.lato(i)][Battle.posto(i)]))
+	m.free(); ok("4 partite del computer con squadre a caso, tutte finite", finite == 4)
+	# dal menu: mappa, squadra, partita
+	var menu: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(menu); await process_frame; await process_frame
+	menu.first_btn.pressed.emit(); menu.selezione.carte[0].pressed.emit(); await process_frame; await process_frame
+	var s: SelezioneSquadra = menu.squadra; ok("dopo la mappa si sceglie la squadra, gia pronta", s.visible and s.piena() and not s.inizia.disabled and s.posti.size() == Battle.IN_SQUADRA and s.griglia.size() >= 20); await snap("1_squadra")
+	var schermo := Rect2(Vector2.ZERO, root.get_visible_rect().size); ok("tutto dentro lo schermo", (s.posti + s.griglia + [s.inizia, s.btn_indietro]).all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect())))
+	await clic(casella(s, R.SCOUT)); ok("squadra piena: non entra e lo dice", not R.SCOUT in s.squadra and "piena" in s._testo.text)
+	await clic(casella(s, R.ENGINEER)); ok("click su chi c'e: esce, non si parte", s.squadra[2] == -1 and s.inizia.disabled); await clic(s.posti[0]); ok("si toglie anche dall'alto", s.squadra[0] == -1); await snap("2_mancano")
+	s._via(); ok("incompleta non parte", s.visible)
+	await clic(casella(s, R.SCOUT)); ok("entra nel primo posto libero: " + s._nome.text, s.squadra[0] == R.SCOUT and "ESPLORATORE" in s._nome.text); await clic(casella(s, R.MEDIC)); ok("di nuovo piena", s.piena()); await snap("3_con_esploratore")
+	await clic(s.griglia[-1]); ok("le caselle vuote non fanno niente", s.piena())
+	s.btn_indietro.pressed.emit(); ok("indietro: di nuovo la mappa, niente salvato", menu.selezione.visible and not s.visible and Libreria.ricorda() == Array(Battle.SQUAD))
+	menu.selezione.carte[0].pressed.emit(); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT)); s.inizia.pressed.emit()
+	for i in 6: await process_frame
+	menu.queue_free(); await process_frame
+	var voluta := [R.SCOUT, R.ASSAULT, R.ENGINEER, R.HEAVY, R.SNIPER]; var g := current_scene
+	ok("si gioca con quella squadra", g != null and g.battle != null and range(5).all(func(i: int) -> bool: return g.battle.units[i].role == voluta[i] and g._scheda(g.battle.units[i]).nome == Libreria.NOMI[voluta[i]]))
+	ok("modelli uguali alle regole", g.pieces.all(func(p: Pedina) -> bool: return p.fig.mesh.resource_path.get_file() == Pedina.FILES[g.battle.units[p.unit_id].role] + "_m.res"))
+	ok("avversario valido, pescato dalla libreria", Libreria.sorteggio and Libreria.valida(g.battle.units.slice(5).map(func(u: Unit) -> int: return u.role)))
+	ok("scelta ricordata", Libreria.ricorda() == voluta); await snap("4_partita")
+	# a fine partita si cambia senza passare dal menu
+	g.battle.is_over = true; g._menu("VITTORIA", ""); await process_frame; var cambia: Array = g.cover_box.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Cambia squadra"); ok("a fine partita: Cambia squadra", cambia.size() == 1)
+	await process_frame; ok("i bottoni di fine partita stanno nello schermo", cambia[0].get_parent().get_children().all(func(b: Control) -> bool: return schermo.encloses(b.get_global_rect())))
+	cambia[0].pressed.emit(); await process_frame; var s2: SelezioneSquadra = g.scelta_squadra; ok("si apre con l'ultima", s2.visible and s2.squadra == voluta); await clic(s2.posti[0]); await clic(casella(s2, R.MEDIC)); s2.inizia.pressed.emit(); await process_frame
+	ok("e riparte con la nuova", g.battle.units[0].role == R.MEDIC and not g.cover.visible and not g.battle.is_over and not g.tasti[4].visible)
+	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	print("ERRORI ", bad); quit(bad)

@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Claude (Luca) | Colpo passante di Assalto, Pesante e Cecchino: nuovo `prova-luca/carte/passante.gd`; `carte/battaglia_tattica.gd`, `carte/cpu_tattica.gd`. Le poche righe in `partita/partita_tattica.gd` e la prova solo d'accordo con chi li ha prenotati | `claude/amazing-edison-mypmc6` | in corso | Richiesta di Luca |
-| Claude (Luca) | Libreria operatori e scelta della squadra: nuovi `prova-luca/operatori/libreria.gd`, `interfaccia/selezione_squadra.gd`, `tests/prova_squadra.gd`; `interfaccia/menu.gd`; `partita/*.gd`; `regole/battle.gd`; `carte/telecamera.gd`, `carte.gd`; `tests/`; `VERSIONI.md`, `CARTE.md`, `LEGGIMI.md` | `claude/charming-dirac-g4dx0m` | in corso | v0.41 |
 
 
 ## Decisioni prese

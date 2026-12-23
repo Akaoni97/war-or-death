@@ -152,6 +152,7 @@ var panel_body: VBoxContainer
 var first_btn: Button
 var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
 var selezione := SelezioneMappa.new() ## scelta mappa prima di DeathMatch e Cooperativa Locale
+var squadra := SelezioneSquadra.new() ## poi la squadra
 var _modo_partenza := "" ## "deathmatch" o "coop": cosa parte dopo la carta mappa
 var _nomi_coop: Array[String] = []
 var impostazioni := Impostazioni.new()
@@ -315,8 +316,11 @@ func _build_ui() -> void:
 	ui.add_child(nomi)
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
 	ui.add_child(selezione)
-	selezione.scelta.connect(_parti)
+	selezione.scelta.connect(func(_id: String) -> void: squadra.apri(selezione._modo.text))
 	selezione.indietro.connect(_torna_da_selezione)
+	ui.add_child(squadra)
+	squadra.pronta.connect(_parti)
+	squadra.indietro.connect(func() -> void: selezione.apri(selezione._modo.text))
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	get_viewport().size_changed.connect(_layout)
@@ -389,7 +393,7 @@ func _body_text(t: String) -> void:
 
 func _show_coop() -> void:
 	_open_panel("COOPERATIVA")
-	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e sei.")
+	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_button("Cooperativa Locale", panel_body, nomi.apri)
 	var online := _button("Cooperativa Online   ·   IN ARRIVO", panel_body, func() -> void: pass)
 	online.disabled = true
@@ -397,7 +401,7 @@ func _show_coop() -> void:
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
-	_body_text("Comandi la tua squadra di 6 operatori: Assalto, Medico, Pesante, Cecchino, Genio ed Esploratore. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno, 75% di colpire).")
+	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario pesca i suoi dalla stessa. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno, 75%% di colpire)." % Battle.IN_SQUADRA)
 	_body_text("Le coperture dimezzano il danno. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
 	_body_text("VISTA: un soldato vede solo davanti, nella direzione in cui ha camminato, piu chi gli e addosso. Il ventaglio a terra mostra dove guarda. GUARDATI ATTORNO (V, 1 azione) gli fa vedere tutto intorno finche resta li. Se ti sparano dal buio, un ? segna da dove.")
 	_body_text("TELECAMERA (T, 1 azione, solo l'Esploratore): si mette nella casella accanto e si sceglie da che parte guarda. Vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, e non spara. Ne ha una sola: da accanto la riprende con 1 azione, se il nemico la distrugge e persa. Si distrugge con un tiro (75%) o con un'esplosione.")
@@ -410,7 +414,7 @@ func _show_help() -> void:
 	_body_text("RUMORE: chi si muove due volte nello stesso turno si fa sentire entro %d caselle. ZAINI: chi cade lascia le sue carte, 1 azione per prenderne una." % Carte.RUMORE_RAGGIO)
 	_body_text("ARMA SPECIALE: dal round %d, una sola, al centro. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
-	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e sei.")
+	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
@@ -467,14 +471,14 @@ func _show_credits() -> void:
 
 
 ## DeathMatch e Cooperativa Locale passano dalla scelta della mappa:
-## click su una carta (o CASUALE) e la modalita parte subito su quella mappa.
+## click su una carta (o CASUALE), poi si sceglie la squadra e si parte.
 func _apri_selezione(modo: String) -> void:
 	_modo_partenza = modo
 	panel.visible = false
 	selezione.apri("DEATHMATCH  ·  tu contro il computer" if modo == "deathmatch" else "COOPERATIVA LOCALE  ·  in due contro il computer")
 
 
-func _parti(_id_mappa: String) -> void:
+func _parti() -> void:
 	if _modo_partenza == "coop":
 		Musica.vai_coop(_nomi_coop)
 	else:

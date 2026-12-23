@@ -3,8 +3,8 @@ extends ColorRect
 ## Selezione mappa prima della partita (Nicholas, 23/12/2026): DeathMatch e
 ## Cooperativa Locale aprono questa schermata sul tavolo di guerra, tre carte
 ## grandi con anteprima vera, nome, grandezza e descrizione tattica.
-## Click (o frecce + Invio) su una carta parte subito su quella mappa;
-## CASUALE ne sceglie una delle tre e parte. L'ultima scelta resta salvata
+## Click (o frecce + Invio) su una carta la sceglie, poi viene la squadra (selezione_squadra.gd);
+## CASUALE ne sceglie una delle tre. L'ultima scelta resta salvata
 ## (Mappa.imposta_scelta, lo stesso posto del cambio mappa in pausa ESC)
 ## e alla riapertura e evidenziata col fuoco gia sopra.
 
@@ -75,7 +75,7 @@ func _ready() -> void:
 	btn_casuale.custom_minimum_size = Vector2(560, 62)
 	_bottone(btn_indietro, "INDIETRO", piede, _indietro, false)
 	btn_indietro.custom_minimum_size = Vector2(240, 62)
-	var aiuto := _testo(v, "Click su una carta e si parte  ·  Frecce + Invio da tastiera  ·  Esc indietro", 15, Color(KHAKI, 0.8))
+	var aiuto := _testo(v, "Click su una carta, poi scegli la squadra  ·  Frecce + Invio da tastiera  ·  Esc indietro", 15, Color(KHAKI, 0.8))
 	aiuto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in carte.size():
 		carte[i].focus_neighbor_left = carte[i].get_path_to(carte[maxi(i - 1, 0)])

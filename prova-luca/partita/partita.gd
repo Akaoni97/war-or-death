@@ -3,7 +3,7 @@ extends Node3D
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## PROTOTIPO GIOCABILE. Le regole sono quelle della repo (battle.gd, board.gd, unit.gd): qui ci sono solo comandi e scena.
-const NAMES := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore"}
+const NAMES := Libreria.NOMI
 const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7), Vector2i(1, 11)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6), Vector2i(21, 12)]]
 const TEAM := ["BLU", "ROSSO"]
 var map := Mappa.crea()
@@ -37,11 +37,13 @@ var select_ring := MeshInstance3D.new()
 var impostazioni := Impostazioni.new()
 var decisivo := ColpoDecisivo.new()
 var cronaca := Cronaca.new()
+var squadre: Array = []         # ruoli delle due squadre, posto per posto (Libreria)
+var scelta_squadra := SelezioneSquadra.new()
 var sangue := Sangue.new()
 
-static func make_battle(board: Board, sd: int, partenze: Array = START) -> Battle:
+static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> Battle:
 	var us: Array[Unit] = []
-	for id in Battle.IN_SQUADRA * 2: us.append(Unit.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
+	for id in Battle.IN_SQUADRA * 2: us.append(Unit.new(id, Battle.lato(id), schiere[Battle.lato(id)][Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
 	return Battle.new(board, us, sd)
 
 static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
@@ -70,7 +72,7 @@ func start(vs_cpu: bool) -> void:
 	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
 	game += 1; _botta.clear(); _momenti.clear(); _in_caduta.clear(); effetti.pulisci(); sangue.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
-	pieces.clear(); battle = make_battle(map.board, randi(), map.partenze); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = 0
+	pieces.clear(); squadre = Libreria.squadre(); battle = make_battle(map.board, randi(), map.partenze, squadre); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = 0
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
 		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); pieces.append(p)
@@ -437,23 +439,24 @@ func _draw_over() -> void:
 func _place(c: Control, ax: float, ay: float, r: Rect2) -> void:
 	c.anchor_left = ax; c.anchor_right = ax; c.anchor_top = ay; c.anchor_bottom = ay; c.offset_left = r.position.x; c.offset_top = r.position.y; c.offset_right = r.end.x; c.offset_bottom = r.end.y; ui.add_child(c)
 
-const SCHEDA := Vector2(108, 153)     # sei riquadri nello spazio di cinque
+const SCHEDA := Vector2(126, 178)
 
 func _build_ui() -> void:
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
 	_place(title, 0.5, 0, Rect2(-220, 0, 440, 62)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
 	# il suggerimento sta sopra i riquadri degli operatori
-	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -234, 60, 40))
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
 	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.GRIGIO)
 	_place(help, 0, 0, Rect2(16, 38, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
 	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for i in Battle.IN_SQUADRA:
-		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 6), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
+		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 8), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
 		p.mouse_entered.connect(func() -> void: _sopra = i; p.queue_redraw()); p.mouse_exited.connect(func() -> void: _sopra = -1; p.queue_redraw())
 		p.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _pick_card(i))
 	cover.color = Color(0.01, 0.015, 0.02, 0.82); cover.set_anchors_preset(Control.PRESET_FULL_RECT); cover.theme = Stile.tema(); impostazioni.theme = cover.theme; impostazioni.z_index = 10;   # sempre sopra al menu
 	ui.add_child(cover); cover_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE); cover_box.grow_horizontal = Control.GROW_DIRECTION_BOTH; cover_box.grow_vertical = Control.GROW_DIRECTION_BOTH; cover_box.add_theme_constant_override("separation", 10); cover.add_child(cover_box)
+	cover.add_child(scelta_squadra); scelta_squadra.pronta.connect(func() -> void: start(true))
 
 ## Il giocatore non ha piu azioni da spendere.
 func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
@@ -512,7 +515,9 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
 		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true))
-		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa); _button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
+		if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper()))
+		_button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:
 ## Magazzino -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
