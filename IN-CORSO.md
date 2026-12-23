@@ -13,7 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Nicholas (con Claude) | Sangue: `prova-luca/effetti/` `sangue.gd`, `sangue.gdshader`, `texture/sangue.png` (nuovi), `effetti.gd`, `danni.gd`, `colpo_decisivo.gd`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`; `interfaccia/impostazioni.gd`; `carte/carte.gd` (solo versione); `VERSIONI.md`; `strumenti/sangue_texture.py`; `tests/prova_sangue.gd`, `tests/prova_impostazioni.gd` | `claude/sangue` | in corso | scelta di Nicholas: livello deciso, realistico. Regole invariate |
+| Nicholas (con Claude) | Sangue: `prova-luca/effetti/` `sangue.gd`, `sangue.gdshader`, `texture/sangue.png` (nuovi), `effetti.gd`, `danni.gd`, `colpo_decisivo.gd`; `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`; `operatori/pedina.gd` (caduta); `interfaccia/impostazioni.gd`; `carte/carte.gd` (solo versione); `VERSIONI.md`; `strumenti/sangue_texture.py`; `tests/prova_sangue.gd`, `tests/prova_impostazioni.gd` | `claude/sangue` | in corso | scelta di Nicholas: livello deciso, realistico. Regole invariate |
 
 
 ## Decisioni prese
