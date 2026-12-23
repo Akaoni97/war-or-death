@@ -14,6 +14,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 - **Una mano per operatore:** 1 carta a testa all'inizio, massimo 3. Le usa solo lui. A turno non si pesca. Chi cade le lascia nello zaino.
 - **Casse:** 10 oggetti già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta. La carta va a chi apre. Ogni cassa vale una volta sola e poi resta vuota. L'avversario scopre che è vuota solo quando la vede.
+- **Cassone del camion** (Magazzino, riga Q, 12-16): si attraversa da una testa all'altra. Le sponde fermano vista e colpi come un muro; dalle teste chi è dentro si vede e non ha riparo. Non si rompe.
 - **Rifornimenti:** ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
 - **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
 - Mazzo di squadra di 26 carte, 2 copie per tipo. Quando finisce si rimescolano le usate.
@@ -27,7 +28,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Trappole | la squadra nemica non le vede. Le scopre chi **finisce** il movimento lì accanto: chi passa di corsa no. Chi ci passa sopra si ferma lì. I compagni non le fanno scattare. Disinnescarle: 1 azione da accanto, 0 per il Genio |
 | Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che **entra** in vista e a tiro, al 50%. Chi era già sotto tiro non la fa scattare |
 | Soppressione (R) | 1 azione, al posto del tiro, nessun danno: il bersaglio comincia il suo turno con 1 azione in meno. Una volta per bersaglio. Il Pesante ne prende 2 vicini |
-| Ripari che si distruggono | nel Magazzino casse, bancali, scrivanie, scaffali, server e fari: 3 attacchi contro chi ci sta dietro (anche mancati, anche guardia e soppressione), o subito con granata e barile. Poi non coprono e ci si passa. La carta della cassa resta tra i rottami |
+| Ripari che si distruggono | nel Magazzino casse, bancali, scrivanie, scaffali, server, fari e il lampione: 3 attacchi contro chi ci sta dietro (anche mancati, anche guardia e soppressione), o subito con granata e barile. Poi non coprono e ci si passa. La carta della cassa resta tra i rottami |
 | Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura. Vale anche se il primo ha mancato |
 | Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
 | Barili | si colpiscono al 75%: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |

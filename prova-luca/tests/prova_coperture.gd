@@ -19,7 +19,7 @@ func _run() -> void:
 	await _schermo(); m.free(); print("ERRORI %d" % bad); quit(bad)
 func _regole() -> void:
 	var nomi := {}; for c in m.board.rompibili: nomi[m.board.rompibili[c].nome] = true
-	ok("si rompono: %s" % [nomi.keys()], nomi.size() == 6 and not nomi.has("p_jersey_m") and not nomi.has("p_militare_m"))
+	ok("si rompono: %s" % [nomi.keys()], nomi.size() == 7 and not nomi.has("p_jersey_m") and not nomi.has("p_militare_m"))
 	var c := Vector2i(16, 8); var b := campo({1: Vector2i(16, 6), 6: Vector2i(16, 9)}); var a := b.units[1]; var n := b.units[6]
 	ok("dietro la cassa: 1 danno", b.preview_shot(a, n).get("damage") == 1)
 	var danni := []; var giu := []
@@ -56,10 +56,10 @@ func _computer() -> void:
 	ok("24 partite tra computer finite, %.1f ripari distrutti a partita, rosso vince %d, scelta %d ms" % [giu / 24.0, rossi, tempo / 1000], finite == 24 and giu > 0)
 func _schermo() -> void:
 	Engine.time_scale = 4.0; var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); g.start(false); await create_timer(0.5).timeout
-	var d: Danni = g.effetti.danni; ok("ogni riparo rompibile ha il suo modello", d.ripari.size() == 25)
+	var d: Danni = g.effetti.danni; ok("ogni riparo rompibile ha il suo modello", d.ripari.size() == 27)
 	var trovati := 0
 	for c in g.map.board.rompibili: var o: Dictionary = g.map.board.rompibili[c]; if o.celle[0] == c: var q := Vector3.ZERO; for x in o.celle: q += Mappa.at(x) / o.celle.size(); trovati += int(d.ripari.keys().any(func(n: Node3D) -> bool: return n.position.distance_to(q) < 0.2 and d.ripari[n].nome == o.nome))
-	ok("e al posto giusto", trovati == 25)
+	ok("e al posto giusto", trovati == 27)
 	var c := Vector2i(16, 8); var nodo: MeshInstance3D; for n in d.ripari: if n.position.distance_to(Mappa.at(c)) < 0.2: nodo = n
 	for i in 3:
 		var ev: Array[Dictionary] = [{type = "cover", to = c, celle = [c], nome = "p_cassa_m", colpi = i + 1, giu = i == 2, da = Vector2i(16, 6), seen_by = [0, 1]}]; g._crolli = ev.duplicate(); await g._play(ev); ok("a schermo, stadio %d" % (i + 1), d.ripari[nodo].stadio == i + 1 and nodo.visible == (i < 2) and d.ripari[nodo].resti.visible == (i == 2))

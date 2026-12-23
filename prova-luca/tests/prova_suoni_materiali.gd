@@ -9,10 +9,10 @@ func _run() -> void:
 	await process_frame; Impostazioni.percorso = "user://prova_impostazioni.cfg"
 	var ag: Node = root.get_node("AudioGioco"); var manca := []
 	for n: String in SuoniMateriali.VARIANTI: for i in SuoniMateriali.VARIANTI[n]: if ag._stream("%s_%d" % [n, i + 1]) == null: manca.append(n)
-	for n in ["mat_coperchio_gira", "mat_squarcio", "mat_trema", "mat_vetro", "mat_vampata", "mat_filo", "mat_scintilla", "mat_fuoco", "mat_generatore"]: if ag._stream(n) == null: manca.append(n)
+	for n in ["mat_coperchio_gira", "mat_squarcio", "mat_trema", "mat_vetro", "mat_vampata", "mat_filo", "mat_scintilla", "mat_fuoco", "mat_generatore", "mat_claymore"]: if ag._stream(n) == null: manca.append(n)
 	ok("tutti i campioni ci sono %s" % [manca], manca.is_empty())
 	var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); g.start(false); await process_frame
-	var s: SuoniMateriali = g.suoni; var d: Danni = g.effetti.danni; var r: Rottami = d.rottami; ok("collegati alla partita", s != null and d.colpito.get_connections().size() == 1); ok("il bossolo finto tace", ag.bossoli_veri)
+	var s: SuoniMateriali = g.suoni; var d: Danni = g.effetti.danni; var r: Rottami = d.rottami; ok("collegati alla partita", s != null and d.colpito.get_connections().any(func(c: Dictionary) -> bool: return c.callable.get_object() == s)); ok("il bossolo finto tace", ag.bossoli_veri)
 	g.rig.goal = Vector3(10.5, 0, 6.5)
 	for f: String in Rottami.FORME:   # ogni forma lasciata cadere da un metro suona
 		s.suonati.clear(); r.pulisci(); var m: float = SuoniMateriali.GRANDE[f]; r.lancia(f, Vector3(0.022, 0.058, 0.022) if f == "bossolo" else (Vector3(m, 0.025, m) if f == "coperchio" else Vector3(m, 0.03, m * 0.4)), Color.WHITE, Transform3D(Basis(Vector3.RIGHT, 0.4), Vector3(10.5, 1.0, 6.5)), Vector3.ZERO, Vector3(2, 0, 3)); await create_timer(1.3).timeout

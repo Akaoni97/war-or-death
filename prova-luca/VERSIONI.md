@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.31 - 23/12/2026 - l'area di carico
+
+- Nel Magazzino la fascia a sud (righe O-R) non e piu vuota: c'e un camion col cassone aperto. Ci si entra da una testa e si esce dall'altra: di fianco nessuno ti vede e nessuno ti colpisce, ma dalle due teste ti vedono in pieno.
+- Di qua e di la dal cassone, due corsie con container frigo, bancali, sacchi, cemento e cisterne che perdono.
+- Il lampione si distrugge con 3 attacchi e i fari del camion si spengono se colpisci il muso: la zona resta al buio (e solo un effetto, la vista dei soldati non cambia).
+- Una cassa con carta nella corsia in fondo, a 15 passi dai blu e 14 dai rossi (e quella che era gia nella fascia sud, spostata: le casse restano 10).
+- Il computer in alcune partite passa di qui con tutta la squadra invece che dal centro.
+- La claymore ha il suo suono.
+
 ## v0.30 - 23/12/2026 - i ripari cedono mentre spari
 
 - Nel Magazzino il riparo si rompe mentre arrivano i proiettili o nel momento dello scoppio, non piu dopo.

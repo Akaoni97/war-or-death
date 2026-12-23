@@ -160,7 +160,7 @@ func _props() -> Array:
 		["p_server_m", [Vector2i(22, 7)], -90], ["p_server_m", [Vector2i(22, 8)], -90], ["p_server_m", [Vector2i(22, 9)], -90],
 		["p_cassa_m", [Vector2i(9, 1)], 12], ["p_pallet_m", [Vector2i(10, 1)], 0], ["p_sacchi_m", [Vector2i(15, 1)], 0], ["p_jersey_m", [Vector2i(20, 1)], 0], ["p_barile_m", [Vector2i(22, 1)], 50],
 		# area di carico: motrice, cassone, container frigo; la cassa premio sta a meta, dietro il cassone
-		["p_motrice_m", [Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_militare_m", [Vector2i(13, 17)], 4],
+		["p_motrice_m", [Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_militare_m", [Vector2i(12, 17)], 4],
 		["p_pallet_m", [Vector2i(8, 15)], 12], ["p_jersey_m", [Vector2i(10, 15)], 0], ["p_lampione_m", [Vector2i(13, 14)], 0], ["p_pallet_m", [Vector2i(14, 15)], -7], ["p_cassa_m", [Vector2i(17, 15)], 10], ["p_sacchi_m", [Vector2i(19, 14)], 90],
 		["p_cisterna_m", [Vector2i(22, 15)], 14], ["p_cisterna_m", [Vector2i(21, 17)], -100]]
 	var out := []
