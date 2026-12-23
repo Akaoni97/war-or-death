@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael (Nicholas) | Rifinitura menu radio: via contorno arancione storto, luce sotto-placca, gracchio/animazioni radio, punto sostituzione canzone menu dichiarato: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_radio.gd`, `prova-luca/interfaccia/menu_vivo.gd`, `prova-luca/audio/musica.gd` (solo commento punto sostituzione), `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md`, `IN-CORSO.md` | kael/menu-radio-luce | In corso 23/12/2026 | Feedback Nicholas 16:21; canzone menu la passa lui, musica non cambiata |
 
 
 ## Decisioni prese

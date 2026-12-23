@@ -34,6 +34,11 @@ func _init() -> void:
 	menu.placche[2].grab_focus()
 	await create_timer(0.3).timeout
 	assert(menu.luci[2].attiva > 0.8, "menu radio: luce ambra al fuoco")
+	for luce in menu.luci:
+		assert(luce.stile == "sotto_placca", "menu radio: luce sotto placca, niente contorno storto")
+	assert(menu.animazione_radio != null, "menu radio: LED/indicatore/ago animati")
+	assert(menu._prossimo_gracchio > 0.0, "menu radio: gracchio raro programmato")
+	assert(musica.CANZONE_MENU == musica.TRACK and musica.CANZONE_MENU != "", "canzone menu: punto di sostituzione dichiarato")
 	menu.first_btn.grab_focus()
 	await process_frame
 	menu._show_coop()
