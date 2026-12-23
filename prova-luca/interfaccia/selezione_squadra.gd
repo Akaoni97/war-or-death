@@ -1,6 +1,7 @@
 class_name SelezioneSquadra
 extends ColorRect
 ## Prima della partita: in alto la squadra, sotto la libreria degli operatori (Luca, 23/12/2026).
+## Sotto ogni operatore scelto: in cosa e esperto e un riquadro con le sue specialita.
 ## Click su un operatore = entra nel primo posto libero; click su chi e gia in squadra = esce. Si parte a squadra piena.
 
 signal pronta
@@ -8,8 +9,9 @@ signal indietro
 
 const COLONNE := 10
 const CASELLE := 20            # la griglia mostra almeno questi posti: quelli vuoti aspettano operatori nuovi
-const GRANDE := Vector2(150, 212)
-const PICCOLA := Vector2(118, 167)
+const GRANDE := Vector2(138, 195)     # l'immagine di chi e in squadra
+const POSTO := Vector2(244, 334)      # immagine, didascalia e riquadro
+const PICCOLA := Vector2(94, 133)
 
 var squadra: Array = []        # per posto: ruolo, o -1 se vuoto
 var posti: Array[Button] = []
@@ -32,12 +34,12 @@ func _init() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var centro := CenterContainer.new(); centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(centro)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); centro.add_child(v)
-	_riga(v, Label.new(), "SCEGLI LA SQUADRA", 40, Stile.ORO, true); _riga(v, _modo, "", 17, Stile.GRIGIO)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); centro.add_child(v)
+	_riga(v, Label.new(), "SCEGLI LA SQUADRA", 34, Stile.ORO, true); _riga(v, _modo, "", 17, Stile.GRIGIO)
 	var su := HBoxContainer.new(); su.alignment = BoxContainer.ALIGNMENT_CENTER; su.add_theme_constant_override("separation", 14); v.add_child(su)
-	for i in Battle.IN_SQUADRA: posti.append(_casella(su, GRANDE, _disegna_posto.bind(i), _togli.bind(i), func() -> int: return squadra[i] if i < squadra.size() else -1))
+	for i in Battle.IN_SQUADRA: posti.append(_casella(su, POSTO, _disegna_posto.bind(i), _togli.bind(i), func() -> int: return squadra[i] if i < squadra.size() else -1))
 	_riga(v, _nome, "", 20, Stile.CHIARO, true); _riga(v, _testo, "", 17, Stile.GRIGIO)
-	var scorri := ScrollContainer.new(); scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scorri.follow_focus = true; v.add_child(scorri)
+	var scorri := ScrollContainer.new(); scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scorri.follow_focus = true; scorri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(scorri)
 	scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, 2 * (PICCOLA.y + 10) + 4)
 	var g := GridContainer.new(); g.columns = COLONNE; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); scorri.add_child(g)
 	for i in maxi(CASELLE, ceili(Libreria.ELENCO.size() / float(COLONNE)) * COLONNE):
@@ -127,19 +129,30 @@ func _dati(ruolo: int, b: Button, numero: String) -> Dictionary:
 func _disegna_posto(i: int) -> void:
 	var b := posti[i]
 	if i >= squadra.size(): return
-	if squadra[i] >= 0: Stile.operatore(b, b.size, _dati(squadra[i], b, str(i + 1))); return
-	_vuota(b, str(i + 1), "LIBERO", Color(Stile.ORO, 0.7))
+	b.draw_set_transform(Vector2((b.size.x - GRANDE.x) / 2, 0))
+	if squadra[i] < 0: _vuota(b, GRANDE, str(i + 1), "LIBERO", Color(Stile.ORO, 0.7)); b.draw_set_transform(Vector2.ZERO); return
+	var r: int = squadra[i]; Stile.operatore(b, GRANDE, _dati(r, b, str(i + 1))); b.draw_set_transform(Vector2.ZERO)
+	var x := b.size.x / 2; var y := GRANDE.y + 20; Stile.centro(b, Stile.PIANO, Libreria.voce(r).esperto, Vector2(x, y), 15, Stile.CHIARO)
+	var q := Rect2(0, y + 9, b.size.x, b.size.y - y - 9); b.draw_rect(q, Color(Stile.FONDO, 0.92)); b.draw_rect(q, Color(Stile.ORO, 0.45), false, 1.0); b.draw_rect(Rect2(q.position, Vector2(q.size.x, 2)), Stile.ORO)
+	var scarti := Libreria.scarti(r); var righe := []   # a due a due: verde a favore, rosso contro
+	for k in range(0, scarti.size(), 2): righe.append(scarti.slice(k, k + 2))
+	for t in Libreria.speciali(r): righe.append([[t, null]])
+	y = q.position.y + (q.size.y - righe.size() * 22) / 2 + 16
+	for riga in righe:
+		var testo := "    ".join(riga.map(func(v: Array) -> String: return v[0])); var px := x - Stile.largo(Stile.PIANO, testo, 14) / 2
+		for v in riga: Stile.scrivi(b, Stile.PIANO, v[0], Vector2(px, y), 14, Stile.CHIARO if v[1] == null else (Stile.VITA if v[1] else Stile.POCA)); px += Stile.largo(Stile.PIANO, v[0] + "    ", 14)
+		y += 22
 
 
 func _disegna_libreria(i: int) -> void:
 	var b := griglia[i]
-	if i >= Libreria.ELENCO.size(): _vuota(b, "?", "", Color(0.42, 0.45, 0.48, 0.3)); return
+	if i >= Libreria.ELENCO.size(): _vuota(b, b.size, "?", "", Color(0.42, 0.45, 0.48, 0.3)); return
 	var r: int = Libreria.ELENCO[i].ruolo; var d := _dati(r, b, ""); var dove := squadra.find(r)
 	if dove >= 0: d.velo = true; d.numero = str(dove + 1); d.nota = "IN SQUADRA"
 	Stile.operatore(b, b.size, d)
 
 
-func _vuota(b: Button, segno: String, sotto: String, c: Color) -> void:
-	var r := Rect2(Vector2.ZERO, b.size).grow(-3); b.draw_rect(r, Color(Stile.FONDO, 0.8)); b.draw_rect(r, c, false, 1.5)
-	Stile.centro(b, Stile.TITOLI, segno, b.size * Vector2(0.5, 0.56), roundi(b.size.x * 0.34), c)
-	if sotto != "": Stile.centro(b, Stile.PIANO, sotto, b.size * Vector2(0.5, 0.78), 15, c)
+func _vuota(b: Button, mis: Vector2, segno: String, sotto: String, c: Color) -> void:
+	var r := Rect2(Vector2.ZERO, mis).grow(-3); b.draw_rect(r, Color(Stile.FONDO, 0.8)); b.draw_rect(r, c, false, 1.5)
+	Stile.centro(b, Stile.TITOLI, segno, mis * Vector2(0.5, 0.56), roundi(mis.x * 0.34), c)
+	if sotto != "": Stile.centro(b, Stile.PIANO, sotto, mis * Vector2(0.5, 0.78), 15, c)

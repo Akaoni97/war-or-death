@@ -12,9 +12,10 @@ extends BattagliaCarte
 ##   {type = "loot", unit, to}           una carta da uno zaino a terra
 ##   {type = "medica", unit, target}     il Medico cura un compagno accanto, quante volte vuole
 ##   {type = "quadro", unit, to}         accanto a un quadro elettrico: spegne o riaccende la sua zona (vedi Quadri)
+##   {type = "knife", unit, target}      nemico attaccato: una coltellata per turno, anche dopo lo sparo (vedi Coltello)
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
-##   look {unit}   medica {unit, target, amount}   quadro {unit, to, quale, acceso}
+##   look {unit}   medica {unit, target, amount}   quadro {unit, to, quale, acceso}   knife {unit, target, damage, absorbed, spalle}
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
@@ -58,6 +59,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"loot": return _fruga(u, to)
 		"medica": return _medica(u, a.get("target"))
 		"quadro": return _quadro(u, to)
+		"knife": return _coltellata(u, a.get("target"))
 		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
 	return super.apply(a)
 
@@ -441,6 +443,24 @@ func _benda(u: UnitaCarte) -> Array[Dictionary]:
 	if u == null or u.sangue < 1: return []
 	u.ap -= 1; u.sangue = 0
 	return [{type = "bandage", unit = u.id, seen_by = _chi_vede(u)}]
+
+
+func accoltellabili(u: UnitaCarte) -> Array[Unit]:
+	if not _puo(u) or u.ap < Coltello.COSTO or u.accoltellato: return []
+	return visible_enemies(u.team).filter(func(x: Unit) -> bool: return _vicina(u.cell, x.cell))
+
+
+func _coltellata(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
+	if u == null or not id is int: return []
+	var t := get_unit(id) as UnitaCarte
+	if t == null or t not in accoltellabili(u): return []
+	u.ap -= Coltello.COSTO; u.accoltellato = true
+	var spalle := Coltello.di_sorpresa(u, t); var d := t.subisci(Coltello.danno(u, t))
+	var ev: Array[Dictionary] = [{type = "knife", unit = u.id, target = t.id, damage = d.vita, absorbed = d.scudo, spalle = spalle, seen_by = [0, 1]}]
+	_gira(u, t.cell); _gira(t, u.cell)   # chi la prende si volta
+	if t.is_alive(): ev.append_array(_refresh_sight())
+	else: _muoiono([t], ev)
+	return ev
 
 
 ## I quadri che l'operatore puo toccare, come posti nella lista della mappa.

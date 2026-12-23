@@ -165,6 +165,23 @@ static func lancio(k: int) -> Posa:
 		_: p.pel = Vector3(0.02, 0.90, 0.09); p.pel_q = giro(8, -14); p.chs_q = giro(26, -34, 6); p.head_q = giro(4, 0); p.mano = Vector3(0.02, 0.16, 0.50)
 	return p
 
+## Coltellata con la sinistra, l'arma resta nella destra. k: 0 carica, 1 affondo.
+static func affondo(k: float) -> Posa:
+	var p := Posa.new(); p.libera = 1.0; p.arma += Vector3(-0.05, -0.12, -0.05); p.arma_q = giro(16, 0, 0)
+	p.pie = [Vector3(0.165, 0.105, lerpf(0.05, 0.34, k)), Vector3(-0.185, 0.105, -0.24)]
+	p.pel = Vector3(0, lerpf(0.88, 0.82, k), lerpf(-0.04, 0.17, k)); p.pel_q = giro(lerpf(0, 8, k), lerpf(16, -12, k)); p.chs_q = giro(lerpf(2, 22, k), lerpf(30, -30, k)); p.head_q = giro(lerpf(0, -8, k), 0)
+	p.mano = Vector3(lerpf(0.36, 0.06, k), lerpf(0.26, 0.28, k), lerpf(0.02, 0.62, k)); return p
+
+## Un coltello nella mano sinistra. Lo toglie chi lo ha chiesto.
+func lama() -> BoneAttachment3D:
+	var su := BoneAttachment3D.new(); su.bone_idx = FL; add_child(su); var r := get_bone_rest(FL).affine_inverse(); var polso := r * g[J_POL]; var d := (polso - r * g[J_GOL]).normalized(); var q := Quaternion(Vector3.UP, d)
+	for k in 2:
+		var m := MeshInstance3D.new(); var mat := StandardMaterial3D.new(); mat.metallic = 0.8 * k; mat.roughness = 0.6 - 0.35 * k; mat.albedo_color = [Color(0.03, 0.03, 0.03), Color(0.85, 0.88, 0.92)][k]; m.material_override = mat
+		if k == 0: var b := BoxMesh.new(); b.size = Vector3(0.035, 0.15, 0.03); m.mesh = b
+		else: var b := PrismMesh.new(); b.size = Vector3(0.05, 0.26, 0.012); m.mesh = b; mat.emission_enabled = true; mat.emission = Color(0.35, 0.38, 0.42)
+		m.position = polso + d * (0.07 + 0.20 * k); m.quaternion = q; su.add_child(m)
+	return su
+
 ## Chino in ginocchio con la sinistra che lavora davanti a se: casse e feriti. basso: quanto scende la mano; k muove la mano.
 func chino(basso: float, k: float) -> Posa:
 	var p := ginocchio(); p.pel = Vector3(0, 0.52, 0.02); p.chs_q = giro(lerpf(24, 44, basso), 10 + 8 * k, 0); p.head_q = giro(lerpf(20, 38, basso), 4 * k)
