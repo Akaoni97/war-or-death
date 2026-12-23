@@ -14,7 +14,7 @@ func _run() -> void:
 	var uguali := true
 	for x in 24: for y in 18: uguali = uguali and m.board.is_walkable(Vector2i(x, y)) == solo.board.is_walkable(Vector2i(x, y))
 	ok("le caselle non cambiano", uguali)
-	var disegni := a.find_children("*", "GeometryInstance3D", true, false); ok("pochi disegni in piu (%d) e nessuna ombra" % disegni.size(), disegni.size() <= 18 and disegni.all(func(n: GeometryInstance3D) -> bool: return n.cast_shadow == 0) and not a._fuoco.shadow_enabled)
+	var disegni := a.find_children("*", "GeometryInstance3D", true, false); ok("pochi disegni in piu (%d) e nessuna ombra" % disegni.size(), disegni.size() <= 19 and disegni.all(func(n: GeometryInstance3D) -> bool: return n.cast_shadow == 0) and not a._fuoco.shadow_enabled)
 	var det: Dettagli = m.find_children("*", "Dettagli", true, false)[0]; var arr := det.mesh.surface_get_arrays(0); var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]; var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]; var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	var dritti := true; var dentro := true; var liberi := true
 	for i in range(0, ii.size(), 3):

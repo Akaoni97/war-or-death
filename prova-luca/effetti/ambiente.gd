@@ -8,7 +8,7 @@ const LAMPADE := [Vector3(9.5, 2.7, 6), Vector3(13.5, 2.7, 7), Vector3(9, 2.7, 1
 const CALDO := 2.0                         # quanto le lampade del capannone rendono di piu con l'atmosfera accesa
 const ALLARME := Vector3(18, 2.2, 8.5)     # corridoio
 const SERVER := Vector3(21.2, 1.7, 8.5)
-const FARI := [[Vector3(6.4, 1.3, 12.3), Vector3(3.5, 0, 9.5)], [Vector3(6.4, 1.3, 4.6), Vector3(3.5, 0, 6.5)]]
+const FARI := [[Vector3(6.42, 1.32, 12.42), Vector3(3.5, 0, 9.5)], [Vector3(6.41, 1.32, 4.56), Vector3(3.5, 0, 6.5)]]
 const ROGO := Vector3(3.8, 1.60, 1.7)      # tetto del container rosso
 const SCARICO := Vector3(1.3, 0.85, 12.3)  # generatore
 
@@ -107,8 +107,10 @@ func _polvere() -> void:
 
 func _fari() -> void:
 	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/cono.gdshader")
-	for f in FARI + [[Mappa.FARI_CAMION, Vector3(4.6, 0.1, 15.65)], [Mappa.LAMPIONE, Mappa.LAMPIONE + Vector3(0, -2.4, 0.25)]]:
-		var lungo: float = f[0].distance_to(f[1]); var c := CylinderMesh.new(); c.top_radius = 0.16; c.bottom_radius = lungo * 0.42; c.height = lungo; c.radial_segments = 28; c.rings = 1; c.cap_top = false; c.cap_bottom = false
+	var muso := []   # un fascio stretto per ogni faro del camion, dritto
+	for z in [-0.35, 0.35]: muso.append([Mappa.FARI_CAMION + Vector3(0, 0, z), Mappa.FARI_CAMION + Vector3(-1.95, -0.32, z * 1.1), 0.07, 0.42])
+	for f in FARI + muso + [[Mappa.LAMPIONE, Mappa.LAMPIONE + Vector3(0, -2.4, 0.25)]]:
+		var lungo: float = f[0].distance_to(f[1]); var c := CylinderMesh.new(); c.top_radius = f[2] if f.size() > 2 else 0.16; c.bottom_radius = f[3] if f.size() > 3 else lungo * 0.42; c.height = lungo; c.radial_segments = 28; c.rings = 1; c.cap_top = false; c.cap_bottom = false
 		var n := MeshInstance3D.new(); n.mesh = c; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); _coni.append(n)
 		n.position = (f[0] + f[1]) / 2; n.basis = Basis(Quaternion(Vector3.DOWN, (f[1] - f[0]).normalized()))
 
@@ -119,7 +121,7 @@ func _rogo() -> void:
 	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/fiamma.gdshader"); m.render_priority = 1   # davanti al suo fumo
 	for f in [[Vector3(0, 0, 0), 1.15], [Vector3(-0.35, 0, 0.22), 0.75], [Vector3(0.32, 0, 0.28), 0.65]]:
 		var n := MeshInstance3D.new(); n.mesh = Effetti._q(); n.material_override = m; n.position = ROGO + f[0]; n.scale = Vector3.ONE * f[1]; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.extra_cull_margin = 1.0; add_child(n)
-	_fuoco = OmniLight3D.new(); _fuoco.light_color = Color(1.0, 0.45, 0.14); _fuoco.omni_range = 5.0; _fuoco.omni_attenuation = 1.2; _fuoco.position = ROGO + Vector3(0.2, 0.9, 0.3); add_child(_fuoco)
+	_fuoco = OmniLight3D.new(); _fuoco.light_color = Color(1.0, 0.45, 0.14); _fuoco.omni_range = 5.0; _fuoco.omni_attenuation = 1.2; _fuoco.light_specular = 0.08; _fuoco.position = ROGO + Vector3(0.2, 0.9, 0.3); add_child(_fuoco)
 	_sciame(AABB(ROGO + Vector3(-0.3, 0.95, -0.3), Vector3(0.6, 0.1, 0.4)), 14, Effetti.FUMO, {tinta = Color(0.27, 0.25, 0.26, 0.75), luce = 0.0, vita = 5.5, deriva = Vector3(-1.1, 3.4, -1.3), ondeggia = 0.12, crescita = Vector2(0.5, 1.9)}, Vector2(0.7, 1.1))
 	_sciame(AABB(ROGO + Vector3(-0.3, 0.1, -0.1), Vector3(0.6, 0.2, 0.5)), 16, Effetti.ALONE, {tinta = Color(1.0, 0.42, 0.10, 1.0), forza = 3.0, vita = 2.6, deriva = Vector3(-0.5, 2.3, -0.5), ondeggia = 0.2}, Vector2(0.04, 0.08))
 
@@ -145,7 +147,7 @@ func _guasta(nome: String, dove: Vector3, giu: bool) -> void:
 
 ## Un colpo sul muso del camion o uno scoppio vicino: i fari si spengono e restano spenti.
 func _camion(dove: Vector3, entro: float) -> void:
-	if _fari_camion.visible and Mappa.FARI_CAMION.distance_to(dove) < entro: _fari_camion.visible = false; _coni[-2].visible = false
+	if _fari_camion.visible and Mappa.FARI_CAMION.distance_to(dove) < entro: _fari_camion.visible = false; _coni[-2].visible = false; _coni[-3].visible = false
 
 
 func _ripara() -> void:

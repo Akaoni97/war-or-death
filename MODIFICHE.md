@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-23 17:08 - Le luci del Magazzino al loro posto (v0.34)
+- **Chi**: Nicholas + Claude (Nicholas: "aggiusta i fari del camion e guarda se tutte le luci sono ok")
+- **PR/commit**: branch `claude/luci-magazzino`
+- **Cosa e cambiato**: il camion ha due fasci dritti invece di uno storto dal centro, e la luce si ferma al container. I due fari gialli del piazzale erano montati al contrario (vetro verso il muro): girati. La luce verde parte dalle cisterne, prima da sopra il container. Riflesso delle lampade abbassato: sul bagnato accendeva i bordi delle pozze e faceva strisce sui tetti dei container
+- **File/aree**: `mappe/mappa.gd`, `effetti/ambiente.gd`, `tests/prova_area_carico.gd`, `tests/prova_ambiente.gd`
+- **Test**: 23 prove headless e `prova_comandi` a schermo senza errori; ogni lampada guardata da vicino. Controllo nuovo: i fari guardano dove fanno luce
+- **Da provare**: se i metalli ora sembrano troppo opachi
+- **Note/rischi**: un disegno in piu per il secondo fascio. NOT VERIFIED: FPS su grafica integrata
+
 ### 2026-12-23 16:54 - Il camion piu lungo e meno alto (v0.33)
 - **Chi**: Nicholas + Claude (Nicholas: "poco lungo e tanto alto")
 - **PR/commit**: branch `claude/camion-lungo`

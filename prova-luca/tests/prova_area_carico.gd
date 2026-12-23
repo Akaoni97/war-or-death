@@ -43,5 +43,14 @@ func _run() -> void:
 	d.colpito.emit(colpo.cosa, colpo.pos); ok("e spegne i fari", not fari.visible)
 	d.rovina([Vector2i(13, 14)], 2, Vector3(13, 0, 17)); ok("lampione rotto: fa ancora luce", lamp.visible); d.rovina([Vector2i(13, 14)], 3, Vector3(13, 0, 17)); ok("lampione distrutto: buio", not lamp.visible)
 	g.start(false); await create_timer(0.2).timeout; ok("partita nuova: tutto riacceso", lamp.visible and fari.visible)
+	# ogni faro guarda dove va la sua luce, e il camion ha un fascio per lampada
+	var amb: Ambiente = get_first_node_in_group("atmosfera"); var giusti := 0
+	for f in Ambiente.FARI:
+		for n in g.map.find_children("*", "MeshInstance3D", true, false):
+			if n.mesh and n.mesh.resource_path.get_file() == "p_faro_m.res" and n.position.distance_to(Vector3(f[0].x, n.position.y, f[0].z)) < 0.3:
+				var va: Vector3 = f[1] - f[0]; va.y = 0; giusti += int(n.global_basis.z.normalized().dot(va.normalized()) > 0.98)
+	ok("i due fari del piazzale guardano dove fanno luce", giusti == 2)
+	ok("il camion ha due fasci, dritti davanti al muso", amb._coni.size() == 5 and [-3, -2].all(func(i: int) -> bool: return amb._coni[i].position.x < 7.0 and absf(absf(amb._coni[i].position.z - 16.5) - 0.37) < 0.05))
+	d.colpito.emit(colpo.cosa, colpo.pos); ok("un colpo li spegne tutti e due", not amb._coni[-3].visible and not amb._coni[-2].visible)
 	ok("suono della claymore al suo posto", ResourceLoader.exists("res://audio/effetti/mat_claymore.ogg"))
 	print("ERRORI %d" % bad); quit(1 if bad else 0)

@@ -7,6 +7,7 @@ const BLUE := Color(0.10, 0.36, 0.95)
 const RED := Color(0.92, 0.13, 0.08)
 const WALL_H := 0.92
 const LAMPIONE := Vector3(13.5, 2.4, 15.02)   # la lampada, non il palo
+## Il centro tra i due fari della motrice: le lampade stanno a 0.35 per parte.
 const FARI_CAMION := Vector3(7.0, 0.50, 16.5)
 ## Dati per mappa: la principale usa questi valori, citta (mappa_citta.gd) e cittadina
 ## tavola tecnica (mappa_tavola.gd) li cambiano nel loro _init.
@@ -153,7 +154,7 @@ func _props() -> Array:
 	# mesh, celle occupate, rotazione, scarto
 	var l := [
 		["p_furgone_m", [Vector2i(2, 7), Vector2i(2, 8), Vector2i(2, 9)], 180], ["p_containerA_m", _rect(3, 1, 2, 4), 0], ["p_containerB_m", _rect(3, 13, 2, 4), 180],
-		["p_jersey_m", [Vector2i(5, 6)], 90], ["p_jersey_m", [Vector2i(5, 10)], 90], ["p_sacchi_m", [Vector2i(5, 8)], 90], ["p_generatore_m", [Vector2i(1, 12)], 30], ["p_faro_m", [Vector2i(6, 12)], 130], ["p_faro_m", [Vector2i(6, 4)], 60],
+		["p_jersey_m", [Vector2i(5, 6)], 90], ["p_jersey_m", [Vector2i(5, 10)], 90], ["p_sacchi_m", [Vector2i(5, 8)], 90], ["p_generatore_m", [Vector2i(1, 12)], 30], ["p_faro_m", [Vector2i(6, 12)], -134], ["p_faro_m", [Vector2i(6, 4)], -57],
 		["p_militare_m", [Vector2i(10, 7)], 90], ["p_scaffale_m", [Vector2i(8, 4), Vector2i(9, 4)], 0], ["p_scaffale_m", [Vector2i(13, 5), Vector2i(14, 5)], 0], ["p_scaffale_m", [Vector2i(13, 3), Vector2i(14, 3)], 180], ["p_scaffale_m", [Vector2i(8, 12), Vector2i(9, 12)], 0],
 		["p_muletto_m", [Vector2i(11, 5)], 155], ["p_cassa_m", [Vector2i(12, 9)], 8], ["p_cassa_m", [Vector2i(13, 9)], -5], ["p_pallet_m", [Vector2i(13, 12)], 5], ["p_pallet_m", [Vector2i(14, 12)], -4], ["p_barile_m", [Vector2i(16, 13)], 0], ["p_barile_m", [Vector2i(16, 3)], 70], ["p_cassa_m", [Vector2i(16, 8)], 4], ["p_militare_m", [Vector2i(12, 12)], 20], ["p_barile_m", [Vector2i(7, 5)], 30],
 		["p_scrivania_m", [Vector2i(20, 3)], 180], ["p_scrivania_m", [Vector2i(22, 5)], -90], ["p_scrivania_m", [Vector2i(22, 3)], 180], ["p_scrivania_m", [Vector2i(20, 13)], 180], ["p_scrivania_m", [Vector2i(22, 13)], 180], ["p_scrivania_m", [Vector2i(20, 10)], 0], ["p_cassa_m", [Vector2i(22, 10)], 6],
@@ -210,11 +211,12 @@ func _build_base() -> void:
 func _lab(s: String, p: Vector3, sz: int) -> void:
 	var l := Label3D.new(); l.text = s; l.font_size = sz; l.pixel_size = 0.007; l.position = p; l.rotation_degrees.x = -90; l.modulate = Color(0.62, 0.68, 0.72); l.outline_size = 0; add_child(l)
 
-func _omni(p: Vector3, c: Color, e: float, r: float, sh := false) -> void:
-	var o := OmniLight3D.new(); o.position = p; o.light_color = c; o.light_energy = e; o.omni_range = r; o.omni_attenuation = 1.3; o.shadow_enabled = sh; o.shadow_blur = 1.4; add_child(o)
+## Riflesso basso apposta: sul pavimento bagnato le lampade accendevano il bordo delle pozze, che sembravano qualcosa da raccogliere.
+func _omni(p: Vector3, c: Color, e: float, r: float, sh := false, riflesso := 0.08) -> void:
+	var o := OmniLight3D.new(); o.position = p; o.light_color = c; o.light_energy = e; o.omni_range = r; o.omni_attenuation = 1.3; o.shadow_enabled = sh; o.light_specular = riflesso; o.shadow_blur = 1.4; add_child(o)
 
 func _spot(p: Vector3, to: Vector3, c: Color, e: float, r: float, ang: float, sh := true) -> void:
-	var o := SpotLight3D.new(); o.light_color = c; o.light_energy = e; o.spot_range = r; o.spot_angle = ang; o.shadow_enabled = sh; add_child(o); o.look_at_from_position(p, to)
+	var o := SpotLight3D.new(); o.light_color = c; o.light_energy = e; o.spot_range = r; o.spot_angle = ang; o.shadow_enabled = sh; o.light_specular = 0.08; add_child(o); o.look_at_from_position(p, to)
 
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.010, 0.014)
@@ -222,13 +224,13 @@ func _lights() -> void:
 	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new(); sm.sky_top_color = Color(0.05, 0.08, 0.16); sm.sky_horizon_color = Color(0.22, 0.26, 0.36); sm.ground_bottom_color = Color(0.02, 0.02, 0.03); sm.ground_horizon_color = Color(0.1, 0.1, 0.14); sky.sky_material = sm; e.sky = sky; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.35; e.glow_enabled = true; e.glow_intensity = 0.55; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.95; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.95; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
 	var warm := Color(1.0, 0.66, 0.32)
 	# senza ombre: costavano circa un quarto del fotogramma e a occhio non si notavano
 	for p in [Vector3(9.5, 2.7, 6), Vector3(13.5, 2.7, 7), Vector3(9, 2.7, 11), Vector3(14, 2.7, 11.5)]: _omni(p, warm, 1.55, 6.0)
 	for p in [Vector3(21, 2.2, 5), Vector3(21, 2.2, 12)]: _omni(p, Color(0.75, 0.9, 1.0), 1.7, 4.2)
-	_omni(Vector3(18, 2.2, 8.5), Color(1.0, 0.25, 0.15), 1.6, 4.5); _omni(Vector3(21.2, 1.7, 8.5), Color(0.2, 1.0, 0.65), 1.6, 3.4)
-	_spot(Vector3(6.4, 1.3, 12.3), Vector3(3.5, 0, 9.5), Color(1, 0.92, 0.75), 9, 8, 38); _spot(Vector3(6.4, 1.3, 4.6), Vector3(3.5, 0, 6.5), Color(1, 0.92, 0.75), 9, 8, 38)
-	_spot(Vector3(20.5, 3.5, 17.5), Vector3(21.5, 0, 16), Color(0.4, 1.0, 0.6), 4, 6, 40, false)
-	_spot(LAMPIONE, LAMPIONE + Vector3(0, -2.4, 0.5), Color(1.0, 0.78, 0.46), 7, 5.5, 62, false); _spot(FARI_CAMION, Vector3(3.6, 0, 15.4), Color(1, 0.93, 0.78), 7, 6.5, 34, false)
+	_omni(Vector3(18, 2.2, 8.5), Color(1.0, 0.25, 0.15), 1.6, 4.5); _omni(Vector3(21.2, 1.7, 8.5), Color(0.2, 1.0, 0.65), 1.6, 3.4, false, 0.0)
+	_spot(Vector3(6.42, 1.32, 12.42), Vector3(3.5, 0, 9.5), Color(1, 0.92, 0.75), 9, 8, 38); _spot(Vector3(6.41, 1.32, 4.56), Vector3(3.5, 0, 6.5), Color(1, 0.92, 0.75), 9, 8, 38)
+	_spot(Vector3(22.7, 2.4, 16.6), Vector3(22.3, 0, 16.2), Color(0.4, 1.0, 0.6), 3, 4, 42, false)   # sopra le cisterne
+	_spot(LAMPIONE, LAMPIONE + Vector3(0, -2.4, 0.5), Color(1.0, 0.78, 0.46), 7, 5.5, 62, false); _spot(FARI_CAMION, FARI_CAMION + Vector3(-2, -0.5, 0), Color(1, 0.93, 0.78), 6, 3.4, 40, false)   # dritto, e si ferma al container
 
