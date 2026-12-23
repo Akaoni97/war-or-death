@@ -32,6 +32,7 @@ var rumori: Array[Dictionary] = [{}, {}]              # caselle sentite da ogni 
 var arma_cella := NESSUNA                             # l'arma speciale a terra: la vedono tutti
 var arma_colpi := 0
 var scoperti: Array[Dictionary] = [{}, {}]            # nemici visti in questo turno: restano in vista finche c'e la linea libera
+var ricordi: Array[Dictionary] = [{}, {}]             # nemico -> {cella, certo}: dove la squadra lo ha visto l'ultima volta. certo: da allora non ha avuto turni. uscito: e sparito da li nel suo turno
 var avvistati: Array[Dictionary] = [{}, {}]           # nemico -> ultima casella dove la squadra lo ha visto
 var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni squadra (bordi)
 
@@ -526,12 +527,26 @@ func _guarda_zaini() -> void:
 
 
 func _refresh_sight() -> Array[Dictionary]:
-	var ev := super(); _guarda_zaini(); _guarda_barricate()
+	var ev := super(); _guarda_zaini(); _guarda_barricate(); _ricorda()
 	for t in 2:
 		for id: int in _visible[t]:
 			avvistati[t][id] = units[id].cell
 			if t == current_team: scoperti[t][id] = true
 	return ev
+
+
+## Nel turno del nemico ogni ricordo diventa incerto, che si muova o no: il segno non deve fare la spia.
+func _ricorda() -> void:
+	for t in 2:
+		var r := ricordi[t]
+		for id: int in _visible[t]: r[id] = {cella = units[id].cell, certo = true}
+		for id: int in r.keys():
+			if _visible[t].has(id): continue
+			if not units[id].is_alive(): r.erase(id)
+			elif _vede(t, r[id].cella):
+				if r[id].certo and current_team != t: r[id].certo = false; r[id].uscito = true   # se n'e andato sotto gli occhi della squadra: il segno resta per un turno
+				elif not r[id].has("uscito"): r.erase(id)
+			elif current_team != t: r[id].certo = false
 
 
 func _guarda_barricate() -> void:
@@ -566,6 +581,7 @@ func _end_turn() -> Array[Dictionary]:
 	for u: UnitaCarte in units: u.tiri_da.clear(); u.attorno = false
 	scoperti = [{}, {}]
 	rumori[current_team].clear()
+	for id: int in ricordi[current_team].keys(): if ricordi[current_team][id].has("uscito"): ricordi[current_team].erase(id)
 	var ev := super()
 	if is_over: return ev
 	if current_team == _first_team and round_number == Carte.ARMA_ROUND: ev.append_array(_posa_arma())

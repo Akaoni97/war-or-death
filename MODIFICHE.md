@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 01:00 - Ultima posizione vista dei nemici, azioni accanto al nome (v0.48)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: un nemico perso di vista lascia una sagoma rossa dove era; dal suo turno in poi diventa un punto di domanda, che si sia mosso o no. Passandoci sopra col mouse lo spiega. Accanto al nome dei propri soldati ci sono due quadratini blu: le azioni rimaste.
+- **File/aree**: nuovi `prova-luca/partita/partita_ricordi.gd` (ora e lo script di `partita.tscn`, la cooperativa lo estende) e `tests/prova_ricordi.gd`; `carte/battaglia_tattica.gd`, `partita/partita_carte.gd`
+- **Test**: tutte le prove OK, schermata guardata
+- **Da provare**: se i segni si leggono bene con molti nemici vicini
+- **Note/rischi**: il computer usava gia una sua memoria, che non cambia
+
 ### 2026-12-24 00:30 - Mappa Supermercato (v0.47)
 - **Chi**: Luca (con Claude)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
