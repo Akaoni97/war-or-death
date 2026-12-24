@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 09:20 - Supermercato allo standard visivo Magazzino
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/supermercato-standard`
+- **Cosa e cambiato**: corsie con cappelli consumati, listelli prezzi, insegne sospese e neon; prodotti caduti; casse con rulli/divisori/sacchetti; frigoriferi con brina e guide; ufficio e deposito freddo arredati ai muri; piazzali con paracolpi, coni, fermaruote e mezzi leggibili; pavimento/muri piu vissuti, luci caldo/freddo piu contrastate, polvere e freddo alle porte. Solo grafica: pianta, coperture, casse carte e regole invariate.
+- **File/aree**: `prova-luca/mappe/mappa_supermercato.gd`, `mappe/supermercato.gdshader`, `effetti/dettagli_supermercato.gd`, `effetti/ambiente_supermercato.gd`, `tests/prova_mappa_supermercato.gd`
+- **Test**: `prova_mappa_supermercato` ERRORI 0, 16 partite 8-8, dettaglio vissuto 649 pezzi in un solo mesh senza ombre; screenshot prima/dopo guardati e iterati. Suite locale completa verde al secondo giro di `prova_finale` (primo giro parallelo ERRORI 1 poligono `colpo_decisivo`, da sola ERRORI 0)
+- **Da provare**: giudizio Nicholas/Luca contro il Magazzino, leggibilita corsie/insegne, FPS su grafica integrata
+- **Note/rischi**: sangue/personaggi Claude v0.52, `VERSIONI.md` e `carte/carte.gd` intoccati
+
 ### 2026-12-24 09:10 - Soldati piu leggibili e dettagliati, sangue piu vero (v0.52)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/sangue-soldati`

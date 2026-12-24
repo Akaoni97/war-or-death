@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael (Nicholas) | Supermercato allo standard visivo Magazzino, solo grafica/materiali/luci/dettagli e regole invariate: `prova-luca/mappe/mappa_supermercato.gd`, `prova-luca/mappe/supermercato.gdshader`, `prova-luca/effetti/ambiente_supermercato.gd`, `prova-luca/effetti/dettagli_supermercato.gd`, `prova-luca/tests/prova_mappa_supermercato.gd` | `kael/supermercato-standard` | in corso | Scelta di Nicholas 24/12; non tocca sangue/personaggi, `VERSIONI.md`, `carte/carte.gd` |
 
 
 ## Decisioni prese
