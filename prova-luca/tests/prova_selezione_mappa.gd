@@ -72,6 +72,8 @@ func _init() -> void:
 	await process_frame
 	ok("DeathMatch apre la selezione", menu.selezione.visible)
 	menu.selezione.carte[2].pressed.emit()
+	ok("poi l'avversario", menu.avversario.visible and not menu.squadra.visible)
+	menu.avversario.schede[0].pressed.emit()
 	ok("poi la squadra", menu.squadra.visible)
 	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
@@ -96,7 +98,8 @@ func _init() -> void:
 	await process_frame
 	ok("dopo i nomi si sceglie la mappa", menu.selezione.visible and "COOPERATIVA" in menu.selezione._modo.text)
 	menu.selezione.carte[3].pressed.emit()
-	ok("poi la squadra", menu.squadra.visible)
+	menu.avversario.schede[4].pressed.emit()
+	ok("poi avversario e squadra", menu.squadra.visible)
 	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
 	ok("Cooperativa parte sulla Cittadina scelta coi nomi", current_scene != null and current_scene.map is MappaTavola and current_scene.nomi == ["Nicholas", "Luca"] and Mappa.scelta() == "tavola")

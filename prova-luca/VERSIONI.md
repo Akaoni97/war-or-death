@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.50 - 24/12/2026 - scegli l'avversario
+
+- **Cinque squadre avversarie**, dalla più facile alla più dura, da scegliere dopo la mappa: **SWAT** (in blocco, un passo alla volta), **GIS** (si piazza e aspetta), **SPETSNAZ** (ti corre addosso), **SAS** (due ti prendono di fianco), **DELTA FORCE** (aspetta, poi scatta tutta su uno).
+- Non barano: stessa vita, stessa mira, stessa nebbia. SAS e Delta partono con 1 e 2 carte in più a testa, ed è scritto sulla scheda.
+- Ogni scheda ha lo schema animato di come si muovono e un consiglio per batterli. A fine partita: **Cambia avversario**.
+
 ## v0.49 - 24/12/2026 - chi comincia, allarme, mosse da sbloccare
 
 - **Intercettazione radio**: ferma la lancetta sulla frequenza nemica. Chi va più vicino decide chi comincia.

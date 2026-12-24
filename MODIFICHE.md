@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 03:00 - Cinque squadre avversarie, una per livello di difficolta (v0.50)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: dopo la mappa si sceglie l'avversario: SWAT, GIS, SPETSNAZ, SAS, DELTA FORCE, dal piu facile al piu duro, ognuno con tattiche sue. Schede con schema animato, consiglio per batterli e livello. A fine partita c'e "Cambia avversario". Il nome si legge in alto durante la partita. Vale anche in cooperativa.
+- **File/aree**: nuovi `prova-luca/carte/avversari.gd`, `carte/cpu_squadra.gd`, `interfaccia/selezione_avversario.gd`, `interfaccia/schema_tattico.gd`, `tests/prova_avversari.gd`; agganci in `interfaccia/menu.gd`, `partita/partita.gd`, `partita/partita_carte.gd`
+- **Test**: tutte le prove OK, schermate guardate a 1600x900 e 1024x768. Forza misurata tra computer (tabella in `CARTE.md`)
+- **Da provare**: se i livelli si sentono giusti contro una persona; se le tattiche si riconoscono giocando
+- **Note/rischi**: in partita il computer ora e `CpuSquadra`; `crea_cpu` resta com'era e lo usano le prove. Sulla Citta la GIS e piu debole della SWAT. Finche la guardia e chiusa (v0.49) SWAT e GIS non la usano. Gli stemmi sono inventati
+
 ### 2026-12-24 02:00 - Chi comincia, allarme, reazione, mosse da sbloccare (v0.49)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

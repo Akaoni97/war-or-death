@@ -22,6 +22,7 @@ Una cartella per area, con dentro codice, modelli e immagini di quell'area: la m
 - `regole/cpu.gd`: avversario
 - `operatori/unit.gd`: movimento e gittata dei ruoli
 - `operatori/libreria.gd`: elenco degli operatori che si possono scegliere, squadra salvata, squadra a caso del computer
+- `carte/avversari.gd`: le squadre avversarie, una per livello di difficolta; `interfaccia/selezione_avversario.gd` la schermata per sceglierle
 - `interfaccia/selezione_squadra.gd`: schermata per scegliere la squadra
 - `regole/battle.gd`: regole (percentuale, danno, round)
 

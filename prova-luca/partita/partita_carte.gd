@@ -48,10 +48,18 @@ func start(vs_cpu: bool) -> void:
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
-	busy = true; battle = crea(map.board, randi(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); cpu = crea_cpu(1, map.pattuglia) if vs_cpu else null; scudi.clear()
+	busy = true; battle = crea(map.board, randi(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, Avversari.scelto()) if vs_cpu else null; scudi.clear()
 	if cpu != null and Ambiente.adatta(map): cpu.giro.assign(Mappa.GIRO[1])
+	if cpu != null: Avversari.equipaggia(battle, 1, Avversari.scelto())
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	busy = false; selected = -1; _show_side(true); _select_next()
+
+
+## Sotto il turno si legge anche contro chi si gioca.
+func _testo_turno() -> Array:
+	var t := super()
+	if cpu is CpuSquadra: t[1] = "contro " + Avversari.voce((cpu as CpuSquadra).squadra).nome
+	return t
 
 
 # --- comandi
