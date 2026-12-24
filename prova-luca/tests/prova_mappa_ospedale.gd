@@ -67,6 +67,12 @@ func _schermo() -> void:
 	for y in b.size.y: for x in b.size.x: var c := Vector2i(x, y); if b.is_walkable(c) and m._zona(c) == MappaOspedale.Z.CORTILE and absf(m.muratura.altezza(Vector2(x + 0.5, y + 0.5)) - Mappa.at(c).y) > 0.09: storte.append(c)
 	ok("sotto i piedi c'e sempre il cortile %s" % [storte], storte.is_empty())
 	ok("un nome per ogni posto", m.dove(Vector2i(3, 2)) == "IN CORSIA" and m.dove(Vector2i(9, 2)) == "IN SALA OPERATORIA" and m.dove(Vector2i(7, 2)) == "SULLE SCALE" and m.dove(Vector2i(12, 7)) == "NEL CRATERE" and m.dove(Vector2i(14, 6)) == "NEL TUNNEL" and m.dove(Vector2i(20, 12)) == "IN FARMACIA" and m.dove(Vector2i(11, 5)) == "IN CORTILE")
+	# il cerchio sotto i piedi (raggio 0.41, alto 3 cm) non finisce mai sotto terra, nemmeno sul bordo del cratere
+	var sepolti := []
+	for y in b.size.y: for x in b.size.x:
+		var c := Vector2i(x, y); if not b.is_walkable(c) or m._zona(c) != MappaOspedale.Z.CORTILE: continue
+		for k in 24: if absf(m.muratura.altezza(Vector2(x + 0.5, y + 0.5) + Vector2(0.41, 0).rotated(TAU * k / 24.0)) - Mappa.at(c).y) > 0.035: sepolti.append(c); break
+	ok("il cerchio dei soldati si vede tutto, anche nel cratere %s" % [sepolti], sepolti.is_empty())
 	# il mouse trova la casella che si vede, a ogni piano
 	g.rig.set_process(false); var sbagliate := []; var gente := []
 	for p in g.pieces: gente.append(p.visible); p.visible = false

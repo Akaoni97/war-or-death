@@ -257,15 +257,21 @@ func _frane() -> void:
 
 # --- cortile, cratere e tunnel
 
-## Quanto un punto sta dentro il cratere: positivo dentro, negativo fuori. Il tunnel conta come dentro: ci si entra in piano.
+## Quanto un punto sta dentro il cratere: positivo dentro, negativo fuori. Da dentro il tunnel non e un bordo, ci si entra in piano; da fuori non conta, ha il suo cordolo.
 func _nel_cratere(p: Vector2) -> float:
 	var c := Vector2i(floori(p.x), floori(p.y)); var dentro := m.livello(c) == MappaOspedale.TUNNEL; var d := 1.0
 	for i in range(-1, 2): for j in range(-1, 2):
-		var q := c + Vector2i(i, j); if (m.livello(q) == MappaOspedale.TUNNEL and b.in_bounds(q)) != dentro: d = minf(d, (p - p.clamp(Vector2(q), Vector2(q) + Vector2.ONE)).length())
+		var q := c + Vector2i(i, j); if (m.livello(q) == MappaOspedale.TUNNEL and b.in_bounds(q) and (dentro or m._zona(q) == MappaOspedale.Z.CORTILE)) != dentro: d = minf(d, (p - p.clamp(Vector2(q), Vector2(q) + Vector2.ONE)).length())
 	return d if dentro else -d
 
 
+## Dove si mette un soldato il terreno e piano: il cerchio sotto i piedi si deve vedere. La terra smossa resta sul bordo e negli angoli.
 func altezza(p: Vector2) -> float:
+	var h := _smosso(p); var c := Vector2i(floori(p.x), floori(p.y)); if not b.is_walkable(c): return h
+	var piedi := G - (M if m.livello(c) == MappaOspedale.TUNNEL else 0.0); return lerpf(h, clampf(h, piedi - 0.03, piedi + 0.012), smoothstep(0.58, 0.47, p.distance_to(Vector2(c) + Vector2(0.5, 0.5))))
+
+
+func _smosso(p: Vector2) -> float:
 	var r := _rumore.get_noise_2d(p.x * 17.0, p.y * 17.0); var r2 := _rumore.get_noise_2d(p.x * 45.0 + 50.0, p.y * 45.0); var d := _nel_cratere(p)
 	if d > -0.5: d += r * 0.24 * smoothstep(0.5, 0.2, absf(d))
 	if d > 0.0: return G - M * smoothstep(0.0, 0.34, d) + r2 * 0.05 * smoothstep(0.5, 0.2, d) - 0.01
@@ -279,6 +285,16 @@ func _cortile() -> void:
 		for j in k + 1: for i in k + 1:
 			var p := Vector2(x + float(i) / k, y + float(j) / k); var h := altezza(p); q.v.append(Vector3(p.x, h, p.y)); q.n.append(Vector3(altezza(p - Vector2(e, 0)) - altezza(p + Vector2(e, 0)), 2 * e, altezza(p - Vector2(0, e)) - altezza(p + Vector2(0, e))).normalized()); col.a = 1.0 - 0.35 * smoothstep(G - 0.05, G - M, h); q.k.append(col)
 		for j in k: for i in k: var a := inizio + j * (k + 1) + i; var f := a + k + 1; q.t.append_array([a, a + 1, f + 1, a, f + 1, f])
+		if m.livello(c) == MappaOspedale.TUNNEL: for d in [Vector2i.LEFT, Vector2i.RIGHT]: if m._zona(c + d) == MappaOspedale.Z.TUNNEL: _fianco(q, Vector2(x + maxi(d.x, 0), y), d, col)
+
+
+## Allo sbocco del tunnel la terra franata ha un fianco: senza, sotto si vedrebbe il vuoto.
+func _fianco(q: Pezzo, da: Vector2, d: Vector2i, col: Color) -> void:
+	var inizio: int = q.v.size(); col.a = 0.65
+	for i in FITTO + 1:
+		var p := da + Vector2(0, i / float(FITTO)); for h: float in [altezza(p), G - M - 0.03]: q.v.append(Vector3(p.x, h, p.y)); q.n.append(Vector3(d.x, 0, 0)); q.k.append(col)
+	for i in FITTO:
+		var a := inizio + i * 2; q.t.append_array([a, a + 1, a + 3, a, a + 3, a + 2] if d.x > 0 else [a, a + 3, a + 1, a, a + 2, a + 3])
 
 
 func _al_cortile(c: Vector2i) -> bool: return c.x > 7 and c.x < 16
