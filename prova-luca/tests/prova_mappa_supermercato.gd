@@ -48,6 +48,8 @@ func _schermo() -> void:
 	for n in g.map.get_children(): if n is MeshInstance3D and n.mesh != null and n.mesh.resource_path.begins_with("res://mappe/modelli/"): modelli[n.mesh.resource_path.get_file()] = true; corsie += int("corsia" in n.mesh.resource_path)
 	ok("18 corsie disegnate", corsie == 18); ok("casse, frigoriferi, frutta e carrelli ci sono", ["p_banco_m.res", "p_frigo_m.res", "p_frutta_m.res", "p_carrelli_m.res"].all(func(x: String) -> bool: return modelli.has(x)))
 	var a: AmbienteSupermercato = get_first_node_in_group("atmosfera"); ok("una sola atmosfera, la sua", a != null and get_nodes_in_group("atmosfera").size() == 1)
+	var det: DettagliSupermercato = g.map.find_children("*", "DettagliSupermercato", true, false)[0]; var vissuti: MeshInstance3D = det.get_node("DettagliVissuti")
+	ok("standard Magazzino: insegne, neon, listelli e stanze in un solo mesh (%d pezzi)" % det.pezzi_vissuti, det.pezzi_vissuti > 350 and vissuti.mesh.get_faces().size() > 4000 and vissuti.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var d: Danni = g.effetti.danni; var celle := {}; for c in b.rompibili: celle[b.rompibili[c].celle[0]] = true
 	ok("ogni riparo rompibile ha il suo modello (%d)" % celle.size(), d.ripari.size() == celle.size())
 	ok("ognuno ha il suo nome e il suo suono", b.rompibili.values().all(func(x: Dictionary) -> bool: return g.RIPARI.has(x.nome) and SuoniMateriali.CEDE.has(x.nome)))
