@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.54 - 24/12/2026 - carta Scatto nuova
+
+- **Scatto**: illustrazione rifatta con l'Assalto nuovo in corsa, con la scia di luce.
+- **Filo a strappo**: anche il nemico sullo sfondo e il soldato nuovo.
+
 ## v0.53 - 24/12/2026 - operazioni notturne
 
 - **Soldati in stile black ops**: divise scure, volti coperti e **luci tattiche nel colore della squadra** su visori, spalle, elmetto e schiena. Da lontano si capisce subito chi e chi.

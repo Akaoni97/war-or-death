@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 11:10 - Carta Scatto e filo a strappo con i soldati nuovi (v0.54)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/carta-scatto`
+- **Cosa e cambiato**: la carta Scatto mostra l'Assalto black ops in corsa con scia di luce; nel filo a strappo il nemico sullo sfondo e quello nuovo. Nicholas ha approvato i soldati della v0.53; ne riparla con Luca.
+- **File/aree**: `carte/immagini/scatto.jpg`, `filo.jpg`; `strumenti/carte_arte.py`, nuovi `strumenti/carta_scatto.gd` e `carta_scatto.py`
+- **Test**: prove delle carte OK; guardate dentro le carte del gioco.
+- **Da provare**: niente di particolare.
+- **Note/rischi**: regole e numeri invariati.
+
 ### 2026-12-24 10:20 - Soldati in stile black ops (v0.53)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/soldati-blackops`

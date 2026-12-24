@@ -163,7 +163,7 @@ def fumogeno():
     lega(P, (.12, -.2, 0), (0, 0, -30), .92)
     nube((-.25, .5, 1.75), (1.75, .9, 1.25), (.72, .74, .78), 5.5, 1.5, 3, .47); nube((-1.3, .9, .6), (1.5, .9, .7), (.7, .73, .78), 4.5, 1.7, 8, .47); nube((1.5, 1.3, .7), (1.2, .7, .7), (.7, .73, .78), 4, 1.7, 5, .48)
     scena(TAT, (.0, 0, 1.12), (0, -7.4, 1.6), 78, 2.0, chiave=1.2, seme=6)
-MIMETICA = [(.36, .37, .26), (.23, .26, .17), (.45, .39, .28), (.13, .12, .09)]
+MIMETICA = [(.275, .22, .21), (.19, .145, .14), (.37, .305, .285), (.12, .09, .088)]   # la divisa dei rossi, come in mappa.gd
 def operatore(posa, squadra=(.02, .1, .7), mimetica=MIMETICA):
     """L'operatore esportato da posa_per_carta.gd, con gli stessi colori dello shader del gioco."""
     d = open(posa, "rb").read(); nv, ni = np.frombuffer(d, "<u4", 2); k = 8
@@ -191,11 +191,8 @@ def operatore(posa, squadra=(.02, .1, .7), mimetica=MIMETICA):
     if ac.any(): ml = bpy.data.meshes.new("luci"); ml.from_pydata(p.tolist(), [], f[ac][:, ::-1].tolist()); ol = ogg("luci", ml, mat(tuple(squadra), luce=7)); ol.parent = o
     return o, p[:, 2].max()
 def scatto():
-    o, alto = operatore(POSA); s = 2.3 / alto; o.scale = (s,) * 3; o.rotation_mode = "ZYX"; o.rotation_euler = (0, math.radians(9), math.radians(48)); o.location = (-.12, 0, .02)
-    rg = np.random.default_rng(3)
-    for i in range(26):   # scie dietro alla corsa
-        z = rg.uniform(.2, 2.0); l = rg.uniform(.7, 1.9); x = -rg.uniform(.25, .9) - l / 2; y = rg.uniform(.25, .7); box((l, .008, .008), mat((1, .55, .2), luce=rg.uniform(1.5, 5)), (x, y, z), w=.002)
-    nube((-1.1, .4, .12), (1.3, .6, .32), (.6, .55, .5), 3, 2.4, 2, .46)
+    "solo il fondo e la polvere: il soldato in corsa e la scia li aggiunge carta_scatto.py"
+    nube((-1.0, .4, .10), (1.2, .6, .26), (.6, .55, .5), 3, 2.4, 2, .46)
     scena(TAT, (-.05, 0, 1.12), (.0, -7.2, 1.0), 76, 2.4, chiave=1.5, seme=8)
 def piastra():
     c = [(-.72, -1.0), (.72, -1.0), (.8, -.92), (.8, .42), (.42, 1.0), (-.42, 1.0), (-.8, .42), (-.8, -.92)]
