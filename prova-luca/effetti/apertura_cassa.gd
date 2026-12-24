@@ -4,14 +4,14 @@ extends Control
 ## Solo spettacolo: la carta l'hanno gia decisa le regole (evento "drew"). Le altre che passano sono a caso, con dadi loro.
 ## Chi guarda aprire il nemico vede la cassa e una carta coperta: `gira` si chiama solo per la propria squadra.
 
-const VICINO := 12.0          # distanza della vista durante l'apertura
+const VICINO := 9.5          # distanza della vista durante l'apertura
 const CARTE := 7              # quante se ne vedono girare insieme
 const GIRI := {false: 15, true: 21}          # carte che passano; true = rifornimento
 const GIRA := {false: 1.10, true: 1.80}      # secondi
 const RESTA := {false: 0.50, true: 0.80}     # la carta scoperta, prima di andare in mano
 const ALTE := 0.365          # centro e altezza delle carte, in parti di schermo
 const GRANDI := 0.40
-const FORZA := 1.7            # luce dalla cassa
+const FORZA := 1.35            # luce dalla cassa
 const ORO := Color(1.0, 0.76, 0.32)
 ## Oggetti con un coperchio vero: altezza del taglio, mezzo vano, fondo, colore dell'interno
 const COPERCHI := {
@@ -33,12 +33,14 @@ var _dist := 0.0
 var _goal := Vector3.ZERO
 var _vista: Tween
 var _luce: OmniLight3D
+var _fascio: MeshInstance3D
+var _ferri: PiedeDiPorco     # chi forza la cassa
 var _buio := 0.0
 var _raggio := 0.0
 var _lampo := 0.0
 var _colore := ORO
 var _titolo := ""
-var _luci := Control.new()    # raggi e fascio: si sommano a cio che c'e dietro
+var _luci := Control.new()    # raggi dietro alla carta scoperta: si sommano a cio che c'e dietro
 static var _tagliate := {}
 
 
@@ -57,23 +59,54 @@ func _input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER]: get_viewport().set_input_as_handled(); _salta = true
 
 
-## Prima parte: ci si avvicina e il coperchio si alza. da: dove sta chi apre.
-func apri(pos: Vector3, da: Vector3, cassa: MeshInstance3D, rifornimento: bool) -> void:
+## Prima parte: ci si avvicina, chi apre la forza e il coperchio si alza.
+func apri(pos: Vector3, chi: Pedina, cassa: MeshInstance3D, rifornimento: bool) -> void:
 	chiudi(); attiva = true; forte = rifornimento; _dove = pos; _salta = false; _colore = ORO; _titolo = "RIFORNIMENTO" if forte else ""; var g := _giro
 	_dist = rig.dist; _goal = pos; visible = true; set_process_input(true); for c in _carte: c.visible = false
-	# la cassa resta in basso, sotto le carte
-	var su := Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(rig.yaw)); rig.look(pos + su * 0.95 / sin(deg_to_rad(rig.pitch)))
+	# prima si guarda chi apre; poi la cassa scende in basso, sotto le carte
+	var su := Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(rig.yaw)); var sotto := pos + su * 0.95 / sin(deg_to_rad(rig.pitch)); rig.look(pos + su * 0.12)
 	_vista = create_tween(); _vista.tween_property(rig, "dist", minf(rig.dist, VICINO), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await _per(0.26, func(q: float) -> void: _buio = q * 0.5)
+	var alto := 0.50; var vano := Vector2(0.24, 0.24); var k := _alza(cassa, chi.position)
+	if k.is_empty(): chi.fruga(); suona.call("cassa", pos, 0.0); await _per(0.40, func(q: float) -> void: _buio = q * 0.35)
+	else:
+		alto = k.alto; vano = COPERCHI[k.nome].vano; _ferri = PiedeDiPorco.new(); effetti.add_child(_ferri); _ferri.prepara(chi, cassa, k.nome, k.fronte, k.alto, COPERCHI[k.nome].bordo); coperchi[cassa].ganci = _ferri.ganci; var prima: float = PiedeDiPorco.CEDE[k.nome]; var f := _ferri
+		await _per(prima, func(q: float) -> void:
+			var t := q * prima; f.corpo_di(t, _rumore); _buio = minf(q * 1.5, 1.0) * 0.35; k.perno.quaternion = Quaternion(k.asse, k.angolo * f.forzato(t)))
 	if g != _giro: return
-	var alto := 0.75; var k := _alza(cassa, da)
-	if not k.is_empty(): alto = k.alto
-	suona.call("mat_cassa_apre", pos, 0.0)
-	_luce = OmniLight3D.new(); _luce.light_color = ORO; _luce.light_energy = 0.0; _luce.omni_range = 2.4; _luce.position = pos + Vector3(0, alto + 0.35, 0); effetti.add_child(_luce); effetti.cassa(pos + Vector3(0, alto - 0.75, 0))
-	await _per(0.36, func(q: float) -> void:
-		_buio = 0.5 + q * 0.5; _raggio = q; _luce_a(FORZA * q)
-		if not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo * _molla(q)))
-	if g == _giro and not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo)
+	rig.look(sotto); _luce = OmniLight3D.new(); _luce.light_color = ORO; _luce.light_energy = 0.0; _luce.omni_range = 2.0; _luce.position = pos + Vector3(0, alto + 0.10, 0); effetti.add_child(_luce); _accendi(pos, alto, vano, cassa)
+	if not k.is_empty() and k.nome == "p_cassa_m": rig.scossa(0.22); _schegge(_ferri.punta, chi.position)
+	effetti.polvere(pos + Vector3(0, alto - 0.1, 0), 0.7); var c0: float = PiedeDiPorco.CEDE[k.nome] if not k.is_empty() else 0.0; var parte: float = PiedeDiPorco.DURATA[k.nome] - c0 + 0.06 if not k.is_empty() else 0.36; var fr := _ferri; var da_qui: float = fr.forzato(c0 - 0.001) if fr != null else 0.0
+	await _per(parte, func(q: float) -> void:
+		_buio = 0.35 + q * 0.65; _raggio = q; _luce_a(FORZA * q)
+		if not k.is_empty(): fr.corpo_di(c0 + q * parte, _rumore); k.perno.quaternion = Quaternion(k.asse, k.angolo * lerpf(da_qui, 1.0, _molla(q))))
+	if g != _giro: return
+	if not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo); _via_i_ferri()
+
+
+func _rumore(nome: String) -> void: suona.call(nome, _dove, 0.0)
+
+
+func _via_i_ferri(subito := false) -> void:
+	if is_instance_valid(_ferri): _ferri.fine(subito); _ferri.queue_free()
+	_ferri = null
+
+
+## Assicelle che saltano dove il ferro ha fatto leva.
+func _schegge(dove: Vector3, verso_chi: Vector3) -> void:
+	for x in [[Vector3(0.10, 0.012, 0.022), 7, Color(0.52, 0.36, 0.20)], [Vector3(0.045, 0.010, 0.012), 10, Color(0.68, 0.50, 0.30)]]:
+		var m := StandardMaterial3D.new(); m.albedo_color = x[2]; m.roughness = 0.9
+		effetti._getto(dove, Effetti._cubo(x[0]), m, x[1], 0.75, ((verso_chi - dove) * Vector3(1, 0, 1)).normalized() + Vector3(0, 1.6, 0), 42, Vector2(1.2, 2.8), Vector2(0.7, 1.2), 7.0, Effetti._rampa([[0.0, Color.WHITE], [1.0, Color.WHITE]]), Vector2(1, 0.6), 0.10)
+
+
+## Il fascio: un volume che nasce dal vano, girato come la cassa.
+func _accendi(pos: Vector3, alto: float, vano: Vector2, cassa: MeshInstance3D) -> void:
+	var m := ShaderMaterial.new(); m.shader = preload("res://effetti/fascio.gdshader"); var mezza := Vector3(vano.x * 1.45 + 0.16, 1.15, vano.y * 1.45 + 0.16); m.set_shader_parameter("vano", vano); m.set_shader_parameter("mezza", mezza); m.set_shader_parameter("fondo", -alto * 0.8); m.set_shader_parameter("tinta", _colore)
+	var b := BoxMesh.new(); b.size = Vector3(mezza.x * 2, mezza.y, mezza.z * 2); var n := MeshInstance3D.new(); n.mesh = b; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# la scatola ha il centro a meta altezza, lo shader conta dall'orlo
+	var a := b.get_mesh_arrays(); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	for i in v.size(): v[i].y += mezza.y / 2
+	a[Mesh.ARRAY_VERTEX] = v; var su := ArrayMesh.new(); su.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); n.mesh = su
+	n.position = pos + Vector3(0, alto + 0.004, 0); n.rotation.y = cassa.rotation.y if cassa != null else 0.0; effetti.add_child(n); _fascio = n
 
 
 ## Seconda parte, solo per chi trova la carta: girano, si fermano, si scopre, va in mano (arrivo: rettangolo sullo schermo).
@@ -97,7 +130,7 @@ func gira(id: int, ruolo: int, possibili: Array, arrivo: Rect2) -> void:
 	await _per(0.16 if not forte else 0.34, func(q: float) -> void: c.scale = Vector2.ONE * (1.0 + 0.05 * q); _lato(1.0 - q * 0.6))
 	if g != _giro: return
 	suona.call("mat_carta_forte" if forte else "mat_carta_scopre", Vector3.INF, 0.0); _colore = tinta; _titolo = "TROVATA"
-	if is_instance_valid(_luce): _luce.light_color = tinta
+	_luce_a(FORZA)
 	var voltata := [false]
 	await _volta(0.30, func(q: float) -> void:
 		if q >= 0.4 and not voltata[0]: voltata[0] = true; c.mostra(id, ruolo)
@@ -129,6 +162,8 @@ func chiudi() -> void:
 	if not attiva: return
 	attiva = false; _torna(0.25); visible = false; set_process_input(false); _buio = 0.0; _raggio = 0.0; _lampo = 0.0
 	if is_instance_valid(_luce): _luce.queue_free()
+	if is_instance_valid(_fascio): _fascio.queue_free()
+	_via_i_ferri(true)
 
 
 func _torna(tempo := 0.45) -> void:
@@ -159,7 +194,9 @@ func _ridisegna() -> void: queue_redraw(); _luci.queue_redraw()
 static func _molla(q: float) -> float: var x := q - 1.0; return 1.0 + 2.4 * x * x * x + 1.4 * x * x
 
 
-func _luce_a(forza: float) -> void: if is_instance_valid(_luce): _luce.light_energy = forza
+func _luce_a(forza: float) -> void:
+	if is_instance_valid(_luce): _luce.light_energy = forza; _luce.light_color = _colore
+	if is_instance_valid(_fascio): _fascio.material_override.set_shader_parameter("forza", forza / FORZA); _fascio.material_override.set_shader_parameter("tinta", _colore)
 
 
 # --- le carte sullo schermo
@@ -190,7 +227,7 @@ func _draw() -> void:
 	var m := Vector2(size.x / 2, size.y * ALTE); var h := size.y * GRANDI
 	# il tavolo si scurisce dietro alle carte, mai del tutto
 	for i in 2:
-		var su := i == 0; var y0 := 0.0 if su else m.y; var y1 := m.y if su else size.y; var a := Color(0.01, 0.015, 0.03, (0.62 if su else 0.80) * _buio); var b := Color(0.01, 0.015, 0.03, (0.80 if su else 0.18) * _buio)
+		var su := i == 0; var y0 := 0.0 if su else m.y; var y1 := m.y if su else size.y * 0.80; var a := Color(0.01, 0.015, 0.03, (0.62 if su else 0.80) * _buio); var b := Color(0.01, 0.015, 0.03, (0.80 if su else 0.0) * _buio)
 		draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(size.x, y0), Vector2(size.x, y1), Vector2(0, y1)]), PackedColorArray([a, a, b, b]))
 	if _titolo != "" and _raggio > 0.3: Stile.centro(self, Stile.TITOLI, _titolo, Vector2(m.x, m.y - h * 0.5 - 24), 26, Color(_colore, _raggio), 8)
 	if _raggio > 0.9: Stile.centro(self, Stile.PIANO, "CLIC: SALTA", Vector2(m.x + h * 1.12, m.y - h * 0.5 - 24), 13, Color(Stile.GRIGIO, 0.8), 3)
@@ -199,12 +236,6 @@ func _draw() -> void:
 func _disegna_luci() -> void:
 	if _buio <= 0.0: return
 	var m := Vector2(size.x / 2, size.y * ALTE); var h := size.y * GRANDI
-	# il fascio che sale dalla cassa
-	var p := rig.cam.unproject_position(_dove + Vector3(0, 0.75, 0)); var l := h * 0.36
-	for s: float in [1.0, 0.55]:
-		var forza := 0.34 * _raggio
-		for lato: float in [-1.0, 1.0]:
-			_luci.draw_polygon(PackedVector2Array([p, p + Vector2(lato * l * 0.38 * s, 0), Vector2(m.x + lato * l * 1.7 * s, m.y), Vector2(m.x, m.y)]), PackedColorArray([_acceso(forza), Color.BLACK, Color.BLACK, Color.BLACK]))
 	# dietro alla carta scoperta: alone e raggi fermi del suo colore
 	if _lampo > 0.0:
 		for i in 18:
@@ -224,19 +255,19 @@ func _alza(n: MeshInstance3D, da: Vector3) -> Dictionary:
 	var nome := n.mesh.resource_path.get_file().get_basename()
 	if not COPERCHI.has(nome) or (effetti.danni != null and effetti.danni.casse.has(n) and not effetti.danni.casse[n].scavi.is_empty()): return {}
 	var v: Dictionary = COPERCHI[nome]; var due := _taglia(nome, n.mesh); var q := n.global_transform.affine_inverse() * da
-	# la cerniera sta dal lato opposto a chi apre; la cassa militare si apre solo davanti o dietro
-	var lungo_z: bool = nome == "p_militare_m" or absf(q.z) >= absf(q.x); var dietro := Vector3(0, 0, -signf(q.z + 0.001)) if lungo_z else Vector3(-signf(q.x + 0.001), 0, 0)
+	# la cerniera sta dal lato opposto a chi apre
+	var lungo_z: bool = absf(q.z) >= absf(q.x); var dietro := Vector3(0, 0, -signf(q.z + 0.001)) if lungo_z else Vector3(-signf(q.x + 0.001), 0, 0)
 	var perno := Node3D.new(); var fulcro: Vector3 = dietro * (v.bordo.y if lungo_z else v.bordo.x) + Vector3(0, v.taglio, 0); perno.position = fulcro; n.add_child(perno)
 	var c := MeshInstance3D.new(); c.mesh = due[1]; c.material_override = n.material_override; c.position = -fulcro; perno.add_child(c)
-	coperchi[n] = {perno = perno, prima = n.mesh, aperta = due[0]}; n.mesh = due[0]
-	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio}
+	coperchi[n] = {perno = perno, prima = n.mesh, aperta = due[0], ganci = []}; n.mesh = due[0]
+	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio, nome = nome, fronte = -dietro}
 
 
 ## Una cassa colpita cambia forma: il suo coperchio non serve piu.
 func controlla() -> void:
 	for n in coperchi.keys():
 		if not is_instance_valid(n): coperchi.erase(n)
-		elif n.mesh != coperchi[n].aperta or not n.visible: coperchi[n].perno.queue_free(); coperchi.erase(n)
+		elif n.mesh != coperchi[n].aperta or not n.visible: _butta(n); coperchi.erase(n)
 
 
 ## Partita nuova: tutte chiuse.
@@ -245,8 +276,13 @@ func richiudi() -> void:
 	for n in coperchi:
 		if not is_instance_valid(n): continue
 		if n.mesh == coperchi[n].aperta: n.mesh = coperchi[n].prima
-		coperchi[n].perno.queue_free()
+		_butta(n)
 	coperchi.clear()
+
+
+func _butta(n: MeshInstance3D) -> void:
+	coperchi[n].perno.queue_free()
+	for x: Node3D in coperchi[n].ganci: x.queue_free()
 
 
 ## [cassa con il vano vuoto, coperchio]: dallo stesso modello, tagliato all'altezza giusta.
@@ -255,9 +291,12 @@ static func _taglia(nome: String, m: Mesh) -> Array:
 	var v: Dictionary = COPERCHI[nome]; var a := m.surface_get_arrays(0); var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var parti: Array[SurfaceTool] = [SurfaceTool.new(), SurfaceTool.new()]
 	for s in parti: s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(0, ix.size(), 3):
-		var alta: bool = (p[ix[i]].y + p[ix[i + 1]].y + p[ix[i + 2]].y) / 3.0 > v.taglio; var s := parti[1 if alta else 0]
+		var ce := (p[ix[i]] + p[ix[i + 1]] + p[ix[i + 2]]) / 3.0; var alta: bool = ce.y > v.taglio
+		if nome == "p_militare_m" and a[Mesh.ARRAY_COLOR][ix[i]].g < a[Mesh.ARRAY_COLOR][ix[i]].b * 1.12 and ce.z > 0.302 and absf(absf(ce.x) - 0.25) < 0.04 and ce.y > 0.345 and ce.y < 0.475: continue   # i ganci finti: quelli veri li mette PiedeDiPorco
+		var s := parti[1 if alta else 0]
 		for k in 3: var j := ix[i + k]; s.set_normal(a[Mesh.ARRAY_NORMAL][j]); s.set_color(a[Mesh.ARRAY_COLOR][j]); s.set_uv(a[Mesh.ARRAY_TEX_UV][j]); s.set_uv2(a[Mesh.ARRAY_TEX_UV2][j]); s.add_vertex(p[j])
 	var t: float = v.taglio; var d: Vector2 = v.vano; var b: Vector2 = v.bordo; var col: Color = v.colore; var s := parti[0]; var ang := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	if nome == "p_militare_m": _quadro(parti[1], [_v(ang[0] * b * 0.98, t + 0.012), _v(ang[1] * b * 0.98, t + 0.012), _v(ang[2] * b * 0.98, t + 0.012), _v(ang[3] * b * 0.98, t + 0.012)], Vector3.DOWN, col, [0.8, 0.8, 0.8, 0.8])   # sotto il coperchio
 	for i in 4:
 		var e: Vector2 = ang[i]; var f: Vector2 = ang[(i + 1) % 4]; var dentro := Vector3(-(e.x + f.x) / 2, 0, -(e.y + f.y) / 2)
 		_quadro(s, [_v(e * d, t), _v(f * d, t), _v(f * d, v.fondo), _v(e * d, v.fondo)], dentro, col, [1.0, 1.0, 0.25, 0.25])      # pareti

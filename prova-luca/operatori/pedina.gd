@@ -108,6 +108,10 @@ func accoltella() -> void:
 	_fai([[Scheletro.affondo(0), 0.18, 0.03], [Scheletro.affondo(1), 0.09, 0.14], [Scheletro.affondo(0), 0.16, 0.0]])
 	var l := ossa.lama(); _gesto.finished.connect(l.queue_free); get_tree().create_timer(1.5).timeout.connect(func() -> void: if is_instance_valid(l): l.queue_free())
 func fruga() -> void: _fai([[ossa.chino(0.2, 0), 0.24, 0.0], [ossa.chino(0.5, -1), 0.14, 0.0], [ossa.chino(0.4, 1), 0.16, 0.0], [ossa.chino(0.6, -0.6), 0.14, 0.0], [ossa.chino(0.2, 0.3), 0.14, 0.08]])
+## Una posa decisa da fuori, fotogramma per fotogramma (piede_di_porco.gd). Finisce con pose().
+func metti(p: Scheletro.Posa) -> void:
+	if not _vivo() or posa == "morto": return
+	_ferma_gesto(); posa = "gesto"; _corre = false; _mira_da = -1.0; _ora = p; _da = p; _a = p; _t = 1.0; ossa.applica(p)
 func soccorre() -> void: _fai([[ossa.chino(0.9, 0), 0.24, 0.05], [ossa.chino(1.0, 0.7), 0.15, 0.0], [ossa.chino(0.9, -0.5), 0.15, 0.0], [ossa.chino(1.0, 0.5), 0.15, 0.1]])
 func esulta() -> void:
 	var p: Array = []; var ritardo := 0.05 * (unit_id * 3 % 5)

@@ -17,16 +17,20 @@ func _run() -> void:
 	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame
 	var a: AperturaCassa = g.apertura; var c := Vector2i(12, 9); var b := pronti(c); var u: UnitaCarte = b.units[1]; var cassa: MeshInstance3D = g._modello(c); var intera := cassa.mesh
 	ok("la cassa della mappa si trova", cassa != null and intera.resource_path.contains("p_cassa_m"))
-	var spiata := false; var girate := {}; g._act({type = "search", unit = 1, to = c})
+	var prima_suona := a.suona; var sentiti: Array[String] = []; a.suona = func(n: String, d: Vector3, db: float) -> void: sentiti.append(n); prima_suona.call(n, d, db)
+	var ferro := false; var spiata := false; var girate := {}; g._act({type = "search", unit = 1, to = c})
 	while g.busy:
 		if u.mano.size() == 2 and in_mano() != 1 and a.attiva: spiata = true
+		if is_instance_valid(a._ferri) and is_instance_valid(a._ferri._asta) and a._ferri._asta.is_visible_in_tree(): ferro = true
 		g._refresh()   # il mouse che si muove non deve svelarla
 		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
 		await process_frame
 	ok("la carta non compare in mano prima del tempo", not spiata); ok("ne girano tante e diverse", a.passate == AperturaCassa.GIRI[false] and girate.size() > 6)
 	ok("la carta scoperta e quella delle regole", a._carte[AperturaCassa.GIRI[false] % AperturaCassa.CARTE].id == u.mano[1]); ok("alla fine e in mano", in_mano() == 2)
+	ok("la cassa di legno si forza col piede di porco", ferro and sentiti.slice(0, 4) == (["mat_cassa_ferro", "mat_cassa_leva_1", "mat_cassa_leva_2", "mat_cassa_schianto"] as Array[String]))
 	ok("coperchio aperto e vano vuoto", a.coperchi.has(cassa) and cassa.mesh != intera and absf(a.coperchi[cassa].perno.quaternion.get_angle() - deg_to_rad(112)) < 0.01)
 	await create_timer(1.5).timeout; ok("la vista torna dov'era", absf(g.rig.dist - 20.0) < 0.01 and not a.visible and not a.is_processing_input())
+	ok("chi ha aperto torna al suo posto, senza ferri e senza luce", g.pieces[1].position.is_equal_approx(Mappa.at(u.cell)) and g.pieces[1].posa != "gesto" and not is_instance_valid(a._ferri) and not is_instance_valid(a._fascio))
 	# rotta da un colpo: il coperchio sparisce
 	g.effetti.danni._forma(cassa, Ripari.mesh("p_cassa_m", intera, 1)); a.controlla(); ok("cassa rotta: niente coperchio per aria", a.coperchi.is_empty())
 	# partita nuova: tutto chiuso, anche a meta scena
@@ -38,11 +42,12 @@ func _run() -> void:
 	while g.busy: await process_frame
 	ok("con un clic finisce prima (%.1f s)" % ((Time.get_ticks_msec() - t0) * 0.003), (Time.get_ticks_msec() - t0) * 0.003 < 2.6 and in_mano() == 2)
 	# rifornimento: girano solo le carte che puo contenere
-	var libera := Vector2i(11, 9); b = pronti(c); b.board.add_crate(libera); b.casse[libera] = true; b.rifornimenti[libera] = Carte.Id.GIUBBOTTO; g._arrivi(); vicino(b, b.units[1], libera); b._refresh_sight(); girate.clear(); g._act({type = "search", unit = 1, to = libera})
+	var libera := Vector2i(11, 9); b = pronti(c); b.board.add_crate(libera); b.casse[libera] = true; b.rifornimenti[libera] = Carte.Id.GIUBBOTTO; g._arrivi(); vicino(b, b.units[1], libera); b._refresh_sight(); girate.clear(); sentiti.clear(); g._act({type = "search", unit = 1, to = libera})
 	while g.busy:
 		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
 		await process_frame
 	ok("rifornimento: solo equipaggiamento forte", girate.keys().all(func(i: int) -> bool: return i < 0 or i in Carte.RIFORNIMENTO_CARTE) and b.units[1].mano[-1] == Carte.Id.GIUBBOTTO and a.coperchi.size() == 1)
+	var gg: Array = a.coperchi.values()[0].ganci; ok("la cassa di plastica: due ganci sganciati, suoni suoi", gg.size() == 2 and gg.all(func(n: Node3D) -> bool: return n.get_child(0).rotation_degrees.x > 120) and sentiti.slice(0, 3) == (["mat_cassa_gancio_1", "mat_cassa_gancio_2", "mat_cassa_plastica"] as Array[String]))
 	# apre il nemico, e lo vediamo: solo il retro
 	b = pronti(c); var r: UnitaCarte = b.units[6]; vicino(b, r, c); b.units[1].cell = r.cell + (r.cell - c); b.current_team = 1; b._refresh_sight(); g._show_side(true); g.pieces[6].visible = true
 	var ev: Array[Dictionary] = g._applica({type = "search", unit = 6, to = c}); for e in ev: if e.type == "search": e.seen_by = [0, 1]

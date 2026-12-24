@@ -22,6 +22,8 @@ class Posa:
 	var arma_q := Quaternion.IDENTITY
 	var mano := Vector3(0.22, 0.10, 0.30)      # mano sinistra quando lascia l'arma, vista dal busto
 	var libera := 0.0                          # 0 = sull'arma, 1 = dove dice mano
+	var destra := Vector3(-0.22, 0.10, 0.30)   # lo stesso per la destra: l'arma resta appesa alla cinghia
+	var libera_d := 0.0
 
 	static func mix(a: Posa, b: Posa, t: float) -> Posa:
 		var o := Posa.new()
@@ -29,6 +31,7 @@ class Posa:
 		for i in 2:
 			o.pie[i] = a.pie[i].lerp(b.pie[i], t); o.pie_q[i] = a.pie_q[i].slerp(b.pie_q[i], t); o.polo[i] = a.polo[i].lerp(b.polo[i], t)
 		o.arma = a.arma.lerp(b.arma, t); o.arma_q = a.arma_q.slerp(b.arma_q, t); o.mano = a.mano.lerp(b.mano, t); o.libera = lerpf(a.libera, b.libera, t)
+		o.destra = a.destra.lerp(b.destra, t); o.libera_d = lerpf(a.libera_d, b.libera_d, t)
 		return o
 
 
@@ -77,6 +80,7 @@ func applica(p: Posa) -> void:
 		var s: int = [J_SPL, J_SPR][i]; var h: int = [J_ANL, J_ANR][i]
 		var presa := w + wb * (g[s + 2] - g[J_ARMA])
 		if i == 0 and p.libera > 0: presa = presa.lerp(c + cb * p.mano, p.libera)
+		if i == 1 and p.libera_d > 0: presa = presa.lerp(c + cb * p.destra, p.libera_d)
 		_arto(i * 2, AL + i * 2, c + cb * (g[s] - g[J_VITA]), presa, g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i])
 		var e := _arto(4 + i * 2, TL + i * 3, p.pel + pb * (g[h] - g[J_PEL]), p.pie[i], g[h].distance_to(g[h + 1]), g[h + 1].distance_to(g[h + 2]), p.polo[i])
 		_metti(FTL + i * 3, e, Basis(p.pie_q[i]))
@@ -187,6 +191,33 @@ func chino(basso: float, k: float) -> Posa:
 	var p := ginocchio(); p.pel = Vector3(0, 0.52, 0.02); p.chs_q = giro(lerpf(24, 44, basso), 10 + 8 * k, 0); p.head_q = giro(lerpf(20, 38, basso), 4 * k)
 	p.arma = Vector3(-0.17, 0.26, 0.10); p.arma_q = giro(18, 0, 0); p.libera = 1.0
 	p.mano = Vector3(0.10 + 0.13 * k, lerpf(0.16, 0.04, basso) + 0.05 * absf(k), 0.50); return p
+
+## Due mani libere, arma appesa davanti con la canna in basso. sin e des: dove vanno i palmi, in metri del modello.
+func _a_due_mani(p: Posa, sin: Vector3, des: Vector3) -> Posa:
+	var cb := Basis(p.chs_q); var giu := Basis.looking_at(Vector3(0.42, -1, 0.10), Vector3(0, 0.2, 1), true); p.arma = Vector3(-0.17, 0.30, 0.15); p.arma_q = Quaternion((giu * Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized().transposed()).orthonormalized())
+	var c := p.pel + Basis(p.pel_q) * (g[J_VITA] - g[J_PEL]); p.libera = 1.0; p.libera_d = 1.0
+	for i in 2:   # il polso sta dietro al palmo, dalla parte del gomito
+		var m: Vector3 = [sin, des][i]; var spalla := c + cb * (g[[J_SPL, J_SPR][i]] - g[J_VITA]); var v := cb.transposed() * (m - (m - (spalla + Vector3(0, -0.28, 0))).normalized() * PALMO - c)
+		if i == 0: p.mano = v
+		else: p.destra = v
+	return p
+
+const PALMO := 0.07
+
+## In piedi, piegato sul lavoro. alto: bacino; avanti: quanto si sporge; chino e storto: gradi del busto.
+func lavoro(alto: float, avanti: float, piega: float, storto: float, sin: Vector3, des: Vector3) -> Posa:
+	var p := Posa.new(); p.pel = Vector3(0, alto, avanti); p.pel_q = giro(piega * 0.25, storto * 0.4); p.chs_q = giro(piega, storto); p.head_q = giro(piega * 0.5 + 14, storto * 0.3)
+	p.pie = [Vector3(0.17, 0.105, 0.20), Vector3(-0.20, 0.105, -0.24)]; p.pie_q = [Quaternion.IDENTITY, giro(0, -18)]; return _a_due_mani(p, sin, des)
+
+## In ginocchio davanti a qualcosa di basso, con tutte e due le mani.
+func chinato(alto: float, piega: float, sin: Vector3, des: Vector3) -> Posa:
+	var p := ginocchio(); p.pel = Vector3(0, alto, 0.0); p.pel_q = Quaternion.IDENTITY; p.chs_q = giro(piega, 0); p.head_q = giro(piega + 12); return _a_due_mani(p, sin, des)
+
+## I palmi adesso, nel mondo: sinistro, destro.
+func palmi() -> Array[Vector3]:
+	var r: Array[Vector3] = []
+	for k in [[FL, J_POL, J_GOL], [FR, J_POR, J_GOR]]: r.append(global_transform * (get_bone_pose(k[0]) * (get_bone_rest(k[0]).affine_inverse() * (g[k[1]] + (g[k[1]] - g[k[2]]).normalized() * PALMO))))
+	return r
 
 ## Pugno sinistro alzato, l'arma resta nella destra. su: 0 raccolto, 1 in alto.
 static func esulta(su: float) -> Posa:

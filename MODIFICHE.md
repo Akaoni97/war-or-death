@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 14:00 - Piede di porco, ganci e luce vera nelle casse (v0.56)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/casse-piede-di-porco`
+- **Cosa e cambiato**: le casse di legno si forzano col piede di porco (due leve, poi il coperchio salta); quelle militari si aprono sganciando due ganci, dal lato di chi apre. Il fascio di luce non e piu disegnato sullo schermo: e un volume dentro la scena che nasce dal vano. Suoni rifatti con registrazioni vere, diversi per legno e plastica. La scena dura circa 1 secondo in piu; un clic la salta sempre. Regole invariate.
+- **File/aree**: nuovi `effetti/piede_di_porco.gd`, `effetti/fascio.gdshader`, `strumenti/suoni_casse.py`, 7 suoni `mat_cassa_*` (tolto `mat_cassa_apre`); `effetti/apertura_cassa.gd`, `partita/partita_carte.gd`, `operatori/scheletro.gd` (due mani libere), `operatori/pedina.gd`, `strumenti/suoni_materiali.py`, `docs/CREDITI-AUDIO.md`
+- **Test**: vedi prova_apertura (16 controlli); tutte le prove senza schermo e i comandi veri OK; guardata a schermo nel Magazzino.
+- **Da provare**: suoni a orecchio; FPS su grafica integrata durante la scena; le altre mappe a occhio.
+- **Note/rischi**: scaffali, bancali e banchi della frutta non hanno coperchio: il soldato fruga come prima.
+
 ### 2026-12-24 12:30 - Le casse si aprono con le carte che girano (v0.55)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/apertura-casse`

@@ -227,9 +227,15 @@ func _modello(c: Vector2i) -> MeshInstance3D:
 	return null
 
 
+## Il gesto di chi apre lo decide la cassa: piede di porco, ganci o mani (effetti/apertura_cassa.gd).
+func _gesto(a: Dictionary) -> void:
+	if a.type == "search": pieces[a.unit].face(a.to - pieces[a.unit].cell)
+	else: super(a)
+
+
 func _apri_cassa(e: Dictionary) -> void:
-	var g := game; var dove := Mappa.at(e.to); _ag().suona("cassa", dove, rig.goal)
-	await apertura.apri(dove, pieces[e.unit].position, _modello(e.to), (battle as BattagliaCarte).rifornimenti.has(e.to))
+	var g := game; var dove := Mappa.at(e.to)
+	await apertura.apri(dove, pieces[e.unit], _modello(e.to), (battle as BattagliaCarte).rifornimenti.has(e.to))
 	if g == game and not _con_carta: _pop(dove, "VUOTA", Color(1, 0.85, 0.35)); apertura.chiudi()
 
 

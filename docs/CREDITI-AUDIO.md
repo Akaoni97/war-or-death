@@ -122,7 +122,7 @@ escluso dal taglio attacco (fade di loop).
 
 ## Suoni dei materiali 23/12/2026 (v0.28, richiesta Nicholas)
 
-51 campioni `mat_*.ogg` creati da zero con `prova-luca/strumenti/suoni_materiali.py`
+50 campioni `mat_*.ogg` creati da zero con `prova-luca/strumenti/suoni_materiali.py`
 (risonanze e rumore calcolati, nessun campione esterno, nessuna licenza di terzi):
 assi, schegge, calcinacci, lamiere, coperchi, bossoli, legno che si spezza, macerie,
 colpi su muro/legno/metallo/sacchi, vetro, vampata, filo, scintilla, fuoco, generatore, sacchi e cartoni che cadono (v0.29), claymore (v0.31), apertura delle casse e carte che girano (v0.55).
@@ -152,3 +152,11 @@ Loop pioggia/neon con crossfade testa/coda 1 s. Eventi rari ogni 22-48 s.
   lowpass 800-900 Hz in sequenza), `amb_scricchiolio` (mat_crepa pitch
   0,78 + lamiera quieta), `amb_neon` (mat_generatore lowpass, loop 5 s),
   `amb_raffica_vento` (ambiente_vento Luke.RUSTLTD CC0, fade raffica).
+
+## Casse che si aprono 24/12/2026 (v0.56, richiesta Nicholas)
+
+7 campioni `mat_cassa_*.ogg` montati da `prova-luca/strumenti/suoni_casse.py` con registrazioni di
+**50 RPG sound effects** di Kenney, **CC0** (la stessa fonte 4 qui sopra):
+https://opengameart.org/content/50-rpg-sound-effects
+- legno (`ferro`, `leva_1`, `leva_2`, `schianto`): chop, creak1/2/3, doorOpen_1, doorClose_1, bookPlace, metalClick.
+- plastica (`gancio_1`, `gancio_2`, `plastica`): metalLatch, bookPlace, handleSmallLeather, clothBelt.

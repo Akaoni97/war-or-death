@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.56 - 24/12/2026 - piede di porco
+
+- **Casse di legno**: il soldato tira fuori il piede di porco, fa leva due volte e il coperchio salta.
+- **Casse verdi**: si sganciano i due ganci, uno alla volta.
+- **Suoni nuovi**: legno e plastica adesso suonano diversi.
+- **Luce**: esce davvero da dentro la cassa.
+
 ## v0.55 - 24/12/2026 - la cassa si apre davvero
 
 - **Casse**: la vista si avvicina, il coperchio si alza, le carte girano sempre più piano e l'ultima si scopre. Un clic salta.

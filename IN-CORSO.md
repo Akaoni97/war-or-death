@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Casse: piede di porco, ganci, fascio di luce vero, suoni di legno e plastica: `prova-luca/effetti/apertura_cassa.gd`, nuovi `effetti/fascio.gdshader` e `effetti/piede_di_porco.gd`, `prova-luca/partita/partita_carte.gd`, `prova-luca/operatori/pedina.gd`, `prova-luca/operatori/scheletro.gd`, `prova-luca/tests/prova_apertura.gd`, `prova-luca/strumenti/suoni_materiali.py`, `prova-luca/audio/effetti/mat_cassa_*`; alla fine `VERSIONI.md`, `carte/carte.gd` | `claude/casse-piede-di-porco` | in corso | Richiesta di Nicholas 24/12; `partita/partita.gd` non si tocca |
 | Kael (Nicholas) | HUD vita/turno concept C radio ECG: `prova-luca/interfaccia/stile.gd`, `prova-luca/partita/partita.gd` (solo barra turno/placche), `prova-luca/tests/prova_interfaccia.gd`; alla fine `MODIFICHE.md` | `kael/hud-ecg` | in corso | Scelta C di Nicholas 24/12; file Claude apertura casse intoccati |
 
 
