@@ -20,6 +20,8 @@ const RIMORCHIO: Array[Vector2i] = [Vector2i(11, 16), Vector2i(12, 16), Vector2i
 ## La strada larga dell'area di carico, per il computer: una serie di tappe per squadra.
 const GIRO := [[Vector2i(6, 15), Vector2i(10, 16), Vector2i(16, 16), Vector2i(17, 14)], [Vector2i(17, 14), Vector2i(16, 16), Vector2i(10, 16), Vector2i(6, 15)]]
 var pattuglia: Array = []            # vuoto = punti CPU storici
+var lastra := 6                      # lato dei quadri di pavimento: piu piccoli = piu luci diverse (8 per quadro)
+var stipiti := Color(0.75, 0.48, 0.05)
 var giri: Array = []                 # strade larghe per il computer: per squadra, un elenco di percorsi tra cui sceglie. Vuoto = GIRO nel Magazzino, niente altrove
 var raggio_vista := 99               # nebbia: oltre questa distanza non si calcola (performance mappe grandi)
 var board := Board.new(SIZE)
@@ -68,8 +70,8 @@ func build_view() -> void:
 	fog_tex = ImageTexture.create_from_image(_fog_image())
 	cell_tex = ImageTexture.create_from_image(_cell_image({}))
 	floor_mat = _arch(false); wall_mat = _arch(true)
-	for cx in dimensione.x / 6: for cy in dimensione.y / 6:
-		var pm := PlaneMesh.new(); pm.size = Vector2(6, 6); var f := MeshInstance3D.new(); f.mesh = pm; f.material_override = floor_mat; f.position = Vector3(cx * 6 + 3, 0, cy * 6 + 3); add_child(f)
+	for cx in dimensione.x / lastra: for cy in dimensione.y / lastra:
+		var pm := PlaneMesh.new(); pm.size = Vector2(lastra, lastra); var f := MeshInstance3D.new(); f.mesh = pm; f.material_override = floor_mat; f.position = Vector3((cx + 0.5) * lastra, 0, (cy + 0.5) * lastra); add_child(f)
 	_build_walls(); _build_base()
 	var m := make_material(BLUE)
 	for p in _props():
@@ -205,7 +207,7 @@ func _build_walls() -> void:
 		var m2 := MultiMesh.new(); m2.transform_format = MultiMesh.TRANSFORM_3D; m2.mesh = b; m2.instance_count = sel.size()
 		for i in sel.size(): m2.set_instance_transform(i, sel[i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = m2; mi.material_override = wall_mat; add_child(mi)
-	var fr := StandardMaterial3D.new(); fr.albedo_color = Color(0.75, 0.48, 0.05); fr.roughness = 0.5; fr.metallic = 0.3
+	var fr := StandardMaterial3D.new(); fr.albedo_color = stipiti; fr.roughness = 0.5; fr.metallic = 0.3
 	for d in doors:
 		var p := (at(d[0]) + at(d[1])) / 2; var vert: bool = d[0].y == d[1].y
 		for s in [-1, 1]:

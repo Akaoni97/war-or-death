@@ -65,6 +65,7 @@ func _ready() -> void:
 func _atmosfera() -> void:
 	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
 	if map is MappaSupermercato: var a := AmbienteSupermercato.new(); add_child(a); a.prepara(map)
+	if map is MappaUffici: var a := AmbienteUffici.new(); add_child(a); a.prepara(map)
 	add_child(sangue); sangue.prepara(map, effetti.danni)
 	suoni = SuoniMateriali.new(); add_child(suoni); suoni.collega(self)
 
