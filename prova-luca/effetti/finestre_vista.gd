@@ -1,0 +1,165 @@
+class_name FinestreVista
+extends Node3D
+## Le finestre di MappaSupermercatoZombie: parapetto, montanti, vetro, schegge nel telaio e pezzi che volano e restano a terra.
+## Solo immagini: lo stato lo sa TavolaZombie. `mostra` mette tutto in pari di colpo, `rompi` e `pulisci` lo fanno vedere.
+
+const SOGLIA := 0.30           # altezza del parapetto: chi scavalca la usa (PedinaSuperstite, GestiZombie)
+const ALTO := 0.88
+const LARGO := 0.90
+const PEZZI := 34
+const RESTO := 9               # pezzi in piu che cadono togliendo le schegge
+const GIU := 9.0
+
+class Finestra:
+	var nodo: Node3D
+	var stato := Finestre.Stato.INTERA
+	var vetro: MeshInstance3D
+	var lustro: ShaderMaterial
+	var denti: Array[MeshInstance3D] = []      # schegge rimaste: sinistra, sotto, destra
+	var pezzi: MultiMeshInstance3D
+	var pos := PackedVector3Array()
+	var vel := PackedVector3Array()
+	var asse := PackedVector3Array()
+	var giri := PackedFloat32Array()           # radianti al secondo
+	var ang := PackedFloat32Array()
+	var vivi := 0                              # quanti pezzi sono partiti
+	var moto := 0.0                            # secondi di volo che restano
+
+var _di: Dictionary[Vector3i, Finestra] = {}
+var _mappa: Mappa
+static var _scheggia: ArrayMesh
+static var _brilla: StandardMaterial3D
+
+
+func prepara(m: MappaSupermercatoZombie) -> void:
+	_mappa = m; var ferro := StandardMaterial3D.new(); ferro.albedo_color = Color(0.20, 0.22, 0.23); ferro.metallic = 0.6; ferro.roughness = 0.45
+	for b in m.finestre:
+		var f := Finestra.new(); var k := chiave(b[0], b[1]); var n := Node3D.new(); add_child(n); f.nodo = n; _di[k] = f
+		n.position = (Mappa.at(b[0]) + Mappa.at(b[1])) / 2; var z := (Mappa.at(b[1]) - Mappa.at(b[0])).normalized(); n.basis = Basis(Vector3.UP.cross(z), Vector3.UP, z)
+		_pezzo(n, Vector3(1.0, SOGLIA, 0.12), Vector3(0, SOGLIA / 2, 0), m.wall_mat); _pezzo(n, Vector3(1.0, 0.03, 0.17), Vector3(0, SOGLIA + 0.012, 0), ferro)
+		for s in [-1, 1]: _pezzo(n, Vector3(0.05, ALTO - SOGLIA + 0.06, 0.09), Vector3(0.475 * s, (ALTO + SOGLIA) / 2 + 0.02, 0), ferro)
+		f.lustro = ShaderMaterial.new(); f.lustro.shader = preload("res://effetti/vetro_zombie.gdshader"); f.lustro.set_shader_parameter("fog_map", m.fog_tex); f.lustro.set_shader_parameter("map_size", Vector2(m.dimensione))
+		var q := QuadMesh.new(); q.size = Vector2(LARGO, ALTO - SOGLIA - 0.02); f.vetro = MeshInstance3D.new(); f.vetro.mesh = q; f.vetro.position.y = (ALTO + SOGLIA) / 2 + 0.02; f.vetro.material_override = f.lustro; f.vetro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(f.vetro)
+		var rg := RandomNumberGenerator.new(); rg.seed = hash(k)
+		for lato in 3: var d := MeshInstance3D.new(); d.mesh = _denti(rg, lato); d.material_override = _materiale(); d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; d.visible = false; n.add_child(d); f.denti.append(d)
+
+
+static func chiave(a: Vector2i, b: Vector2i) -> Vector3i:
+	var c := Vector2i(mini(a.x, b.x), mini(a.y, b.y)); return Vector3i(c.x, c.y, 0 if a.y == b.y else 1)
+
+
+func _pezzo(su: Node3D, v: Vector3, p: Vector3, m: Material) -> void:
+	var b := BoxMesh.new(); b.size = v; var n := MeshInstance3D.new(); n.mesh = b; n.position = p; n.material_override = m; su.add_child(n)
+
+
+static func _materiale() -> StandardMaterial3D:
+	if _brilla == null:
+		_brilla = StandardMaterial3D.new(); _brilla.albedo_color = Color(0.72, 0.90, 0.93, 0.72); _brilla.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; _brilla.cull_mode = BaseMaterial3D.CULL_DISABLED; _brilla.roughness = 0.06; _brilla.metallic_specular = 0.9
+		_brilla.emission_enabled = true; _brilla.emission = Color(0.12, 0.17, 0.18)
+	return _brilla
+
+
+## Le punte rimaste nel telaio: 0 a sinistra, 1 sotto, 2 a destra.
+static func _denti(rg: RandomNumberGenerator, lato: int) -> ArrayMesh:
+	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.set_normal(Vector3.BACK); var lungo := LARGO if lato == 1 else ALTO - SOGLIA; var t := 0.0
+	while t < lungo - 0.03:
+		var w := minf(rg.randf_range(0.05, 0.15), lungo - t); var h := rg.randf_range(0.06, 0.24) if rg.randf() < 0.75 else rg.randf_range(0.02, 0.05); var punta := t + w * rg.randf_range(0.1, 0.9)
+		for v: Vector2 in [Vector2(t, 0), Vector2(t + w, 0), Vector2(punta, h)]:
+			var p := Vector2(v.x - LARGO / 2, SOGLIA + 0.02 + v.y) if lato == 1 else Vector2((-LARGO / 2 + v.y) if lato == 0 else (LARGO / 2 - v.y), SOGLIA + v.x)
+			s.add_vertex(Vector3(p.x, p.y, rg.randf_range(-0.008, 0.008)))
+		t += w * rg.randf_range(0.8, 1.05)
+	return s.commit()
+
+
+static func _pezzetto() -> ArrayMesh:
+	if _scheggia == null:
+		var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.set_normal(Vector3.UP)
+		for v: Vector3 in [Vector3(-0.5, 0, -0.35), Vector3(0.55, 0, -0.2), Vector3(-0.1, 0, 0.6)]: s.add_vertex(v)
+		_scheggia = s.commit()
+	return _scheggia
+
+
+# --- cosa succede
+
+func stato(a: Vector2i, b: Vector2i) -> int: var f: Finestra = _di.get(chiave(a, b)); return f.stato if f != null else -1
+
+
+## Tutto in pari con le regole, senza farlo vedere: partita nuova, o cose successe lontano.
+func mostra(t: TavolaZombie) -> void:
+	for k in _di:
+		var f := _di[k]; var s: int = t.finestre.get(k, Finestre.Stato.INTERA)
+		if f.stato == s: continue
+		if s < f.stato and f.pezzi != null: f.pezzi.queue_free(); f.pezzi = null; f.moto = 0.0
+		if s >= Finestre.Stato.SCHEGGE and f.pezzi == null: _lancia(f, Vector3.BACK, 1.0); while f.moto > 0.0: _vola(f, 0.05)
+		_metti(f, s)
+
+
+func _metti(f: Finestra, s: int) -> void:
+	f.stato = s as Finestre.Stato; f.vetro.visible = s < Finestre.Stato.SCHEGGE; f.lustro.set_shader_parameter("crepe", 1.0 if s == Finestre.Stato.CREPATA else 0.0)
+	for d in f.denti: d.visible = s == Finestre.Stato.SCHEGGE
+
+
+## da, a: le due caselle, nel verso del colpo. La vetrina va in quello stato e i pezzi volano di la.
+func rompi(da: Vector2i, a: Vector2i, s: int, forza := 1.0) -> void:
+	var f: Finestra = _di.get(chiave(da, a))
+	if f == null or f.stato >= s: return
+	if s >= Finestre.Stato.SCHEGGE and f.stato < Finestre.Stato.SCHEGGE: _lancia(f, f.nodo.basis.inverse() * Vector3(a.x - da.x, 0, a.y - da.y), forza)
+	_metti(f, s)
+
+
+## Una passata del fucile: parte 0, 1, 2. Dopo l'ultima il telaio e pulito.
+func pulisci(da: Vector2i, a: Vector2i, parte: int) -> void:
+	var f: Finestra = _di.get(chiave(da, a))
+	if f == null or f.stato != Finestre.Stato.SCHEGGE: return
+	var i := parte if f.nodo.basis.z.dot(Vector3(a.x - da.x, 0, a.y - da.y)) < 0 else 2 - parte   # la sinistra di chi guarda
+	f.denti[i].visible = false; _cadono(f, i)
+	if parte >= 2: _metti(f, Finestre.Stato.PULITA)
+
+
+func centro(da: Vector2i, a: Vector2i) -> Vector3: return (Mappa.at(da) + Mappa.at(a)) / 2 + Vector3(0, (ALTO + SOGLIA) / 2, 0)
+
+
+func _lancia(f: Finestra, dir: Vector3, forza: float) -> void:
+	var n := PEZZI + 3 * RESTO; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = _pezzetto(); mm.instance_count = n; mm.visible_instance_count = PEZZI
+	f.pezzi = MultiMeshInstance3D.new(); f.pezzi.multimesh = mm; f.pezzi.material_override = _materiale(); f.pezzi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; f.pezzi.custom_aabb = AABB(Vector3(-3, -0.2, -3), Vector3(6, 3, 6)); f.nodo.add_child(f.pezzi)
+	for a in [f.pos, f.vel, f.asse]: a.resize(n)
+	f.pos.resize(n); f.vel.resize(n); f.asse.resize(n); f.giri.resize(n); f.ang.resize(n); f.vivi = PEZZI
+	for i in PEZZI:
+		var p := Vector3(randf_range(-0.42, 0.42), randf_range(SOGLIA + 0.05, ALTO), 0); var via := dir * randf_range(0.3, 2.6) * forza if randf() < 0.8 else -dir * randf_range(0.2, 0.9)
+		_uno(f, i, p, via + Vector3(p.x * randf_range(0.6, 2.4), randf_range(-0.4, 1.5) * forza, 0))
+	f.moto = 1.6; set_process(true)
+
+
+## Le schegge che il fucile fa cadere dal telaio, sotto e davanti.
+func _cadono(f: Finestra, lato: int) -> void:
+	if f.pezzi == null: return
+	var da := f.vivi; f.vivi = mini(da + RESTO, f.pos.size()); f.pezzi.multimesh.visible_instance_count = f.vivi
+	for i in range(da, f.vivi):
+		var t := randf(); var p := Vector3(lerpf(-0.4, 0.4, t), SOGLIA + 0.08, 0) if lato == 1 else Vector3(-0.42 if lato == 0 else 0.42, lerpf(SOGLIA, ALTO, t), 0)
+		_uno(f, i, p, Vector3(randf_range(-0.5, 0.5), randf_range(0.2, 1.1), randf_range(-0.9, 0.9)))
+	f.moto = 1.6; set_process(true)
+
+
+func _uno(f: Finestra, i: int, p: Vector3, v: Vector3) -> void:
+	f.pos[i] = p; f.vel[i] = v; f.asse[i] = Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)).normalized(); f.giri[i] = randf_range(6, 22); f.ang[i] = randf() * TAU
+
+
+func _process(dt: float) -> void:
+	var ancora := false
+	for k in _di: if _di[k].moto > 0.0: _vola(_di[k], minf(dt, 0.05)); ancora = true
+	if not ancora: set_process(false)
+
+
+func _vola(f: Finestra, dt: float) -> void:
+	f.moto -= dt; var mm := f.pezzi.multimesh; const TERRA := 0.012
+	for i in f.vivi:
+		var g := 0.05 + 0.07 * fposmod(i * 0.618, 1.0); var p := f.pos[i]
+		if p.y > TERRA or f.vel[i].y > 0.0:
+			f.vel[i].y -= GIU * dt; p += f.vel[i] * dt; f.ang[i] += f.giri[i] * dt
+			if p.y < SOGLIA + 0.03 and p.y > 0.05 and absf(p.z) < 0.09: p.z = 0.09 * signf(f.vel[i].z if f.vel[i].z != 0.0 else 1.0)   # non attraversa il parapetto
+			if p.y <= TERRA:
+				p.y = TERRA; if f.vel[i].y < -1.6: f.vel[i] = Vector3(f.vel[i].x * 0.45, -f.vel[i].y * 0.22, f.vel[i].z * 0.45)
+				else: f.vel[i] = Vector3.ZERO
+			f.pos[i] = p
+		var a_terra := p.y <= TERRA and f.vel[i] == Vector3.ZERO
+		mm.set_instance_transform(i, Transform3D((Basis(Vector3.UP, f.ang[i]) if a_terra else Basis(f.asse[i], f.ang[i])).scaled(Vector3.ONE * g), p + Vector3(0, 0.0004 * i if a_terra else 0.0, 0)))

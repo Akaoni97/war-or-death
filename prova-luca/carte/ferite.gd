@@ -37,4 +37,4 @@ static func effetto(parte: int, tipo: int) -> String:
 		Parte.TESTA: return "mira -%d" % MIRA[0]
 		Parte.BRACCIA: return "mira -%d, lama -%d" % [MIRA[1], LAMA]
 		Parte.BUSTO: return "corsa -%d" % FIATO
-	return "passo -%d, niente finestre" % PASSO_ROTTA if tipo == Tipo.FRATTURA else "passo -%d" % PASSO
+	return "passo -%d, non scavalca" % PASSO_ROTTA if tipo == Tipo.FRATTURA else "passo -%d" % PASSO

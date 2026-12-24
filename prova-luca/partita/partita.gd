@@ -431,6 +431,7 @@ func _ricarica(id: int, arma: String) -> void:
 
 ## Ha sparato con l'arma speciale? Lo sa partita_tattica.gd.
 func _speciale(_id: int) -> bool: return false
+func _voce_arma(e: Dictionary, ruolo: int, a: Pedina, si_vede: bool, n: int) -> void: _ag().sparo(ruolo, a.position, rig.goal, si_vede, n, a.raffica[1], e.speciale)   # un'arma con un altra voce: partita_superstiti.gd
 
 
 # --- il colpo decisivo (effetti/colpo_decisivo.gd)
@@ -537,7 +538,7 @@ func _shot(e: Dictionary) -> void:
 	var t := b.position + Vector3(0, 0.85, 0) + side
 	if not e.hit: t += dir * 0.9; t.y = 0.05   # i colpi a vuoto alzano polvere dietro il bersaglio
 	var cosa := "terra" if not e.hit else ("scudo" if e.get("absorbed", 0) > 0 else "carne"); var n: int = a.raffica[0]; var via := _ora
-	_ag().sparo(ruolo, a.position, rig.goal, from_seen, n, a.raffica[1], e.speciale)   # la raffica e un suono solo
+	_voce_arma(e, ruolo, a, from_seen, n)   # la raffica e un suono solo
 	for i in n:
 		if from_seen: effetti.sparo(bocca, dir, a.grosso)
 		rig.scossa(0.12 * a.grosso)

@@ -7,9 +7,10 @@ const MARCIO := Color(0.72, 0.86, 0.42)      # tutto cio che riguarda i morti
 const OTTONE := Color(1.0, 0.80, 0.36)       # i colpi
 const VIA := Color(0.35, 1.0, 0.55)          # l'uscita
 const OSSA := Color(0.80, 0.78, 0.70)
-const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit", "escaped", "calma"]
+const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit", "escaped", "calma",
+	"smash", "clear", "climb", "swap", "spenta", "wound", "para", "fever", "bandage"]   # li mostra partita_superstiti.gd
 const A_PIEDI := ["step", "spotted", "lost", "noise"]      # una mossa fatta solo di questi si vede insieme alle altre
-const ROBA := ["", "colpi", "bende", "un kit medico", "una carta"]
+const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "disinfettante", "una stecca", "qualcosa da mettersi", "un'arma"]
 var fruga_btn := Button.new()  # c'e solo quando serve
 var passa := false             # sceglie a chi passare i colpi
 var regole := PanelContainer.new()
@@ -26,10 +27,11 @@ var _porta: Node3D             # i segni dell'uscita
 
 
 func _init() -> void:
-	modo = "Sopravvivenza zombie"; map.free(); map = MappaSupermercato.new()
+	modo = "Sopravvivenza zombie"; map.free(); map = MappaSupermercatoZombie.new()
 
 
 func _z() -> BattagliaZombie: return battle as BattagliaZombie
+func _soldato_nuovo() -> Pedina: return Pedina.new()   # partita_superstiti.gd
 func _nome(u: Unit) -> String: return (u as UnitaZombie).nome() if u is UnitaZombie else NAMES[u.role]
 
 
@@ -39,11 +41,11 @@ func start(_vs_cpu: bool) -> void:
 	var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima
 	busy = true
 	for p in pieces: p.queue_free()
-	pieces.clear(); scudi.clear(); _materiali.clear(); map.board = TavolaCarte.da(tavola_pulita); var seme := randi()
+	pieces.clear(); scudi.clear(); _materiali.clear(); map.board = (map as MappaSupermercatoZombie).tavola(tavola_pulita); var seme := randi()
 	battle = BattagliaZombie.crea(map, map.board, seme, squadre[0]); cpu = CpuZombie.new(seme); _b().sbloccate[0] = {guardia = true}
 	if _modelli.is_empty(): for m in PedinaZombie.MODELLI.values(): _modelli.append(load("res://operatori/modelli/%s_m.res" % m))
 	var mat := map.make_material(Mappa.BLUE, 0.16)
-	for u in battle.living(0): var p := Pedina.new(); add_child(p); p.setup(u, mat, Mappa.BLUE); p.rest(map.board); p.hp = u.hp; pieces.append(p); scudi.append((u as UnitaCarte).scudo)
+	for u in battle.living(0): var p := _soldato_nuovo(); add_child(p); p.setup(u, mat, Mappa.BLUE); p.rest(map.board); p.hp = u.hp; pieces.append(p); scudi.append((u as UnitaCarte).scudo)
 	_nuovi()
 	for c in _z().posti:
 		if not segni.has(c): _segna(c); segni[c].scale = Vector3.ONE * 0.5
@@ -282,6 +284,7 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			if g == game: p.visible = false; _fog()
 
 
+## Che ferita ha aperto lo dice l'evento dopo ("wound").
 func _morso(e: Dictionary) -> void:
 	var g := game; var z := pieces[e.unit] as PedinaZombie; var t := pieces[e.target]; var u := battle.get_unit(e.target) as UnitaCarte; var dir := (t.position - z.position).normalized()
 	z.visible = true; set(&"_autore", e.unit)   # chi ha preso chi: lo usano le voci
@@ -290,12 +293,11 @@ func _morso(e: Dictionary) -> void:
 	if g != game: return
 	_suona("zombie_morso", t.position, 2.0); _colpito_da(e.target, "leggera", dir, e.damage); rig.scossa(0.25); effetti.polvere(t.position, 0.5)
 	if e.damage > 0: sangue.colpo(t.position + Vector3(0, 1.1, 0), dir, "leggera", 1.0, e.damage / 3.0, true, _chi_vede(e.target))
-	sangue.ferite[e.target] = 1.0
 	if t.hp > 0 and t.hp <= e.damage: _muore_ora(e.target)
 	t.hp -= e.damage; scudi[e.target] -= e.absorbed; _parato = e.absorbed; _pop(t.position, "-%d" % e.damage, ROSSO); _parato = 0
 	if t.hp > 0: _parla("grave" if t.hp <= 1 else "ferito", e.target)
 	await _aspetta(0.45)
-	if g == game and u.is_alive(): t.rest(map.board); _pop(t.position, "SANGUINA", ROSSO); await _aspetta(0.45)
+	if g == game and u.is_alive(): t.rest(map.board)
 
 
 func _nuovo(e: Dictionary, seen: bool) -> void:
@@ -417,9 +419,10 @@ func _build_ui() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); regole.add_child(v)
 	for t in [["COME SI ARRIVA AL MATTINO", 27, MARCIO],
 			["Resistete %d round. Poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA, 17, Stile.CHIARO],
-			["I colpi sono contati: %d a testa. Casse, scrivanie, scaffali, mezzi e cadaveri si frugano (C)." % Zombie.COLPI, 17, OTTONE],
+			["I colpi sono contati: %d a testa. Frugate dappertutto (C): colpi, bende, protezioni e armi." % Zombie.COLPI, 17, OTTONE],
 			["Ogni sparo chiama i morti vicini e riempie l'allarme. Pieno: arriva l'orda. Il coltello è muto.", 17, SIRENA],
-			["Un morso sanguina finché non lo si fascia. Le bende vanno trovate.", 17, ROSSO],
+			["Vetrine: si rompono (X), poi si tolgono le schegge col fucile (X), poi si scavalca (Z). Di fretta ci si taglia. E da lì entrano anche loro.", 17, Color(0.62, 0.90, 0.96)],
+			["Le ferite contano: testa e braccia rovinano la mira, busto e gambe il passo. Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca.", 17, ROSSO],
 			["Chi cade per un morso si rialza dopo %d turni, e non è più dei vostri. Il Medico può arrivare prima." % Zombie.RIALZA, 17, Stile.CHIARO]]:
 		var l := Label.new(); l.text = t[0]; l.add_theme_font_size_override("font_size", t[1]); l.add_theme_color_override("font_color", t[2]); v.add_child(l)
 		if t[1] > 20: l.add_theme_font_override("font", Stile.TITOLI)
@@ -430,12 +433,12 @@ func _build_ui() -> void:
 
 func _presenta() -> void:
 	var cfg := ConfigFile.new(); cfg.load(file)
-	if not cfg.get_value("partita", "zombie_spiegati", false): regole.visible = true
+	if not cfg.get_value("partita", "zombie_corposi_spiegati", false): regole.visible = true
 
 
 func _letto() -> void:
 	regole.visible = false; _ag().ui_click()
-	var cfg := ConfigFile.new(); cfg.load(file); cfg.set_value("partita", "zombie_spiegati", true); cfg.save(file)
+	var cfg := ConfigFile.new(); cfg.load(file); cfg.set_value("partita", "zombie_corposi_spiegati", true); cfg.save(file)
 
 
 func _testo_turno() -> Array:
@@ -501,7 +504,7 @@ func _refresh() -> void:
 		var p: String = _z().posti[hover]
 		info.text = "%s: già frugato" % Zombie.POSTI[p].nome if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Zombie.POSTI[p].nome, _indizio(p), "Mettiti qui per frugare" if p == "scaffale" else "Vai accanto per frugare"]
 	elif _z().corpi.has(hover) and _z().corpi[hover].any(func(id: int) -> bool: return _visti.has(id)): info.text = "Cadavere: vai accanto per frugarlo"
-	elif _mine(hover) < 0: info.text += "   COLPI %d   BENDE %d" % [_z().colpi.get(u.id, 0), _z().bende.get(u.id, 0)]
+	elif _mine(hover) < 0: info.text += "   COLPI %d   BENDE %d" % [_z().carica(u), _z().bende.get(u.id, 0)]
 	for id: int in _noti: if _noti[id].cella == hover and not pieces[id].visible and pieces[id].hp > 0: info.text = info.text.replace(NAMES[battle.get_unit(id).role].to_upper(), _nome(battle.get_unit(id)).to_upper())
 	info.visible = info.text != ""
 
@@ -524,7 +527,7 @@ func _scheda(x: Unit) -> Dictionary:
 func _draw_card(i: int) -> void:
 	super(i)
 	if _z() == null or not battle.get_unit(i).is_alive(): return
-	var c := cards[i]; var n: int = _z().colpi[i]; var b: int = _z().bende[i]; var r := Rect2(0, -27, c.size.x, 23); c.draw_rect(r, Color(0.05, 0.055, 0.045, 0.92)); c.draw_rect(r, Color(OTTONE if n > 0 else ROSSO, 0.65), false, 1.0)
+	var c := cards[i]; var n: int = _z().carica(battle.get_unit(i)); var b: int = _z().bende[i]; var r := Rect2(0, -27, c.size.x, 23); c.draw_rect(r, Color(0.05, 0.055, 0.045, 0.92)); c.draw_rect(r, Color(OTTONE if n > 0 else ROSSO, 0.65), false, 1.0)
 	if n < 1: Stile.scrivi(c, Stile.TITOLI, "A SECCO", Vector2(7, -10), 13, ROSSO, 3)
 	elif n <= 6: for k in n: _colpo(c, Vector2(11 + k * 11, -16))
 	else: _colpo(c, Vector2(11, -16)); Stile.scrivi(c, Stile.TITOLI, "x%d" % n, Vector2(20, -9), 15, OTTONE, 3)
@@ -635,4 +638,7 @@ func _riepilogo() -> void:
 	for i in Battle.IN_SQUADRA:
 		var d := _scheda(battle.get_unit(i)); var s: Dictionary = cronaca.soldati[i]; var salvo: bool = i in _z().salvi
 		d.merge({azioni = 0, scelto = false, sopra = false, velo = false, finito = false, carte = [], carte_max = 0, nota = "SALVO" if salvo else "PERSO", nota_colore = VIA if salvo else Stile.POCA}, true); schede.append([d, s.giu, Cronaca.mira(s) if s.tiri > 0 else -1])
-	r.prepara(schede, [["ROUND", battle.round_number], ["MORTI ABBATTUTI", _z().abbattuti], ["ORDE", conti.orde], ["POSTI FRUGATI", conti.frugati]]); cover_box.add_child(r)
+	r.prepara(schede, _numeri()); cover_box.add_child(r)
+
+
+func _numeri() -> Array: return [["ROUND", battle.round_number], ["MORTI ABBATTUTI", _z().abbattuti], ["ORDE", conti.orde], ["POSTI FRUGATI", conti.frugati]]
