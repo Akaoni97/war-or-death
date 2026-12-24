@@ -18,7 +18,8 @@ const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector
 const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_frutta_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro",
 	p_cubicolo_m = "legno", p_ribaltata_m = "legno", p_bancone_m = "legno", p_banconeA_m = "legno", p_tavolo_m = "legno", p_libreria_m = "legno", p_scatoloni_m = "legno", p_divano_m = "sacco", p_vaso_m = "muro", p_pilastro_m = "muro", p_scale_m = "muro", p_macerie_m = "muro",
 	p_bancarella_m = "legno", p_mattoni_m = "muro", p_gomme_m = "sacco",
-	p_munizioni_m = "legno", p_carretto_m = "legno", p_tronco_m = "legno", p_albero_m = "legno", p_masso_m = "muro"}   # il resto e metallo
+	p_munizioni_m = "legno", p_carretto_m = "legno", p_tronco_m = "legno", p_albero_m = "legno", p_masso_m = "muro",
+	p_letto_m = "sacco", p_letto_giu_m = "sacco", p_tenda_m = "sacco", p_banco_farmacia_m = "legno", p_accettazione_m = "legno"}   # il resto e metallo
 const FORI := 320             # segni sulle superfici: oltre, il piu vecchio lascia il posto
 const SCAVI := 6              # buchi veri per cassa
 const GRAFFIO := 0.14         # i colpi di striscio non aprono buchi piu grandi di cosi: quelli veri vogliono dire "rotta"
@@ -245,11 +246,15 @@ func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void
 		rottami.lancia(forma, g, p[1] * _caso.randf_range(1.15, 1.4), Transform3D(c.base.basis, c.base * b.get_center() + Vector3(0, 0.02, 0)), fuori * _caso.randf_range(0.6, 1.5) + via * _caso.randf_range(0.2, 0.9) + Vector3(0, _caso.randf_range(0.6, 1.8), 0), Vector3(_caso.randf_range(-3, 3), _caso.randf_range(-3, 3), _caso.randf_range(-3, 3)) * (0.35 if forma == "sacco" else 1.0))
 	var su: Vector3 = c.centro + Vector3(0, 0.45, 0); var tante := 1 if stadio < 3 else 2
 	match c.nome:
-		"p_cassa_m", "p_scrivania_m", "p_frutta_m", "p_cubicolo_m", "p_ribaltata_m", "p_bancone_m", "p_banconeA_m", "p_tavolo_m", "p_libreria_m", "p_bancarella_m", "p_munizioni_m", "p_carretto_m":
+		"p_cassa_m", "p_scrivania_m", "p_frutta_m", "p_cubicolo_m", "p_ribaltata_m", "p_bancone_m", "p_banconeA_m", "p_tavolo_m", "p_libreria_m", "p_bancarella_m", "p_munizioni_m", "p_carretto_m", "p_banco_farmacia_m", "p_accettazione_m":
 			for v in [-via, via, via.cross(Vector3.UP), -via.cross(Vector3.UP)].slice(0, 4 if stadio >= 3 else 1): _schizza({pos = su + v * 0.3, normale = v}, "asse", 2 + int(stadio < 3) * 2, 1.4); _schizza({pos = su + v * 0.3, normale = v}, "legno", 4, 1.5)
 		"p_vaso_m", "p_mattoni_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "maceria", 3 * tante, 1.2); _schizza({pos = su + v * 0.3, normale = v}, "polvere", 5 * tante, 1.2)
-		"p_pallet_m", "p_divano_m", "p_scatoloni_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "polvere", 9 * tante, 1.3)
-		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m", "p_schedario_m", "p_fotocopiatrice_m", "p_distributore_m", "p_serbatoio_m", "p_frigo_rotto_m", "p_moto_m":
+		"p_pallet_m", "p_divano_m", "p_scatoloni_m", "p_letto_m", "p_letto_giu_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "polvere", 9 * tante, 1.3)
+		"p_armadio_m", "p_farmaci_m":   # vetri, flaconi e scatole di farmaci
+			for k in 9 * tante:
+				var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); var vetro: bool = k % 3 == 0 or c.nome == "p_armadio_m" and k % 3 == 1; var s := _caso.randf_range(0.8, 1.2)
+				rottami.lancia("coccio" if vetro else "scatola", Vector3(0.07, 0.008, 0.06) * s if vetro else Vector3(0.10, 0.055, 0.065) * s, Color(0.50, 0.60, 0.60) if vetro else [Color(0.60, 0.60, 0.56), Color(0.12, 0.36, 0.22), Color(0.14, 0.27, 0.46), Color(0.52, 0.13, 0.10)][_caso.randi() % 4], Transform3D(Basis(Vector3.UP, g), su + d * 0.28 + Vector3(0, _caso.randf_range(-0.2, 0.4), 0)), d * _caso.randf_range(0.6, 1.8) + Vector3(0, _caso.randf_range(0.2, 1.4), 0), Vector3(_caso.randf_range(-8, 8), _caso.randf_range(-5, 5), _caso.randf_range(-8, 8)))
+		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m", "p_schedario_m", "p_fotocopiatrice_m", "p_distributore_m", "p_serbatoio_m", "p_frigo_rotto_m", "p_moto_m", "p_barella_m", "p_operatorio_m", "p_monitor_m", "p_sedie_m":
 			for k in 3 * tante: var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); rottami.lancia("lamiera", Vector3(_caso.randf_range(0.10, 0.22), 0.03, _caso.randf_range(0.12, 0.26)), Color(0.23, 0.25, 0.29) if c.nome != "p_faro_m" else Color(0.7, 0.48, 0.1), Transform3D(Basis(Vector3.UP, g), su + d * 0.25), d * _caso.randf_range(0.8, 2.2) + Vector3(0, _caso.randf_range(0.8, 2.0), 0), Vector3(_caso.randf_range(-9, 9), _caso.randf_range(-6, 6), _caso.randf_range(-9, 9)))
 
 

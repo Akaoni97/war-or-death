@@ -127,7 +127,7 @@ var muratura: MuraturaOspedale
 
 
 func _zona(c: Vector2i) -> int:
-	if livello(c) == TUNNEL: return Z.TUNNEL if c.x in range(7, 11) or c.x in range(13, 17) else Z.CORTILE
+	if livello(c) == TUNNEL: return Z.TUNNEL if _coperto(c) else Z.CORTILE
 	if livello(c) == 3 and c not in gradinate: return Z.MACERIE
 	for s in STANZE: if s[0].has_point(c): return s[1]
 	return Z.CORTILE
@@ -136,6 +136,25 @@ func _zona(c: Vector2i) -> int:
 func dove(c: Vector2i) -> String:
 	if c in gradinate: return "SULLE SCALE"
 	return "NEL CRATERE" if livello(c) == TUNNEL and _zona(c) == Z.CORTILE else NOMI[_zona(c)]
+
+
+## Dei due bracci del tunnel e del cratere in mezzo: i bracci hanno il soffitto.
+static func _coperto(c: Vector2i) -> bool: return c.x in range(7, 11) or c.x in range(13, 17)
+static func _segno(c: Vector2i) -> String: var s := c if c.y < 8 else Vector2i(23, 15) - c; return PIANTA[s.y][s.x]
+
+
+## Fuori, sotto la pioggia: lo chiede l'eco degli spari.
+static func all_aperto(p: Vector3) -> bool:
+	var c := Vector2i(clampi(floori(p.x), 0, 23), clampi(floori(p.z), 0, 15)); return not STANZE.any(func(s: Array) -> bool: return s[0].has_point(c)) and not (_segno(c) == "1" and _coperto(c))
+
+
+## Su cosa si cammina: lo chiede l'audio dei passi.
+static func superficie(p: Vector3) -> String:
+	var c := Vector2i(clampi(floori(p.x), 0, 23), clampi(floori(p.z), 0, 15)); var caso := absi(c.x * 7 + c.y * 13) % 10; var segno := _segno(c)
+	if segno == "3": return "cemento" if c in SCALE or Vector2i(23, 15) - c in SCALE else "detriti"
+	if segno == "1" and not _coperto(c): return "terra" if caso < 7 else "detriti"
+	if all_aperto(p): return "asfalto" if caso < 7 else "ghiaia"
+	return "vetro" if caso < 4 and (Rect2i(5, 5, 2, 6).has_point(c) or Rect2i(17, 5, 2, 6).has_point(c)) else "cemento"   # nei corridoi si calpestano i vetri rotti
 
 
 ## Da che parte sale una scala o una frana.

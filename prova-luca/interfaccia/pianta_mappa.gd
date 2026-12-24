@@ -19,6 +19,7 @@ func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func leggi(m: Mappa) -> void:
 	_muri.clear(); _pieni.clear(); _tetti = m.board.quote; _base = m.base; _dim = Vector2(m.dimensione); _casse = casse(m); _via = m.partenze; _t = 0.0
+	if m is MappaOspedale: _tetti = _tetti.duplicate(); for c in m.alti: _tetti[c] = _base   # una tenda alta non e un primo piano
 	for w in m.walls:   # il muro sta sul bordo tra due caselle
 		var a := Vector2(w[0]) + Vector2(0.5, 0.5); var b := Vector2(w[1]) + Vector2(0.5, 0.5); var c := (a + b) / 2; var l := (b - a).orthogonal() / 2; _muri.append(c - l); _muri.append(c + l)
 	for w in m.fessure:   # feritoie: il muro col buco

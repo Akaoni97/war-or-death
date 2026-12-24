@@ -12,7 +12,9 @@ const CEDE := {p_cassa_m = [["mat_crepa", 0.0]], p_frutta_m = [["mat_crepa", -2.
 	p_cubicolo_m = [["mat_crepa", -2.0], ["mat_vetro", -8.0]], p_ribaltata_m = [["mat_crepa", 0.0]], p_bancone_m = [["mat_crepa", 0.0], ["mat_vetro", -8.0]], p_banconeA_m = [["mat_crepa", 0.0]], p_tavolo_m = [["mat_crepa", -1.0]], p_libreria_m = [["mat_crepa", 0.0], ["mat_scatola", -4.0]],
 	p_divano_m = [["mat_sacco", 0.0]], p_vaso_m = [["mat_macerie", -2.0]], p_scatoloni_m = [["mat_scatola", 0.0], ["mat_sacco", -5.0]], p_schedario_m = [["mat_lamiera", 0.0], ["mat_trema", -3.0]], p_fotocopiatrice_m = [["mat_lamiera", -2.0], ["mat_vetro", -5.0]], p_distributore_m = [["mat_vetro", 0.0], ["mat_lamiera", -3.0]],
 	p_bancarella_m = [["mat_crepa", 0.0], ["mat_sacco", -4.0]], p_serbatoio_m = [["mat_squarcio", -3.0], ["mat_trema", -4.0]], p_mattoni_m = [["mat_macerie", 0.0]], p_frigo_rotto_m = [["mat_lamiera", 0.0], ["mat_trema", -4.0]], p_moto_m = [["mat_lamiera", 0.0], ["mat_vetro", -6.0]],
-	p_munizioni_m = [["mat_crepa", 0.0], ["mat_lamiera", -5.0]], p_carretto_m = [["mat_crepa", 0.0], ["mat_sacco", -5.0]]}   # riparo che cede -> [suono, volume]
+	p_munizioni_m = [["mat_crepa", 0.0], ["mat_lamiera", -5.0]], p_carretto_m = [["mat_crepa", 0.0], ["mat_sacco", -5.0]],
+	p_letto_m = [["mat_trema", 0.0], ["mat_sacco", -2.0]], p_letto_giu_m = [["mat_trema", 0.0], ["mat_sacco", -2.0]], p_barella_m = [["mat_lamiera", 0.0], ["mat_trema", -4.0]], p_operatorio_m = [["mat_squarcio", -5.0], ["mat_vetro", -3.0]], p_armadio_m = [["mat_vetro", 0.0], ["mat_lamiera", -5.0]],
+	p_monitor_m = [["mat_lamiera", 0.0], ["mat_scintilla", 0.0]], p_farmaci_m = [["mat_trema", 0.0], ["mat_scatola", -2.0]], p_banco_farmacia_m = [["mat_crepa", 0.0], ["mat_vetro", -7.0]], p_accettazione_m = [["mat_crepa", 0.0]], p_sedie_m = [["mat_lamiera", 0.0], ["mat_trema", -4.0]]}   # riparo che cede -> [suono, volume]
 const GRANDE := {sacco = 0.38, scatola = 0.32, piastra = 0.40, asse = 0.45, scheggia = 0.17, sasso = 0.06, lamiera = 0.33, coperchio = 0.36, bossolo = 0.058, coccio = 0.065}   # misura normale: piu piccolo = piu acuto
 const PAUSA := 0.045          # secondi tra due suoni uguali
 const MINUTI := {mat_sasso = 0.13, mat_scheggia = 0.12, mat_bossolo = 0.07, mat_coccio = 0.08}   # i pezzi piccoli sono tanti: piu radi, non coprono gli altri
@@ -43,6 +45,7 @@ func collega(partita: Node) -> void:
 	_danni.tremato.connect(func(dove: Vector3) -> void: suona("mat_trema", dove, -2.0))
 	_danni.saltato.connect(func(dove: Vector3) -> void: suona("mat_squarcio", dove, -4.0))
 	_danni.rottami.urto.connect(_urto)
+	for a in get_tree().get_nodes_in_group("atmosfera"): if a is AmbienteOspedale: a.vetrate.rotta.connect(func(dove: Vector3) -> void: suona("mat_vetro", dove, -2.0))   # le vetrate che scoppiano
 	_danni.rottami.gira.connect(func(dove: Vector3) -> void: suona("mat_coperchio_gira", dove, -4.0))
 
 

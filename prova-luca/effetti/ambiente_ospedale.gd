@@ -21,6 +21,9 @@ var _aloni: Array[StandardMaterial3D] = []
 var _tubi: Array[StandardMaterial3D] = []   # i due neon che cedono
 var _schermi: MultiMesh
 var _posti: Array[Transform3D] = []
+var _spenti := {}             # monitor rotti
+var _ecg := ShaderMaterial.new()
+var _bip := 0.0; var _vicino := 0.0
 var _scintille: CPUParticles3D
 var _in_gioco := false        # nella scelta della mappa niente tuoni
 var _t := 0.0
@@ -40,7 +43,9 @@ func prepara(m: Mappa) -> void:
 	for l: DirectionalLight3D in m.find_children("*", "DirectionalLight3D", true, false): _luna = l; _luci.luna = [l, l.light_energy]
 	var d := DettagliOspedale.new(); m.add_child(d); d.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
 	var e: Effetti = get_parent().get("effetti"); _in_gioco = e != null
-	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces"); e.danni.ceduto.connect(_ceduto); e.danni.intero.connect(_ripara)
+	if e != null:
+		e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.ceduto.connect(_ceduto); e.danni.intero.connect(_ripara)
+		e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")
 	m.add_child(vetrate); vetrate.prepara(m, e.danni if e != null else null)
 	_neon(m); _pioggia(m); _lampeggiante(); _monitor(m); _aria(); _scintille = _mano._fai_scintille(); aggiorna()
 
@@ -58,7 +63,7 @@ func _tubo(i: int, f: float) -> void: _tubi[i].emission_energy_multiplier = 0.15
 
 
 func _process(dt: float) -> void:
-	_t += dt
+	_t += dt; _ecg.set_shader_parameter("tempo", _t)
 	for i in 2: _forza("emergenza%d" % i, 0.55 + 0.75 * pow(0.5 + 0.5 * sin(_t * 1.5 + i * 2.0), 2.0))
 	# il lampeggiante gira piano: prima uno, poi l'altro
 	var a := [pow(maxf(0.0, sin(_t * 2.3)), 2.0), pow(maxf(0.0, -sin(_t * 2.3)), 2.0)]; _blu.light_energy = 0.25 + 2.3 * maxf(a[0], a[1]); _blu.position.z = lerpf(LAMPEGGIANTI[0].z, LAMPEGGIANTI[1].z, 0.5 - 0.5 * sin(_t * 2.3))
@@ -68,20 +73,36 @@ func _process(dt: float) -> void:
 		if _guasto > 1.6: _forza("neon%d" % _quale, 1.0); _tubo(_quale, 1.0); _guasto = -1.0; _tra = _caso.randf_range(5.0, 12.0); _quale = 1 - _quale
 	else:
 		_tra -= dt
-		if _tra <= 0.0: _guasto = 0.0; guasti += 1; _scintille.position = NEON[_quale] + Vector3(0, 0, -0.8 if _quale == 0 else 0.8); _scintille.restart()
+		if _tra <= 0.0: _guasto = 0.0; guasti += 1; _scintille.position = NEON[_quale] + Vector3(0, 0, -0.8 if _quale == 0 else 0.8); _scintille.restart(); _suona("mat_scintilla", NEON[_quale], -9.0)
 	if _lampo >= 0.0:
 		_lampo += dt; _forza("luna", 1.0 + 1.6 * smoothstep(0.0, 0.22, _lampo) * exp(-maxf(_lampo - 0.22, 0.0) * 2.2))
 		if _lampo > 2.6: _lampo = -1.0; _forza("luna", 1.0)
 	if _tuono >= 0.0:
 		_tuono -= dt
-		if _tuono < 0.0: var ag := get_node_or_null("/root/AudioGioco"); if ag: ag.suona("amb_tuono_lontano", Vector3.INF, Vector3.INF, -4.0, 0.08)
+		if _tuono < 0.0: _suona("amb_tuono_lontano", Vector3.INF, -4.0)
 	if not _in_gioco: return
+	_battiti(dt)
 	_tra_lampi -= dt
 	if _tra_lampi <= 0.0: lampo()
 
 
 ## Un lampo lontano: si accende e si spegne piano. Il tuono arriva dopo.
 func lampo() -> void: lampi += 1; _tra_lampi = _caso.randf_range(26.0, 60.0); _lampo = 0.0; _tuono = _caso.randf_range(1.4, 3.6)
+
+
+## In gioco soltanto: con dove si sente da li, senza e in cielo.
+func _suona(nome: String, dove: Vector3, db: float) -> void:
+	var ag := get_node_or_null("/root/AudioGioco"); if ag == null or not _in_gioco or get_parent().battle == null: return
+	ag.suona(nome, dove, get_parent().rig.goal if dove != Vector3.INF else dove, db, 0.0 if nome == "mat_bip" else 0.06)
+
+
+## Il bip di un monitor acceso, se la camera ci sta sopra: cade sul picco del tracciato. Dopo un po' l'orecchio si abitua e tace.
+func _battiti(dt: float) -> void:
+	var qui: Vector3 = get_parent().rig.goal; var quale := -1; var lontano := 6.0
+	for i in _posti.size(): var l := qui.distance_to(_posti[i].origin); if not _spenti.has(i) and l < lontano: lontano = l; quale = i
+	if quale < 0: _vicino = maxf(_vicino - dt, 0.0); return
+	_vicino = minf(_vicino + dt, 26.0); var ora := (_t * 0.28 + 0.13 + 0.31 * quale) * 3.6 - 0.30   # gli stessi numeri di tracciato.gdshader
+	if floorf(ora) != _bip: _bip = floorf(ora); if _vicino < 16.0: _suona("mat_bip", _posti[quale].origin, -13.0 - 2.0 * lontano - 12.0 * smoothstep(8.0, 16.0, _vicino))
 
 
 # --- le cose
@@ -132,10 +153,10 @@ func _monitor(m: Mappa) -> void:
 	for p in m._props(): if p[0] == "p_monitor_m": _posti.append(Transform3D(Basis(Vector3.UP, deg_to_rad(p[2])), p[1]) * SCHERMO)
 	var q := QuadMesh.new(); q.size = Vector2(0.318, 0.196); _schermi = MultiMesh.new(); _schermi.transform_format = MultiMesh.TRANSFORM_3D; _schermi.use_custom_data = true; _schermi.mesh = q; _schermi.instance_count = _posti.size()
 	for i in _posti.size(): _schermi.set_instance_custom_data(i, Color(0.13 + 0.31 * i, 0, 0, 0))
-	var s := ShaderMaterial.new(); s.shader = preload("res://effetti/tracciato.gdshader"); s.set_shader_parameter("fog_map", m.fog_tex); s.set_shader_parameter("map_size", Vector2(m.dimensione)); _mano._nodo(_schermi, s); _posa_schermi([])
+	_ecg.shader = preload("res://effetti/tracciato.gdshader"); _ecg.set_shader_parameter("fog_map", m.fog_tex); _ecg.set_shader_parameter("map_size", Vector2(m.dimensione)); _mano._nodo(_schermi, _ecg); _posa_schermi()
 
 
-func _posa_schermi(spenti: Array) -> void: for i in _posti.size(): _schermi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO) if i in spenti else _posti[i])
+func _posa_schermi() -> void: for i in _posti.size(): _schermi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO) if _spenti.has(i) else _posti[i])
 
 
 ## Vapore dal cratere, polvere nelle stanze, il fascio dei fari da campo sotto la pioggia.
@@ -150,10 +171,10 @@ func _aria() -> void:
 		var n := MeshInstance3D.new(); n.mesh = c; n.material_override = cono; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); n.position = (f[0] + f[1]) / 2; n.basis = Basis(Quaternion(Vector3.DOWN, (f[1] - f[0]).normalized()))
 
 
-## Un monitor colpito si spegne.
+## Un monitor colpito fa la linea piatta e si spegne.
 func _ceduto(nome: String, dove: Vector3, _giu: bool) -> void:
 	if nome != "p_monitor_m": return
-	for i in _posti.size(): if _posti[i].origin.distance_to(dove) < 1.6: _schermi.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+	for i in _posti.size(): if not _spenti.has(i) and _posti[i].origin.distance_to(dove) < 1.6: _spenti[i] = true; _posa_schermi(); _suona("mat_monitor_piatto", _posti[i].origin, -7.0)
 
 
-func _ripara() -> void: _posa_schermi([])
+func _ripara() -> void: _spenti.clear(); _posa_schermi()

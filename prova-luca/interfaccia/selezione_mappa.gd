@@ -28,9 +28,12 @@ const MAPPE := [
 	{"id": "trincee", "nome": "TRINCEE", "misura": "passo di montagna",
 		"desc": "Trincee, bunker sulle colline e un ponte rotto sul burrone. In trincea si sta coperti, ma dalla cima ci si tira dentro.",
 		"tattica": "TRINCEE  ·  COLLINE  ·  BURRONE"},
+	{"id": "ospedale", "nome": "OSPEDALE", "misura": "si combatte su tre piani",
+		"desc": "Corsie attorno a un cortile bombardato, sale operatorie al primo piano e un tunnel sotto. Dalle vetrate si vede e si spara, ma non si passa.",
+		"tattica": "PRIMO PIANO  ·  TUNNEL  ·  VETRATE"},
 ]
 
-const FOTO := Vector2(226, 127)
+const FOTO := Vector2(200, 112)   # sette in fila: sei mappe e CASUALE
 const RIENTRO := 56.0
 
 var carte: Array[Button] = []
@@ -182,7 +185,7 @@ func _riquadro(t: String) -> Button:
 
 func _casuale_vista(fila: Node) -> void:
 	var b := _riquadro("CASUALE"); btn_casuale = b; b.tooltip_text = "Una mappa a sorpresa"
-	for i in MAPPE.size():   # cinque strisce, una per mappa
+	for i in MAPPE.size():   # una striscia per mappa
 		var f := TextureRect.new(); var a := AtlasTexture.new(); a.atlas = AnteprimeMappa.texture(MAPPE[i].id); var l := FOTO.x / MAPPE.size(); a.region = Rect2(290, 0, 402.0 * l / FOTO.y, 402); f.texture = a; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.position = Vector2(4 + i * l, 4); f.size = Vector2(l, FOTO.y); f.modulate = Color(0.42, 0.42, 0.45); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(f)
 	var q := _testo(b, "?", 84, AMBRA, true); q.position = Vector2(4, 8); q.size = FOTO; q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var n := _testo(b, "CASUALE", 19, AMBRA, true); n.position = Vector2(4, FOTO.y + 7); n.size = Vector2(FOTO.x, 26); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -210,7 +213,7 @@ func mostra(i: int) -> void:
 	_attesa = 0.14; if _ag(): _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -22.0, 0.1)
 
 
-static func nuova(id: String) -> Mappa: return {"supermercato": MappaSupermercato, "uffici": MappaUffici, "favela": MappaFavela, "trincee": MappaTrincee}.get(id, Mappa).new()
+static func nuova(id: String) -> Mappa: return {"supermercato": MappaSupermercato, "uffici": MappaUffici, "favela": MappaFavela, "trincee": MappaTrincee, "ospedale": MappaOspedale}.get(id, Mappa).new()
 
 
 ## Costruisce la mappa vera, tutta in vista, con la sua atmosfera. Le altre gia viste restano pronte ma staccate.
@@ -220,8 +223,8 @@ func _costruisci() -> void:
 	if _pronte.has(id): _vista.add_child(_pronte[id])
 	else:
 		var m := nuova(id); var tutto := Node3D.new(); m.build_rules(); tutto.add_child(m); _vista.add_child(tutto); m.build_view(); m._fog_now.fill(1.0); m._fog_goal.fill(1.0); m.fog_tex.update(m._fog_image()); tutto.set_meta("mappa", m); _pronte[id] = tutto
-		for a: GDScript in [Ambiente, AmbienteSupermercato, AmbienteUffici, AmbienteFavela, AmbienteTrincee]:
-			if (a == Ambiente and Ambiente.adatta(m)) or (a == AmbienteSupermercato and m is MappaSupermercato) or (a == AmbienteUffici and m is MappaUffici) or (a == AmbienteFavela and m is MappaFavela) or (a == AmbienteTrincee and m is MappaTrincee): var n: Node3D = a.new(); tutto.add_child(n); n.prepara(m)
+		for a: GDScript in [Ambiente, AmbienteSupermercato, AmbienteUffici, AmbienteFavela, AmbienteTrincee, AmbienteOspedale]:
+			if (a == Ambiente and Ambiente.adatta(m)) or (a == AmbienteSupermercato and m is MappaSupermercato) or (a == AmbienteUffici and m is MappaUffici) or (a == AmbienteFavela and m is MappaFavela) or (a == AmbienteTrincee and m is MappaTrincee) or (a == AmbienteOspedale and m is MappaOspedale): var n: Node3D = a.new(); tutto.add_child(n); n.prepara(m)
 	var m: Mappa = _pronte[id].get_meta("mappa"); _dim = Vector2(m.dimensione); pianta.leggi(m); _zoom = 1.0
 	_numeri[0].text = "%d×%d" % [m.dimensione.x, m.dimensione.y]; _numeri[1].text = str(PiantaMappa.casse(m).size()); _numeri[2].text = str(m._props().size()); _tavolo.position = Vector3(_dim.x / 2, -0.4, _dim.y / 2); _tavolo.scale = Vector3.ONE * _dim[_dim.max_axis_index()]; (_tavolo.material_override as ShaderMaterial).set_shader_parameter("misura", _dim)
 

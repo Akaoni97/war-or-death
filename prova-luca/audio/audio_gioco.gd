@@ -122,7 +122,7 @@ func suona_ritardato(nome: String, secondi: float, pos := Vector3.INF, rif := Ve
 func imposta_mappa(nome_mappa: String) -> void:
 	var n := nome_mappa.to_lower()
 	armi.prepara(nome_mappa)
-	mappa = "favela" if "favela" in n else "trincee" if "trincee" in n else "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
+	mappa = "favela" if "favela" in n else "trincee" if "trincee" in n else "ospedale" if "ospedale" in n else "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
 	if _ambiente_attivo:
 		ambiente_ferma()
 		ambiente_avvia()
@@ -142,6 +142,7 @@ func passo(pos: Vector3, rif: Vector3, superficie := "") -> void:
 			"citta": sup = "asfalto" if h < 6 else ("detriti" if h < 8 else "erba")
 			"favela": sup = ("cemento" if h < 7 else "legno") if pos.y > 0.3 else ("terra" if h < 5 else ("asfalto" if h < 8 else "ghiaia"))
 			"trincee": sup = MappaTrincee.superficie(pos)
+			"ospedale": sup = MappaOspedale.superficie(pos)
 			"tavola": sup = "asfalto" if h < 5 else ("terra" if h < 7 else ("erba" if h < 9 else "ghiaia"))
 			_: sup = "legno" if h == 9 else "cemento"
 	if not suona("passo_%s_%d" % [sup, randi_range(1, 3)], pos, rif, -2.0):
@@ -180,10 +181,10 @@ func ambiente_avvia() -> void:
 	if _ambiente_attivo: return
 	_ambiente_attivo = true
 	_ambiente_db = -12.0 if mappa == "magazzino" else -9.0
-	_loop_su(_ambiente, "ambiente_magazzino" if mappa == "magazzino" else "amb_vento_monte" if mappa == "trincee" else "ambiente_citta_notte", _ambiente_db)
-	_pioggia_db = -13.0 if mappa == "magazzino" else -11.0
+	_loop_su(_ambiente, "ambiente_magazzino" if mappa == "magazzino" else "amb_vento_monte" if mappa == "trincee" else "amb_ospedale" if mappa == "ospedale" else "ambiente_citta_notte", _ambiente_db)
+	_pioggia_db = -13.0 if mappa == "magazzino" else -15.0 if mappa == "ospedale" else -11.0   # all'ospedale piove solo nel cortile
 	if mappa not in ["favela", "trincee"]: _loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
-	if mappa == "magazzino":
+	if mappa in ["magazzino", "ospedale"]:
 		_loop_su(_neon, "amb_neon", -16.0)
 	_prossimo_evento = randf_range(16.0, 34.0)
 
@@ -209,6 +210,9 @@ func evento_ambientale() -> String:
 		tabella.append_array([["amb_gocce", 14, -8.0], ["amb_scricchiolio", 14, -6.0]])
 	else:
 		tabella.append(["amb_scricchiolio", 8, -10.0])
+	if mappa == "ospedale":   # il tuono arriva coi lampi di AmbienteOspedale; qui i corridoi vuoti
+		tabella = tabella.filter(func(v: Array) -> bool: return v[0] not in ["amb_tuono_lontano", "amb_corvo"])
+		tabella.append_array([["amb_gocce", 14, -8.0], ["amb_interfono", 12, -9.0], ["amb_carrello", 12, -9.0]])
 	if mappa == "favela": tabella = tabella.slice(1)   # cielo sereno: niente tuoni
 	if mappa == "trincee": tabella = tabella.filter(func(v: Array) -> bool: return v[0] not in ["amb_tuono_lontano", "amb_sirena_lontana", "amb_artiglieria_lontana"])   # l'artiglieria la comanda AmbienteTrincee: fa anche cadere la terra
 	var totale := 0

@@ -22,7 +22,7 @@ func _init() -> void:
 	Libreria.file = "user://prova_selezione_squadra.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
 	# anteprime vere per tutte
-	for id in ["magazzino", "supermercato", "uffici", "favela", "trincee"]:
+	for id in ["magazzino", "supermercato", "uffici", "favela", "trincee", "ospedale"]:
 		var t := AnteprimeMappa.texture(id)
 		ok("anteprima " + id, t != null and t.get_width() == 720 and t.get_height() == 402)
 	# ultima scelta salvata: evidenziata e col fuoco all'apertura
@@ -33,15 +33,15 @@ func _init() -> void:
 	await process_frame
 	sel.apri("DEATHMATCH")
 	await process_frame
-	ok("cinque carte e la casuale nello schermo", sel.carte.size() == 5 and sel.btn_casuale.get_global_rect().end.x <= 1600.0 and sel.carte[0].get_global_rect().position.x >= 0.0)
-	ok("nomi carte", sel.carte[0].text == "MAGAZZINO" and sel.carte[1].text == "SUPERMERCATO" and sel.carte[2].text == "UFFICI" and sel.carte[3].text == "FAVELA" and sel.carte[4].text == "TRINCEE")
-	ok("ultima scelta evidenziata", sel.distintivi[2].visible and [0, 1, 3, 4].all(func(i: int) -> bool: return not sel.distintivi[i].visible))
+	ok("sei carte e la casuale nello schermo", sel.carte.size() == 6 and sel.btn_casuale.get_global_rect().end.x <= 1600.0 and sel.carte[0].get_global_rect().position.x >= 0.0)
+	ok("nomi carte", sel.carte[0].text == "MAGAZZINO" and sel.carte[1].text == "SUPERMERCATO" and sel.carte[2].text == "UFFICI" and sel.carte[3].text == "FAVELA" and sel.carte[4].text == "TRINCEE" and sel.carte[5].text == "OSPEDALE")
+	ok("ultima scelta evidenziata", sel.distintivi[2].visible and [0, 1, 3, 4, 5].all(func(i: int) -> bool: return not sel.distintivi[i].visible))
 	ok("fuoco sull'ultima scelta", sel.carte[2].has_focus())
 	ok("frecce tra le carte", sel.carte[0].focus_neighbor_right == sel.carte[0].get_path_to(sel.carte[1]) and sel.carte[2].focus_neighbor_left == sel.carte[2].get_path_to(sel.carte[1]))
 	ok("casuale evidente", sel.btn_casuale.visible and "CASUALE" in sel.btn_casuale.text)
 	# la mappa vera in 3D, la pianta e i numeri letti da lei; il menu dietro non si disegna
 	ok("il menu 3D dietro si spegne", root.disable_3d)
-	for i in 5:
+	for i in 6:
 		sel.carte[i].grab_focus(); await create_timer(0.35).timeout
 		var id: String = SelezioneMappa.MAPPE[i].id; var m: Mappa = sel._pronte[id].get_meta("mappa")
 		ok("in 3D " + id, m.is_inside_tree() and m.get_child_count() > 20 and sel._vista.get_children().filter(func(n: Node) -> bool: return n.has_meta("mappa")).size() == 1 and sel._nome.text == SelezioneMappa.MAPPE[i].nome)
@@ -63,14 +63,14 @@ func _init() -> void:
 	sel.scelta.connect(func(id: String) -> void: scelte.append(id))
 	sel.carte[0].pressed.emit()
 	ok("click carta sceglie e salva", scelte == ["magazzino"] and Mappa.scelta() == "magazzino" and not sel.visible)
-	# casuale: una delle cinque, salvata uguale a quella partita
+	# casuale: una delle sei, salvata uguale a quella partita
 	sel.apri("DEATHMATCH")
 	await process_frame
 	sel.btn_casuale.pressed.emit()
-	ok("casuale sceglie una delle cinque e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "supermercato", "uffici", "favela", "trincee"] and Mappa.scelta() == scelte[1] and not sel.visible)
+	ok("casuale sceglie una delle sei e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "supermercato", "uffici", "favela", "trincee", "ospedale"] and Mappa.scelta() == scelte[1] and not sel.visible)
 	var uscite := {}
-	for i in 90: sel._casuale(); uscite[scelte[-1]] = true
-	ok("a caso escono tutte", uscite.size() == 5); scelte.resize(2); Mappa.imposta_scelta(scelte[1])
+	for i in 120: sel._casuale(); uscite[scelte[-1]] = true
+	ok("a caso escono tutte", uscite.size() == 6); scelte.resize(2); Mappa.imposta_scelta(scelte[1])
 	# indietro ed Esc chiudono senza cambiare la scelta salvata
 	var indietro := [0]
 	sel.indietro.connect(func() -> void: indietro[0] += 1)
@@ -109,7 +109,7 @@ func _init() -> void:
 	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
 	ok("DeathMatch parte sul Supermercato scelto", current_scene != null and current_scene.map is MappaSupermercato and current_scene.battle != null and Mappa.scelta() == "supermercato")
-	Mappa.imposta_scelta("uffici"); ok("dagli Uffici si va alla Favela", current_scene._prossima_mappa() == ["favela", "Favela"]); Mappa.imposta_scelta("favela"); ok("dalla Favela si va alle Trincee", current_scene._prossima_mappa() == ["trincee", "Trincee"]); Mappa.imposta_scelta("trincee"); ok("dalle Trincee si torna al Magazzino", current_scene._prossima_mappa() == ["magazzino", "Magazzino"]); Mappa.imposta_scelta("supermercato")
+	Mappa.imposta_scelta("uffici"); ok("dagli Uffici si va alla Favela", current_scene._prossima_mappa() == ["favela", "Favela"]); Mappa.imposta_scelta("favela"); ok("dalla Favela si va alle Trincee", current_scene._prossima_mappa() == ["trincee", "Trincee"]); Mappa.imposta_scelta("trincee"); ok("dalle Trincee si va all'Ospedale", current_scene._prossima_mappa() == ["ospedale", "Ospedale"]); Mappa.imposta_scelta("ospedale"); ok("dall'Ospedale si torna al Magazzino", current_scene._prossima_mappa() == ["magazzino", "Magazzino"]); Mappa.imposta_scelta("supermercato")
 	ok("pausa ESC coerente con la scelta", current_scene._prossima_mappa() == ["uffici", "Uffici"])
 	# Cooperativa Locale: nomi -> selezione -> carta -> coop su quella mappa
 	root.get_node("Musica").torna_menu()

@@ -7,7 +7,7 @@ extends Node
 const DIR := "res://audio/armi/"
 const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
 const SPECIALE := "speciale"
-const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte"}   # le altre mappe: strada
+const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte", "ospedale": "uffici"}   # le altre mappe: strada
 const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2
 const LETTORI := 12
 const LONTANO := 18.0         # metri oltre i quali si sente solo il colpo sordo
@@ -35,11 +35,11 @@ func prepara(nome_mappa: String) -> void:
 	mappa = nome_mappa.to_lower()
 	for a in NOMI.values() + [SPECIALE]:
 		for s in ["raffica_%s_1", "raffica_%s_2", "raffica_%s_3", "sparo_%s_1", "sparo_%s_2", "sparo_%s_3", "ricarica_%s"]: _campione(s % a)
-		_campione("coda_%s_%s" % [a, _posto(Vector3.ZERO)])
+		for q in [Vector3.ZERO, Vector3(12, 0, 8)]: _campione("coda_%s_%s" % [a, _posto(q)])   # dentro e fuori
 
 
 func _posto(pos: Vector3) -> String:
-	for m in LUOGHI: if m in mappa: return "uffici" if m == "trincee" and MappaTrincee.superficie(pos) == "cemento" else LUOGHI[m]   # nei bunker l'eco e corta
+	for m in LUOGHI: if m in mappa: return "uffici" if m == "trincee" and MappaTrincee.superficie(pos) == "cemento" else "strada" if m == "ospedale" and MappaOspedale.all_aperto(pos) else LUOGHI[m]   # nei bunker l'eco e corta, nel cortile dell'ospedale e aperta
 	return "strada"
 
 
