@@ -99,9 +99,9 @@ func _vetri(g: Node, m: MappaOspedale, d: Danni) -> void:
 
 func _atmosfera(g: Node, m: MappaOspedale, d: Danni) -> void:
 	var a: Array = get_nodes_in_group("atmosfera"); ok("una sola atmosfera, la sua", a.size() == 1 and a[0] is AmbienteOspedale); var o: AmbienteOspedale = a[0]
-	var piano: float = o._luci.luna[1]; o.set_process(false); o.lampo(); var forte := 0.0; var prima := piano; var scatto := 0.0
-	for k in 100: o._process(0.02); var f: float = o._luna.light_energy; scatto = maxf(scatto, absf(f - prima) / 0.02); prima = f; forte = maxf(forte, f)
-	o.set_process(true); ok("il lampo schiarisce piano, senza scatti (%.1f volte, %.0f al secondo)" % [forte / piano, scatto / piano], o.lampi == 1 and forte > piano * 1.6 and scatto < piano * 14.0); ok("poi arriva il tuono", o._tuono > 0.0)
+	var piano: float = o._luci.luna[1]; o.set_process(false); o.lampo(); var attesa := o._tuono; var forte := 0.0; var prima := piano; var scatto := 0.0
+	for k in 200: o._process(0.02); var f: float = o._luna.light_energy; scatto = maxf(scatto, absf(f - prima) / 0.02); prima = f; forte = maxf(forte, f)
+	o.set_process(true); ok("il lampo schiarisce piano, senza scatti (%.1f volte, %.0f al secondo)" % [forte / piano, scatto / piano], o.lampi == 1 and forte > piano * 1.6 and scatto < piano * 14.0); ok("il tuono arriva dopo (%.1f s)" % attesa, attesa > 1.0 and o._tuono < 0.0)
 	o._tra = 0.01; await create_timer(0.3).timeout; ok("il neon cede", o.guasti == 1)
 	var monitor: Array = m.board.rompibili.values().filter(func(r: Dictionary) -> bool: return r.nome == "p_monitor_m")
 	ok("tre monitor accesi", o._posti.size() == 3 and o._spenti.is_empty())

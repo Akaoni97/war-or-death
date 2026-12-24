@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 22
+Ultimo numero usato: 24
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -23,3 +23,4 @@ Ultimo numero usato: 22
 21. [regole] Gittate della v0.65, in prova: Cecchino 10, Pesante 7, gli altri 6 (Luca aveva detto 10-11 e 6-7). Granate e fumogeni si lanciano ancora a 5, i dardi del Medico a 5: allungare anche quelli? Il cecchino a 10 e troppo forte in Trincee? - numeri in `operatori/unit.gd` e `carte/carte.gd` (Luca e Nicholas, dopo averci giocato)
 22. [audio] Voci (v0.66), in prova: quale voce o quale frase non convince, e se parlano troppo. In inglese Medico ed Esploratore sono ancora di una donna: tenerle o farle da uomo? - le frasi italiane stanno in `strumenti/voci_copione.txt`, quanto parlano in `REGOLE` di `audio/voci.gd` (Nicholas e Luca, dopo averci giocato)
 23. [regole] Sopravvivenza zombie (v0.67), in prova: vanno bene i numeri scelti da Claude? 15 round, 4 colpi, 2 per ritrovamento, orda da 7, rialzo dopo 2 turni; per vincere basta che ne esca uno. Dopo: cooperativa, altre mappe, partita a oltranza col record. - numeri in `carte/zombie.gd` (Luca, dopo averci giocato)
+24. [mappe] Ospedale (v0.68), in prova: vanno bene le scelte di Claude? Partenze nell'atrio e al pronto soccorso, nel tunnel valgono le regole della trincea, dalle vetrate si spara ma non si passa. Due cose da decidere: la **canzone** di Ospedale e Trincee (per ora suona quella del Magazzino), e se le **bombole d'ossigeno** devono esplodere come i barili (per ora sono solo arredo). - pianta in `mappe/mappa_ospedale.gd` (Nicholas e Luca, dopo averci giocato)
