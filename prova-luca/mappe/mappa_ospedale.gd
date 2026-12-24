@@ -90,7 +90,7 @@ func _props() -> Array:
 		# terapia intensiva e seconda corsia
 		["p_letto_m", [Vector2i(22, 1), Vector2i(23, 1)], -90, "p_letto_m", 90], ["p_letto_m", [Vector2i(22, 3), Vector2i(23, 3)], -90, "p_letto_m", 90], ["p_monitor_m", [Vector2i(20, 1)], 0, "p_armadio_m", 0], ["p_letto_giu_m", [Vector2i(19, 3), Vector2i(20, 3)], 0, "p_letto_giu_m", 180],
 		# atrio e triage
-		["p_accettazione_m", [Vector2i(2, 7), Vector2i(2, 8)], 0, "p_accettazione_m", 180], ["p_pilastro_m", [Vector2i(2, 5)], 0, "p_pilastro_m", 0], ["p_pilastro_m", [Vector2i(2, 10)], 0, "p_pilastro_m", 0], ["p_sedie_m", [Vector2i(0, 7), Vector2i(0, 8)], 90, "p_sedie_m", -90], ["p_distributore_m", [Vector2i(0, 10)], 90, "p_distributore_m", -90],
+		["p_accettazione_m", [Vector2i(2, 7), Vector2i(2, 8)], 0, "p_accettazione_m", 180], ["p_pilastro_m", [Vector2i(2, 5)], 0, "p_pilastro_m", 0], ["p_pilastro_m", [Vector2i(2, 10)], 0, "p_pilastro_m", 0], ["p_sedie_m", [Vector2i(0, 7), Vector2i(0, 8)], 90, "p_sedie_m", -90], ["p_vaso_m", [Vector2i(0, 10)], 40, "p_distributore_m", -90],
 		# corridoi vetrati
 		["p_barella_m", [Vector2i(5, 6), Vector2i(5, 7)], 0, "p_barella_m", 180], ["p_sacchi_m", [Vector2i(6, 8)], 90, "p_sacchi_m", 90],
 		# sale operatorie
@@ -168,22 +168,28 @@ func build_view() -> void:
 	floor_mat = _arch(false); wall_mat = floor_mat
 	muratura = MuraturaOspedale.new(); muratura.costruisci(self); _build_base()
 	var m := make_material(BLUE)
-	for q in [["p_ascensore_m", Vector2i(7, 0), 0], ["p_ascensore_m", Vector2i(17, 15), 180]]: put(q[0], at(q[1]) - Vector3(0.5, 0, 0), q[2], m)
-	for q in [["p_caldaia_m", 9.36], ["p_obitorio_m", 11.98], ["p_deposito_m", 14.62]]: put(q[0], Vector3(q[1], TERRA * Quota.MEZZO, 15.50), 0, m)   # le stanze sotto le sale operatorie, nel taglio
+	for q in [["p_ascensore_m", Vector2i(7, 0), 0], ["p_ascensore_m", Vector2i(17, 15), 180]]: put(q[0], at(q[1]) - Vector3(0.5, 0, 0), q[2], m).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # la rete farebbe ombre a denti
+	var chiaro := make_material(BLUE); chiaro.set_shader_parameter("fog_on", 0.0)   # le stanze sotto le sale operatorie, nel taglio: non dicono niente a nessuno, si vedono sempre
+	for q in [["p_caldaia_m", 9.36], ["p_obitorio_m", 11.98], ["p_deposito_m", 14.62]]: put(q[0], Vector3(q[1], TERRA * Quota.MEZZO, 15.50), 0, chiaro)
 	for p in _props():
 		var n := put(p[0], p[1], p[2], m)
 		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n
 	_lights()
 
 
-## Notte di pioggia: luna fredda da fuori, neon verdognoli nelle stanze, lampade da campo calde in cortile, rosso d'emergenza sulle scale. La prima meta sta di qua, le altre dall'altra parte.
+## Notte di pioggia: luna fredda da fuori e una luce per ogni reparto. [dove, tinta, forza, raggio, tinta e forza della stanza gemella dall'altra parte].
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.011, 0.014)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.60, 0.74); e.ambient_light_energy = 0.50
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.48, 0.58, 0.74); e.ambient_light_energy = 0.44
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.30; e.glow_enabled = true; e.glow_intensity = 0.50; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 40, 0); s.light_color = Color(0.60, 0.76, 1.0); s.light_energy = 0.80; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
-	var g := TERRA * Quota.MEZZO; var p := SU * Quota.MEZZO; var neon := Color(0.78, 1.0, 0.90); var caldo := Color(1.0, 0.68, 0.36)
-	for l in [[Vector3(3, g + 1.9, 2.3), neon, 1.5, 4.4], [Vector3(21, g + 1.9, 2.3), Color(0.62, 0.90, 1.0), 1.4, 4.4], [Vector3(2.4, g + 2.0, 8), Color(1.0, 0.80, 0.55), 1.5, 4.6], [Vector3(6, g + 1.7, 7.5), neon, 1.0, 3.6],
-			[Vector3(10, p + 1.5, 1.5), Color(0.86, 0.97, 1.0), 1.5, 3.4], [Vector3(14, p + 1.5, 1.5), Color(0.86, 0.97, 1.0), 1.3, 3.4], [Vector3(6.8, g + 1.6, 1.6), Color(1.0, 0.24, 0.14), 1.3, 3.4], [Vector3(9.5, g + 1.3, 6.4), caldo, 1.6, 4.0], [Vector3(8.6, 1.35, 9.5), Color(1.0, 0.58, 0.22), 1.0, 2.6]]:
-		for lato in 2: _omni(l[0] if lato == 0 else Vector3(dimensione.x - l[0].x, l[0].y, dimensione.y - l[0].z), l[1], l[2], l[3])
+	var g := TERRA * Quota.MEZZO; var p := SU * Quota.MEZZO; var sala := Color(0.90, 0.98, 1.0)
+	for l in [[Vector3(3, g + 1.9, 2.3), Color(0.80, 1.0, 0.80), 1.35, 4.4, Color(0.92, 1.0, 0.93), 1.45],          # corsia A, farmacia
+			[Vector3(21, g + 1.9, 2.3), Color(0.60, 0.82, 1.0), 1.35, 4.4, Color(1.0, 0.90, 0.66), 1.05],              # terapia intensiva, corsia B
+			[Vector3(2.4, g + 2.0, 8), Color(1.0, 0.74, 0.46), 1.65, 4.6, Color(1.0, 0.92, 0.82), 1.45],               # atrio, pronto soccorso
+			[Vector3(6, g + 1.7, 7.5), Color(0.78, 1.0, 0.86), 1.1, 3.6, Color(0.78, 1.0, 0.86), 1.1],                 # corridoi
+			[Vector3(10, p + 1.5, 1.5), sala, 1.35, 3.4, sala, 1.25], [Vector3(14, p + 1.5, 1.5), sala, 1.20, 3.4, sala, 1.35],   # sale operatorie
+			[Vector3(6.8, g + 1.6, 1.6), Color(1.0, 0.22, 0.12), 1.3, 3.4, Color(1.0, 0.22, 0.12), 1.3],               # scale: emergenza
+			[Vector3(9.5, g + 1.3, 6.4), Color(1.0, 0.68, 0.36), 1.75, 4.0, Color(1.0, 0.68, 0.36), 1.75], [Vector3(8.6, 1.35, 9.5), Color(1.0, 0.58, 0.22), 1.0, 2.6, Color(1.0, 0.58, 0.22), 1.0]]:   # cortile e tunnel
+		_omni(l[0], l[1], l[2], l[3]); _omni(Vector3(dimensione.x - l[0].x, l[0].y, dimensione.y - l[0].z), l[4], l[5], l[3])

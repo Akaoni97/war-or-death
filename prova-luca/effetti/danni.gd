@@ -10,6 +10,8 @@ signal intero()                               # partita nuova
 signal franato(dove: Vector3)                 # pezzi di muro venuti giu
 signal tremato(dove: Vector3)                 # oggetti di metallo scossi da uno scoppio
 signal saltato(dove: Vector3)                 # un gruppo di fusti
+signal traccia(da: Vector3, a: Vector3)       # la strada di un proiettile: serve ai vetri
+signal scoppiato(dove: Vector3)               # una granata o un barile
 
 const TEX := preload("res://effetti/texture/danni.png")
 const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector2(2, 0), sacco = Vector2(3, 0), muro_rotto = Vector2(0, 1), muro_rotto2 = Vector2(1, 1), terra = Vector2(2, 1), legno_rotto = Vector2(3, 1)}
@@ -136,6 +138,7 @@ static func _faccia(b: AABB, p: Vector3) -> Vector3:
 
 ## Un proiettile. bocca e dove passano per la linea che si vede a schermo. Restituisce il punto vero: {pos, normale, cosa} e "da" se ha proseguito oltre.
 func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: float) -> Dictionary:
+	traccia.emit(bocca, dove)
 	if preso:   # ha colpito il soldato: la copertura davanti a lui si prende qualche scheggia
 		if _caso.randf() > 0.6: return {}
 		var giu := Vector3(0, _caso.randf_range(0.35, 0.6), 0); var c := ostacolo(bocca - giu, dove - giu)
@@ -144,7 +147,7 @@ func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: flo
 	var r := ostacolo(bocca, dove + dir * 0.1 + Vector3(0, _caso.randf_range(0.2, 0.85), 0))   # ad altezza d'uomo: rasoterra non si vedrebbe
 	if r.is_empty() and _caso.randf() < 0.75:   # gli altri passano accanto al bersaglio e vanno a finire dietro
 		var lato := dir.cross(Vector3.UP) * _caso.randf_range(-0.06, 0.06); var da := dove - dir * 0.9 + Vector3(0, 0.75, 0); r = ostacolo(da, da + (dir + lato + Vector3(0, _caso.randf_range(-0.07, 0.0), 0)) * LONTANO)
-		if not r.is_empty(): r.da = da
+		if not r.is_empty(): r.da = da; traccia.emit(dove, r.pos)
 	if r.is_empty(): r = {pos = Vector3(dove.x, mappa.suolo(dove), dove.z), normale = Vector3.UP, cosa = "terra", nodo = null}
 	_segna(r, grosso); colpito.emit(r.cosa, r.pos); return r
 
@@ -152,6 +155,7 @@ func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: flo
 ## Granata, claymore, barile: schegge tutto intorno, dove arrivano.
 func scoppio(pos: Vector3) -> void:
 	var da := pos + Vector3(0, 0.45, 0); var prese := {}; var scossi := {}; rottami.spinta(pos, SCOPPIO, 5.5)   # prima quelli gia a terra, poi i nuovi
+	scoppiato.emit(pos)
 	for c in mappa.barili_vista:
 		var b: Node3D = mappa.barili_vista[c]
 		if not b.visible and not _scoppiati.has(b): _scoppiati[b] = true; _fusti(b.position); saltato.emit(b.position)

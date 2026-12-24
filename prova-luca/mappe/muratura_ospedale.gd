@@ -194,6 +194,7 @@ func _facciate() -> void:
 		var c: Vector2i = e[0]; var d: Vector2i = e[1]; var n := Vector3(d.x, 0, d.y); var l := Vector3.UP.cross(n); var fuori := not b.in_bounds(c + d); var z := m._zona(c + d) if not fuori else -1
 		if fuori and d == Vector2i.DOWN: continue   # il taglio: si vedono le stanze di sotto
 		var cortile := z == MappaOspedale.Z.CORTILE or z == MappaOspedale.Z.MACERIE and _al_cortile(c + d); var arretra := 0.10 if cortile else (-S if fuori else 0.0); var o := Vector3(c.x + 0.5, G, c.y + 0.5) + n * (0.5 - arretra) - l * 0.5; var q := _in(o + l * 0.5 - n * 0.3); var parte := FACCIATA if fuori or cortile else MURO
+		if cortile: cubo(o + l * 0.5 + n * 0.06 + Vector3(0, 0.02, 0), l.abs() + n.abs() * 0.17 + Vector3(0, 0.13, 0), tinta(CEMENTO))   # lo zoccolo ai piedi
 		if z == MappaOspedale.Z.CORTILE or fuori:   # una finestra con le sbarre per casella
 			var x0 := 0.20; var x1 := 0.80; var y0 := 0.40; var y1 := 0.86; var col := tinta(parte); var su := Vector3.UP; var accesa := (c.x * 7 + c.y) % 3 == 0
 			q.quadro(o, l, su * y0, n, col); q.quadro(o + su * y1, l, su * (P - G - y1), n, col); q.quadro(o + su * y0, l * x0, su * (y1 - y0), n, col); q.quadro(o + su * y0 + l * x1, l * (1 - x1), su * (y1 - y0), n, col)

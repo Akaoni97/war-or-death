@@ -458,6 +458,7 @@ func _atmosfera() -> void:
 	for c in segni: segni[c].position.y = Mappa.at(c).y + 0.03   # le cornici delle casse nascono prima dei piani
 	if map is MappaFavela: var a := AmbienteFavela.new(); add_child(a); a.prepara(map)
 	if map is MappaTrincee: var a := AmbienteTrincee.new(); add_child(a); a.prepara(map)
+	if map is MappaOspedale: var a := AmbienteOspedale.new(); add_child(a); a.prepara(map)
 	super()
 
 
@@ -465,7 +466,8 @@ func _prossima_mappa() -> Array:
 	match Mappa.scelta():
 		"uffici": return ["favela", "Favela"]
 		"favela": return ["trincee", "Trincee"]
-		"trincee": return ["magazzino", "Magazzino"]
+		"trincee": return ["ospedale", "Ospedale"]
+		"ospedale": return ["magazzino", "Magazzino"]
 	return super()
 
 

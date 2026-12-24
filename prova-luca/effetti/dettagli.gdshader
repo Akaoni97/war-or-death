@@ -7,6 +7,6 @@ uniform vec2 map_size = vec2(24.0, 18.0);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec4 d = texture(disegno, UV); float visto = texture(fog_map, wp.xz / map_size).r;
-	ALBEDO = d.rgb * COLOR.rgb * mix(0.28, 1.0, visto); ALPHA = d.a * COLOR.a; ROUGHNESS = UV2.x; SPECULAR = 0.4;
+	vec4 d = texture(disegno, UV); float visto = max(texture(fog_map, wp.xz / map_size).r, step(UV2.y, -0.5) * 0.72);   // UV2.y: sopra zero fa luce, -1 si vede sempre
+	ALBEDO = d.rgb * COLOR.rgb * mix(0.28, 1.0, visto); ALPHA = d.a * COLOR.a; ROUGHNESS = UV2.x; SPECULAR = 0.4; EMISSION = d.rgb * max(UV2.y, 0.0) * visto;
 }
