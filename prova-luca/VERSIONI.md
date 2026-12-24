@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.63 - 24/12/2026 - Trincee
+
+- **Mappa nuova: Trincee.** Passo di montagna sotto la neve: due trincee, un burrone col ponte rotto, un bunker in cima a ogni collina.
+- **In trincea** sei coperto da chi sta sul terreno, ma non da chi spara dalla collina. Si esce solo dalle scalette.
+- **Feritoie**: si vede e si spara, non si passa. **Filo spinato**: ferma i passi, non i colpi.
+- Carro e casse di munizioni si rompono.
+
 ## v0.62 - 24/12/2026 - Favela, si combatte sui tetti
 
 - **Mappa nuova: Favela.** Vicoli, mercato, tetti e una torretta al centro.

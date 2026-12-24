@@ -21,13 +21,20 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
-**Piani alti** (v0.62, scelta di Nicholas, in prova; solo Favela, numeri in `mappe/quota.gd`)
+**Piani alti** (v0.62, scelta di Nicholas, in prova; Favela e Trincee, numeri in `mappe/quota.gd`)
 
 - **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
 - **Da lassù si vede oltre** muri e baracche, ma non proprio sotto la propria grondaia.
 - **Sparare dall'alto** (un piano sopra): **+1 di gittata**, e casse e sacchi non riparano chi sta sotto. I muri sì.
 - **Sparare dal basso**: chi sta sul bordo del tetto è in copertura.
 - Coltello, cure, casse ed esplosioni non passano da un piano all'altro.
+
+**Trincee, feritoie e filo spinato** (v0.63, mappa Trincee, in prova)
+
+- **In trincea** si vede e si spara, e il bordo copre da chi sta sul terreno. Chi spara dalla cima della collina vale come tiro dall'alto: il bordo non basta. Si entra e si esce solo dalle scalette.
+- **Feritoie e finestre**: la vista e i colpi passano, i soldati no. Riparano chi ci sta dietro, da tutte e due le parti. Coltello, cure ed esplosioni non passano.
+- **Filo spinato**: non si attraversa, ma non ferma vista e colpi e non ripara.
+- Rocce alte, cannone, tronchi, massi e cavalli di frisia non si rompono. Carro e casse di munizioni si; le munizioni non esplodono.
 
 **Vista in avanti** (v0.39, scelta di Luca, in prova)
 

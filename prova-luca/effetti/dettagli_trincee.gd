@@ -53,7 +53,7 @@ func _steso(cosa: String, c: Vector2, misura: Vector2, gradi: float, visto: floa
 func _scritte() -> void:
 	for lato in 2:
 		var g: Callable = _gira if lato == 1 else _resta; var v := 1.0 if lato == 0 else -1.0
-		_quadro("bnk", g.call(Vector3(6.5, 2.82, 3.123)), Vector3.RIGHT * v, Vector3.DOWN, Vector3.BACK * v, Vector2(0.74, 0.185), 0.9, 0.9)
+		_quadro("bnk", g.call(Vector3(6.60, 2.82, 3.123)), Vector3.RIGHT * v, Vector3.DOWN, Vector3.BACK * v, Vector2(0.72, 0.18), 0.9, 0.9)
 		_quadro("deposito", g.call(Vector3(6.5, 2.06, 4.368)), Vector3.RIGHT * v, Vector3.DOWN, Vector3.BACK * v, Vector2(0.40, 0.20), 0.9, 0.9)
 		_quadro("carta", g.call(Vector3(7.4, 2.92, 0.242)), Vector3.RIGHT * v, Vector3.DOWN, Vector3.BACK * v, Vector2(0.52, 0.44), 1.0, 0.9)
 
