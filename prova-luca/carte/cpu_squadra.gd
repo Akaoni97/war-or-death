@@ -233,5 +233,5 @@ func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 	if not a.is_empty(): return a
 	# al posto o a fine passo: di guardia anche senza aver visto nessuno
 	if _c("passo", false) or not _posti.is_empty():
-		for u: UnitaCarte in b.living(team): if u.ap > 0 and not u.has_shot and not u.guardia and (u.mosse > 0 or _posti.has(u.id)): return {type = "guard", unit = u.id}
+		for u: UnitaCarte in b.living(team): if b.puo_guardia(u) and not u.guardia and (u.mosse > 0 or _posti.has(u.id)): return {type = "guard", unit = u.id}
 	return {}

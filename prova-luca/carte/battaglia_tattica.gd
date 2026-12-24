@@ -13,6 +13,7 @@ extends BattagliaCarte
 ##   {type = "medica", unit, target}     il Medico cura un compagno accanto, quante volte vuole
 ##   {type = "quadro", unit, to}         accanto a un quadro elettrico: spegne o riaccende la sua zona (vedi Quadri)
 ##   {type = "knife", unit, target}      nemico attaccato: una coltellata per turno, anche dopo lo sparo (vedi Coltello)
+##   {type = "react", unit, modo}        si prepara a essere preso di mira: risponde al fuoco o si butta al riparo (vedi Reazione)
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
 ##   look {unit}   medica {unit, target, amount}   quadro {unit, to, quale, acceso}   knife {unit, target, damage, absorbed, spalle}
@@ -20,6 +21,7 @@ extends BattagliaCarte
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
 ##   bleed {unit}   bandage {unit}   noise {unit, cell}   loot {unit, to}   weapon {cell}   armed {unit, cell}
 ##   cover {to, celle, nome, colpi, giu, da}   un riparo colpito; giu = distrutto
+##   alarm {}   la barra del rumore e piena (vedi Allarme)   react {unit, modo}   reacted {unit, modo}
 ##   e hurt porta `causa`: "fuoco" o "sangue"
 
 const NESSUNA := Vector2i(-1, -1)
@@ -36,10 +38,21 @@ var ricordi: Array[Dictionary] = [{}, {}]             # nemico -> {cella, certo}
 var avvistati: Array[Dictionary] = [{}, {}]           # nemico -> ultima casella dove la squadra lo ha visto
 var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni squadra (bordi)
 
+var allarme := 0                                      # rumore fatto finora dalle due squadre (Allarme)
+var sbloccate: Array[Dictionary] = [{guardia = true, reazione = true}, {guardia = true, reazione = true}]   # mosse permesse a ogni squadra: le toglie la partita vera, vedi Carriera
+
+
+## Chi muove per primo, deciso prima di ogni azione (interfaccia/sorteggio.gd).
+func comincia(t: int) -> void:
+	if t == _first_team: return
+	for u in units: u.ap = 0
+	_first_team = t; current_team = t; _start_team_turn(); scoperti = [{}, {}]; _refresh_sight()
+
 
 func apply(a: Dictionary) -> Array[Dictionary]:
 	var ev := _applica(a)
-	if ev.is_empty() or is_over or a.get("type") in ["move", "look", "end_turn"]: return ev
+	Allarme.ascolta(self, ev)
+	if ev.is_empty() or is_over or a.get("type") in ["move", "look", "react", "end_turn"]: return ev
 	# chi fa qualcosa si gira verso quello che fa
 	var u := get_unit(a.unit) as UnitaCarte; var t: Variant = a.get("to"); var chi: Variant = a.get("target")
 	if chi is int: t = units[chi].cell
@@ -61,6 +74,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"medica": return _medica(u, a.get("target"))
 		"quadro": return _quadro(u, to)
 		"knife": return _coltellata(u, a.get("target"))
+		"react": return Reazione.prepara(self, u, a.get("modo"))
 		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
 	return super.apply(a)
 
@@ -315,13 +329,15 @@ func _incrociato(u: UnitaCarte, t: UnitaCarte) -> bool:
 
 func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	if unit == null or not target_id is int: return []
-	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte; var p := preview_shot(u, t); var x := Passante.secondo(self, u, t) if p.get("pieno", false) and (t.giubbotto < 1 or u.perforante) else null; var ev := super(unit, target_id)
+	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte
+	if t == null or preview_shot(u, t).is_empty(): return []
+	var prima := Reazione.si_butta(self, u, t); var p := preview_shot(u, t); var x := Passante.secondo(self, u, t) if p.get("pieno", false) and (t.giubbotto < 1 or u.perforante) else null; var ev := super(unit, target_id)
 	if ev.is_empty(): return ev
 	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; ev[0].spalle = p.spalle; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1)
 	if x != null and ev[0].hit:
 		_trapassa(x, ev, 1)
 		if not x.is_alive(): _muoiono([x], ev)
-	_sparo_sentito(u, ev); return ev
+	_sparo_sentito(u, ev); Reazione.risponde(self, u, t, ev); prima.append_array(ev); return prima
 
 
 ## Un colpo pieno andato a segno puo aprire una ferita. Lo scudo la evita.
@@ -330,19 +346,23 @@ func _ferisce(t: UnitaCarte, danno: int, ev: Array[Dictionary], dove: int) -> vo
 	t.sangue = Carte.SANGUE_TURNI; ev.insert(dove, {type = "bleed", unit = t.id, seen_by = [0, 1]})
 
 
+func puo_guardia(u: UnitaCarte) -> bool: return _puo(u) and sbloccate[u.team].has("guardia") and not u.has_shot and u.reazione == 0
+
+
 func _guardia(u: UnitaCarte) -> Array[Dictionary]:
-	if u == null or u.has_shot: return []
+	if not puo_guardia(u): return []
 	u.ap -= 1; u.has_shot = true; u.guardia = true
 	return [{type = "guard", unit = u.id, seen_by = _chi_vede(u)}]
 
 
-func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary]) -> void:
+## Il tiro fatto nel turno dell'altro. modo: "guardia" o "reazione", per chi lo mostra.
+func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], percento := Carte.GUARDIA_PERCENTO, modo := "guardia") -> void:
 	g.guardia = false
 	var pieno := not board.is_covered(t.cell, g.cell); var x := Passante.secondo(self, g, t) if pieno and t.giubbotto < 1 else null
 	var danno := _danno(g, pieno) + Passante.alle_spalle(self, g, t); var spalle := Passante.alle_spalle(self, g, t) > 0; g.arma = maxi(0, g.arma - 1)
 	if t.giubbotto > 0: danno = DAMAGE_COVERED
-	var hit := _rng.randi_range(1, 100) <= Carte.GUARDIA_PERCENTO; var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
-	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, guardia = true, spalle = spalle, seen_by = [0, 1]})
+	var hit := _rng.randi_range(1, 100) <= percento; var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
+	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, spalle = spalle, seen_by = [0, 1]}); ev[-1][modo] = true
 	var dopo := ev.size()
 	if t.is_alive(): _ferisce(t, danno, ev, dopo)
 	_rovina(t.cell, g.cell, ev, dopo)
@@ -517,7 +537,7 @@ func _cade(x: UnitaCarte) -> void:
 		if not zaini.has(x.cell): zaini[x.cell] = []
 		zaini[x.cell].append_array(x.mano); x.mano.clear(); zaini_noti[x.team][x.cell] = true
 	if x.arma > 0: arma_cella = x.cell; arma_colpi = x.arma; x.arma = 0
-	x.sangue = 0; x.guardia = false; x.soppresso = false; x.tiri_da.clear(); super(x)
+	x.sangue = 0; x.guardia = false; x.reazione = 0; x.soppresso = false; x.tiri_da.clear(); super(x)
 
 
 func _guarda_zaini() -> void:
@@ -585,6 +605,7 @@ func _end_turn() -> Array[Dictionary]:
 	var ev := super()
 	if is_over: return ev
 	if current_team == _first_team and round_number == Carte.ARMA_ROUND: ev.append_array(_posa_arma())
+	if Allarme.SOGLIA > 0 and allarme >= Allarme.SOGLIA: allarme = 0; ev.append_array(_rifornisci())
 	var morti := []
 	for u: UnitaCarte in living(current_team):
 		if _tav().fuoco.has(u.cell): _brucia(u, ev)

@@ -23,14 +23,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-24 02:30 - Cinque squadre avversarie, una per livello di difficolta (v0.49)
+### 2026-12-24 03:00 - Cinque squadre avversarie, una per livello di difficolta (v0.50)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
 - **Cosa e cambiato**: dopo la mappa si sceglie l'avversario: SWAT, GIS, SPETSNAZ, SAS, DELTA FORCE, dal piu facile al piu duro, ognuno con tattiche sue. Schede con schema animato, consiglio per batterli e livello. A fine partita c'e "Cambia avversario". Il nome si legge in alto durante la partita. Vale anche in cooperativa.
 - **File/aree**: nuovi `prova-luca/carte/avversari.gd`, `carte/cpu_squadra.gd`, `interfaccia/selezione_avversario.gd`, `interfaccia/schema_tattico.gd`, `tests/prova_avversari.gd`; agganci in `interfaccia/menu.gd`, `partita/partita.gd`, `partita/partita_carte.gd`
 - **Test**: tutte le prove OK, schermate guardate a 1600x900 e 1024x768. Forza misurata tra computer (tabella in `CARTE.md`)
 - **Da provare**: se i livelli si sentono giusti contro una persona; se le tattiche si riconoscono giocando
-- **Note/rischi**: in partita il computer ora e `CpuSquadra`; `crea_cpu` resta com'era e lo usano le prove. Sulla Citta la GIS e piu debole della SWAT. Gli stemmi sono inventati
+- **Note/rischi**: in partita il computer ora e `CpuSquadra`; `crea_cpu` resta com'era e lo usano le prove. Sulla Citta la GIS e piu debole della SWAT. Finche la guardia e chiusa (v0.49) SWAT e GIS non la usano. Gli stemmi sono inventati
+
+### 2026-12-24 02:00 - Chi comincia, allarme, reazione, mosse da sbloccare (v0.49)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa cambia per chi gioca**: a inizio partita un minigioco radio decide chi comincia; una barra di allarme si riempie con spari ed esplosioni e fa arrivare due casse; mossa nuova REAZIONE; GUARDIA e REAZIONE si sbloccano con la prima e la seconda vittoria contro il computer, con una finestra che le spiega. Chi giocava gia riparte con la guardia chiusa: le vittorie si contano da questa versione.
+- **Bilanciamento**: Supermercato, Citta distrutta e Cittadina pareggiate tra chi comincia e chi no (`carte/inizio.gd`, risultati in `CARTE.md`).
+- **File**: nuovi `carte/allarme.gd`, `carte/reazione.gd`, `carte/inizio.gd`, `interfaccia/sorteggio.gd`, `interfaccia/sblocco.gd`, `interfaccia/carriera.gd`, `partita/partita_allarme.gd`, `partita/partita_reazione.gd`, `partita/partita_carriera.gd` (ora e lo script di `partita.tscn`), `tests/prova_mosse.gd`; agganci in `battaglia_tattica.gd`, `unita_carte.gd`, `cpu_tattica.gd`, `partita_tattica.gd`, `partita_coop.gd`.
+- **Per chi scrive un computer nuovo**: prima di scegliere `guard` controllare `puo_guardia`, perche la mossa puo essere chiusa.
+- **Prove**: nelle prove il minigioco e saltato e le mosse sono aperte, se la prova non chiede il contrario (`Sorteggio.attivo`, `Carriera.attiva`).
 
 ### 2026-12-24 01:00 - Ultima posizione vista dei nemici, azioni accanto al nome (v0.48)
 - **Chi**: Luca + Claude

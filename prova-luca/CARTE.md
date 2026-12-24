@@ -56,20 +56,21 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Se dietro c'è un nemico nascosto, il gioco non lo dice prima.
 - **Alle spalle**: +1 danno se il bersaglio non vede chi gli spara. Chi è attaccato ti sente, e chi si è guardato attorno ti vede. Con il giubbotto resta 1.
 
-**Gli avversari** (v0.49, richiesta di Luca; nomi, testi e numeri in `carte/avversari.gd`)
+**Gli avversari** (v0.50, richiesta di Luca; nomi, testi e numeri in `carte/avversari.gd`)
 
 - Dopo la mappa si sceglie contro chi si gioca. Vale anche in cooperativa. L'ultima scelta resta salvata; la prima volta è la Spetsnaz.
 - Nessuno bara: stessa vita, stessa mira, e non sanno dove sono i nemici che non vedono. Cambia come ragionano.
 
 | Livello | Squadra | Come gioca | Carte in più a testa | Vince contro il computer di prima |
 |---|---|---|---|---|
-| 1 | SWAT | in gruppo, un passo e poi di guardia; quasi metà delle volte un soldato spreca un'azione | 0 | 31% Magazzino, 35% Supermercato |
-| 2 | GIS | si piazza al riparo prima di metà strada, con trappole e guardia, e aspetta | 0 | 52%, 40% |
-| 3 | SPETSNAZ | corre al contatto con granate e coltello | 0 | 50%, 48% |
-| 4 | SAS | trovato il nemico, i due più veloci girano larghi fuori vista | 1 | 61%, 62% |
-| 5 | DELTA FORCE | tiene i posti buoni finché non vede, poi attacca tutta insieme lo stesso bersaglio | 2 | 79%, 69% |
+| 1 | SWAT | in gruppo, un passo e poi di guardia; quasi metà delle volte un soldato spreca un'azione | 0 | 21% Magazzino, 31% Supermercato |
+| 2 | GIS | si piazza al riparo prima di metà strada, con trappole e guardia, e aspetta | 0 | 36%, 41% |
+| 3 | SPETSNAZ | corre al contatto con granate e coltello | 0 | 54%, 55% |
+| 4 | SAS | trovato il nemico, i due più veloci girano larghi fuori vista | 1 | 55%, 66% |
+| 5 | DELTA FORCE | tiene i posti buoni finché non vede, poi attacca tutta insieme lo stesso bersaglio | 2 | 78%, 69% |
 
-80 partite per squadra e per mappa. Sulla Città, 24 partite: 29, 17, 54, 67, 58%: qui la GIS è la più debole. Sulla Cittadina, 12 partite, la GIS non è stata rimisurata. Sono partite tra computer: contro una persona va provato.
+80 partite per squadra e per mappa, con le regole della v0.49. Sulla Città, 24 partite: 33, 21, 71, 62, 62%: qui la GIS è la più debole e le altre tre sono alla pari. Sulla Cittadina, 16 partite: SWAT 19%, SAS 88%, Delta 75%; GIS e Spetsnaz non rimisurate dopo l'ultimo ritocco. Sono partite tra computer: contro una persona va provato.
+- Finché la GUARDIA non è sbloccata non la usa nemmeno il computer: SWAT e GIS nelle prime partite sono più deboli di così.
 
 **La squadra** (v0.41, richiesta di Luca)
 
@@ -124,6 +125,16 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Molotov | fuoco in 3x3 per 2 round: 1 danno a chi ci entra o ci comincia il turno, amici compresi. Lancio 5 caselle |
 | Barricata | chiude un passaggio largo al massimo 2 caselle: blocca passo e vista. Si sfonda con 2 azioni, una granata o un barile |
 
+## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
+
+- **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
+- **Mappe pareggiate:** Supermercato, chi comincia ha 1 azione a soldato nel primo turno. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato. Magazzino niente. Numeri in `carte/inizio.gd`.
+- **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Piena, a fine turno arrivano due casse di rifornimento viste da tutti e riparte da zero. Quelle ogni 5 round restano. Numeri in `carte/allarme.gd`.
+- **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
+  - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
+  - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.
+- **Mosse da sbloccare:** la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE. Conta anche la cooperativa, non le partite in due uno contro l'altro. Il computer usa solo quelle già aperte da chi gioca. Per aggiungerne una basta una riga in `interfaccia/carriera.gd`.
+
 ## Grafica
 
 - Illustrazione a tutta carta, nome, un numero grande con l'effetto. In alto a destra il costo: una tacca azzurra per azione, o GRATIS. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
@@ -145,6 +156,8 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - I numeri qui sopra, dopo averla provata insieme.
 
 ## Cosa dicono le prove
+
+v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120 partite per mappa. Quante ne vince chi comincia, con tutte le mosse aperte: Magazzino 48%, Supermercato 51% (era 36%), Città distrutta 47% (era 60%), tutti con un margine di 9-10 punti. Cittadina 52% su 80 partite, margine 11 (era 62% su 40). L'allarme suona 1,5 volte a partita. Il computer usa la reazione circa una volta a partita, ma gli scatta di rado.
 
 199 partite CPU contro CPU: 11,3 round in media, 111 vittorie del blu e 88 del rosso. Si aprono in media meno di 1 rifornimento a partita. Con le regole della v0.20: 11,4 round, 21 a 19 su 40 partite. Tra persone può andare diversamente.
 

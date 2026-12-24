@@ -17,10 +17,11 @@ func nuova(m: Mappa, sd: int) -> BattagliaTattica: return P.crea(TavolaCarte.da(
 func cpu(t: int, m: Mappa, id: String) -> CpuSquadra: return CpuSquadra.new(t, P.crea_cpu(t, m.pattuglia).patrol, id)
 
 ## Partite della squadra id contro il computer di sempre. Conta guardie, coltelli, distanza tra compagni, turni, mosse vuote e la scelta piu lenta.
-func gioca(m: Mappa, id: String, semi: Array) -> Dictionary:
+func gioca(m: Mappa, id: String, semi: Array, chiuse := false) -> Dictionary:
 	var r := {finite = 0, vuote = 0, guardie = 0, passi = 0.0, vicini = 0.0, coppie = 0, tempi = [], round = 0, avanti = 0.0}
 	for g: int in semi:
-		seed(g); var b := nuova(m, g); var mio := g % 2; var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; ai[mio] = cpu(mio, m, id); Avversari.equipaggia(b, mio, id); var k := 0
+		seed(g); var b := nuova(m, g); var mio := g % 2; if chiuse: b.sbloccate = [{}, {}]
+		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; ai[mio] = cpu(mio, m, id); Avversari.equipaggia(b, mio, id); var k := 0
 		while not b.is_over and k < 5000:
 			k += 1; var chi := b.current_team; var t0 := Time.get_ticks_usec(); var az: Dictionary = ai[chi].choose(b)
 			if chi == mio: r.tempi.append((Time.get_ticks_usec() - t0) / 1000.0)
@@ -71,6 +72,8 @@ func _run() -> void:
 	ok("la SWAT sta piu stretta della GIS", dati.swat.vicini < dati.gis.vicini)
 	ok("la SPETSNAZ corre: in due round fa molta piu strada della SWAT", dati.spetsnaz.avanti > dati.swat.avanti * 1.3)
 	ok("scelte svelte", dati.values().all(func(d: Dictionary) -> bool: return d.tempi[d.tempi.size() / 2] < 100))
+	# con guardia e reazione ancora da sbloccare (interfaccia/carriera.gd) giocano lo stesso
+	for id: String in ["swat", "gis"]: var d := gioca(mag, id, [51, 52], true); ok("%s senza guardia: partite finite, niente a vuoto" % id, d.finite == 2 and d.vuote == 0 and d.guardie == 0)
 	mag.free()
 	for k: GDScript in [MappaSupermercato, MappaCitta, MappaTavola]:
 		var m: Mappa = k.new(); m.build_rules(); var id: String = ids[[1, 3, 4][[MappaSupermercato, MappaCitta, MappaTavola].find(k)]]; var d := gioca(m, id, [2]); ok("%s su %s: finita, niente a vuoto" % [id, m.nome], d.finite == 1 and d.vuote == 0); m.free()
