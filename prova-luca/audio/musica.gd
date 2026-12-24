@@ -1,18 +1,49 @@
 extends Node
-## Canzone del menu principale: "Before the Iron Gates", passata da
-## Nicholas il 24/12/2026. Suona in loop nel menu e nelle scelte prima
-## della partita; all'inizio partita sfuma e si ferma, al ritorno nel
-## menu riprende. Volume e muto salvati nelle opzioni utente.
+## Canzoni di Nicholas (24/12/2026): menu "Before the Iron Gates" fino a
+## inizio partita; in partita ogni mappa la sua, in loop e bassa sotto
+## effetti e voci, con fade incrociato menu->mappa, mappa->mappa e ritorno.
+## Magazzino "Before the First Shell Falls"; Favela "Siege of the Hilltop";
+## Uffici "Unattended Terminal"; Supermercato "Lights Off at Aisle Nine".
+## Trincee non ha ancora una canzone assegnata: fallback Magazzino.
 const CANZONE_MENU := "res://audio/Before_the_Iron_Gates.mp3"
 const TRACK := CANZONE_MENU
+const CANZONE_MAGAZZINO := "res://audio/Before_the_First_Shell_Falls.mp3"
+const CANZONI_MAPPA := {
+	"magazzino": CANZONE_MAGAZZINO,
+	"favela": "res://audio/Siege_of_the_Hilltop.mp3",
+	"uffici": "res://audio/Unattended_Terminal.mp3",
+	"supermercato": "res://audio/Lights_Off_at_Aisle_Nine.mp3",
+}
+const TITOLI_MAPPA := {
+	"magazzino": "Before the First Shell Falls",
+	"favela": "Siege of the Hilltop",
+	"uffici": "Unattended Terminal",
+	"supermercato": "Lights Off at Aisle Nine",
+}
+const GAIN_MENU := -6.0 ## rispetto al volume scelto nelle opzioni
+const GAIN_PARTITA := -14.0 ## bassa: sopra devono stare spari, passi e voci
 const CFG := "user://opzioni.cfg"
-var player := AudioStreamPlayer.new()
+var player := AudioStreamPlayer.new() ## canzone menu
+var player_partita := AudioStreamPlayer.new() ## canzone mappa attiva
 var volume := 0.7 ## 0..1, dal menu opzioni
 var muto := false
 var pending := -1 ## -1 nessuna, 1 vs CPU, 0 due giocatori (dal menu alla partita)
 var nomi: Array[String] = [] ## i due giocatori della cooperativa
-var _gain := 0.0 ## guadagno corrente in dB sopra il volume scelto (fade/duck)
+var mappa_corrente := ""
+var canzone_partita_corrente := ""
+var _gain := -40.0 ## guadagno menu in dB sopra il volume scelto
+var _gain_partita := -40.0 ## guadagno canzone mappa attiva
+var _player_partita_alt := AudioStreamPlayer.new() ## per il fade mappa->mappa
+var _gain_partita_alt := -40.0
 var _tween: Tween
+var _tween_partita: Tween
+var _tween_partita_alt: Tween
+
+static func canzone_per_mappa(id_mappa: String) -> String:
+	return str(CANZONI_MAPPA.get(id_mappa, CANZONE_MAGAZZINO))
+
+static func titolo_per_mappa(id_mappa: String) -> String:
+	return str(TITOLI_MAPPA.get(id_mappa, TITOLI_MAPPA["magazzino"]))
 
 func _ready() -> void:
 	if AudioServer.get_bus_index("Musica") < 0:
@@ -26,41 +57,93 @@ func _ready() -> void:
 		muto = bool(cfg.get_value("audio", "muto", false))
 		if bool(cfg.get_value("video", "schermo_intero", false)):
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	if ResourceLoader.exists(TRACK):
-		var stream: AudioStreamMP3 = load(TRACK).duplicate()
-		stream.loop = true
-		player.stream = stream
-	else:
-		push_warning("Musica: file non ancora in repo: " + TRACK)
-	player.bus = "Musica"
-	add_child(player)
-	_gain = -40.0
+	player.stream = _carica_loop(CANZONE_MENU)
+	for p in [player, player_partita, _player_partita_alt]:
+		p.bus = "Musica"
+		add_child(p)
 	_apply()
 	if player.stream: player.play()
 	in_menu(2.5) ## fade-in dolce all'avvio
 
-func _apply() -> void:
-	var db := linear_to_db(maxf(volume, 0.0001)) + _gain
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Musica"), db)
-	AudioServer.set_bus_mute(AudioServer.get_bus_index("Musica"), muto or volume <= 0.001)
+func _carica_loop(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		push_warning("Musica: file non ancora in repo: " + path)
+		return null
+	var stream: AudioStream = load(path).duplicate()
+	if stream is AudioStreamMP3: stream.loop = true
+	return stream
 
-func _fade(to_db: float, seconds: float) -> void:
+func _apply() -> void:
+	var bus := AudioServer.get_bus_index("Musica")
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.0001)))
+	AudioServer.set_bus_mute(bus, muto or volume <= 0.001)
+	player.volume_db = _gain
+	player_partita.volume_db = _gain_partita
+	_player_partita_alt.volume_db = _gain_partita_alt
+
+func _fade_menu(to_db: float, seconds: float) -> Tween:
 	if _tween: _tween.kill()
 	_tween = create_tween()
 	_tween.tween_method(func(v: float) -> void: _gain = v; _apply(), _gain, to_db, seconds)
+	return _tween
 
-## Menu, scelte pre-partita e fine partita: canzone piena (rispetto al
-## volume scelto). Se era ferma per la partita, riprende da dov'era.
+func _fade_partita(to_db: float, seconds: float) -> Tween:
+	if _tween_partita: _tween_partita.kill()
+	_tween_partita = create_tween()
+	_tween_partita.tween_method(func(v: float) -> void: _gain_partita = v; _apply(), _gain_partita, to_db, seconds)
+	return _tween_partita
+
+func _fade_partita_alt(to_db: float, seconds: float) -> Tween:
+	if _tween_partita_alt: _tween_partita_alt.kill()
+	_tween_partita_alt = create_tween()
+	_tween_partita_alt.tween_method(func(v: float) -> void: _gain_partita_alt = v; _apply(), _gain_partita_alt, to_db, seconds)
+	return _tween_partita_alt
+
+## Menu, scelte pre-partita e fine partita: Iron Gates piena rispetto al
+## volume scelto, canzone mappa sfuma via. Il menu riprende da dov'era.
 func in_menu(seconds := 1.2) -> void:
 	if player.stream and not player.playing: player.play()
 	player.stream_paused = false
-	_fade(-6.0, seconds)
+	_fade_menu(GAIN_MENU, seconds)
+	var attiva := player_partita
+	var t := _fade_partita(-40.0, seconds)
+	t.tween_callback(func() -> void: attiva.stream_paused = true)
+	var alt := _player_partita_alt
+	var ta := _fade_partita_alt(-40.0, seconds)
+	ta.tween_callback(func() -> void: alt.stream_paused = true)
 
-## Inizio partita: la canzone del menu sfuma fino al silenzio e si ferma.
-## Restano ambiente, effetti e voci; niente musica sotto la tattica.
-func in_partita() -> void:
-	_fade(-40.0, 1.5)
-	if _tween: _tween.tween_callback(func() -> void: player.stream_paused = true)
+## Inizio partita (e cambio mappa da pausa, che ricarica la scena):
+## Iron Gates sfuma e si ferma, entra bassa la canzone della mappa scelta.
+func in_partita(seconds := 1.5) -> void:
+	mappa_corrente = Mappa.scelta()
+	var path := canzone_per_mappa(mappa_corrente)
+	if not ResourceLoader.exists(path): path = CANZONE_MAGAZZINO ## mp3 non ancora caricati
+	var t := _fade_menu(-40.0, seconds)
+	t.tween_callback(func() -> void: player.stream_paused = true)
+	if path == canzone_partita_corrente and player_partita.stream:
+		player_partita.stream_paused = false
+		if not player_partita.playing: player_partita.play()
+		_fade_partita(GAIN_PARTITA, seconds)
+		var alt0 := _player_partita_alt
+		_fade_partita_alt(-40.0, seconds).tween_callback(func() -> void: alt0.stream_paused = true)
+		return
+	## Scambia attivo/alternativo: la nuova entra mentre la vecchia esce.
+	var vecchio := player_partita
+	var vecchio_gain := _gain_partita
+	player_partita = _player_partita_alt
+	_player_partita_alt = vecchio
+	_gain_partita_alt = vecchio_gain
+	_gain_partita = -40.0
+	if _tween_partita: _tween_partita.kill()
+	if _tween_partita_alt: _tween_partita_alt.kill()
+	canzone_partita_corrente = path
+	player_partita.stream = _carica_loop(path)
+	player_partita.stream_paused = false
+	_apply()
+	if player_partita.stream: player_partita.play()
+	_fade_partita(GAIN_PARTITA, seconds)
+	var alt := _player_partita_alt
+	_fade_partita_alt(-40.0, seconds).tween_callback(func() -> void: alt.stream_paused = true)
 
 func set_volume(v: float) -> void:
 	volume = clampf(v, 0.0, 1.0)
