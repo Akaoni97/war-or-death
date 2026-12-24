@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-24 18:10 - Armi vere e operatori che parlano (v0.64)
+### 2026-12-24 18:10 - Armi vere e operatori che parlano (v0.66)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/audio-armi-voci`.
 - **Cosa e cambiato**: ogni arma (sei ruoli e arma speciale) ha il suo sparo, preso da registrazioni di armi vere: la raffica e un suono solo, con i colpi al passo dei lampi, piu l'eco del posto e i bossoli. Chi e nascosto si sente lontano e senza direzione. Dopo ogni attacco si ricarica, con un suono per arma e il gesto del soldato: solo scena, i colpi non si contano. Gli operatori parlano in 25 momenti della partita, una voce per ruolo: 204 battute in italiano e 147 in inglese, tutte registrazioni di persone, niente voci artificiali. Il nemico nascosto non parla. In Opzioni si sceglie Italiano, Inglese o Mute. Nuovi anche granata, coltello, dardo, colpi che passano vicino. Crediti completi nel gioco.
@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: 51 prove automatiche su 51, compresa quella dei comandi (10 su 10); battute finite ricontrollate col riconoscimento vocale; volumi misurati; opzioni, crediti e gesti guardati in schermata e in video.
 - **Da provare**: tutto a orecchio (Claude misura, non sente): quale arma stona, quale voce non convince, se parlano troppo.
 - **Note/rischi**: i vecchi campioni `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma` e `bossolo` in `audio/effetti/` non servono piu: lasciati dove sono. In italiano non si sono trovate frasi libere come "Ricarico!" e "Granata!": voce 21 di `SOSPESI.md`.
+
+### 2026-12-24 17:47 - Gittata delle armi allungata (v0.65)
+- **Chi**: Claude per Luca.
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
+- **Cosa e cambiato**: Cecchino da 5 a 10 caselle, Pesante da 4 a 7, Assalto, Medico, Genio ed Esploratore da 3 a 6. Dall'alto resta +1. Il computer usava la gittata anche per decidere dove fermarsi e con le armi lunghe aspettava dietro i muri: ora le due cose sono separate. La Spetsnaz pesa di piu la distanza, cosi continua a correre addosso.
+- **File/aree**: `operatori/unit.gd`, `regole/cpu.gd`, `carte/cpu_squadra.gd`, `tests/prova_squadra.gd`, `prova_area_carico.gd`, `CARTE.md`.
+- **Test**: tutte le prove; 500 partite tra computer prima e 500 dopo sulle cinque mappe; 400 per le squadre avversarie. Numeri in `CARTE.md`. In `prova_area_carico` la soglia e scesa da 3 a 2 soldati insieme: il computer ci passa piu spesso, ma in meno alla volta perche lo scontro comincia prima.
+- **Da provare**: Favela e Trincee contro una persona, e se il Cecchino domina.
+- **Note/rischi**: granate, fumogeni e dardi restano a 5 (voce 21 di `SOSPESI.md`). La v0.64 e del lavoro su spari e voci, ancora aperto: per questo qui e v0.65.
 
 ### 2026-12-24 15:28 - Trincee, passo di montagna (v0.63)
 - **Chi**: Claude per Nicholas.

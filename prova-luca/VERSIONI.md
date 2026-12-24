@@ -2,12 +2,19 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.64 - 24/12/2026 - Armi vere e operatori che parlano
+## v0.66 - 24/12/2026 - Armi vere e operatori che parlano
 
 - **Ogni arma ha il suo sparo**, preso da armi vere, con l'eco del posto. Se ti mancano, senti il colpo che passa.
 - **Ogni arma ha la sua ricarica**, e il soldato la fa con le mani.
 - **Gli operatori parlano**: ogni ruolo ha la sua voce, in italiano o in inglese. Si sceglie in Opzioni, anche Mute.
 - Granata, coltello e dardo hanno suoni nuovi.
+
+## v0.65 - 24/12/2026 - si spara piu lontano
+
+- **Armi piu lunghe**: Cecchino da 5 a **10** caselle, Pesante da 4 a **7**, fucili di tutti gli altri da 3 a **6**. Dall'alto sempre una in piu: 11, 8 e 7.
+- Chi vedi in linea libera, adesso di solito lo puoi colpire.
+- **Anche loro**: attraversare allo scoperto costa caro. Coperture e fumogeni valgono di piu.
+- Il computer non aspetta fermo dietro ai muri, e la Spetsnaz ti corre ancora addosso.
 
 ## v0.63 - 24/12/2026 - Trincee
 
