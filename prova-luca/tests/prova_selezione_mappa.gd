@@ -21,7 +21,7 @@ func _init() -> void:
 	Libreria.file = "user://prova_selezione_squadra.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
 	# anteprime vere per tutte
-	for id in ["magazzino", "supermercato", "citta", "tavola"]:
+	for id in ["magazzino", "supermercato", "uffici", "citta", "tavola"]:
 		var t := AnteprimeMappa.texture(id)
 		ok("anteprima " + id, t != null and t.get_width() == 720 and t.get_height() == 402)
 	# ultima scelta salvata: evidenziata e col fuoco all'apertura
@@ -31,11 +31,11 @@ func _init() -> void:
 	await process_frame
 	sel.apri("DEATHMATCH")
 	await process_frame
-	ok("quattro carte", sel.carte.size() == 4)
-	ok("nomi carte", sel.carte[0].text == "MAGAZZINO" and sel.carte[1].text == "SUPERMERCATO" and sel.carte[2].text == "CITTA DISTRUTTA" and sel.carte[3].text == "CITTADINA")
-	ok("ultima scelta evidenziata", sel.distintivi[3].visible and range(3).all(func(i: int) -> bool: return not sel.distintivi[i].visible))
-	ok("fuoco sull'ultima scelta", sel.carte[3].has_focus())
-	ok("frecce tra le carte", sel.carte[0].focus_neighbor_right == sel.carte[0].get_path_to(sel.carte[1]) and sel.carte[3].focus_neighbor_left == sel.carte[3].get_path_to(sel.carte[2]))
+	ok("cinque carte", sel.carte.size() == 5)
+	ok("nomi carte", sel.carte[0].text == "MAGAZZINO" and sel.carte[1].text == "SUPERMERCATO" and sel.carte[2].text == "UFFICI" and sel.carte[3].text == "CITTA DISTRUTTA" and sel.carte[4].text == "CITTADINA")
+	ok("ultima scelta evidenziata", sel.distintivi[4].visible and range(4).all(func(i: int) -> bool: return not sel.distintivi[i].visible))
+	ok("fuoco sull'ultima scelta", sel.carte[4].has_focus())
+	ok("frecce tra le carte", sel.carte[0].focus_neighbor_right == sel.carte[0].get_path_to(sel.carte[1]) and sel.carte[4].focus_neighbor_left == sel.carte[4].get_path_to(sel.carte[3]))
 	ok("casuale evidente", sel.btn_casuale.visible and "CASUALE" in sel.btn_casuale.text)
 	# click su una carta: sceglie, salva, chiude
 	var scelte: Array[String] = []
@@ -47,6 +47,9 @@ func _init() -> void:
 	await process_frame
 	sel.btn_casuale.pressed.emit()
 	ok("casuale sceglie una delle quattro e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "supermercato", "citta", "tavola"] and Mappa.scelta() == scelte[1] and not sel.visible)
+	var uscite := {}
+	for i in 60: sel._casuale(); uscite[scelte[-1]] = true
+	ok("a caso escono tutte, mai le piante in prova", uscite.size() == 4 and not uscite.has("uffici")); scelte.resize(2); Mappa.imposta_scelta(scelte[1])
 	# indietro ed Esc chiudono senza cambiare la scelta salvata
 	var indietro := [0]
 	sel.indietro.connect(func() -> void: indietro[0] += 1)
@@ -71,7 +74,7 @@ func _init() -> void:
 	menu.first_btn.pressed.emit()
 	await process_frame
 	ok("DeathMatch apre la selezione", menu.selezione.visible)
-	menu.selezione.carte[2].pressed.emit()
+	menu.selezione.carte[3].pressed.emit()
 	ok("poi l'avversario", menu.avversario.visible and not menu.squadra.visible)
 	menu.avversario.schede[0].pressed.emit()
 	ok("poi la squadra", menu.squadra.visible)
@@ -97,7 +100,7 @@ func _init() -> void:
 	menu.nomi.inizia.pressed.emit()
 	await process_frame
 	ok("dopo i nomi si sceglie la mappa", menu.selezione.visible and "COOPERATIVA" in menu.selezione._modo.text)
-	menu.selezione.carte[3].pressed.emit()
+	menu.selezione.carte[4].pressed.emit()
 	menu.avversario.schede[4].pressed.emit()
 	ok("poi avversario e squadra", menu.squadra.visible)
 	menu.squadra.inizia.pressed.emit()

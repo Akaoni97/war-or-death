@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.57 - 24/12/2026 - Uffici, pianta in prova
+
+- **Mappa nuova: Uffici** (24x16), da provare. Per ora è la pianta grigia: muri, porte e ripari funzionano, la grafica arriva dopo.
+- Atrio, open space, archivio, sala riunioni, server e scale, con tre strade per girare intorno al nemico.
+- Si sceglie apposta dal menu: a caso non esce.
+
 ## v0.56 - 24/12/2026 - piede di porco
 
 - **Casse di legno**: il soldato tira fuori il piede di porco, fa leva due volte e il coperchio salta.

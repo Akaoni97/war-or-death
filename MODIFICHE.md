@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 15:30 - Uffici: pianta grigia giocabile (v0.57)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/mappa-uffici`
+- **Cosa e cambiato**: mappa nuova dalle tavole di Nicholas, 24x16, un piano solo (scale e ascensore bloccati). Moduli da 4x4 caselle; girata di 180 gradi la pianta e uguale. Solo muri, porte e ripari: gli oggetti lisci lasciano il posto ai modelli quando la pianta va bene. Nel menu e nel cambio mappa, segnata "in prova"; CASUALE non la prende. Il computer sceglie tra tre strade (`giri` in `mappa.gd`, vale per ogni mappa).
+- **File/aree**: nuovi `mappe/mappa_uffici.gd`, `mappe/uffici.gdshader`, `tests/prova_mappa_uffici.gd`; `mappe/mappa.gd`, `partita/partita.gd`, `partita/partita_carte.gd`, `interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`, `strumenti/anteprime_mappa.py`, `tests/prova_selezione_mappa.gd`
+- **Test**: 120 partite tra computer con la pianta finale: 54 blu, 66 rosso; chi comincia vince 50 volte; primo sparo al round 3,2 (Magazzino 3,1), durata 12,2 round (Magazzino 13,4). Tutte le prove senza schermo OK.
+- **Da provare**: giocarla: grandezza, porte, posti dove ripararsi.
+- **Note/rischi**: scale e server sono stanze poco usate dal computer (circa 2% dei passi). I danni che restano non sono ancora attivi qui. `_build_walls` in `mappa.gd` perdeva i muri oltre l'ultimo quadrante se la mappa non era multipla di 8x9.
+
 ### 2026-12-24 14:00 - Piede di porco, ganci e luce vera nelle casse (v0.56)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/casse-piede-di-porco`

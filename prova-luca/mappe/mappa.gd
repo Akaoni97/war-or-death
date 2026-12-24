@@ -20,6 +20,7 @@ const RIMORCHIO: Array[Vector2i] = [Vector2i(11, 16), Vector2i(12, 16), Vector2i
 ## La strada larga dell'area di carico, per il computer: una serie di tappe per squadra.
 const GIRO := [[Vector2i(6, 15), Vector2i(10, 16), Vector2i(16, 16), Vector2i(17, 14)], [Vector2i(17, 14), Vector2i(16, 16), Vector2i(10, 16), Vector2i(6, 15)]]
 var pattuglia: Array = []            # vuoto = punti CPU storici
+var giri: Array = []                 # strade larghe per il computer: per squadra, un elenco di percorsi tra cui sceglie. Vuoto = GIRO nel Magazzino, niente altrove
 var raggio_vista := 99               # nebbia: oltre questa distanza non si calcola (performance mappe grandi)
 var board := Board.new(SIZE)
 var barili_vista := {}               # casella -> modello del barile, da nascondere quando esplode
@@ -51,6 +52,7 @@ static func crea() -> Mappa:
 		"citta": return MappaCitta.new()
 		"tavola": return MappaTavola.new()
 		"supermercato": return MappaSupermercato.new()
+		"uffici": return MappaUffici.new()
 		_: return Mappa.new()
 
 
@@ -197,7 +199,7 @@ func _build_walls() -> void:
 		var p := (at(w[0]) + at(w[1])) / 2; var vert: bool = w[0].y == w[1].y
 		t.append(Transform3D(Basis.from_scale(Vector3(0.12, WALL_H, 1.12) if vert else Vector3(1.12, WALL_H, 0.12)), p + Vector3(0, WALL_H / 2, 0)))
 	# a gruppi per non superare 8 luci: quadranti da circa 8x9 caselle
-	var qx := maxi(1, dimensione.x / 8); var qy := maxi(1, dimensione.y / 9)
+	var qx := maxi(1, ceili(dimensione.x / 8.0)); var qy := maxi(1, ceili(dimensione.y / 9.0))
 	for q in qx * qy:
 		var sel: Array[Transform3D] = t.filter(func(x): return int(x.origin.x / 8.01) + qx * int(x.origin.z / 9.01) == q)
 		var m2 := MultiMesh.new(); m2.transform_format = MultiMesh.TRANSFORM_3D; m2.mesh = b; m2.instance_count = sel.size()

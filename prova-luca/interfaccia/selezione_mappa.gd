@@ -22,6 +22,9 @@ const MAPPE := [
 	{"id": "supermercato", "nome": "SUPERMERCATO", "misura": "24 x 18 caselle  ·  grande come il Magazzino",
 		"desc": "Corsie al posto dei muri: tolgono la vista e non si sfondano. Si entra dai due lati, ci si trova al centro.",
 		"tattica": "RITMO ALTO  ·  CORSIE  ·  SCONTRO AL CENTRO"},
+	{"id": "uffici", "nome": "UFFICI", "misura": "24 x 16 caselle  ·  pianta in prova",
+		"desc": "Stanze e corridoi attorno ad atrio e open space. Per ora solo muri e ripari: la grafica arriva dopo.",
+		"tattica": "IN PROVA  ·  STANZE PICCOLE  ·  TRE STRADE", "prova": true},
 	{"id": "citta", "nome": "CITTA DISTRUTTA", "misura": "48 x 36 caselle  ·  un quartiere intero",
 		"desc": "Palazzine, parco centrale e strade diagonali. Avanzare allo scoperto, qui, costa caro.",
 		"tattica": "LINEE LUNGHE  ·  FIANCHI APERTI  ·  PARTENZE LONTANE"},
@@ -169,16 +172,19 @@ func _carta(i: int) -> Button:
 	foto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	foto.clip_contents = true
 	v.add_child(foto)
-	var nome := _testo(v, d.nome, 32, CHIARO, true)
+	var nome := _testo(v, d.nome, 25, CHIARO, true)   # 25: con cinque carte CITTA DISTRUTTA ci sta intero
 	nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var misura := _testo(v, d.misura, 16, AMBRA)
 	misura.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var desc := _testo(v, d.desc, 17, CHIARO)
+	misura.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	misura.custom_minimum_size.y = 48
+	var desc := _testo(v, d.desc, 16, CHIARO)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size.y = 66
+	desc.custom_minimum_size.y = 116
 	var tattica := _testo(v, d.tattica, 14, KHAKI)
 	tattica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tattica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tattica.custom_minimum_size.y = 42
 	var badge := _testo(v, "ULTIMA SCELTA", 17, Color(0.10, 0.06, 0.02), true)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -233,7 +239,7 @@ func _scegli(id: String) -> void:
 
 
 func _casuale() -> void:
-	_scegli(MAPPE[randi() % MAPPE.size()].id)
+	_scegli(MAPPE.filter(func(m: Dictionary) -> bool: return not m.has("prova")).pick_random().id)   # le piante in prova si scelgono apposta
 
 
 func _indietro() -> void:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera interfaccia/anteprime_mappa.gd dalle schermate vere delle mappe.
 
-Uso: python3 strumenti/anteprime_mappa.py MAGAZZINO.png SUPERMERCATO.png CITTA.png CITTADINA.png
+Uso: python3 strumenti/anteprime_mappa.py MAGAZZINO.png SUPERMERCATO.png UFFICI.png CITTA.png CITTADINA.png
      python3 strumenti/anteprime_mappa.py --solo supermercato SCHERMATA.png   (rifa solo quella, le altre restano)
 Le anteprime sono JPG 720x402 codificate base64 dentro uno script: cosi
 viaggiano come testo (il connettore GitHub accetta solo UTF-8) ed entrano
@@ -18,6 +18,7 @@ from PIL import Image, ImageEnhance
 MAPPE = [
     ("magazzino", (0.055, 0.005, 0.985, 0.93), 1.05),
     ("supermercato", (0.10, 0.0, 1.0, 0.90), 1.10),
+    ("uffici", (0.0, 0.02, 1.0, 1.0), 1.0),
     ("citta", (0.135, 0.08, 0.885, 0.84), 1.80),
     ("tavola", (0.06, 0.03, 0.97, 0.80), 1.12),
 ]
