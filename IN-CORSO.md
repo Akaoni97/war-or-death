@@ -13,10 +13,11 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Spari, ricariche e voci degli operatori (anche in italiano): `prova-luca/audio/audio_gioco.gd`, nuovi `prova-luca/audio/armi.gd`, `prova-luca/audio/voci.gd`, `prova-luca/audio/armi/`, `prova-luca/audio/voci/`, campioni `prova-luca/audio/effetti/sparo_*`, `voce_*`, `ricarica_arma*`, `granata*`, `bossolo*`, `coltello*`; `prova-luca/partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`, `partita_reazione.gd`, `partita_coltello.gd`, `partita_telecamera.gd`, `partita_vista.gd`, `partita_coop.gd`; `prova-luca/operatori/pedina.gd`, `scheletro.gd`; `prova-luca/interfaccia/menu.gd`, `impostazioni.gd`, `radio_menu.gd`, `scene_menu.gd`; `prova-luca/strumenti/suoni_armi.py`, `voci.py`; `prova-luca/tests/prova_audio.gd`, `prova_armi.gd`, `prova_voci.gd`, `prova_impostazioni.gd`, `prova_menu.gd`, `prova_animazioni.gd`; `docs/CREDITI-AUDIO.md`, `VERSIONI.md`, `carte/carte.gd` (versione), `MODIFICHE.md`, `SOSPESI.md` | claude/audio-armi-voci | In corso 24/12/2026 | Richiesta di Nicholas in chat: ogni arma il suo suono, ricariche, piu frasi, voci in italiano. Regole, numeri e mappe non cambiano |
-
+| Kael (Nicholas) | Canzoni per mappa: `prova-luca/audio/musica.gd`, nuovi mp3 Favela/Uffici/Supermercato in `prova-luca/audio/` (+`.import`), crediti `prova-luca/interfaccia/menu.gd`, `prova-luca/tests/prova_menu.gd` | `kael/canzoni-mappe` | In corso | Menu Before the Iron Gates fino a inizio partita; in partita canzone della mappa, fade incrociato, loop basso. Non tocca audio_gioco/materiali/partita/selezione/VERSIONI/MODIFICHE/carte |
 
 ## Decisioni prese
+
+- 24/12/2026 Nicholas: **ogni mappa la sua canzone** — Favela «Siege of the Hilltop», Uffici «Unattended Terminal», Supermercato «Lights Off at Aisle Nine»; menu «Before the Iron Gates» fino a inizio partita. Magazzino resta «Before the First Shell Falls»; Trincee senza canzone propria finche Nicholas non la assegna, fallback Magazzino dichiarato.
 
 - 24/12/2026 Nicholas: **online insieme e contro** — Cooperativa Online contro CPU e DeathMatch Online Nicholas/Luca, stanza con codice.
 
