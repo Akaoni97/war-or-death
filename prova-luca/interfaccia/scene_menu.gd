@@ -56,6 +56,7 @@ var vivi: Array[bool] = [true, true, true, true, true, true]
 var effetti := Effetti.new()
 var scena := 0
 var prossima := 0
+var _chiesta := -1            # scena voluta dalla sintonia della radio: si passa a lei appena finisce il passo in corso
 var oscuro := 1.0              # 0 si gioca, 1 buio: lo legge MenuVivo per la luce
 var _muri: Array[AABB] = []
 var _visto := []               # chi c'era l'ultima volta che si e guardato
@@ -75,8 +76,14 @@ func gira() -> void:
 	while is_inside_tree():
 		_disponi(prossima); prossima = (prossima + 1) % SCENE.size(); cominciata.emit(SCENE[scena])
 		create_tween().tween_property(self, "oscuro", 0.0, 0.9)
-		for passo: Array in SCENE[scena].passi: await _fai(passo)
+		for passo: Array in SCENE[scena].passi:
+			if _chiesta < 0: await _fai(passo)
 		await _cala_il_buio()
+		if _chiesta >= 0: prossima = _chiesta; _chiesta = -1
+
+
+## Dalla radio: numero in SCENE. La stessa che si sta gia vedendo non ricomincia.
+func chiedi(quale: int) -> void: _chiesta = quale if quale != scena else -1
 
 
 ## Tutti al loro posto, in piedi. Succede al buio.

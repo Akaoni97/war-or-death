@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.59 - 24/12/2026 - Radio vera e scelta mappa in 3D
+
+- **La radio del menu ora è 3D**: segue il mouse e i tasti si premono davvero. Manopole per musica ed effetti, levetta per la musica, microfono. **Gira la sintonia** e cambia la scena dietro.
+- **Scelta mappa nuova**: la mappa vera in 3D, da girare col mouse e avvicinare con la rotella, con pianta, casse e ripari. Un click la mostra, il secondo la gioca.
+- **Città distrutta e Cittadina** si caricano molto più in fretta.
+
 ## v0.58 - 24/12/2026 - Uffici sfondati
 
 - **Uffici finita**: marmo, moquette, parquet, neon, finestre rotte, server accesi, muri sfondati e fogli ovunque. Ogni stanza ha la sua luce.

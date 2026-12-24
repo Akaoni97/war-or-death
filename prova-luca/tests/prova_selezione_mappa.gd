@@ -17,6 +17,7 @@ func ok(nome: String, cond: bool) -> void:
 
 func _init() -> void:
 	await process_frame
+	root.size = Vector2i(1600, 900)
 	Mappa.file = "user://prova_selezione_mappa.cfg"
 	Libreria.file = "user://prova_selezione_squadra.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
@@ -37,6 +38,25 @@ func _init() -> void:
 	ok("fuoco sull'ultima scelta", sel.carte[4].has_focus())
 	ok("frecce tra le carte", sel.carte[0].focus_neighbor_right == sel.carte[0].get_path_to(sel.carte[1]) and sel.carte[4].focus_neighbor_left == sel.carte[4].get_path_to(sel.carte[3]))
 	ok("casuale evidente", sel.btn_casuale.visible and "CASUALE" in sel.btn_casuale.text)
+	# la mappa vera in 3D, la pianta e i numeri letti da lei; il menu dietro non si disegna
+	ok("il menu 3D dietro si spegne", root.disable_3d)
+	for i in 5:
+		sel.carte[i].grab_focus(); await create_timer(0.35).timeout
+		var id: String = SelezioneMappa.MAPPE[i].id; var m: Mappa = sel._pronte[id].get_meta("mappa")
+		ok("in 3D " + id, m.is_inside_tree() and m.get_child_count() > 20 and sel._vista.get_children().filter(func(n: Node) -> bool: return n.has_meta("mappa")).size() == 1 and sel._nome.text == SelezioneMappa.MAPPE[i].nome)
+		ok("pianta e numeri " + id, sel.pianta._casse.size() >= 8 and sel.pianta._via[0].size() >= 5 and sel._numeri[0].text == "%d×%d" % [m.dimensione.x, m.dimensione.y] and int(sel._numeri[1].text) == sel.pianta._casse.size() and int(sel._numeri[2].text) > 20)
+	# col mouse: il primo click mostra, il secondo sceglie
+	var clic := func(c: Control) -> void:
+		for giu in [true, false]:
+			var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = giu; e.position = c.get_global_rect().get_center(); e.global_position = e.position; Input.parse_input_event(e); Input.flush_buffered_events(); await process_frame
+	var viste: Array[String] = []; var segna := func(id: String) -> void: viste.append(id)
+	sel.scelta.connect(segna)
+	await clic.call(sel.carte[1]); ok("primo click mostra soltanto", viste.is_empty() and sel.visible and sel.mostrata == 1)
+	await clic.call(sel.carte[1]); ok("secondo click sceglie", viste == ["supermercato"] and not sel.visible)
+	ok("chiusa: il menu 3D torna e le mappe si liberano", not root.disable_3d and sel._pronte.is_empty())
+	sel.apri("DEATHMATCH"); await process_frame; sel.carte[2].grab_focus(); sel.btn_gioca.pressed.emit(); ok("GIOCA QUI sceglie quella mostrata", viste[-1] == "uffici" and not sel.visible)
+	var giro: float = sel._giro; sel._tiene = true; var mosso := InputEventMouseMotion.new(); mosso.relative = Vector2(100, 0); sel._gira_mappa(mosso); sel._tiene = false; ok("trascinando la mappa gira", sel._giro < giro - 20.0)
+	sel.scelta.disconnect(segna); sel.apri("DEATHMATCH"); await process_frame
 	# click su una carta: sceglie, salva, chiude
 	var scelte: Array[String] = []
 	sel.scelta.connect(func(id: String) -> void: scelte.append(id))

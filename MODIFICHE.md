@@ -23,6 +23,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 12:50 - Radio del menu in 3D e scelta mappa nuova (v0.59)
+- **Chi**: Claude per Nicholas.
+- **PR/commit**: branch `claude/menu-3d`, unito su `main`.
+- **Cosa e cambiato**: la radio del menu e un oggetto 3D che segue il mouse, con sei tasti che si abbassano, schermo, volumi musica/effetti, levetta della musica, microfono e sintonia: quattro canali, uno per scena del menu. La scelta mappa mostra la mappa vera in 3D (si trascina, rotella per avvicinarsi), con pianta, caselle, casse e ripari letti dalla mappa; il primo click mostra, il secondo o GIOCA QUI sceglie. Tolta `menu_radio.gd` (la radio disegnata): resta in git.
+- **Mappe grandi**: Citta distrutta e Cittadina creavano uno shader per ogni colore. Ora uno solo: il primo fotogramma della Citta, misurato senza scheda video, passa da 40,8 a 2,5 secondi e la memoria del processo da 10,4 a 2,0 GB. L'aspetto non cambia.
+- **File/aree**: nuovi `interfaccia/radio_menu.gd`, `radio_schermo.gd`, `radio.gdshader`, `pianta_mappa.gd`, `segnale.gdshader`, `tavolo.gdshader`, `mappe/modelli/r_*`, `strumenti/radio.py`, `tests/prova_radio.gd`; `interfaccia/selezione_mappa.gd`, `menu.gd` (solo la radio), `scene_menu.gd` (`chiedi`), `mappe/mappa_tavola.gd`, `decorazioni_citta.gd`, `decorazioni_cittadina.gd`, `strumenti/bin2res.gd`.
+- **Test**: tutte le prove automatiche, comandi con mouse e tastiera, schermate del menu, delle opzioni e delle cinque mappe.
+- **Da provare**: FPS del menu e della scelta mappa su grafica integrata; suoni della radio a orecchio.
+- **Note/rischi**: per una voce nuova nel menu basta `radio.aggiungi(nome, riga, funzione)`, ma la radio e fatta per sei tasti.
+
 ### 2026-12-24 12:05 - Canzone menu Before the Iron Gates
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #77

@@ -273,11 +273,8 @@ var _mat_cache := {}
 var _batch := {}
 
 
-func _mat(colore: Color, emissione := 0.0) -> ShaderMaterial:
-	var chiave := "%s,%s" % [colore, emissione]
-	if _mat_cache.has(chiave): return _mat_cache[chiave]
-	var sh := Shader.new()
-	sh.code = """
+static var _shader: Shader
+const CODICE := """
 shader_type spatial;
 uniform vec4 colore : source_color;
 uniform float emissione = 0.0;
@@ -301,7 +298,13 @@ void fragment() {
 	EMISSION = colore.rgb * emissione * seen;
 }
 """
-	var m := ShaderMaterial.new(); m.shader = sh
+
+
+func _mat(colore: Color, emissione := 0.0) -> ShaderMaterial:
+	var chiave := "%s,%s" % [colore, emissione]
+	if _mat_cache.has(chiave): return _mat_cache[chiave]
+	if _shader == null: _shader = Shader.new(); _shader.code = CODICE   # uno per tutti i colori: prima se ne compilava uno per colore
+	var m := ShaderMaterial.new(); m.shader = _shader
 	m.set_shader_parameter("colore", colore); m.set_shader_parameter("emissione", emissione)
 	m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("map_size", Vector2(dimensione))
 	_mat_cache[chiave] = m; return m

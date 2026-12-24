@@ -4,145 +4,17 @@ extends Node3D
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## Menu principale 3D vivo nel Magazzino (Nicholas, 23/12/2026): diorama
 ## vero dietro, camera cinematografica, operatori che recitano scene di gioco (menu_vivo.gd).
-## A sinistra la radio militare intera della foto B approvata da Nicholas
-## (menu_radio.gd): badge, titolo, manopole, LED, griglia e cavo sopra il
-## Magazzino vivo. Le sei placche disegnate sono cliccabili davvero: zone
-## invisibili esatte, luce calda sotto la placca (niente contorno), frecce + Invio.
-## Ogni tanto un gracchio breve, LED e indicatore respirano.
+## A sinistra la radio da campo in 3D (radio_menu.gd): sei tasti veri, volumi, sintonia
+## che cambia la scena dietro, levetta della musica, microfono. Mouse, frecce + Invio.
 ## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
 ## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
 const KHAKI := Color(0.87, 0.80, 0.62)
 const CHIARO := Color(0.93, 0.91, 0.84)
 var vivo := MenuVivo.new()
-var titolo: Label
-var sottotitolo: Label
-var velo: ColorRect
 var placche: Array[Button] = []
-var radio: Control
-var radio_img: TextureRect
-var luci: Array[Control] = []
-var _radio_scala := 1.0
+var radio := RadioMenu.new()
 var _ultimo_vp := Vector2.ZERO
-var animazione_radio: Control
-var _tempo := 0.0
-var _prossimo_gracchio := 8.0 ## primo gracchio dopo qualche secondo, poi raro
-var _gracchio_resta := 0.0
-var _radio_pos_base := Vector2.ZERO
-
-## Luce calda SOTTO la placca disegnata (Nicholas 23/12): alone ambra
-## morbido che si accende sotto il pulsante, nessun contorno arancione.
-## La radio e girata di qualche grado: alone e filo seguono l'asse reale
-## del bordo inferiore della placca (paralleli, estremita rientrate lungo
-## l'asse), mai orizzontali e mai fuori dal pulsante.
-class LucePlacca:
-	extends Control
-	var quad := PackedVector2Array()
-	var stile := "sotto_placca_inclinata" ## per le prove: mai un bordo intorno
-	var neutralizza := false ## DeathMatch e arancione gia nella foto: spenta se non scelta
-	var attiva := 0.0:
-		set(v):
-			attiva = v
-			queue_redraw()
-	## I quadrilateri misurati sono a circa -4 gradi, le placche disegnate
-	## a circa -7,4: ruota il quadrilatero sul suo centro finche i bordi
-	## sono paralleli alla placca vera nella foto.
-	func quad_corretto() -> PackedVector2Array:
-		var centro := (quad[0] + quad[1] + quad[2] + quad[3]) * 0.25
-		var q := PackedVector2Array()
-		for punto in quad:
-			q.append(centro + (punto - centro).rotated(-0.056))
-		return q
-	## Asse del bordo inferiore (sinistra -> destra, inclinato come la radio)
-	## e normale uscente verso il basso, perpendicolare all'asse.
-	func asse_luce() -> Vector2:
-		var q := quad_corretto()
-		return (q[2] - q[3]).normalized()
-	func normale_luce() -> Vector2:
-		var asse := asse_luce()
-		return Vector2(-asse.y, asse.x)
-	## Striscia di luce sotto il bordo inferiore: quadrilatero parallelo al
-	## bordo, estremita rientrate lungo l'asse (niente sbordi laterali).
-	func striscia_luce(profondita_da: float, profondita_a: float, rientro: float) -> PackedVector2Array:
-		var q := quad_corretto()
-		var asse := asse_luce()
-		var normale := normale_luce()
-		var b0 := q[3] + asse * rientro
-		var b1 := q[2] - asse * rientro
-		return PackedVector2Array([
-			b0 + normale * profondita_da, b1 + normale * profondita_da,
-			b1 + normale * profondita_a, b0 + normale * profondita_a])
-	func _draw() -> void:
-		if quad.size() < 4:
-			return
-		var q := quad_corretto()
-		var asse := asse_luce()
-		if neutralizza and attiva < 0.5:
-			## Velo scuro solo dentro la placca: rientrato lungo l'asse e
-			## verso il centro, mai una banda fuori dal pulsante.
-			var centro := (q[0] + q[1] + q[2] + q[3]) * 0.25
-			var dentro := PackedVector2Array()
-			for idx in q.size():
-				var rientro := asse * (14.0 if idx == 0 or idx == 3 else -14.0)
-				dentro.append(q[idx].lerp(centro, 0.07) + rientro)
-			draw_colored_polygon(dentro, Color(0.10, 0.09, 0.06, 0.66 * (1.0 - attiva * 2.0)))
-		if attiva <= 0.01:
-			return
-		var a := clampf(attiva, 0.0, 1.6)
-		## Alone sotto la placca: strisce parallele al bordo inferiore,
-		## sempre piu profonde, rientrate e trasparenti (luce che filtra
-		## da sotto seguendo l'inclinazione della radio).
-		for strato in [[0.0, 5.0, 22.0, 0.14], [5.0, 10.0, 30.0, 0.09], [10.0, 16.0, 40.0, 0.05], [16.0, 22.0, 52.0, 0.03]]:
-			draw_colored_polygon(striscia_luce(strato[0], strato[1], strato[2]),
-				Color(1.0, 0.55, 0.14, strato[3] * a))
-		## Velo caldo sulla placca stessa, piu forte in basso, rientrato
-		## lungo l'asse alle estremita.
-		draw_colored_polygon(q, Color(1.0, 0.60, 0.18, 0.05 * a))
-		var basso := PackedVector2Array([
-			q[3].lerp(q[0], 0.45) + asse * 12.0, q[2].lerp(q[1], 0.45) - asse * 12.0,
-			q[2] - asse * 12.0, q[3] + asse * 12.0])
-		draw_colored_polygon(basso, Color(1.0, 0.62, 0.20, 0.10 * a))
-		## Filo di luce sotto il bordo inferiore: strisce parallele al
-		## bordo inclinato, non una linea orizzontale.
-		for strato in [[6.0, 11.0, 36.0, 0.08], [3.0, 7.0, 30.0, 0.18], [0.5, 3.5, 26.0, 0.36]]:
-			draw_colored_polygon(striscia_luce(strato[0], strato[1], strato[2]),
-				Color(1.0, 0.66, 0.24, strato[3] * a))
-		## Indicatore LED acceso a destra della placca, rientrato lungo
-		## l'asse inclinato (non in orizzontale).
-		var led := q[1].lerp(q[2], 0.5) - asse * 34.0
-		draw_circle(led, 13.0, Color(1.0, 0.55, 0.15, 0.20 * a))
-		draw_circle(led, 6.0, Color(1.0, 0.72, 0.30, 0.75 * a))
-		draw_circle(led, 2.6, Color(1.0, 0.92, 0.72, 0.95 * a))
-
-## Animazioni della radio disegnata: LED rosso che pulsa, indicatore ambra
-## che respira, ago sulla manopola grande che si muove appena, sfarfallio
-## al gracchio. Coordinate nella radio (menu_radio.gd, 613x1100).
-class AnimazioneRadio:
-	extends Control
-	var tempo := 0.0:
-		set(v):
-			tempo = v
-			queue_redraw()
-	var gracchio := 0.0 ## 0..1, sfarfallio durante il gracchio
-	func _draw() -> void:
-		var pulso := 0.5 + 0.5 * sin(tempo * 2.6)
-		var flicker := gracchio * (0.5 + 0.5 * sin(tempo * 47.0))
-		## LED rosso PWR in alto a destra.
-		var led := Vector2(392, 57)
-		draw_circle(led, 20.0 + 5.0 * pulso, Color(1.0, 0.16, 0.06, 0.10 + 0.10 * pulso + 0.18 * flicker))
-		draw_circle(led, 8.0, Color(1.0, 0.22, 0.10, 0.35 + 0.40 * pulso + 0.25 * flicker))
-		draw_circle(led, 3.2, Color(1.0, 0.75, 0.62, 0.85))
-		## Indicatore ambra sotto le manopole PWR: respira.
-		var respiro := 0.5 + 0.5 * sin(tempo * 1.4)
-		var ind := Rect2(383, 138, 44, 20)
-		draw_rect(ind.grow(7.0), Color(1.0, 0.58, 0.16, 0.08 + 0.10 * respiro + 0.16 * flicker))
-		draw_rect(ind, Color(1.0, 0.64, 0.22, 0.16 + 0.22 * respiro + 0.30 * flicker))
-		## Ago sulla manopola grande in basso: oscilla appena, come sintonia.
-		var centro := Vector2(500, 888)
-		var angolo := -2.25 + sin(tempo * 0.35) * 0.16 + gracchio * sin(tempo * 31.0) * 0.05
-		var punta := centro + Vector2(cos(angolo), sin(angolo)) * 38.0
-		draw_line(centro, punta, Color(1.0, 0.70, 0.32, 0.55), 4.0, true)
-		draw_circle(punta, 5.0, Color(1.0, 0.78, 0.40, 0.80))
 var piede: Label
 var versione: Label
 var fascia: ColorRect
@@ -215,79 +87,20 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	parent.add_child(b)
 	return b
 
-func _placca(nome: String, f: Callable, parent: Node) -> Button:
-	var i := placche.size()
-	var b := Button.new()
-	b.text = nome
-	b.tooltip_text = nome
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	## Invisibile: si vede la placca disegnata sulla radio, il testo resta
-	## per accessibilita e prove.
-	for stato in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_disabled_color"]:
-		b.add_theme_color_override(stato, Color(0, 0, 0, 0))
-	for stato in ["normal", "hover", "focus", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(stato, StyleBoxEmpty.new())
-	b.position = MenuRadio.PLACCHE[i].position
-	b.size = MenuRadio.PLACCHE[i].size
-	var luce := LucePlacca.new()
-	luce.quad = PackedVector2Array(MenuRadio.QUAD[i])
-	luce.neutralizza = i == 0
-	luce.queue_redraw()
-	luce.size = MenuRadio.DIMENSIONE
-	luce.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(luce)
-	luci.append(luce)
-	b.mouse_entered.connect(func() -> void: _ag().ui_hover(); b.grab_focus())
-	b.focus_entered.connect(func() -> void:
-		_ag().ui_hover()
-		create_tween().tween_property(luce, "attiva", 1.0, 0.14))
-	b.focus_exited.connect(func() -> void:
-		create_tween().tween_property(luce, "attiva", 0.0, 0.14))
-	b.button_down.connect(func() -> void: luce.attiva = 1.6)
-	b.button_up.connect(func() -> void: luce.attiva = 1.0)
-	b.pressed.connect(func() -> void: _ag().ui_click(); f.call())
-	parent.add_child(b)
-	placche.append(b)
-	return b
-
 func _build_ui() -> void:
 	add_child(vivo)
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	velo = ColorRect.new()
-	velo.color = Color(0.01, 0.008, 0.006, 0.10)
-	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.add_child(velo)
-	titolo = _label("WAR OR DEATH", 76, CHIARO, ui)
-	titolo.add_theme_font_override("font", Stile.TITOLI)
-	sottotitolo = _label("[ TACTICAL SQUAD WARFARE ]", 20, AMBRA, ui)
-	sottotitolo.add_theme_font_override("font", Stile.TITOLI)
-	titolo.visible = false ## titolo e badge sono disegnati sulla radio
-	sottotitolo.visible = false
-	radio = Control.new()
-	radio.size = MenuRadio.DIMENSIONE
-	radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(radio)
-	radio_img = TextureRect.new()
-	radio_img.texture = MenuRadio.texture()
-	radio_img.size = MenuRadio.DIMENSIONE
-	radio_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	radio_img.stretch_mode = TextureRect.STRETCH_SCALE
-	radio_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	radio.add_child(radio_img)
-	animazione_radio = AnimazioneRadio.new()
-	animazione_radio.size = MenuRadio.DIMENSIONE
-	animazione_radio.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	radio.add_child(animazione_radio)
-	first_btn = _placca("DeathMatch", func() -> void: _apri_selezione("deathmatch"), radio)
-	_placca("Cooperativa", _show_coop, radio)
-	_placca("Come si gioca", _show_help, radio)
-	_placca("Opzioni", _show_options, radio)
-	_placca("Crediti", _show_credits, radio)
-	_placca("Esci", func() -> void: get_tree().quit(), radio)
-	for i in placche.size():
-		placche[i].focus_neighbor_top = placche[i].get_path_to(placche[maxi(i - 1, 0)])
-		placche[i].focus_neighbor_bottom = placche[i].get_path_to(placche[mini(i + 1, placche.size() - 1)])
+	first_btn = radio.aggiungi("DeathMatch", "Cinque contro cinque, tu contro il computer", func() -> void: _apri_selezione("deathmatch"))
+	radio.aggiungi("Cooperativa", "In due nella stessa squadra", _show_coop)
+	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
+	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
+	radio.aggiungi("Crediti", "Chi ha fatto il gioco", _show_credits)
+	radio.aggiungi("Esci", "Si torna a casa", func() -> void: get_tree().quit())
+	placche = radio.placche
+	radio.sintonizzata.connect(vivo.scene.chiedi); radio.segui(vivo.scene.scena)
+	vivo.scene.cominciata.connect(func(_quale: Dictionary) -> void: radio.segui(vivo.scene.scena))
 	fascia = ColorRect.new()
 	fascia.color = Color(0.01, 0.008, 0.006, 0.72)
 	fascia.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -317,6 +130,7 @@ func _build_ui() -> void:
 	ui.add_child(nomi)
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
 	ui.add_child(selezione)
+	selezione.visibility_changed.connect(func() -> void: radio.visible = not selezione.visible)
 	selezione.scelta.connect(func(_id: String) -> void: avversario.apri(selezione._modo.text))
 	selezione.indietro.connect(_torna_da_selezione)
 	ui.add_child(avversario)
@@ -330,54 +144,24 @@ func _build_ui() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
-func _process(dt: float) -> void:
-	if not radio:
-		return
-	_tempo += dt
-	if get_viewport().get_visible_rect().size != _ultimo_vp:
-		_layout()
-	var fuoco := placche.any(func(b: Button) -> bool: return b.has_focus())
-	var meta := Vector2.ONE * _radio_scala * (1.012 if fuoco else 1.0)
-	radio.scale = radio.scale.lerp(meta, minf(1.0, dt * 10.0))
-	## Gracchio raro e breve: statica bassa sotto la musica, LED che
-	## sfarfalla e micro vibrazione della radio. Mai sopra la canzone.
-	_prossimo_gracchio -= dt
-	if _prossimo_gracchio <= 0.0:
-		_prossimo_gracchio = randf_range(9.0, 16.0)
-		_gracchio_resta = 0.45
-		if _ag():
-			_ag().suona("radio_statica", Vector3.INF, Vector3.INF, -19.0, 0.10)
-	if _gracchio_resta > 0.0:
-		_gracchio_resta = maxf(_gracchio_resta - dt, 0.0)
-	var g := clampf(_gracchio_resta / 0.45, 0.0, 1.0)
-	if animazione_radio:
-		animazione_radio.tempo = _tempo
-		animazione_radio.gracchio = g
-	radio.position = _radio_pos_base + (Vector2(sin(_tempo * 61.0), cos(_tempo * 53.0)) * 1.6 * g if g > 0.0 else Vector2.ZERO)
+func _process(_dt: float) -> void:
+	radio.buio = vivo.scene.oscuro
+	if get_viewport().get_visible_rect().size != _ultimo_vp: _layout()
 
 func _layout() -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_ultimo_vp = vp
 	var k := minf(vp.x / 1920.0, vp.y / 1080.0)
-	## Radio intera a sinistra, alta quasi tutto lo schermo come in foto.
-	var radio_h := vp.y - 112.0 * k
-	_radio_scala = radio_h / MenuRadio.DIMENSIONE.y
-	var radio_w := MenuRadio.DIMENSIONE.x * _radio_scala
-	_radio_pos_base = Vector2(14.0 * k, 6.0 * k)
-	radio.position = _radio_pos_base
-	radio.pivot_offset = MenuRadio.DIMENSIONE * Vector2(0.5, 0.5)
-	var fuoco := placche.any(func(b: Button) -> bool: return b.has_focus())
-	radio.scale = Vector2.ONE * _radio_scala * (1.012 if fuoco else 1.0)
-	velo.position = Vector2.ZERO
-	velo.size = Vector2(radio_w + 70.0 * k, vp.y)
+	radio.disponi(vp, 52.0 * k)
+	var radio_w := radio.size.x
 	fascia.position = Vector2(0, vp.y - 52 * k)
 	fascia.size = Vector2(vp.x, 52 * k)
-	piede.position = Vector2(radio_w + 44.0 * k, vp.y - 40 * k)
+	piede.position = Vector2(radio_w + 14.0 * k, vp.y - 40 * k)
 	piede.size = Vector2(maxf(vp.x - radio_w - 340.0 * k, 200.0), 30)
 	versione.position = Vector2(vp.x - 260 * k, vp.y - 40 * k)
 	versione.size = Vector2(204 * k, 30)
-	panel.position = Vector2(radio_w + 64.0 * k, 64 * k)
-	panel.size = Vector2(vp.x - radio_w - 128.0 * k, vp.y - 150 * k)
+	panel.position = Vector2(radio_w + 24.0 * k, 64 * k)
+	panel.size = Vector2(vp.x - radio_w - 88.0 * k, vp.y - 150 * k)
 
 func _open_panel(t: String) -> void:
 	panel_title.text = t
