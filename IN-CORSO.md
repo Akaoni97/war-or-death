@@ -13,7 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Via dalla scelta Citta distrutta e Cittadina: `prova-luca/interfaccia/selezione_mappa.gd`, `mappe/mappa.gd` (solo `scelta`), `tests/prova_selezione_mappa.gd`, `tests/prova_finale.gd` | `claude/via-citta` | In corso | Non tocca i file di Kael: la riga di `partita.gd` e la versione si concordano |
+| Claude (Nicholas) | Mappa Favela e piani alti (si sale e si combatte sui tetti): nuovi `prova-luca/mappe/mappa_favela.gd`, `mappe/favela.gdshader`, `mappe/quota.gd`, `mappe/modelli/f_*`, `effetti/dettagli_favela.gd`, `effetti/ambiente_favela.gd`, `strumenti/favela.py`, `strumenti/bin2res.gd`, `tests/prova_quote.gd`, `tests/prova_mappa_favela.gd`; modifiche a `mappe/board.gd`, `mappe/mappa.gd`, `carte/tavola_carte.gd`, `carte/battaglia_tattica.gd`, `carte/cpu_*.gd`, `carte/reazione.gd`, `regole/battle.gd`, `regole/cpu.gd`, `operatori/pedina.gd`, `effetti/ripari.gd`, `danni.gd`, `terreno.gd`, `partita/partita_tattica.gd`, `interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`, `strumenti/anteprime_mappa.py`, `tests/prova_selezione_mappa.gd` | `claude/favela` | In corso | Senza toccare i file di Kael; versione e note quando li libera o con l'ok di Nicholas |
 
 
 ## Decisioni prese

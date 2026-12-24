@@ -767,13 +767,11 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		_button("Impostazioni", impostazioni.apri); _button("Menu" if fine else "Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:
-## Magazzino -> Supermercato -> Uffici -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
+## Magazzino -> Supermercato -> Uffici -> Magazzino.
 func _prossima_mappa() -> Array:
 	match Mappa.scelta():
 		"supermercato": return ["uffici", "Uffici"]
-		"uffici": return ["citta", "Citta distrutta"]
-		"citta": return ["tavola", "Cittadina"]
-		"tavola": return ["magazzino", "Magazzino"]
+		"uffici": return ["magazzino", "Magazzino"]
 		_: return ["supermercato", "Supermercato"]
 
 
