@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael (Nicholas) | Canzone menu Before the Iron Gates: `prova-luca/audio/musica.gd`, nuovo `prova-luca/audio/Before_the_Iron_Gates.mp3` (+`.import`), `prova-luca/interfaccia/menu.gd` (solo crediti/piede/opzioni), `prova-luca/tests/prova_menu.gd` | `kael/canzone-menu` | in corso | Nicholas 24/12: menu principale fino a inizio partita, loop e dissolvenze; non tocca Uffici Claude ne VERSIONI/carte/MODIFICHE prenotati da Claude |
 | Claude (Nicholas) | Radio del menu in 3D e scelta mappa nuova: `prova-luca/interfaccia/selezione_mappa.gd`, `interfaccia/menu_radio.gd`, `interfaccia/scene_menu.gd` (cambio scena a richiesta), `menu_vivo.gd`, nuovi `interfaccia/radio_menu.gd`, `radio_schermo.gd`, `radio.gdshader`, `pianta_mappa.gd`, `mappe/modelli/r_*`, `strumenti/radio.py`, `strumenti/bin2res.gd`, `tests/prova_selezione_mappa.gd`, `tests/prova_squadra.gd`, `tests/prova_avversari.gd`, nuovo `tests/prova_radio.gd`; `interfaccia/menu.gd` (solo il blocco radio) e `tests/prova_menu.gd` SOLO dopo che Kael ha unito la canzone; alla fine `VERSIONI.md`, `carte/carte.gd`, `MODIFICHE.md` | `claude/menu-3d` | in corso | chiesto da Nicholas il 24/12 |
 
 
