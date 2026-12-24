@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Canzone menu Before the Iron Gates: `prova-luca/audio/musica.gd`, nuovo `prova-luca/audio/Before_the_Iron_Gates.mp3` (+`.import`), `prova-luca/interfaccia/menu.gd` (solo crediti/piede/opzioni), `prova-luca/tests/prova_menu.gd` | `kael/canzone-menu` | in corso | Nicholas 24/12: menu principale fino a inizio partita, loop e dissolvenze; non tocca Uffici Claude ne VERSIONI/carte/MODIFICHE prenotati da Claude |
 
 
 ## Decisioni prese
