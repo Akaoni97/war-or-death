@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Luca) | Scene di gioco nel menu (scontro, buio, altra stanza): `prova-luca/interfaccia/menu_vivo.gd`, `tests/prova_menu.gd`, nuovo `interfaccia/scene_menu.gd`; alla fine `carte/carte.gd`, `VERSIONI.md` | `claude/charming-dirac-g4dx0m` | in corso | Richiesta di Luca, dopo la v0.50 |
 
 
 ## Decisioni prese
