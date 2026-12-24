@@ -8,6 +8,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Casse verdi**: si sganciano i due ganci, uno alla volta.
 - **Suoni nuovi**: legno e plastica adesso suonano diversi.
 - **Luce**: esce davvero da dentro la cassa.
+- **Barra del turno e placche** (Kael): si vede subito a chi tocca e in che ordine.
 
 ## v0.55 - 24/12/2026 - la cassa si apre davvero
 
