@@ -1,0 +1,81 @@
+class_name Zombie
+## SOPRAVVIVENZA ZOMBIE (idea e scelte di Luca, 24/12/2026). Tutti i numeri della modalita stanno qui; le regole in battaglia_zombie.gd.
+## In DeathMatch vince chi vede prima. Qui campa chi fa meno rumore e sa quando smettere di sparare.
+
+enum Tipo { VAGANTE, CORRIDORE, URLATORE }
+## passo: caselle per azione. morso: danno. baccano: camminando si fa sentire.
+const TIPI := {
+	Tipo.VAGANTE: {nome = "Vagante", vita = 3, passo = 2, morso = 2, baccano = false, dice = "lento, ma arriva in branco"},
+	Tipo.CORRIDORE: {nome = "Corridore", vita = 2, passo = 4, morso = 1, baccano = true, dice = "veloce, cade con un colpo"},
+	Tipo.URLATORE: {nome = "Urlatore", vita = 2, passo = 3, morso = 0, baccano = false, dice = "non morde: se ti vede, chiama tutti gli altri"}}
+
+# --- la notte
+const ROUND_USCITA := 15       # round da resistere; poi si apre l'uscita
+const USCITA_LARGA := 3        # caselle
+const USCITA_PASSI := [10, 15]   # quanto e lontana dal soldato piu vicino, se la mappa lo permette
+const ALL_INIZIO := 5          # zombie gia in giro
+const ARRIVI := [0, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 2, 2, 2, 2, 2]   # quanti ne entrano a ogni round; dopo, sempre l'ultimo numero
+const MASSIMI := 16            # in piedi insieme
+const FIUTO := 50              # su cento: chi entra va dritto dove sta un soldato, invece che a curiosare
+const ALLARME := 10            # rumore che chiama l'orda (nel DeathMatch: Allarme.SOGLIA)
+const ORDA := [5, 2]           # allarme pieno: vaganti e corridori che entrano insieme, diretti dove c'e stato rumore
+const LONTANI := 6             # a quante caselle dai soldati possono comparire, fuori dalla loro vista
+const LONTANI_VISTI := 10      # se tengono d'occhio tutti i bordi, entrano lo stesso ma da piu lontano
+## Quanti su cento sono corridori e urlatori, all'inizio e all'uscita. Gli altri sono vaganti.
+const CORRIDORI := [10, 35]
+const URLATORI := [8, 15]
+
+# --- rumore: fin dove attira i morti, in caselle
+const SENTE_SPARO := 9
+const SENTE_SCOPPIO := 14
+const SENTE_PASSI := 5         # chi si muove due volte nello stesso turno
+const SENTE_URLO := 12
+const URLO_ALLARME := 3        # quanto riempie la barra
+
+# --- roba
+const COLPI := 4               # a testa, all'inizio
+const COLPI_TROVATI := 2
+const COLPI_PASSATI := 2       # al compagno accanto, con un'azione
+const BENDE := {Unit.Role.MEDIC: 2}   # all'inizio le ha solo il Medico
+const SANGUE := 99             # un morso non smette mai di sanguinare da solo
+const RIALZA := 2              # turni della squadra prima che un caduto si rialzi dalla parte sbagliata
+
+enum Roba { NIENTE, COLPI, BENDA, CURA, CARTA }
+## Il posto suggerisce cosa c'e. Pesi: niente, colpi, benda, cura (un kit medico), carta.
+const POSTI := {
+	cassa = {nome = "CASSA MILITARE", pesi = [0, 65, 5, 5, 25]},
+	ufficio = {nome = "SCRIVANIA", pesi = [15, 15, 60, 10, 0]},
+	registratore = {nome = "CASSA DEL NEGOZIO", pesi = [35, 20, 35, 0, 10]},
+	scaffale = {nome = "SCAFFALE", pesi = [30, 15, 35, 10, 10]},
+	cibo = {nome = "CIBO", pesi = [30, 0, 20, 50, 0]},
+	veicolo = {nome = "VEICOLO", pesi = [15, 50, 10, 0, 25]},
+	carrelli = {nome = "CARRELLI", pesi = [45, 10, 35, 10, 0]},
+	corpo = {nome = "CADAVERE", pesi = [50, 35, 15, 0, 0]}}
+## Carte che contro i morti non servono: qui non si trovano.
+const CARTE_VIA: Array[int] = [Carte.Id.PERFORANTE, Carte.Id.KIT]
+
+## Dove si fruga, mappa per mappa. Gli scaffali stanno sul bordo della casella: si fruga stando li.
+const DOVE := {"Supermercato": {
+	Vector2i(5, 0): "ufficio", Vector2i(7, 0): "ufficio", Vector2i(18, 17): "cibo", Vector2i(16, 17): "cibo",
+	Vector2i(5, 6): "registratore", Vector2i(5, 11): "registratore", Vector2i(18, 11): "cibo", Vector2i(18, 6): "cibo",
+	Vector2i(1, 4): "veicolo", Vector2i(1, 14): "veicolo", Vector2i(22, 13): "veicolo", Vector2i(22, 3): "veicolo",
+	Vector2i(2, 12): "carrelli", Vector2i(2, 6): "carrelli",
+	Vector2i(9, 5): "scaffale", Vector2i(9, 9): "scaffale", Vector2i(9, 12): "scaffale", Vector2i(9, 14): "scaffale", Vector2i(11, 8): "scaffale",
+	Vector2i(14, 12): "scaffale", Vector2i(14, 8): "scaffale", Vector2i(14, 5): "scaffale", Vector2i(14, 3): "scaffale", Vector2i(12, 9): "scaffale"}}
+
+
+static func arrivi(giro: int) -> int: return ARRIVI[clampi(giro - 1, 0, ARRIVI.size() - 1)]
+
+
+## Che zombie entra a questo round. Piu tardi e, piu sono brutti.
+static func quale(giro: int, dado: int) -> Tipo:
+	var q := clampf(float(giro - 1) / ROUND_USCITA, 0.0, 1.0); var c := lerpf(CORRIDORI[0], CORRIDORI[1], q); var u := lerpf(URLATORI[0], URLATORI[1], q)
+	return Tipo.CORRIDORE if dado <= c else (Tipo.URLATORE if dado <= c + u else Tipo.VAGANTE)
+
+
+static func pesca(tipo: String, dado: int) -> Roba:
+	var p: Array = POSTI[tipo].pesi
+	for i in p.size():
+		dado -= p[i]
+		if dado <= 0: return i as Roba
+	return Roba.NIENTE

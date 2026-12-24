@@ -1,0 +1,78 @@
+class_name CpuSuperstite
+extends Cpu
+## Un giocatore finto per la SOPRAVVIVENZA: serve alle prove e a misurare i numeri di Zombie, nel gioco non si usa.
+## Gioca alla buona: fascia, accoltella, spara solo a chi e vicino, fruga, e quando si apre l'uscita corre.
+
+var spara_a := 4.0             # entro quante caselle apre il fuoco. 99 = spara a tutto quello che vede
+var pigro := false             # resta dov'e e non cerca niente
+
+
+func _init() -> void: super(0, [] as Array[Vector2i])
+
+
+func choose(battle: Battle) -> Dictionary:
+	var b := battle as BattagliaZombie
+	if b.is_over or b.current_team != team: return {type = "end_turn"}
+	for u: UnitaCarte in b.living(team):
+		if u.ap < 1: continue
+		var a := _pensa(b, u)
+		if not a.is_empty(): return a
+	return {type = "end_turn"}
+
+
+func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
+	var kit := u.mano.find(Carte.Id.KIT); var corre := not b.uscita.is_empty()
+	for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
+	for x in b.fasciabili(u): return {type = "bandage", unit = u.id, target = x.id}
+	if u.sangue > 0 and kit >= 0 and u.cell in b.bersagli(u, Carte.Id.KIT): return {type = "card", unit = u.id, card = kit, to = u.cell}
+	for x: UnitaCarte in b.curabili(u): if x.sangue > 0: return {type = "dart", unit = u.id, target = x.id}
+	for i in u.mano.size():
+		var a := _carta(b, u, i)
+		if not a.is_empty(): return a
+	var lame := b.accoltellabili(u)
+	lame.sort_custom(func(x: Unit, y: Unit) -> bool: return x.hp < y.hp)
+	if not lame.is_empty() and (not corre or u.ap < 2): return {type = "knife", unit = u.id, target = lame[0].id}
+	var bersaglio: Unit = null; var vicino := INF
+	for f in b.visible_enemies(team):
+		var d := (Vector2(f.cell - u.cell)).length() - (3.0 if (f as UnitaZombie).tipo == Zombie.Tipo.URLATORE else 0.0)
+		if d <= spara_a and d < vicino and not b.tiro_noto(u, f).is_empty(): vicino = d; bersaglio = f
+	if bersaglio != null: return {type = "shoot", unit = u.id, target = bersaglio.id}
+	if corre: return _va(b, u, b.uscita)
+	for x: UnitaCarte in b.medicabili(u): if x.max_hp - x.hp > 1: return {type = "medica", unit = u.id, target = x.id}
+	if pigro: return {type = "guard", unit = u.id} if u.ap < 2 and b.puo_guardia(u) and not b.visible_enemies(team).is_empty() else {}
+	for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
+	for c in b.frugabili(u): if b.corpi.has(c): return {type = "loot", unit = u.id, to = c}
+	for x in b.living(team): if u.role == Unit.Role.MEDIC and ((x as UnitaCarte).sangue > 0): return _va(b, u, [x.cell] as Array[Vector2i])
+	for x in b.a_terra(team): if u.role == Unit.Role.MEDIC: return _va(b, u, [x.cell] as Array[Vector2i])
+	if u.ap < 2:   # il secondo movimento fa rumore: solo se ha addosso qualcuno
+		if b.puo_guardia(u) and b.colpi[u.id] > 1 and not b.visible_enemies(team).is_empty(): return {type = "guard", unit = u.id}
+		return {}
+	var pieni: Array[Vector2i] = []
+	for c in b.casse:
+		if not b.casse[c]: continue
+		if b.board.is_walkable(c): pieni.append(c)
+		else: for d in Board.DIRS: if b.board.is_walkable(c + d) and not b.board.has_wall(c, c + d): pieni.append(c + d)
+	var mezzo := Vector2.ZERO; var vivi := b.living(team)
+	for x in vivi: mezzo += Vector2(x.cell) / vivi.size()
+	var uniti := pieni.filter(func(c: Vector2i) -> bool: return Vector2(c).distance_to(mezzo) <= 7.0)   # restano insieme
+	return _va(b, u, uniti if not uniti.is_empty() else pieni) if not pieni.is_empty() else {}
+
+
+## Le carte facili: si protegge appena puo, e butta granate e molotov sui mucchi.
+func _carta(b: BattagliaZombie, u: UnitaCarte, i: int) -> Dictionary:
+	var id: int = u.mano[i]
+	if id in [Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO] and u.cell in b.bersagli(u, id): return {type = "card", unit = u.id, card = i, to = u.cell}
+	if id not in [Carte.Id.GRANATA, Carte.Id.MOLOTOV]: return {}
+	var meglio := {}; var quanti := 2
+	for c in b.bersagli(u, id):
+		var zona := b.area_granata(c); var n := 0
+		for x in b.visible_enemies(team): n += int(x.cell in zona)
+		for x in b.living(team): n -= 3 * int(x.cell in zona)
+		if n >= quanti: quanti = n + 1; meglio = {type = "card", unit = u.id, card = i, to = c}
+	return meglio
+
+
+func _va(b: BattagliaZombie, u: UnitaCarte, mete: Array[Vector2i]) -> Dictionary:
+	var passi := distances(b.board, mete); var meglio := u.cell; var meno: int = passi.get(u.cell, 999)
+	for c: Vector2i in b.reachable(u): if passi.get(c, 999) < meno: meno = passi[c]; meglio = c
+	return {} if meglio == u.cell else {type = "move", unit = u.id, to = meglio}

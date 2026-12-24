@@ -20,6 +20,6 @@ static func rumore(e: Dictionary) -> int:
 
 ## Aggiunge il rumore di questa azione. Appena la barra e piena lo dice a tutti.
 static func ascolta(b: BattagliaTattica, ev: Array[Dictionary]) -> void:
-	if SOGLIA < 1 or b.is_over or b.allarme >= SOGLIA: return
-	for e in ev: b.allarme = mini(SOGLIA, b.allarme + rumore(e))
-	if b.allarme >= SOGLIA: ev.append({type = "alarm", seen_by = [0, 1]})
+	if b.soglia < 1 or b.is_over or b.allarme >= b.soglia: return
+	for e in ev: b.allarme = mini(b.soglia, b.allarme + rumore(e))
+	if b.allarme >= b.soglia: ev.append({type = "alarm", seen_by = [0, 1]})
