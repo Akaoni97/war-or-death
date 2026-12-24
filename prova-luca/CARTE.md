@@ -152,6 +152,23 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
   - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.
 - **Mosse da sbloccare:** la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE. Conta anche la cooperativa, non le partite in due uno contro l'altro. Il computer usa solo quelle già aperte da chi gioca. Per aggiungerne una basta una riga in `interfaccia/carriera.gd`.
 
+## Sopravvivenza zombie (scelte di Luca, 24/12/2026)
+
+Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercato di notte. In DeathMatch vince chi vede prima; qui campa chi fa meno rumore e sa quando smettere di sparare. Movimento, vista, coperture, carte e ferite sono quelli di sempre. DeathMatch non cambia. Tutti i numeri stanno in `carte/zombie.gd`.
+
+- **Come finisce:** si resiste 15 round, poi si apre un'uscita larga 3 caselle sul bordo della mappa. Chi ci arriva e salvo, basta uno per vincere, chi resta indietro e perso. Limite a 30 round.
+- **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA c'e sempre. Le vittorie qui non sbloccano mosse.
+- **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
+- **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il posto suggerisce la roba: colpi nelle casse militari e nei veicoli, bende nelle scrivanie, cure nel cibo. Gli scaffali si frugano stando nella loro casella, il resto da accanto.
+- **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5. I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
+- **Morso:** apre sempre una ferita, -1 vita a turno, e non smette da sola. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Le bende si trovano; il Medico parte con 2.
+- **Infezione:** chi cade per mano dei morti si rialza zombie dopo 2 turni, se il Medico non lo rianima prima.
+- **Vagante:** 3 vita, 2 caselle per azione, morso da 2. **Corridore:** 2 vita, 4 caselle, morso da 1, si sente arrivare. **Urlatore:** 2 vita, non morde: se vede un soldato urla, chiama tutti quelli entro 12 caselle e riempie la barra di 3.
+- **Quanto e dura:** un giocatore finto, che ragiona poco, si salva tra il 20% e il 33% delle volte secondo quanto spara. Vince di piu quando spara solo da vicino. Una persona dovrebbe fare meglio.
+
+    godot --headless --path . -s res://tests/prova_zombie.gd
+    godot --headless --path . -s res://tests/prova_zombie_scena.gd
+
 ## Grafica
 
 - Illustrazione a tutta carta, nome, un numero grande con l'effetto. In alto a destra il costo: una tacca azzurra per azione, o GRATIS. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
@@ -201,3 +218,4 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`
 - `carte/avversari.gd`: le cinque squadre avversarie, difficoltà e carattere; `carte/cpu_squadra.gd` come ragionano, `interfaccia/selezione_avversario.gd` la schermata, `interfaccia/schema_tattico.gd` lo schema animato
 - `carte/cpu_carte.gd`: come la CPU usa le carte; `carte/cpu_tattica.gd` il resto
+- `carte/zombie.gd`: numeri della Sopravvivenza zombie; `carte/battaglia_zombie.gd` le regole, `carte/cpu_zombie.gd` come si muovono i morti, `partita/partita_zombie.gd` la schermata, `operatori/pedina_zombie.gd` i pezzi, `interfaccia/riepilogo_zombie.gd` la fine partita. `carte/cpu_superstite.gd` e il giocatore finto delle prove
