@@ -29,6 +29,8 @@ var squadra := SelezioneSquadra.new() ## poi la squadra
 var _modo_partenza := "" ## "deathmatch" o "coop": cosa parte dopo la carta mappa
 var _nomi_coop: Array[String] = []
 var impostazioni := Impostazioni.new()
+var stanza := StanzaOnline.new() ## stanza online coop/DeathMatch
+var _online_crea := true
 
 func _ready() -> void:
 	_ag().ambiente_ferma()
@@ -38,6 +40,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--focus="):
 			placche[clampi(int(a.trim_prefix("--focus=")), 0, placche.size() - 1)].grab_focus()
+		if a == "--stanza-online":
+			_apri_stanza("coop", true)
 		if a == "--selezione-mappa":
 			_apri_selezione("deathmatch")
 		if a.begins_with("--screenshot="):
@@ -92,7 +96,7 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(radio)
-	first_btn = radio.aggiungi("DeathMatch", "Cinque contro cinque, tu contro il computer", func() -> void: _apri_selezione("deathmatch"))
+	first_btn = radio.aggiungi("DeathMatch", "Contro il computer o online contro un amico", _show_deathmatch)
 	radio.aggiungi("Cooperativa", "In due nella stessa squadra", _show_coop)
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
@@ -131,14 +135,21 @@ func _build_ui() -> void:
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
 	ui.add_child(selezione)
 	selezione.visibility_changed.connect(func() -> void: radio.visible = not selezione.visible)
-	selezione.scelta.connect(func(_id: String) -> void: avversario.apri(selezione._modo.text))
+	selezione.scelta.connect(func(_id: String) -> void: squadra.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
 	selezione.indietro.connect(_torna_da_selezione)
 	ui.add_child(avversario)
 	avversario.scelta.connect(func(_id: String) -> void: squadra.apri(selezione._modo.text))
 	avversario.indietro.connect(func() -> void: selezione.apri(selezione._modo.text))
 	ui.add_child(squadra)
 	squadra.pronta.connect(_parti)
-	squadra.indietro.connect(func() -> void: avversario.apri(selezione._modo.text))
+	squadra.indietro.connect(func() -> void: selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
+	ui.add_child(stanza)
+	stanza.avvia_richiesta.connect(_avvia_online)
+	stanza.chiusa.connect(func() -> void: first_btn.grab_focus())
+	var rete := get_node_or_null("/root/ReteOnline")
+	if rete != null:
+		rete.partita_da_avviare.connect(func(_c: Dictionary) -> void: Musica.vai_online())
+		rete.snapshot_ricevuto.connect(func(_s: Dictionary) -> void: if rete.avviata and is_inside_tree(): Musica.vai_online())
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	get_viewport().size_changed.connect(_layout)
@@ -179,13 +190,45 @@ func _body_text(t: String) -> void:
 	var l := _label(t, 18, CHIARO, panel_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+func _show_deathmatch() -> void:
+	_open_panel("DEATHMATCH")
+	_body_text("Cinque contro cinque. Contro il computer, oppure online uno contro l'altro con codice stanza.")
+	_button("DeathMatch vs CPU", panel_body, func() -> void: _apri_selezione("deathmatch"))
+	_button("DeathMatch Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("deathmatch_online"))
+	_button("DeathMatch Online · UNISCITI", panel_body, func() -> void: _apri_stanza("deathmatch", false))
+
+
 func _show_coop() -> void:
 	_open_panel("COOPERATIVA")
 	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_button("Cooperativa Locale", panel_body, nomi.apri)
-	var online := _button("Cooperativa Online   ·   IN ARRIVO", panel_body, func() -> void: pass)
-	online.disabled = true
-	online.focus_mode = Control.FOCUS_NONE
+	_button("Cooperativa Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("coop_online"))
+	_button("Cooperativa Online · UNISCITI", panel_body, func() -> void: _apri_stanza("coop", false))
+
+
+func _apri_stanza(modo_online: String, crea: bool) -> void:
+	panel.visible = false
+	stanza.apri(modo_online, crea, _config_online_base(modo_online))
+
+
+func _config_online_base(modo_online: String) -> Dictionary:
+	return {"modo": modo_online, "mappa": Mappa.scelta(), "avversario": Avversari.scelto()}
+
+
+func _avvia_online() -> void:
+	var rete := get_node_or_null("/root/ReteOnline")
+	if rete == null: return
+	var rng := RandomNumberGenerator.new(); rng.randomize()
+	var squadre_online: Array = [Libreria.blu.duplicate(), Battle.SQUAD.duplicate()]
+	if rete.modo == "coop":
+		squadre_online = Libreria.squadre()
+	var sbloccate: Array = []
+	for id in Carriera.sbloccate(): sbloccate.append(id)
+	rete.avvia_partita({
+		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
+		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online,
+		"sbloccate": sbloccate, "versione": Carte.VERSIONE,
+	})
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
@@ -263,15 +306,23 @@ func _show_credits() -> void:
 func _apri_selezione(modo: String) -> void:
 	_modo_partenza = modo
 	panel.visible = false
-	selezione.apri("DEATHMATCH  ·  tu contro il computer" if modo == "deathmatch" else "COOPERATIVA LOCALE  ·  in due contro il computer")
+	selezione.apri({"deathmatch": "DEATHMATCH  ·  tu contro il computer", "deathmatch_online": "DEATHMATCH ONLINE  ·  uno contro l'altro", "coop_online": "COOPERATIVA ONLINE  ·  insieme contro il computer"}.get(modo, "COOPERATIVA LOCALE  ·  in due contro il computer"))
 
 
 func _parti() -> void:
-	if _modo_partenza == "coop":
+	if _modo_partenza == "coop_online":
+		_apri_stanza("coop", true)
+	elif _modo_partenza == "deathmatch_online":
+		_apri_stanza("deathmatch", true)
+	elif _modo_partenza == "coop":
+		var rete := get_node_or_null("/root/ReteOnline")
+		if rete != null: rete.chiudi()
 		Musica.vai_coop(_nomi_coop)
 	else:
+		var rete := get_node_or_null("/root/ReteOnline")
+		if rete != null: rete.chiudi()
 		Musica.vai_partita(true)
 
 
 func _torna_da_selezione() -> void:
-	(placche[1] if _modo_partenza == "coop" else first_btn).grab_focus()
+	(placche[1] if _modo_partenza.begins_with("coop") else first_btn).grab_focus()

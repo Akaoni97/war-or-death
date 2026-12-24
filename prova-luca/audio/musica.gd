@@ -96,7 +96,18 @@ func vai_coop(due: Array[String]) -> void:
 	pending = 1
 	get_tree().change_scene_to_file("res://partita/partita_coop.tscn")
 
+func vai_online() -> void:
+	var rete := get_node_or_null("/root/ReteOnline")
+	if rete == null: return
+	nomi = rete.nomi.duplicate()
+	if rete.config.has("mappa"): Mappa.imposta_scelta(str(rete.config.mappa))
+	pending = 1
+	get_tree().change_scene_to_file("res://partita/partita_coop.tscn" if rete.modo == "coop" else "res://partita/partita.tscn")
+
+
 func torna_menu() -> void:
+	var rete := get_node_or_null("/root/ReteOnline")
+	if rete != null: rete.chiudi()
 	pending = -1
 	in_menu()
 	get_tree().change_scene_to_file("res://interfaccia/menu.tscn")
