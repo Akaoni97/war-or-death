@@ -1,0 +1,25 @@
+class_name Allarme
+## ALLARME (scelta di Luca, 24/12/2026): spari ed esplosioni riempiono una barra comune alle due squadre.
+## Quando e piena, al primo cambio di turno arrivano due casse di rifornimento, viste da tutti, e la barra riparte da zero.
+## Chi la riempie lascia all'altro la prima corsa alle casse: fare baccano ha un prezzo.
+## I rifornimenti a tempo (Carte.RIFORNIMENTO_OGNI) restano.
+
+const SOGLIA := 14             # rumore che serve. 0 = regola spenta
+const SPARO := 1               # tiri, guardia, reazione, soppressione, colpi a barili e telecamere
+const SCOPPIO := 3             # granate, barili, claymore
+
+
+static func rumore(e: Dictionary) -> int:
+	match e.type:
+		"shot", "suppress", "barrel", "camera_shot": return SPARO
+		"boom": return SCOPPIO
+		"card": return SCOPPIO if e.id == Carte.Id.GRANATA else 0
+		"trap": return SCOPPIO if e.tipo == Carte.Id.CLAYMORE else 0
+	return 0
+
+
+## Aggiunge il rumore di questa azione. Appena la barra e piena lo dice a tutti.
+static func ascolta(b: BattagliaTattica, ev: Array[Dictionary]) -> void:
+	if SOGLIA < 1 or b.is_over or b.allarme >= SOGLIA: return
+	for e in ev: b.allarme = mini(SOGLIA, b.allarme + rumore(e))
+	if b.allarme >= SOGLIA: ev.append({type = "alarm", seen_by = [0, 1]})

@@ -222,5 +222,7 @@ func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 			var passi := _passi(b, mete)
 			for c in b.sfondabili(u): if passi.get(c, LONTANO) < passi.get(u.cell, LONTANO): return {type = "force", unit = u.id, to = c}
 		if b.visible_enemies(team).is_empty() and b.puo_guardarsi(u) and not b.living(team).any(func(x: UnitaCarte) -> bool: return x.attorno and (x.cell - u.cell).length_squared() <= 16): return {type = "look", unit = u.id}
-		if not u.has_shot and not u.guardia and _vicino(b, u.cell) <= Unit.REACH[u.role] + 4: return {type = "guard", unit = u.id}
+		var pronto := Reazione.consiglio(b, u)
+		if pronto != Reazione.NIENTE: return {type = "react", unit = u.id, modo = pronto}
+		if b.puo_guardia(u) and not u.guardia and _vicino(b, u.cell) <= Unit.REACH[u.role] + 4: return {type = "guard", unit = u.id}
 	return {}

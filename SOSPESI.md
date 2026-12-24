@@ -16,3 +16,4 @@ Ultimo numero usato: 16
 14. [operatori] Esploratore e telecamera (v0.40), in prova: tenerli o toglierli? Piazzarla a 1 o 2 azioni? - dalla v0.41 si sceglie dalla libreria (Luca, dopo averci giocato)
 15. [operatori] Libreria (v0.41): quali operatori nuovi, uno alla volta. Va bene 5 per squadra, senza doppioni, e il computer a caso? - i posti vuoti della griglia aspettano (Luca e Nicholas)
 16. [regole] Colpo passante, alle spalle e Medico (v0.42): vanno bene le condizioni scelte da Claude? Passante solo se il primo non e in copertura e non ha il giubbotto; alle spalle vale per tutti i ruoli; Medico +1 vita per azione - cambiano quanto durano gli scontri (Luca, dopo averci giocato)
+17. [regole] Allarme, reazione e mosse da sbloccare (v0.49): vanno bene i numeri scelti da Claude? Barra da 14, un soldato alla volta con la reazione, il computer usa solo le mosse che hai sbloccato tu. Quali mosse aggiungere dopo, e a quante vittorie? - (Luca, dopo averci giocato)

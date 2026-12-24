@@ -109,6 +109,16 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Molotov | fuoco in 3x3 per 2 round: 1 danno a chi ci entra o ci comincia il turno, amici compresi. Lancio 5 caselle |
 | Barricata | chiude un passaggio largo al massimo 2 caselle: blocca passo e vista. Si sfonda con 2 azioni, una granata o un barile |
 
+## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
+
+- **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
+- **Mappe pareggiate:** Supermercato, chi comincia ha 1 azione a soldato nel primo turno. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato. Magazzino niente. Numeri in `carte/inizio.gd`.
+- **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Piena, a fine turno arrivano due casse di rifornimento viste da tutti e riparte da zero. Quelle ogni 5 round restano. Numeri in `carte/allarme.gd`.
+- **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
+  - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
+  - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.
+- **Mosse da sbloccare:** la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE. Conta anche la cooperativa, non le partite in due uno contro l'altro. Il computer usa solo quelle già aperte da chi gioca. Per aggiungerne una basta una riga in `interfaccia/carriera.gd`.
+
 ## Grafica
 
 - Illustrazione a tutta carta, nome, un numero grande con l'effetto. In alto a destra il costo: una tacca azzurra per azione, o GRATIS. Il colore e il simbolo dicono il tipo: rosso attacco, blu difesa, giallo tattica, verde cura.
@@ -130,6 +140,8 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - I numeri qui sopra, dopo averla provata insieme.
 
 ## Cosa dicono le prove
+
+v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120 partite per mappa. Quante ne vince chi comincia, con tutte le mosse aperte: Magazzino 48%, Supermercato 51% (era 36%), Città distrutta 47% (era 60%), tutti con un margine di 9-10 punti. Cittadina 52% su 80 partite, margine 11 (era 62% su 40). L'allarme suona 1,5 volte a partita. Il computer usa la reazione circa una volta a partita, ma gli scatta di rado.
 
 199 partite CPU contro CPU: 11,3 round in media, 111 vittorie del blu e 88 del rosso. Si aprono in media meno di 1 rifornimento a partita. Con le regole della v0.20: 11,4 round, 21 a 19 su 40 partite. Tra persone può andare diversamente.
 
