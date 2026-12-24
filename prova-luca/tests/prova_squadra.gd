@@ -21,6 +21,12 @@ func _run() -> void:
 	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	# la libreria e completa
 	for v in Libreria.ELENCO: ok("%s: numeri, modello, ritratti, testo" % v.nome, Unit.MOVE.has(v.ruolo) and Unit.REACH.has(v.ruolo) and UnitaCarte.VITA.has(v.ruolo) and Libreria.NOMI[v.ruolo] == v.nome and v.fa != "" and v.esperto != "" and not (Libreria.speciali(v.ruolo).is_empty() and Libreria.scarti(v.ruolo).is_empty()) and Stile.ritratto(v.ruolo, 0) != null and Stile.ritratto(v.ruolo, 1) != null and ResourceLoader.exists("res://operatori/modelli/%s_m.res" % Pedina.FILES[v.ruolo]))
+	# gittate della v0.65, scelte da Luca: chi e a sei caselle in linea libera si colpisce, col cecchino a dieci
+	var fuc := [R.ASSAULT, R.MEDIC, R.ENGINEER, R.SCOUT]
+	ok("gittate: fucili 6, mitragliatrice 7, cecchino 10", fuc.all(func(r: int) -> bool: return Unit.REACH[r] == 6) and Unit.REACH[R.HEAVY] == 7 and Unit.REACH[R.SNIPER] == 10)
+	# il computer con l'arma lunga non si pianta: cieco si avvicina fino in fondo, con il nemico in vista si ferma a qualche passo
+	var nessuno: Array[Unit] = []; var uno: Array[Unit] = [Unit.new(5, 0, R.ASSAULT, Vector2i.ZERO)]; var tiratore := Unit.new(0, 1, R.SNIPER, Vector2i.ZERO); var pc := Cpu.new(1, [Vector2i.ZERO] as Array[Vector2i])
+	ok("il computer cerca invece di aspettare a gittata", pc._fermo(tiratore, nessuno) == Cpu.FERMO_CIECO and pc._fermo(tiratore, uno) == Cpu.FERMO and Cpu.FERMO < Unit.REACH[R.SNIPER] - 1)
 	ok("squadra di serie giusta, nessun doppione", Libreria.valida(Battle.SQUAD) and not Libreria.valida([R.MEDIC, R.MEDIC, R.HEAVY, R.SNIPER, R.SCOUT]) and not Libreria.valida([R.MEDIC]))
 	var sempre := true; var usciti := {}
 	for i in 100: var s := Libreria.a_caso(); sempre = sempre and Libreria.valida(s); for r in s: usciti[r] = true

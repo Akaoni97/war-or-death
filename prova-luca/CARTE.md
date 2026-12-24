@@ -9,6 +9,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Limite | 15 round | 30 round |
 | Vita | 4 per tutti | Medico 7, Pesante 7, Assalto 6, Genio 6, Cecchino 5 |
 | Scudo | no | Pesante 3. Si consuma prima della vita e non ricresce |
+| Gittata (v0.65) | la stessa del gioco | Cecchino 10, Pesante 7, tutti gli altri 6 caselle in linea d'aria. Numeri in `operatori/unit.gd` |
 | Carte | no | ogni operatore ha la sua mano, si trovano nelle casse |
 | Medico | come gli altri | 3 dardi curativi, rianima i compagni |
 
@@ -85,6 +86,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | 5 | DELTA FORCE | tiene i posti buoni finché non vede, poi attacca tutta insieme lo stesso bersaglio | 2 | 78%, 69% |
 
 80 partite per squadra e per mappa, con le regole della v0.49. Sulla Città, 24 partite: 33, 21, 71, 62, 62%: qui la GIS è la più debole e le altre tre sono alla pari. Sulla Cittadina, 16 partite: SWAT 19%, SAS 88%, Delta 75%; GIS e Spetsnaz non rimisurate dopo l'ultimo ritocco. Sono partite tra computer: contro una persona va provato.
+- **Con le gittate della v0.65**, 40 partite per squadra e mappa, Magazzino e Supermercato: SWAT 35 e 32%, GIS 45 e 30%, SPETSNAZ 65 e 48%, SAS 70 e 60%, DELTA 72 e 62%. L'ordine resta lo stesso; su 40 partite il margine è di circa 15 punti.
 - Finché la GUARDIA non è sbloccata non la usa nemmeno il computer: SWAT e GIS nelle prime partite sono più deboli di così.
 
 **La squadra** (v0.41, richiesta di Luca)
@@ -95,7 +97,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 **L'Esploratore e la telecamera** (v0.40, scelta di Luca, in prova)
 
-- Dalla v0.41 si sceglie dalla libreria, come gli altri. Vita 5, movimento 4, gittata 3. Porta una telecamera, una sola.
+- Dalla v0.41 si sceglie dalla libreria, come gli altri. Vita 5, movimento 4, gittata 6. Porta una telecamera, una sola.
 - **TELECAMERA** (T, 1 azione): si sceglie una casella libera accanto, poi da che parte guarda (otto versi). Vede un cono di 90 gradi fino a 8 caselle; muri e fumo la fermano.
 - È come un omino fermo che guarda: apre la nebbia e mostra chi passa. Non spara e non fa scattare la guardia. Per sparare a chi vede lei, un soldato deve avere la sua linea libera e la gittata.
 - Resta accesa anche se l'Esploratore cade. Non blocca il passaggio.
@@ -171,6 +173,8 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - I numeri qui sopra, dopo averla provata insieme.
 
 ## Cosa dicono le prove
+
+v0.65, gittate allungate, computer contro computer, 100 partite per mappa. Vince chi comincia: Favela 45%, Magazzino 56%, Supermercato 56%, Trincee 47%, Uffici 42%, con margine di 10 punti. Round per partita da 9 a 11, come prima. Si spara in media da 4-5 caselle invece che da 3. Nemici in linea libera ma fuori gittata: Favela da 42 a 15%, Supermercato da 47 a 16%, Uffici da 69 a 53%, Magazzino da 67 a 47%, Trincee da 77 a 65%.
 
 v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120 partite per mappa. Quante ne vince chi comincia, con tutte le mosse aperte: Magazzino 48%, Supermercato 51% (era 36%), Città distrutta 47% (era 60%), tutti con un margine di 9-10 punti. Cittadina 52% su 80 partite, margine 11 (era 62% su 40). L'allarme suona 1,5 volte a partita. Il computer usa la reazione circa una volta a partita, ma gli scatta di rado.
 

@@ -5,6 +5,7 @@ extends CpuTelecamera
 
 const PAZIENZA := 12           # round senza vedere nessuno prima che chi difende si faccia avanti
 const AIUTA := 7               # con il nemico piu lontano di cosi, chi difende lascia il posto e va dove si combatte
+const FRETTA := 0.2             # quanto pesa in piu ogni passo dal nemico per chi va addosso
 const POSTO_RAGGIO := 4        # quanto lontano dal centro della difesa puo stare un posto
 
 var squadra := ""              # id in Avversari
@@ -172,9 +173,10 @@ func _passi_larghi(b: Battle, foes: Array[Unit], walk: Dictionary) -> Dictionary
 
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
 	if _c("passo", false) and foes.is_empty() and (u as UnitaCarte).mosse > 0 and c != u.cell: return -LONTANO
-	var campo := _passi_di(b, u, foes, walk); var v := super(b, u, c, foes, campo, ap_left); var fermo: float = Unit.REACH[u.role] - 1.0; var passi := float(campo.get(c, 60))
-	# il computer di sempre si ferma a gittata: chi difende va fino al suo posto, chi assalta fino al nemico
+	var campo := _passi_di(b, u, foes, walk); var v := super(b, u, c, foes, campo, ap_left); var fermo := _fermo(u, foes); var passi := float(campo.get(c, 60))
+	# il computer di sempre si ferma a qualche passo: chi difende va fino al suo posto, chi assalta fino al nemico
 	if _al_posto(u, foes) or (_c("addosso", false) and not foes.is_empty()): v -= (maxf(passi, 1.0) - maxf(passi, fermo)) * 0.2
+	if _c("addosso", false) and not foes.is_empty(): v -= passi * FRETTA   # con le armi lunghe si tira da lontano: a chi assalta non basta
 	if not _rischio.is_empty(): v -= _c("minaccia", 0.0) * _rischio.get(c, 0)
 	if _c("mestiere", false) and ap_left > 0: v += _mestiere(b as BattagliaTattica, u as UnitaCarte, c, foes)
 	if _c("gruppo", 0.0) > 0: v -= _c("gruppo", 0.0) * maxf(Vector2(c).distance_to(_centro) - 1.5, 0)

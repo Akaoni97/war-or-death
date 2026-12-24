@@ -29,12 +29,12 @@ func _run() -> void:
 	for t in 2: for i in Mappa.GIRO[t].size(): if not vie.has(Mappa.GIRO[t][i]): ok("tappa del computer raggiungibile", false)
 	# il computer ci passa davvero, e con tutta la squadra
 	var P: GDScript = load("res://partita/partita_carte.gd"); var passate := 0; var insieme := 0; var partite := 0
-	for g in 48:   # in 3 o piu ci va circa una volta su 25: si gioca finche succede
-		if g >= 12 and insieme >= 3: break
+	for g in 48:   # con le gittate della v0.65 ci passa in quasi una partita su due, in 2 o piu circa una su 9: si gioca finche succede
+		if g >= 12 and insieme >= 2: break
 		partite += 1; seed(g); var bt = P.crea(TavolaCarte.da(b), 50 + g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; ai[1].giro.assign(Mappa.GIRO[1]); var k := 0; var visti := {}
 		while not bt.is_over and k < 6000: k += 1; bt.apply(ai[bt.current_team].choose(bt)); for u in bt.living(1): if u.cell.y >= 14: visti[u.id] = true
 		passate += int(not visti.is_empty()); insieme = maxi(insieme, visti.size())
-	ok("il computer a volte passa di qui (%d partite su %d, fino a %d soldati)" % [passate, partite, insieme], passate >= 1 and passate < partite and insieme >= 3)
+	ok("il computer a volte passa di qui (%d partite su %d, fino a %d soldati)" % [passate, partite, insieme], passate >= 1 and passate < partite and insieme >= 2)
 	# a schermo
 	var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); g.start(false); await create_timer(0.2).timeout; var d: Danni = g.effetti.danni
 	var luce := func(p: Vector3) -> Light3D: return g.map.find_children("*", "SpotLight3D", true, false).filter(func(l: Node3D) -> bool: return l.position.distance_to(p) < 0.1)[0]
