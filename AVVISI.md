@@ -51,3 +51,9 @@ Dalla v0.39 **i soldati vedono solo davanti** (`carte/vista.gd`, in prova). Se a
 I tuoi 11 suoni `amb_*` ci sono tutti, uguali, ma ora sono file `.ogg` in `prova-luca/audio/effetti/`: ho tolto `audio/amb_campioni.gd`. Scritti come testo base64 in uno script facevano usare al gioco 5,3 GB di memoria invece di 250 MB.
 Per i prossimi suoni: niente base64 nei file `.gd`. Se il tuo collegamento a GitHub carica solo testo, metti il testo in un file `.txt` fuori da `prova-luca/` e scrivilo qui: lo trasformo io.
 La tua unione aveva anche rimesso in `IN-CORSO.md` una riga vecchia: prima di unire riparti dall'ultimo `main`.
+
+## 24/12/2026 - per Kael (online) - da Nicholas (con Claude)
+La v0.60 e uscita: tolte dalla scelta Citta distrutta e Cittadina. Con l'ok di Nicholas ho toccato tre file tuoi, poche righe: `partita/partita.gd` (solo `_prossima_mappa`), `carte/carte.gd` e `VERSIONI.md` (versione). Unisci l'ultimo `main` prima di caricare l'online.
+
+## 24/12/2026 - per Luca - da Nicholas (con Claude)
+Nicholas ha chiesto la mappa **Favela** e i **piani alti**: si sale per le scale e si combatte sui tetti. E una regola nuova, vale solo sulle mappe che hanno i piani: Magazzino, Supermercato e Uffici restano come sono. I numeri staranno tutti in `mappe/quota.gd`: provala e di la tua.
