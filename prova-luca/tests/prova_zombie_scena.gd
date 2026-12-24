@@ -42,7 +42,7 @@ func _run() -> void:
 	var ev: Array[Dictionary] = []; m.hp = 1; g.pieces[0].hp = 1; m.scudo = 0; g.scudi[0] = 0
 	var z := b._nuovo(Zombie.Tipo.VAGANTE, Cpu.distances(b.board, [m.cell] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c) and (c - m.cell).length() == 1.0)[0]); g._nuovi(); b._refresh_sight(); g._allinea(); b.current_team = 1; z.ap = 2
 	g.busy = true; await g._play(g._applica({type = "bite", unit = z.id, target = 0})); ok("il morso abbatte e infetta", not m.is_alive() and b.infetti.has(0) and g._scheda(m).nota.begins_with("SI RIALZA"))
-	b._rialza(m, ev); g._nuovi(); await g._play(ev); ok("si rialza dall'altra parte, con il pezzo nuovo", b.units[-1].era == 0 and g.pieces[-1] is PedinaZombie and g.pieces[-1].infetto and not g.pieces[0].visible)
+	m.a_terra = 0; b._rialza(m, ev); g._nuovi(); await g._play(ev); ok("si rialza dall'altra parte, con il pezzo nuovo", b.units[-1].era == 0 and g.pieces[-1] is PedinaZombie and g.pieces[-1].infetto and not g.pieces[0].visible)
 	# una partita intera
 	seed(9); g.start(true); b = g.battle; var bot := CpuSuperstite.new(); var mosse := 0; var diversi := 0; var t0 := Time.get_ticks_msec(); Engine.time_scale = 30.0
 	while not b.is_over and Time.get_ticks_msec() - t0 < 70000:

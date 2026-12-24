@@ -303,7 +303,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 		"alarm": _rumore = _b().soglia; barra.queue_redraw(); _suona("zombie_orda", Vector3.INF, -6.0); _avvisa("TROPPO RUMORE: a fine turno arriva l'orda"); await _aspetta(0.8)
 		"loot":
 			if not e.has("corpo"): await super(e, seen); return
-			_suona("mat_sacco", Mappa.at(e.to), -2.0); await _aspetta(0.5); _sparisce(e.corpo)
+			_suona("mat_sacco", Mappa.at(e.to), -2.0); await _aspetta(0.2); await _sparisce(e.corpo)
 		_: await super(e, seen)
 
 
@@ -372,7 +372,8 @@ func _corpi() -> void:
 
 func _sparisce(id: int) -> void:
 	var p := pieces[id]; p.visible = true; _visti.erase(id)
-	var tw := p.create_tween(); tw.tween_property(p, "position:y", p.position.y - 0.6, 0.7); tw.tween_callback(p.hide)
+	var tw := p.create_tween(); tw.tween_property(p, "position:y", p.position.y - 0.6, 0.5); await _aspetta(0.5)
+	if is_instance_valid(p): p.visible = false
 
 
 func _verso_di(id: int) -> void: var u := battle.get_unit(id) as UnitaCarte; if u != null and u.verso != Vector2i.ZERO: pieces[id].face(u.verso)
