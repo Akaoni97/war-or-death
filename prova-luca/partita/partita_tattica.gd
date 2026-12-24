@@ -478,8 +478,8 @@ func _pick(m: Vector2) -> Vector2i:
 		var h: Variant = Plane(Vector3.UP, q * Quota.MEZZO).intersects_ray(da, v)
 		if h == null: continue
 		var c := Vector2i(floori(h.x), floori(h.z))
-		if b.in_bounds(c) and b.quota(c) == q: return c
-		if b.in_bounds(c) and b.quota(c) > q and not b.ponti.has(c): return BattagliaTattica.NESSUNA   # la facciata di una casa
+		if b.in_bounds(c) and map.livello(c) == q: return c
+		if b.in_bounds(c) and map.livello(c) > q and not b.ponti.has(c): return BattagliaTattica.NESSUNA   # la facciata di una casa
 	return BattagliaTattica.NESSUNA
 
 

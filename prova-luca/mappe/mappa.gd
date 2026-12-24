@@ -62,6 +62,7 @@ static func crea() -> Mappa:
 		"uffici": return MappaUffici.new()
 		"favela": return MappaFavela.new()
 		"trincee": return MappaTrincee.new()
+		"ospedale": return MappaOspedale.new()
 		_: return Mappa.new()
 
 
@@ -142,6 +143,16 @@ func dove(c: Vector2i) -> String: return Quota.nome(board.quota(c)) if board.quo
 
 
 static func at(c: Vector2i) -> Vector3: return Vector3(c.x + 0.5, alture.get(c, 0) * Quota.MEZZO, c.y + 0.5)
+
+
+## A che altezza sta il pavimento di una casella, in mezzi piani. Di solito e la sua quota; tende e furgoni hanno la quota alta solo per la vista.
+func livello(c: Vector2i) -> int: return alture.get(c, 0)
+
+
+## Da che altezza parte un muro: da terra, o dal piano alto se poggia li.
+func piede(w: Array) -> float:
+	for i in 2: if not board.in_bounds(w[i]): return at(w[1 - i]).y   # il muro sul bordo del diorama
+	return maxf(at(w[0]).y, at(w[1]).y) if board.muri_su.has(board._edge(w[0], w[1])) else minf(at(w[0]).y, at(w[1]).y)
 
 
 ## Quanto sporge il bordo di una casella alta, dove sotto si cade. Zero: niente cordolo.

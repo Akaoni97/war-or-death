@@ -59,15 +59,15 @@ static func muri_di(m: Mappa) -> Array[AABB]:
 	var out: Array[AABB] = []
 	for w in m.walls + m.fessure:
 		var vert: bool = w[0].y == w[1].y; var g := Vector3(m.spessore, Mappa.WALL_H, 1.0) if vert else Vector3(1.0, Mappa.WALL_H, m.spessore)
-		var c := (Mappa.at(w[0]) + Mappa.at(w[1])) / 2; c.y = minf(Mappa.at(w[0]).y, Mappa.at(w[1]).y); var b := AABB(c + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g)
+		var c := (Mappa.at(w[0]) + Mappa.at(w[1])) / 2; c.y = m.piede(w); var b := AABB(c + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g)
 		if w.size() < 3: out.append(b); continue
 		out.append(AABB(b.position, Vector3(g.x, w[2].x, g.z))); out.append(AABB(b.position + Vector3(0, w[2].y, 0), Vector3(g.x, Mappa.WALL_H - w[2].y, g.z)))   # la feritoia: pieno sotto e sopra
 	# le mappe a piani: ogni tetto e un blocco pieno, con il suo cordolo; le passerelle solo il tavolato. Le caselle di fila alla stessa altezza sono un blocco solo
 	for y in m.dimensione.y if not m.board.quote.is_empty() else 0:
 		var x := 0
 		while x < m.dimensione.x:
-			var c := Vector2i(x, y); var q := m.board.quota(c); var ponte := m.board.ponti.has(c); var lungo := 1
-			while x + lungo < m.dimensione.x and m.board.quota(Vector2i(x + lungo, y)) == q and m.board.ponti.has(Vector2i(x + lungo, y)) == ponte: lungo += 1
+			var c := Vector2i(x, y); var q := m.livello(c); var ponte := m.board.ponti.has(c); var lungo := 1
+			while x + lungo < m.dimensione.x and m.livello(Vector2i(x + lungo, y)) == q and m.board.ponti.has(Vector2i(x + lungo, y)) == ponte: lungo += 1
 			var h := q * Quota.MEZZO; x += lungo; if q > 0: out.append(AABB(Vector3(c.x, h - 0.1 if ponte else 0.0, c.y), Vector3(lungo, 0.1 if ponte else h, 1)))
 	for c: Vector2i in m.board.quote:
 		if m.board.quota(c) % 2 == 0: for d in Board.DIRS: if m.board._salti.has(m.board._edge(c, c + d)) and m.board.quota(c + d) < m.board.quota(c): var alto := m.cordolo(c, d); if alto > 0.0: out.append(cordolo(c, d, alto))
