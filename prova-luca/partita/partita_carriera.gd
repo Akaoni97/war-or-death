@@ -8,8 +8,18 @@ var sblocco := Sblocco.new()
 
 func start(vs_cpu: bool) -> void:
 	super(vs_cpu); var g := game; sblocco.visible = false
-	for t in 2: _b().sbloccate[t] = Carriera.sbloccate()
+	for t in 2:
+		if _online():
+			_b().sbloccate[t] = {}
+			for id in _online_config().get("sbloccate", []): _b().sbloccate[t][str(id)] = true
+		else:
+			_b().sbloccate[t] = Carriera.sbloccate()
 	_refresh()
+	if _online():
+		busy = true; _refresh()
+		await _comincia(int(_online_config().get("primo", 0)))
+		await _online_replay_registro()
+		return
 	if not Sorteggio.attivo: return
 	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome))
 	var primo: int = await sorteggio.deciso
@@ -22,14 +32,26 @@ func _parti() -> Array: return ["LA TUA SQUADRA" if cpu != null else "SQUADRA BL
 
 func _comincia(primo: int) -> void:
 	var g := game; Inizio.applica(_b(), map.nome, primo); busy = false; selected = -1; _show_side(true)
+	if _online() and int(_rete().ultimo_snapshot.get("seq", 0)) > 0:
+		busy = true; _refresh(); return ## rientro: rigioca il registro, niente CPU doppia
 	if primo == viewer: _avvisa("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _refresh(); return
 	busy = true; _refresh()
-	if cpu == null: _menu("TURNO " + TEAM[primo], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
+	if cpu == null:
+		if _online(): _avvisa("Comincia " + _rete().nomi[primo]); _refresh(); return
+		_menu("TURNO " + TEAM[primo], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	_avvisa("Comincia il nemico"); await _aspetta(1.0)
+	if _online() and not _rete().host:
+		_refresh(); return ## CPU dell'host: arrivano le conferme
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
-		var a := cpu.choose(battle); var ev := _applica(a)
-		if not ev.is_empty(): _gesto(a)
-		await _play(ev); if g != game: return
+		var a := cpu.choose(battle)
+		if _online():
+			if a.is_empty(): a = {type = "end_turn"}
+			await _online_cpu(a)
+		else:
+			var ev := _applica(a)
+			if not ev.is_empty(): _gesto(a)
+			await _play(ev)
+		if g != game: return
 		await _aspetta(0.12)
 	if g != game: return
 	busy = false

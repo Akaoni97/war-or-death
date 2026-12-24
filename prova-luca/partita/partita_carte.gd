@@ -52,10 +52,10 @@ func start(vs_cpu: bool) -> void:
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
-	busy = true; battle = crea(map.board, randi(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, Avversari.scelto()) if vs_cpu else null; scudi.clear()
+	busy = true; battle = crea(map.board, _online_seme(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto()) if vs_cpu else null; scudi.clear()
 	if cpu != null and Ambiente.adatta(map): cpu.giro.assign(Mappa.GIRO[1])
 	elif cpu != null and not map.giri.is_empty(): cpu.giro.assign(map.giri[1].pick_random())
-	if cpu != null: Avversari.equipaggia(battle, 1, Avversari.scelto())
+	if cpu != null: Avversari.equipaggia(battle, 1, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto())
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	busy = false; selected = -1; _show_side(true); _select_next()
 
@@ -153,22 +153,69 @@ func _select(id: int) -> void: in_uso = -1; super(id)
 
 
 func end_turn() -> void:
-	if not _my_turn(): return
+	if _online() and not _online_esegui and not _online_replay:
+		if _my_turn(): busy = true; in_uso = -1; _rete().invia_intento({type = "end_turn"})
+		return
+	if battle == null or battle.is_over: return
+	if not _online() and not _my_turn(): return
 	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
 	selected = -1; in_uso = -1; busy = true; var g := game; var ev := _applica({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
+		if _online():
+			_refresh(); await _play(ev)
+			busy = battle.current_team != viewer
+			if not busy: _select_next()
+			_refresh(); return
 		passati = ev; _refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	_refresh(); await _play(ev); await get_tree().create_timer(0.4).timeout
+	if _online() and not _rete().host:
+		busy = true; _refresh(); return ## CPU dell'host: arrivano le conferme
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
-		var a := cpu.choose(battle); ev = _applica(a)
-		if not ev.is_empty(): _gesto(a)
-		await _play(ev); if g != game: return
+		var a := cpu.choose(battle)
+		if _online():
+			if a.is_empty(): a = {type = "end_turn"}
+			await _online_cpu(a)
+		else:
+			ev = _applica(a)
+			if not ev.is_empty(): _gesto(a)
+			await _play(ev)
+		if g != game: return
 		await get_tree().create_timer(0.12).timeout
 	if g != game: return
 	busy = false
 	if battle.is_over: _finish()
 	else: _select_next(); _refresh()
+
+
+## CPU coop online: l'host la trasmette come intento confermato e aspetta
+## che la coda locale l'abbia eseguita, poi sceglie la prossima.
+func _online_cpu(a: Dictionary) -> void:
+	_online_seq_cpu = _rete().ultimo_seq + 1
+	if not _rete().invia_intento_cpu(a):
+		_online_seq_cpu = -1; return
+	var voce: Dictionary = {}
+	for i in _online_coda.size():
+		if int(_online_coda[i].seq) == _online_seq_cpu:
+			voce = _online_coda[i]; _online_coda.remove_at(i); break
+	if not voce.is_empty():
+		var era := _online_esegui
+		_online_esegui = true
+		await _online_esegui_azione(voce.azione)
+		_online_esegui = era
+		_online_seq_fatta = int(voce.seq)
+		_rete().registra_hash(_online_seq_fatta, _online_hash())
+	_online_seq_cpu = -1
+	_online_processa()
+
+
+func _online_sincronizza_pedine() -> void:
+	super()
+	scudi.clear()
+	for u: UnitaCarte in battle.units: scudi.append(u.scudo)
+	for c in (battle as BattagliaCarte).casse:
+		if not (battle as BattagliaCarte).casse[c] and segni.has(c): segni[c].visible = false
+	_arrivi()
 
 
 # --- eventi
