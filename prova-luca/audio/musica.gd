@@ -1,11 +1,9 @@
 extends Node
-## Musica di sottofondo: "Before the First Shell Falls", canzone di Nicholas
-## (creata con Gemini Pro). Parte nel menu, continua in partita abbassata,
-## risale a fine partita. Volume e muto salvati nelle opzioni utente.
-## PUNTO DI SOSTITUZIONE CANZONE MENU (Nicholas, 23/12/2026): quando
-## Nicholas passa la canzone del menu principale, si cambia SOLO questa
-## riga (e il file in prova-luca/audio/). Finche non arriva, resta questa.
-const CANZONE_MENU := "res://audio/Before_the_First_Shell_Falls.mp3"
+## Canzone del menu principale: "Before the Iron Gates", passata da
+## Nicholas il 24/12/2026. Suona in loop nel menu e nelle scelte prima
+## della partita; all'inizio partita sfuma e si ferma, al ritorno nel
+## menu riprende. Volume e muto salvati nelle opzioni utente.
+const CANZONE_MENU := "res://audio/Before_the_Iron_Gates.mp3"
 const TRACK := CANZONE_MENU
 const CFG := "user://opzioni.cfg"
 var player := AudioStreamPlayer.new()
@@ -51,11 +49,18 @@ func _fade(to_db: float, seconds: float) -> void:
 	_tween = create_tween()
 	_tween.tween_method(func(v: float) -> void: _gain = v; _apply(), _gain, to_db, seconds)
 
-## Menu e fine partita: musica piena (rispetto al volume scelto).
-func in_menu(seconds := 1.2) -> void: _fade(-6.0, seconds)
+## Menu, scelte pre-partita e fine partita: canzone piena (rispetto al
+## volume scelto). Se era ferma per la partita, riprende da dov'era.
+func in_menu(seconds := 1.2) -> void:
+	if player.stream and not player.playing: player.play()
+	player.stream_paused = false
+	_fade(-6.0, seconds)
 
-## In partita: sottofondo basso, gli spari restano sopra.
-func in_partita() -> void: _fade(-15.0, 1.5)
+## Inizio partita: la canzone del menu sfuma fino al silenzio e si ferma.
+## Restano ambiente, effetti e voci; niente musica sotto la tattica.
+func in_partita() -> void:
+	_fade(-40.0, 1.5)
+	if _tween: _tween.tween_callback(func() -> void: player.stream_paused = true)
 
 func set_volume(v: float) -> void:
 	volume = clampf(v, 0.0, 1.0)
