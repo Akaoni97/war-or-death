@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 13:57 - Via dalla scelta Citta distrutta e Cittadina (v0.60)
+- **Chi**: Claude per Nicholas.
+- **PR/commit**: branch `claude/via-citta`, unito su `main`.
+- **Cosa e cambiato**: le due mappe grandi non si scelgono piu, ne escono con CASUALE. I file restano; chi le aveva salvate riparte dal Magazzino (`Mappa.RITIRATE`).
+- **File/aree**: `interfaccia/selezione_mappa.gd`, `mappe/mappa.gd`, prove. Con l'ok di Nicholas anche tre file prenotati da Kael: `partita/partita.gd` (solo `_prossima_mappa`), `carte/carte.gd` e `VERSIONI.md` (solo la versione).
+- **Test**: tutte le prove automatiche, schermata della scelta.
+- **Da provare**: niente di particolare.
+- **Note/rischi**: Kael, quando unisci l'online la tua versione diventa la successiva libera.
+
 ### 2026-12-24 12:50 - Radio del menu in 3D e scelta mappa nuova (v0.59)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/menu-3d`, unito su `main`.

@@ -102,6 +102,7 @@ func _init() -> void:
 	menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
 	ok("DeathMatch parte sul Supermercato scelto", current_scene != null and current_scene.map is MappaSupermercato and current_scene.battle != null and Mappa.scelta() == "supermercato")
+	Mappa.imposta_scelta("uffici"); ok("dagli Uffici si torna al Magazzino", current_scene._prossima_mappa() == ["magazzino", "Magazzino"]); Mappa.imposta_scelta("supermercato")
 	ok("pausa ESC coerente con la scelta", current_scene._prossima_mappa() == ["uffici", "Uffici"])
 	# Cooperativa Locale: nomi -> selezione -> carta -> coop su quella mappa
 	root.get_node("Musica").torna_menu()

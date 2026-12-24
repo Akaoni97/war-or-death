@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.60 - 24/12/2026 - Tre mappe, quelle buone
+
+- **Città distrutta e Cittadina escono dal gioco**, per ora: troppo grandi e dispersive. Restano Magazzino, Supermercato e Uffici.
+- Se avevi scelto una delle due, si riparte dal Magazzino.
+
 ## v0.59 - 24/12/2026 - Radio vera e scelta mappa in 3D
 
 - **La radio del menu ora è 3D**: segue il mouse e i tasti si premono davvero. Manopole per musica ed effetti, levetta per la musica, microfono. **Gira la sintonia** e cambia la scena dietro.
