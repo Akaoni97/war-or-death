@@ -42,14 +42,14 @@ func _init() -> void:
 	sel.scelta.connect(func(id: String) -> void: scelte.append(id))
 	sel.carte[0].pressed.emit()
 	ok("click carta sceglie e salva", scelte == ["magazzino"] and Mappa.scelta() == "magazzino" and not sel.visible)
-	# casuale: una delle quattro, salvata uguale a quella partita
+	# casuale: una delle cinque, salvata uguale a quella partita
 	sel.apri("DEATHMATCH")
 	await process_frame
 	sel.btn_casuale.pressed.emit()
-	ok("casuale sceglie una delle quattro e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "supermercato", "citta", "tavola"] and Mappa.scelta() == scelte[1] and not sel.visible)
+	ok("casuale sceglie una delle cinque e la salva", scelte.size() == 2 and scelte[1] in ["magazzino", "supermercato", "uffici", "citta", "tavola"] and Mappa.scelta() == scelte[1] and not sel.visible)
 	var uscite := {}
-	for i in 60: sel._casuale(); uscite[scelte[-1]] = true
-	ok("a caso escono tutte, mai le piante in prova", uscite.size() == 4 and not uscite.has("uffici")); scelte.resize(2); Mappa.imposta_scelta(scelte[1])
+	for i in 90: sel._casuale(); uscite[scelte[-1]] = true
+	ok("a caso escono tutte", uscite.size() == 5); scelte.resize(2); Mappa.imposta_scelta(scelte[1])
 	# indietro ed Esc chiudono senza cambiare la scelta salvata
 	var indietro := [0]
 	sel.indietro.connect(func() -> void: indietro[0] += 1)

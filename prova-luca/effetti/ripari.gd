@@ -3,7 +3,11 @@ extends RefCounted
 ## Come sono fatti i ripari quando si rompono: lo stesso modello, smontato nei suoi pezzi e rimontato rotto (stadio 1 e 2) o crollato a terra (3).
 ## Solo forme: quando succede lo decide BattagliaTattica, chi lo mostra e Danni.
 
-const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra", p_frutta_m = "asse"}   # cosa vola via
+const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra", p_frutta_m = "asse",
+	p_cubicolo_m = "asse", p_ribaltata_m = "asse", p_bancone_m = "asse", p_banconeA_m = "asse", p_tavolo_m = "asse", p_libreria_m = "asse", p_divano_m = "asse", p_vaso_m = "scheggia", p_schedario_m = "piastra", p_fotocopiatrice_m = "piastra", p_distributore_m = "piastra", p_scatoloni_m = "scatola"}   # cosa vola via
+## I mobili degli uffici cedono tutti allo stesso modo. Per ognuno: altezza, quanto pende al secondo stadio, da che parte.
+const UFFICIO := {p_cubicolo_m = [0.78, 0.10, Vector3.RIGHT], p_ribaltata_m = [0.62, 0.22, Vector3.LEFT], p_bancone_m = [0.69, 0.10, Vector3.BACK], p_banconeA_m = [0.69, 0.08, Vector3.BACK], p_tavolo_m = [0.48, 0.20, Vector3.BACK], p_libreria_m = [1.20, 0.13, Vector3.BACK],
+	p_divano_m = [0.55, 0.10, Vector3.BACK], p_vaso_m = [0.90, 0.05, Vector3.RIGHT], p_schedario_m = [1.18, 0.10, Vector3.BACK], p_fotocopiatrice_m = [0.72, 0.13, Vector3.BACK], p_distributore_m = [1.22, 0.12, Vector3.BACK], p_scatoloni_m = [0.80, 0.0, Vector3.BACK]}
 const NASTRO := Color(0.6, 0.5, 0.34)       # le fascette dei cartoni: seguono la scatola, non volano da sole
 
 static var _smontati := {}    # modello -> {box: Array[AABB], colore: Array[Color], di: vertice -> pezzo, dati}
@@ -26,19 +30,21 @@ static func smonta(m: Mesh) -> Dictionary:
 			var q := di[ix[i + j]]
 			while capo[q] != q: var su := capo[q]; capo[q] = r; q = su
 			capo[q] = r
-	var nomi := {}; var box: Array[AABB] = []; var colore: Array[Color] = []
+	var nomi := {}; var box: Array[AABB] = []; var colore: Array[Color] = []; var luce: Array[bool] = []; var uv2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
 	for i in v.size():
 		var r := di[i]
 		while capo[r] != r: r = capo[r]
-		if not nomi.has(r): nomi[r] = box.size(); box.append(AABB(v[i], Vector3.ZERO)); colore.append(col[i])
+		if not nomi.has(r): nomi[r] = box.size(); box.append(AABB(v[i], Vector3.ZERO)); colore.append(col[i]); luce.append(roundi(uv2[i].x) == 5)
 		di[i] = nomi[r]; box[di[i]] = box[di[i]].expand(v[i])
-	_smontati[m.resource_path] = {box = box, colore = colore, di = di, dati = a}; return _smontati[m.resource_path]
+	_smontati[m.resource_path] = {box = box, colore = colore, luce = luce, di = di, dati = a}; return _smontati[m.resource_path]
 
 
 ## Dove va ogni pezzo a quello stadio. null = non c'e piu.
 static func posti(nome: String, m: Mesh, stadio: int) -> Array:
 	var s := smonta(m); var r := RandomNumberGenerator.new(); r.seed = hash(nome); var out := []
-	for i in s.box.size(): out.append(_posto(nome, s.box[i], s.box[i].get_center(), stadio, i, r))
+	for i in s.box.size():
+		if UFFICIO.has(nome): out.append(null if s.luce[i] and stadio >= 2 else _posto_ufficio(nome, s.box[i], s.box[i].get_center(), stadio, i, r))   # schermi e vetrine: al secondo colpo si spengono
+		else: out.append(_posto(nome, s.box[i], s.box[i].get_center(), stadio, i, r))
 	return out
 
 
@@ -64,6 +70,7 @@ static func persi(nome: String, m: Mesh, da: int, a: int) -> Array:
 	for i in s.box.size():
 		var b: AABB = s.box[i]
 		if prima[i] == null or dopo[i] != null or b.size.length() < 0.2 or b.size[b.size.max_axis_index()] > 0.7 or s.colore[i].is_equal_approx(NASTRO): continue
+		if nome == "p_vaso_m" and b.position.y > 0.4: continue   # le foglie non sono schegge
 		if nome == "p_frutta_m" and b.size.y < 0.2: continue   # la frutta e un mucchio solo: volerebbe via come un blocco
 		out.append([prima[i] * b, s.colore[i]])
 	return out
@@ -133,6 +140,37 @@ static func _tri(t: Array, i: int, j: int, k: int) -> void:
 
 
 # --- le forme rotte
+
+## Primo colpo: volano le cose piccole in alto, i cassetti si aprono, qualche pannello si storce. Secondo: il mobile pende e perde pezzi. Terzo: un mucchio basso.
+static func _posto_ufficio(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: RandomNumberGenerator) -> Variant:
+	var caso := Vector2(r.randf_range(-1, 1), r.randf_range(-1, 1)); var giro := r.randf_range(-PI, PI); var sorte := r.randf(); var u: Array = UFFICIO[nome]; var g := b.size
+	var lungo := g[g.max_axis_index()]; var fine := g[g.min_axis_index()]; var piccolo := lungo < 0.2; var alto: bool = c.y > u[0] * 0.62; var pannello := fine < 0.08 and lungo > 0.3; var foglia := nome == "p_vaso_m" and c.y > 0.45
+	if stadio == 3:
+		if piccolo and lungo > 0.05 and sorte < 0.45: return _steso(b, caso * 0.38, giro, 0.03)
+		if piccolo or foglia and sorte < 0.55: return null
+		if nome == "p_scatoloni_m" and g.y > 0.15: return Transform3D(Basis(Vector3.UP, giro * 0.3) * Basis.from_scale(Vector3(1.05, 0.3, 1.05)), Vector3(c.x * 1.1, g.y * 0.15 + 0.01, c.z * 1.1) - Basis(Vector3.UP, giro * 0.3) * Basis.from_scale(Vector3(1.05, 0.3, 1.05)) * c) if c.y < 0.3 else null
+		if nome == "p_vaso_m" and c.y < 0.4: return Transform3D(Basis.from_scale(Vector3(1.15, 0.8, 1.15)), Vector3(0, -0.20, 0)) if g.x > 0.5 and g.z > 0.5 and c.y > 0.1 else _steso(b, Vector2(c.x, c.z) * 1.05 + caso * 0.05, giro * 0.15, 0.05)
+		return _steso(b, Vector2(c.x, c.z) * 0.5 + caso * 0.16, giro * (0.25 if lungo > 0.7 else 1.0), 0.05 + 0.03 * sorte if pannello else 0.09, 0.95)
+	var cassetto := nome == "p_schedario_m" and c.z > 0.2 and g.y > 0.2
+	if cassetto: return Transform3D(Basis(Vector3.RIGHT, 0.10 * sorte), Vector3(0, -0.02 * sorte, 0.0 if c.z > 0.4 else (0.03 + 0.10 * sorte) * stadio)) if stadio == 1 or sorte > 0.3 else null
+	if (piccolo or alto and lungo < 0.45 and fine < 0.12) and c.y > 0.15 and sorte < 0.45 + 0.4 * (stadio - 1): return null
+	if nome == "p_libreria_m" and lungo < 0.5 and g.y > 0.12 and c.z > -0.2 and sorte < 0.3 + 0.35 * stadio * (c.y / 1.2): return null
+	if nome == "p_cubicolo_m" and c.x < -0.4: return _gira(Vector3(-0.44, 0.04, 0), Vector3.BACK, 0.16 if stadio == 1 else 0.55)   # i pannelli si aprono verso fuori
+	if nome == "p_cubicolo_m" and c.z < -0.4 and stadio == 2: return _gira(Vector3(0, 0.04, -0.435), Vector3.RIGHT, -0.40)
+	if nome in ["p_bancone_m", "p_banconeA_m"] and c.x < -0.2 and g.y > 0.5 and sorte < 0.3 * stadio: return null   # le doghe saltano
+	if nome == "p_divano_m" and lungo < 0.36: return null if stadio == 2 and sorte < 0.4 else _gira(c, Vector3(caso.x, 1, caso.y).normalized(), giro * 0.18, Vector3(0, 0.03, 0.05 * stadio))
+	if nome == "p_fotocopiatrice_m" and c.y > 0.66 and g.x > 0.4: return _gira(Vector3(0, 0.67, -0.27), Vector3.RIGHT, -0.75) if stadio == 1 else null   # il coperchio
+	if nome == "p_fotocopiatrice_m" and c.z > 0.24 and lungo > 0.4: return Transform3D(Basis(Vector3.RIGHT, 0.2 * sorte), Vector3(0, 0, 0.16 * sorte * stadio))
+	if foglia: return null if sorte < 0.35 * stadio else _gira(Vector3(0, 0.6, 0), Vector3(caso.x, 0, caso.y).normalized(), 0.35 * stadio)
+	if nome == "p_scatoloni_m" and alto and (stadio == 2 or sorte < 0.5): return null
+	if nome == "p_vaso_m" and stadio == 2 and pannello and c.x + c.z > 0.2: return _gira(Vector3(c.x, 0.02, c.z), Vector3(signf(roundf(c.z * 3)), 0, -signf(roundf(c.x * 3))).normalized(), 0.42)
+	if pannello and stadio == 2 and sorte < 0.34 and c.y > 0.2: return null
+	var storto := Transform3D.IDENTITY
+	if pannello or piccolo: storto = _gira(c, Vector3(caso.x, 0.4, caso.y).normalized(), 0.24 * stadio * (sorte - 0.35), Vector3(0, -0.012 * stadio, 0))
+	if stadio == 1 or u[1] == 0.0: return storto
+	var asse: Vector3 = u[2]; var perno := asse.cross(Vector3.UP) * 0.38
+	return _gira(Vector3(perno.x, 0, perno.z), asse, u[1] * 1.5) * storto
+
 
 static func _gira(c: Vector3, asse: Vector3, ang: float, sposta := Vector3.ZERO) -> Transform3D:
 	var b := Basis(asse, ang); return Transform3D(b, c - b * c + sposta)

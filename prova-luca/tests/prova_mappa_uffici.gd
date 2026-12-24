@@ -59,11 +59,25 @@ func _partite(m: MappaUffici) -> void:
 	if quante > 16: for y in 16: print("".join(range(24).map(func(x: int) -> String: return " ##" if m.board.is_crate(Vector2i(x, y)) else "%3d" % calore.get(Vector2i(x, y), 0))))
 	ok("si passa da tutte le stanze", usi.size() == MappaUffici.STANZE.size()); ok("finiscono tutte", finite == quante); ok("ci si incontra presto", primo / float(quante) <= 4.0); ok("la CPU sceglie sotto i 100 ms", lento < 100000)
 
+func _luci_su(m: Mappa, f: MeshInstance3D) -> int:
+	var b := (f.transform * f.mesh.get_aabb()); var n := 0
+	for l: OmniLight3D in m.find_children("*", "OmniLight3D", true, false): n += int(l.position.distance_to(l.position.clamp(b.position, b.end)) < l.omni_range)
+	return n
+
 func _schermo() -> void:
 	Mappa.imposta_scelta("uffici"); var g: Node = load("res://partita/partita.tscn").instantiate(); root.add_child(g); g.start(true); await create_timer(0.3).timeout
 	ok("la scelta apre gli Uffici", g.map is MappaUffici); var b: Board = g.map.board; var muri := 0
 	for n in g.map.get_children(): if n is MultiMeshInstance3D and n.material_override == g.map.wall_mat: muri += n.multimesh.instance_count
 	ok("tutti i muri sono disegnati (%d)" % muri, muri == g.map.walls.size())
 	var celle := {}; for c in b.rompibili: celle[b.rompibili[c].celle[0]] = true
-	ok("ogni riparo rompibile ha il suo modello (%d)" % celle.size(), g.effetti.danni == null or g.effetti.danni.ripari.size() == celle.size())
-	print("danni: ", g.effetti.danni != null); g.free(); DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
+	ok("ogni riparo rompibile ha il suo modello (%d)" % celle.size(), g.effetti.danni.ripari.size() == celle.size())
+	var d: Danni = g.effetti.danni; var modelli := {}; for n in g.map.get_children(): if n is MeshInstance3D and n.mesh != null: modelli[n.mesh.resource_path.get_file()] = true
+	ok("ogni mobile ha nome, materiale, suono e forma rotta", Ripari.UFFICIO.keys().all(func(x: String) -> bool: return modelli.has(x + ".res") and Ripari.PEZZO.has(x) and SuoniMateriali.CEDE.has(x) and g.RIPARI.has(x)))
+	ok("niente sagome grigie", not modelli.keys().any(func(x: String) -> bool: return x.begins_with("g_")))
+	var a: Array = get_nodes_in_group("atmosfera"); ok("una sola atmosfera, la sua", a.size() == 1 and a[0] is AmbienteUffici)
+	var alti := true; for n in d.ripari.keys(): if Ripari.UFFICIO.has(d.ripari[n].nome): alti = alti and Ripari.mesh(d.ripari[n].nome, d.ripari[n].intera, 3).get_aabb().end.y < 0.45
+	ok("crollati restano bassi", alti)
+	var luce: Light3D = a[0]._luci["bibite0"][0]; d.rovina([Vector2i(0, 11)], 3, Vector3(3, 0, 11)); ok("distributore distrutto: luce spenta", not luce.visible)
+	d.rovina([Vector2i(22, 0)], 3, Vector3(22, 0, 3)); ok("server distrutto: spie spente", a[0]._spenti.size() == 1); d.pulisci(); ok("partita nuova: tutto torna acceso e intero", luce.visible and a[0]._spenti.is_empty() and d.ripari.values().all(func(r: Dictionary) -> bool: return r.stadio == 0))
+	var troppe := 0; for f in g.map.get_children(): if f is MeshInstance3D and f.material_override == g.map.floor_mat: troppe = maxi(troppe, _luci_su(g.map, f))
+	ok("al massimo 8 luci per quadro di pavimento (%d)" % troppe, troppe <= 8); g.free(); DirAccess.remove_absolute(ProjectSettings.globalize_path(Mappa.file))
