@@ -41,9 +41,12 @@ var _fog_goal := PackedFloat32Array()
 ## resta salvata sul suo computer, un posto solo per entrambe le strade.
 static var file := "user://opzioni.cfg" ## le prove lo cambiano, per non toccare le opzioni vere
 
+## Fuori dal gioco per ora (Nicholas, 24/12/2026): troppo grandi e dispersive. I file restano; chi le aveva scelte riparte dal Magazzino.
+const RITIRATE := ["citta", "tavola"]
+
 static func scelta() -> String:
 	var cfg := ConfigFile.new(); cfg.load(file)
-	return str(cfg.get_value("partita", "mappa", "magazzino"))
+	var id := str(cfg.get_value("partita", "mappa", "magazzino")); return "magazzino" if id in RITIRATE else id
 
 static func imposta_scelta(nome_mappa: String) -> void:
 	var cfg := ConfigFile.new(); cfg.load(file)

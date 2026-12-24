@@ -22,12 +22,6 @@ const MAPPE := [
 	{"id": "uffici", "nome": "UFFICI", "misura": "palazzo sfondato",
 		"desc": "Stanze e corridoi attorno ad atrio e open space. Quasi tutti i mobili si distruggono.",
 		"tattica": "STANZE PICCOLE  ·  TRE STRADE  ·  RIPARI FRAGILI"},
-	{"id": "citta", "nome": "CITTA DISTRUTTA", "misura": "un quartiere intero",
-		"desc": "Palazzine, parco centrale e strade diagonali. Avanzare allo scoperto, qui, costa caro.",
-		"tattica": "LINEE LUNGHE  ·  FIANCHI APERTI  ·  PARTENZE LONTANE"},
-	{"id": "tavola", "nome": "CITTADINA", "misura": "150 x 150 metri, un paese intero",
-		"desc": "Viale, piazza con la chiesa in rovina, botteghe e case esplorabili. La battaglia piu grande.",
-		"tattica": "CHECKPOINT  ·  12 CASSE  ·  CASE DA SGOMBERARE"},
 ]
 
 const FOTO := Vector2(226, 127)
@@ -210,7 +204,7 @@ func mostra(i: int) -> void:
 	_attesa = 0.14; if _ag(): _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -22.0, 0.1)
 
 
-static func nuova(id: String) -> Mappa: return {"citta": MappaCitta, "tavola": MappaTavola, "supermercato": MappaSupermercato, "uffici": MappaUffici}.get(id, Mappa).new()
+static func nuova(id: String) -> Mappa: return {"supermercato": MappaSupermercato, "uffici": MappaUffici}.get(id, Mappa).new()
 
 
 ## Costruisce la mappa vera, tutta in vista, con la sua atmosfera. Le altre gia viste restano pronte ma staccate.
