@@ -30,6 +30,12 @@ func _run() -> void:
 		if carte:
 			var n: UnitaCarte = g.battle.units[6]; n.giubbotto = 12; ok("giubbotto nemico: niente barra ne simbolo", g._giubbotto(n) == 0 and g._scheda(n).giubbotto == 0 and "GIUB" not in g._scheda(n).nota)
 			g.viewer = 1; ok("il suo giocatore invece lo vede", g._giubbotto(n) == 6); g.viewer = 0; n.giubbotto = 0
+		# HUD radio ECG (concept C): coda ordini, chi tocca, battito
+		g._select(1); var dt: Dictionary = g._dati_turno()
+		ok("barra turno: tocca al secondo operatore", dt.mio and dt.corrente == 1 and dt.coda.size() == Battle.IN_SQUADRA and dt.coda[1].stato == "corrente" and dt.chi != "")
+		g.battle.units[0].ap = 0; ok("coda: chi ha finito e segnato fatto", g._dati_turno().coda[0].stato == "fatto"); g.battle.units[0].ap = Unit.MAX_AP
+		ok("ECG: sano stabile, ferito veloce, morto zero", Stile.bpm(6, 6) < 80 and Stile.bpm(1, 6) > 120 and Stile.bpm(0, 6) == 0 and Stile.ecg_y(0.375) < -0.8)
+		ok("placca: esaurito segnato", g._scheda(g.battle.units[1]).finito == false)
 		ok("round massimi giusti", g.round_max == (BattagliaCarte.ROUND_MASSIMI if carte else Battle.MAX_ROUNDS))
 		ok("FINE TURNO non pulsa finche ci sono azioni", not g._finito())
 		for u in g.battle.living(0): u.ap = 0
