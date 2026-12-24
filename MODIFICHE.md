@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 12:05 - Canzone menu Before the Iron Gates
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #77
+- **Cosa e cambiato**: la canzone di Nicholas Before the Iron Gates (2:59) suona nel menu principale e nelle scelte pre-partita in loop, con dissolvenza e stop a inizio partita e ripresa tornando nel menu. Crediti e piede menu aggiornati.
+- **File/aree**: `prova-luca/audio/musica.gd`, nuovo `prova-luca/audio/Before_the_Iron_Gates.mp3` (+`.import`), `prova-luca/interfaccia/menu.gd` (crediti/piede), `prova-luca/tests/prova_menu.gd`
+- **Test**: Godot 4.8 prova_menu, prova_audio e prova_selezione_mappa verdi; branch aggiornata con main v0.58 Uffici senza conflitti, CI sulla PR.
+- **Da provare**: ascolto Nicholas/Luca volume, loop e dissolvenza a inizio partita dal launcher.
+- **Note/rischi**: nessuna; VERSIONI non toccata.
+
 ### 2026-12-24 11:52 - Uffici: grafica completa e ripari che si rompono (v0.58)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/uffici-grafica`
