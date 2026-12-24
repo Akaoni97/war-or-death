@@ -21,7 +21,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
-**Piani alti** (v0.61, scelta di Nicholas, in prova; solo Favela, numeri in `mappe/quota.gd`)
+**Piani alti** (v0.62, scelta di Nicholas, in prova; solo Favela, numeri in `mappe/quota.gd`)
 
 - **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
 - **Da lassù si vede oltre** muri e baracche, ma non proprio sotto la propria grondaia.
