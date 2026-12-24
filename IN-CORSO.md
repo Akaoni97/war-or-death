@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael (Nicholas) | HUD vita/turno concept C radio ECG: `prova-luca/interfaccia/stile.gd`, `prova-luca/partita/partita.gd` (solo barra turno/placche), `prova-luca/tests/prova_interfaccia.gd`; alla fine `MODIFICHE.md` | `kael/hud-ecg` | in corso | Scelta C di Nicholas 24/12; file Claude apertura casse intoccati |
 
 
 ## Decisioni prese
