@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Kael (Nicholas) | Canzone menu Before the Iron Gates: `prova-luca/audio/musica.gd`, nuovo `prova-luca/audio/Before_the_Iron_Gates.mp3` (+`.import`), `prova-luca/interfaccia/menu.gd` (solo crediti/piede/opzioni), `prova-luca/tests/prova_menu.gd` | `kael/canzone-menu` | in corso | Nicholas 24/12: menu principale fino a inizio partita, loop e dissolvenze; non tocca Uffici Claude ne VERSIONI/carte/MODIFICHE prenotati da Claude |
-| Claude (Nicholas) | Uffici, grafica completa: `prova-luca/mappe/mappa_uffici.gd`, `mappe/mappa.gd` (solo colore stipiti e misura quadri), `uffici.gdshader`, modelli nuovi `mappe/modelli/p_*` (da `strumenti/props.py`), nuovi `effetti/ambiente_uffici.gd`, `effetti/dettagli_uffici.gd`, `effetti/ripari.gd`, `effetti/danni.gd`, `effetti/rottami.gd`, `audio/suoni_materiali.gd`, `partita/partita.gd` (solo aggancio ambiente), `partita/partita_tattica.gd` (nomi dei ripari), `interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`, `carte/quadri.gd`, `tests/prova_mappa_uffici.gd`, `tests/prova_selezione_mappa.gd`; alla fine `VERSIONI.md`, `carte/carte.gd`, `MODIFICHE.md` | `claude/uffici-grafica` | in corso | Richiesta di Nicholas 24/12, la pianta resta quella |
 
 
 ## Decisioni prese

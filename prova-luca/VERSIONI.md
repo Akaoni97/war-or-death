@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.58 - 24/12/2026 - Uffici sfondati
+
+- **Uffici finita**: marmo, moquette, parquet, neon, finestre rotte, server accesi, muri sfondati e fogli ovunque. Ogni stanza ha la sua luce.
+- **Si rompe quasi tutto**: scrivanie, postazioni, bancone, schedari, librerie, divano, fioriere, distributori. Dopo 3 attacchi crollano e non coprono più. Pilastri, macerie e sacchi resistono.
+- **Suoni** diversi per legno, vetro e lamiera.
+- Ora esce anche con **Casuale**.
+
 ## v0.57 - 24/12/2026 - Uffici, pianta in prova
 
 - **Mappa nuova: Uffici** (24x16), da provare. Per ora è la pianta grigia: muri, porte e ripari funzionano, la grafica arriva dopo.

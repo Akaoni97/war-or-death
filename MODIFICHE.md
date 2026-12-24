@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 11:52 - Uffici: grafica completa e ripari che si rompono (v0.58)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/uffici-grafica`
+- **Cosa e cambiato**: la pianta della v0.57 e arredata. 16 modelli nuovi, pavimento e pareti diversi per stanza, 21 luci, neon che cede, fasci dalle finestre, spie dei server, polvere, fogli, porte divelte, brecce di mattoni. 12 tipi di mobile hanno i tre stadi di danno, nome, materiale e suono; pilastri, macerie, scale e gruppo di continuita resistono. Muri e grandezza invariati; in piu solo una coppia specchiata di ripari: scatoloni (2,15) e server (21,0). La mappa non e piu "in prova" ed esce anche con CASUALE.
+- **File/aree**: nuovi `effetti/ambiente_uffici.gd`, `effetti/dettagli_uffici.gd`, `effetti/texture/uffici.png`, 16 `mappe/modelli/p_*`, `strumenti/props_uffici.py`, `strumenti/uffici_texture.py`; `mappe/mappa_uffici.gd`, `uffici.gdshader`, `mappe/mappa.gd` (colore degli stipiti e misura dei quadri di pavimento, le altre mappe restano uguali), `effetti/ripari.gd`, `effetti/danni.gd`, `audio/suoni_materiali.gd`, `partita/partita.gd`, `partita/partita_tattica.gd`, `interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`, `tests/prova_mappa_uffici.gd`, `tests/prova_selezione_mappa.gd`
+- **Test**: 42 prove senza schermo OK, comandi veri 10 su 10; guardata a schermo intera e danneggiata. 160 partite tra computer: 88 blu, 72 rosso; chi comincia ne vince 68; primo sparo al round 3,2, durata 11 round.
+- **Da provare**: FPS sulla grafica integrata (438 mila triangoli contro i 686 mila del Magazzino, 830 disegni contro 714); suoni a orecchio; leggibilita dei soldati nell'atrio.
+- **Note/rischi**: chi comincia vince un po meno della meta (68 su 160): da tenere d'occhio giocando. Niente barili ne quadri elettrici: cambiano il gioco, li scelgono Nicholas e Luca.
+
 ### 2026-12-24 15:30 - Uffici: pianta grigia giocabile (v0.57)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/mappa-uffici`
