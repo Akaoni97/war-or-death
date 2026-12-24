@@ -95,7 +95,7 @@ def noise(p,s):
             for z in(0,1):
                 w=(f[...,0] if x else 1-f[...,0])*(f[...,1] if y else 1-f[...,1])*(f[...,2] if z else 1-f[...,2]);r=r+w*hsh(i+np.array([x,y,z]))
     return r*2-1
-# ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra
+# ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra,7 luce tattica della squadra,8 cordura con le fettucce MOLLE
 class Sh:
     def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None
 def ev(sd,p,ch=400000):

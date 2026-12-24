@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.53 - 24/12/2026 - operazioni notturne
+
+- **Soldati in stile black ops**: divise scure, volti coperti e **luci tattiche nel colore della squadra** su visori, spalle, elmetto e schiena. Da lontano si capisce subito chi e chi.
+- **Un volto per ruolo**: Assalto con visore a quattro occhi, Pesante con feritoia accesa, Genio con maschera antigas, Cecchino con monocolo, Esploratore con cappello da giungla.
+- Pieghe, cordura, fettucce e graffi veri su stoffa e metallo. Ritratti rifatti.
+
 ## v0.52 - 24/12/2026 - soldati nuovi, sangue vero
 
 - **Soldati**: la divisa ora tira al blu o al rosso della squadra, con spalle imbottite nel suo colore. Le armi si staccano dal corpo, i volti cambiano da ruolo a ruolo, ginocchiere, gomitiere e cinghie sono rifatte.

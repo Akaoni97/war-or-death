@@ -184,9 +184,12 @@ def operatore(posa, squadra=(.02, .1, .7), mimetica=MIMETICA):
     col = c[:, :3] ** 1.45; kind = np.floor(u2[:, 0] + .5); q = r * [5.6, 8.1, 5.6]; ca = np.tile(mimetica[0], (nv, 1)) ** 2.2
     for cc, s, a, b, o1, o2, t in ((mimetica[1], 1, 1, 2.7, 0, 0, .5), (mimetica[2], 1.25, 1, 2.5, 17, 5, .56), (mimetica[3], 1.7, 1, 2.5, 41, 9, .64)):
         n = vn(q * s + o1) * .6 + vn(q * s * b + o2) * .4; ca[n > t] = np.array(cc) ** 2.2
-    col[kind == 1] = ca[kind == 1]; col[kind == 3] = squadra; sq = np.array(squadra); s6 = kind == 6; col[s6] = (sq * .7 + .3 * (sq @ [.3, .55, .15])) * .55 * (col[s6][:, :1] / .4767); col *= (.35 + .65 * c[:, 3:4]); p = np.c_[v[:, 0], -v[:, 2], v[:, 1]]
-    me = bpy.data.meshes.new("op"); me.from_pydata(p.tolist(), [], f[:, ::-1].tolist()); at = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.c_[col, np.ones(nv)].astype("f4").ravel()); m = mat((.2, .2, .2), .05, .6, 0, .002, 160, vcol=True)
-    return ogg("op", me, m), p[:, 2].max()
+    col[kind == 1] = ca[kind == 1]; col[kind == 3] = squadra; sq = np.array(squadra); s6 = kind == 6; col[s6] = (sq * .8 + .2 * (sq @ [.3, .55, .15])) * .60 * (col[s6][:, :1] / .4767); col *= (.35 + .65 * c[:, 3:4]); p = np.c_[v[:, 0], -v[:, 2], v[:, 1]]
+    ac = (kind[f] == 7).all(1)   # luci tattiche: pezzi a parte, accesi
+    me = bpy.data.meshes.new("op"); me.from_pydata(p.tolist(), [], f[~ac][:, ::-1].tolist()); at = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.c_[col, np.ones(nv)].astype("f4").ravel()); m = mat((.2, .2, .2), .05, .6, 0, .002, 160, vcol=True)
+    o = ogg("op", me, m)
+    if ac.any(): ml = bpy.data.meshes.new("luci"); ml.from_pydata(p.tolist(), [], f[ac][:, ::-1].tolist()); ol = ogg("luci", ml, mat(tuple(squadra), luce=7)); ol.parent = o
+    return o, p[:, 2].max()
 def scatto():
     o, alto = operatore(POSA); s = 2.3 / alto; o.scale = (s,) * 3; o.rotation_mode = "ZYX"; o.rotation_euler = (0, math.radians(9), math.radians(48)); o.location = (-.12, 0, .02)
     rg = np.random.default_rng(3)

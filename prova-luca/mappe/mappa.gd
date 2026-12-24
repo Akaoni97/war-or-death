@@ -148,7 +148,9 @@ func make_material(team: Color, rim := 0.0, enemy := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://mappe/uber.gdshader")
 	m.set_shader_parameter("team", team); m.set_shader_parameter("rim", rim); m.set_shader_parameter("detail", 0.0)
 	m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("fog_on", 1.0); m.set_shader_parameter("map_size", Vector2(dimensione))
-	var divisa: Array = [Color(0.41, 0.305, 0.26), Color(0.31, 0.215, 0.185), Color(0.51, 0.41, 0.345), Color(0.22, 0.15, 0.135)] if enemy else [Color(0.30, 0.345, 0.40), Color(0.22, 0.26, 0.315), Color(0.40, 0.44, 0.48), Color(0.155, 0.185, 0.23)]   # la mimetica tira al colore della squadra: si capisce chi e chi anche senza anello
+	# divise scure da operazioni notturne, appena blu o appena rosse: il colore pieno sta nei pannelli e nelle luci
+	var divisa: Array = [Color(0.275, 0.22, 0.21), Color(0.19, 0.145, 0.14), Color(0.37, 0.305, 0.285), Color(0.12, 0.09, 0.088)] if enemy else [Color(0.205, 0.24, 0.295), Color(0.14, 0.17, 0.22), Color(0.285, 0.325, 0.38), Color(0.085, 0.105, 0.14)]
+	m.set_shader_parameter("stoffa", load("res://operatori/texture/stoffa.png")); m.set_shader_parameter("attacchi", load("res://operatori/texture/attacchi.png"))
 	for i in 4: m.set_shader_parameter("camo_" + "abcd"[i], divisa[i])
 	mats.append(m); return m
 

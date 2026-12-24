@@ -34,14 +34,14 @@ Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruol
 
 | Ruolo | Da cosa si riconosce |
 |---|---|
-| Assalto | elmetto con visore notturno, fucile |
-| Medico | zaino e fasce bianche con croce verde (non rossa: la croce rossa e un emblema protetto) |
-| Pesante | casco d'acciaio con feritoia, corazza, mitragliatrice con nastro |
-| Cecchino | cappuccio e mantella sfrangiati, fucile lungo con ottica |
-| Genio | caschetto giallo, pala, cavo arancione |
-| Esploratore | cappello a tesa larga, telecamera sullo zaino, sciarpa chiara, occhiali scuri |
+| Assalto | visore notturno a quattro occhi abbassato, mezza maschera balistica |
+| Medico | zaino, casco e fasce chiari con croce verde (non rossa: la croce rossa e un emblema protetto) |
+| Pesante | casco d'acciaio con feritoia accesa, corazza, mitragliatrice con nastro |
+| Cecchino | cappuccio e mantella sfrangiati, monocolo, fucile lungo con ottica |
+| Genio | maschera antigas, bretelle gialle, pala, cavo arancione |
+| Esploratore | cappello floscio da giungla con cuffie, telecamera sullo zaino |
 
-La squadra si legge da base, divisa, spalle imbottite e toppe (materiale 6, "stoffa di squadra"). Le tinte delle divise stanno in `Mappa.make_material`; se cambiano, vanno cambiate anche in `strumenti/ritratti.py`. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
+La squadra si legge da base, spalle, pannelli (materiale 6) e luci tattiche (materiale 7), su elmetto, spalle, petto e schiena. Le tinte delle divise stanno in `Mappa.make_material`. Tela, cordura, fettucce e graffi sono due immagini (`operatori/texture/`) fatte da `strumenti/tessuti_texture.py` e usate da `mappe/uber.gdshader`. I ritratti si rifanno con `strumenti/ritratti.gd`. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
 
 Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
 

@@ -11,6 +11,8 @@ uniform float rim = 0.0;
 uniform float fog_on = 0.0;
 uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(24.0, 18.0);
+uniform sampler2D stoffa : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_black;   // da strumenti/tessuti_texture.py, solo per i soldati
+uniform sampler2D attacchi : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_black;
 uniform float ossa = 0.0; // 1 per i modelli con lo scheletro: CUSTOM0 e la posizione a riposo
 varying vec3 op; varying float su;   // su: quanto la superficie guarda in alto
 varying vec3 wp;
@@ -35,24 +37,37 @@ void fragment() {
 		c = mix(c, camo_d, smoothstep(0.64, 0.66, n3));
 	}
 	if (kind == 3.0) c = team;
-	if (kind == 6.0) c = mix(vec3(dot(team, vec3(0.3, 0.55, 0.15))), team, 0.70) * 0.42 * (c.r / 0.4767);   // tela consumata, non plastica
+	if (kind == 6.0) c = mix(vec3(dot(team, vec3(0.3, 0.55, 0.15))), team, 0.80) * 0.46 * (c.r / 0.4767);   // tela consumata, non plastica
+	if (kind == 7.0) c = team * 0.15;   // luce tattica della squadra
 	if (kind == 4.0) c *= 0.9 + 0.2 * vn(op * 60.0);
 	float grime = vn(op * 7.0) * 0.6 + vn(op * 23.0) * 0.4;
-	if (kind < 4.0 || kind == 6.0) c *= 0.82 + 0.36 * grime;
+	if (kind < 4.0 || kind == 6.0 || kind == 8.0) c *= 0.82 + 0.36 * grime;
 	c = mix(c, c * 1.8 + 0.035, clamp(UV2.y * (0.15 + grime) * 0.8, 0.0, 1.0));
 	if (kind == 1.0 || kind == 2.0 || kind == 3.0) {
 		// trama del tessuto: svanisce da lontano per non sfarfallare
 		float w = sin((op.x + op.z) * 2100.0) * sin(op.y * 2100.0);
 		c *= 1.0 + 0.16 * w * detail * clamp(1.0 - px * 700.0, 0.0, 1.0);
 	}
-	// soldati: stoffa mossa da vicino, luce che cala verso i piedi, spalle e testa che si staccano dal pavimento
-	if (ossa > 0.5) {
-		float vicino = clamp(1.0 - px * 260.0, 0.0, 1.0);
-		if (vicino > 0.0 && kind != 5.0 && kind != 0.0 && kind != 4.0) {
-			float hh = (vn(op * vec3(70.0, 120.0, 70.0)) * 0.0011 + vn(op * 330.0) * 0.00035) * vicino; vec3 dx = dFdx(VERTEX); vec3 dy = dFdy(VERTEX); vec3 r1 = cross(dy, NORMAL); vec3 r2 = cross(NORMAL, dx); float det = dot(dx, r1);
-			NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dFdx(hh) * r1 + dFdy(hh) * r2));
+	// soldati: trama vera (tela, cordura, fettucce, graffi) presa dalla posizione a riposo, cosi resta ferma sul corpo che si muove
+	if (ossa > 0.5 && kind != 7.0) {
+		vec3 ax = dFdx(op); vec3 ay = dFdy(op); vec3 nr = abs(cross(ax, ay)); vec3 eu; vec3 ev;
+		if (nr.y > nr.x && nr.y > nr.z) { eu = vec3(1.0, 0.0, 0.0); ev = vec3(0.0, 0.0, 1.0); }
+		else if (nr.x > nr.z) { eu = vec3(0.0, 0.0, 1.0); ev = vec3(0.0, 1.0, 0.0); }
+		else { eu = vec3(1.0, 0.0, 0.0); ev = vec3(0.0, 1.0, 0.0); }
+		vec2 uv = vec2(dot(op, eu), dot(op, ev)); vec2 ux = vec2(dot(ax, eu), dot(ax, ev)); vec2 uy = vec2(dot(ay, eu), dot(ay, ev));
+		vec2 p = vec2(0.0); vec4 at = textureGrad(attacchi, uv * 3.1, ux * 3.1, uy * 3.1);
+		if (kind == 1.0 || kind == 6.0) { p = (textureGrad(stoffa, uv * 3.6, ux * 3.6, uy * 3.6).rg * 2.0 - 1.0) * (kind == 1.0 ? 0.62 : 0.34); }
+		else if (kind == 2.0 || kind == 8.0) {
+			p = (textureGrad(stoffa, uv * 5.0, ux * 5.0, uy * 5.0).ba * 2.0 - 1.0) * 0.55;
+			if (kind == 8.0) { vec4 m = textureGrad(attacchi, uv * 3.3, ux * 3.3, uy * 3.3); p += (m.rg * 2.0 - 1.0) * 1.0; }
 		}
-		c *= mix(0.80, 1.12, smoothstep(0.1, 1.5, op.y)) * mix(0.90, 1.22, smoothstep(0.0, 0.9, su));
+		// dalla pendenza sulla stoffa alla normale: le derivate sullo schermo fanno da ponte
+		vec3 g = eu * p.x + ev * p.y; vec3 dx = dFdx(VERTEX); vec3 dy = dFdy(VERTEX); vec3 r1 = cross(dy, NORMAL); vec3 r2 = cross(NORMAL, dx); float det = dot(dx, r1);
+		NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dot(g, ax) * r1 + dot(g, ay) * r2) + NORMAL * 1e-9);
+		c *= 0.80 + 0.40 * at.a;   // polvere e sbiadito
+		if (kind == 0.0) { c = mix(c, c * 2.2 + 0.05, at.b * (0.35 + 0.65 * step(0.05, UV2.y))); r += (at.a - 0.5) * 0.35; }
+		c += vec3(0.030, 0.027, 0.022) * smoothstep(0.45, 0.0, op.y) * at.a;   // polvere sugli stivali
+		c *= mix(0.86, 1.10, smoothstep(0.1, 1.5, op.y)) * mix(0.88, 1.30, smoothstep(0.0, 0.9, su));
 	}
 	c *= mix(mix(0.35, 0.22, ossa), 1.0, ao);
 	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
@@ -60,10 +75,11 @@ void fragment() {
 	// fuori dalla vista: scuro, spento e un po' freddo. L'inizio della riga serve a effetti/danni.gd, che ci mette prima i buchi.
 	ALBEDO = c * mix(vec3(0.05, 0.06, 0.074), vec3(mix(1.0, 1.15, fog_on)), seen) + dot(c, vec3(0.3, 0.59, 0.11)) * vec3(0.094, 0.11, 0.136) * (1.0 - seen);
 	AO = ao; AO_LIGHT_AFFECT = 0.55;
-	if (ossa > 0.5 && (kind == 1.0 || kind == 2.0 || kind == 6.0)) { r = 1.0; SPECULAR = 0.12 * mix(0.15, 1.0, seen); } else SPECULAR = 0.45 * mix(0.15, 1.0, seen);
+	if (ossa > 0.5 && (kind == 1.0 || kind == 2.0 || kind == 6.0 || kind == 8.0)) { r = 1.0; SPECULAR = 0.12 * mix(0.15, 1.0, seen); } else SPECULAR = 0.45 * mix(0.15, 1.0, seen);
 	METALLIC = UV.y; ROUGHNESS = clamp(r + (grime - 0.5) * 0.25, 0.04, 1.0);
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// contorno: poco colore di squadra e un filo di luce fredda dall'alto, non un neon
-	EMISSION = mix(team * fr * rim, (team * 0.55 * rim + vec3(0.10, 0.12, 0.15) * smoothstep(-0.2, 0.8, su)) * fr, ossa) * seen;
+	EMISSION = mix(team * fr * rim, (team * 0.5 * rim + vec3(0.17, 0.20, 0.25) * smoothstep(-0.3, 0.7, su)) * fr, ossa) * seen;
 	if (kind == 5.0) EMISSION += c * 0.25;
+	if (kind == 7.0) { SPECULAR = 0.0; EMISSION = (team + 0.02) * 1.0 * seen; }
 }
