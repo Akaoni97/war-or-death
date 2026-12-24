@@ -63,10 +63,12 @@ func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary: return distan
 static func distances(board: Board, goals: Array[Vector2i]) -> Dictionary:
 	var out := {}; var line: Array[Vector2i] = []
 	for g in goals: out[g] = 0; line.append(g)
-	var i := 0
-	while i < line.size():
-		var c := line[i]; i += 1
-		for d in Board.DIRS:
-			var n := c + d
-			if not out.has(n) and board.is_walkable(n) and not board.has_wall(c, n): out[n] = out[c] + 1; line.append(n)
+	var i := 0; var muri := board._walls; var casse := board._crates; var campo := Rect2i(Vector2i.ZERO, board.size)
+	while i < line.size():   # e il conto piu ripetuto del computer: qui niente chiamate a Board, stesse regole di is_walkable e has_wall
+		var c := line[i]; i += 1; var passi: int = out[c] + 1
+		for k in 4:
+			var n := c + Board.DIRS[k]
+			if out.has(n) or not campo.has_point(n) or casse.has(n): continue
+			if muri.has(Vector3i(n.x if k == 0 else c.x, n.y if k == 2 else c.y, k / 2)): continue
+			out[n] = passi; line.append(n)
 	return out

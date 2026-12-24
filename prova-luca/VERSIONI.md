@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.51 - 24/12/2026 - il menu combatte
+
+- Dietro al menu ora si vedono **scene di gioco**: tre operatori entrano in una stanza, i nemici sparano, cala il buio e si riparte in un'altra stanza.
+- Quattro scene a giro: imboscata nell'ufficio in alto, irruzione con granata, attacco alle spalle, agguato nel capannone. A volte vincono i tuoi, a volte no.
+- Si vede solo quello che vedono i tuoi, come in partita.
+
 ## v0.50 - 24/12/2026 - scegli l'avversario
 
 - **Cinque squadre avversarie**, dalla più facile alla più dura, da scegliere dopo la mappa: **SWAT** (in blocco, un passo alla volta), **GIS** (si piazza e aspetta), **SPETSNAZ** (ti corre addosso), **SAS** (due ti prendono di fianco), **DELTA FORCE** (aspetta, poi scatta tutta su uno).

@@ -25,7 +25,7 @@ func _init() -> void:
 	for via in voci: assert(not "GIOCA  " in via and not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
 	assert(voci.has("DeathMatch") and not voci["DeathMatch"].disabled and menu.first_btn == voci["DeathMatch"], "DeathMatch deve essere la prima voce")
 	assert(voci.has("Cooperativa") and not voci["Cooperativa"].disabled, "placca Cooperativa deve aprire il pannello")
-	assert(menu.vivo != null and menu.vivo.operatori.size() == 5, "menu 3D vivo: 5 operatori in pattuglia")
+	assert(menu.vivo != null and menu.vivo.scene.blu.size() == 3 and menu.vivo.scene.rossi.size() == 3, "menu 3D vivo: tre operatori e tre nemici")
 	assert(menu.vivo.cam != null and menu.titolo.text == "WAR OR DEATH", "menu 3D vivo: camera e titolo")
 	assert(menu.radio != null and menu.radio_img.texture != null, "menu radio: radio intera caricata")
 	assert(menu.placche.size() == 6 and menu.luci.size() == 6, "menu radio: sei placche con luce")

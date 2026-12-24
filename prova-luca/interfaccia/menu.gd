@@ -3,7 +3,7 @@ extends Node3D
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## Menu principale 3D vivo nel Magazzino (Nicholas, 23/12/2026): diorama
-## vero dietro, camera cinematografica, operatori in pattuglia (menu_vivo.gd).
+## vero dietro, camera cinematografica, operatori che recitano scene di gioco (menu_vivo.gd).
 ## A sinistra la radio militare intera della foto B approvata da Nicholas
 ## (menu_radio.gd): badge, titolo, manopole, LED, griglia e cavo sopra il
 ## Magazzino vivo. Le sei placche disegnate sono cliccabili davvero: zone

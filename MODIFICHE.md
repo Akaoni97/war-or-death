@@ -23,6 +23,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 04:00 - Scene di gioco dietro al menu (v0.51)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: al posto della pattuglia, tre operatori e tre nemici recitano quattro scene con la nebbia della partita. A fine scena cala il buio e si riparte in un'altra stanza. La camera e piu vicina e segue la scena.
+- **File/aree**: nuovi `prova-luca/interfaccia/scene_menu.gd`, `interfaccia/stipiti_menu.gdshader`, `tests/prova_scene_menu.gd`; `interfaccia/menu_vivo.gd`, `tests/prova_menu.gd`
+- **Anche**: il conto delle strade del computer (`Cpu.distances` in `regole/cpu.gd`) e piu veloce del 40% e da gli stessi risultati. `prova_mappa_citta` era a 97-99 ms sul limite di 100, ora sta sotto i 50
+- **Test**: tutte le prove OK, schermate guardate a 1600x900 per tutte e quattro le scene
+- **Da provare**: fluidita e ritmo su un computer vero; se il buio e troppo o troppo poco (`SPENTO` in `menu_vivo.gd`, `BUIO` in `scene_menu.gd`)
+- **Note/rischi**: le scene sono mute, per non coprire la musica. Per aggiungerne una basta una voce in `SCENE`
+
 ### 2026-12-24 03:00 - Cinque squadre avversarie, una per livello di difficolta (v0.50)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
