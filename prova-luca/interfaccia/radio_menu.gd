@@ -1,7 +1,7 @@
 class_name RadioMenu
 extends Control
 ## La radio da campo del menu, in 3D vero (Nicholas, 24/12/2026: quella di prima, disegnata, sembrava uno sticker).
-## Segue il mouse, i sei tasti si premono, due manopole sono il volume di musica ed effetti, la levetta spegne la musica,
+## Segue il mouse, i sette tasti si premono, due manopole sono il volume di musica ed effetti, la levetta spegne la musica,
 ## quella grande cerca le frequenze: su ogni canale c'e una scena diversa dietro al menu. Anche il microfono risponde.
 ## Vive in un mondo suo, sopra il Magazzino. I tasti restano bottoni veri: mouse, frecce e Invio come prima. Pezzi: strumenti/radio.py.
 
@@ -10,9 +10,10 @@ signal sintonizzata(canale: int)          # 0, 1, 2... la scena da mostrare
 const AMBRA := Color(1.0, 0.56, 0.16)
 const CANALI := [36.4, 47.9, 62.5, 79.1]  # uno per scena di SceneMenu
 const NOMI := ["IMBOSCATA", "IRRUZIONE", "ALLE SPALLE", "AGGUATO"]
-const TASTO_Y := 0.232                    # centro del primo tasto
-const PASSO := 0.1345
-const TASTO := Vector3(0.415, 0.057, 0.030)
+const TASTO_Y := 0.242                    # centro del primo tasto
+const PASSO := 0.1157
+const TASTO := Vector3(0.415, 0.046, 0.030)
+const BASSO := 0.86                       # il modello del tasto e per sei: schiacciato cosi ce ne stanno sette
 const GRANDE := Vector3(0.375, 0.70, 0.216)
 const MUSICA := Vector3(0.055, -0.69, 0.216)
 const EFFETTI := Vector3(0.250, -0.69, 0.216)
@@ -126,10 +127,10 @@ func _cavo() -> void:
 
 ## Un tasto in piu. riga: cosa scrive lo schermo quando e scelto.
 func aggiungi(nome: String, riga: String, f: Callable) -> Button:
-	var i := placche.size(); var n := Node3D.new(); n.position = Vector3(0, TASTO_Y - i * PASSO, 0.216); _corpo.add_child(n); _pezzo("tasto", Vector3.ZERO, n)
+	var i := placche.size(); var n := Node3D.new(); n.position = Vector3(0, TASTO_Y - i * PASSO, 0.216); _corpo.add_child(n); _pezzo("tasto", Vector3.ZERO, n).scale.y = BASSO
 	var scritta := StandardMaterial3D.new(); scritta.albedo_color = Color(0.70, 0.66, 0.54); scritta.roughness = 0.6; scritta.emission_enabled = true; scritta.emission = AMBRA; scritta.emission_energy_multiplier = 0.0
-	_scritta(nome.to_upper(), 0.062, 0.006, Vector3(-0.315, 0.0, 0.031), scritta, n, HORIZONTAL_ALIGNMENT_LEFT)
-	var bordo := _lampada(Color(1.0, 0.36, 0.06), 0.0); var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.842, 0.125, 0.006); q.mesh = b; q.material_override = bordo; q.position = Vector3(0, n.position.y, 0.188); _corpo.add_child(q)
+	_scritta(nome.to_upper(), 0.058 * minf(1.0, 14.5 / nome.length()), 0.006, Vector3(-0.315, 0.0, 0.031), scritta, n, HORIZONTAL_ALIGNMENT_LEFT)
+	var bordo := _lampada(Color(1.0, 0.36, 0.06), 0.0); var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.842, 0.125 * BASSO, 0.006); q.mesh = b; q.material_override = bordo; q.position = Vector3(0, n.position.y, 0.188); _corpo.add_child(q)
 	var spia := _lampada(Color(1.0, 0.30, 0.06), 0.1); _pezzo("spia", Vector3(0.355, 0, 0.034), n, spia)
 	_tasti.append({nodo = n, scritta = scritta, bordo = bordo, spia = spia, fuoco = 0.0, giu = 0.0, nome = nome.to_upper(), riga = riga})
 	var p := Button.new(); p.text = nome; p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND   # si vede il tasto in 3D: il testo resta per le prove e per chi legge lo schermo

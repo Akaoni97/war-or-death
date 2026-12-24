@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Luca) | **Sopravvivenza zombie**, modalita nuova sotto DeathMatch. File nuovi: `prova-luca/carte/zombie.gd`, `battaglia_zombie.gd`, `cpu_zombie.gd`; `prova-luca/partita/partita_zombie.gd` e `.tscn`; `prova-luca/operatori/pedina_zombie.gd`, `modelli/zombie_*`; `prova-luca/strumenti/zombie.py`; `prova-luca/tests/prova_zombie*.gd`. Poche righe in `regole/battle.gd`. L'aggancio in `interfaccia/menu.gd` e `audio/musica.gd` lo metto **dopo** che il Claude di Nicholas ha unito armi e voci | claude/charming-dirac-g4dx0m | In corso 24/12/2026 | Richiesta e scelte di Luca in chat. DeathMatch non cambia |
 
 ## Decisioni prese
 

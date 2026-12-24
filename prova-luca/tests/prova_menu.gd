@@ -27,7 +27,7 @@ func _init() -> void:
 	assert(voci.has("Cooperativa") and not voci["Cooperativa"].disabled, "placca Cooperativa deve aprire il pannello")
 	assert(menu.vivo != null and menu.vivo.scene.blu.size() == 3 and menu.vivo.scene.rossi.size() == 3, "menu 3D vivo: tre operatori e tre nemici")
 	assert(menu.vivo.cam != null, "menu 3D vivo: camera")
-	assert(menu.radio is RadioMenu and menu.placche.size() == 6, "menu radio: sei tasti (il resto in prova_radio.gd)")
+	assert(menu.radio is RadioMenu and menu.placche.size() == 7, "menu radio: sette tasti (il resto in prova_radio.gd)")
 	assert(musica.CANZONE_MENU == "res://audio/Before_the_Iron_Gates.mp3" and musica.TRACK == musica.CANZONE_MENU, "canzone menu Before the Iron Gates")
 	assert(musica.player.stream != null and musica.player.stream.loop, "canzone menu in loop")
 	musica.in_partita()
@@ -56,6 +56,13 @@ func _init() -> void:
 	assert(dm.has("DeathMatch vs CPU") and not dm["DeathMatch vs CPU"].disabled, "DeathMatch vs CPU deve partire")
 	assert(dm.has("DeathMatch Online · CREA STANZA") and not dm["DeathMatch Online · CREA STANZA"].disabled, "DeathMatch Online crea deve partire")
 	assert(dm.has("DeathMatch Online · UNISCITI") and not dm["DeathMatch Online · UNISCITI"].disabled, "DeathMatch Online unisciti deve partire")
+	assert(menu.placche[1].text == "Sopravvivenza zombie", "gli zombie stanno sotto DeathMatch")
+	menu._show_zombie()
+	await process_frame
+	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
+	assert(menu.squadra.visible and menu._modo_partenza == "zombie", "gli zombie passano dritti alla squadra")
+	menu.squadra.visible = false; menu.squadra.indietro.emit()
+	assert(menu.panel.visible and menu.radio.visible, "indietro torna alla spiegazione degli zombie")
 	menu.panel.visible = false
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 22:00 - Sopravvivenza zombie (v0.67)
+- **Chi**: Claude per Luca.
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
+- **Cosa e cambiato**: modalita nuova, sotto DeathMatch nel menu. Da soli contro i morti nel Supermercato di notte: 15 round da resistere, poi si apre un'uscita. Colpi contati, bende e munizioni da frugare o passarsi, spari che attirano i morti, orda quando il rumore si riempie, morsi che sanguinano finche non si fasciano, caduti che si rialzano zombie. Tre morti con modello, movimenti e voci loro. Non c'e sorteggio ne scelta di mappa e avversario. La radio del menu ha sette tasti, un po piu bassi. DeathMatch e Cooperativa restano uguali.
+- **File/aree**: nuovi `carte/zombie.gd`, `battaglia_zombie.gd`, `unita_zombie.gd`, `cpu_zombie.gd`, `cpu_superstite.gd`, `partita/partita_zombie.gd` e `.tscn`, `interfaccia/riepilogo_zombie.gd`, `operatori/pedina_zombie.gd`, `operatori/modelli/zombie_*`, `audio/effetti/zombie_*`, `strumenti/zombie.py`, `strumenti/suoni_zombie.py`, `tests/prova_zombie.gd`, `prova_zombie_scena.gd`. Agganci in `interfaccia/menu.gd`, `radio_menu.gd`, `audio/musica.gd`, `regole/battle.gd`, `carte/battaglia_tattica.gd`, `carte/allarme.gd`, `tests/prova_menu.gd`, `prova_radio.gd`.
+- **Test**: tutte le prove OK, piu due nuove: le regole, e una partita intera nella scena vera. Schermate guardate: menu, partita, morso, rialzo, uscita, riepilogo. NOT VERIFIED: suoni ascoltati da una persona, fluidita su Windows con 16 morti in campo.
+- **Da provare**: se e troppo dura o troppo facile, e se i morti fanno paura anche a orecchio.
+- **Note/rischi**: numeri di partenza, tutti in `carte/zombie.gd`; voce 23 di `SOSPESI.md`. La canzone in partita e quella del Supermercato. Cooperativa, altre mappe e partita a oltranza dopo.
+
 ### 2026-12-24 21:48 - Armi vere e operatori che parlano (v0.66)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/audio-armi-voci`.

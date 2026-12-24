@@ -97,6 +97,7 @@ func _build_ui() -> void:
 	add_child(ui)
 	ui.add_child(radio)
 	first_btn = radio.aggiungi("DeathMatch", "Contro il computer o online contro un amico", _show_deathmatch)
+	radio.aggiungi("Sopravvivenza zombie", "Cinque vivi, pochi colpi, troppi morti", _show_zombie)
 	radio.aggiungi("Cooperativa", "In due nella stessa squadra", _show_coop)
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
@@ -142,8 +143,9 @@ func _build_ui() -> void:
 	avversario.indietro.connect(func() -> void: selezione.apri(selezione._modo.text))
 	ui.add_child(squadra)
 	squadra.pronta.connect(_parti)
-	squadra.indietro.connect(func() -> void: selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
+	squadra.indietro.connect(func() -> void: if _modo_partenza != "zombie": selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
 	ui.add_child(stanza)
+	squadra.indietro.connect(func() -> void: if _modo_partenza == "zombie": radio.visible = true; _show_zombie())
 	stanza.avvia_richiesta.connect(_avvia_online)
 	stanza.chiusa.connect(func() -> void: first_btn.grab_focus())
 	var rete := get_node_or_null("/root/ReteOnline")
@@ -198,6 +200,14 @@ func _show_deathmatch() -> void:
 	_button("DeathMatch Online · UNISCITI", panel_body, func() -> void: _apri_stanza("deathmatch", false))
 
 
+## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
+func _show_zombie() -> void:
+	_open_panel("SOPRAVVIVENZA ZOMBIE")
+	_body_text("Supermercato di notte. Resistete %d round, poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA)
+	_body_text("Avete %d colpi a testa. Il resto si trova frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no." % Zombie.COLPI)
+	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; squadra.apri("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte"))
+
+
 func _show_coop() -> void:
 	_open_panel("COOPERATIVA")
 	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
@@ -245,6 +255,7 @@ func _show_help() -> void:
 	_body_text("RUMORE: chi si muove due volte nello stesso turno si fa sentire entro %d caselle. ZAINI: chi cade lascia le sue carte, 1 azione per prenderne una." % Carte.RUMORE_RAGGIO)
 	_body_text("ARMA SPECIALE: dal round %d, una sola, al centro. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
+	_body_text("SOPRAVVIVENZA ZOMBIE: %d colpi a testa, il resto si fruga (C) o si passa al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Dal round %d si scappa." % [Zombie.COLPI, Zombie.RIALZA, Zombie.ROUND_USCITA + 1])
 	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
@@ -329,6 +340,10 @@ func _parti() -> void:
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()
 		Musica.vai_coop(_nomi_coop)
+	elif _modo_partenza == "zombie":
+		var rete := get_node_or_null("/root/ReteOnline")
+		if rete != null: rete.chiudi()
+		Musica.vai_zombie()
 	else:
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()
@@ -336,4 +351,4 @@ func _parti() -> void:
 
 
 func _torna_da_selezione() -> void:
-	(placche[1] if _modo_partenza.begins_with("coop") else first_btn).grab_focus()
+	(placche[2] if _modo_partenza.begins_with("coop") else first_btn).grab_focus()
