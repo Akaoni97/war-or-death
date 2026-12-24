@@ -128,6 +128,21 @@ suono("decisivo", -4)(lambda: decisivo(2.7, [(.85, 1), (1.08, .7), (1.75, .9), (
 suono("decisivo_breve", -7)(lambda: decisivo(1.3, []))
 suono("timbro", -9)(lambda: stanza(somma(.5, (0, botta(.16, 60, 260, .07), 1), (0, legno(.16, 190, .07), .5), (0, botta(.03, 1800, 7000, .010), .35), (.012, filtra(rumore(.2), 2500, 8000) * np.exp(-t(.2) * 26), .06)), .1, .3, .2))
 
+# aprire una cassa: due ganci e il coperchio che cigola; il cartoncino che passa sotto il dito; la carta scoperta (botta bassa, metallo e una quinta che resta)
+@suono("cassa_apre", -7)
+def _():
+    T = t(.42); f = np.cumsum(150 + 130 * T / .42 + 14 * np.sin(2 * np.pi * 7 * T)) / R; denti = filtra((f % 1 < .10) * rg.uniform(.5, 1, len(T)), 350, 3600) * np.sin(np.pi * np.clip(T / .42, 0, 1)) ** .7; denti /= np.abs(denti).max()
+    g = lambda b: disco(.14, b, .07) * .5 + botta(.14, 1600, 8000, .009)
+    return stanza(somma(.8, (0, g(1500), .7), (.075, g(1720), .75), (.13, denti, .30), (.50, legno(.25, 150, .09), .8), (.50, botta(.2, 70, 320, .08), .7)), .16, .45, .3)
+@suono("carta_gira", -14)
+def _(): return somma(.07, (0, botta(.05, 1500, 6500, .016), .8), (0, risuona(.06, np.array([820., 1910., 3300.]), np.array([.03, .02, .012]), np.array([1, .6, .3])), .55), (.012, botta(.03, 3000, 9000, .010), .22))
+def scopre(d, note, sotto):
+    T = t(d); b = np.sin(2 * np.pi * np.cumsum(sotto + 70 * np.exp(-T * 22)) / R) * np.exp(-T * 6); c = sum(k * np.sin(2 * np.pi * f * T * q + i) * np.exp(-T * (2.6 + 1.5 * j)) for i, f in enumerate(note) for j, (q, k) in enumerate(((1, 1), (2.003, .45), (3.01, .22), (4.02, .10)))) * np.clip(T / .012, 0, 1)
+    a = filtra(rumore(d), 2500, 9000) * np.exp(-T * 7) * np.clip(T / .02, 0, 1)
+    return stanza(np.tanh(1.3 * somma(d, (0, b, .9), (0, botta(.10, 180, 2600, .03), .6), (0, c / np.abs(c).max(), .50), (0, a / np.abs(a).max(), .10), (0, lastra(.9, 210, 34, .8, .003), .13))), .28, .8, .5)
+suono("carta_scopre", -7)(lambda: scopre(1.0, (220.0, 329.6, 440.0), 48))
+suono("carta_forte", -5)(lambda: scopre(1.6, (146.8, 220.0, 293.7, 440.0), 38))
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for nome, (f, picco) in S.items():

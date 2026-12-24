@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Apertura delle casse con le carte che girano (solo spettacolo, regole invariate): nuovi `prova-luca/effetti/apertura_cassa.gd`, `prova-luca/tests/prova_apertura.gd`; `prova-luca/partita/partita_carte.gd`, `prova-luca/strumenti/suoni_materiali.py`, `prova-luca/audio/effetti/mat_*` nuovi, `docs/CREDITI-AUDIO.md`; alla fine `VERSIONI.md`, `carte/carte.gd` | `claude/apertura-casse` | in corso | Scelta A di Nicholas 24/12 |
 
 
 ## Decisioni prese

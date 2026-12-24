@@ -1,0 +1,54 @@
+extends SceneTree
+## Aprire una cassa: la carta che si scopre e quella delle regole, in mano arriva alla fine, un clic salta, il nemico non svela niente, tutto torna com'era.
+var g: Node; var bad := 0
+func ok(n: String, v: bool) -> void:
+	print("OK      " if v else "ERRORE  ", n)
+	if not v: bad += 1
+func _init() -> void: _run()
+func in_mano() -> int: return g.mano.filter(func(c: CartaVista) -> bool: return c.visible).size()
+func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
+	for d in Board.DIRS: if b.board.is_walkable(c + d) and b._accanto(c + d, c): u.cell = c + d; break
+	u.ap = 2; g.pieces[u.id].cell = u.cell; g.pieces[u.id].position = Mappa.at(u.cell)
+## Rifa la partita con l'operatore 1 accanto alla cassa.
+func pronti(c: Vector2i) -> BattagliaCarte:
+	g.start(false); g.rig.dist = 20.0; var b: BattagliaCarte = g.battle; var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
+func _run() -> void:
+	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0
+	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame
+	var a: AperturaCassa = g.apertura; var c := Vector2i(12, 9); var b := pronti(c); var u: UnitaCarte = b.units[1]; var cassa: MeshInstance3D = g._modello(c); var intera := cassa.mesh
+	ok("la cassa della mappa si trova", cassa != null and intera.resource_path.contains("p_cassa_m"))
+	var spiata := false; var girate := {}; g._act({type = "search", unit = 1, to = c})
+	while g.busy:
+		if u.mano.size() == 2 and in_mano() != 1 and a.attiva: spiata = true
+		g._refresh()   # il mouse che si muove non deve svelarla
+		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
+		await process_frame
+	ok("la carta non compare in mano prima del tempo", not spiata); ok("ne girano tante e diverse", a.passate == AperturaCassa.GIRI[false] and girate.size() > 6)
+	ok("la carta scoperta e quella delle regole", a._carte[AperturaCassa.GIRI[false] % AperturaCassa.CARTE].id == u.mano[1]); ok("alla fine e in mano", in_mano() == 2)
+	ok("coperchio aperto e vano vuoto", a.coperchi.has(cassa) and cassa.mesh != intera and absf(a.coperchi[cassa].perno.quaternion.get_angle() - deg_to_rad(112)) < 0.01)
+	await create_timer(1.5).timeout; ok("la vista torna dov'era", absf(g.rig.dist - 20.0) < 0.01 and not a.visible and not a.is_processing_input())
+	# rotta da un colpo: il coperchio sparisce
+	g.effetti.danni._forma(cassa, Ripari.mesh("p_cassa_m", intera, 1)); a.controlla(); ok("cassa rotta: niente coperchio per aria", a.coperchi.is_empty())
+	# partita nuova: tutto chiuso, anche a meta scena
+	b = pronti(c); g._act({type = "search", unit = 1, to = c}); await create_timer(1.2).timeout; ok("a meta scena il coperchio e su", a.attiva and a.coperchi.size() == 1)
+	b = pronti(c); await process_frame; ok("ricominciando torna chiusa", not a.attiva and a.coperchi.is_empty() and cassa.mesh == intera and in_mano() == 1 and not g.busy)
+	# un clic salta
+	var t0 := Time.get_ticks_msec(); g._act({type = "search", unit = 1, to = c}); var clic := InputEventMouseButton.new(); clic.button_index = MOUSE_BUTTON_LEFT; clic.pressed = true
+	await create_timer(0.3).timeout; root.push_input(clic, true)
+	while g.busy: await process_frame
+	ok("con un clic finisce prima (%.1f s)" % ((Time.get_ticks_msec() - t0) * 0.003), (Time.get_ticks_msec() - t0) * 0.003 < 2.6 and in_mano() == 2)
+	# rifornimento: girano solo le carte che puo contenere
+	var libera := Vector2i(11, 9); b = pronti(c); b.board.add_crate(libera); b.casse[libera] = true; b.rifornimenti[libera] = Carte.Id.GIUBBOTTO; g._arrivi(); vicino(b, b.units[1], libera); b._refresh_sight(); girate.clear(); g._act({type = "search", unit = 1, to = libera})
+	while g.busy:
+		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
+		await process_frame
+	ok("rifornimento: solo equipaggiamento forte", girate.keys().all(func(i: int) -> bool: return i < 0 or i in Carte.RIFORNIMENTO_CARTE) and b.units[1].mano[-1] == Carte.Id.GIUBBOTTO and a.coperchi.size() == 1)
+	# apre il nemico, e lo vediamo: solo il retro
+	b = pronti(c); var r: UnitaCarte = b.units[6]; vicino(b, r, c); b.units[1].cell = r.cell + (r.cell - c); b.current_team = 1; b._refresh_sight(); g._show_side(true); g.pieces[6].visible = true
+	var ev: Array[Dictionary] = g._applica({type = "search", unit = 6, to = c}); for e in ev: if e.type == "search": e.seen_by = [0, 1]
+	var scoperta := false; var retro := false; var finito := [false]; (func() -> void: await g._play(ev); finito[0] = true).call()
+	while not finito[0]:
+		for x in a._carte: if a.attiva and x.visible: retro = true; scoperta = scoperta or x.id >= 0
+		await process_frame
+	ok("il nemico apre: si vede una carta coperta, mai quale", retro and not scoperta and not a.attiva and a.coperchi.size() == 1)
+	print("ERRORI %d" % bad); quit(bad)

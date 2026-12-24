@@ -1,0 +1,278 @@
+class_name AperturaCassa
+extends Control
+## Aprire una cassa: la vista si avvicina, il coperchio si alza, le carte girano sempre piu piano, l'ultima si volta e vola in mano. Un clic salta.
+## Solo spettacolo: la carta l'hanno gia decisa le regole (evento "drew"). Le altre che passano sono a caso, con dadi loro.
+## Chi guarda aprire il nemico vede la cassa e una carta coperta: `gira` si chiama solo per la propria squadra.
+
+const VICINO := 12.0          # distanza della vista durante l'apertura
+const CARTE := 7              # quante se ne vedono girare insieme
+const GIRI := {false: 15, true: 21}          # carte che passano; true = rifornimento
+const GIRA := {false: 1.10, true: 1.80}      # secondi
+const RESTA := {false: 0.50, true: 0.80}     # la carta scoperta, prima di andare in mano
+const ALTE := 0.365          # centro e altezza delle carte, in parti di schermo
+const GRANDI := 0.40
+const FORZA := 1.7            # luce dalla cassa
+const ORO := Color(1.0, 0.76, 0.32)
+## Oggetti con un coperchio vero: altezza del taglio, mezzo vano, fondo, colore dell'interno
+const COPERCHI := {
+	p_cassa_m = {taglio = 0.785, vano = Vector2(0.335, 0.335), bordo = Vector2(0.376, 0.376), fondo = 0.14, colore = Color(0.30, 0.21, 0.13)},
+	p_militare_m = {taglio = 0.408, vano = Vector2(0.375, 0.258), bordo = Vector2(0.42, 0.30), fondo = 0.09, colore = Color(0.17, 0.19, 0.12)}}
+
+var attiva := false
+var rig: CameraTavolo
+var effetti: Effetti
+var suona := Callable()       # nome, posizione, volume
+var forte := false
+var passate := 0              # carte viste girare (per le prove)
+var coperchi := {}            # nodo della cassa -> {perno, prima: Mesh, aperta: Mesh}
+var _carte: Array[CartaVista] = []
+var _dove := Vector3.ZERO
+var _giro := 0                # cambia quando si ricomincia: chi era a meta si ferma
+var _salta := false
+var _dist := 0.0
+var _goal := Vector3.ZERO
+var _vista: Tween
+var _luce: OmniLight3D
+var _buio := 0.0
+var _raggio := 0.0
+var _lampo := 0.0
+var _colore := ORO
+var _titolo := ""
+var _luci := Control.new()    # raggi e fascio: si sommano a cio che c'e dietro
+static var _tagliate := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; z_index = 1; visible = false; set_process_input(false)
+	var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _luci.material = add; _luci.mouse_filter = MOUSE_FILTER_IGNORE; _luci.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _luci.draw.connect(_disegna_luci); add_child(_luci)
+	for i in CARTE:
+		var c := CartaVista.new(); c.mouse_filter = MOUSE_FILTER_IGNORE; c.visible = false; add_child(c); _carte.append(c)
+	for id: int in CartaVista.ASPETTO: ResourceLoader.load_threaded_request("res://carte/immagini/%s.jpg" % CartaVista.ASPETTO[id][0])   # pronte prima: a meta partita sarebbe uno scatto
+
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton:
+		get_viewport().set_input_as_handled()
+		if ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _salta = true
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER]: get_viewport().set_input_as_handled(); _salta = true
+
+
+## Prima parte: ci si avvicina e il coperchio si alza. da: dove sta chi apre.
+func apri(pos: Vector3, da: Vector3, cassa: MeshInstance3D, rifornimento: bool) -> void:
+	chiudi(); attiva = true; forte = rifornimento; _dove = pos; _salta = false; _colore = ORO; _titolo = "RIFORNIMENTO" if forte else ""; var g := _giro
+	_dist = rig.dist; _goal = pos; visible = true; set_process_input(true); for c in _carte: c.visible = false
+	# la cassa resta in basso, sotto le carte
+	var su := Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(rig.yaw)); rig.look(pos + su * 0.95 / sin(deg_to_rad(rig.pitch)))
+	_vista = create_tween(); _vista.tween_property(rig, "dist", minf(rig.dist, VICINO), 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await _per(0.26, func(q: float) -> void: _buio = q * 0.5)
+	if g != _giro: return
+	var alto := 0.75; var k := _alza(cassa, da)
+	if not k.is_empty(): alto = k.alto
+	suona.call("mat_cassa_apre", pos, 0.0)
+	_luce = OmniLight3D.new(); _luce.light_color = ORO; _luce.light_energy = 0.0; _luce.omni_range = 2.4; _luce.position = pos + Vector3(0, alto + 0.35, 0); effetti.add_child(_luce); effetti.cassa(pos + Vector3(0, alto - 0.75, 0))
+	await _per(0.36, func(q: float) -> void:
+		_buio = 0.5 + q * 0.5; _raggio = q; _luce_a(FORZA * q)
+		if not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo * _molla(q)))
+	if g == _giro and not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo)
+
+
+## Seconda parte, solo per chi trova la carta: girano, si fermano, si scopre, va in mano (arrivo: rettangolo sullo schermo).
+func gira(id: int, ruolo: int, possibili: Array, arrivo: Rect2) -> void:
+	if not attiva: return
+	var g := _giro; var n: int = GIRI[forte]; var fila: Array[int] = []; var prima := -1; var ultimo := -1; passate = 0
+	for i in n + 4:
+		var x: int = possibili.pick_random()
+		while x == prima and possibili.size() > 1: x = possibili.pick_random()
+		fila.append(x); prima = x
+	fila[n] = -1; _misura()
+	var stato := [ultimo, 0.0]
+	await _per(GIRA[forte], func(q: float) -> void:
+		var u := n * (1.0 - pow(1.0 - q, 2.6)); _disponi(u, fila, 1.0 - smoothstep(0.0, 0.12, q)); var ora := Time.get_ticks_msec() / 1000.0
+		if int(u + 0.5) != stato[0]:
+			stato[0] = int(u + 0.5); passate = stato[0]
+			if ora - stato[1] > 0.055: stato[1] = ora; suona.call("mat_carta_gira", Vector3.INF, lerpf(-9.0, -3.0, q)))
+	if g != _giro: return
+	# ferma, coperta: un respiro, poi si volta
+	_disponi(n, fila, 0.0); passate = n; var c := _carte[n % CARTE]; var centro := c.position; var tinta := CartaVista.colore(id)
+	await _per(0.16 if not forte else 0.34, func(q: float) -> void: c.scale = Vector2.ONE * (1.0 + 0.05 * q); _lato(1.0 - q * 0.6))
+	if g != _giro: return
+	suona.call("mat_carta_forte" if forte else "mat_carta_scopre", Vector3.INF, 0.0); _colore = tinta; _titolo = "TROVATA"
+	if is_instance_valid(_luce): _luce.light_color = tinta
+	var voltata := [false]
+	await _volta(0.30, func(q: float) -> void:
+		if q >= 0.4 and not voltata[0]: voltata[0] = true; c.mostra(id, ruolo)
+		var x := 1.0 - q / 0.4 if q < 0.4 else sin((q - 0.4) / 0.6 * PI / 2); c.scale = Vector2(maxf(0.02, x), 1.0) * (1.05 + 0.10 * sin(q * PI)); _lampo = smoothstep(0.3, 1.0, q); _lato(0.4 * (1.0 - q)))
+	if g != _giro: return
+	c.mostra(id, ruolo); _lampo = 1.0; _salta = false; effetti.aura(_dove, tinta)
+	await _per(RESTA[forte], func(q: float) -> void: c.scale = Vector2.ONE * lerpf(1.05, 1.08, q); _lato(0.0))
+	if g != _giro: return
+	# in mano
+	suona.call("carta", Vector3.INF, 0.0); _torna(); var fine := arrivo.get_center() - c.size / 2; var piccola := arrivo.size.x / c.size.x
+	await _volta(0.32, func(q: float) -> void:
+		var e := q * q * (3.0 - 2.0 * q); c.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 60.0); c.scale = Vector2.ONE * lerpf(1.08, piccola, e); _buio = 1.0 - e; _raggio = 1.0 - e; _lampo = 1.0 - e; _luce_a(FORZA * (1.0 - e)))
+	if g == _giro: chiudi()
+
+
+## Il nemico ha preso qualcosa: si vede solo il retro di una carta che va verso di lui.
+func coperta(chi: Vector3) -> void:
+	if not attiva: return
+	var g := _giro; var c := _carte[0]; _misura(); c.mostra(-1); c.modulate = Color.WHITE; c.visible = true; _torna()
+	await _per(0.75, func(q: float) -> void:
+		var su := smoothstep(0.0, 0.45, q); var via := smoothstep(0.5, 1.0, q); var p := _dove + Vector3(0, 0.8 + su * 0.9, 0)
+		c.position = rig.cam.unproject_position(p.lerp(chi + Vector3(0, 0.9, 0), via)) - c.size / 2; c.scale = Vector2.ONE * 0.24 * (0.4 + 0.6 * su) * (1.0 - 0.6 * via); c.modulate.a = 1.0 - smoothstep(0.85, 1.0, q); _buio = 1.0 - q; _raggio = 1.0 - q; _luce_a(FORZA * (1.0 - q)))
+	if g == _giro: chiudi()
+
+
+## Si torna com'era. Vale sempre: alla fine, saltando, ricominciando.
+func chiudi() -> void:
+	_giro += 1
+	if not attiva: return
+	attiva = false; _torna(0.25); visible = false; set_process_input(false); _buio = 0.0; _raggio = 0.0; _lampo = 0.0
+	if is_instance_valid(_luce): _luce.queue_free()
+
+
+func _torna(tempo := 0.45) -> void:
+	if _dist <= 0.0: return
+	if _vista != null: _vista.kill()
+	rig.look(_goal); _vista = create_tween(); _vista.tween_property(rig, "dist", _dist, tempo).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT); _dist = 0.0
+
+
+## Un pezzo di scena: f riceve quanto e passato, da 0 a 1. Un clic lo chiude subito.
+func _per(durata: float, f: Callable) -> void:
+	await _volta(durata, f, true)
+
+
+## Come sopra, ma non si salta: sono i momenti in cui si capisce cosa e successo.
+func _volta(durata: float, f: Callable, saltabile := false) -> void:
+	var t := 0.0; var g := _giro
+	while t < durata:
+		f.call(t / durata); _ridisegna(); await get_tree().process_frame
+		if g != _giro: return
+		t += get_process_delta_time()
+		if saltabile and _salta: break
+	f.call(1.0); _ridisegna()
+
+
+func _ridisegna() -> void: queue_redraw(); _luci.queue_redraw()
+
+
+static func _molla(q: float) -> float: var x := q - 1.0; return 1.0 + 2.4 * x * x * x + 1.4 * x * x
+
+
+func _luce_a(forza: float) -> void: if is_instance_valid(_luce): _luce.light_energy = forza
+
+
+# --- le carte sullo schermo
+
+func _misura() -> void:
+	var h := size.y * GRANDI
+	for c in _carte: c.size = Vector2(h * CartaVista.BASE.x / CartaVista.BASE.y, h); c.pivot_offset = c.size / 2; c.scale = Vector2.ONE; c.modulate = Color.WHITE; c.z_index = 0
+
+
+## u: quale carta sta al centro, anche a meta tra due. entra: 1 = ancora dentro la cassa.
+func _disponi(u: float, fila: Array[int], entra: float) -> void:
+	var m := Vector2(size.x / 2, size.y * ALTE); var l := _carte[0].size.x; var sotto := rig.cam.unproject_position(_dove + Vector3(0, 0.6, 0)); var base := roundi(u) - CARTE / 2
+	for i in range(base, base + CARTE):
+		var c := _carte[posmod(i, CARTE)]; c.visible = i >= 0 and i < fila.size()
+		if not c.visible: continue
+		c.mostra(fila[i]); var d := i - u; var a := absf(d); var x := signf(d) * l * (0.88 * minf(a, 1.0) + 0.60 * maxf(a - 1.0, 0.0)); var k := (1.0 - 0.30 * minf(a, 1.0) - 0.09 * maxf(a - 1.0, 0.0)) * (1.0 - 0.7 * entra)
+		c.position = (m + Vector2(x, 0)).lerp(sotto, entra) - c.size / 2; c.scale = Vector2.ONE * k; c.z_index = maxi(0, 3 - roundi(a)); var b := 1.0 - 0.52 * minf(a, 1.0); c.modulate = Color(b, b, b, (1.0 - smoothstep(1.7, 3.0, a)) * (1.0 - entra))
+		c.set_meta("lato", c.modulate.a if a > 0.5 else -1.0)
+
+
+## Le carte ai lati della scelta svaniscono.
+func _lato(quanto: float) -> void:
+	for c in _carte: if c.visible and c.get_meta("lato", -1.0) >= 0.0: c.modulate.a = c.get_meta("lato") * quanto; c.visible = quanto > 0.0
+
+
+func _draw() -> void:
+	if _buio <= 0.0: return
+	var m := Vector2(size.x / 2, size.y * ALTE); var h := size.y * GRANDI
+	# il tavolo si scurisce dietro alle carte, mai del tutto
+	for i in 2:
+		var su := i == 0; var y0 := 0.0 if su else m.y; var y1 := m.y if su else size.y; var a := Color(0.01, 0.015, 0.03, (0.62 if su else 0.80) * _buio); var b := Color(0.01, 0.015, 0.03, (0.80 if su else 0.18) * _buio)
+		draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(size.x, y0), Vector2(size.x, y1), Vector2(0, y1)]), PackedColorArray([a, a, b, b]))
+	if _titolo != "" and _raggio > 0.3: Stile.centro(self, Stile.TITOLI, _titolo, Vector2(m.x, m.y - h * 0.5 - 24), 26, Color(_colore, _raggio), 8)
+	if _raggio > 0.9: Stile.centro(self, Stile.PIANO, "CLIC: SALTA", Vector2(m.x + h * 1.12, m.y - h * 0.5 - 24), 13, Color(Stile.GRIGIO, 0.8), 3)
+
+
+func _disegna_luci() -> void:
+	if _buio <= 0.0: return
+	var m := Vector2(size.x / 2, size.y * ALTE); var h := size.y * GRANDI
+	# il fascio che sale dalla cassa
+	var p := rig.cam.unproject_position(_dove + Vector3(0, 0.75, 0)); var l := h * 0.36
+	for s: float in [1.0, 0.55]:
+		var forza := 0.34 * _raggio
+		for lato: float in [-1.0, 1.0]:
+			_luci.draw_polygon(PackedVector2Array([p, p + Vector2(lato * l * 0.38 * s, 0), Vector2(m.x + lato * l * 1.7 * s, m.y), Vector2(m.x, m.y)]), PackedColorArray([_acceso(forza), Color.BLACK, Color.BLACK, Color.BLACK]))
+	# dietro alla carta scoperta: alone e raggi fermi del suo colore
+	if _lampo > 0.0:
+		for i in 18:
+			var g := TAU * i / 18.0 + 0.09; var lungo := h * (0.98 if i % 2 == 0 else 0.74) * (0.6 + 0.4 * _lampo); var largo := 0.055 if i % 2 == 0 else 0.035
+			_luci.draw_polygon(PackedVector2Array([m, m + Vector2.from_angle(g - largo) * lungo, m + Vector2.from_angle(g + largo) * lungo]), PackedColorArray([_acceso(0.85 * _lampo), Color.BLACK, Color.BLACK]))
+		var r := h * 1.15; _luci.draw_texture_rect(Effetti.ALONE, Rect2(m - Vector2(r, r), Vector2(r, r) * 2), false, _acceso(0.7 * _lampo))
+
+
+func _acceso(q: float) -> Color: return Color(_colore.r * q, _colore.g * q, _colore.b * q)
+
+
+# --- il coperchio
+
+## Solo se la cassa e ancora intera: quelle rotte sono gia aperte.
+func _alza(n: MeshInstance3D, da: Vector3) -> Dictionary:
+	if n == null or not n.visible or coperchi.has(n) or not n.mesh.resource_path.begins_with("res://mappe/modelli/"): return {}
+	var nome := n.mesh.resource_path.get_file().get_basename()
+	if not COPERCHI.has(nome) or (effetti.danni != null and effetti.danni.casse.has(n) and not effetti.danni.casse[n].scavi.is_empty()): return {}
+	var v: Dictionary = COPERCHI[nome]; var due := _taglia(nome, n.mesh); var q := n.global_transform.affine_inverse() * da
+	# la cerniera sta dal lato opposto a chi apre; la cassa militare si apre solo davanti o dietro
+	var lungo_z: bool = nome == "p_militare_m" or absf(q.z) >= absf(q.x); var dietro := Vector3(0, 0, -signf(q.z + 0.001)) if lungo_z else Vector3(-signf(q.x + 0.001), 0, 0)
+	var perno := Node3D.new(); var fulcro: Vector3 = dietro * (v.bordo.y if lungo_z else v.bordo.x) + Vector3(0, v.taglio, 0); perno.position = fulcro; n.add_child(perno)
+	var c := MeshInstance3D.new(); c.mesh = due[1]; c.material_override = n.material_override; c.position = -fulcro; perno.add_child(c)
+	coperchi[n] = {perno = perno, prima = n.mesh, aperta = due[0]}; n.mesh = due[0]
+	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio}
+
+
+## Una cassa colpita cambia forma: il suo coperchio non serve piu.
+func controlla() -> void:
+	for n in coperchi.keys():
+		if not is_instance_valid(n): coperchi.erase(n)
+		elif n.mesh != coperchi[n].aperta or not n.visible: coperchi[n].perno.queue_free(); coperchi.erase(n)
+
+
+## Partita nuova: tutte chiuse.
+func richiudi() -> void:
+	chiudi()
+	for n in coperchi:
+		if not is_instance_valid(n): continue
+		if n.mesh == coperchi[n].aperta: n.mesh = coperchi[n].prima
+		coperchi[n].perno.queue_free()
+	coperchi.clear()
+
+
+## [cassa con il vano vuoto, coperchio]: dallo stesso modello, tagliato all'altezza giusta.
+static func _taglia(nome: String, m: Mesh) -> Array:
+	if _tagliate.has(nome): return _tagliate[nome]
+	var v: Dictionary = COPERCHI[nome]; var a := m.surface_get_arrays(0); var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var parti: Array[SurfaceTool] = [SurfaceTool.new(), SurfaceTool.new()]
+	for s in parti: s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, ix.size(), 3):
+		var alta: bool = (p[ix[i]].y + p[ix[i + 1]].y + p[ix[i + 2]].y) / 3.0 > v.taglio; var s := parti[1 if alta else 0]
+		for k in 3: var j := ix[i + k]; s.set_normal(a[Mesh.ARRAY_NORMAL][j]); s.set_color(a[Mesh.ARRAY_COLOR][j]); s.set_uv(a[Mesh.ARRAY_TEX_UV][j]); s.set_uv2(a[Mesh.ARRAY_TEX_UV2][j]); s.add_vertex(p[j])
+	var t: float = v.taglio; var d: Vector2 = v.vano; var b: Vector2 = v.bordo; var col: Color = v.colore; var s := parti[0]; var ang := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for i in 4:
+		var e: Vector2 = ang[i]; var f: Vector2 = ang[(i + 1) % 4]; var dentro := Vector3(-(e.x + f.x) / 2, 0, -(e.y + f.y) / 2)
+		_quadro(s, [_v(e * d, t), _v(f * d, t), _v(f * d, v.fondo), _v(e * d, v.fondo)], dentro, col, [1.0, 1.0, 0.25, 0.25])      # pareti
+		_quadro(s, [_v(e * b, t), _v(f * b, t), _v(f * d, t), _v(e * d, t)], Vector3.UP, col.lightened(0.18), [1.0, 1.0, 1.0, 1.0])   # orlo
+	_quadro(s, ang.map(func(e: Vector2) -> Vector3: return _v(e * d, v.fondo)), Vector3.UP, col, [0.3, 0.3, 0.3, 0.3])
+	# sotto il coperchio: chiuso anche da rovescio
+	_quadro(parti[1], ang.map(func(e: Vector2) -> Vector3: return _v(e * b * 0.97, t + 0.004)), Vector3.DOWN, col, [0.8, 0.8, 0.8, 0.8])
+	for x in parti: x.index()
+	_tagliate[nome] = [parti[0].commit(), parti[1].commit()]; return _tagliate[nome]
+
+
+static func _v(p: Vector2, y: float) -> Vector3: return Vector3(p.x, y, p.y)
+
+
+## Quattro punti, girati dalla parte di n.
+static func _quadro(s: SurfaceTool, q: Array, n: Vector3, c: Color, ombra: Array) -> void:
+	var ordine := [0, 1, 2, 0, 2, 3] if (q[1] - q[0]).cross(q[2] - q[0]).dot(n) < 0.0 else [0, 2, 1, 0, 3, 2]   # Godot: senso orario = davanti
+	for k: int in ordine: s.set_normal(n); s.set_color(Color(c.r, c.g, c.b, ombra[k])); s.set_uv(Vector2(0.9, 0)); s.set_uv2(Vector2.ZERO); s.add_vertex(q[k])

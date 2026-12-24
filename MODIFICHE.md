@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 12:30 - Le casse si aprono con le carte che girano (v0.55)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/apertura-casse`
+- **Cosa e cambiato**: scena di circa 3 secondi (poco piu di 4 per i rifornimenti): vista vicina, coperchio che si alza davvero su casse di legno e militari, carte che girano, l'ultima si scopre e va in mano. Un clic, spazio, invio o Esc saltano. Le regole non cambiano: la carta e gia decisa, le altre che passano sono solo spettacolo. Nicholas ha scelto questa (A); restano idee la scelta tra 2 carte (B, da decidere con Luca) e le carte rare (C).
+- **File/aree**: nuovi `effetti/apertura_cassa.gd`, `tests/prova_apertura.gd`, 4 suoni `mat_cassa_apre`, `mat_carta_*`; `partita/partita_carte.gd`, `strumenti/suoni_materiali.py`
+- **Test**: vedi prova_apertura; tutte le prove senza schermo e i comandi veri OK; guardata a schermo nel Magazzino.
+- **Da provare**: suoni e ritmo a orecchio; le altre mappe a occhio.
+- **Note/rischi**: scaffali, bancali e banchi della frutta non hanno coperchio: solo luce e polvere. Le casse gia colpite pure.
+
 ### 2026-12-24 09:20 - Supermercato allo standard visivo Magazzino
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/supermercato-standard`

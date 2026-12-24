@@ -16,6 +16,9 @@ var in_uso := -1              # carta scelta che aspetta un bersaglio
 var scudi := PackedInt32Array()   # scudo mostrato, al passo con le animazioni
 var segni := {}               # cassa -> riquadro luminoso a terra
 var _parato := 0
+var apertura := AperturaCassa.new()   # la scena delle casse (effetti/apertura_cassa.gd)
+var in_arrivo := -1           # operatore la cui carta sta ancora girando: in mano non si vede
+var _con_carta := false       # la cassa appena aperta ha dato una carta
 var passati: Array[Dictionary] = []   # in due al computer: cosa e successo passando il turno, da mostrare a chi arriva
 var _etichetta := Label.new()
 var _oro := Pedina.glow(Color(1, 0.72, 0.2), 1.5)
@@ -44,6 +47,7 @@ func _segna(c: Vector2i) -> void:
 
 func start(vs_cpu: bool) -> void:
 	if tavola_pulita == null: tavola_pulita = TavolaCarte.da(map.board)
+	apertura.richiudi(); in_arrivo = -1
 	map.board = TavolaCarte.da(tavola_pulita); in_uso = -1; in_mostra.visible = false
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
@@ -67,6 +71,15 @@ func _testo_turno() -> Array:
 func _unhandled_input(ev: InputEvent) -> void:
 	if in_uso >= 0 and ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE: in_uso = -1; _refresh(); return
 	super(ev)
+
+
+## La carta trovata non deve comparire in mano prima che la cassa si apra.
+func _applica(a: Dictionary) -> Array[Dictionary]:
+	var ev := super(a); in_arrivo = -1
+	if a.type == "search":
+		_con_carta = ev.any(func(e: Dictionary) -> bool: return e.type == "drew")
+		if _con_carta and battle.get_unit(a.unit).team == viewer: in_arrivo = a.unit
+	return ev
 
 
 func _scelto() -> UnitaCarte: return battle.get_unit(selected) as UnitaCarte if battle != null else null
@@ -185,12 +198,16 @@ func _play(events: Array[Dictionary]) -> void:
 				if pieces[e.unit].hp > 0 and pieces[e.unit].hp <= e.damage: _muore_ora(e.unit)
 				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
 				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
-			"drew": if seen: _ag().suona("carta"); _refresh(); _mostra(e.id, battle.get_unit(e.unit).role, "TROVATA"); await get_tree().create_timer(0.7).timeout
+			"drew":
+				if apertura.attiva:
+					await _dalla_cassa(e, seen)
+					if g != game: return
+				elif seen: _ag().suona("carta"); _refresh(); _mostra(e.id, battle.get_unit(e.unit).role, "TROVATA"); await get_tree().create_timer(0.7).timeout
 			"supply": _ag().suona("equipaggiamento", Mappa.at(e.cells[0]), rig.goal); _arrivi(); rig.look(Mappa.at(e.cells[0])); _tonfo(e.cells); await get_tree().create_timer(0.9).timeout; if g == game: rig.look(Mappa.at(e.cells[1])); await get_tree().create_timer(0.6).timeout
 			"turn": effetti.droni_via(); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys()); _fog(); _corpi()
 			"eliminated":
 				await super([e] as Array[Dictionary]); if g == game: scudi[e.unit] = 0; _corpi()
-			"search": if seen and pieces[e.unit].visible: _ag().suona("cassa", Mappa.at(e.to), rig.goal); rig.look(Mappa.at(e.to)); effetti.cassa(Mappa.at(e.to)); _pop(Mappa.at(e.to), "CASSA APERTA", Color(1, 0.85, 0.35)); await get_tree().create_timer(0.5).timeout
+			"search": if seen and pieces[e.unit].visible: await _apri_cassa(e)
 			"dart":
 				if seen: _ag().suona("dardo", pieces[e.unit].position, rig.goal); _ag().suona_ritardato("cura", 0.3, pieces[e.target].position, rig.goal); await _tracciante(pieces[e.unit], pieces[e.target])
 				pieces[e.target].hp += e.amount; sangue.ferite.erase(e.target)
@@ -200,6 +217,29 @@ func _play(events: Array[Dictionary]) -> void:
 				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = Battle.lato(p.unit_id) == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
 				if seen: p.visible = true; rig.look(p.position); effetti.aura(p.position, VERDE); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])
+
+
+## L'oggetto della mappa che sta sulla casella della cassa. null = non c'e piu.
+func _modello(c: Vector2i) -> MeshInstance3D:
+	if rifornite.has(c): return rifornite[c]
+	for n in map.get_children():
+		if n is MeshInstance3D and n.visible and n.mesh != null and n.mesh.resource_path.begins_with("res://mappe/modelli/") and (n.transform * n.mesh.get_aabb()).has_point(Mappa.at(c) + Vector3(0, 0.3, 0)): return n
+	return null
+
+
+func _apri_cassa(e: Dictionary) -> void:
+	var g := game; var dove := Mappa.at(e.to); _ag().suona("cassa", dove, rig.goal)
+	await apertura.apri(dove, pieces[e.unit].position, _modello(e.to), (battle as BattagliaCarte).rifornimenti.has(e.to))
+	if g == game and not _con_carta: _pop(dove, "VUOTA", Color(1, 0.85, 0.35)); apertura.chiudi()
+
+
+## Gira solo per chi la trova; di quella del nemico si vede il retro.
+func _dalla_cassa(e: Dictionary, seen: bool) -> void:
+	var g := game
+	if not seen: await apertura.coperta(pieces[e.unit].position); return
+	_disponi(); var u := battle.get_unit(e.unit) as UnitaCarte; var arrivo := mano[clampi(u.mano.size() - 1, 0, mano.size() - 1)].posto
+	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else Carte.ELENCO.keys(), arrivo)
+	if g == game: in_arrivo = -1; _refresh()
 
 
 var _centro_scoppio := Vector3.INF   # l'ultima granata o l'ultimo barile
@@ -276,6 +316,9 @@ func _build_ui() -> void:
 	in_mostra.visible = false; in_mostra.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(in_mostra); in_mostra.add_child(_etichetta)
 	_etichetta.add_theme_font_override("font", CartaVista.TITOLI); _etichetta.add_theme_font_size_override("font_size", 22); _etichetta.add_theme_constant_override("outline_size", 8); _etichetta.add_theme_color_override("font_outline_color", Color.BLACK); _etichetta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _etichetta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_viewport().size_changed.connect(_disponi); _disponi()
+	apertura.rig = rig; apertura.effetti = effetti; apertura.suona = func(nome: String, dove: Vector3, db: float) -> void: _ag().suona(nome, dove, rig.goal, db, 0.02)
+	ui.add_child(apertura)
+	if effetti.danni != null: effetti.danni.ceduto.connect(func(_n: String, _d: Vector3, _g: bool) -> void: apertura.controlla.call_deferred())
 	ui.move_child(cover, -1); cover.z_index = 5   # copre anche la carta ingrandita: niente sbirciate
 
 
@@ -301,7 +344,7 @@ func _refresh() -> void:
 	if battle == null: return
 	var bc := battle as BattagliaCarte; if bc == null: return
 	var u := battle.get_unit(selected) as UnitaCarte; var carte: Array[int] = []
-	if u != null and u.team == viewer: carte = u.mano
+	if u != null and u.team == viewer: carte = u.mano if u.id != in_arrivo else u.mano.slice(0, -1)
 	stato_mano.text = ("CARTE DI %s  %d/%d" % [NAMES[u.role].to_upper(), carte.size(), Carte.MANO_MASSIMA] if not carte.is_empty() else ("%s: NESSUNA CARTA, CERCA NELLE CASSE" % NAMES[u.role].to_upper() if u != null and u.team == viewer else "")) + "   |   AVVERSARIO %d" % bc.in_mano(1 - viewer)
 	_disponi()
 	for i in mano.size():
@@ -374,6 +417,7 @@ func _draw_over() -> void:
 	for c: Vector2i in tav.fumo:
 		var q := PackedVector2Array(); for d in [Vector3(-0.5, 0.05, -0.5), Vector3(0.5, 0.05, -0.5), Vector3(0.5, 0.05, 0.5), Vector3(-0.5, 0.05, 0.5)]: q.append(rig.cam.unproject_position(Mappa.at(c) + d))
 		if effetti.fumo.has(c): over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.10))
+	if apertura.attiva: return
 	for c in (battle as BattagliaCarte).casse:
 		var vuota: bool = battle.vuote_note[viewer].has(c); _scritta("VUOTA" if vuota else ("RIFORNIMENTO" if battle.rifornimenti.has(c) else "CASSA"), rig.cam.unproject_position(Mappa.at(c) + Vector3(0, 1.0, 0)), Color(0.55, 0.57, 0.6) if vuota else Color(1, 0.8, 0.35), 12)
 	for t in 2: for x: UnitaCarte in battle.a_terra(t):

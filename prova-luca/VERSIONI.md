@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.55 - 24/12/2026 - la cassa si apre davvero
+
+- **Casse**: la vista si avvicina, il coperchio si alza, le carte girano sempre più piano e l'ultima si scopre. Un clic salta.
+- **Rifornimenti**: apertura più lunga e più forte.
+- Le casse aperte restano aperte e vuote. Se apre il nemico, vedi solo una carta coperta.
+
 ## v0.54 - 24/12/2026 - carta Scatto nuova
 
 - **Scatto**: illustrazione rifatta con l'Assalto nuovo in corsa, con la scia di luce.

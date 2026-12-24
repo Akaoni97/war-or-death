@@ -122,10 +122,10 @@ escluso dal taglio attacco (fade di loop).
 
 ## Suoni dei materiali 23/12/2026 (v0.28, richiesta Nicholas)
 
-47 campioni `mat_*.ogg` creati da zero con `prova-luca/strumenti/suoni_materiali.py`
+51 campioni `mat_*.ogg` creati da zero con `prova-luca/strumenti/suoni_materiali.py`
 (risonanze e rumore calcolati, nessun campione esterno, nessuna licenza di terzi):
 assi, schegge, calcinacci, lamiere, coperchi, bossoli, legno che si spezza, macerie,
-colpi su muro/legno/metallo/sacchi, vetro, vampata, filo, scintilla, fuoco, generatore, sacchi e cartoni che cadono (v0.29), claymore (v0.31).
+colpi su muro/legno/metallo/sacchi, vetro, vampata, filo, scintilla, fuoco, generatore, sacchi e cartoni che cadono (v0.29), claymore (v0.31), apertura delle casse e carte che girano (v0.55).
 
 ## Strato ambientale vivo 23/12/2026 (richiesta Nicholas)
 
