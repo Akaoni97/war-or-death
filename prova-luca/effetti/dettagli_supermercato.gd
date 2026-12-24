@@ -43,6 +43,7 @@ func prepara(m: Mappa) -> void:
 	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); mesh = am; cast_shadow = SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new(); mat.shader = preload("res://effetti/dettagli.gdshader"); mat.render_priority = -2
 	mat.set_shader_parameter("disegno", TEX_SUPER); mat.set_shader_parameter("fog_map", m.fog_tex); mat.set_shader_parameter("map_size", Vector2(m.dimensione)); material_override = mat
+	_vissuto(m)
 
 
 func _piano(d: Array) -> void:
@@ -58,3 +59,113 @@ func _quadro(cosa: String, centro: Vector3, x: Vector3, giu: Vector3, n: Vector3
 	var q: Rect2 = NUOVI[cosa]; var k := _p.size()
 	for a in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]: _punto(centro + x * (a.x - 0.5) * misura.x + giu * (a.y - 0.5) * misura.y, n, q.position + a * q.size, visto, ruvido)
 	_i.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+
+## --- Pass standard Magazzino (Kael, 24/12): volume vissuto in un solo mesh, solo immagini.
+## Insegne sospese, neon, listelli prezzi consumati, prodotti caduti, casse/frighi rifiniti,
+## stanze laterali arredate ai bordi e piazzali leggibili. Nessuna casella, copertura o regola toccata.
+var _vp := PackedVector3Array(); var _vn := PackedVector3Array(); var _vuv := PackedVector2Array(); var _vuv2 := PackedVector2Array(); var _vc := PackedColorArray(); var _vi := PackedInt32Array()
+var pezzi_vissuti := 0
+
+func _vissuto(m: Mappa) -> void:
+	var metallo := Color(0.42, 0.45, 0.47); var scuro := Color(0.20, 0.22, 0.23); var carta := Color(0.72, 0.68, 0.58)
+	var giallo := Color(0.78, 0.62, 0.22); var rosso := Color(0.48, 0.16, 0.13); var blu := Color(0.16, 0.28, 0.46); var verde := Color(0.18, 0.38, 0.24)
+	# Corsie orizzontali: centro x, z del bordo, lunghezza. Poi le due verticali centrali.
+	var corsie := [[9.0, 6.0, 4.0], [9.0, 9.0, 4.0], [9.0, 12.0, 4.0], [9.0, 15.0, 4.0], [15.0, 3.0, 4.0], [15.0, 6.0, 4.0], [15.0, 9.0, 4.0], [15.0, 12.0, 4.0]]
+	for i in corsie.size():
+		var c: Array = corsie[i]; var tinta: Color = [rosso, blu, verde, giallo][i % 4]
+		_scatola(Vector3(c[0], 1.175, c[1]), Vector3(c[2], 0.030, 0.22), 0, Color(0.34, 0.36, 0.37), 0.55, 0.35, 0.55)  # cappello consumato sopra il rosso/blu plastico
+		for lato in [-1.0, 1.0]:
+			for k in int(c[2] * 2.0):
+				var x: float = c[0] - c[2] / 2.0 + 0.25 + k * 0.5
+				_scatola(Vector3(x, 0.50, c[1] + lato * 0.205), Vector3(0.44, 0.055, 0.025), 0, carta if k % 3 else giallo, 0.85, 0.0, 0.35)
+				_scatola(Vector3(x, 0.88, c[1] + lato * 0.205), Vector3(0.44, 0.055, 0.025), 0, giallo if k % 4 == 0 else carta, 0.85, 0.0, 0.45)
+		for fine in [-1.0, 1.0]:
+			var x: float = c[0] + fine * (c[2] / 2.0 + 0.03)
+			_scatola(Vector3(x, 1.52, c[1]), Vector3(0.06, 0.34, 0.72), 0, tinta, 0.62, 0.15, 0.4)
+			_scatola(Vector3(x + fine * 0.04, 1.55, c[1]), Vector3(0.02, 0.07, 0.54), 0, Color(0.88, 0.84, 0.72), 0.5, 0.0, 0.2, 5)
+			_scatola(Vector3(x, 1.92, c[1] - 0.30), Vector3(0.025, 0.36, 0.025), 0, metallo, 0.45, 0.7, 0.3)
+			_scatola(Vector3(x, 1.92, c[1] + 0.30), Vector3(0.025, 0.36, 0.025), 0, metallo, 0.45, 0.7, 0.3)
+		_neon(Vector3(c[0], 2.22, c[1]), c[2] * 0.58, 0)
+	for c in [[12.0, 8.0], [12.0, 10.0]]:
+		_scatola(Vector3(c[0], 1.175, c[1]), Vector3(0.22, 0.030, 2.0), 0, Color(0.34, 0.36, 0.37), 0.55, 0.35, 0.55)
+		for lato in [-1.0, 1.0]:
+			for k in 4:
+				var z: float = c[1] - 0.75 + k * 0.5
+				_scatola(Vector3(c[0] + lato * 0.205, 0.68, z), Vector3(0.025, 0.055, 0.44), 0, carta if k % 2 else giallo, 0.85, 0.0, 0.4)
+		_neon(Vector3(c[0], 2.18, c[1]), 1.5, 90)
+	for z in [3.2, 9.0, 14.8]: _neon(Vector3(12, 2.28, z), 3.2, 90)  # navata calda
+	# Prodotti caduti e confezioni aperte ai piedi delle corsie: piccoli, spaziati, colori spenti.
+	var tinte := [Color(0.52, 0.30, 0.18), Color(0.30, 0.42, 0.34), Color(0.34, 0.38, 0.52), Color(0.62, 0.54, 0.36), Color(0.48, 0.22, 0.20)]
+	for i in 72:
+		var c: Array = corsie[i % corsie.size()]; var lato := -1.0 if i % 2 == 0 else 1.0
+		var x: float = c[0] - 1.75 + fmod(i * 0.731, 3.5); var z: float = c[1] + lato * (0.34 + fmod(i * 0.173, 0.18))
+		_scatola(Vector3(x, 0.055, z), Vector3(0.13, 0.11, 0.10), i * 37.0, tinte[i % tinte.size()], 0.78, 0.05, 0.65)
+	# Casse a ovest e frigoriferi a est: rulli, divisori, sacchetti, guide prezzi e brina.
+	for z in [6.5, 11.5]:
+		for k in 9: _scatola(Vector3(5.15 + k * 0.18, 0.78, z), Vector3(0.07, 0.035, 0.42), 0, metallo, 0.35, 0.8, 0.5)
+		_scatola(Vector3(6.25, 0.88, z - 0.18), Vector3(0.42, 0.16, 0.05), -8, rosso, 0.65, 0.0, 0.5)
+		_scatola(Vector3(6.55, 0.72, z + 0.28), Vector3(0.30, 0.42, 0.24), 12, carta, 0.95, 0.0, 0.35)
+		_scatola(Vector3(5.05, 1.18, z), Vector3(0.34, 0.28, 0.42), 0, scuro, 0.6, 0.2, 0.4)
+		_scatola(Vector3(5.05, 1.25, z), Vector3(0.24, 0.11, 0.30), 0, Color(0.34, 0.62, 0.48), 0.35, 0.0, 0.15, 5)
+	for z in [6.5, 11.5]:
+		_scatola(Vector3(18.0, 0.665, z - 0.36), Vector3(1.86, 0.035, 0.07), 0, Color(0.62, 0.76, 0.82), 0.18, 0.25, 0.25)
+		_scatola(Vector3(18.0, 0.665, z + 0.36), Vector3(1.86, 0.035, 0.07), 0, Color(0.62, 0.76, 0.82), 0.18, 0.25, 0.25)
+		for k in 6: _scatola(Vector3(17.25 + k * 0.30, 0.72, z), Vector3(0.16, 0.025, 0.58), 0, Color(0.82, 0.90, 0.92), 0.22, 0.1, 0.15, 5)
+		_scatola(Vector3(18.0, 0.38, z - 0.43), Vector3(1.80, 0.07, 0.03), 0, giallo, 0.8, 0.0, 0.5)
+		_scatola(Vector3(18.0, 0.38, z + 0.43), Vector3(1.80, 0.07, 0.03), 0, carta, 0.8, 0.0, 0.5)
+	# Ufficio e deposito freddo: arredi ai muri, non nuove coperture in mezzo alle caselle.
+	for x in [4.45, 5.05, 9.55]:
+		_scatola(Vector3(x, 0.62, 0.28), Vector3(0.52, 1.24, 0.38), 0, Color(0.34, 0.38, 0.40), 0.55, 0.55, 0.55)
+		for y in [0.35, 0.65, 0.95]: _scatola(Vector3(x, y, 0.485), Vector3(0.42, 0.035, 0.025), 0, metallo, 0.4, 0.7, 0.4)
+	for i in 12: _scatola(Vector3(6.20 + (i % 4) * 0.36, 0.17 + (i / 4) * 0.34, 0.34), Vector3(0.32, 0.30, 0.42), 0, Color(0.50, 0.44, 0.34) if i % 3 else Color(0.42, 0.34, 0.24), 0.92, 0.0, 0.6)
+	_scatola(Vector3(9.45, 0.28, 2.55), Vector3(0.42, 0.56, 0.42), 18, blu, 0.7, 0.1, 0.5)  # secchio
+	for x in [14.45, 15.05, 19.55]:
+		_scatola(Vector3(x, 0.72, 17.70), Vector3(0.52, 1.44, 0.38), 0, Color(0.38, 0.48, 0.54), 0.45, 0.6, 0.45)
+		for y in [0.42, 0.78, 1.14]: _scatola(Vector3(x, y, 17.49), Vector3(0.42, 0.035, 0.025), 0, Color(0.72, 0.84, 0.88), 0.3, 0.4, 0.25)
+	for i in 12: _scatola(Vector3(16.20 + (i % 4) * 0.36, 0.17 + (i / 4) * 0.34, 17.62), Vector3(0.32, 0.30, 0.42), 0, Color(0.44, 0.52, 0.52) if i % 3 else Color(0.50, 0.46, 0.38), 0.85, 0.0, 0.55)
+	# Piazzali: paracolpi, coni, fermaruote e recinti carrelli leggibili sotto i lampioni.
+	for lato in [0, 1]:
+		var x := 2.72 if lato == 0 else 21.28; var verso := -1.0 if lato == 0 else 1.0
+		for z in [2.0, 5.0, 13.0, 16.0]:
+			_scatola(Vector3(x, 0.34, z), Vector3(0.16, 0.68, 0.16), 0, giallo, 0.62, 0.35, 0.65)
+			_scatola(Vector3(x, 0.52, z), Vector3(0.175, 0.10, 0.175), 0, scuro, 0.7, 0.2, 0.6)
+		for z in [3.5, 7.0, 11.0, 14.5]: _scatola(Vector3(x + verso * 1.55, 0.09, z), Vector3(0.14, 0.14, 1.25), 0, Color(0.36, 0.36, 0.34), 0.9, 0.0, 0.7)
+		for i in 7:
+			var z := 6.15 + i * 0.28 if lato == 0 else 11.85 - i * 0.28
+			_scatola(Vector3(x + verso * 0.55, 0.17, z), Vector3(0.19, 0.34, 0.19), i * 23.0, Color(0.54, 0.28, 0.16), 0.78, 0.0, 0.6)
+			_scatola(Vector3(x + verso * 0.55, 0.25, z), Vector3(0.20, 0.06, 0.20), i * 23.0, carta, 0.85, 0.0, 0.5)
+	# Mezzi sui piazzali: parabrezza, tetto e marcatori li staccano dal nero senza toccare i modelli.
+	for v in [[1.5, 4.0], [1.5, 14.0], [22.5, 4.0], [22.5, 14.0]]:
+		_scatola(Vector3(v[0], 1.02, v[1] - 0.72), Vector3(0.72, 0.05, 0.30), 0, Color(0.36, 0.50, 0.60), 0.22, 0.35, 0.25)
+		_scatola(Vector3(v[0] - 0.38, 1.08, v[1] + 0.25), Vector3(0.045, 0.04, 1.55), 0, Color(0.52, 0.54, 0.52), 0.45, 0.6, 0.4)
+		_scatola(Vector3(v[0] + 0.38, 1.08, v[1] + 0.25), Vector3(0.045, 0.04, 1.55), 0, Color(0.52, 0.54, 0.52), 0.45, 0.6, 0.4)
+		for dz in [-0.85, 0.85]: _scatola(Vector3(v[0] + (0.48 if v[0] < 12 else -0.48), 0.52, v[1] + dz), Vector3(0.035, 0.09, 0.18), 0, Color(0.82, 0.48, 0.16), 0.45, 0.0, 0.2, 5)
+	# Canaline e tubi ai muri lunghi: il soffitto si intuisce senza coprire la partita.
+	for x in [4.22, 19.78]:
+		_scatola(Vector3(x, 2.02, 9), Vector3(0.13, 0.14, 15.6), 0, Color(0.30, 0.33, 0.34), 0.52, 0.65, 0.55)
+		for z in [2.5, 5.5, 8.5, 11.5, 14.5]: _scatola(Vector3(x, 1.86, z), Vector3(0.30, 0.08, 0.10), 0, scuro, 0.6, 0.5, 0.5)
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = _vp; a[Mesh.ARRAY_NORMAL] = _vn; a[Mesh.ARRAY_TEX_UV] = _vuv; a[Mesh.ARRAY_TEX_UV2] = _vuv2; a[Mesh.ARRAY_COLOR] = _vc; a[Mesh.ARRAY_INDEX] = _vi
+	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var nodo := MeshInstance3D.new(); nodo.name = "DettagliVissuti"; nodo.mesh = am; nodo.cast_shadow = SHADOW_CASTING_SETTING_OFF
+	if not m.mats.is_empty(): nodo.material_override = m.mats[0]
+	add_child(nodo)
+
+func _neon(centro: Vector3, lunghezza: float, gradi: float) -> void:
+	var lungo := Vector3(lunghezza, 0.055, 0.13) if gradi == 0 else Vector3(0.13, 0.055, lunghezza)
+	var tubo := Vector3(lunghezza * 0.94, 0.022, 0.045) if gradi == 0 else Vector3(0.045, 0.022, lunghezza * 0.94)
+	_scatola(centro, lungo, 0, Color(0.30, 0.33, 0.34), 0.48, 0.65, 0.45)
+	_scatola(centro + Vector3(0, 0.038, 0), tubo, 0, Color(0.58, 0.66, 0.62), 0.42, 0.0, 0.18, 5)
+	for fine in [-0.38, 0.38]:
+		var p := centro + (Vector3(lunghezza * fine, 0.22, 0) if gradi == 0 else Vector3(0, 0.22, lunghezza * fine))
+		_scatola(p, Vector3(0.025, 0.38, 0.025), 0, Color(0.42, 0.45, 0.47), 0.45, 0.7, 0.3)
+
+func _scatola(centro: Vector3, misura: Vector3, gradi: float, tinta: Color, ruvido: float, metallo: float, usura: float, tipo := 0) -> void:
+	pezzi_vissuti += 1
+	var base := Basis(Vector3.UP, deg_to_rad(gradi)); var k := _vp.size(); var meta := misura * 0.5
+	var facce := [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD], [Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT], [Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]
+	for f in facce:
+		var n: Vector3 = f[0]; var su: Vector3 = f[1]; var destra: Vector3 = f[2]
+		for s in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var locale: Vector3 = Vector3(n.x * meta.x, n.y * meta.y, n.z * meta.z) + Vector3(destra.x * meta.x, destra.y * meta.y, destra.z * meta.z) * s.x + Vector3(su.x * meta.x, su.y * meta.y, su.z * meta.z) * s.y
+			_vp.append(centro + base * locale); _vn.append(base * n); _vuv.append(Vector2(ruvido, metallo)); _vuv2.append(Vector2(tipo, usura)); _vc.append(Color(tinta, 0.92))
+		_vi.append_array([k, k + 1, k + 2, k, k + 2, k + 3]); k += 4

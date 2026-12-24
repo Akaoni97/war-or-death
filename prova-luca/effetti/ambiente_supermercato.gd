@@ -26,7 +26,10 @@ func prepara(m: Mappa) -> void:
 		e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")
 		e.danni.ceduto.connect(_ceduto); e.danni.intero.connect(func() -> void: for l in _lampioni: l[0].visible = true)
 	_mano._sciame(AABB(Vector3(10.2, 0.6, 3.0), Vector3(3.6, 1.9, 12.0)), 110, Effetti.ALONE, {tinta = Color(1.0, 0.80, 0.55, 0.55), vita = 11.0, deriva = Vector3(0.3, -0.35, 0.4), ondeggia = 0.22}, Vector2(0.035, 0.085))
-	for r: Rect2 in VAPORE: _mano._sciame(AABB(Vector3(r.position.x, 0.60, r.position.y), Vector3(r.size.x, 0.04, r.size.y)), 12, Effetti.FUMO, {tinta = Color(0.62, 0.82, 0.92, 0.22), luce = 0.0, vita = 4.0, deriva = Vector3(0.05, 0.28, 0.45), ondeggia = 0.10, crescita = Vector2(0.5, 1.3)}, Vector2(0.35, 0.6))
+	for r: Rect2 in VAPORE: _mano._sciame(AABB(Vector3(r.position.x, 0.60, r.position.y), Vector3(r.size.x, 0.04, r.size.y)), 18, Effetti.FUMO, {tinta = Color(0.62, 0.82, 0.92, 0.26), luce = 0.0, vita = 4.0, deriva = Vector3(0.05, 0.28, 0.45), ondeggia = 0.10, crescita = Vector2(0.5, 1.3)}, Vector2(0.35, 0.6))
+	# Standard Magazzino: polvere anche su casse e corsie laterali, freddo che esce dalle porte.
+	for centro in [Vector3(5.8, 1.0, 6.5), Vector3(5.8, 1.0, 11.5), Vector3(9.0, 1.2, 9.0), Vector3(15.0, 1.2, 9.0)]: _mano._sciame(AABB(centro - Vector3(1.4, 0.35, 1.0), Vector3(2.8, 0.8, 2.0)), 26, Effetti.ALONE, {tinta = Color(1.0, 0.82, 0.58, 0.42), vita = 9.0, deriva = Vector3(0.22, -0.28, 0.30), ondeggia = 0.18}, Vector2(0.03, 0.07))
+	for porta in [Vector3(19.7, 0.35, 8.5), Vector3(19.7, 0.35, 9.5), Vector3(4.3, 0.35, 8.5)]: _mano._sciame(AABB(porta - Vector3(0.25, 0.2, 0.45), Vector3(0.5, 0.45, 0.9)), 10, Effetti.FUMO, {tinta = Color(0.70, 0.84, 0.92, 0.18), luce = 0.0, vita = 3.5, deriva = Vector3(-0.25, 0.18, 0.12), ondeggia = 0.08, crescita = Vector2(0.45, 1.15)}, Vector2(0.28, 0.5))
 	_scintille = _mano._fai_scintille(); _scintille.position = GUASTO; aggiorna()
 
 

@@ -105,12 +105,12 @@ const FARI := [[Vector3(1.5, 0.75, 6.0), Vector3(1.6, 0, 9.6)], [Vector3(22.5, 0
 
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.010, 0.014)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.50
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.35; e.glow_enabled = true; e.glow_intensity = 0.55; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.38
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.24; e.glow_enabled = true; e.glow_intensity = 0.42; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.95; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
-	var caldo := Color(1.0, 0.66, 0.32); var neon := Color(0.92, 0.97, 0.92)
-	for p in NEON: _omni(p, neon, 1.75, 5.4)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.82; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var caldo := Color(1.0, 0.62, 0.30); var neon := Color(0.82, 0.92, 0.86)
+	for p in NEON: _omni(p, neon, 1.55, 5.6)
 	for i in 3: _omni(NAVATA[i], caldo, 4.6 if i == 0 else 3.4, 6.2 if i == 0 else 5.0)
 	for p in FRIGO: _omni(p, Color(0.25, 0.75, 1.0), 1.7, 3.2, false, 0.0)
 	for z in [6.5, 11.5]: _omni(Vector3(5.6, 1.9, z), Color(0.45, 1.0, 0.55), 0.9, 2.8, false, 0.0)   # il verde delle casse aperte
@@ -118,5 +118,6 @@ func _lights() -> void:
 	_omni(Vector3(6.6, 2.2, 1.3), Color(0.75, 0.9, 1.0), 1.6, 3.6); _omni(Vector3(17.2, 2.0, 16.6), Color(0.3, 0.7, 1.0), 1.8, 3.8, false, 0.0)
 	for i in 2: _spot(LAMPIONI[i], LAMPIONI[i] + Vector3(0.3 if i == 0 else -0.3, -2.4, 0.0), Color(1.0, 0.78, 0.46), 7, 5.5, 62, false)
 	for f in FARI: _spot(f[0], f[1], Color(1, 0.93, 0.78), 9, 7, 40, false)   # i fari dei due mezzi accesi, sul piazzale
-	_omni(Vector3(1.4, 2.6, 7.2), Color(1.0, 0.80, 0.55), 1.5, 4.6); _omni(Vector3(22.6, 2.6, 10.8), Color(1.0, 0.80, 0.55), 1.5, 4.6)
+	_omni(Vector3(1.4, 2.6, 7.2), Color(1.0, 0.78, 0.52), 2.3, 5.4); _omni(Vector3(22.6, 2.6, 10.8), Color(1.0, 0.78, 0.52), 2.3, 5.4)
+	_omni(Vector3(1.5, 1.4, 14.0), Color(0.72, 0.82, 1.0), 1.15, 4.2, false, 0.0); _omni(Vector3(22.5, 1.4, 4.0), Color(0.72, 0.82, 1.0), 1.15, 4.2, false, 0.0)   # piazzali: mezzi leggibili, non sagome nere
 	_omni(Vector3(3.2, 1.6, 9), Color(1.0, 0.35, 0.18), 1.3, 3.2); _omni(Vector3(20.8, 1.6, 9), Color(1.0, 0.35, 0.18), 1.3, 3.2)   # le insegne rosse sulle porte
