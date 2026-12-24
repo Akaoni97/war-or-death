@@ -23,12 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-24 ORA - Trincee, passo di montagna (v0.63)
+### 2026-12-24 15:28 - Trincee, passo di montagna (v0.63)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/trincee`, unito su `main`.
 - **Cosa e cambiato**: quinta mappa, Trincee 24x16 dalla tavola di Nicholas (LD-WAR-BNK06), a cinque livelli: burrone, trincea, terreno, pendio, collina. Due bunker con feritoie, due ruderi, ponte rotto, postazione d'artiglieria con rete mimetica, ingresso del rifugio, filo spinato, cavalli di frisia, neve che scende. Regole nuove solo dove servono: la trincea copre da chi sta sul terreno ma non dalla collina e si esce dalle scalette; dalle feritoie si vede e si spara ma non si passa; il filo spinato ferma i passi e non i colpi. Sette modelli nuovi, due si rompono (carro, casse di munizioni). Passi nella neve e vento di montagna fatti da noi; ogni tanto un colpo d'artiglieria lontano fa cadere terra nelle trincee. In pausa si va da Favela a Trincee a Magazzino.
 - **File/aree**: nuovi `mappe/mappa_trincee.gd`, `trincee.gdshader`, modelli `p_*`, `effetti/dettagli_trincee.gd`, `ambiente_trincee.gd`, `strumenti/trincee.py`, `trincee_texture.py`, `suoni_trincee.py`; modifiche a `mappe/board.gd` (feritoie), `mappa.gd`, `carte/tavola_carte.gd`, `effetti/danni.gd`, `ripari.gd`, audio, scelta mappa e pianta, `partita_tattica.gd`.
-- **Test**: PROVE
+- **Test**: 47 prove automatiche su 47 senza errori e prova dei comandi 10 su 10; prova online tra due istanze sullo stesso computer su questa mappa OK; partite tra computer equilibrate; vista, coperture e partite delle altre quattro mappe identiche alla v0.62; schermate guardate da tutti i lati.
 - **Da provare**: se si capisce al volo chi e coperto in trincea, se la collina e troppo forte, FPS sui PC veri.
 - **Note/rischi**: numeri e regole scelti da Claude, voce 20 di `SOSPESI.md`. FPS su grafica integrata e online tra due PC su questa mappa NOT VERIFIED.
 

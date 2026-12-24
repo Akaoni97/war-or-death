@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Mappa Trincee (tavola LD-WAR-BNK06): nuovi `prova-luca/mappe/mappa_trincee.gd`, `mappe/trincee.gdshader`, modelli `mappe/modelli/p_*` nuovi, `effetti/dettagli_trincee.gd`, `effetti/ambiente_trincee.gd`, `effetti/texture/trincee.png`, `strumenti/trincee.py`, `strumenti/trincee_texture.py`, `strumenti/suoni_trincee.py`, `audio/effetti/passo_neve_*`, `audio/effetti/amb_vento_monte*`, `docs/CREDITI-AUDIO.md`, `tests/prova_mappa_trincee.gd`; modifiche a `mappe/board.gd`, `mappe/quota.gd`, `mappe/mappa.gd`, `carte/tavola_carte.gd`, `partita/partita_tattica.gd`, `effetti/ripari.gd`, `danni.gd`, `sangue.gd`, `audio/audio_gioco.gd`, `audio/suoni_materiali.gd`, `interfaccia/selezione_mappa.gd`, `pianta_mappa.gd`, `anteprime_mappa.gd`, `strumenti/anteprime_mappa.py`, `tests/prova_selezione_mappa.gd`, `prova_quote.gd`, `prova_mappa_favela.gd`, `prova_mappa_uffici.gd`, `CARTE.md`, `VERSIONI.md`, `carte/carte.gd` (versione), `MODIFICHE.md`, `SOSPESI.md` | `claude/trincee` | In corso | Le altre mappe restano come sono |
 
 
 ## Decisioni prese
