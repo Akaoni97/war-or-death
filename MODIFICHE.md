@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 - HUD vita/turno radio ECG (concept C)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/hud-ecg`
+- **Cosa e cambiato**: barra radio in alto con TURNO, TOCCA A operatore, TUO TURNO/TURNO NEMICO, grande numero d'ordine e coda 1-5 con icone ruolo (corrente ambra, fatti spenti con spunta, morti barrati). Placche operatori con ritratto, numero, nome, vita a segmenti, ECG animato e BPM (stabile verde, ferito rosso veloce, morto piatto e barrato), scudo, azioni LED, carte, luce calda sotto la placca scelta, esaurito spento.
+- **File/aree**: `prova-luca/interfaccia/stile.gd`, `prova-luca/partita/partita.gd`, `prova-luca/tests/prova_interfaccia.gd`
+- **Test**: prova_interfaccia ERRORI 0, prova_squadra ERRORI 0, prova_menu OK; screenshot 1280x720 guardato
+- **Da provare**: leggibilita HUD, coda turno, ECG/BPM e FPS su grafica integrata (MANUAL TEST REQUIRED)
+- **Note/rischi**: animazione HUD a circa 11 fotogrammi/s per difendere 60 FPS; file Claude apertura casse intoccati
+
 ### 2026-12-24 12:30 - Le casse si aprono con le carte che girano (v0.55)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/apertura-casse`

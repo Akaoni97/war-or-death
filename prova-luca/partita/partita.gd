@@ -407,8 +407,16 @@ func _braccio(da: Vector3) -> void:
 	for p in pieces:
 		if p.visible and p.hp > 0 and da.distance_to(p.position + Vector3(0, 1.2, 0)) < 0.1: p.lancia(); await get_tree().create_timer(Pedina.RILASCIO).timeout; return
 
+var _hud_t := 0.0
 func _process(_dt: float) -> void:
 	_respirano(_dt)
+	# ECG e LED respirano a 11 fotogrammi al secondo: vivi, senza costare i 60 FPS.
+	_hud_t += _dt
+	if _hud_t >= 0.09 and battle != null and not cover.visible:
+		_hud_t = 0.0; title.queue_redraw()
+		for c in cards: c.queue_redraw()
+	var vw := get_viewport().get_visible_rect().size.x; var tw := clampf(vw - 620.0, 440.0, 840.0)
+	if absf(title.size.x - tw) > 1.0: title.offset_left = -tw / 2; title.offset_right = tw / 2; title.offset_bottom = 76.0 * tw / 840.0
 	if not end_btn.disabled and _finito(): end_btn.queue_redraw()   # pulsa
 	info.size.x = 0   # largo quanto il testo
 	fps.text = "%d FPS" % Engine.get_frames_per_second()
@@ -445,11 +453,11 @@ const SCHEDA := Vector2(126, 178)
 
 func _build_ui() -> void:
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
-	_place(title, 0.5, 0, Rect2(-220, 0, 440, 62)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
+	_place(title, 0.5, 0, Rect2(-420, 0, 840, 76)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
 	# il suggerimento sta sopra i riquadri degli operatori
 	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
 	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.GRIGIO)
-	_place(help, 0, 0, Rect2(16, 38, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
+	_place(help, 0, 0, Rect2(16, 44, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
 	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for i in Battle.IN_SQUADRA:
@@ -468,14 +476,74 @@ func _testo_turno() -> Array: return ["TURNO " + TEAM[battle.current_team], modo
 func _testo_fine() -> Array: return ["FINE TURNO", "SPAZIO"]
 func _colore_turno() -> Color: return Stile.SQUADRA[battle.current_team if battle != null else 0]
 
+## Dati della barra radio del turno (concept C): chi tocca, numero d'ordine, coda 1-5 con stati.
+func _dati_turno() -> Dictionary:
+	var mio: bool = battle != null and battle.current_team == viewer and not battle.is_over
+	var corrente := -1; var coda: Array = []
+	if battle != null:
+		for i in Battle.IN_SQUADRA:
+			var u := battle.get_unit(Battle.numero(viewer, i))
+			var stato := "prossimo"
+			if not u.is_alive(): stato = "morto"
+			elif mio and u.id == selected: stato = "corrente"; corrente = i
+			elif not mio or u.ap <= 0: stato = "fatto" if mio else "prossimo"
+			coda.append({numero = i + 1, ruolo = u.role, stato = stato})
+	var testo := _testo_turno() if battle != null else ["", modo]
+	var chi := ""
+	if mio and selected >= 0 and battle.get_unit(selected).is_alive():
+		chi = NAMES[battle.get_unit(selected).role].to_upper()
+		if not str(testo[0]).begins_with("TURNO"): chi += " · " + str(testo[0])
+	return {round = battle.round_number if battle != null else 0, mio = mio, corrente = corrente, chi = chi, sotto = str(testo[1]), coda = coda}
+
+
+## Barra radio in alto: TURNO, TOCCA A, grande numero d'ordine, coda operatori 1-5.
 func _draw_title() -> void:
 	if battle == null: return
-	var c := _colore_turno(); var testo := _testo_turno(); var corpo := 27; var m := title.size.x / 2; Stile.fascia(title, Rect2(0, -2, title.size.x, 60), c, 26.0)
-	while Stile.largo(Stile.TITOLI, testo[0], corpo) > m - 24: corpo -= 1
-	Stile.scrivi(title, Stile.TITOLI, testo[0], Vector2(44, 33), corpo, c); Stile.scrivi(title, Stile.PIANO, testo[1], Vector2(45, 51), 14, Stile.GRIGIO)
-	var n := str(battle.round_number); var su := " / %d" % round_max; var ln := Stile.largo(Stile.TITOLI, n, 34); var ls := Stile.largo(Stile.PIANO, su, 17); var x := title.size.x - 44 - ln - ls
-	title.draw_line(Vector2(m + 32, 14), Vector2(m + 32, 44), Color(1, 1, 1, 0.16), 1.0); Stile.scrivi(title, Stile.PIANO, "ROUND", Vector2(x - 66, 36), 16, Stile.GRIGIO)
-	Stile.scrivi(title, Stile.TITOLI, n, Vector2(x, 41), 34, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, su, Vector2(x + ln, 40), 17, Stile.GRIGIO)
+	var d := _dati_turno(); var k := title.size.x / 840.0
+	title.draw_set_transform(Vector2.ZERO, 0, Vector2(k, k))
+	var c: Color = Stile.AMBRA if d.mio else Stile.POCA
+	Stile.fascia(title, Rect2(0, -2, 840, 78), c, 26.0, Color(0.07, 0.08, 0.06, 0.96))
+	for x in [110.0, 228.0, 472.0, 574.0]: title.draw_line(Vector2(x, 10), Vector2(x, 66), Color(1, 1, 1, 0.14), 1.0)
+	# radio: frequenza e tacche di segnale
+	Stile.scrivi(title, Stile.PIANO, "RADIO", Vector2(24, 26), 15, Stile.KAKI, 3)
+	Stile.scrivi(title, Stile.PIANO, "FREQ 87.6", Vector2(24, 46), 15, Stile.CHIARO, 3)
+	for i in 5: title.draw_rect(Rect2(24 + i * 11, 62 - i * 3, 7, 4 + i * 3), c if i < 4 else Color(1, 1, 1, 0.25))
+	# numero del turno
+	Stile.scrivi(title, Stile.PIANO, "TURNO", Vector2(126, 26), 16, Stile.KAKI, 3)
+	Stile.scrivi(title, Stile.TITOLI, str(d.round), Vector2(126, 64), 42, Stile.CHIARO)
+	Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 42) + 6, 62), 17, Stile.GRIGIO, 3)
+	# a chi tocca
+	if d.mio:
+		Stile.scrivi(title, Stile.PIANO, "TOCCA A", Vector2(244, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, "TUO TURNO", Vector2(322, 27), 17, Stile.AMBRA, 3)
+		var chi: String = d.chi if d.chi != "" else "SCEGLI UN OPERATORE"; var corpo := 32
+		while Stile.largo(Stile.TITOLI, chi, corpo) > 216: corpo -= 1
+		Stile.scrivi(title, Stile.TITOLI, chi, Vector2(244, 58), corpo, Stile.AMBRA)
+	else:
+		Stile.scrivi(title, Stile.PIANO, "ATTENZIONE", Vector2(244, 26), 16, Stile.KAKI, 3)
+		Stile.scrivi(title, Stile.TITOLI, "TURNO NEMICO", Vector2(244, 58), 30, Stile.POCA)
+	# grande numero d'ordine dell'operatore corrente
+	var centro := Vector2(523, 38)
+	title.draw_circle(centro, 34, Color(0.10, 0.11, 0.07, 0.98)); title.draw_arc(centro, 34, 0, TAU, 40, c, 3.0, true)
+	title.draw_arc(centro, 28, 0, TAU, 36, Color(c, 0.35), 1.5, true)
+	Stile.centro(title, Stile.TITOLI, str(d.corrente + 1) if d.corrente >= 0 else "!", centro + Vector2(0, 15), 44, c)
+	# coda 1-5: corrente ambra, fatti spenti, prossimi chiari, morti barrati
+	var testata: String = "CODA ORDINI · " + d.sotto.to_upper(); var tc := 13
+	while Stile.largo(Stile.PIANO, testata, tc) > 238 and tc > 9: tc -= 1
+	Stile.scrivi(title, Stile.PIANO, testata, Vector2(590, 20), tc, Stile.KAKI, 3)
+	for i in d.coda.size():
+		var q: Dictionary = d.coda[i]; var p := Vector2(612 + i * 48, 42)
+		var col := Stile.CHIARO
+		if q.stato == "corrente":
+			title.draw_circle(p, 21, Color(Stile.AMBRA, 0.22)); title.draw_arc(p, 21, 0, TAU, 32, Stile.AMBRA, 2.5, true); col = Stile.AMBRA
+		elif q.stato == "fatto": col = Color(0.42, 0.44, 0.42)
+		elif q.stato == "morto": col = Color(0.50, 0.30, 0.28)
+		else: title.draw_arc(p, 21, 0, TAU, 32, Color(Stile.KAKI, 0.45), 1.5, true)
+		Stile.simbolo_ruolo(title, q.ruolo, p + Vector2(0, -3), 10, col)
+		Stile.centro(title, Stile.TITOLI, str(q.numero), p + Vector2(0, 19), 15, col, 3)
+		if q.stato == "morto": title.draw_line(p - Vector2(15, 15), p + Vector2(15, 15), Stile.POCA, 3.0, true)
+		if q.stato == "fatto": Stile.centro(title, Stile.PIANO, "✓", p + Vector2(14, -12), 15, Color(0.55, 0.75, 0.55), 3)
+	title.draw_set_transform(Vector2.ZERO)
+
 
 func _draw_help() -> void:
 	var y := 0.0
@@ -491,7 +559,7 @@ func _draw_end() -> void:
 
 ## Cosa mostra il riquadro di un operatore. La partita con le carte aggiunge le sue voci.
 func _scheda(u: Unit) -> Dictionary:
-	return {ruolo = u.role, squadra = u.team, numero = Battle.posto(u.id) + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = Battle.posto(u.id) == _sopra, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
+	return {ruolo = u.role, squadra = u.team, numero = Battle.posto(u.id) + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = Battle.posto(u.id) == _sopra, finito = u.is_alive() and battle.current_team == viewer and u.ap <= 0, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
 
 func _draw_card(i: int) -> void:
 	if battle != null: Stile.operatore(cards[i], cards[i].size, _scheda(battle.get_unit(Battle.numero(viewer, i))))
