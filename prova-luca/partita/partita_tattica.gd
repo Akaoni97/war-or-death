@@ -8,7 +8,8 @@ const AZZURRO := Color(0.6, 0.85, 1)
 const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover", "camera", "camera_take", "camera_shot", "camera_down", "medica", "quadro", "knife", "alarm", "react", "reacted"]
 const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro", p_lampione_m = "Lampione", p_frutta_m = "Banco della frutta",
 	p_bancarella_m = "Banco del mercato", p_serbatoio_m = "Serbatoio dell'acqua", p_mattoni_m = "Bancale di mattoni", p_frigo_rotto_m = "Frigorifero", p_moto_m = "Motorino", p_munizioni_m = "Casse di munizioni", p_carretto_m = "Carro",
-	p_cubicolo_m = "Postazione", p_ribaltata_m = "Scrivania ribaltata", p_bancone_m = "Bancone", p_banconeA_m = "Bancone", p_tavolo_m = "Tavolo riunioni", p_libreria_m = "Libreria", p_divano_m = "Divano", p_vaso_m = "Fioriera", p_schedario_m = "Schedario", p_fotocopiatrice_m = "Fotocopiatrice", p_distributore_m = "Distributore", p_scatoloni_m = "Scatoloni"}
+	p_cubicolo_m = "Postazione", p_ribaltata_m = "Scrivania ribaltata", p_bancone_m = "Bancone", p_banconeA_m = "Bancone", p_tavolo_m = "Tavolo riunioni", p_libreria_m = "Libreria", p_divano_m = "Divano", p_vaso_m = "Fioriera", p_schedario_m = "Schedario", p_fotocopiatrice_m = "Fotocopiatrice", p_distributore_m = "Distributore", p_scatoloni_m = "Scatoloni",
+	p_letto_m = "Letto", p_letto_giu_m = "Letto ribaltato", p_barella_m = "Barella", p_operatorio_m = "Tavolo operatorio", p_armadio_m = "Armadio dei farmaci", p_monitor_m = "Respiratore", p_farmaci_m = "Scaffale dei farmaci", p_banco_farmacia_m = "Banco della farmacia", p_accettazione_m = "Accettazione", p_sedie_m = "Sala d'attesa"}
 static var file := "user://opzioni.cfg"        # dove si ricorda la spiegazione gia letta; le prove lo cambiano
 var terreno := Terreno.new()
 var tasti: Array[Button] = []                  # guardia, sopprimi, benda
@@ -458,6 +459,7 @@ func _atmosfera() -> void:
 	for c in segni: segni[c].position.y = Mappa.at(c).y + 0.03   # le cornici delle casse nascono prima dei piani
 	if map is MappaFavela: var a := AmbienteFavela.new(); add_child(a); a.prepara(map)
 	if map is MappaTrincee: var a := AmbienteTrincee.new(); add_child(a); a.prepara(map)
+	if map is MappaOspedale: var a := AmbienteOspedale.new(); add_child(a); a.prepara(map)
 	super()
 
 
@@ -465,7 +467,8 @@ func _prossima_mappa() -> Array:
 	match Mappa.scelta():
 		"uffici": return ["favela", "Favela"]
 		"favela": return ["trincee", "Trincee"]
-		"trincee": return ["magazzino", "Magazzino"]
+		"trincee": return ["ospedale", "Ospedale"]
+		"ospedale": return ["magazzino", "Magazzino"]
 	return super()
 
 
@@ -478,8 +481,8 @@ func _pick(m: Vector2) -> Vector2i:
 		var h: Variant = Plane(Vector3.UP, q * Quota.MEZZO).intersects_ray(da, v)
 		if h == null: continue
 		var c := Vector2i(floori(h.x), floori(h.z))
-		if b.in_bounds(c) and b.quota(c) == q: return c
-		if b.in_bounds(c) and b.quota(c) > q and not b.ponti.has(c): return BattagliaTattica.NESSUNA   # la facciata di una casa
+		if b.in_bounds(c) and map.livello(c) == q: return c
+		if b.in_bounds(c) and map.livello(c) > q and not b.ponti.has(c): return BattagliaTattica.NESSUNA   # la facciata di una casa
 	return BattagliaTattica.NESSUNA
 
 

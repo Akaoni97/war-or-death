@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.68 - 24/12/2026 - Ospedale
+
+- **Mappa nuova, su tre piani**: corsie, sale operatorie e pronto soccorso intorno a un cortile bombardato.
+- **Primo piano**: sali da scale o macerie e domini il cortile.
+- **Tunnel**: attraversi al coperto, a metà esci nel cratere.
+- **Vetrate**: ci spari attraverso, ma non passi. E vanno in pezzi.
+- Letti, barelle e scaffali si rompono. Fuori piove.
+
 ## v0.67 - 24/12/2026 - Sopravvivenza zombie
 
 - **Modalità nuova, sotto DeathMatch**: Supermercato di notte, cinque vivi e troppi morti. Resistete 15 round, poi scappate dall'uscita.

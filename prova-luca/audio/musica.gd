@@ -4,7 +4,7 @@ extends Node
 ## effetti e voci, con fade incrociato menu->mappa, mappa->mappa e ritorno.
 ## Magazzino "Before the First Shell Falls"; Favela "Siege of the Hilltop";
 ## Uffici "Unattended Terminal"; Supermercato "Lights Off at Aisle Nine".
-## Trincee non ha ancora una canzone assegnata: fallback Magazzino.
+## Trincee e Ospedale non hanno ancora una canzone assegnata: fallback Magazzino.
 const CANZONE_MENU := "res://audio/Before_the_Iron_Gates.mp3"
 const TRACK := CANZONE_MENU
 const CANZONE_MAGAZZINO := "res://audio/Before_the_First_Shell_Falls.mp3"

@@ -4,7 +4,7 @@ extends Node3D
 ## Sbattono contro muri, oggetti e soldati, si accatastano, si addormentano e da fermi non costano niente. Un'esplosione li rimette in moto.
 ## Solo immagini: non fermano nessuno e non cambiano le regole. Usa direttamente PhysicsServer3D: un nodo per pezzo peserebbe di piu.
 
-## quanti al massimo (poi il piu vecchio lascia il posto), rimbalzo, attrito, materiale (0 legno, 1 sasso, 2 metallo), fa ombra
+## quanti al massimo (poi il piu vecchio lascia il posto), rimbalzo, attrito, materiale (0 legno, 1 sasso, 2 metallo, 3 cartone, 4 vetro), fa ombra
 const FORME := {
 	asse = {max = 80, rimbalzo = 0.18, attrito = 0.75, tipo = 0, ombra = true},
 	scheggia = {max = 100, rimbalzo = 0.15, attrito = 0.8, tipo = 0, ombra = false},
@@ -14,6 +14,7 @@ const FORME := {
 	sacco = {max = 24, rimbalzo = 0.02, attrito = 0.95, tipo = 1, ombra = true},
 	scatola = {max = 30, rimbalzo = 0.10, attrito = 0.8, tipo = 3, ombra = true},
 	piastra = {max = 24, rimbalzo = 0.25, attrito = 0.5, tipo = 2, ombra = true},
+	coccio = {max = 80, rimbalzo = 0.12, attrito = 0.6, tipo = 4, ombra = false},
 	bossolo = {max = 60, rimbalzo = 0.40, attrito = 0.5, tipo = 2, ombra = false},
 }
 signal urto(forma: String, dove: Vector3, forza: float, misura: float)   # un pezzo ha toccato qualcosa: forza in m/s
@@ -176,6 +177,7 @@ static func _mesh(forma: String) -> ArrayMesh:
 			for lato in [1, -1]:
 				for i in punte: su.append(Vector2(lato * (0.5 - r.randf_range(0.0, fondo) * (1.0 if i % 2 == 0 else 0.15)), lato * lerpf(-0.5, 0.5, i / (punte - 1.0))))
 			_estrudi(st, su)
+		"coccio": _estrudi(st, PackedVector2Array([Vector2(-0.5, -0.32), Vector2(-0.12, 0.5), Vector2(0.5, 0.14), Vector2(0.20, -0.5)]))   # scheggia di vetro
 		"lamiera":            # un quarto di fusto, con i bordi strappati
 			var n := 7; var a := []; var b := []
 			for i in n: var g := lerpf(-0.75, 0.75, i / (n - 1.0)); var x := sin(g) / sin(0.75) / 2; var y := (cos(g) - cos(0.75)) / (1 - cos(0.75)) - 0.5; a.append(Vector3(x, y, -0.5 + r.randf_range(0, 0.16))); b.append(Vector3(x, y, 0.5 - r.randf_range(0, 0.28)))

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 23:45 - Ospedale (v0.68)
+- **Chi**: Claude per Nicholas.
+- **PR/commit**: branch `claude/mappa-ospedale`, unito su `main`.
+- **Cosa e cambiato**: sesta mappa, Ospedale 24x16 dalla tavola di Nicholas (LD-WAR-OSP05), su tre piani: corsie, atrio con accettazione, pronto soccorso, terapia intensiva e farmacia a terra; quattro sale operatorie al primo piano, con ballatoio, da cui si sale con le scale o sulle macerie di un crollo; un tunnel sotto il cortile, aperto a meta da un cratere. Nel cortile tenda da campo, ambulanza e sacchi. Dieci mobili nuovi si rompono a pezzi, le vetrate scoppiano dove passa il colpo, i monitor si spengono se colpiti. Pioggia solo nel cortile, lampi morbidi col tuono dopo, neon che cedono, corridoi che risuonano. Nessuna regola nuova: valgono quelle di Favela e Trincee.
+- **File/aree**: nuovi `mappe/mappa_ospedale.gd`, `muratura_ospedale.gd`, `ospedale.gdshader`, 16 modelli `p_*`, `effetti/ambiente_ospedale.gd`, `dettagli_ospedale.gd`, `vetrate.gd`, `strumenti/ospedale*.py`, `suoni_ospedale.py`, 8 suoni, `tests/prova_mappa_ospedale.gd`; modifiche a `mappe/board.gd` (`muri_su`: muri che poggiano sul primo piano), `mappa.gd` (`livello`, `piede`), `carte/tavola_carte.gd`, `effetti/danni.gd` (segnali `traccia` e `scoppiato`), `ripari.gd`, `rottami.gd`, audio, scelta mappa e pianta, `partita_tattica.gd`.
+- **Test**: 54 prove automatiche su 54, compresa quella dei comandi (10 su 10); online tra due istanze sullo stesso computer OK; 40 partite tra computer finite tutte, 17 a 23, primo sparo al round 2; costo del disegno alla pari col Magazzino; schermate da ogni lato, confronto col Magazzino, vetri e lampo guardati in video.
+- **Da provare**: se tunnel e primo piano si capiscono al volo, i suoni a orecchio, FPS sui PC veri.
+- **Note/rischi**: scelte di Claude da confermare nella voce 24 di `SOSPESI.md`. Croce verde al posto della croce rossa: quel simbolo e protetto dalla Convenzione di Ginevra e nei giochi viene contestato. Manca la canzone: suona quella del Magazzino. FPS su grafica integrata, suoni ascoltati e online tra due PC NOT VERIFIED.
+
 ### 2026-12-24 22:00 - Sopravvivenza zombie (v0.67)
 - **Chi**: Claude per Luca.
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.

@@ -22,7 +22,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
-**Piani alti** (v0.62, scelta di Nicholas, in prova; Favela e Trincee, numeri in `mappe/quota.gd`)
+**Piani alti** (v0.62, scelta di Nicholas, in prova; Favela, Trincee e Ospedale, numeri in `mappe/quota.gd`)
 
 - **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
 - **Da lassù si vede oltre** muri e baracche, ma non proprio sotto la propria grondaia.
@@ -36,6 +36,13 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - **Feritoie e finestre**: la vista e i colpi passano, i soldati no. Riparano chi ci sta dietro, da tutte e due le parti. Coltello, cure ed esplosioni non passano.
 - **Filo spinato**: non si attraversa, ma non ferma vista e colpi e non ripara.
 - Rocce alte, cannone, tronchi, massi e cavalli di frisia non si rompono. Carro e casse di munizioni si; le munizioni non esplodono.
+
+**Ospedale** (v0.68, in prova: nessuna regola nuova, solo quelle qui sopra)
+
+- **Primo piano**: ci si sale dalle scale o dalle macerie di un crollo. Valgono le regole dei piani alti.
+- **Tunnel**: è una trincea che passa sotto il cortile. Si entra e si esce dai gradini ai due capi e dal cratere a metà.
+- **Vetrate**: sono feritoie. Si vede e si spara, non si passa. Il vetro va in pezzi, ma per le regole non cambia niente.
+- Letti, barelle, tavoli operatori, vetrine, scaffali, banconi, monitor e sedie si rompono. Tenda, ambulanza, ascensore e pilastri no.
 
 **Vista in avanti** (v0.39, scelta di Luca, in prova)
 

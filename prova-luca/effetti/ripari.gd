@@ -5,12 +5,15 @@ extends RefCounted
 
 const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra", p_frutta_m = "asse",
 	p_cubicolo_m = "asse", p_ribaltata_m = "asse", p_bancone_m = "asse", p_banconeA_m = "asse", p_tavolo_m = "asse", p_libreria_m = "asse", p_divano_m = "asse", p_vaso_m = "scheggia", p_schedario_m = "piastra", p_fotocopiatrice_m = "piastra", p_distributore_m = "piastra", p_scatoloni_m = "scatola",
-	p_bancarella_m = "asse", p_serbatoio_m = "piastra", p_mattoni_m = "asse", p_frigo_rotto_m = "piastra", p_moto_m = "piastra", p_munizioni_m = "asse", p_carretto_m = "asse"}   # cosa vola via
+	p_bancarella_m = "asse", p_serbatoio_m = "piastra", p_mattoni_m = "asse", p_frigo_rotto_m = "piastra", p_moto_m = "piastra", p_munizioni_m = "asse", p_carretto_m = "asse",
+	p_letto_m = "piastra", p_letto_giu_m = "piastra", p_barella_m = "piastra", p_operatorio_m = "piastra", p_armadio_m = "scheggia", p_monitor_m = "piastra", p_farmaci_m = "scatola", p_banco_farmacia_m = "asse", p_accettazione_m = "asse", p_sedie_m = "piastra"}   # cosa vola via
 ## I mobili degli uffici cedono tutti allo stesso modo. Per ognuno: altezza, quanto pende al secondo stadio, da che parte.
 const UFFICIO := {p_cubicolo_m = [0.78, 0.10, Vector3.RIGHT], p_ribaltata_m = [0.62, 0.22, Vector3.LEFT], p_bancone_m = [0.69, 0.10, Vector3.BACK], p_banconeA_m = [0.69, 0.08, Vector3.BACK], p_tavolo_m = [0.48, 0.20, Vector3.BACK], p_libreria_m = [1.20, 0.13, Vector3.BACK],
 	p_divano_m = [0.55, 0.10, Vector3.BACK], p_vaso_m = [0.90, 0.05, Vector3.RIGHT], p_schedario_m = [1.18, 0.10, Vector3.BACK], p_fotocopiatrice_m = [0.72, 0.13, Vector3.BACK], p_distributore_m = [1.22, 0.12, Vector3.BACK], p_scatoloni_m = [0.80, 0.0, Vector3.BACK],
 	p_bancarella_m = [1.18, 0.10, Vector3.BACK], p_serbatoio_m = [0.89, 0.12, Vector3.RIGHT], p_mattoni_m = [0.78, 0.0, Vector3.BACK], p_frigo_rotto_m = [1.20, 0.14, Vector3.LEFT], p_moto_m = [0.80, 0.35, Vector3.RIGHT],
-	p_munizioni_m = [0.64, 0.12, Vector3.BACK], p_carretto_m = [0.80, 0.14, Vector3.BACK]}
+	p_munizioni_m = [0.64, 0.12, Vector3.BACK], p_carretto_m = [0.80, 0.14, Vector3.BACK],
+	p_letto_m = [0.62, 0.11, Vector3.BACK], p_letto_giu_m = [0.92, 0.16, Vector3.RIGHT], p_barella_m = [0.60, 0.16, Vector3.BACK], p_operatorio_m = [0.62, 0.12, Vector3.RIGHT], p_armadio_m = [1.17, 0.12, Vector3.BACK], p_monitor_m = [1.05, 0.13, Vector3.RIGHT],
+	p_farmaci_m = [1.20, 0.12, Vector3.BACK], p_banco_farmacia_m = [0.70, 0.10, Vector3.RIGHT], p_accettazione_m = [0.70, 0.10, Vector3.BACK], p_sedie_m = [0.58, 0.14, Vector3.RIGHT]}
 const NASTRO := Color(0.6, 0.5, 0.34)       # le fascette dei cartoni: seguono la scatola, non volano da sole
 
 static var _smontati := {}    # modello -> {box: Array[AABB], colore: Array[Color], di: vertice -> pezzo, dati}

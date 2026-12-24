@@ -12,6 +12,7 @@ func _init() -> void:
 	assert(musica.canzone_per_mappa("uffici") == "res://audio/Unattended_Terminal.mp3", "Uffici Terminal")
 	assert(musica.canzone_per_mappa("supermercato") == "res://audio/Lights_Off_at_Aisle_Nine.mp3", "Supermercato Lights")
 	assert(musica.canzone_per_mappa("trincee") == musica.CANZONE_MAGAZZINO, "Trincee fallback Magazzino dichiarato")
+	assert(musica.canzone_per_mappa("ospedale") == musica.CANZONE_MAGAZZINO, "Ospedale fallback Magazzino dichiarato")
 	var file_vecchio: String = Mappa.file
 	Mappa.file = "user://prova_canzoni_mappe.cfg"
 	Mappa.imposta_scelta("favela")

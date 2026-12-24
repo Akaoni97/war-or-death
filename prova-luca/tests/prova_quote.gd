@@ -8,7 +8,7 @@ func ok(n: String, v: bool) -> void:
 	if not v: bad += 1
 
 func _init() -> void:
-	_banco(); _feritoia(); _trincea(); _simmetria(MappaFavela.new()); _simmetria(MappaTrincee.new()); _in_piano(); print("ERRORI ", bad); quit(bad)
+	_banco(); _feritoia(); _trincea(); _simmetria(MappaFavela.new()); _simmetria(MappaTrincee.new()); _simmetria(MappaOspedale.new()); _in_piano(); print("ERRORI ", bad); quit(bad)
 
 func _v(x: int, y: int) -> Vector2i: return Vector2i(x, y)
 

@@ -26,9 +26,10 @@ func _init() -> void:
 		var s := armi._campione("raffica_%s_1" % SuoniArmi.NOMI[r]).get_length(); var ultimo: float = (q[0] - 1) * q[1]
 		ok("raffica %s: %.2f s, ultimo colpo a %.2f" % [SuoniArmi.NOMI[r], s, ultimo], s > ultimo + 0.2 and s < ultimo + 0.6)
 	# chi spara: un suono per attacco, l'eco del posto, e chi non si vede si sente solo da lontano
-	for caso in [["Magazzino", "capannone"], ["Uffici", "uffici"], ["Supermercato", "sala"], ["Favela", "strada"], ["Trincee", "monte"]]:
+	for caso in [["Magazzino", "capannone"], ["Uffici", "uffici"], ["Supermercato", "sala"], ["Favela", "strada"], ["Trincee", "monte"], ["Ospedale", "uffici"]]:
 		ag.imposta_mappa(caso[0]); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(0.5, 0, 0.5), la)
 		ok("eco in %s" % caso[0], armi.suonati[0].begins_with("sparo_cecchino_") and armi.suonati[1] == "coda_cecchino_" + caso[1])
+	ag.imposta_mappa("Ospedale"); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(11.5, 0, 5.5), la); ok("nel cortile dell'ospedale l'eco e aperta", armi.suonati[1] == "coda_cecchino_strada")
 	ag.imposta_mappa("Magazzino"); armi.suonati.clear(); ag.sparo(Unit.Role.HEAVY, qui, la, true, 6, 0.08); ok("la raffica e un suono solo", armi.suonati.size() == 1 and armi.suonati[0].begins_with("raffica_pesante_")); await create_timer(0.55).timeout; ok("poi l'eco", "coda_pesante_capannone" in armi.suonati)
 	armi.suonati.clear(); ag.sparo(Unit.Role.HEAVY, qui, la, false, 6, 0.08); ok("chi non si vede: colpo sordo, senza direzione", armi.suonati == (["raffica_pesante_lontano"] as Array[String]) and armi._lettori.filter(func(p: AudioStreamPlayer) -> bool: return p.playing and p.stream == armi._campione("raffica_pesante_lontano")).all(func(p: AudioStreamPlayer) -> bool: return p.bus == &"Effetti"))
 	armi.suonati.clear(); ag.sparo(Unit.Role.MEDIC, qui, la, true, 1, 0.1, true); ok("arma speciale: la sua voce", armi.suonati[0].begins_with("sparo_speciale_"))

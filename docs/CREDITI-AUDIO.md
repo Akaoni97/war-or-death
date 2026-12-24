@@ -167,6 +167,10 @@ https://opengameart.org/content/50-rpg-sound-effects
 
 `passo_neve_1..3` e `amb_vento_monte` (26 s, si richiude da solo): creati da zero con `prova-luca/strumenti/suoni_trincee.py`, nessun campione esterno.
 
+## Ospedale 24/12/2026 (v0.68)
+
+`mat_coccio_1..3` (schegge di vetro), `mat_bip` e `mat_monitor_piatto` (monitor), `amb_ospedale` (corridoi vuoti, 28 s, si richiude da solo), `amb_interfono` (annunci rotti), `amb_carrello` (barella lontana): creati da zero con `prova-luca/strumenti/suoni_ospedale.py`, nessun campione esterno.
+
 ## Spari, ricariche e voci 24/12/2026 (v0.66, richiesta Nicholas)
 
 Spari, ricariche, grida e voci inglesi sono registrazioni vere: niente sintesi. **Le voci italiane sono create** (scelta di Nicholas del 24/12/2026,
