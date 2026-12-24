@@ -48,7 +48,7 @@ func _run() -> void:
 	var forme := {}; var mi := 9.0; var ma := 0.0; s.pulisci()
 	for i in 30: s.cade(Mappa.at(Vector2i(12, 10)), Vector3.ZERO, 0.0, 3, ["precisa", "pesante", "carabina"][i % 3])
 	for k in s.segni.values(): if k.quale in Sangue.T.pozze: forme[k.quale] = true; mi = minf(mi, k.mis.x); ma = maxf(ma, k.mis.x)
-	ok("pozze di tante forme e misure", forme.size() == 5 and ma > mi * 2.5, [forme.size(), mi, ma])
+	ok("pozze di tante forme e misure", forme.size() == 6 and ma > mi * 2.5, [forme.size(), mi, ma])
 	for visto in [true, false]:
 		s.pulisci(); var v: Pedina = g.pieces[8]; metti(8, Vector2i(12, 7), visto); v.corpo = null; v.posa = "ready"; v._muore("precisa", Vector3.RIGHT, [] as Array[AABB]); s.sgorga(v, "precisa", 3)
 		for i in 60: v._passo(1.0 / 30); s._process(1.0 / 30)
@@ -61,7 +61,7 @@ func _run() -> void:
 	# impronte: solo dopo la pozza, poi finiscono
 	s.pulisci(); passi(1, [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7)]); ok("senza pozza niente impronte", s.macchie == 0)
 	s.cade(Mappa.at(Vector2i(11, 7)), Vector3.ZERO, 0.0, 3); s._ora = 8.0; passi(1, [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7), Vector2i(12, 7), Vector2i(13, 7), Vector2i(14, 7), Vector2i(15, 7), Vector2i(16, 7), Vector2i(17, 7), Vector2i(18, 7), Vector2i(19, 7)])
-	var orme := punti(14).size() + punti(15).size(); ok("impronte dopo la pozza, poi si puliscono", orme >= 6 and orme <= Sangue.PASSI_SPORCHI, orme)
+	var orme := punti(Sangue.T.suole[0]).size() + punti(Sangue.T.suole[1]).size(); ok("impronte dopo la pozza, poi si puliscono", orme >= 6 and orme <= Sangue.PASSI_SPORCHI, orme)
 	s.pulisci(); s.ferite[1] = 1.0; passi(1, [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7)]); ok("il ferito lascia gocce", s.macchie > 4, s.macchie)
 	for i in 6: passi(1, [Vector2i(9, 7), Vector2i(10, 7)])
 	var prima := s.macchie; passi(1, [Vector2i(9, 7), Vector2i(10, 7)]); ok("poi smette", s.macchie == prima)

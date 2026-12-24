@@ -5,16 +5,16 @@ extends Node3D
 ## Ogni macchia ricorda quali squadre possono vederla. Tutte insieme sono un disegno solo; le gocce in volo un altro. Texture: strumenti/sangue_texture.py
 
 const GRANDI := 140           # pozze e schizzi: le ultime a sparire
-const PICCOLE := 1300
-const VOLO := 220
+const PICCOLE := 2200         # si disegnano prima: una pozza copre le gocce che raggiunge
+const VOLO := 300
 const PESO := 9.0
-const T := {ventaglio = 0, stretto = 1, pozza = 2, raggiera = 3, tonde = [4, 5, 6, 7], oblique = [8, 9], strisci = [10, 11], colate = [12, 13], suole = [14, 15], pioggia = 16, pioggia_dritta = [17, 18], pozze = [2, 20, 21, 22, 23]}
+const T := {ventaglio = [0, 8], stretto = [1, 9], raggiera = [3, 10], pozze = [2, 4, 5, 6, 7, 11], colate = [12, 13, 14, 15], suole = [16, 17], pioggia = [18, 21], pioggia_dritta = [19, 20], ferme = [28, 31], tonde = [32, 37], oblique = [38, 45], strisci = [46, 51]}   # da ferme in poi: primo e ultimo
 ## Il colpo secondo l'arma. gocce: in tutta la raffica. apre: quanto si allargano. forte: velocita. schizzo: lunghezza e larghezza di quello che resta a terra.
 const ARMA := {
-	leggera = {gocce = 54, apre = 0.24, forte = 4.4, schizzo = Vector2(1.35, 1.0), largo = true},
-	pesante = {gocce = 74, apre = 0.42, forte = 4.0, schizzo = Vector2(1.35, 1.3), largo = true},
-	precisa = {gocce = 60, apre = 0.10, forte = 6.6, schizzo = Vector2(2.15, 1.2), largo = false},
-	carabina = {gocce = 44, apre = 0.19, forte = 4.0, schizzo = Vector2(1.10, 0.85), largo = true}}
+	leggera = {gocce = 70, apre = 0.24, forte = 4.4, schizzo = Vector2(1.35, 1.0), largo = true},
+	pesante = {gocce = 92, apre = 0.42, forte = 4.0, schizzo = Vector2(1.35, 1.3), largo = true},
+	precisa = {gocce = 78, apre = 0.10, forte = 6.6, schizzo = Vector2(2.15, 1.2), largo = false},
+	carabina = {gocce = 58, apre = 0.19, forte = 4.0, schizzo = Vector2(1.10, 0.85), largo = true}}
 ## Quanto e larga la pozza sotto chi muore, da a, e quanto spesso ne ha altre accanto.
 const POZZE := {precisa = {da = 1.15, a = 2.35, altre = 0.30}, pesante = {da = 1.30, a = 2.60, altre = 0.60}, leggera = {da = 0.95, a = 2.10, altre = 0.45}, carabina = {da = 0.75, a = 1.70, altre = 0.35}, scoppio = {da = 0.85, a = 2.10, altre = 0.70}, sfinito = {da = 1.20, a = 2.20, altre = 0.25}}
 const SGORGA := {precisa = 1.25, pesante = 1.0, leggera = 0.8, carabina = 0.65, scoppio = 0.8, sfinito = 0.35}
@@ -44,10 +44,10 @@ func prepara(m: Mappa, danni: Danni) -> void:
 	mappa = m; _c.randomize(); add_to_group("sangue"); _muri = Danni.muri_di(m)
 	_cose = danni._cose if danni != null else Danni.cose_di(m)
 	_mat = ShaderMaterial.new(); _mat.shader = preload("res://effetti/sangue.gdshader"); _mat.render_priority = -1
-	_mat.set_shader_parameter("disegno", preload("res://effetti/texture/sangue.png")); _mat.set_shader_parameter("fog_map", m.fog_tex); _mat.set_shader_parameter("map_size", Vector2(m.dimensione))
+	_mat.set_shader_parameter("disegno", preload("res://effetti/texture/sangue.png")); _mat.set_shader_parameter("grana", preload("res://effetti/texture/sangue_grana.png")); _mat.set_shader_parameter("fog_map", m.fog_tex); _mat.set_shader_parameter("map_size", Vector2(m.dimensione))
 	_mm = _tanti(Effetti._q(), GRANDI + PICCOLE, _mat, true)
 	var s := SphereMesh.new(); s.radius = 0.5; s.height = 1.0; s.radial_segments = 7; s.rings = 4
-	var g := StandardMaterial3D.new(); g.albedo_color = Color(0.42, 0.035, 0.03); g.roughness = 0.22; g.emission_enabled = true; g.emission = Color(0.20, 0.008, 0.006); g.emission_energy_multiplier = 0.6   # in ombra non diventano nere
+	var g := StandardMaterial3D.new(); g.albedo_color = Color(0.26, 0.014, 0.011); g.roughness = 0.18; g.emission_enabled = true; g.emission = Color(0.13, 0.005, 0.004); g.emission_energy_multiplier = 0.6   # in ombra non diventano nere
 	_vm = _tanti(s, VOLO, g, false)
 	if danni != null: danni.ceduto.connect(func(_n: String, dove: Vector3, _giu: bool) -> void: _cede(dove))
 	pulisci(); aggiorna()
@@ -89,13 +89,17 @@ func colpo(p: Vector3, dir: Vector3, arma: String, quota: float, forza: float, u
 	if not cieco: for i in int(ceilf(5 * quota)): _goccia(p - dir * 0.12, -dir * _c.randf_range(0.5, 2.0) + lato * _c.randfn(0, 0.7) + Vector3.UP * _c.randf_range(0.2, 1.3), _raggio() * 0.8, intorno, chi)   # poco torna verso chi spara
 	for i in int(ceilf(3 * quota)): _goccia(p + Vector3(_c.randfn(0, 0.09), -0.1, _c.randfn(0, 0.09)), Vector3(_c.randfn(0, 0.15), 0, _c.randfn(0, 0.15)), _c.randf_range(0.014, 0.022), intorno, chi)
 	if not ultimo: return
-	if cieco: _grande(Vector3(p.x, 0, p.z), Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), T.raggiera, Vector2(1.0, 1.0) * m, 0.12, 0.8, chi, 0.36); return
+	if cieco: _grande(Vector3(p.x, 0, p.z), Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.raggiera), Vector2(1.0, 1.0) * m, 0.12, 0.8, chi, 0.36); return
 	var lungo: float = a.schizzo.x * m * _c.randf_range(0.9, 1.12); var giro := dir.rotated(Vector3.UP, _c.randfn(0, 0.05)); var terra := Vector3(p.x, 0.06, p.z)
 	var alto := Vector3(p.x, Mappa.WALL_H * 0.72, p.z); var muro := Danni.tra(alto, alto + dir * 2.1, intorno[0], intorno[1])
 	if not muro.is_empty() and absf(muro.normale.y) < 0.4: _sul_muro(muro, chi)
 	var o := Danni.tra(terra, terra + giro * (0.35 + lungo), intorno[0], intorno[1]); var spazio := INF if o.is_empty() else Vector2(o.pos.x - p.x, o.pos.z - p.z).length() - 0.04
 	var inizio := minf(0.35, spazio * 0.25); lungo = minf(lungo, spazio - inizio)
-	if lungo > 0.35: _grande(Vector3(p.x, 0, p.z) + giro * (inizio + lungo * 0.5), giro, T.ventaglio if a.largo else T.stretto, Vector2(lungo * 1.04, minf(lungo, 1.45) * a.schizzo.y), 0.16, 0.95, chi, 0.24)
+	# la nebbia fine arriva piu in la e si posa per ultima
+	for i in 3:
+		var q := Vector3(p.x, 0, p.z) + giro * (inizio + lungo * _c.randf_range(0.35, 1.15)) + lato * _c.randfn(0, 0.10 + a.apre * 0.5)
+		if q.distance_to(Vector3(p.x, 0, p.z)) < spazio - 0.2: _piccola(q, Vector3.UP, giro, _uno(T.pioggia_dritta), Vector2.ONE * _c.randf_range(0.42, 0.75), 0.10, 0.75, chi, 0.34)
+	if lungo > 0.35: _grande(Vector3(p.x, 0, p.z) + giro * (inizio + lungo * 0.5), giro, _uno(T.ventaglio if a.largo else T.stretto), Vector2(lungo * 1.04, minf(lungo, 1.45) * a.schizzo.y), 0.16, 0.95, chi, 0.24)
 
 
 ## Schegge, trappole, barili. centro: da dove spinge lo scoppio.
@@ -104,7 +108,8 @@ func scoppio(p: Vector3, centro: Vector3, forza: float, chi: int) -> void:
 	var via := Vector3(p.x - centro.x, 0, p.z - centro.z); via = via.normalized() if via.length() > 0.2 else Vector3.ZERO; var intorno := _vicini(p, 3.0); var q := Vector3(p.x, 0.75, p.z)
 	for i in int(lerpf(34, 62, clampf(forza, 0.0, 1.0))):
 		var g := _c.randf() * TAU; _goccia(q, (Vector3(cos(g), 0, sin(g)) * _c.randf_range(0.3, 1.0) + via * 0.9 + Vector3.UP * _c.randf_range(0.0, 0.9)) * _c.randf_range(0.6, 3.4), _raggio(), intorno, chi)
-	_grande(Vector3(p.x, 0, p.z) + via * 0.22, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), T.raggiera, Vector2(1.25, 1.25), 0.14, 0.9, chi, 0.05)
+	for i in 4: _piccola(Vector3(p.x, 0, p.z) + via * 0.3 + Vector3(_c.randfn(0, 0.28), 0, _c.randfn(0, 0.28)), Vector3.UP, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.pioggia), Vector2.ONE * _c.randf_range(0.4, 0.7), 0.10, 0.75, chi, 0.2)
+	_grande(Vector3(p.x, 0, p.z) + via * 0.22, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.raggiera), Vector2(1.25, 1.25), 0.14, 0.9, chi, 0.05)
 
 
 ## Il corpo tocca terra: da li esce la pozza, e cerca la parte libera. p: dov'e il torso. dietro: verso dove e caduto. tra: fra quanto.
@@ -178,7 +183,9 @@ func gocciola(p: Vector3, chi: int) -> void:
 
 # --- le gocce
 
-func _raggio() -> float: return clampf(0.0115 * exp(_c.randfn(0, 0.48)), 0.004, 0.032)   # tante piccole, poche grosse
+func _raggio() -> float: return clampf(0.0068 * exp(_c.randfn(0, 0.62)), 0.0025, 0.030)   # tante piccole, poche grosse
+func _uno(q: Array) -> int: return q[_c.randi() % q.size()]
+func _fra(q: Array) -> int: return _c.randi_range(q[0], q[1])
 
 
 ## Dove arriva si sa subito: in volo non serve cercare ostacoli a ogni fotogramma.
@@ -195,9 +202,9 @@ func _goccia(p: Vector3, v: Vector3, r: float, intorno: Array, chi: int, fra := 
 	if qui.x < 0.0 or qui.z < 0.0 or qui.x > mappa.dimensione.x or qui.z > mappa.dimensione.y: return
 	# di striscio si allunga, dall'alto resta tonda: come succede davvero
 	var forte := arriva.length(); var taglio := clampf(absf(arriva.dot(n)) / maxf(forte, 0.01), 0.16, 1.0); var largo := r * lerpf(2.6, 4.2, clampf(forte / 6.0, 0.0, 1.0)); var lungo := minf(1.0 / taglio, 5.0); var quale: int; var mis: Vector2
-	if lungo < 1.35: quale = T.tonde[0] if forte < 2.6 else T.tonde[_c.randi_range(1, 3)]; mis = Vector2(largo * 1.5, largo * 1.5)
-	elif lungo < 2.9: quale = T.oblique[_c.randi() % 2]; mis = Vector2(largo * lungo * 1.55, largo * 1.35)
-	else: quale = T.strisci[_c.randi() % 2]; mis = Vector2(largo * lungo * 1.55, largo * 1.30)
+	if lungo < 1.35: quale = _fra(T.ferme if forte < 2.6 else T.tonde); mis = Vector2(largo * 1.5, largo * 1.5)
+	elif lungo < 2.9: quale = _fra(T.oblique); mis = Vector2(largo * lungo * 1.55, largo * 1.35)
+	else: quale = _fra(T.strisci); mis = Vector2(largo * lungo * 1.55, largo * 1.30)
 	_piccola(qui, n, arriva if lungo >= 1.35 else Vector3(_c.randfn(0, 1), _c.randfn(0, 1), _c.randfn(0, 1)), quale, mis, 0.07, 1.0, chi, fra + fine, dove.get("nodo"))
 	if _volo.size() < VOLO and forte > 1.0: _volo.append({p = p, v = v, da = _ora + fra, dura = fine, r = r}); set_process(true)
 
@@ -217,13 +224,13 @@ func ingombri(p: Vector3) -> Array[AABB]:
 
 func _metti(i: int, p: Vector3, n: Vector3, verso: Vector3, quale: int, mis: Vector2, dura: float, piena: float, chi: int, fra: float, su: Variant) -> void:
 	var x := verso - n * verso.dot(n); x = x.normalized() if x.length() > 0.001 else (Vector3.RIGHT if absf(n.y) > 0.8 else Vector3.UP.cross(n).normalized())
-	_mm.set_instance_transform(i, Transform3D(Basis(x * mis.x, n.cross(x) * mis.y, n), p + n * (0.011 + 0.0012 * (float(i) / (GRANDI + PICCOLE))))); _mm.set_instance_custom_data(i, Color(quale + 32 * chi, _ora + fra, dura, piena))
+	_mm.set_instance_transform(i, Transform3D(Basis(x * mis.x, n.cross(x) * mis.y, n), p + n * (0.011 + 0.0012 * (float(i) / (GRANDI + PICCOLE))))); _mm.set_instance_custom_data(i, Color(quale + 64 * chi + (256 if quale not in T.suole and _c.randf() < 0.5 else 0), _ora + fra, dura, piena))
 	segni[i] = {p = p, n = n, quale = quale, su = su, mis = mis}
-	macchie += 1; _mm.visible_instance_count = GRANDI + mini(_np, PICCOLE); set_process(true)
+	macchie += 1; _mm.visible_instance_count = PICCOLE + mini(_ng, GRANDI); set_process(true)
 
 
 func _piccola(p: Vector3, n: Vector3, verso: Vector3, quale: int, mis: Vector2, dura: float, piena: float, chi: int, fra := 0.0, su: Variant = null) -> void:
-	_np += 1; _metti(GRANDI + (_np - 1) % PICCOLE, p, n, verso, quale, mis, dura, piena, chi, fra, su)
+	_np += 1; _metti((_np - 1) % PICCOLE, p, n, verso, quale, mis, dura, piena, chi, fra, su)
 
 
 ## A terra. Si stringe se di lato c'e un muro.
@@ -233,8 +240,8 @@ func _grande(p: Vector3, verso: Vector3, quale: int, mis: Vector2, dura: float, 
 		for s: float in [1.0, -1.0]:
 			var o := Danni.tra(c, c + lato * s * mis.y * 0.36, intorno[0], intorno[1])
 			if not o.is_empty(): mis.y = maxf(0.25, minf(mis.y, c.distance_to(o.pos) / 0.36))
-		if quale == T.raggiera: mis = Vector2.ONE * minf(mis.x, mis.y)
-	_ng += 1; _metti((_ng - 1) % GRANDI, p, Vector3.UP, verso, quale, mis, dura, piena, chi, fra, null)
+		if quale in T.raggiera: mis = Vector2.ONE * minf(mis.x, mis.y)
+	_ng += 1; _metti(PICCOLE + (_ng - 1) % GRANDI, p, Vector3.UP, verso, quale, mis, dura, piena, chi, fra, null)
 
 
 ## Lo schizzo alle spalle: resta dentro il muro e cola con calma.
@@ -246,7 +253,7 @@ func _sul_muro(o: Dictionary, chi: int) -> void:
 	var x := Vector3.UP.cross(n).normalized()
 	for s: float in [1.0, -1.0]:
 		var q := p + x * s * g * 0.22 + n * 0.1; if Danni.tra(q, q - n * 0.2, _muri, _cose).is_empty(): p -= x * s * g * 0.2
-	_piccola(p, n, x, T.colate[_c.randi() % 2], Vector2(g, g), 5.0, 1.0, chi, 0.1, o.nodo)
+	_piccola(p, n, x, _uno(T.colate), Vector2(g, g), 5.0, 1.0, chi, 0.1, o.nodo)
 
 
 ## Sposta la pozza verso la parte libera.

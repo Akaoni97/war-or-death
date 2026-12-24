@@ -3,27 +3,28 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5pfisno8uv8h"
-path="res://.godot/imported/sangue.png-3bdef9d5a94787c5cbea14120e31b4ac.ctex"
+path.s3tc="res://.godot/imported/sangue.png-3bdef9d5a94787c5cbea14120e31b4ac.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://effetti/texture/sangue.png"
-dest_files=["res://.godot/imported/sangue.png-3bdef9d5a94787c5cbea14120e31b4ac.ctex"]
+dest_files=["res://.godot/imported/sangue.png-3bdef9d5a94787c5cbea14120e31b4ac.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
+compress/normal_map=2
+compress/channel_pack=1
 mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
