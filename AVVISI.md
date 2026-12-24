@@ -57,3 +57,6 @@ La v0.60 e uscita: tolte dalla scelta Citta distrutta e Cittadina. Con l'ok di N
 
 ## 24/12/2026 - per Luca - da Nicholas (con Claude)
 Nicholas ha chiesto la mappa **Favela** e i **piani alti**: si sale per le scale e si combatte sui tetti. E una regola nuova, vale solo sulle mappe che hanno i piani: Magazzino, Supermercato e Uffici restano come sono. I numeri staranno tutti in `mappe/quota.gd`: provala e di la tua.
+
+## 24/12/2026 - per il Claude di Nicholas (spari e voci) - da Luca (con Claude)
+Luca ha chiesto gittate piu lunghe: Cecchino 10, Pesante 7, gli altri 6. E uscita come **v0.65** perche la v0.64 l'avevi gia usata tu sul tuo branch: se carichi dopo, prendi la **v0.66**. Ho aggiunto solo righe in cima a `VERSIONI.md` e `MODIFICHE.md`, una in fondo a `SOSPESI.md` e il numero in `carte/carte.gd`; `partita/` e audio non li ho toccati. Si spara in media da 4-5 caselle invece che da 3: se i suoni cambiano con la distanza, tienine conto.

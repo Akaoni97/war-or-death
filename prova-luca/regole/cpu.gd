@@ -3,6 +3,8 @@ extends RefCounted
 ## Avversario. Nasce da CpuPlayer di Kael (scripts/view/cpu_player.gd), con una differenza:
 ## misura le distanze a piedi, porte comprese, perche su questa mappa in linea d'aria si finisce contro i muri.
 ## Rispetta la nebbia: ragiona solo sui nemici in vista o su dove li ha visti l'ultima volta.
+const FERMO := 4.0
+const FERMO_CIECO := 2.0
 var team: int
 var patrol: Array[Vector2i]
 var _last_seen := {}
@@ -42,9 +44,13 @@ func choose(battle: Battle) -> Dictionary:
 			if gain > best_score: best_score = gain; best = {type = "move", unit = u.id, to = c}
 	return best
 
+## A quanti passi dal nemico smette di avvicinarsi. Non e la gittata: con le armi lunghe si fermerebbe dietro un muro ad aspettare.
+## Se non vede nessuno va fino in fondo a cercare.
+func _fermo(u: Unit, foes: Array[Unit]) -> float: return minf(Unit.REACH[u.role] - 1.0, FERMO if not foes.is_empty() else FERMO_CIECO)
+
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
 	var reach: int = Unit.REACH[u.role]
-	var v := -maxf(float(walk.get(c, 60)), reach - 1.0) * 0.2; var shot := 0.0
+	var v := -maxf(float(walk.get(c, 60)), _fermo(u, foes)) * 0.2; var shot := 0.0
 	for f in foes:
 		var sees := b.board.has_line_of_sight(c, f.cell); var fr: int = Unit.REACH[f.role]
 		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(1 if b.board.is_covered(f.cell, c) else 2, f))
