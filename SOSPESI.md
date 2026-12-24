@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 16
+Ultimo numero usato: 18
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -17,3 +17,4 @@ Ultimo numero usato: 16
 15. [operatori] Libreria (v0.41): quali operatori nuovi, uno alla volta. Va bene 5 per squadra, senza doppioni, e il computer a caso? - i posti vuoti della griglia aspettano (Luca e Nicholas)
 16. [regole] Colpo passante, alle spalle e Medico (v0.42): vanno bene le condizioni scelte da Claude? Passante solo se il primo non e in copertura e non ha il giubbotto; alle spalle vale per tutti i ruoli; Medico +1 vita per azione - cambiano quanto durano gli scontri (Luca, dopo averci giocato)
 17. [regole] Allarme, reazione e mosse da sbloccare (v0.49): vanno bene i numeri scelti da Claude? Barra da 14, un soldato alla volta con la reazione, il computer usa solo le mosse che hai sbloccato tu. Quali mosse aggiungere dopo, e a quante vittorie? - (Luca, dopo averci giocato)
+18. [audio] Ripassata ai suoni della radio del menu (v0.59): tasti, manopole, levetta, sintonia, microfono. - "non sono male", ma si possono migliorare; lavoro da fare piu avanti, prima ci sono cose piu importanti (Nicholas)
