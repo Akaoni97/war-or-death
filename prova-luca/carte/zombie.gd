@@ -40,17 +40,17 @@ const BENDE := {Unit.Role.MEDIC: 2}   # all'inizio le ha solo il Medico
 const SANGUE := 99             # un morso non smette mai di sanguinare da solo
 const RIALZA := 2              # turni della squadra prima che un caduto si rialzi dalla parte sbagliata
 
-enum Roba { NIENTE, COLPI, BENDA, CURA, CARTA }
-## Il posto suggerisce cosa c'e. Pesi: niente, colpi, benda, cura (un kit medico), carta.
+enum Roba { NIENTE, COLPI, BENDA, CURA, CARTA, DISINFETTANTE, STECCA, VESTITO, ARMA }
+## Il posto suggerisce cosa c'e. Pesi: niente, colpi, benda, cura (un kit medico), carta, disinfettante, stecca, equipaggiamento, arma (Arsenale).
 const POSTI := {
-	cassa = {nome = "CASSA MILITARE", pesi = [0, 65, 5, 5, 25]},
-	ufficio = {nome = "SCRIVANIA", pesi = [15, 15, 60, 10, 0]},
-	registratore = {nome = "CASSA DEL NEGOZIO", pesi = [35, 20, 35, 0, 10]},
-	scaffale = {nome = "SCAFFALE", pesi = [30, 15, 35, 10, 10]},
-	cibo = {nome = "CIBO", pesi = [30, 0, 20, 50, 0]},
-	veicolo = {nome = "VEICOLO", pesi = [15, 50, 10, 0, 25]},
-	carrelli = {nome = "CARRELLI", pesi = [45, 10, 35, 10, 0]},
-	corpo = {nome = "CADAVERE", pesi = [50, 35, 15, 0, 0]}}
+	cassa = {nome = "CASSA MILITARE", pesi = [0, 53, 4, 4, 6, 0, 0, 14, 19]},
+	ufficio = {nome = "SCRIVANIA", pesi = [8, 5, 57, 8, 0, 17, 0, 5, 0]},
+	registratore = {nome = "CASSA DEL NEGOZIO", pesi = [16, 17, 25, 0, 6, 5, 5, 9, 17]},
+	scaffale = {nome = "SCAFFALE", pesi = [18, 10, 20, 5, 5, 14, 12, 9, 7]},
+	cibo = {nome = "CIBO", pesi = [20, 0, 15, 45, 0, 12, 3, 5, 0]},
+	veicolo = {nome = "VEICOLO", pesi = [8, 30, 8, 0, 8, 0, 12, 12, 22]},
+	carrelli = {nome = "CARRELLI", pesi = [28, 8, 25, 5, 0, 5, 9, 12, 8]},
+	corpo = {nome = "CADAVERE", pesi = [44, 30, 10, 0, 0, 2, 2, 8, 4]}}
 ## Carte che contro i morti non servono: qui non si trovano.
 const CARTE_VIA: Array[int] = [Carte.Id.PERFORANTE, Carte.Id.KIT]
 

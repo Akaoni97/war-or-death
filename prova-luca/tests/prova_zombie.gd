@@ -127,9 +127,9 @@ func _uscita() -> void:
 
 
 func _notti() -> void:
-	var m := MappaSupermercato.new(); m.build_rules(); var stesse := []; var vuote := 0; var finite := 0
+	var m := MappaSupermercatoZombie.new(); m.build_rules(); var stesse := []; var vuote := 0; var finite := 0
 	for sd in [3, 3, 8, 21]:
-		var b := BattagliaZombie.crea(m, TavolaCarte.da(m.board), sd, Battle.SQUAD); var c := [CpuSuperstite.new(), CpuZombie.new(sd)]; var n := 0; var storia := []
+		var b := BattagliaZombie.crea(m, m.tavola(m.board), sd, Battle.SQUAD); var c := [CpuSuperstite.new(), CpuZombie.new(sd)]; var n := 0; var storia := []
 		for p: Vector2i in Zombie.DOVE[m.nome]: if b.board.is_walkable(p) != (Zombie.DOVE[m.nome][p] == "scaffale"): vuote += 100
 		while not b.is_over and n < 4000: n += 1; var a: Dictionary = c[b.current_team].choose(b); storia.append(a); vuote += int(b.apply(a).is_empty())
 		finite += int(b.is_over); stesse.append(storia)

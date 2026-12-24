@@ -1,7 +1,7 @@
 class_name CpuZombie
 extends Cpu
 ## La testa dei morti: poca. Ognuno pensa per se: morde chi ha accanto, va verso chi vede o verso l'ultimo rumore, se no ciondola.
-## Se una barricata gli chiude la strada, la butta giu.
+## Se una barricata gli chiude la strada, la butta giu. Una vetrina e una porta come un'altra: la spacca a manate e la scavalca, se fa prima (TavolaZombie).
 
 var _caso := RandomNumberGenerator.new()    # suo: non sposta i dadi della partita
 
@@ -35,8 +35,11 @@ func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 
 
 func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
-	var passi := distances(b.board, [z.meta] as Array[Vector2i]); var qui: int = passi.get(z.cell, 999)
-	var tav := b.board as TavolaCarte
+	var tav := b.board as TavolaCarte; var tz := b._tz(); var mira: Array[Vector2i] = [z.meta]
+	var passi := distances(tav, mira) if tz == null else tz.passi_dei_morti(mira); var qui: int = passi.get(z.cell, 999)
+	if tz != null and qui < 999:
+		var vetro := finestra(b, z, passi)
+		if not vetro.is_empty(): return vetro
 	if qui == 999 and not tav.barricate.is_empty():   # la strada e sbarrata: verso le assi, e giu
 		var assi := b.sfondabili(z)
 		if not assi.is_empty(): return {type = "force", unit = z.id, to = assi[0]}
@@ -48,6 +51,16 @@ func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 		var v: int = passi.get(c, 999) * 10 + (c - z.meta).length_squared() / 40
 		if v < meno and passi.get(c, 999) < qui: meno = v; meglio = c
 	return {} if meglio == z.cell else {type = "move", unit = z.id, to = meglio}
+
+
+## La strada piu corta passa da una finestra che ha accanto? Cosa farle, se si.
+static func finestra(b: BattagliaZombie, u: UnitaCarte, passi: Dictionary) -> Dictionary:
+	var f := b.finestre_vicine(u); var qui: int = passi.get(u.cell, 999)
+	for c in f:
+		if passi.get(c, 999) + 1 + Finestre.PESO[f[c]] > qui: continue
+		if not Finestre.aperta(f[c]): return {type = "smash", unit = u.id, to = c}
+		if c in b.scavalcabili(u): return {type = "climb", unit = u.id, to = c}
+	return {}
 
 
 ## Senza un motivo si muovono poco e a caso, e una volta sola.
