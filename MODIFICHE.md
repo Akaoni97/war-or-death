@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 22:45 - Zombie: vetri, ferite e armi trovate (v0.69)
+- **Chi**: Claude per Luca (mano libera sui dettagli, idea sua).
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
+- **Cosa e cambiato**: solo la Sopravvivenza zombie. 14 finestre al Supermercato: si rompono col calcio del fucile, si ripuliscono dalle schegge, si scavalcano; con le schegge ci si taglia le braccia 3 volte su 4. Le rompe anche un colpo che ci passa, e da li entrano e mordono i morti. Ferite su testa, braccia, busto e gambe: taglio, morso o frattura, ognuna toglie qualcosa e vuole il suo rimedio. Bende, disinfettante e stecche si tengono e si passano al compagno. Si trovano piede di porco, mazza chiodata, ascia, fucile a pompa, mitraglietta silenziata, elmetto, guanti, giacca e stivali. Zaino a sinistra col corpo disegnato. Animazioni nuove per rompere, pulire, scavalcare e colpire, anche per i morti; suoni nuovi creati da zero.
+- **File/aree**: nuovi `carte/finestre.gd`, `ferite.gd`, `arsenale.gd`, `tavola_zombie.gd`, `mappe/mappa_supermercato_zombie.gd`, `effetti/finestre_vista.gd`, `gesti_zombie.gd`, `vetro_zombie.gdshader`, `operatori/pedina_superstite.gd`, `partita/partita_superstiti.gd`, `interfaccia/zaino_zombie.gd`, `strumenti/suoni_finestre.py`, suoni `audio/effetti/vetr*`, `scavalca`, `osso`, `taglio`, `ferro_*`, `audio/armi/*pompa*`, `*silenziata*`, `tests/prova_zombie_finestre.gd`, `prova_zombie_ferite.gd`. Modifiche ai file zombie gia presenti. In comune una riga sola: `_voce_arma` in `partita/partita.gd`.
+- **Test**: 55 prove su 55, comprese le due nuove (regole dei vetri, regole delle ferite) e la partita intera nella scena vera, dove ora si provano anche vetri, armi trovate, zaino e cure. Giocatore finto: 10 vittorie su 45. Schermate guardate: vetro che si rompe, pulizia, scavalco di soldati e zombie, armi in mano, zaino, regole, riepilogo. NOT VERIFIED: suoni ascoltati da una persona, fluidita su Windows.
+- **Da provare**: se le ferite danno fastidio il giusto o solo fastidio, e se vale la pena passare dalle finestre. I suoni, a orecchio.
+- **Note/rischi**: numeri di partenza in `finestre.gd`, `ferite.gd`, `arsenale.gd`; voce 25 di `SOSPESI.md`. Le finestre degli zombie non c'entrano con le vetrate dell'Ospedale: sono due cose separate.
+
 ### 2026-12-24 23:45 - Ospedale (v0.68)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/mappa-ospedale`, unito su `main`.
