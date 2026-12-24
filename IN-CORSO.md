@@ -13,7 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael per Nicholas | Online relay senza port forwarding: `relay/**`, `prova-luca/online/rete.gd`, `prova-luca/online/stanza.gd`, nuovo `prova-luca/online/relay_client.gd`, `prova-luca/tests/prova_online.gd`, nuovo `prova-luca/tests/prova_relay.gd`, `prova-luca/VERSIONI.md`, `MODIFICHE.md`, `IN-CORSO.md` | `kael/online-relay` | In corso | Codice stanza 6 caratteri, fallback ENet→relay, `RELAY_URL` vuoto = relay disattivato finche Nicholas sceglie hosting (Render gratis consigliato); nessuna iscrizione/spesa. |
+| Kael per Nicholas | Online relay senza port forwarding: `relay/**`, `prova-luca/online/rete.gd`, `prova-luca/online/stanza.gd`, nuovo `prova-luca/online/relay_client.gd`, `prova-luca/tests/prova_online.gd`, nuovo `prova-luca/tests/prova_relay.gd`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd` (solo numero versione), `MODIFICHE.md`, `IN-CORSO.md` | `kael/online-relay` | In corso | Codice stanza 6 caratteri, fallback ENet→relay, `RELAY_URL` vuoto = relay disattivato finche Nicholas sceglie hosting (Render gratis consigliato); nessuna iscrizione/spesa. |
 
 ## Decisioni prese
 
