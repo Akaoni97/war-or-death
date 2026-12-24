@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 09:10 - Soldati piu leggibili e dettagliati, sangue piu vero (v0.52)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/sangue-soldati`
+- **Cosa e cambiato**: le divise tirano al blu o al rosso, con spalle imbottite nel colore della squadra che si vedono anche dall'alto; contorno meno acceso, mimetica a macchie larghe, base sotto i piedi non piu nera. Volti diversi per ruolo (Medico, Genio ed Esploratore a viso scoperto), armi piu chiare, carabine senza silenziatore staccato, cappuccio, cappello, gomitiere e cinghie rifatti. Sangue con spessore, riflessi, grumi, alone nel cemento e asciugatura. Ritratti rifatti.
+- **File/aree**: `strumenti/man.py`, `ruoli.py`, `sdf.py`, `carte_arte.py`, `ritratti.py`, `sangue_texture.py`; `operatori/modelli/`, `operatori/ritratti/`, `operatori/pedina.gd`; `mappe/uber.gdshader`, `mappe/mappa.gd` (solo `make_material`); `effetti/sangue.gd`, `sangue.gdshader`, `texture/`
+- **Test**: tutte le prove OK, compresa quella dei comandi. Triangoli per immagine tra -10% e +15% rispetto a prima, stesse chiamate di disegno.
+- **Da provare**: se da lontano si capisce subito chi e di chi; il sangue in partita.
+- **Note/rischi**: FPS su grafica integrata NOT VERIFIED. La carta Scatto mostra ancora il soldato vecchio. Regole e numeri invariati.
+
 ### 2026-12-24 04:00 - Scene di gioco dietro al menu (v0.51)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`

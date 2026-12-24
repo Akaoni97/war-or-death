@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.52 - 24/12/2026 - soldati nuovi, sangue vero
+
+- **Soldati**: la divisa ora tira al blu o al rosso della squadra, con spalle imbottite nel suo colore. Le armi si staccano dal corpo, i volti cambiano da ruolo a ruolo, ginocchiere, gomitiere e cinghie sono rifatte.
+- **Sangue**: spesso al centro e sottile ai bordi, riflette le luci, il cemento lo assorbe e col tempo si secca e diventa scuro. Schizzi piu fini.
+- Ritratti rifatti con i soldati nuovi.
+
 ## v0.51 - 24/12/2026 - il menu combatte
 
 - Dietro al menu ora si vedono **scene di gioco**: tre operatori entrano in una stanza, i nemici sparano, cala il buio e si riparte in un'altra stanza.

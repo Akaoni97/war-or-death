@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (Nicholas) | Sangue piu realistico e soldati piu dettagliati e leggibili: `prova-luca/effetti/sangue.gd`, `effetti/sangue.gdshader`, `effetti/texture/sangue.png`, `strumenti/sangue_texture.py`, `strumenti/man.py`, `strumenti/ruoli.py`, `strumenti/ossa.py`, `strumenti/ritratti.py`, `operatori/modelli/`, `operatori/ritratti/`, `operatori/pedina.gd`, `mappe/uber.gdshader`, `mappe/mappa.gd` (solo `make_material`), `strumenti/sdf.py`, `strumenti/carte_arte.py`, prove di sangue e ruoli; alla fine `carte/carte.gd`, `VERSIONI.md` | `claude/sangue-soldati` | in corso | Richiesta di Nicholas |
 | Kael (Nicholas) | Supermercato allo standard visivo Magazzino, solo grafica/materiali/luci/dettagli e regole invariate: `prova-luca/mappe/mappa_supermercato.gd`, `prova-luca/mappe/supermercato.gdshader`, `prova-luca/effetti/ambiente_supermercato.gd`, `prova-luca/effetti/dettagli_supermercato.gd`, `prova-luca/tests/prova_mappa_supermercato.gd` | `kael/supermercato-standard` | in corso | Scelta di Nicholas 24/12; non tocca sangue/personaggi, `VERSIONI.md`, `carte/carte.gd` |
 
 

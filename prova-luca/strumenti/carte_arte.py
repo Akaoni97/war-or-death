@@ -170,6 +170,10 @@ def operatore(posa, squadra=(.02, .1, .7), mimetica=MIMETICA):
     def leggi(n, c, t="<f4"):
         nonlocal k; a = np.frombuffer(d, t, n * c, k).reshape(n, c); k += a.nbytes; return a
     v = leggi(nv, 3); r = leggi(nv, 3); c = leggi(nv, 4).copy(); uv = leggi(nv, 2); u2 = leggi(nv, 2); f = leggi(ni // 3, 3, "<i4")
+    for _ in range(2):   # il colore sta sui vertici: senza punti in piu sulla stoffa le macchie della mimetica sparirebbero
+        st = (np.floor(u2[f, 0] + .5) == 1).all(1); g = f[st]; e, dove = np.unique(np.sort(g[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1), axis=0, return_inverse=True); m = dove.reshape(-1, 3) + nv
+        v, r, c, uv, u2 = [np.r_[x, (x[e[:, 0]] + x[e[:, 1]]) / 2] for x in (v, r, c, uv, u2)]; nv = len(v)
+        f = np.r_[f[~st], np.c_[g[:, 0], m[:, 0], m[:, 2]], np.c_[m[:, 0], g[:, 1], m[:, 1]], np.c_[m[:, 2], m[:, 1], g[:, 2]], m]
     def h(i): p = np.modf(np.abs(i * np.array([.1031, .1030, .0973])))[0]; p = p + (p * (p[:, [1, 0, 2]] + 33.33)).sum(1, keepdims=True); return np.modf((p[:, 0] + p[:, 1]) * p[:, 2])[0]
     def vn(p):
         i = np.floor(p); q = p - i; q = q * q * (3 - 2 * q); s = 0

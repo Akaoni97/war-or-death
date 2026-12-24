@@ -39,9 +39,9 @@ Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruol
 | Pesante | casco d'acciaio con feritoia, corazza, mitragliatrice con nastro |
 | Cecchino | cappuccio e mantella sfrangiati, fucile lungo con ottica |
 | Genio | caschetto giallo, pala, cavo arancione |
-| Esploratore | cappello a tesa larga, telecamera sullo zaino, bretelle verde acqua |
+| Esploratore | cappello a tesa larga, telecamera sullo zaino, sciarpa chiara, occhiali scuri |
 
-La squadra si legge da base, mimetica e toppe. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
+La squadra si legge da base, divisa, spalle imbottite e toppe (materiale 6, "stoffa di squadra"). Le tinte delle divise stanno in `Mappa.make_material`; se cambiano, vanno cambiate anche in `strumenti/ritratti.py`. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
 
 Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
 
@@ -55,7 +55,7 @@ Ogni modello contiene versioni piu leggere che Godot usa da solo da lontano.
 
 Operatori e oggetti sono generati da codice, nessun asset esterno. Servono Python con `numpy`, `scikit-image` e `fast-simplification`. Da `strumenti/`:
 
-    python man.py tutti 1.4
+    python man.py tutti 1.8
     python props.py
     godot --headless --path .. -s res://strumenti/bin2res.gd -- <percorso assoluto di strumenti/out>
 
