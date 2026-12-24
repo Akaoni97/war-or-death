@@ -1,0 +1,91 @@
+extends "res://partita/partita_reazione.gd"
+## IL GIOCO: chi comincia lo decide l'intercettazione radio, e le mosse si sbloccano vincendo contro il computer.
+## Regole e numeri: carte/inizio.gd, interfaccia/carriera.gd.
+
+var sorteggio := Sorteggio.new()
+var sblocco := Sblocco.new()
+
+
+func start(vs_cpu: bool) -> void:
+	super(vs_cpu); var g := game; sblocco.visible = false
+	for t in 2: _b().sbloccate[t] = Carriera.sbloccate()
+	_refresh()
+	if not Sorteggio.attivo: return
+	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome))
+	var primo: int = await sorteggio.deciso
+	if g == game: await _comincia(primo)
+
+
+## Come si chiamano le due parti nel sorteggio.
+func _parti() -> Array: return ["LA TUA SQUADRA" if cpu != null else "SQUADRA BLU", "IL NEMICO" if cpu != null else "SQUADRA ROSSA"]
+
+
+func _comincia(primo: int) -> void:
+	var g := game; Inizio.applica(_b(), map.nome, primo); busy = false; selected = -1; _show_side(true)
+	if primo == viewer: _avvisa("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _refresh(); return
+	busy = true; _refresh()
+	if cpu == null: _menu("TURNO " + TEAM[primo], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
+	_avvisa("Comincia il nemico"); await _aspetta(1.0)
+	while g == game and not battle.is_over and battle.current_team == cpu.team:
+		var a := cpu.choose(battle); var ev := _applica(a)
+		if not ev.is_empty(): _gesto(a)
+		await _play(ev); if g != game: return
+		await _aspetta(0.12)
+	if g != game: return
+	busy = false
+	if battle.is_over: _finish()
+	else: _select_next(); _refresh()
+
+
+func _finish() -> void:
+	var g := game; super()
+	if cpu == null or battle.winner != viewer: return
+	var nuove := Carriera.vince()
+	if nuove.is_empty(): return
+	await _aspetta(2.4)   # prima il riepilogo
+	if g == game: _ag().suona("equipaggiamento"); sblocco.mostra(nuove)
+
+
+# --- pulsanti delle mosse ancora chiuse
+
+func _chiusa(id: String) -> bool: return _b() != null and not _b().sbloccate[viewer].has(id)
+
+
+func _puo_tasto(i: int) -> bool: return super(i) and (i != 0 or _b().puo_guardia(_scelto()))
+
+
+func _disegna_tasto(i: int) -> void:
+	if i == 0 and _chiusa("guardia"): _lucchetto(tasti[0], "GUARDIA", "guardia")
+	else: super(i)
+
+
+func _disegna_reagisci() -> void:
+	if _chiusa("reazione"): _lucchetto(reagisci, "REAZIONE", "reazione")
+	else: super()
+
+
+func _spiega_tasto(i: int) -> void:
+	if i == 0 and _chiusa("guardia"): _spiega_chiusa("guardia")
+	else: super(i)
+
+
+func _spiega_reagisci() -> void:
+	if _chiusa("reazione"): _spiega_chiusa("reazione")
+	else: super()
+
+
+func _spiega_chiusa(id: String) -> void:
+	var n := Carriera.mancano(id); _ag().ui_hover(); info.visible = true
+	info.text = "%s: mossa da sbloccare. %s contro il computer" % [Carriera.mossa(id).nome, "Vinci una partita" if n < 2 else "Vinci ancora %d partite" % n]
+
+
+func _lucchetto(b: Button, nome: String, id: String) -> void:
+	var n := Carriera.mancano(id); var spento := Color(0.5, 0.52, 0.55); Stile.fascia(b, Rect2(Vector2.ZERO, b.size), Color(0.3, 0.32, 0.35), 12.0)
+	Stile.centro(b, Stile.TITOLI, nome, Vector2(b.size.x / 2 + 8, 26), 14, spento); var p := Vector2(b.size.x / 2 - Stile.largo(Stile.TITOLI, nome, 14) / 2 - 5, 22)
+	b.draw_arc(p - Vector2(0, 3), 3.6, PI, TAU, 12, Stile.ORO, 1.8, true); b.draw_rect(Rect2(p - Vector2(5, 3), Vector2(10, 8)), Stile.ORO)
+	Stile.centro(b, Stile.PIANO, "%d vittori%s" % [n, "a" if n == 1 else "e"], Vector2(b.size.x / 2, 45), 12, Color(Stile.ORO, 0.9), 3)
+
+
+func _build_ui() -> void:
+	super(); ui.add_child(sorteggio); ui.add_child(sblocco)
+	sorteggio.suona = func(n: String) -> void: _ag().suona(n)

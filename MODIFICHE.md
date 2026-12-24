@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 02:00 - Chi comincia, allarme, reazione, mosse da sbloccare (v0.49)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa cambia per chi gioca**: a inizio partita un minigioco radio decide chi comincia; una barra di allarme si riempie con spari ed esplosioni e fa arrivare due casse; mossa nuova REAZIONE; GUARDIA e REAZIONE si sbloccano con la prima e la seconda vittoria contro il computer, con una finestra che le spiega. Chi giocava gia riparte con la guardia chiusa: le vittorie si contano da questa versione.
+- **Bilanciamento**: Supermercato, Citta distrutta e Cittadina pareggiate tra chi comincia e chi no (`carte/inizio.gd`, risultati in `CARTE.md`).
+- **File**: nuovi `carte/allarme.gd`, `carte/reazione.gd`, `carte/inizio.gd`, `interfaccia/sorteggio.gd`, `interfaccia/sblocco.gd`, `interfaccia/carriera.gd`, `partita/partita_allarme.gd`, `partita/partita_reazione.gd`, `partita/partita_carriera.gd` (ora e lo script di `partita.tscn`), `tests/prova_mosse.gd`; agganci in `battaglia_tattica.gd`, `unita_carte.gd`, `cpu_tattica.gd`, `partita_tattica.gd`, `partita_coop.gd`.
+- **Per chi scrive un computer nuovo**: prima di scegliere `guard` controllare `puo_guardia`, perche la mossa puo essere chiusa.
+- **Prove**: nelle prove il minigioco e saltato e le mosse sono aperte, se la prova non chiede il contrario (`Sorteggio.attivo`, `Carriera.attiva`).
+
 ### 2026-12-24 01:00 - Ultima posizione vista dei nemici, azioni accanto al nome (v0.48)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

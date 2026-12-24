@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.49 - 24/12/2026 - chi comincia, allarme, mosse da sbloccare
+
+- **Intercettazione radio**: ferma la lancetta sulla frequenza nemica. Chi va più vicino decide chi comincia.
+- **Mosse da sbloccare**: la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE (nuova, tasto F): se ti sparano rispondi al fuoco o ti butti al riparo.
+- **Allarme**: spari ed esplosioni riempiono la barra in alto. Piena: arrivano due casse.
+- **Mappe pareggiate**: nel Supermercato chi comincia ha 1 azione a soldato nel primo turno. Nella Città distrutta chi va per secondo ha 5 carte in più, nella Cittadina 4.
+
 ## v0.48 - 24/12/2026 - dove l'ho visto
 
 - **Ultima posizione vista**: se perdi di vista un nemico, resta una sagoma rossa dov'era. Dopo il suo turno diventa un punto di domanda: può essersi mosso oppure no.

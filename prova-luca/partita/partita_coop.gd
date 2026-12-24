@@ -1,4 +1,4 @@
-extends "res://partita/partita_ricordi.gd"
+extends "res://partita/partita_carriera.gd"
 ## COOPERATIVA LOCALE (Nicholas, 22/12/2026): due giocatori, una squadra, stesso PC, contro il computer.
 ## Si gioca a ruota, un soldato a testa: chi tocca sceglie un soldato che non ha ancora agito, lo usa e passa.
 ## Il computer gioca quando hanno agito tutti. A ogni round comincia l'altro, cosi si va in pari anche con un numero dispari di soldati.
@@ -20,12 +20,19 @@ func start(_vs_cpu: bool) -> void:
 	var m := get_node_or_null("/root/Musica")
 	if m != null and m.nomi.size() == 2: nomi = m.nomi
 	tocca = 0; in_campo = -1; fatti.clear()
-	super(true); _tocca_a()
+	super(true)
+	if not busy: _tocca_a()
 
 
 ## Soldati che in questo round possono ancora agire.
 func liberi() -> Array[Unit]:
 	return battle.living(viewer).filter(func(u: Unit) -> bool: return u.ap > 0 and not fatti.has(u.id))
+
+
+## Finita l'intercettazione (e il turno del nemico, se comincia lui) tocca al primo giocatore.
+func _comincia(primo: int) -> void:
+	var g := game; await super(primo)
+	if g == game and not battle.is_over: _tocca_a()
 
 
 # --- a ruota
