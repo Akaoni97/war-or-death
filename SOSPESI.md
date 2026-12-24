@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 21
+Ultimo numero usato: 22
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -21,3 +21,4 @@ Ultimo numero usato: 21
 19. [regole] Piani alti (v0.62, Favela), in prova: vanno bene i numeri scelti da Claude? Dall'alto +1 di gittata e niente riparo dalle casse per chi sta sotto; dal basso il bordo del tetto copre; per ora non si salta giu dal tetto. - numeri in `mappe/quota.gd` (Nicholas e Luca, dopo averci giocato)
 20. [regole] Trincee (v0.63), in prova: vanno bene le regole scelte da Claude? La trincea copre dal terreno ma non dalla collina; feritoie dove si spara ma non si passa; filo spinato che ferma solo i passi; le casse di munizioni si rompono ma non esplodono. - (Nicholas e Luca, dopo averci giocato)
 21. [regole] Gittate della v0.65, in prova: Cecchino 10, Pesante 7, gli altri 6 (Luca aveva detto 10-11 e 6-7). Granate e fumogeni si lanciano ancora a 5, i dardi del Medico a 5: allungare anche quelli? Il cecchino a 10 e troppo forte in Trincee? - numeri in `operatori/unit.gd` e `carte/carte.gd` (Luca e Nicholas, dopo averci giocato)
+22. [audio] Voci (v0.66), in prova: quale voce o quale frase non convince, e se parlano troppo. In inglese Medico ed Esploratore sono ancora di una donna: tenerle o farle da uomo? - le frasi italiane stanno in `strumenti/voci_copione.txt`, quanto parlano in `REGOLE` di `audio/voci.gd` (Nicholas e Luca, dopo averci giocato)
