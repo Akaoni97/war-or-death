@@ -58,13 +58,14 @@ static func crea() -> Mappa:
 		"tavola": return MappaTavola.new()
 		"supermercato": return MappaSupermercato.new()
 		"uffici": return MappaUffici.new()
+		"favela": return MappaFavela.new()
 		_: return Mappa.new()
 
 
 ## Solo la geometria, senza grafica: la usano anche i test.
 func build_rules() -> void:
 	if board.size != dimensione: board = Board.new(dimensione)
-	_layout()
+	_layout(); alture = board.quote
 	for p in _props(): if p[0] == "p_barile_m": board.barili[Vector2i(floori(p[1].x), floori(p[1].z))] = true
 
 
@@ -128,7 +129,16 @@ func _cell_image(marks: Dictionary) -> Image:
 	return img
 
 
-static func at(c: Vector2i) -> Vector3: return Vector3(c.x + 0.5, 0, c.y + 0.5)
+## Quanto e alta ogni casella della mappa che si sta giocando (vedi Quota). Vuoto = tutto a terra.
+static var alture: Dictionary[Vector2i, int] = {}
+
+static func at(c: Vector2i) -> Vector3: return Vector3(c.x + 0.5, alture.get(c, 0) * Quota.MEZZO, c.y + 0.5)
+
+
+## Il pavimento sotto un punto: il tetto se il punto ci sta sopra, se no la strada.
+func suolo(p: Vector3) -> float:
+	if alture.is_empty(): return 0.0
+	var y: float = at(Vector2i(floori(p.x), floori(p.z))).y; return y if y <= p.y + 0.25 else 0.0
 
 
 func _wall(a: Vector2i, b: Vector2i, door := false) -> void:
@@ -201,7 +211,7 @@ func _build_walls() -> void:
 	var b := BoxMesh.new(); b.size = Vector3.ONE
 	var t: Array[Transform3D] = []
 	for w in walls:
-		var p := (at(w[0]) + at(w[1])) / 2; var vert: bool = w[0].y == w[1].y
+		var p := (at(w[0]) + at(w[1])) / 2; p.y = minf(at(w[0]).y, at(w[1]).y); var vert: bool = w[0].y == w[1].y
 		t.append(Transform3D(Basis.from_scale(Vector3(0.12, WALL_H, 1.12) if vert else Vector3(1.12, WALL_H, 0.12)), p + Vector3(0, WALL_H / 2, 0)))
 	# a gruppi per non superare 8 luci: quadranti da circa 8x9 caselle
 	var qx := maxi(1, ceili(dimensione.x / 8.0)); var qy := maxi(1, ceili(dimensione.y / 9.0))
@@ -212,7 +222,7 @@ func _build_walls() -> void:
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = m2; mi.material_override = wall_mat; add_child(mi)
 	var fr := StandardMaterial3D.new(); fr.albedo_color = stipiti; fr.roughness = 0.5; fr.metallic = 0.3
 	for d in doors:
-		var p := (at(d[0]) + at(d[1])) / 2; var vert: bool = d[0].y == d[1].y
+		var p := (at(d[0]) + at(d[1])) / 2; p.y = minf(at(d[0]).y, at(d[1]).y); var vert: bool = d[0].y == d[1].y
 		for s in [-1, 1]:
 			var post := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.17, WALL_H + 0.05, 0.07) if vert else Vector3(0.07, WALL_H + 0.05, 0.17); post.mesh = bm; post.material_override = fr
 			post.position = p + (Vector3(0, 0, 0.465 * s) if vert else Vector3(0.465 * s, 0, 0)) + Vector3(0, WALL_H / 2, 0)

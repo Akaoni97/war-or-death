@@ -86,8 +86,8 @@ func _guarda(b: BattagliaTattica) -> void:
 		for f in nemici: _sotto[f.id] = 0
 		for u in vivi:
 			if u.ap < 1 or u.has_shot: continue
-			var da: Array = [u.cell] + (b.reachable(u).keys() if u.ap > 1 else []); var r2: int = Unit.REACH[u.role] ** 2
-			for f in nemici: if da.any(func(c: Vector2i) -> bool: return (c - f.cell).length_squared() <= r2 and b.board.has_line_of_sight(c, f.cell)): _sotto[f.id] += 1
+			var da: Array = [u.cell] + (b.reachable(u).keys() if u.ap > 1 else [])
+			for f in nemici: if da.any(func(c: Vector2i) -> bool: return b.board.a_gittata(c, f.cell, Unit.REACH[u.role]) and b.board.has_line_of_sight(c, f.cell)): _sotto[f.id] += 1
 	if carattere.has("minaccia"):
 		var ora := nemici.map(func(f: Unit) -> Array: return [f.id, f.cell])
 		if ora != _rischio_di: _rischio_di = ora; _conta_rischio(b, nemici)
@@ -97,7 +97,7 @@ func _guarda(b: BattagliaTattica) -> void:
 func _conta_rischio(b: BattagliaTattica, nemici: Array[Unit]) -> void:
 	_rischio.clear()
 	for f in nemici:
-		var fr: int = Unit.REACH[f.role]; var suo := {}; var da: Array[Vector2i] = [f.cell]; var visti := {f.cell: 0}; var i := 0
+		var fr: int = Unit.REACH[f.role] + (0 if b.board.quote.is_empty() else Quota.GITTATA); var suo := {}; var da: Array[Vector2i] = [f.cell]; var visti := {f.cell: 0}; var i := 0
 		while i < da.size():
 			var c := da[i]; i += 1
 			if visti[c] >= Unit.MOVE[f.role]: continue
@@ -105,7 +105,7 @@ func _conta_rischio(b: BattagliaTattica, nemici: Array[Unit]) -> void:
 		for p in da:
 			for y in range(-fr, fr + 1): for x in range(-fr, fr + 1):
 				var c := p + Vector2i(x, y)
-				if c == p or x * x + y * y > fr * fr or suo.get(c, 0) == 2 or not b.board.is_walkable(c) or not b.board.has_line_of_sight(p, c): continue
+				if c == p or not b.board.a_gittata(p, c, Unit.REACH[f.role]) or suo.get(c, 0) == 2 or not b.board.is_walkable(c) or not b.board.has_line_of_sight(p, c): continue
 				suo[c] = maxi(suo.get(c, 0), 1 if b.board.is_covered(c, p) else 2)
 		for c in suo: _rischio[c] = _rischio.get(c, 0) + suo[c]
 
@@ -183,9 +183,9 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 
 ## Quello che da quella casella si guadagna in piu del tiro semplice: alle spalle, incrociato, o di coltello.
 func _mestiere(b: BattagliaTattica, u: UnitaCarte, c: Vector2i, foes: Array[Unit]) -> float:
-	var semplice := 0.0; var vero := 0.0; var qui := u.cell; var r2: int = Unit.REACH[u.role] ** 2; u.cell = c
+	var semplice := 0.0; var vero := 0.0; var qui := u.cell; u.cell = c
 	for f in foes:
-		if (f.cell - c).length_squared() > r2: continue
+		if not b.board.a_gittata(c, f.cell, Unit.REACH[u.role]): continue
 		if not u.has_shot and b.board.has_line_of_sight(c, f.cell):
 			semplice = maxf(semplice, _shot(1 if b.board.is_covered(f.cell, c) else 2, f)); var p := _tiro(b, u, f)
 			if not p.is_empty(): vero = maxf(vero, _shot(p.damage, f))

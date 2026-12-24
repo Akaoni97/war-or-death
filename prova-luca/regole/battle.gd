@@ -124,8 +124,7 @@ func preview_shot(unit: Unit, target: Unit) -> Dictionary:
 		return {}
 	if not _visible[unit.team].has(target.id):
 		return {}
-	var reach := Unit.REACH[unit.role]
-	if (target.cell - unit.cell).length_squared() > reach * reach:
+	if not board.a_gittata(unit.cell, target.cell, Unit.REACH[unit.role]):
 		return {}
 	if not board.has_line_of_sight(unit.cell, target.cell):
 		return {}

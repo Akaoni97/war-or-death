@@ -156,7 +156,7 @@ func accusa(dir: Vector3, arma: String, ostacoli: Array[AABB]) -> void:
 func _o_indietro(dir: Vector3) -> Vector3: return dir if dir != Vector3.ZERO else Vector3(-sin(_yaw), 0, -cos(_yaw))
 
 func _nasce(ostacoli: Array[AABB]) -> void:
-	var miei: Array[AABB] = []; for b in ostacoli: miei.append(AABB(b.position - Vector3(position.x, 0, position.z), b.size))
+	var miei: Array[AABB] = []; for b in ostacoli: miei.append(AABB(b.position - position, b.size))
 	corpo = Corpo.new(_sul_tavolo(ossa.punti()), ossa.punti_a_riposo(), _size, miei); corpo.sagoma = Scheletro.sagoma(fig.mesh, 1); corpo.canna = CANNE.get(ruolo, 0.82); corpo.arma_su = Basis(Vector3.UP, _yaw) * ossa.arma_su(); _quanto = 1.0
 
 func _sul_tavolo(p: PackedVector3Array) -> PackedVector3Array: return Transform3D(fig.basis, fig.position) * p

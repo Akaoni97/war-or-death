@@ -89,33 +89,33 @@ func colpo(p: Vector3, dir: Vector3, arma: String, quota: float, forza: float, u
 	if not cieco: for i in int(ceilf(5 * quota)): _goccia(p - dir * 0.12, -dir * _c.randf_range(0.5, 2.0) + lato * _c.randfn(0, 0.7) + Vector3.UP * _c.randf_range(0.2, 1.3), _raggio() * 0.8, intorno, chi)   # poco torna verso chi spara
 	for i in int(ceilf(3 * quota)): _goccia(p + Vector3(_c.randfn(0, 0.09), -0.1, _c.randfn(0, 0.09)), Vector3(_c.randfn(0, 0.15), 0, _c.randfn(0, 0.15)), _c.randf_range(0.014, 0.022), intorno, chi)
 	if not ultimo: return
-	if cieco: _grande(Vector3(p.x, 0, p.z), Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.raggiera), Vector2(1.0, 1.0) * m, 0.12, 0.8, chi, 0.36); return
-	var lungo: float = a.schizzo.x * m * _c.randf_range(0.9, 1.12); var giro := dir.rotated(Vector3.UP, _c.randfn(0, 0.05)); var terra := Vector3(p.x, 0.06, p.z)
-	var alto := Vector3(p.x, Mappa.WALL_H * 0.72, p.z); var muro := Danni.tra(alto, alto + dir * 2.1, intorno[0], intorno[1])
+	if cieco: _grande(Vector3(p.x, mappa.suolo(p), p.z), Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.raggiera), Vector2(1.0, 1.0) * m, 0.12, 0.8, chi, 0.36); return
+	var lungo: float = a.schizzo.x * m * _c.randf_range(0.9, 1.12); var giro := dir.rotated(Vector3.UP, _c.randfn(0, 0.05)); var terra := Vector3(p.x, mappa.suolo(p) + 0.06, p.z)
+	var alto := Vector3(p.x, mappa.suolo(p) + Mappa.WALL_H * 0.72, p.z); var muro := Danni.tra(alto, alto + dir * 2.1, intorno[0], intorno[1])
 	if not muro.is_empty() and absf(muro.normale.y) < 0.4: _sul_muro(muro, chi)
 	var o := Danni.tra(terra, terra + giro * (0.35 + lungo), intorno[0], intorno[1]); var spazio := INF if o.is_empty() else Vector2(o.pos.x - p.x, o.pos.z - p.z).length() - 0.04
 	var inizio := minf(0.35, spazio * 0.25); lungo = minf(lungo, spazio - inizio)
 	# la nebbia fine arriva piu in la e si posa per ultima
 	for i in 3:
-		var q := Vector3(p.x, 0, p.z) + giro * (inizio + lungo * _c.randf_range(0.35, 1.15)) + lato * _c.randfn(0, 0.10 + a.apre * 0.5)
-		if q.distance_to(Vector3(p.x, 0, p.z)) < spazio - 0.2: _piccola(q, Vector3.UP, giro, _uno(T.pioggia_dritta), Vector2.ONE * _c.randf_range(0.42, 0.75), 0.10, 0.75, chi, 0.34)
-	if lungo > 0.35: _grande(Vector3(p.x, 0, p.z) + giro * (inizio + lungo * 0.5), giro, _uno(T.ventaglio if a.largo else T.stretto), Vector2(lungo * 1.04, minf(lungo, 1.45) * a.schizzo.y), 0.16, 0.95, chi, 0.24)
+		var q := Vector3(p.x, mappa.suolo(p), p.z) + giro * (inizio + lungo * _c.randf_range(0.35, 1.15)) + lato * _c.randfn(0, 0.10 + a.apre * 0.5)
+		if q.distance_to(Vector3(p.x, mappa.suolo(p), p.z)) < spazio - 0.2: _piccola(q, Vector3.UP, giro, _uno(T.pioggia_dritta), Vector2.ONE * _c.randf_range(0.42, 0.75), 0.10, 0.75, chi, 0.34)
+	if lungo > 0.35: _grande(Vector3(p.x, mappa.suolo(p), p.z) + giro * (inizio + lungo * 0.5), giro, _uno(T.ventaglio if a.largo else T.stretto), Vector2(lungo * 1.04, minf(lungo, 1.45) * a.schizzo.y), 0.16, 0.95, chi, 0.24)
 
 
 ## Schegge, trappole, barili. centro: da dove spinge lo scoppio.
 func scoppio(p: Vector3, centro: Vector3, forza: float, chi: int) -> void:
 	if _mm == null: return
-	var via := Vector3(p.x - centro.x, 0, p.z - centro.z); via = via.normalized() if via.length() > 0.2 else Vector3.ZERO; var intorno := _vicini(p, 3.0); var q := Vector3(p.x, 0.75, p.z)
+	var via := Vector3(p.x - centro.x, 0, p.z - centro.z); via = via.normalized() if via.length() > 0.2 else Vector3.ZERO; var intorno := _vicini(p, 3.0); var q := Vector3(p.x, mappa.suolo(p) + 0.75, p.z)
 	for i in int(lerpf(34, 62, clampf(forza, 0.0, 1.0))):
 		var g := _c.randf() * TAU; _goccia(q, (Vector3(cos(g), 0, sin(g)) * _c.randf_range(0.3, 1.0) + via * 0.9 + Vector3.UP * _c.randf_range(0.0, 0.9)) * _c.randf_range(0.6, 3.4), _raggio(), intorno, chi)
-	for i in 4: _piccola(Vector3(p.x, 0, p.z) + via * 0.3 + Vector3(_c.randfn(0, 0.28), 0, _c.randfn(0, 0.28)), Vector3.UP, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.pioggia), Vector2.ONE * _c.randf_range(0.4, 0.7), 0.10, 0.75, chi, 0.2)
-	_grande(Vector3(p.x, 0, p.z) + via * 0.22, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.raggiera), Vector2(1.25, 1.25), 0.14, 0.9, chi, 0.05)
+	for i in 4: _piccola(Vector3(p.x, mappa.suolo(p), p.z) + via * 0.3 + Vector3(_c.randfn(0, 0.28), 0, _c.randfn(0, 0.28)), Vector3.UP, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.pioggia), Vector2.ONE * _c.randf_range(0.4, 0.7), 0.10, 0.75, chi, 0.2)
+	_grande(Vector3(p.x, mappa.suolo(p), p.z) + via * 0.22, Vector3.RIGHT.rotated(Vector3.UP, _c.randf() * TAU), _uno(T.raggiera), Vector2(1.25, 1.25), 0.14, 0.9, chi, 0.05)
 
 
 ## Il corpo tocca terra: da li esce la pozza, e cerca la parte libera. p: dov'e il torso. dietro: verso dove e caduto. tra: fra quanto.
 func cade(p: Vector3, dietro: Vector3, tra: float, chi: int, arma := "leggera") -> void:
 	if _mm == null: return
-	var intorno := _vicini(p, 2.4); var q := Vector3(p.x, 0, p.z); var m: Dictionary = POZZE[arma]
+	var intorno := _vicini(p, 2.4); var q := Vector3(p.x, mappa.suolo(p), p.z); var m: Dictionary = POZZE[arma]
 	for i in 16: var g := _c.randf() * TAU; _goccia(q + Vector3(0, 0.12, 0), Vector3(cos(g) * _c.randf_range(0.4, 1.6), _c.randf_range(0.2, 1.1), sin(g) * _c.randf_range(0.4, 1.6)), _raggio() * 0.9, intorno, chi, tra)
 	var r := lerpf(m.da, m.a, pow(_c.randf(), 1.3)); _pozza(q, r, intorno, chi, tra)
 	# spesso il sangue trova un'altra strada: una seconda chiazza, piu piccola e piu lenta
@@ -167,7 +167,7 @@ func passo(id: int, da: Vector3, a: Vector3, perde: bool, visto: bool, chi: int)
 			_goccia(q, v * _c.randf_range(0.4, 1.0) + lato * _c.randfn(0, 0.12), _c.randf_range(0.010, 0.026) * lerpf(0.75, 1.0, f), intorno, chi, t * Pedina.T_CASELLA)
 		if not perde: ferite[id] = maxf(0.0, f - 0.22)
 	for k in 2:
-		var t := 0.20 + 0.5 * k; var q := da.lerp(a, t) + lato * (0.085 if k == 0 else -0.085); q.y = 0; var quando := _ora + t * Pedina.T_CASELLA; var dentro := false
+		var t := 0.20 + 0.5 * k; var q := da.lerp(a, t) + lato * (0.085 if k == 0 else -0.085); q.y = mappa.suolo(q + Vector3(0, 0.3, 0)); var quando := _ora + t * Pedina.T_CASELLA; var dentro := false
 		for z in _pozze: if z.chi & chi and quando - z.da > 0.6 and q.distance_to(z.p) < z.r * clampf((quando - z.da) / z.dura * 2.0, 0.4, 1.0) + 0.06: suole[id] = PASSI_SPORCHI; dentro = true
 		var n: int = suole.get(id, 0)
 		if n <= 0 or dentro: continue
@@ -211,12 +211,17 @@ func _goccia(p: Vector3, v: Vector3, r: float, intorno: Array, chi: int, fra := 
 
 ## Muri e oggetti a portata: una goccia non deve guardare tutta la mappa.
 func _vicini(p: Vector3, raggio: float) -> Array:
-	var b := AABB(Vector3(p.x - raggio, -0.1, p.z - raggio), Vector3(raggio * 2, 3.5, raggio * 2)); var m: Array[AABB] = _muri.filter(func(x: AABB) -> bool: return x.intersects(b)); return [m, _cose.filter(func(x: Array) -> bool: return x[0].visible and x[2].intersects(b))]
+	var b := AABB(Vector3(p.x - raggio, -0.1, p.z - raggio), Vector3(raggio * 2, 5.0, raggio * 2)); var m: Array[AABB] = _muri.filter(func(x: AABB) -> bool: return x.intersects(b)); return [m, _cose.filter(func(x: Array) -> bool: return x[0].visible and x[2].intersects(b))]
 
 
 ## Le scatole contro cui puo cadere un corpo.
 func ingombri(p: Vector3) -> Array[AABB]:
 	var v := _vicini(p, 1.8); var out: Array[AABB] = v[0].duplicate(); for c in v[1]: out.append(c[2])
+	# su un tetto o su una scala nessuno finisce di sotto: il bordo lo trattiene
+	var c := Vector2i(floori(p.x), floori(p.z)); var b := mappa.board
+	if b.quota(c) > 0: for x in range(-1, 2): for y in range(-1, 2):
+		var q := c + Vector2i(x, y)
+		if b.quota(q) == b.quota(c): for d in Board.DIRS: if b.quota(q + d) < b.quota(q): out.append(Danni.cordolo(q, d, 1.2))
 	return out
 
 
@@ -246,9 +251,10 @@ func _grande(p: Vector3, verso: Vector3, quale: int, mis: Vector2, dura: float, 
 
 ## Lo schizzo alle spalle: resta dentro il muro e cola con calma.
 func _sul_muro(o: Dictionary, chi: int) -> void:
-	var n: Vector3 = o.normale; var g := 0.78 * _c.randf_range(0.85, 1.1); var p: Vector3 = o.pos; var alto: float = Mappa.WALL_H
-	if o.nodo != null: for c in _cose: if c[0] == o.nodo: alto = c[2].end.y - 0.03; var s: AABB = c[2]; g = minf(g, minf(alto, (s.size.x if absf(n.z) > absf(n.x) else s.size.z)) * 0.9)
-	g = minf(g, alto * 0.95); p.y = clampf(p.y - g * 0.26, g * 0.44, maxf(g * 0.44, alto - g * 0.44))
+	var n: Vector3 = o.normale; var g := 0.78 * _c.randf_range(0.85, 1.1); var p: Vector3 = o.pos; var alto: float = o.get("su", Mappa.WALL_H); var giu: float = maxf(o.get("giu", 0.0), alto - Mappa.WALL_H * 1.3)
+	if o.nodo != null: for c in _cose: if c[0] == o.nodo: alto = c[2].end.y - 0.03; var s: AABB = c[2]; g = minf(g, minf(s.size.y, (s.size.x if absf(n.z) > absf(n.x) else s.size.z)) * 0.9)
+	if o.nodo != null: giu = mappa.suolo(p)
+	g = minf(g, (alto - giu) * 0.95); p.y = clampf(p.y - g * 0.26, giu + g * 0.44, maxf(giu + g * 0.44, alto - g * 0.44))
 	# il bordo deve cadere sulla stessa faccia, non nel vuoto di una porta
 	var x := Vector3.UP.cross(n).normalized()
 	for s: float in [1.0, -1.0]:

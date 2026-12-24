@@ -171,7 +171,7 @@ func esplosione(pos: Vector3) -> void:
 ## Bruciatura sul pavimento: resta fino a fine partita, le piu vecchie lasciano il posto.
 func _segno(pos: Vector3) -> void:
 	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = BRUCIATURA; m.roughness = 1.0
-	var s := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(3.2, 3.2); s.mesh = q; s.material_override = m; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.position = Vector3(pos.x, 0.035 + 0.0015 * (_segni.size() % 5), pos.z); s.rotation.y = randf() * TAU; add_child(s); _segni.append(s)
+	var s := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(3.2, 3.2); s.mesh = q; s.material_override = m; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; s.position = Vector3(pos.x, pos.y + 0.035 + 0.0015 * (_segni.size() % 5), pos.z); s.rotation.y = randf() * TAU; add_child(s); _segni.append(s)
 	if _segni.size() > SEGNI_MASSIMI: _segni.pop_front().queue_free()
 
 

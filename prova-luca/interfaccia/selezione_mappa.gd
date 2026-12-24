@@ -22,6 +22,9 @@ const MAPPE := [
 	{"id": "uffici", "nome": "UFFICI", "misura": "palazzo sfondato",
 		"desc": "Stanze e corridoi attorno ad atrio e open space. Quasi tutti i mobili si distruggono.",
 		"tattica": "STANZE PICCOLE  ·  TRE STRADE  ·  RIPARI FRAGILI"},
+	{"id": "favela", "nome": "FAVELA", "misura": "si combatte anche sui tetti",
+		"desc": "Vicoli sotto, tetti e passerelle sopra. Dalle scale si sale: dall'alto si vede e si tira meglio.",
+		"tattica": "PIANI ALTI  ·  SCALE  ·  TORRETTA AL CENTRO"},
 ]
 
 const FOTO := Vector2(226, 127)
@@ -204,7 +207,7 @@ func mostra(i: int) -> void:
 	_attesa = 0.14; if _ag(): _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -22.0, 0.1)
 
 
-static func nuova(id: String) -> Mappa: return {"supermercato": MappaSupermercato, "uffici": MappaUffici}.get(id, Mappa).new()
+static func nuova(id: String) -> Mappa: return {"supermercato": MappaSupermercato, "uffici": MappaUffici, "favela": MappaFavela}.get(id, Mappa).new()
 
 
 ## Costruisce la mappa vera, tutta in vista, con la sua atmosfera. Le altre gia viste restano pronte ma staccate.
@@ -214,8 +217,8 @@ func _costruisci() -> void:
 	if _pronte.has(id): _vista.add_child(_pronte[id])
 	else:
 		var m := nuova(id); var tutto := Node3D.new(); m.build_rules(); tutto.add_child(m); _vista.add_child(tutto); m.build_view(); m._fog_now.fill(1.0); m._fog_goal.fill(1.0); m.fog_tex.update(m._fog_image()); tutto.set_meta("mappa", m); _pronte[id] = tutto
-		for a: GDScript in [Ambiente, AmbienteSupermercato, AmbienteUffici]:
-			if (a == Ambiente and Ambiente.adatta(m)) or (a == AmbienteSupermercato and m is MappaSupermercato) or (a == AmbienteUffici and m is MappaUffici): var n: Node3D = a.new(); tutto.add_child(n); n.prepara(m)
+		for a: GDScript in [Ambiente, AmbienteSupermercato, AmbienteUffici, AmbienteFavela]:
+			if (a == Ambiente and Ambiente.adatta(m)) or (a == AmbienteSupermercato and m is MappaSupermercato) or (a == AmbienteUffici and m is MappaUffici) or (a == AmbienteFavela and m is MappaFavela): var n: Node3D = a.new(); tutto.add_child(n); n.prepara(m)
 	var m: Mappa = _pronte[id].get_meta("mappa"); _dim = Vector2(m.dimensione); pianta.leggi(m); _zoom = 1.0
 	_numeri[0].text = "%d×%d" % [m.dimensione.x, m.dimensione.y]; _numeri[1].text = str(PiantaMappa.casse(m).size()); _numeri[2].text = str(m._props().size()); _tavolo.position = Vector3(_dim.x / 2, -0.4, _dim.y / 2); _tavolo.scale = Vector3.ONE * _dim[_dim.max_axis_index()]; (_tavolo.material_override as ShaderMaterial).set_shader_parameter("misura", _dim)
 

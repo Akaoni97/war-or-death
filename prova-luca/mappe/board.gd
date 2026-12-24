@@ -15,6 +15,10 @@ var rompibili: Dictionary[Vector2i, Dictionary] = {}
 var quadri: Array = []
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).
 var _walls: Dictionary[Vector3i, bool] = {}
+## Altezze (vedi Quota): casella -> mezzi piani. Vuoto = tutta in piano, e allora qui non cambia niente.
+var quote: Dictionary[Vector2i, int] = {}
+var ponti: Dictionary[Vector2i, bool] = {}        # caselle alte sotto cui passa la vista
+var _salti: Dictionary[Vector3i, bool] = {}       # bordi chiusi solo dal dislivello: stanno anche in _walls, ma non sono muri
 
 
 func _init(board_size: Vector2i) -> void:
@@ -57,6 +61,29 @@ func has_wall(a: Vector2i, b: Vector2i) -> bool:
 	return _walls.has(_edge(a, b))
 
 
+func quota(cell: Vector2i) -> int: return quote.get(cell, 0)
+
+
+## Chi sta in `da` e almeno un piano sopra `a`?
+func dall_alto(da: Vector2i, a: Vector2i) -> bool: return not quote.is_empty() and quota(da) - quota(a) >= Quota.PIANO
+
+
+func a_gittata(da: Vector2i, a: Vector2i, gittata: int) -> bool:
+	if dall_alto(da, a): gittata += Quota.GITTATA
+	return (a - da).length_squared() <= gittata * gittata
+
+
+## Bordo chiuso dal dislivello (il fianco di una scala, il ciglio di un tetto): non si passa, ma sopra si vede.
+func add_salto(a: Vector2i, b: Vector2i) -> void:
+	var k := _edge(a, b)
+	if not _walls.has(k): _walls[k] = true; _salti[k] = true
+
+
+## Da chiamare quando quote e muri veri sono a posto: dove la differenza e piu di mezzo piano non si passa.
+func chiudi_salti() -> void:
+	for c: Vector2i in quote: for d in DIRS: if absi(quota(c) - quota(c + d)) > 1: add_salto(c, c + d)
+
+
 func is_walkable(cell: Vector2i) -> bool:
 	return in_bounds(cell) and not is_crate(cell)
 
@@ -95,6 +122,7 @@ static func path_to(target: Vector2i, previous: Dictionary[Vector2i, Vector2i]) 
 ## Linea da centro a centro, in soli interi: uguale nei due sensi. Bloccano solo i muri.
 ## Se passa esattamente per uno spigolo, basta che uno dei due lati sia libero.
 func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
+	if not quote.is_empty(): return _vista_in_quota(from, to)
 	var delta := (to - from).abs()
 	var step := (to - from).sign()
 	var cell := from
@@ -120,6 +148,34 @@ func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
 	return true
 
 
+## La stessa linea, ma con l'altezza: l'occhio sta mezzo piano sopra i piedi, un muro e alto un piano. In soli interi, uguale nei due sensi.
+func _vista_in_quota(from: Vector2i, to: Vector2i) -> bool:
+	var ha := quota(from) + 1; var hb := quota(to) + 1
+	var delta := (to - from).abs(); var step := (to - from).sign(); var cell := from; var crossed := Vector2i.ZERO
+	var sopra := true   # la linea sta sopra il ponte su cui si trova
+	while cell != to:
+		var side := (1 + 2 * crossed.x) * delta.y - (1 + 2 * crossed.y) * delta.x; var in_x := side < 0 or delta.y == 0
+		var den := 2 * (delta.x if in_x else delta.y); var h := ha * den + (hb - ha) * (1 + 2 * (crossed.x if in_x else crossed.y))
+		if ponti.has(cell) and (h >= quota(cell) * den) != sopra: return false   # ha attraversato il tavolato
+		var via := cell
+		if side == 0:
+			via = cell + step; var a := cell + Vector2i(step.x, 0); var b := cell + Vector2i(0, step.y)
+			if not (_passa(cell, a, h, den) and _passa(a, via, h, den)) and not (_passa(cell, b, h, den) and _passa(b, via, h, den)): return false
+			crossed += Vector2i.ONE
+		else:
+			var move := Vector2i(step.x, 0) if side < 0 else Vector2i(0, step.y); via = cell + move
+			if not _passa(cell, via, h, den): return false
+			crossed += move.abs()
+		cell = via; sopra = h >= quota(cell) * den
+	return sopra
+
+
+func _passa(a: Vector2i, b: Vector2i, h: int, den: int) -> bool:
+	var qa := quota(a); var qb := quota(b)
+	if (h < qa * den and not ponti.has(a)) or (h < qb * den and not ponti.has(b)): return false
+	var k := _edge(a, b); return not _walls.has(k) or _salti.has(k) or h >= (mini(qa, qb) + Quota.PIANO) * den   # dal soppalco si guarda oltre il muro di casa
+
+
 ## C'e abbastanza luce per vedere quella casella da li? Le luci si spengono solo in TavolaCarte.
 func si_distingue(_from: Vector2i, _to: Vector2i) -> bool: return true
 
@@ -128,6 +184,7 @@ func si_distingue(_from: Vector2i, _to: Vector2i) -> bool: return true
 ## Sulla diagonale esatta contano entrambi i lati.
 ## Da adiacente non scatta mai: un muro in mezzo toglie gia la vista, e su una cassa non si sta.
 func is_covered(target: Vector2i, shooter: Vector2i) -> bool:
+	if not quote.is_empty(): return _coperto_in_quota(target, shooter)
 	var delta := shooter - target
 	var dist := delta.abs()
 	if dist.x >= dist.y and _shields(target, Vector2i(signi(delta.x), 0)):
@@ -135,8 +192,19 @@ func is_covered(target: Vector2i, shooter: Vector2i) -> bool:
 	return dist.y >= dist.x and _shields(target, Vector2i(0, signi(delta.y)))
 
 
+func _coperto_in_quota(target: Vector2i, shooter: Vector2i) -> bool:
+	var delta := shooter - target; var dist := delta.abs(); var su := quota(target); var alto := dall_alto(shooter, target); var basso := dall_alto(target, shooter)
+	for dir: Vector2i in [Vector2i(signi(delta.x), 0) if dist.x >= dist.y else Vector2i.ZERO, Vector2i(0, signi(delta.y)) if dist.y >= dist.x else Vector2i.ZERO]:
+		if dir == Vector2i.ZERO: continue
+		var c := target + dir; var k := _edge(target, c)
+		if _walls.has(k) and ((not _salti.has(k) and su - quota(c) < Quota.PIANO) or (quota(c) > su and not alto) or (basso and quota(c) < su)): return true
+		if is_crate(c) and quota(c) >= su and not alto: return true
+	return false
+
+
 ## Gli oggetti rompibili che lo riparano da quel tiro.
 func ripari(target: Vector2i, shooter: Vector2i) -> Array[Dictionary]:
+	if dall_alto(shooter, target): return []
 	var out: Array[Dictionary] = []; var delta := shooter - target; var dist := delta.abs()
 	for dir: Vector2i in [Vector2i(signi(delta.x), 0) if dist.x >= dist.y else Vector2i.ZERO, Vector2i(0, signi(delta.y)) if dist.y >= dist.x else Vector2i.ZERO]:
 		if dir != Vector2i.ZERO and not has_wall(target, target + dir) and rompibili.has(target + dir) and not out.has(rompibili[target + dir]): out.append(rompibili[target + dir])

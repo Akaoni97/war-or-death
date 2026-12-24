@@ -107,7 +107,7 @@ func suona_ritardato(nome: String, secondi: float, pos := Vector3.INF, rif := Ve
 ## La mappa in corso decide ambiente, superficie dei passi e riverbero spari.
 func imposta_mappa(nome_mappa: String) -> void:
 	var n := nome_mappa.to_lower()
-	mappa = "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
+	mappa = "favela" if "favela" in n else "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
 	if _ambiente_attivo:
 		ambiente_ferma()
 		ambiente_avvia()
@@ -134,6 +134,7 @@ func passo(pos: Vector3, rif: Vector3, superficie := "") -> void:
 		var h := absi(int(pos.x) * 7 + int(pos.z) * 13) % 10
 		match mappa:
 			"citta": sup = "asfalto" if h < 6 else ("detriti" if h < 8 else "erba")
+			"favela": sup = ("cemento" if h < 7 else "legno") if pos.y > 0.3 else ("terra" if h < 5 else ("asfalto" if h < 8 else "ghiaia"))
 			"tavola": sup = "asfalto" if h < 5 else ("terra" if h < 7 else ("erba" if h < 9 else "ghiaia"))
 			_: sup = "legno" if h == 9 else "cemento"
 	if not suona("passo_%s_%d" % [sup, randi_range(1, 3)], pos, rif, -2.0):
@@ -192,7 +193,7 @@ func ambiente_avvia() -> void:
 	_ambiente_db = -12.0 if mappa == "magazzino" else -9.0
 	_loop_su(_ambiente, "ambiente_magazzino" if mappa == "magazzino" else "ambiente_citta_notte", _ambiente_db)
 	_pioggia_db = -13.0 if mappa == "magazzino" else -11.0
-	_loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
+	if mappa != "favela": _loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
 	if mappa == "magazzino":
 		_loop_su(_neon, "amb_neon", -16.0)
 	_prossimo_evento = randf_range(16.0, 34.0)
@@ -219,6 +220,7 @@ func evento_ambientale() -> String:
 		tabella.append_array([["amb_gocce", 14, -8.0], ["amb_scricchiolio", 14, -6.0]])
 	else:
 		tabella.append(["amb_scricchiolio", 8, -10.0])
+	if mappa == "favela": tabella = tabella.slice(1)   # cielo sereno: niente tuoni
 	var totale := 0
 	for v in tabella: totale += int(v[1])
 	var tiro := randi_range(1, totale)

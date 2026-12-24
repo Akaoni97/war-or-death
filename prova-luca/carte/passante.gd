@@ -22,7 +22,7 @@ static func dietro(da: Vector2i, bersaglio: Vector2i) -> Vector2i:
 static func secondo(b: BattagliaCarte, u: Unit, t: Unit) -> UnitaCarte:
 	if DANNO < 1 or u.role not in RUOLI: return null
 	var c := dietro(u.cell, t.cell)
-	if c == t.cell or not b.board.has_line_of_sight(t.cell, c): return null
+	if c == t.cell or absi(b.board.quota(c) - b.board.quota(t.cell)) > 1 or not b.board.has_line_of_sight(t.cell, c): return null
 	for x: UnitaCarte in b.living(t.team): if x != t and x.cell == c: return x
 	return null
 

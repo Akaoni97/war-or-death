@@ -7,6 +7,7 @@ const GIALLO := Color(1, 0.8, 0.35)
 const AZZURRO := Color(0.6, 0.85, 1)
 const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover", "camera", "camera_take", "camera_shot", "camera_down", "medica", "quadro", "knife", "alarm", "react", "reacted"]
 const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro", p_lampione_m = "Lampione", p_frutta_m = "Banco della frutta",
+	p_bancarella_m = "Banco del mercato", p_serbatoio_m = "Serbatoio dell'acqua", p_mattoni_m = "Bancale di mattoni", p_frigo_rotto_m = "Frigorifero", p_moto_m = "Motorino",
 	p_cubicolo_m = "Postazione", p_ribaltata_m = "Scrivania ribaltata", p_bancone_m = "Bancone", p_banconeA_m = "Bancone", p_tavolo_m = "Tavolo riunioni", p_libreria_m = "Libreria", p_divano_m = "Divano", p_vaso_m = "Fioriera", p_schedario_m = "Schedario", p_fotocopiatrice_m = "Fotocopiatrice", p_distributore_m = "Distributore", p_scatoloni_m = "Scatoloni"}
 static var file := "user://opzioni.cfg"        # dove si ricorda la spiegazione gia letta; le prove lo cambiano
 var terreno := Terreno.new()
@@ -374,6 +375,8 @@ func _refresh() -> void:
 				var p := b.tiro_noto(u, foe); var dietro := b.trapassato(u, foe)
 				if p.spalle: info.text += "   ALLE SPALLE (+%d compreso)" % Passante.ALLE_SPALLE
 				if p.incrociato: info.text += "   FUOCO INCROCIATO"
+				if tav.dall_alto(u.cell, foe.cell): info.text += "   DALL'ALTO"
+				elif tav.dall_alto(foe.cell, u.cell): info.text += "   È PIÙ IN ALTO"
 				if dietro != null: info.text += "   TRAPASSA: %d a %s" % [Passante.DANNO, NAMES[dietro.role].to_upper()]; var m := _segni_base(); m[dietro.cell] = 3; map.set_marks(m)
 			if tiro and not tav.ripari(foe.cell, u.cell).is_empty(): info.text += "   IL RIPARO " + ("SARÀ DISTRUTTO" if tav.ripari(foe.cell, u.cell)[0].colpi >= Carte.RIPARO_REGGE - 1 else "REGGE")
 			elif foe != null: pass
@@ -385,6 +388,7 @@ func _refresh() -> void:
 			elif tav.barili.has(hover): info.text = "Barile esplosivo: mettiti a tiro e sparagli"
 			elif tav.fuoco.has(hover) and b._vede(viewer, hover): info.text = "Fuoco: %d danno a chi ci entra o ci comincia il turno" % Carte.MOLOTOV_DANNO
 			elif b.rumori[viewer].has(hover): info.text = "Da qui è arrivato un rumore: passi o uno sparo"
+			elif tav.quota(hover) > 0: info.text += "   " + Quota.nome(tav.quota(hover))
 
 
 func _riparo(o: Dictionary) -> String:
@@ -433,3 +437,36 @@ func _draw_over() -> void:
 	for c: Vector2i in b.zaini_noti[viewer]: _scritta("ZAINO" + (" x%d" % b.zaini[c].size() if b.zaini.has(c) else ""), rig.cam.unproject_position(Mappa.at(c) + Vector3(0.2, 0.75, 0.2)), GIALLO, 12)
 	if b.arma_cella != BattagliaTattica.NESSUNA: _scritta("ARMA SPECIALE x%d" % b.arma_colpi, rig.cam.unproject_position(Mappa.at(b.arma_cella) + Vector3(0, 1.15, 0)), GIALLO, 14)
 	for c: Vector2i in b.trappole_note[viewer]: if b.trappole.has(c) and b.trappole[c].celle[0] == c: _scritta("TRAPPOLA", rig.cam.unproject_position(Mappa.at(c) + Vector3(0, 0.7, 0)), ROSSO, 12)
+
+
+# --- mappe a piani (mappe/quota.gd)
+
+func _atmosfera() -> void:
+	for c in segni: segni[c].position.y = Mappa.at(c).y + 0.03   # le cornici delle casse nascono prima dei piani
+	if map is MappaFavela: var a := AmbienteFavela.new(); add_child(a); a.prepara(map)
+	super()
+
+
+func _prossima_mappa() -> Array:
+	match Mappa.scelta():
+		"uffici": return ["favela", "Favela"]
+		"favela": return ["magazzino", "Magazzino"]
+	return super()
+
+
+## Il mouse sopra tetti e passerelle: vale il piano che si vede, non la strada che c'e sotto.
+func _pick(m: Vector2) -> Vector2i:
+	var b := map.board; var out: Vector2i = super(m)
+	if b.quote.is_empty() or pieces.any(func(p: Pedina) -> bool: return p.visible and p.cell == out and _addosso(p, m)): return out
+	var da := rig.cam.project_ray_origin(m); var v := rig.cam.project_ray_normal(m)
+	for q in [4, 3, 2, 1, 0]:
+		var h: Variant = Plane(Vector3.UP, q * Quota.MEZZO).intersects_ray(da, v)
+		if h == null: continue
+		var c := Vector2i(floori(h.x), floori(h.z))
+		if b.in_bounds(c) and b.quota(c) == q: return c
+		if b.in_bounds(c) and b.quota(c) > q and not b.ponti.has(c): return BattagliaTattica.NESSUNA   # la facciata di una casa
+	return BattagliaTattica.NESSUNA
+
+
+func _addosso(p: Pedina, m: Vector2) -> bool:
+	var a := rig.cam.unproject_position(p.position); var c := rig.cam.unproject_position(p.position + Vector3(0, 1.2, 0)); return m.distance_to(Geometry2D.get_closest_point_to_segment(m, a, c)) < a.distance_to(c) * 0.24

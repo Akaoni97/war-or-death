@@ -72,7 +72,8 @@ func _schermo() -> void:
 	var celle := {}; for c in b.rompibili: celle[b.rompibili[c].celle[0]] = true
 	ok("ogni riparo rompibile ha il suo modello (%d)" % celle.size(), g.effetti.danni.ripari.size() == celle.size())
 	var d: Danni = g.effetti.danni; var modelli := {}; for n in g.map.get_children(): if n is MeshInstance3D and n.mesh != null: modelli[n.mesh.resource_path.get_file()] = true
-	ok("ogni mobile ha nome, materiale, suono e forma rotta", Ripari.UFFICIO.keys().all(func(x: String) -> bool: return modelli.has(x + ".res") and Ripari.PEZZO.has(x) and SuoniMateriali.CEDE.has(x) and g.RIPARI.has(x)))
+	var mobili := Ripari.UFFICIO.keys().filter(func(x: String) -> bool: return modelli.has(x + ".res"))   # gli altri sono della Favela
+	ok("ogni mobile ha nome, materiale, suono e forma rotta", mobili.size() == 12 and mobili.all(func(x: String) -> bool: return Ripari.PEZZO.has(x) and SuoniMateriali.CEDE.has(x) and g.RIPARI.has(x)))
 	ok("niente sagome grigie", not modelli.keys().any(func(x: String) -> bool: return x.begins_with("g_")))
 	var a: Array = get_nodes_in_group("atmosfera"); ok("una sola atmosfera, la sua", a.size() == 1 and a[0] is AmbienteUffici)
 	var alti := true; for n in d.ripari.keys(): if Ripari.UFFICIO.has(d.ripari[n].nome): alti = alti and Ripari.mesh(d.ripari[n].nome, d.ripari[n].intera, 3).get_aabb().end.y < 0.45

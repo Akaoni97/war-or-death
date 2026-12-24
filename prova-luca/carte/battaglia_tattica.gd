@@ -277,7 +277,7 @@ func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	return avanti
 
 
-func _a_tiro(u: Unit, c: Vector2i) -> bool: return (c - u.cell).length_squared() <= Unit.REACH[u.role] ** 2 and board.has_line_of_sight(u.cell, c)
+func _a_tiro(u: Unit, c: Vector2i) -> bool: return board.a_gittata(u.cell, c, Unit.REACH[u.role]) and board.has_line_of_sight(u.cell, c)
 
 
 func _sorveglia(g: UnitaCarte, c: Vector2i) -> bool: return Vista.cono(g.cell, g.verso, c) and _a_tiro(g, c)

@@ -14,7 +14,8 @@ signal saltato(dove: Vector3)                 # un gruppo di fusti
 const TEX := preload("res://effetti/texture/danni.png")
 const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector2(2, 0), sacco = Vector2(3, 0), muro_rotto = Vector2(0, 1), muro_rotto2 = Vector2(1, 1), terra = Vector2(2, 1), legno_rotto = Vector2(3, 1)}
 const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_frutta_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro",
-	p_cubicolo_m = "legno", p_ribaltata_m = "legno", p_bancone_m = "legno", p_banconeA_m = "legno", p_tavolo_m = "legno", p_libreria_m = "legno", p_scatoloni_m = "legno", p_divano_m = "sacco", p_vaso_m = "muro", p_pilastro_m = "muro", p_scale_m = "muro", p_macerie_m = "muro"}   # il resto e metallo
+	p_cubicolo_m = "legno", p_ribaltata_m = "legno", p_bancone_m = "legno", p_banconeA_m = "legno", p_tavolo_m = "legno", p_libreria_m = "legno", p_scatoloni_m = "legno", p_divano_m = "sacco", p_vaso_m = "muro", p_pilastro_m = "muro", p_scale_m = "muro", p_macerie_m = "muro",
+	p_bancarella_m = "legno", p_mattoni_m = "muro", p_gomme_m = "sacco"}   # il resto e metallo
 const FORI := 320             # segni sulle superfici: oltre, il piu vecchio lascia il posto
 const SCAVI := 6              # buchi veri per cassa
 const GRAFFIO := 0.14         # i colpi di striscio non aprono buchi piu grandi di cosi: quelli veri vogliono dire "rotta"
@@ -57,8 +58,16 @@ static func muri_di(m: Mappa) -> Array[AABB]:
 	var out: Array[AABB] = []
 	for w in m.walls:
 		var vert: bool = w[0].y == w[1].y; var g := Vector3(0.12, Mappa.WALL_H, 1.0) if vert else Vector3(1.0, Mappa.WALL_H, 0.12)
-		out.append(AABB((Mappa.at(w[0]) + Mappa.at(w[1])) / 2 + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g))
+		var c := (Mappa.at(w[0]) + Mappa.at(w[1])) / 2; c.y = minf(Mappa.at(w[0]).y, Mappa.at(w[1]).y); out.append(AABB(c + Vector3(0, Mappa.WALL_H / 2, 0) - g / 2, g))
+	# le mappe a piani: ogni tetto e un blocco pieno, con il suo cordolo; le passerelle solo il tavolato
+	for c: Vector2i in m.board.quote:
+		var h := m.board.quota(c) * Quota.MEZZO; var ponte := m.board.ponti.has(c); out.append(AABB(Vector3(c.x, h - 0.1 if ponte else 0.0, c.y), Vector3(1, 0.1 if ponte else h, 1)))
+		if m.board.quota(c) % 2 == 0: for d in Board.DIRS: if m.board._salti.has(m.board._edge(c, c + d)) and m.board.quota(c + d) < m.board.quota(c): out.append(cordolo(c, d, 0.1))
 	return out
+
+
+static func cordolo(c: Vector2i, d: Vector2i, alto: float) -> AABB:
+	var g := Vector3(0.1 if d.x != 0 else 1.0, alto, 0.1 if d.y != 0 else 1.0); return AABB(Mappa.at(c) + Vector3(d.x, 0, d.y) * 0.45 - Vector3(g.x, 0, g.z) / 2, g)
 
 
 ## [nodo, TriangleMesh fatta al primo colpo, scatola nel mondo, nome]
@@ -98,7 +107,7 @@ static func tra(da: Vector3, a: Vector3, muri: Array[AABB], cose: Array) -> Dict
 		var p: Variant = b.intersects_segment(da, a)
 		if p == null or b.has_point(da): continue
 		var d := da.distance_squared_to(p)
-		if d < meglio: meglio = d; r = {pos = p, normale = _faccia(b, p), cosa = "muro", nodo = null}
+		if d < meglio: meglio = d; r = {pos = p, normale = _faccia(b, p), cosa = "muro", nodo = null, giu = b.position.y, su = b.end.y}
 	for c in cose:
 		if not c[0].visible or c[2].intersects_segment(da, a) == null: continue
 		if c[1] == null: c[1] = c[0].mesh.generate_triangle_mesh()
@@ -128,7 +137,7 @@ func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: flo
 	if r.is_empty() and _caso.randf() < 0.75:   # gli altri passano accanto al bersaglio e vanno a finire dietro
 		var lato := dir.cross(Vector3.UP) * _caso.randf_range(-0.06, 0.06); var da := dove - dir * 0.9 + Vector3(0, 0.75, 0); r = ostacolo(da, da + (dir + lato + Vector3(0, _caso.randf_range(-0.07, 0.0), 0)) * LONTANO)
 		if not r.is_empty(): r.da = da
-	if r.is_empty(): r = {pos = Vector3(dove.x, 0.0, dove.z), normale = Vector3.UP, cosa = "terra", nodo = null}
+	if r.is_empty(): r = {pos = Vector3(dove.x, mappa.suolo(dove), dove.z), normale = Vector3.UP, cosa = "terra", nodo = null}
 	_segna(r, grosso); colpito.emit(r.cosa, r.pos); return r
 
 
@@ -163,8 +172,8 @@ func _segna(r: Dictionary, grosso: float) -> void:
 
 func _foro(r: Dictionary, disegno: String, misura: float) -> void:
 	var n: Vector3 = r.normale; var su := Vector3.UP if absf(n.y) < 0.8 else Vector3.RIGHT; var x := su.cross(n).normalized(); var y := n.cross(x); var p: Vector3 = r.pos
-	if r.cosa == "muro" and r.nodo == null:   # il segno non deve uscire dal muro
-		p.y = clampf(p.y, misura * 0.42, Mappa.WALL_H - misura * 0.42)
+	if r.cosa == "muro" and r.nodo == null and absf(n.y) < 0.5:   # il segno non deve uscire dal muro
+		p.y = clampf(p.y, r.giu + misura * 0.42, maxf(r.giu + misura * 0.42, r.su - misura * 0.42))
 	var g := _caso.randf() * TAU if r.cosa != "legno" else (PI if _caso.randf() < 0.5 else 0.0)
 	var b := Basis(x, y, n) * Basis(Vector3.BACK, g) * Basis.from_scale(Vector3(misura, misura, 1)); var i := fori % FORI
 	_fori.set_instance_transform(i, Transform3D(b, p + n * (0.009 + 0.0004 * (fori % 8)))); var c: Vector2 = RIQUADRI[disegno]; _fori.set_instance_custom_data(i, Color(c.x, c.y, r.get("nero", 0.0)))
@@ -224,11 +233,11 @@ func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void
 		rottami.lancia(forma, g, p[1] * _caso.randf_range(1.15, 1.4), Transform3D(c.base.basis, c.base * b.get_center() + Vector3(0, 0.02, 0)), fuori * _caso.randf_range(0.6, 1.5) + via * _caso.randf_range(0.2, 0.9) + Vector3(0, _caso.randf_range(0.6, 1.8), 0), Vector3(_caso.randf_range(-3, 3), _caso.randf_range(-3, 3), _caso.randf_range(-3, 3)) * (0.35 if forma == "sacco" else 1.0))
 	var su: Vector3 = c.centro + Vector3(0, 0.45, 0); var tante := 1 if stadio < 3 else 2
 	match c.nome:
-		"p_cassa_m", "p_scrivania_m", "p_frutta_m", "p_cubicolo_m", "p_ribaltata_m", "p_bancone_m", "p_banconeA_m", "p_tavolo_m", "p_libreria_m":
+		"p_cassa_m", "p_scrivania_m", "p_frutta_m", "p_cubicolo_m", "p_ribaltata_m", "p_bancone_m", "p_banconeA_m", "p_tavolo_m", "p_libreria_m", "p_bancarella_m":
 			for v in [-via, via, via.cross(Vector3.UP), -via.cross(Vector3.UP)].slice(0, 4 if stadio >= 3 else 1): _schizza({pos = su + v * 0.3, normale = v}, "asse", 2 + int(stadio < 3) * 2, 1.4); _schizza({pos = su + v * 0.3, normale = v}, "legno", 4, 1.5)
-		"p_vaso_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "maceria", 3 * tante, 1.2); _schizza({pos = su + v * 0.3, normale = v}, "polvere", 5 * tante, 1.2)
+		"p_vaso_m", "p_mattoni_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "maceria", 3 * tante, 1.2); _schizza({pos = su + v * 0.3, normale = v}, "polvere", 5 * tante, 1.2)
 		"p_pallet_m", "p_divano_m", "p_scatoloni_m": for v in [via, -via]: _schizza({pos = su + v * 0.3, normale = v}, "polvere", 9 * tante, 1.3)
-		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m", "p_schedario_m", "p_fotocopiatrice_m", "p_distributore_m":
+		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m", "p_schedario_m", "p_fotocopiatrice_m", "p_distributore_m", "p_serbatoio_m", "p_frigo_rotto_m", "p_moto_m":
 			for k in 3 * tante: var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); rottami.lancia("lamiera", Vector3(_caso.randf_range(0.10, 0.22), 0.03, _caso.randf_range(0.12, 0.26)), Color(0.23, 0.25, 0.29) if c.nome != "p_faro_m" else Color(0.7, 0.48, 0.1), Transform3D(Basis(Vector3.UP, g), su + d * 0.25), d * _caso.randf_range(0.8, 2.2) + Vector3(0, _caso.randf_range(0.8, 2.0), 0), Vector3(_caso.randf_range(-9, 9), _caso.randf_range(-6, 6), _caso.randf_range(-9, 9)))
 
 

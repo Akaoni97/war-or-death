@@ -21,6 +21,14 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
+**Piani alti** (v0.61, scelta di Nicholas, in prova; solo Favela, numeri in `mappe/quota.gd`)
+
+- **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
+- **Da lassù si vede oltre** muri e baracche, ma non proprio sotto la propria grondaia.
+- **Sparare dall'alto** (un piano sopra): **+1 di gittata**, e casse e sacchi non riparano chi sta sotto. I muri sì.
+- **Sparare dal basso**: chi sta sul bordo del tetto è in copertura.
+- Coltello, cure, casse ed esplosioni non passano da un piano all'altro.
+
 **Vista in avanti** (v0.39, scelta di Luca, in prova)
 
 - Un soldato vede un cono di 120 gradi nella direzione dell'ultimo passo, senza limite di distanza; muri e fumo fermano la vista come prima. Chi è a una casella lo sente anche alle spalle.

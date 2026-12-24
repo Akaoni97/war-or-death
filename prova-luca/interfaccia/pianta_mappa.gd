@@ -6,6 +6,7 @@ const CASSA := Color(1.0, 0.76, 0.28)
 
 var _muri := PackedVector2Array()
 var _pieni: Array[Vector2i] = []
+var _tetti: Dictionary[Vector2i, int] = {}   # mappe a piani: quanto e alta ogni casella
 var _casse: Array = []
 var _via: Array = [[], []]
 var _dim := Vector2(24, 18)
@@ -16,7 +17,7 @@ func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func leggi(m: Mappa) -> void:
-	_muri.clear(); _pieni.clear(); _dim = Vector2(m.dimensione); _casse = casse(m); _via = m.partenze; _t = 0.0
+	_muri.clear(); _pieni.clear(); _tetti = m.board.quote; _dim = Vector2(m.dimensione); _casse = casse(m); _via = m.partenze; _t = 0.0
 	for w in m.walls:   # il muro sta sul bordo tra due caselle
 		var a := Vector2(w[0]) + Vector2(0.5, 0.5); var b := Vector2(w[1]) + Vector2(0.5, 0.5); var c := (a + b) / 2; var l := (b - a).orthogonal() / 2; _muri.append(c - l); _muri.append(c + l)
 	for y in m.dimensione.y: for x in m.dimensione.x: if m.board.is_crate(Vector2i(x, y)): _pieni.append(Vector2i(x, y))
@@ -34,6 +35,7 @@ func _draw() -> void:
 	draw_rect(r, Color(0.05, 0.075, 0.095, 0.92)); var ogni := 2 if _dim.x < 30 else 6
 	for x in range(0, int(_dim.x) + 1, ogni): draw_line(o + Vector2(x * k, 0), o + Vector2(x * k, r.size.y), Color(0.5, 0.7, 0.85, 0.09))
 	for y in range(0, int(_dim.y) + 1, ogni): draw_line(o + Vector2(0, y * k), o + Vector2(r.size.x, y * k), Color(0.5, 0.7, 0.85, 0.09))
+	for c in _tetti: draw_rect(Rect2(o + Vector2(c) * k, Vector2.ONE * k), Color(1.0, 0.72, 0.40, 0.14 * _tetti[c] * entra))
 	for c in _pieni: draw_rect(Rect2(o + Vector2(c) * k + Vector2.ONE * k * 0.12, Vector2.ONE * k * 0.76), Color(0.45, 0.55, 0.62, 0.55 * entra))
 	for i in range(0, _muri.size(), 2): draw_line(o + _muri[i] * k, o + _muri[i].lerp(_muri[i + 1], entra) * k, Color(0.80, 0.87, 0.92), maxf(1.5, k * 0.16))
 	draw_rect(r, Color(0.80, 0.87, 0.92, 0.9), false, 2.0)

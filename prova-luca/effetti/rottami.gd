@@ -154,7 +154,7 @@ func _piedi() -> void:
 
 ## C'e qualcosa di rotto sotto i piedi?
 func sotto(pos: Vector3) -> bool:
-	for f in _corpi: for c in _corpi[f]: if f != "bossolo" and Vector2(c.dove.origin.x - pos.x, c.dove.origin.z - pos.z).length() < 0.4 and c.dove.origin.y < 0.3: return true
+	for f in _corpi: for c in _corpi[f]: if f != "bossolo" and Vector2(c.dove.origin.x - pos.x, c.dove.origin.z - pos.z).length() < 0.4 and c.dove.origin.y - pos.y < 0.3: return true
 	return false
 
 

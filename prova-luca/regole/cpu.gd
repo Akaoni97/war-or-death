@@ -46,9 +46,9 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 	var reach: int = Unit.REACH[u.role]
 	var v := -maxf(float(walk.get(c, 60)), reach - 1.0) * 0.2; var shot := 0.0
 	for f in foes:
-		var d2 := (f.cell - c).length_squared(); var sees := b.board.has_line_of_sight(c, f.cell); var fr: int = Unit.REACH[f.role]
-		if sees and d2 <= reach * reach and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(1 if b.board.is_covered(f.cell, c) else 2, f))
-		if sees and d2 <= fr * fr: v -= 0.3 if b.board.is_covered(c, f.cell) else 0.65
+		var sees := b.board.has_line_of_sight(c, f.cell); var fr: int = Unit.REACH[f.role]
+		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(1 if b.board.is_covered(f.cell, c) else 2, f))
+		if sees and b.board.a_gittata(f.cell, c, fr): v -= 0.3 if b.board.is_covered(c, f.cell) else 0.65
 	return v + shot * 0.9
 
 ## Il tiro come lo conosce il computer: le regole con segreti lo cambiano (vedi CpuCarte).
