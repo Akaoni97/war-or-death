@@ -78,7 +78,7 @@ func _ready() -> void:
 	btn_casuale.custom_minimum_size = Vector2(560, 62)
 	_bottone(btn_indietro, "INDIETRO", piede, _indietro, false)
 	btn_indietro.custom_minimum_size = Vector2(240, 62)
-	var aiuto := _testo(v, "Click su una carta, poi scegli la squadra  ·  Frecce + Invio da tastiera  ·  Esc indietro", 15, Color(KHAKI, 0.8))
+	var aiuto := _testo(v, "Click su una carta, poi avversario e squadra  ·  Frecce + Invio da tastiera  ·  Esc indietro", 15, Color(KHAKI, 0.8))
 	aiuto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in carte.size():
 		carte[i].focus_neighbor_left = carte[i].get_path_to(carte[maxi(i - 1, 0)])

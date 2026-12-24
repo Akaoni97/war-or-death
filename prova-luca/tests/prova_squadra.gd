@@ -35,18 +35,18 @@ func _run() -> void:
 			if b.apply(cpu[b.current_team].choose(b)).is_empty(): break
 		finite += int(b.is_over and range(10).all(func(i: int) -> bool: return b.units[i].role == schiere[Battle.lato(i)][Battle.posto(i)]))
 	m.free(); ok("4 partite del computer con squadre a caso, tutte finite", finite == 4)
-	# dal menu: mappa, squadra, partita
+	# dal menu: mappa, avversario, squadra, partita
 	var menu: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(menu); await process_frame; await process_frame
-	menu.first_btn.pressed.emit(); menu.selezione.carte[0].pressed.emit(); await process_frame; await process_frame
-	var s: SelezioneSquadra = menu.squadra; ok("dopo la mappa si sceglie la squadra, gia pronta", s.visible and s.piena() and not s.inizia.disabled and s.posti.size() == Battle.IN_SQUADRA and s.griglia.size() >= 20); await snap("1_squadra")
+	menu.first_btn.pressed.emit(); menu.selezione.carte[0].pressed.emit(); menu.avversario.schede[1].pressed.emit(); await process_frame; await process_frame
+	var s: SelezioneSquadra = menu.squadra; ok("dopo l'avversario si sceglie la squadra, gia pronta", s.visible and s.piena() and not s.inizia.disabled and s.posti.size() == Battle.IN_SQUADRA and s.griglia.size() >= 20); await snap("1_squadra")
 	var schermo := Rect2(Vector2.ZERO, root.get_visible_rect().size); ok("tutto dentro lo schermo", (s.posti + s.griglia + [s.inizia, s.btn_indietro]).all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect())))
 	await clic(casella(s, R.SCOUT)); ok("squadra piena: non entra e lo dice", not R.SCOUT in s.squadra and "piena" in s._testo.text)
 	await clic(casella(s, R.ENGINEER)); ok("click su chi c'e: esce, non si parte", s.squadra[2] == -1 and s.inizia.disabled); await clic(s.posti[0]); ok("si toglie anche dall'alto", s.squadra[0] == -1); await snap("2_mancano")
 	s._via(); ok("incompleta non parte", s.visible)
 	await clic(casella(s, R.SCOUT)); ok("entra nel primo posto libero: " + s._nome.text, s.squadra[0] == R.SCOUT and "ESPLORATORE" in s._nome.text); await clic(casella(s, R.MEDIC)); ok("di nuovo piena", s.piena()); await snap("3_con_esploratore")
 	await clic(s.griglia[-1]); ok("le caselle vuote non fanno niente", s.piena())
-	s.btn_indietro.pressed.emit(); ok("indietro: di nuovo la mappa, niente salvato", menu.selezione.visible and not s.visible and Libreria.ricorda() == Array(Battle.SQUAD))
-	menu.selezione.carte[0].pressed.emit(); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT)); s.inizia.pressed.emit()
+	s.btn_indietro.pressed.emit(); ok("indietro: di nuovo l'avversario, niente salvato", menu.avversario.visible and not s.visible and Libreria.ricorda() == Array(Battle.SQUAD))
+	menu.avversario.schede[1].pressed.emit(); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT)); s.inizia.pressed.emit()
 	for i in 6: await process_frame
 	menu.queue_free(); await process_frame
 	var voluta := [R.SCOUT, R.ASSAULT, R.ENGINEER, R.HEAVY, R.SNIPER]; var g := current_scene

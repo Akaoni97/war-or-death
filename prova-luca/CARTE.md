@@ -56,6 +56,21 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Se dietro c'è un nemico nascosto, il gioco non lo dice prima.
 - **Alle spalle**: +1 danno se il bersaglio non vede chi gli spara. Chi è attaccato ti sente, e chi si è guardato attorno ti vede. Con il giubbotto resta 1.
 
+**Gli avversari** (v0.49, richiesta di Luca; nomi, testi e numeri in `carte/avversari.gd`)
+
+- Dopo la mappa si sceglie contro chi si gioca. Vale anche in cooperativa. L'ultima scelta resta salvata; la prima volta è la Spetsnaz.
+- Nessuno bara: stessa vita, stessa mira, e non sanno dove sono i nemici che non vedono. Cambia come ragionano.
+
+| Livello | Squadra | Come gioca | Carte in più a testa | Vince contro il computer di prima |
+|---|---|---|---|---|
+| 1 | SWAT | in gruppo, un passo e poi di guardia; quasi metà delle volte un soldato spreca un'azione | 0 | 31% Magazzino, 35% Supermercato |
+| 2 | GIS | si piazza al riparo prima di metà strada, con trappole e guardia, e aspetta | 0 | 52%, 40% |
+| 3 | SPETSNAZ | corre al contatto con granate e coltello | 0 | 50%, 48% |
+| 4 | SAS | trovato il nemico, i due più veloci girano larghi fuori vista | 1 | 61%, 62% |
+| 5 | DELTA FORCE | tiene i posti buoni finché non vede, poi attacca tutta insieme lo stesso bersaglio | 2 | 79%, 69% |
+
+80 partite per squadra e per mappa. Sulla Città, 24 partite: 29, 17, 54, 67, 58%: qui la GIS è la più debole. Sulla Cittadina, 12 partite, la GIS non è stata rimisurata. Sono partite tra computer: contro una persona va provato.
+
 **La squadra** (v0.41, richiesta di Luca)
 
 - Dopo la mappa si scelgono 5 operatori dalla libreria (`operatori/libreria.gd`), senza doppioni. L'ordine e quello dei posti in campo.
@@ -152,4 +167,5 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento
 - `effetti/terreno.gd`: modelli a terra (trappole, zaini, arma, barricate, fuoco)
 - `impostazioni/impostazioni.gd`: pannello impostazioni, autonomo. Per agganciarlo a un altro menu bastano `Impostazioni.new()` e `apri()`
+- `carte/avversari.gd`: le cinque squadre avversarie, difficoltà e carattere; `carte/cpu_squadra.gd` come ragionano, `interfaccia/selezione_avversario.gd` la schermata, `interfaccia/schema_tattico.gd` lo schema animato
 - `carte/cpu_carte.gd`: come la CPU usa le carte; `carte/cpu_tattica.gd` il resto

@@ -39,6 +39,7 @@ var decisivo := ColpoDecisivo.new()
 var cronaca := Cronaca.new()
 var squadre: Array = []         # ruoli delle due squadre, posto per posto (Libreria)
 var scelta_squadra := SelezioneSquadra.new()
+var scelta_avversario := SelezioneAvversario.new()
 var sangue := Sangue.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> Battle:
@@ -457,7 +458,7 @@ func _build_ui() -> void:
 		p.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _pick_card(i))
 	cover.color = Color(0.01, 0.015, 0.02, 0.82); cover.set_anchors_preset(Control.PRESET_FULL_RECT); cover.theme = Stile.tema(); impostazioni.theme = cover.theme; impostazioni.z_index = 10;   # sempre sopra al menu
 	ui.add_child(cover); cover_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE); cover_box.grow_horizontal = Control.GROW_DIRECTION_BOTH; cover_box.grow_vertical = Control.GROW_DIRECTION_BOTH; cover_box.add_theme_constant_override("separation", 10); cover.add_child(cover_box)
-	cover.add_child(scelta_squadra); scelta_squadra.pronta.connect(func() -> void: start(true))
+	cover.add_child(scelta_squadra); scelta_squadra.pronta.connect(func() -> void: start(true)); cover.add_child(scelta_avversario); scelta_avversario.scelta.connect(func(_id: String) -> void: start(true))
 
 ## Il giocatore non ha piu azioni da spendere.
 func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
@@ -515,10 +516,10 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca " + modo), start.bind(true))
+		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca"), start.bind(true))
 		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
-		if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper()))
-		_button("Impostazioni", impostazioni.apri); _button("Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
+		if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper())); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
+		_button("Impostazioni", impostazioni.apri); _button("Menu" if fine else "Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:
 ## Magazzino -> Supermercato -> Citta distrutta -> Cittadina (tavola tecnica) -> Magazzino.
@@ -553,5 +554,5 @@ func _sfidanti() -> Array: return []
 func _colori_sfida() -> Array: return []
 
 func _button(t: String, f: Callable) -> void:
-	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(360, 50) if _fila == null else Vector2(190, 50); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); (cover_box if _fila == null else _fila).add_child(b)
+	var b := Button.new(); b.text = t; b.custom_minimum_size = Vector2(360, 50) if _fila == null else Vector2(170, 50); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.add_theme_font_size_override("font_size", 20); b.mouse_entered.connect(func() -> void: _ag().ui_hover()); b.pressed.connect(func() -> void: _ag().ui_click(); f.call()); (cover_box if _fila == null else _fila).add_child(b)
 
