@@ -43,7 +43,7 @@ func _tinta(parte: int) -> Color:
 
 func _draw() -> void:
 	if _b == null or _id < 0: return
-	var u := _b.get_unit(_id) as UnitaCarte; draw_rect(Rect2(Vector2.ZERO, MISURA), Color(0.045, 0.05, 0.042, 0.88)); draw_rect(Rect2(Vector2.ZERO, MISURA), Color(Stile.KAKI, 0.45), false, 1.0); draw_rect(Rect2(0, 0, MISURA.x, 4), Stile.AMBRA)
+	var u := _b.get_unit(_id) as UnitaCarte; draw_rect(Rect2(Vector2.ZERO, MISURA), Color(0.045, 0.05, 0.042, 0.94)); draw_rect(Rect2(Vector2.ZERO, MISURA), Color(Stile.KAKI, 0.45), false, 1.0); draw_rect(Rect2(0, 0, MISURA.x, 4), Stile.AMBRA)
 	Stile.scrivi(self, Stile.TITOLI, Libreria.NOMI[u.role].to_upper(), Vector2(12, 26), 16, Stile.CHIARO, 3)
 	if _b.febbre(u): var t := "FEBBRE"; Stile.scrivi(self, Stile.TITOLI, t, Vector2(MISURA.x - 12 - Stile.largo(Stile.TITOLI, t, 13), 25), 13, SPORCA, 3)
 	_corpo(Vector2(52, 38)); for p in 4: _riga(p, u)

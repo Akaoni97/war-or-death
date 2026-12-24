@@ -260,7 +260,7 @@ func _build_ui() -> void:
 	r = _posto_tasto(3); r.position.y -= 124; _bottone(scavalca_btn, r, _scavalca, _disegna_scavalca, _spiega_scavalca)
 	r = _posto_tasto(4); r.position.y -= 62; _bottone(cambia_btn, r, _cambia_arma, _disegna_cambia, _spiega_cambia)
 	for b in [vetro_btn, scavalca_btn, cambia_btn]: b.visible = false
-	_place(zaino, 0, 1, Rect2(18, -582, ZainoZombie.MISURA.x, ZainoZombie.MISURA.y)); ui.move_child(zaino, 0); ui.move_child(cover, -1)
+	_place(zaino, 0, 1, Rect2(18, -582, ZainoZombie.MISURA.x, ZainoZombie.MISURA.y)); ui.move_child(zaino, 0); ui.move_child(zaino, over.get_index() + 1); ui.move_child(cover, -1)
 
 
 func _disegna_vetro() -> void: _targa(vetro_btn, "PULISCI" if _vetro().get("type", "") == "clear" else "ROMPI", "X", VETRO, false)
