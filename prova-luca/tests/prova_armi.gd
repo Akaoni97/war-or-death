@@ -45,4 +45,15 @@ func _init() -> void:
 		p.ricarica(a); ok("gesto di " + a, p.posa == "gesto" and is_instance_valid(p._tiene) == Pedina.IN_MANO.has(a)); p.pose("aim"); await process_frame; ok("si interrompe", p.posa == "aim" and p._gesto == null and not is_instance_valid(p._tiene))
 		p.impugna(true); ok("arma speciale: un colpo solo", p.raffica[0] == 1 and p.grosso > 2.0); p.impugna(false); ok("poi torna la sua", p.raffica == Pedina.RAFFICA[r])
 	mondo.free()
+	# in partita: chi ha l'arma speciale la usa finche ha colpi, poi torna la sua
+	seed(5); Sorteggio.attivo = false; Libreria.blu = [0, 1, 4, 5, 2]
+	var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(false); var b: BattagliaTattica = g.battle; var u: UnitaCarte = b.units[0]; var t: UnitaCarte = b.units[5]
+	for q in b.units: q.cell = Vector2i(1 + q.id, 14 if q.id < 5 else 1); g.pieces[q.id].cell = q.cell; g.pieces[q.id].position = Mappa.at(q.cell)
+	for q: Array in [[0, Vector2i(9, 8)], [5, Vector2i(12, 8)]]: b.units[q[0]].cell = q[1]; g.pieces[q[0]].cell = q[1]; g.pieces[q[0]].position = Mappa.at(q[1])
+	u.arma = 1; g.viewer = 0
+	for giro in 2:
+		u.ap = 2; u.has_shot = false; u.mira = true; t.hp = 9; g.pieces[5].hp = 9; b._visible[0][5] = true; armi.suonati.clear()
+		await g._act({type = "shoot", unit = 0, target = 5}); await create_timer(0.3).timeout; var sparo := armi.suonati.filter(func(n: String) -> bool: return n.begins_with("sparo_") or n.begins_with("raffica_"))
+		ok("in partita, colpo %d: %s, arma rimasta %d" % [giro + 1, sparo, u.arma], sparo.size() == 1 and sparo[0].begins_with("sparo_speciale_" if giro == 0 else "raffica_assalto_") and u.arma == 0)
+	g.queue_free(); await process_frame
 	print("PROVA ARMI: ", "OK" if bad == 0 else "ERRORI %d" % bad); quit(bad)

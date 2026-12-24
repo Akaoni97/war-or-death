@@ -308,9 +308,7 @@ func _show_credits() -> void:
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
 	_body_text("Musica menu: “Before the Iron Gates”\nCanzone di Nicholas.")
-	_body_text("Armi: registrazioni vere di The Free Firearm Sound Library (CC0) e, da freesound.org, di Baelphazoar, DrinkingWindGames, Bunny_Clark, GrantTheHierophant (CC BY 4.0), Mittelmorder, dwightsabeast (CC BY 3.0), modificate.")
-	_body_text("Voci italiane: lettori volontari di LibriVox (Filippo Gioachin, Simona, Riccardo Fasol, Dolcinea, paolo67 e gli attori delle commedie) e di Common Voice (CC0).\nVoci inglesi: TyrantTim (CC0), Kenney (CC0), Charlotte Duckett, twisterman, EvanBoyerman (CC BY 3.0), qubodup, dersuperanton, VoiceBosch (CC BY 4.0), modificate.")
-	_body_text("Altri suoni: Kenney, TinyWorlds, Luke.RUSTLTD, Wolfgang_, Ted Kerr, felix.blume (CC0). Elenco completo in docs/CREDITI-AUDIO.md.")
+	for t in CreditiAudio.testi(): _body_text(t)
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
 
 

@@ -16,8 +16,8 @@ const REGOLE := {
 	guardia = [100, 4, 2], fuoco = [100, 4, 3], ricarica = [22, 22, 1]}
 const RESPIRO := 0.18         # silenzio tra uno che finisce e uno che risponde
 const SCADE := 1.6            # una frase in coda da piu di cosi non serve piu
-const FORTE := -1.0
-const NEMICO := -6.0          # le voci degli altri arrivano da lontano, non dalla nostra radio
+const FORTE := -2.5           # un filo sotto gli spari
+const NEMICO := -7.5          # le voci degli altri arrivano da lontano, non dalla nostra radio
 
 var lingua := "it"
 var dette: Array[String] = [] # ultime frasi, per le prove

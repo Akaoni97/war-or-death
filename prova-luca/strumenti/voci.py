@@ -27,17 +27,21 @@ def comprimi(x, soglia, rap, att=.004, ril=.09):
 def forza(x):
     """Livello solo dove si parla."""
     k = 441; e = (x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1); return 10 * np.log10(e[e > e.max() / 300].mean() + 1e-12)
+def volume(x):
+    """Quanto forte la sente un orecchio (LUFS, i 400 millesimi piu forti): tutte le battute devono arrivare uguali."""
+    k = np.tan(np.pi * 1681.974 / R); v = db(4); w = v ** .49967; d = 1 + k / .70718 + k * k; y = lfilter([(v + w * k / .70718 + k * k) / d, 2 * (k * k - v) / d, (v - w * k / .70718 + k * k) / d], [1, 2 * (k * k - 1) / d, (1 - k / .70718 + k * k) / d], np.concatenate([x, np.zeros(n(.4))]))
+    y = filtra(y, 38, "high", 1); return -.691 + 10 * np.log10(uniform_filter1d(y * y, n(.4), mode="constant").max() + 1e-12)
 def tono(x, corpo):
     if abs(corpo - 1) < .004: return x
     return ff("-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-af", "rubberband=pitch=%.4f:tempo=%.4f:formant=shifted:pitchq=quality" % (corpo, corpo ** .3), dentro=x.astype("<f4").tobytes())
 def bordi(x, soglia=-36.0, testa=.065, fondo=.08):
     """Dove comincia e finisce la voce, con un po' di aria: la F di "Fermi" e la prima cosa che si perde."""
     y = filtra(x, [150, 7000], "band"); k = n(.005); e = 20 * np.log10(np.sqrt((y[:len(y) // k * k].reshape(-1, k) ** 2).mean(1)) + 1e-7); on = np.flatnonzero(e > e.max() + soglia); return max(0, on[0] * k - n(testa)), min(len(x), (on[-1] + 1) * k + n(fondo))
-def radio(x, corpo=1.0, livello=-14.5):
+def radio(x, corpo=1.0, livello=-13.5):
     """La stessa radio per tutti: cosi un attore e un volontario suonano nella stessa squadra."""
     x = tono(x, corpo); x = pulisci(x / np.abs(x).max() * .5); a, b = bordi(x); x = np.concatenate([np.zeros(n(.004)), x[a:b]])
     x = filtra(x, 220, "high", 1); x = campana(x, 3000, 5, .7); x = filtra(x, 6200, "low", 3); x *= db(-20 - forza(x)); x = comprimi(x, -26, 3.2); x *= db(-14 - forza(x)); x = np.tanh(x * 1.4) / 1.4; x = filtra(x, 7000, "low")
-    for _ in range(3): x *= db(livello - forza(x)); x = .72 * np.tanh(x / .72)
+    for _ in range(5): x *= db(livello - volume(x)); x = .72 * np.tanh(x / .72)
     k = n(.006); x[:k] *= np.linspace(0, 1, k); k = n(.045); x[-k:] *= np.linspace(1, 0, k) ** 2; return x
 _soffio = None
 def soffio(i):
@@ -57,7 +61,7 @@ def tabella():
 def lavoro(j):
     (nome, f, a, b, c, testo), fonti, uscita = j; da = max(0, a - .30); x = leggi(os.path.join(fonti, f), da, b - da + .30); k = n(.09)
     y = radio(x[max(0, n(a - da) - k):n(b - da + .04)], c); y = np.concatenate([y, soffio(sum(map(ord, nome)))]); scrivi(os.path.join(uscita, nome + ".ogg"), y)
-    return "%-34s %.2f s  forza %.1f  picco %.1f  %s" % (nome, len(y) / R, forza(y), 20 * np.log10(np.abs(y).max()), testo)
+    return "%-34s %.2f s  volume %.1f  picco %.1f  %s" % (nome, len(y) / R, volume(y), 20 * np.log10(np.abs(y).max()), testo)
 def elenco():
     """audio/battute.gd: il gioco sa quante varianti ci sono e che cosa dicono."""
     E = {}
