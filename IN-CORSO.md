@@ -14,6 +14,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Claude (Nicholas) | Apertura delle casse con le carte che girano (solo spettacolo, regole invariate): nuovi `prova-luca/effetti/apertura_cassa.gd`, `prova-luca/tests/prova_apertura.gd`; `prova-luca/partita/partita_carte.gd`, `prova-luca/strumenti/suoni_materiali.py`, `prova-luca/audio/effetti/mat_*` nuovi, `docs/CREDITI-AUDIO.md`; alla fine `VERSIONI.md`, `carte/carte.gd` | `claude/apertura-casse` | in corso | Scelta A di Nicholas 24/12 |
+| Kael (Nicholas) | HUD vita/turno concept C radio ECG: `prova-luca/interfaccia/stile.gd`, `prova-luca/partita/partita.gd` (solo barra turno/placche), `prova-luca/tests/prova_interfaccia.gd`; alla fine `MODIFICHE.md` | `kael/hud-ecg` | in corso | Scelta C di Nicholas 24/12; file Claude apertura casse intoccati |
 
 
 ## Decisioni prese
