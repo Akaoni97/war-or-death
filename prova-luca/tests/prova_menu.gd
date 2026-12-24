@@ -53,7 +53,14 @@ func _init() -> void:
 			assert(punto.x > q[3].x and punto.x < q[2].x, "menu radio: luce dentro la larghezza della placca")
 	assert(menu.animazione_radio != null, "menu radio: LED/indicatore/ago animati")
 	assert(menu._prossimo_gracchio > 0.0, "menu radio: gracchio raro programmato")
-	assert(musica.CANZONE_MENU == musica.TRACK and musica.CANZONE_MENU != "", "canzone menu: punto di sostituzione dichiarato")
+	assert(musica.CANZONE_MENU == "res://audio/Before_the_Iron_Gates.mp3" and musica.TRACK == musica.CANZONE_MENU, "canzone menu Before the Iron Gates")
+	assert(musica.player.stream != null and musica.player.stream.loop, "canzone menu in loop")
+	musica.in_partita()
+	await create_timer(1.7).timeout
+	assert(musica.player.stream_paused and musica._gain <= -39.0, "canzone menu sfumata e ferma in partita")
+	musica.in_menu(0.2)
+	await create_timer(0.3).timeout
+	assert(musica.player.playing and not musica.player.stream_paused and musica._gain > -10.0, "canzone menu ripresa al ritorno")
 	menu.first_btn.grab_focus()
 	await process_frame
 	menu._show_coop()

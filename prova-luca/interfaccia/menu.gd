@@ -292,7 +292,7 @@ func _build_ui() -> void:
 	fascia.color = Color(0.01, 0.008, 0.006, 0.72)
 	fascia.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(fascia)
-	piede = _label("Un gioco di Nicholas & Luca  •  Musica: “Before the First Shell Falls”  •  Prototipo", 15, Color(KHAKI, 0.95), ui)
+	piede = _label("Un gioco di Nicholas & Luca  •  Musica menu: “Before the Iron Gates”  •  Prototipo", 15, Color(KHAKI, 0.95), ui)
 	versione = _label(Carte.VERSIONE, 15, Color(KHAKI, 0.95), ui)
 	versione.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	panel = PanelContainer.new()
@@ -463,13 +463,13 @@ func _show_options() -> void:
 	full.add_theme_color_override("font_color", CHIARO)
 	full.toggled.connect(func(on: bool) -> void: Musica.set_schermo_intero(on))
 	panel_body.add_child(full)
-	_body_text("In partita la musica si abbassa da sola e risale nel menu. Le scelte restano salvate.")
+	_body_text("La canzone del menu sfuma a inizio partita e riprende tornando nel menu. Le scelte restano salvate.")
 
 func _show_credits() -> void:
 	_open_panel("CREDITI")
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
-	_body_text("Musica: “Before the First Shell Falls”\nCreata da Nicholas con Gemini Pro.")
+	_body_text("Musica menu: “Before the Iron Gates”\nCanzone di Nicholas.")
 	_body_text("Audio effetti e voci soldato: Kenney (kenney.nl) CC0; spari reali: kurt via OpenGameArt CC0; passi e ambiente: TinyWorlds, Luke.RUSTLTD, Wolfgang_/Ted Kerr CC0. Dettaglio in docs/CREDITI-AUDIO.md.")
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
 
