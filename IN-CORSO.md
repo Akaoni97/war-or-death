@@ -14,6 +14,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Kael (Nicholas) | Online coop + DeathMatch: nuovi `prova-luca/online/*`, `prova-luca/tests/prova_online.gd`; agganci `prova-luca/interfaccia/menu.gd`, `prova-luca/audio/musica.gd`, `prova-luca/project.godot`, `prova-luca/partita/partita.gd`, `prova-luca/partita/partita_carte.gd`, `prova-luca/partita/partita_coop.gd`, `MODIFICHE.md`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd` (solo versione) | `kael/online` | In corso | ENet host autoritativo, codice stanza, UPnP; locale intatto |
+| Claude (Nicholas) | Via dalla scelta Citta distrutta e Cittadina: `prova-luca/interfaccia/selezione_mappa.gd`, `mappe/mappa.gd` (solo `scelta`), `tests/prova_selezione_mappa.gd`, `tests/prova_finale.gd` | `claude/via-citta` | In corso | Non tocca i file di Kael: la riga di `partita.gd` e la versione si concordano |
 
 
 ## Decisioni prese
