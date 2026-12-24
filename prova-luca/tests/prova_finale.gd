@@ -15,7 +15,7 @@ func campo(chi: int, cade: int, soli: bool, da := Vector2i(16, 6), a := Vector2i
 	b._refresh_sight(); g._fog(true); g.pieces[cade].visible = true; g._select(chi); visti.clear()
 func filtri() -> int:
 	var k := 0
-	for b in AudioServer.bus_count: for i in AudioServer.get_bus_effect_count(b): k += int(AudioServer.is_bus_effect_enabled(b, i))
+	for b in AudioServer.bus_count: for i in AudioServer.get_bus_effect_count(b): k += int(AudioServer.is_bus_effect_enabled(b, i) and AudioServer.get_bus_effect(b, i) is AudioEffectLowPassFilter)
 	return k
 func colpisci(chi: int, cade: int) -> void:   # con un seme che va a segno
 	for s in 60:

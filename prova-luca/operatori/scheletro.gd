@@ -176,6 +176,24 @@ static func affondo(k: float) -> Posa:
 	p.pel = Vector3(0, lerpf(0.88, 0.82, k), lerpf(-0.04, 0.17, k)); p.pel_q = giro(lerpf(0, 8, k), lerpf(16, -12, k)); p.chs_q = giro(lerpf(2, 22, k), lerpf(30, -30, k)); p.head_q = giro(lerpf(0, -8, k), 0)
 	p.mano = Vector3(lerpf(0.36, 0.06, k), lerpf(0.26, 0.28, k), lerpf(0.02, 0.62, k)); return p
 
+## Mentre ricarica, partendo dalla posa b. polso: dove va, visto dall'arma (x a sinistra, y in alto, z verso la bocca); INF = alla tasca sul petto.
+## destra: lavora la mano destra, come con l'otturatore del cecchino.
+func cambio(b: Posa, polso: Vector3, destra := false) -> Posa:
+	var p := Posa.mix(b, b, 0.0); var sua := Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized()
+	p.arma = b.arma.lerp(Vector3(-0.10, 0.40, 0.17), 0.8); p.arma_q = b.arma_q.slerp(giro(-20, -10, -8 if destra else 16), 0.8)
+	p.chs_q = b.chs_q * giro(5, 0, 0); p.head_q = b.head_q * giro(16, 4, 0)
+	var m := p.arma + Basis(p.arma_q) * (sua * polso) if polso.is_finite() else Vector3(0.15, 0.05, 0.19)
+	if destra: p.destra = m; p.libera_d = 1.0
+	else: p.mano = m; p.libera = 1.0
+	return p
+
+## Quello che la mano sinistra tiene mentre ricarica: il caricatore, oppure il nastro del Pesante. Lo toglie chi lo ha chiesto.
+func caricatore(arma: String) -> BoneAttachment3D:
+	var su := BoneAttachment3D.new(); su.bone_idx = FL; add_child(su); var r := get_bone_rest(FL).affine_inverse(); var polso := r * g[J_POL]; var d := (polso - r * g[J_GOL]).normalized()
+	var m := MeshInstance3D.new(); var b := BoxMesh.new(); var mat := StandardMaterial3D.new(); mat.roughness = 0.6; m.mesh = b; m.material_override = mat; su.add_child(m)
+	b.size = {pesante = Vector3(0.035, 0.24, 0.05), speciale = Vector3(0.05, 0.22, 0.10)}.get(arma, Vector3(0.034, 0.19, 0.075)); mat.albedo_color = Color(0.80, 0.62, 0.26) if arma == "pesante" else Color(0.40, 0.35, 0.26)
+	m.quaternion = Quaternion(Vector3.UP, d) * giro(28); m.position = polso + d * 0.13; return su
+
 ## Un coltello nella mano sinistra. Lo toglie chi lo ha chiesto.
 func lama() -> BoneAttachment3D:
 	var su := BoneAttachment3D.new(); su.bone_idx = FL; add_child(su); var r := get_bone_rest(FL).affine_inverse(); var polso := r * g[J_POL]; var d := (polso - r * g[J_GOL]).normalized(); var q := Quaternion(Vector3.UP, d)

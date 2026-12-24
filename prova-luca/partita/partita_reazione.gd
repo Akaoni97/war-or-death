@@ -44,7 +44,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _nuovo(e: Dictionary, seen: bool) -> void:
 	match e.type:
 		"react":
-			if seen: _ag().suona("radio_click"); _ag().voce("coprimi", e.unit, pieces[e.unit].position, rig.goal); _pop(pieces[e.unit].position, "PRONTO: " + MODI[e.modo][0], RIFLESSI); await _aspetta(0.4)
+			if seen: _ag().suona("radio_click"); _parla("guardia", e.unit); _pop(pieces[e.unit].position, "PRONTO: " + MODI[e.modo][0], RIFLESSI); await _aspetta(0.4)
 		"reacted":
 			var p := pieces[e.unit]
 			if p.visible: rig.look(p.position); _pop(p.position, "RISPONDE AL FUOCO!" if e.modo == Reazione.RISPONDI else "AL RIPARO!", RIFLESSI); await _aspetta(0.4)

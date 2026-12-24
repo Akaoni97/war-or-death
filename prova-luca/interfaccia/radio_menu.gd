@@ -10,7 +10,6 @@ signal sintonizzata(canale: int)          # 0, 1, 2... la scena da mostrare
 const AMBRA := Color(1.0, 0.56, 0.16)
 const CANALI := [36.4, 47.9, 62.5, 79.1]  # uno per scena di SceneMenu
 const NOMI := ["IMBOSCATA", "IRRUZIONE", "ALLE SPALLE", "AGGUATO"]
-const VOCI := ["voce_contatto_m", "voce_movimento_f", "voce_coprimi_m", "voce_fuoco_copertura_f", "voce_andiamo_m", "voce_rinforzi_f"]
 const TASTO_Y := 0.232                    # centro del primo tasto
 const PASSO := 0.1345
 const TASTO := Vector3(0.415, 0.057, 0.030)
@@ -205,7 +204,7 @@ func segui(c: int) -> void:
 
 
 func _aggancia(c: int) -> void:
-	_scossa = 0.5; if _ag(): _ag().suona("radio_click"); _ag().suona(VOCI[c % VOCI.size()], Vector3.INF, Vector3.INF, -8.0)
+	_scossa = 0.5; if _ag(): _ag().suona("radio_click"); _ag().voci.a_caso(-7.0)
 	sintonizzata.emit(c)
 
 
@@ -217,7 +216,7 @@ func leva() -> void:
 
 func chiama() -> void:
 	_scossa = 0.6; _mostra = 2.4; schermo.barra = -1.0; schermo.titolo = "IN ASCOLTO"; schermo.riga = ["Squadra pronta, passo.", "Vi riceviamo forte e chiaro.", "In posizione, attendiamo ordini."].pick_random()
-	if _ag(): _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -12.0); _ag().suona(VOCI.pick_random(), Vector3.INF, Vector3.INF, -5.0)
+	if _ag(): _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -12.0); _ag().voci.a_caso(-4.0)
 
 
 # --- ogni istante

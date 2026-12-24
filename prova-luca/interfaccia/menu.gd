@@ -276,6 +276,7 @@ func _show_options() -> void:
 	mute_fx.add_theme_color_override("font_color", CHIARO)
 	mute_fx.toggled.connect(func(on: bool) -> void: _ag().set_muto(on))
 	panel_body.add_child(mute_fx)
+	_scelta_voci()
 	var mute := CheckBox.new()
 	mute.text = "Musica muta"
 	mute.button_pressed = Musica.muto
@@ -292,12 +293,22 @@ func _show_options() -> void:
 	panel_body.add_child(full)
 	_body_text("La canzone del menu sfuma a inizio partita e riprende tornando nel menu. Le scelte restano salvate.")
 
+## In che lingua parlano gli operatori. Appena si sceglie se ne sente uno.
+func _scelta_voci() -> void:
+	var riga := HBoxContainer.new(); riga.add_theme_constant_override("separation", 14); panel_body.add_child(riga)
+	var l := _label("Voci degli operatori", 20, CHIARO, riga); l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var scelta := OptionButton.new(); scelta.name = "Voci"; scelta.add_theme_font_size_override("font_size", 20); scelta.size_flags_horizontal = Control.SIZE_EXPAND_FILL; riga.add_child(scelta)
+	var lingue := VociOperatori.LINGUE.keys()
+	for k: String in lingue: scelta.add_item(VociOperatori.LINGUE[k])
+	scelta.selected = lingue.find(_ag().voci.lingua)
+	scelta.item_selected.connect(func(i: int) -> void: _ag().set_voci(lingue[i]); _ag().voci.a_caso())
+
 func _show_credits() -> void:
 	_open_panel("CREDITI")
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
 	_body_text("Musica menu: “Before the Iron Gates”\nCanzone di Nicholas.")
-	_body_text("Audio effetti e voci soldato: Kenney (kenney.nl) CC0; spari reali: kurt via OpenGameArt CC0; passi e ambiente: TinyWorlds, Luke.RUSTLTD, Wolfgang_/Ted Kerr CC0. Dettaglio in docs/CREDITI-AUDIO.md.")
+	for t in CreditiAudio.testi(): _body_text(t)
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
 
 

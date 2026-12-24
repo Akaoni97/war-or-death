@@ -53,6 +53,7 @@ var _spari := 0
 var _alza := false           # si rialza da terra
 var _riposo := "ready"       # posa a cui tornare dopo un gesto
 var _gesto: Tween
+var _tiene: Node3D          # il caricatore in mano mentre ricarica
 var _caduta: Tween
 var _vita := 0.0             # quanto si vede il respiro, da 0 a 1
 var _ore := 0.0              # tempo del respiro, diverso per ognuno
@@ -92,6 +93,7 @@ func pose(p: String) -> void:
 
 func _ferma_gesto() -> void:
 	if _gesto != null: _gesto.kill(); _gesto = null
+	if is_instance_valid(_tiene): _tiene.queue_free()
 	_alza = false
 
 ## Una sequenza di pose [posa, quanto ci mette, quanto resta], poi torna a riposo.
@@ -107,6 +109,36 @@ const AFFONDO := 0.30    # da accoltella() a quando la lama arriva
 func accoltella() -> void:
 	_fai([[Scheletro.affondo(0), 0.18, 0.03], [Scheletro.affondo(1), 0.09, 0.14], [Scheletro.affondo(0), 0.16, 0.0]])
 	var l := ossa.lama(); _gesto.finished.connect(l.queue_free); get_tree().create_timer(1.5).timeout.connect(func() -> void: if is_instance_valid(l): l.queue_free())
+
+## L'arma speciale spara un colpo solo, enorme.
+func impugna(speciale: bool) -> void: raffica = [1, 0.12] if speciale else RAFFICA[ruolo]; grosso = 2.4 if speciale else GROSSO.get(ruolo, 1.0)
+
+const TASCA := Vector3.INF
+const SOTTO := Vector3(0.05, -0.20, 0.34)      # il polso, con la mano sul caricatore
+const FUORI := Vector3(0.09, -0.36, 0.30)
+const FIANCO := Vector3(0.09, 0.01, 0.22)      # fermo dell'otturatore
+const MANETTA := Vector3(0.08, 0.04, 0.30)
+const COPERCHIO := Vector3(0.05, 0.13, 0.30)
+const POMELLO := Vector3(-0.07, 0.03, 0.20)    # l'otturatore del cecchino, mano destra
+## Quando la mano arriva dove, in secondi. I tempi sono quelli dei suoni: RICARICHE in strumenti/suoni_armi.py.
+const RICARICHE := {
+	assalto = [[0.12, SOTTO], [0.30, FUORI], [0.48, TASCA], [0.64, FUORI], [0.74, SOTTO], [1.08, FIANCO], [1.17, FIANCO + Vector3(-0.05, 0, 0)], [1.38, FIANCO]],
+	medico = [[0.12, SOTTO], [0.24, FUORI], [0.36, TASCA], [0.48, SOTTO], [0.80, MANETTA], [0.94, MANETTA + Vector3(0, 0, -0.12)], [1.06, MANETTA]],
+	genio = [[0.12, SOTTO], [0.32, FUORI + Vector3(0, 0, 0.10)], [0.52, TASCA], [0.70, SOTTO], [1.20, MANETTA], [1.38, MANETTA + Vector3(0, 0, -0.14)], [1.58, MANETTA]],
+	esploratore = [[0.14, TASCA], [0.40, TASCA], [0.58, FUORI], [0.76, SOTTO], [1.12, FIANCO], [1.22, FIANCO + Vector3(-0.05, 0, 0)], [1.42, FIANCO]],
+	pesante = [[0.14, COPERCHIO], [0.42, COPERCHIO + Vector3(0.05, 0.14, -0.10)], [0.66, Vector3(0.18, -0.16, 0.30)], [0.98, COPERCHIO + Vector3(0.08, 0.02, 0.02)], [1.14, COPERCHIO + Vector3(0.05, 0.14, -0.10)], [1.27, COPERCHIO], [1.74, MANETTA], [1.94, MANETTA + Vector3(0, 0, -0.15)], [2.14, MANETTA], [2.50, MANETTA]],
+	cecchino = [[0.08, POMELLO], [0.22, POMELLO + Vector3(0, 0.05, -0.13)], [0.50, POMELLO + Vector3(0, 0.05, -0.13)], [0.64, POMELLO + Vector3(0, 0.03, 0)], [0.76, POMELLO]],
+	speciale = [[0.12, MANETTA], [0.30, MANETTA + Vector3(0, 0, -0.15)], [0.56, SOTTO], [0.76, FUORI], [1.02, SOTTO], [1.52, MANETTA], [1.74, MANETTA + Vector3(0, 0, -0.15)], [1.94, MANETTA], [2.20, MANETTA]]}
+## Da quando a quando la sinistra tiene il caricatore; per il Pesante e il nastro.
+const IN_MANO := {assalto = [0.12, 0.74], medico = [0.12, 0.48], genio = [0.12, 0.70], esploratore = [0.40, 0.76], pesante = [0.66, 1.10], speciale = [0.56, 1.02]}
+func ricarica(arma: String) -> void:
+	var passi: Array = []; var t := 0.0
+	for q in RICARICHE[arma]: passi.append([ossa.cambio(_pose[_riposo], q[1], arma == "cecchino"), q[0] - t, 0.0]); t = q[0]
+	_fai(passi)
+	if posa != "gesto" or not IN_MANO.has(arma): return
+	_tiene = ossa.caricatore(arma); _tiene.visible = false; var q: Array = IN_MANO[arma]
+	var tw := _tiene.create_tween(); tw.tween_interval(q[0]); tw.tween_callback(_tiene.show); tw.tween_interval(q[1] - q[0]); tw.tween_callback(_tiene.queue_free)
+
 func fruga() -> void: _fai([[ossa.chino(0.2, 0), 0.24, 0.0], [ossa.chino(0.5, -1), 0.14, 0.0], [ossa.chino(0.4, 1), 0.16, 0.0], [ossa.chino(0.6, -0.6), 0.14, 0.0], [ossa.chino(0.2, 0.3), 0.14, 0.08]])
 ## Una posa decisa da fuori, fotogramma per fotogramma (piede_di_porco.gd). Finisce con pose().
 func metti(p: Scheletro.Posa) -> void:

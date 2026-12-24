@@ -36,13 +36,13 @@ func _azione(c: Vector2i) -> Dictionary:
 func _nuovo(e: Dictionary, seen: bool) -> void:
 	if e.type != "knife": await super(e, seen); return
 	var a := pieces[e.unit]; var x := pieces[e.target]; var g := game; var d := x.cell - a.cell; var dir := (x.position - a.position).normalized(); var su := x.visible
-	a.face(d); rig.look((a.position + x.position) / 2 if a.visible else x.position); a.accoltella(); await _aspetta(Pedina.AFFONDO)
+	a.face(d); rig.look((a.position + x.position) / 2 if a.visible else x.position); a.accoltella(); _autore = e.unit; await _aspetta(Pedina.AFFONDO - 0.12); _ag().armi.coltello(x.position, rig.goal); await _aspetta(0.12)
 	if g != game: return
 	if su: _colpito_da(e.target, "leggera", dir, e.damage)
-	_ag().suona("impatto_operatore", x.position, rig.goal)
+	_ag().suona("impatto_operatore", x.position, rig.goal, -4.0)
 	if su and e.damage > 0: sangue.colpo(x.position + Vector3(0, 0.85, 0), dir if a.visible else Vector3.ZERO, "leggera", 1.0, e.damage / 3.0, true, _chi_vede(e.target)); sangue.ferite[e.target] = 1.0
 	if x.hp > 0 and x.hp <= e.damage: _muore_ora(e.target)
-	x.hp -= e.damage; scudi[e.target] -= e.absorbed; _parato = e.absorbed; _pop(x.position, "-%d" % e.damage, ROSSO); _parato = 0; rig.scossa(0.2)
+	x.hp -= e.damage; scudi[e.target] -= e.absorbed; _lamenta(e.target, e.damage); _parato = e.absorbed; _pop(x.position, "-%d" % e.damage, ROSSO); _parato = 0; rig.scossa(0.2)
 	if e.spalle: _pop(x.position + Vector3(0, 0.4, 0), "DI SORPRESA", GIALLO)
 	await _aspetta(0.6)
 	if g == game: a.rest(map.board); a.face(d)

@@ -2,6 +2,8 @@
 
 Campioni in `prova-luca/audio/effetti/`, agganciati da `prova-luca/audio/audio_gioco.gd`.
 
+**Dalla v0.66** spari, ricariche, granata, coltello, dardo, bossoli e voci stanno in `audio/armi/` e `audio/voci/`: fonti in fondo, "Spari, ricariche e voci". I vecchi `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma`, `bossolo` restano in `audio/effetti/` ma il gioco non li usa piu.
+
 Preparato 2026-12-22, fix ritardo spari 22/12 sera (playtest Nicholas). Tutti i file: OGG Vorbis mono 44,1 kHz, normalizzati a picco
 con headroom (spari ≈ −3 dB, passi/UI molto più bassi), fade anti-click in/out.
 Verifica ffprobe/volumedetect su ogni file (durata/canali/picco nel report).
@@ -164,3 +166,81 @@ https://opengameart.org/content/50-rpg-sound-effects
 ## Trincee 24/12/2026 (v0.63)
 
 `passo_neve_1..3` e `amb_vento_monte` (26 s, si richiude da solo): creati da zero con `prova-luca/strumenti/suoni_trincee.py`, nessun campione esterno.
+
+## Spari, ricariche e voci 24/12/2026 (v0.66, richiesta Nicholas)
+
+Spari, ricariche, grida e voci inglesi sono registrazioni vere: niente sintesi. **Le voci italiane sono create** (scelta di Nicholas del 24/12/2026,
+dopo aver sentito quelle dei volontari). Le voci inglesi CC BY e CC0 qui sotto sono state filtrate, accorciate e livellate; gli spari sono montati
+con piu registrazioni. Ogni fonte si riascolta all'indirizzo indicato: `freesound.org/s/<numero>`.
+Le licenze sono state lette sulle pagine il 24/12/2026. Lo stesso elenco e nel gioco, in Crediti (`audio/crediti.gd`).
+
+### Armi (`audio/armi/`, montate da `prova-luca/strumenti/suoni_armi.py`)
+
+| Nel gioco | Registrazione | Autore | Licenza |
+|---|---|---|---|
+| Assalto | AR-15 5.56, da vicino e da mezza distanza | The Free Firearm Sound Library (Ben Jaszczak e altri) | CC0 |
+| Medico | Carl Gustaf m/45 9 mm | stessa raccolta | CC0 |
+| Genio | AK-47 7,62x39 | stessa raccolta | CC0 |
+| Esploratore | Savage 10 .300 Blackout | stessa raccolta | CC0 |
+| Cecchino | Tikka .30-06 | stessa raccolta | CC0 |
+| Pesante | 1917 .30-06 (stessa raccolta, CC0) sopra "249 bursts", M249, 568010 | Baelphazoar | CC BY 4.0 |
+| Arma speciale | Nova calibro 12 e 1917 .30-06 | stessa raccolta | CC0 |
+
+La raccolta: https://opengameart.org/content/the-free-firearm-sound-library
+
+Meccanica che si sente sotto gli spari: 263513 wadaltmon (CC0), 427599 michorvath (CC0), 543597 dwightsabeast (CC BY 3.0), 234520 vumseplutten1709 (CC0).
+
+Eco del posto, da impulsi registrati in luoghi veri (tutti CC0): 732457 djericmark (garage, per il Magazzino), 252847 kijjaz (uffici e bunker),
+732027 LewisEmmott5 (sala, per il Supermercato), 816877 newlocknew (strada, per la Favela), 463607 greybrother01 (bosco d'inverno, per le Trincee e per gli spari lontani).
+
+### Ricariche
+
+| Arma | Registrazioni |
+|---|---|
+| Assalto | 263513 "AR15 Various Sounds", wadaltmon (CC0) |
+| Medico | 263513 wadaltmon e 427599 "AR15 pistol load and chamber", michorvath (CC0) |
+| Genio | 122690 "AKManipulation", Mittelmorder (CC BY 3.0); 851748 "AKM Inserting Loaded Polymer Magazine", DrinkingWindGames (CC BY 4.0); 543597 "AK 47 Action Rack 4", dwightsabeast (CC BY 3.0) |
+| Esploratore | 377551 "AR Reload", Bunny_Clark (CC BY 4.0) |
+| Pesante | composta, nessuna mitragliatrice vera: 718445 "Metal Hatch Small Open", Rudmer_Rotteveel (CC0) per il coperchio; 616996 "ShellCasingsInHand", GrantTheHierophant (CC BY 4.0) per il nastro; 855601 e 855599, qubodup (CC0) per aggancio e manetta |
+| Cecchino | 377550 "Bolt Cycle Fast", Bunny_Clark (CC BY 4.0); 508747 "Bolt Action Rifle Reload", AugustSandberg (CC0) |
+| Speciale | 855599 e 855601, qubodup (CC0) |
+
+### Il resto
+
+- Arma che si alza: 460850 "M1 Garand Handling", MPierluissi (CC0).
+- Bossoli (anche `effetti/mat_bossolo_1..3`, prima calcolati): 210102 GrayJoy, 318964 GryffDavid (CC0).
+- Colpo che passa vicino: 855248 "Real Bullet Flyby Sound", qubodup; 789222 modusmogulus (CC0). Rimbalzi: 148827 cedarstudios (CC0).
+- Granata: 251401 "Dynamite explosion in the mountain", felix.blume; 160798 "120527 09 Dynamite 4", Evan Cruder (CC0). Ora e un'esplosione registrata.
+- Coltello: 411742 "Knife Stab Pull", neilsher (CC0). Dardo: 466311 "Air Rifle Unedited", Fission9 (CC0).
+
+### Voci degli operatori (`audio/voci/`, tagliate da `prova-luca/strumenti/voci.py`)
+
+La tabella `prova-luca/strumenti/voci_battute.txt` dice per ogni battuta file, secondi, tono e testo. Tutte passano per la stessa radio.
+
+**Italiano**: sei uomini che non esistono, creati per il gioco con `prova-luca/strumenti/voci_crea.py`. **Nessuna persona vera e stata copiata**: ogni voce
+nasce da una descrizione scritta (`strumenti/voci_it/voci.json`, per esempio "uomo di 48 anni, mitragliere, voce molto bassa e ruvida"), poi recita il copione
+(`strumenti/voci_copione.txt`). Gli originali puliti sono in `strumenti/voci_it/`.
+
+| Cosa | Con che cosa | Licenza |
+|---|---|---|
+| Voci dalla descrizione | Qwen3-TTS-12Hz-1.7B-VoiceDesign, Qwen Team (Alibaba Cloud): https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign | Apache 2.0 |
+| Le frasi, sempre con la stessa voce | Qwen3-TTS-12Hz-1.7B-Base: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base | Apache 2.0 |
+| Grida di dolore, di una persona vera | "grunts of male death and pain", thebardofblasphemy (vedi sotto) | CC0 |
+
+**Per Steam**: nel modulo di pubblicazione va dichiarato che le voci italiane sono fatte con l'intelligenza artificiale (contenuto pregenerato). Va fatto quando si pubblica.
+
+**Inglese**:
+
+| Voce | Registrazione | Licenza |
+|---|---|---|
+| Assalto, Pesante | TyrantTim: 814231, 814223, 814225, 814226, 814233, 814235, 800863, 800864 | CC0 |
+| Pesante, Assalto | 191661 "Crappy Tactical FPS Voice", qubodup | CC BY 4.0 |
+| Pesante, Assalto | 436150 "Reloading Soldier", 436151 "Cover Me Soldier", dersuperanton | CC BY 4.0 |
+| Pesante | 376638 "Enemy Spotted!/Over There! Voice Lines (Mixed)", Evan Boyerman | CC BY 3.0 |
+| Pesante | 163626 "Radio Chatter: Enemy down.", twisterman | CC BY 3.0 |
+| Cecchino | 730463, 730464, 730465 "Announcer Pack" Grenadier, Radio Soldier, Warlord, SoundBiterSFX (VoiceBosch) | CC BY 4.0 |
+| Genio, Esploratore, Medico | Voiceover Pack, Kenney: https://opengameart.org/content/voiceover-pack-40-lines | CC0 |
+| Medico, Esploratore | "Female Soldier Voice", Charlotte Duckett: https://opengameart.org/content/female-soldier-voice | CC BY 3.0 |
+| Grida: tutte quelle italiane; in inglese Pesante, Cecchino e Genio | "grunts of male death and pain", thebardofblasphemy: https://opengameart.org/content/grunts-male-death-and-pain | CC0 |
+
+SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui sono usate le sue registrazioni, tagliate.

@@ -236,7 +236,7 @@ func _play(events: Array[Dictionary]) -> void:
 					await _effetto_carta(e, p, dove); if g != game: return
 				if e.id == Carte.Id.PIASTRA: scudi[e.unit] += Carte.PIASTRA_SCUDO
 			"heal":
-				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); _ag().voce("medico", e.unit, pieces[e.unit].position, rig.goal)
+				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); _parla("curato", e.unit)
 				pieces[e.unit].hp += e.amount; sangue.ferite.erase(e.unit)
 				if seen: effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
 			"hurt":
@@ -244,7 +244,7 @@ func _play(events: Array[Dictionary]) -> void:
 				if seen and e.damage > 0 and pieces[e.unit].visible: _sanguina(e)
 				if pieces[e.unit].visible: _sentito(e)
 				if pieces[e.unit].hp > 0 and pieces[e.unit].hp <= e.damage: _muore_ora(e.unit)
-				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed
+				pieces[e.unit].hp -= e.damage; scudi[e.unit] -= e.absorbed; _lamenta(e.unit, e.damage)
 				if seen: _parato = e.absorbed; _pop(pieces[e.unit].position, "-%d" % e.damage, Color(1, 0.3, 0.2)); _parato = 0; await get_tree().create_timer(0.4).timeout
 			"drew":
 				if apertura.attiva:
@@ -257,11 +257,11 @@ func _play(events: Array[Dictionary]) -> void:
 				await super([e] as Array[Dictionary]); if g == game: scudi[e.unit] = 0; _corpi()
 			"search": if seen and pieces[e.unit].visible: await _apri_cassa(e)
 			"dart":
-				if seen: _ag().suona("dardo", pieces[e.unit].position, rig.goal); _ag().suona_ritardato("cura", 0.3, pieces[e.target].position, rig.goal); await _tracciante(pieces[e.unit], pieces[e.target])
+				if seen: _ag().armi.dardo(pieces[e.unit].position, rig.goal); _ag().suona_ritardato("cura", 0.3, pieces[e.target].position, rig.goal); _parla("cura", e.unit); _parla("curato", e.target, 1.0); await _tracciante(pieces[e.unit], pieces[e.target])
 				pieces[e.target].hp += e.amount; sangue.ferite.erase(e.target)
 				if seen: effetti.aura(pieces[e.target].position, VERDE); _pop(pieces[e.target].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.5).timeout
 			"revive":
-				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal); _ag().voce("medico", e.unit, pieces[e.unit].position, rig.goal)
+				if seen: _ag().suona("rianima", pieces[e.target].position, rig.goal); _parla("rianima", e.unit)
 				var p := pieces[e.target]; p.hp = e.hp; p.position = Mappa.at(p.cell); p.ring.visible = true; p.visible = Battle.lato(p.unit_id) == viewer; p.face(pieces[e.unit].cell - p.cell); p.rest(map.board); _fog()
 				if seen: p.visible = true; rig.look(p.position); effetti.aura(p.position, VERDE); _pop(p.position, "RIANIMATO", Color(0.35, 1, 0.5)); await get_tree().create_timer(0.7).timeout
 			_: await super([e] as Array[Dictionary])
@@ -313,15 +313,23 @@ func _sanguina(e: Dictionary) -> void:
 	var p := pieces[e.unit].position; sangue.scoppio(p, _centro_scoppio if _centro_scoppio.is_finite() else p, e.damage / 3.0, _chi_vede(e.unit)); sangue.ferite[e.unit] = 1.0
 
 
+## Chi lancia avvisa i suoi. Se la granata e dell'altro, grida chi se la vede arrivare.
+func _lancia(p: Pedina, dove: Vector3) -> void:
+	if Battle.lato(p.unit_id) == viewer: _parla("granata", p.unit_id); return
+	var chi := _vicino(dove, viewer)
+	if p.visible and chi >= 0 and pieces[chi].position.distance_to(dove) < 3.5: _parla("attenti", chi)
+
+
 ## La carta giocata si vede succedere: qui si aspetta solo il momento dell'effetto.
 func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
 	match e.id:
 		Carte.Id.GRANATA, Carte.Id.FUMOGENO:
 			var granata: bool = e.id == Carte.Id.GRANATA; var da := dove + Vector3(0, 5, 0)   # chi non si vede non viene svelato
 			if p.visible: p.face(Vector2i(e.to) - p.cell); da = p.position + Vector3(0, 1.2, 0)
-			if granata and p.visible: _ag().voce("granata", p.unit_id, p.position, rig.goal)
+			if granata: _autore = p.unit_id; _lancia(p, dove)
 			await effetti.lancio(da, dove + Vector3(0, 0.1, 0), Color(0.24, 0.3, 0.16) if granata else Color(0.4, 0.43, 0.46))
-			_ag().suona("granata" if granata else "fumogeno", dove, rig.goal)
+			if granata: _ag().armi.granata(dove, rig.goal)
+			else: _ag().suona("fumogeno", dove, rig.goal)
 			if granata: _centro_scoppio = dove; effetti.esplosione(dove); _scoppiato(); rig.scossa(1.0); await get_tree().create_timer(0.15).timeout
 			else: effetti.polvere(dove, 1.4); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys()); await get_tree().create_timer(0.7).timeout
 		Carte.Id.DRONE: _ag().suona("drone", dove, rig.goal); await effetti.drone(dove, Carte.DRONE_RAGGIO * 2 + 1)
