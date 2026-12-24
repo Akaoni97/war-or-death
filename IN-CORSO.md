@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Nicholas) | Mappa nuova Uffici, prima la pianta grigia: nuovi `prova-luca/mappe/mappa_uffici.gd`, `prova-luca/tests/prova_mappa_uffici.gd`; agganci in `prova-luca/mappe/mappa.gd`, `prova-luca/partita/partita.gd` (solo cambio mappa in pausa), `prova-luca/interfaccia/selezione_mappa.gd`, `anteprime_mappa.gd`, `prova-luca/tests/prova_selezione_mappa.gd`; alla fine `VERSIONI.md`, `carte/carte.gd`, `MODIFICHE.md` | `claude/mappa-uffici` | in corso | Richiesta di Nicholas 24/12, un piano solo, 24x16 |
 
 
 ## Decisioni prese
