@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Roster di armi** (richiesta di Nicholas, 25/12). In `prova-luca/`, nuovi: `carte/armeria.gd`, `operatori/arma.gd`, `operatori/armi/`, `interfaccia/scelta_arma.gd`, `strumenti/armi.py`, `strumenti/icone_armi.gd`, `tests/prova_armeria.gd`. Toccati: `operatori/{unit,pedina,scheletro,libreria,pedina_superstite,corpo}.gd`, `effetti/sangue.gd`, `audio/armi.gd` e `audio/armi/`, `strumenti/{suoni_armi.py,bin2res.gd}`, `interfaccia/{selezione_squadra,menu,scene_menu}.gd`, `partita/{partita,partita_carte,partita_tattica,partita_superstiti}.gd`, `regole/{battle,cpu}.gd`, `carte/{battaglia_tattica,battaglia_carte,battaglia_telecamera,battaglia_zombie,cpu_carte,cpu_tattica,cpu_squadra,reazione,allarme,unita_carte,carte}.gd`, `online/`, `VERSIONI.md`, `CARTE.md` | `claude/armi` | in corso | Le armi di oggi restano uguali: chi non sceglie gioca come prima |
 
 ## Decisioni prese
 
