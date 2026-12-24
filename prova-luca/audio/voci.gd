@@ -1,7 +1,7 @@
 class_name VociOperatori
 extends Node
 ## Gli operatori parlano per radio. Ogni ruolo ha la sua voce, sempre quella: si capisce chi parla senza guardare.
-## Persone vere registrate, niente voci sintetiche. Frasi in audio/battute.gd, campioni in audio/voci/ (strumenti/voci.py, fonti in docs/CREDITI-AUDIO.md).
+## In inglese persone vere registrate, in italiano sei voci create per il gioco (strumenti/voci_crea.py). Frasi in audio/battute.gd, campioni in audio/voci/ (strumenti/voci.py, fonti in docs/CREDITI-AUDIO.md).
 ## Parla uno alla volta. Chi non si vede non parla: svelerebbe che c'e (lo decide chi chiama).
 
 const DIR := "res://audio/voci/"

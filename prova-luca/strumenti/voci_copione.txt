@@ -1,0 +1,333 @@
+# Il copione delle voci italiane, per voci_crea.py. ruolo evento modo | frase        modo: g = gridata, r = alla radio, d = dolore
+# ---------------------------------------------------------------- ASSALTO: il caposquadra
+assalto inizio r | Squadra, occhi aperti. Si comincia.
+assalto inizio r | Restate uniti e coprite gli angoli. Andiamo.
+assalto inizio g | Forza, squadra! In marcia!
+assalto scelto r | Comandi!
+assalto scelto r | Ti ascolto.
+assalto scelto r | Dimmi dove, e ci arrivo.
+assalto scelto r | Pronto all'azione.
+assalto muove g | In movimento!
+assalto muove g | Avanzo, copritemi!
+assalto muove g | Avanti, avanti!
+assalto muove r | Ricevuto, mi muovo.
+assalto contatto g | Contatto! Contatto!
+assalto contatto g | Nemico in vista!
+assalto contatto g | Nemici davanti! Aprite il fuoco!
+assalto contatto_cecchino g | Cecchino! Tutti al riparo!
+assalto contatto_cecchino g | Attenti al cecchino! State giù!
+assalto giu g | Nemico a terra!
+assalto giu g | Abbattuto! Avanti il prossimo!
+assalto giu g | Uno in meno!
+assalto giu r | Bersaglio eliminato.
+assalto colpito g | Colpito! È ancora in piedi!
+assalto colpito g | L'ho preso! Finitelo!
+assalto mancato g | Mancato!
+assalto mancato g | Dannazione, l'ho mancato!
+assalto bravo g | Bel colpo!
+assalto bravo r | Ottimo lavoro, soldato.
+assalto bravo g | Così si fa!
+assalto dall_alto g | Sparano dall'alto!
+assalto sotto_tiro g | Ci sparano addosso!
+assalto sotto_tiro g | Fuoco nemico! State bassi!
+assalto ferito d | Mi hanno colpito!
+assalto ferito d | Sono ferito! Reggo ancora!
+assalto grave d | Medico! Mi serve un medico!
+assalto grave d | Sto perdendo sangue! Fate presto!
+assalto perso g | Uomo a terra! Uomo a terra!
+assalto perso g | No! Abbiamo perso un uomo!
+assalto granata g | Granata!
+assalto granata g | Lancio granata! State giù!
+assalto attenti g | A terra! Tutti a terra!
+assalto attenti g | Via di lì! Muoversi!
+assalto cura r | Fermo, ci penso io.
+assalto cura r | Stringi i denti, ti rimetto in piedi.
+assalto curato r | Grazie, sono di nuovo in piedi.
+assalto curato r | Sto meglio. Torno in linea.
+assalto rianima g | In piedi, soldato! Non è finita!
+assalto rianima g | Resta con me! Respira!
+assalto disinnesca r | Trappola disinnescata. Via libera.
+assalto guardia r | Copro io. Se si muovono, sparo.
+assalto guardia r | Tengo la posizione.
+assalto fuoco g | Fuoco di copertura!
+assalto fuoco g | Teneteli giù! Fuoco, fuoco!
+assalto ricarica g | Ricarico!
+assalto ricarica g | Cambio caricatore!
+assalto ricarica g | Ricarico, copritemi!
+assalto vittoria r | Area sicura. Ottimo lavoro, squadra.
+assalto vittoria r | Missione compiuta. Si torna a casa.
+assalto sconfitta g | Ritirata! Ripiegare, subito!
+# ---------------------------------------------------------------- MEDICO: fermo, caldo, rassicura
+medico inizio r | Restate vicini a me e tornate tutti interi.
+medico inizio r | Sono pronto. Speriamo di non dover lavorare.
+medico inizio r | Se vi colpiscono, chiamatemi. Arrivo.
+medico scelto r | Chi ha bisogno di me?
+medico scelto r | Eccomi.
+medico scelto r | Il medico è pronto.
+medico scelto r | Dimmi pure.
+medico muove g | Arrivo subito!
+medico muove g | Mi sposto, copritemi!
+medico muove r | Vado, tenete gli occhi aperti.
+medico muove r | Ricevuto, cambio posizione.
+medico contatto g | Nemico! Eccolo!
+medico contatto g | Contatto! Attenti!
+medico contatto g | Li vedo! Sono qui davanti!
+medico contatto_cecchino g | Cecchino! Giù la testa!
+medico giu g | L'ho messo a terra!
+medico giu r | L'ho fermato. Andiamo avanti.
+medico giu r | Nemico neutralizzato.
+medico colpito g | L'ho ferito!
+medico colpito g | Colpito, ma non molla!
+medico mancato g | Niente, l'ho mancato!
+medico mancato r | Accidenti, colpo a vuoto.
+medico bravo r | Bravo, continua così.
+medico bravo g | Ottimo tiro!
+medico dall_alto g | È sopra di noi! Al riparo!
+medico sotto_tiro g | Mi sparano! Sono sotto tiro!
+medico sotto_tiro g | Copritemi! Non posso muovermi!
+medico ferito d | Mi hanno preso! Me la cavo da solo!
+medico ferito d | Sono colpito!
+medico grave d | Sono messo male, ragazzi!
+medico grave d | Non riesco a fermare il sangue!
+medico perso g | L'abbiamo perso! Maledizione!
+medico perso g | È caduto! Vado da lui!
+medico granata g | Granata! State indietro!
+medico granata g | Attenti, lancio!
+medico attenti g | Al riparo, presto!
+medico attenti g | Giù! State giù!
+medico cura r | Fermo così. Ti rimetto in piedi.
+medico cura r | Tieni duro, ci sono io.
+medico cura r | Non è niente, respira.
+medico curato r | Meglio. Grazie.
+medico curato r | Medicazione fatta, si riparte.
+medico rianima g | Apri gli occhi! Resta con me!
+medico rianima g | Non oggi, soldato! In piedi!
+medico disinnesca r | Trappola neutralizzata. Potete passare.
+medico guardia r | Tengo d'occhio il passaggio.
+medico guardia r | Da qui li vedo arrivare.
+medico fuoco g | Vi copro io, muovetevi!
+medico fuoco g | Fuoco di copertura!
+medico ricarica g | Ricarico!
+medico ricarica r | Cambio caricatore, un attimo.
+medico vittoria r | È finita. Fatemi vedere le ferite.
+medico vittoria r | Ce l'abbiamo fatta, tutti a casa.
+medico sconfitta r | Non ho potuto salvarli.
+# ---------------------------------------------------------------- PESANTE: la voce piu grossa
+pesante inizio r | Mitragliatrice carica. Andiamo a fare rumore.
+pesante inizio r | State dietro di me e andrà tutto bene.
+pesante inizio g | Si balla, ragazzi!
+pesante scelto r | Che c'è da buttare giù?
+pesante scelto r | Pronto a sparare.
+pesante scelto r | Sono qui.
+pesante scelto r | Comanda.
+pesante muove g | Fate largo, passo io!
+pesante muove g | Avanzo!
+pesante muove r | Piano, ma arrivo.
+pesante muove r | Mi sposto più avanti.
+pesante contatto g | Eccoli! Carne fresca!
+pesante contatto g | Nemico! Lo vedo!
+pesante contatto g | Contatto! Adesso li sistemo!
+pesante contatto_cecchino g | Un cecchino! Dov'è quel bastardo?
+pesante giu g | Giù! E restaci!
+pesante giu g | Fatto a pezzi!
+pesante giu r | Quello non si rialza più.
+pesante giu g | Avanti un altro!
+pesante colpito g | Preso! Ne vuoi ancora?
+pesante colpito g | È duro a morire, questo!
+pesante mancato g | Maledetto, sta' fermo!
+pesante mancato g | Mancato! La prossima è tua!
+pesante bravo r | Niente male, ragazzo.
+pesante bravo g | Così mi piaci!
+pesante dall_alto g | Stanno di sopra, i vigliacchi!
+pesante sotto_tiro g | Tutto qui? Mira meglio!
+pesante sotto_tiro g | Mi sparano addosso!
+pesante ferito d | Ci vuole ben altro!
+pesante ferito d | Mi hanno beccato!
+pesante grave d | Stavolta mi hanno fatto male!
+pesante grave d | Un medico! Subito!
+pesante perso g | Bastardi! Questa la pagate!
+pesante perso g | Hanno preso uno dei nostri!
+pesante granata g | Prendete questa!
+pesante granata g | Granata! Tappatevi le orecchie!
+pesante attenti g | Tutti giù, adesso!
+pesante attenti g | Al riparo, tutti!
+pesante cura r | Fermo. Le mani sono grosse, ma ci so fare.
+pesante cura r | Non lamentarti, ti rimetto a posto.
+pesante curato r | Bene. Dove eravamo?
+pesante curato r | Torno a sparare.
+pesante rianima g | Alzati! Non ti ho dato il permesso di morire!
+pesante rianima g | Forza, su! Ti tiro io!
+pesante disinnesca r | Fatto. Non scoppia più niente.
+pesante guardia r | Da qui non passa nessuno.
+pesante guardia r | Che ci provino.
+pesante fuoco g | State giù! Adesso tocca a me!
+pesante fuoco g | Fuoco a volontà!
+pesante ricarica g | Cambio nastro!
+pesante ricarica g | Ricarico, un momento!
+pesante vittoria r | Finito. Non è rimasto nessuno.
+pesante vittoria g | Abbiamo vinto! Si beve!
+pesante sconfitta r | Ci hanno spazzati via.
+# ---------------------------------------------------------------- CECCHINO: freddo, a bassa voce
+cecchino inizio r | In posizione. Aspetto un bersaglio.
+cecchino inizio r | Io guardo. Voi muovetevi.
+cecchino inizio r | Silenzio radio. Si comincia.
+cecchino scelto r | Ti ascolto.
+cecchino scelto r | Dammi un bersaglio.
+cecchino scelto r | Occhio al mirino.
+cecchino scelto r | Sono pronto.
+cecchino muove r | Cambio postazione.
+cecchino muove r | Mi sposto, in silenzio.
+cecchino muove r | Cerco una linea di tiro.
+cecchino muove r | Mi avvicino.
+cecchino contatto r | Contatto visivo.
+cecchino contatto r | Lo vedo. Nemico in vista.
+cecchino contatto r | Movimento davanti. Attenti.
+cecchino contatto_cecchino r | Hanno un cecchino. È mio.
+cecchino giu r | Bersaglio abbattuto.
+cecchino giu r | Un colpo, un uomo.
+cecchino giu r | Eliminato.
+cecchino giu r | Non l'ha nemmeno sentito.
+cecchino colpito r | Colpito. È ancora vivo.
+cecchino colpito r | Preso di striscio.
+cecchino mancato r | Mancato. Correggo il tiro.
+cecchino mancato r | Maledizione. Vento sbagliato.
+cecchino bravo r | Bel tiro.
+cecchino bravo r | Pulito. Mi piace.
+cecchino dall_alto r | Sono in alto. Mi hanno visto.
+cecchino sotto_tiro r | Mi hanno trovato. Sono sotto tiro.
+cecchino sotto_tiro r | Vicino. Troppo vicino.
+cecchino ferito d | Colpito! Mi hanno colpito!
+cecchino ferito d | Dannazione! Sono ferito!
+cecchino grave d | Ho bisogno del medico, adesso!
+cecchino grave d | Non vedo più bene!
+cecchino perso r | Uomo a terra. Ripeto, uomo a terra.
+cecchino perso r | Ne abbiamo perso uno.
+cecchino granata g | Granata!
+cecchino granata r | Lancio. Coprite gli occhi.
+cecchino attenti g | Giù la testa!
+cecchino attenti g | Attenti! Spostatevi!
+cecchino cura r | Non muoverti. Faccio presto.
+cecchino cura r | Respira piano. Ci sono quasi.
+cecchino curato r | Va meglio. La mano è ferma.
+cecchino curato r | Posso ancora sparare.
+cecchino rianima r | Resta sveglio. Guardami.
+cecchino disinnesca r | Trappola disinnescata.
+cecchino guardia r | Ho tutto sotto controllo.
+cecchino guardia r | Il primo che si affaccia è mio.
+cecchino fuoco r | Li tengo bloccati.
+cecchino fuoco r | Fuoco di copertura. Muovetevi.
+cecchino ricarica r | Colpo in canna.
+cecchino ricarica r | Ricarico.
+cecchino vittoria r | Nessun movimento. Area sicura.
+cecchino vittoria r | Bersagli finiti. Rientro.
+cecchino sconfitta r | Missione fallita. Ripiegare.
+# ---------------------------------------------------------------- GENIO: roca, pratica, ironica
+genio inizio r | Attenti a dove mettete i piedi.
+genio inizio r | Attrezzi pronti. Vediamo cosa c'è da smontare.
+genio inizio r | Se sentite un clic, non muovetevi.
+genio scelto r | Che c'è da riparare?
+genio scelto r | Il genio è qui.
+genio scelto r | Dimmi, faccio in fretta.
+genio scelto r | Pronto, capo.
+genio muove r | Vado, vado.
+genio muove g | Mi muovo! Coprite!
+genio muove r | Occhio alle mine. Avanzo.
+genio muove g | Passo di corsa!
+genio contatto g | Abbiamo visite!
+genio contatto g | Nemico! Là davanti!
+genio contatto g | Contatto! Preparatevi!
+genio contatto_cecchino g | Occhio, un cecchino!
+genio giu g | Uno sistemato!
+genio giu r | Questo non dà più fastidio.
+genio giu g | A terra! Fatto!
+genio colpito g | L'ho preso, ma cammina ancora!
+genio colpito g | Colpito!
+genio mancato g | Ma dai! Mancato!
+genio mancato r | Devo tarare il mirino.
+genio bravo r | Lavoro pulito, complimenti.
+genio bravo g | Gran tiro!
+genio dall_alto g | Occhio in alto! Sparano da sopra!
+genio sotto_tiro g | Ehi! Mi sparano!
+genio sotto_tiro g | Mi hanno mancato di un pelo!
+genio ferito d | Mi hanno preso, accidenti!
+genio ferito d | Brucia! Sono ferito!
+genio grave d | Qui si mette male! Medico!
+genio grave d | Non sento più le gambe!
+genio perso g | È andato giù! Uomo a terra!
+genio perso r | Ne abbiamo perso uno. Maledizione.
+genio granata g | Bomba a mano!
+genio granata g | Granata! Lontani!
+genio attenti g | È una trappola! Fermi!
+genio attenti g | Via! Via! Esplode!
+genio cura r | Io aggiusto tutto. Anche te.
+genio cura r | Fermo lì, ti sistemo io.
+genio curato r | Come nuovo, o quasi.
+genio curato r | Regge. Andiamo.
+genio rianima g | Su, vecchio mio! Alzati!
+genio rianima g | Non mi lasciare! Su!
+genio disinnesca r | Disinnescata. Era fatta anche male.
+genio disinnesca r | Filo tagliato. Passate pure.
+genio guardia r | Sto di guardia. Fate con calma.
+genio guardia r | Se passano di qui, saltano.
+genio fuoco g | Vi copro! Correte!
+genio fuoco g | Ci penso io! Andate!
+genio ricarica g | Ricarico!
+genio ricarica g | Caricatore vuoto! Un secondo!
+genio vittoria r | E anche oggi si torna interi.
+genio vittoria g | È fatta! Bel lavoro!
+genio sconfitta r | È andato tutto storto.
+# ---------------------------------------------------------------- ESPLORATORE: asciutto, veloce
+esploratore inizio r | Vado avanti io. Seguitemi a distanza.
+esploratore inizio r | Terreno sconosciuto. Occhi aperti.
+esploratore inizio r | Fatemi dare un'occhiata, prima.
+esploratore scelto r | Dove vuoi che guardi?
+esploratore scelto r | Ci sono.
+esploratore scelto r | Ricognizione pronta.
+esploratore scelto r | Avanti, dimmi.
+esploratore muove r | Mi muovo, basso e veloce.
+esploratore muove g | Scatto! Copritemi!
+esploratore muove r | Passo di là.
+esploratore muove r | Vado a vedere.
+esploratore contatto r | Li vedo. Non ci hanno ancora sentito.
+esploratore contatto g | Contatto! Sono qui!
+esploratore contatto g | Nemico avvistato!
+esploratore contatto_cecchino g | Cecchino! L'ho visto, state giù!
+esploratore giu g | Preso! Via libera!
+esploratore giu r | Fuori uno. Strada libera.
+esploratore giu g | Nemico abbattuto!
+esploratore colpito g | L'ho colpito! Scappa!
+esploratore colpito r | Ferito. Lo tengo d'occhio.
+esploratore mancato g | Mancato, troppo veloce!
+esploratore mancato g | Non l'ho preso!
+esploratore bravo g | Bella mira!
+esploratore bravo r | Bravo. Uno di meno.
+esploratore dall_alto g | Sul tetto! Sparano dal tetto!
+esploratore dall_alto g | Sono di sopra! Riparatevi!
+esploratore sotto_tiro g | Mi hanno visto! Mi sparano!
+esploratore sotto_tiro g | Sono allo scoperto!
+esploratore ferito d | Sono colpito, sono colpito!
+esploratore ferito d | Mi hanno beccato al volo!
+esploratore grave d | Non ce la faccio più! Aiuto!
+esploratore grave d | Venite a prendermi! Sono a terra!
+esploratore perso g | Uno dei nostri è giù!
+esploratore perso g | Uomo a terra! Serve il medico!
+esploratore granata g | Granata! Copritevi!
+esploratore granata g | Lancio! Attenti!
+esploratore attenti g | Fermi! Non muovetevi!
+esploratore attenti g | Spostatevi da lì, subito!
+esploratore cura r | Tranquillo, ti fascio io.
+esploratore cura r | Un attimo e ripartiamo.
+esploratore curato r | Tutto a posto. Riparto.
+esploratore curato r | Grazie. Ti devo un favore.
+esploratore rianima g | Alzati, dai! Dobbiamo muoverci!
+esploratore rianima g | Svegliati! Guardami!
+esploratore disinnesca r | L'ho vista in tempo. Disinnescata.
+esploratore guardia r | Resto nascosto e guardo.
+esploratore guardia r | Se passa qualcuno, lo so prima io.
+esploratore fuoco g | Li distraggo io, passate!
+esploratore fuoco g | Fuoco di copertura! Via!
+esploratore ricarica g | Ricarico!
+esploratore ricarica r | Caricatore nuovo. Pronto.
+esploratore vittoria r | Zona pulita. Non c'è più nessuno.
+esploratore vittoria r | È finita, possiamo rientrare.
+esploratore sconfitta g | Sono troppi! Ripieghiamo!

@@ -6,7 +6,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 
 - **Ogni arma ha il suo sparo**, preso da armi vere, con l'eco del posto. Se ti mancano, senti il colpo che passa.
 - **Ogni arma ha la sua ricarica**, e il soldato la fa con le mani.
-- **Gli operatori parlano**: ogni ruolo ha la sua voce, in italiano o in inglese. Si sceglie in Opzioni, anche Mute.
+- **Gli operatori parlano**: ogni ruolo ha la sua voce. In italiano sei voci da soldato create apposta, oppure in inglese. Si sceglie in Opzioni, anche Mute.
 - Granata, coltello e dardo hanno suoni nuovi.
 
 ## v0.65 - 24/12/2026 - si spara piu lontano

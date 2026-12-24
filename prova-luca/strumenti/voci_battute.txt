@@ -1,209 +1,341 @@
 # Le battute degli operatori: lingua voce evento | file della registrazione | da a (secondi) | corpo | testo
-# corpo < 1: persona piu grossa. "(grida)": non ha lingua. Dopo una modifica: python voci.py FONTI ../audio/voci
-it assalto scelto | cuore/cuore_02.mp3 | 1600.51 1601.15 | 1 | Eccomi!
-it assalto scelto | cuore/cuore_10.mp3 | 978.85 979.74 | 1 | Ed eccomi qui!
-it assalto scelto | lv/cuore_fg_librivox/cuore_15_deamicis_64kb.mp3 | 428.70 429.30 | 1 | Va bene.
-it assalto scelto | cuore/cuore_03.mp3 | 2626.89 2628.03 | 1 | Ho capito tutto.
-it assalto muove | cuore/cuore_04.mp3 | 1919.95 1920.61 | 1 | Avanti!
-it assalto muove | lv/cuore_fg_librivox/cuore_09_deamicis_64kb.mp3 | 906.32 907.03 | 1 | Avanti!
-it assalto muove | lv/cuore_fg_librivox/cuore_05_deamicis_64kb.mp3 | 2613.40 2614.42 | 1 | Andiamo dunque!
-it assalto muove | cuore/cuore_13.mp3 | 219.33 220.19 | 1 | Parto subito!
-it assalto muove | cuore/cuore_04.mp3 | 1920.79 1921.28 | 1 | Corri!
-it assalto contatto | cuore/cuore_10.mp3 | 300.08 300.74 | 1 | Eccolo!
-it assalto contatto | cuore/cuore_04.mp3 | 1694.72 1695.57 | 1 | Guarda laggiù!
-it assalto contatto | cv22/clip/common_voice_it_19401852.mp3 | 0.96 2.41 | .86 | Nemico individuato!
-it assalto contatto | cuore/cuore_02.mp3 | 3170.82 3171.85 | 1 | Guarda a destra!
-it assalto giu | cuore/cuore_04.mp3 | 1806.66 1807.59 | 1 | Ucciso!
-it assalto giu | cuore/cuore_02.mp3 | 3292.37 3293.11 | 1 | È morto!
-it assalto giu | lv/cuore_fg_librivox/cuore_05_deamicis_64kb.mp3 | 1213.10 1213.88 | 1 | È morto!
-it assalto colpito | cuore/cuore_04.mp3 | 2059.72 2060.62 | 1 | Arrendetevi!
-it assalto colpito | lv/cuore_fg_librivox/cuore_05_deamicis_64kb.mp3 | 97.52 98.26 | 1 | Vieni qua!
-it assalto colpito | cv22/clip/common_voice_it_35238191.mp3 | 0.47 1.24 | .9 | Giù le armi!
-it assalto mancato | cuore/cuore_02.mp3 | 3294.65 3295.60 | 1 | No, vive!
-it assalto mancato | cuore/cuore_04.mp3 | 1921.98 1923.45 | 1 | Si ferma, maledetto!
-it assalto bravo | lv/cuore_fg_librivox/cuore_09_deamicis_64kb.mp3 | 1640.36 1641.03 | 1 | Bravo!
-it assalto bravo | lv/cuore_fg_librivox/cuore_06_deamicis_64kb.mp3 | 193.86 195.12 | 1 | Ben fatto davvero!
-it assalto bravo | cuore/cuore_04.mp3 | 2295.98 2297.17 | 1 | Hai fatto il tuo dovere!
-it assalto ferito | cuore/cuore_02.mp3 | 3265.42 3266.37 | 1 | Maledizione!
-it assalto ferito | cuore/cuore_12.mp3 | 1001.19 1002.06 | 1 | Non ho nulla!
-it assalto grave | cuore/cuore_03.mp3 | 979.36 980.84 | 1 | Aiuto! Aiuto!
-it assalto grave | cuore/cuore_13.mp3 | 380.89 381.95 | 1 | Non voglio morire!
-it assalto sotto_tiro | lv/cuore_fg_librivox/cuore_05_deamicis_64kb.mp3 | 1124.35 1125.42 | 1 | Cos'è stato?
-it assalto perso | cuore/cuore_04.mp3 | 526.41 527.03 | 1 | Non è vero!
-it assalto rianima | lv/cuore_fg_librivox/cuore_05_deamicis_64kb.mp3 | 2123.99 2125.52 | 1 | Coraggio, ragazzo!
-it assalto rianima | cuore/cuore_03.mp3 | 1068.43 1069.38 | 1 | Fatti coraggio!
-it assalto guardia | cuore/cuore_04.mp3 | 2012.28 2013.52 | 1 | Fermi al posto!
-it assalto guardia | cuore/cuore_14.mp3 | 2959.21 2960.11 | 1 | Io rimango!
-it assalto guardia | cuore/cuore_08.mp3 | 96.65 97.65 | 1 | Ti aspetto fuori!
-it assalto guardia | lv/cuore_fg_librivox/cuore_11_deamicis_64kb.mp3 | 773.46 775.05 | 1 | È impossibile che passi!
-it assalto fuoco | cuore/cuore_03.mp3 | 1089.60 1090.51 | 1 | Io ti difendo!
-it assalto attenti | cuore/cuore_02.mp3 | 3115.03 3116.42 | 1 | Guardate davanti a voi!
-it assalto attenti | cuore/cuore_04.mp3 | 157.35 158.29 | 1 | Silenzio!
-it assalto granata | cv22/clip/common_voice_it_17979735.mp3 | 0.74 1.76 | .85 | Fermi tutti!
-it assalto ricarica | cuore/cuore_13.mp3 | 965.08 966.28 | 1 | Non perdo un momento.
-it assalto inizio | cuore/cuore_10.mp3 | 2779.70 2780.52 | 1 | Soldati!
-it assalto inizio | cuore/cuore_13.mp3 | 864.41 865.24 | 1 | Preparatevi!
-it assalto inizio | cv22/clip/common_voice_it_18096353.mp3 | 0.72 1.56 | 1 | Forza ragazzi!
-it assalto vittoria | cuore/cuore_02.mp3 | 2374.07 2375.16 | 1 | Bravi ragazzi!
-it assalto vittoria | cuore/cuore_14.mp3 | 445.61 446.74 | 1 | Viva l'esercito!
-it assalto sconfitta | cuore/cuore_12.mp3 | 2100.89 2102.25 | 1 | Tutto è finito per me.
-it assalto ferito | ogv/death_pain_grunts.wav | 6.96 7.42 | 1 | (grida)
-it assalto sotto_tiro | cuore/cuore_03.mp3 | 1076.13 1077.02 | 1 | Chi è stato?
-it assalto bravo | cuore/cuore_14.mp3 | 1411.45 1412.49 | 1 | Così si parla!
-it medico scelto | lv/sei_personaggi_in_cerca_dautore_2102_librivox/seipersonaggi_2_pirandello_64kb.mp3 | 706.73 707.29 | .85 | Subito!
-it medico scelto | lv/avventure_pinocchio_librivox/avventurepinocchio_36_collodi_64kb.mp3 | 609.02 609.76 | 1 | Mi proverò!
-it medico scelto | lv/avventure_pinocchio_librivox/avventurepinocchio_36_collodi_64kb.mp3 | 160.55 162.20 | 1 | Tu capiti proprio a tempo!
-it medico muove | lv/avventure_pinocchio_librivox/avventurepinocchio_31_collodi_64kb.mp3 | 260.94 262.30 | 1 | Voglio venire anch'io!
-it medico muove | lv/cosiesevipare_2609_librivox/cosiesevipare_2_pirandello_64kb.mp3 | 1714.77 1715.63 | .9 | Andiamo di là!
-it medico contatto | lv/avventure_pinocchio_librivox/avventurepinocchio_13_collodi_64kb.mp3 | 272.22 272.85 | .92 | Chi va là?
-it medico guardia | lv/avventure_pinocchio_librivox/avventurepinocchio_13_collodi_64kb.mp3 | 272.22 272.85 | .92 | Chi va là?
-it medico contatto | lv/avventure_pinocchio_librivox/avventurepinocchio_13_collodi_64kb.mp3 | 279.72 280.43 | 1 | Chi va là?
-it medico contatto | lv/avventure_pinocchio_librivox/avventurepinocchio_14_collodi_64kb.mp3 | 141.97 143.01 | 1 | Eccoli davvero!
-it medico giu | lv/avventure_pinocchio_librivox/avventurepinocchio_15_collodi_64kb.mp3 | 158.00 159.44 | .95 | Ora non ci scappi più!
-it medico giu | lv/avventure_pinocchio_librivox/avventurepinocchio_10_collodi_64kb.mp3 | 257.77 258.58 | 1 | Basta così!
-it medico bravo | lv/avventure_pinocchio_librivox/avventurepinocchio_08_collodi_64kb.mp3 | 175.27 176.38 | 1.05 | Bravo ragazzo!
-it medico mancato | lv/avventure_pinocchio_librivox/avventurepinocchio_31_collodi_64kb.mp3 | 219.24 220.32 | 1 | No, no, no!
-it medico sotto_tiro | lv/avventure_pinocchio_librivox/avventurepinocchio_31_collodi_64kb.mp3 | 219.24 220.32 | 1 | No, no, no!
-it medico cura | lv/vita_dei_campi_s_librivox/vitadeicampi_10_verga_64kb.mp3 | 926.08 927.33 | 1 | Era una cosa da nulla.
-it medico cura | lv/avventure_pinocchio_librivox/avventurepinocchio_36_collodi_64kb.mp3 | 69.45 69.91 | 1 | Coraggio!
-it medico rianima | lv/avventure_pinocchio_librivox/avventurepinocchio_36_collodi_64kb.mp3 | 69.45 69.91 | 1 | Coraggio!
-it medico curato | lv/avventure_pinocchio_librivox/avventurepinocchio_07_collodi_64kb.mp3 | 355.69 356.95 | .95 | Ora sì che sto bene!
-it medico perso | lv/sei_personaggi_in_cerca_dautore_2102_librivox/seipersonaggi_3_pirandello_64kb.mp3 | 1904.96 1905.80 | .95 | È morto!
-it medico attenti | lv/avventure_pinocchio_librivox/avventurepinocchio_26_collodi_64kb.mp3 | 84.48 85.60 | 1.05 | Badate, ragazzi!
-it medico granata | lv/cosiesevipare_2609_librivox/cosiesevipare_2_pirandello_64kb.mp3 | 2582.74 2583.57 | 1 | Vada via!
-it medico colpito | lv/cosiesevipare_2609_librivox/cosiesevipare_2_pirandello_64kb.mp3 | 2582.74 2583.57 | 1 | Vada via!
-it medico ricarica | lv/avventure_pinocchio_librivox/avventurepinocchio_05_collodi_64kb.mp3 | 220.23 221.08 | .95 | Detto fatto!
-it medico inizio | lv/avventure_pinocchio_librivox/avventurepinocchio_01_collodi_64kb.mp3 | 282.76 284.12 | 1.05 | Rimettiamoci a lavorare!
-it medico vittoria | lv/avventure_pinocchio_librivox/avventurepinocchio_03_collodi_64kb.mp3 | 364.82 365.80 | 1 | Andiamo a casa!
-it medico sconfitta | lv/avventure_pinocchio_librivox/avventurepinocchio_03_collodi_64kb.mp3 | 364.82 365.80 | 1 | Andiamo a casa!
-it medico ferito | x_cd/cduckett-SoldierVoice/cduckett-Raw/soldiers.mp3 | 37.80 38.80 | 1 | (grida)
-it medico ferito | x_cd/cduckett-SoldierVoice/cduckett-Raw/soldiers.mp3 | 34.19 35.48 | 1 | (grida)
-it medico grave | x_cd/cduckett-SoldierVoice/cduckett-Raw/soldiers.mp3 | 32.00 33.62 | 1 | (grida)
-it pesante scelto | cv22/clip/common_voice_it_36535729.mp3 | 0.80 1.54 | .95 | Ora tocca a me!
-it pesante scelto | lv/cosiesevipare_2609_librivox/cosiesevipare_3_pirandello_64kb.mp3 | 1869.69 1870.72 | .92 | Ci sono qua io!
-it pesante scelto | cuore/cuore_13.mp3 | 629.37 630.28 | .85 | Eccomi qui!
-it pesante muove | lv/cuore_fg_librivox/cuore_06_deamicis_64kb.mp3 | 2210.73 2211.48 | .85 | E avanti!
-it pesante muove | cuore/cuore_12.mp3 | 420.95 421.98 | .85 | E andiamo!
-it pesante muove | cv22/clip/common_voice_it_17542686.mp3 | 0.56 1.54 | .92 | Va' avanti!
-it pesante contatto | cv22/clip/common_voice_it_20030863.mp3 | 1.03 1.96 | .95 | Sono già qui!
-it pesante contatto | lv/cuore_fg_librivox/cuore_11_deamicis_64kb.mp3 | 984.52 985.37 | .84 | Eccolo qua!
-it pesante contatto | cuore/cuore_12.mp3 | 530.44 531.32 | .8 | Voi qui!
-it pesante giu | cuore/cuore_04.mp3 | 3046.10 3046.90 | .85 | Lo ammazza!
-it pesante giu | lv/cuore_fg_librivox/cuore_05_deamicis_64kb.mp3 | 1115.98 1116.83 | .82 | È morto!
-it pesante giu | cv22/clip/common_voice_it_26562693.mp3 | 0.22 1.29 | 1 | Troppo forte!
-it pesante colpito | cuore/cuore_04.mp3 | 201.73 202.41 | .84 | Finitela!
-it pesante sotto_tiro | cuore/cuore_04.mp3 | 1958.06 1959.83 | .86 | Ah, l'infame poltrone!
-it pesante colpito | cv22/clip/common_voice_it_23939485.mp3 | 0.79 1.67 | 1 | Deve morire!
-it pesante mancato | cv22/clip/common_voice_it_28012987.mp3 | 0.69 1.44 | .95 | Ora basta!
-it pesante bravo | cuore/cuore_02.mp3 | 2389.00 2389.54 | .86 | Bravi!
-it pesante bravo | cuore/cuore_02.mp3 | 3298.78 3299.94 | .86 | Bravo ragazzo!
-it pesante ferito | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 1577.53 1578.72 | .88 | Va' al diavolo anche tu!
-it pesante ferito | cv22/clip/common_voice_it_18474938.mp3 | 0.42 1.64 | .95 | Maledizione!
-it pesante grave | cuore/cuore_12.mp3 | 1159.67 1160.86 | .85 | Io divento matto!
-it pesante perso | cv22/clip/common_voice_it_26203197.mp3 | 0.41 1.86 | .85 | Non può essere!
-it pesante guardia | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 2499.07 2499.87 | .84 | Alto! Alto!
-it pesante guardia | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 1493.04 1493.81 | .84 | Fermatevi!
-it pesante attenti | cv22/clip/common_voice_it_19417613.mp3 | 1.04 2.59 | .9 | Facciamo un passo indietro.
-it pesante fuoco | cv22/clip/common_voice_it_19582820.mp3 | 0.77 2.16 | .97 | Avanza, io ti copro!
-it pesante fuoco | cuore/cuore_04.mp3 | 1946.13 1947.24 | .85 | Ma va', ma corri!
-it pesante attenti | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 2487.31 2488.24 | .88 | Indietro!
-it pesante granata | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 2735.97 2736.86 | .85 | Va' via!
-it pesante ricarica | lv/mandragola_2108_librivox/mandragola_5_machiavelli_64kb.mp3 | 193.15 194.07 | 1 | Ecco fatto!
-it pesante ricarica | cv22/clip/common_voice_it_18145687.mp3 | 1.08 2.46 | .85 | Così va bene!
-it pesante inizio | cuore/cuore_04.mp3 | 2661.48 2662.29 | .87 | Vincete!
-it pesante inizio | cv22/clip/common_voice_it_17976633.mp3 | 1.49 2.16 | .95 | Al lavoro!
-it pesante vittoria | cv22/clip/common_voice_it_25370092.mp3 | 0.61 1.79 | 1 | La terra è nostra!
-it pesante vittoria | lv/la_locandiera_1109_librivox/lalocandiera_1_goldoni_64kb.mp3 | 2390.49 2391.45 | .88 | Non v'è pericolo.
-it pesante sconfitta | cv22/clip/common_voice_it_17555023.mp3 | 0.95 2.15 | .95 | Resistere è inutile.
-it cecchino scelto | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_17_salgari_64kb.mp3 | 829.39 830.22 | 1 | Sì, signore.
-it cecchino scelto | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_18_salgari_64kb.mp3 | 1748.36 1749.22 | 1 | Sì, signore.
-it cecchino scelto | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_01_salgari_64kb.mp3 | 1497.43 1498.40 | .95 | Ah, ho capito.
-it cecchino muove | lv/sei_personaggi_in_cerca_dautore_2102_librivox/seipersonaggi_1_pirandello_64kb.mp3 | 518.99 519.89 | .92 | Cominciamo!
-it cecchino inizio | lv/sei_personaggi_in_cerca_dautore_2102_librivox/seipersonaggi_1_pirandello_64kb.mp3 | 518.99 519.89 | .92 | Cominciamo!
-it cecchino muove | lv/enricoiv_2308_librivox/enricoiv_03_pirandello_64kb.mp3 | 3396.64 3397.64 | 1 | Avanti, avanti!
-it cecchino contatto | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_16_salgari_64kb.mp3 | 237.32 238.90 | 1 | Ecco quello che temevo.
-it cecchino sotto_tiro | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_16_salgari_64kb.mp3 | 237.32 238.90 | 1 | Ecco quello che temevo.
-it cecchino contatto | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_18_salgari_64kb.mp3 | 1782.80 1783.38 | 1 | Chi sono?
-it cecchino contatto | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_18_salgari_64kb.mp3 | 371.26 372.19 | 1 | Occhio a tutto!
-it cecchino giu | cv22/clip/common_voice_it_19998908.mp3 | 0.58 1.76 | 1 | Non sbaglia mai!
-it cecchino giu | cv22/clip/common_voice_it_17708415.mp3 | 0.58 1.81 | .9 | Un colpo diritto!
-it cecchino colpito | lv/enricoiv_2308_librivox/enricoiv_04_pirandello_64kb.mp3 | 971.38 972.35 | 1 | Traditori!
-it cecchino colpito | cv22/clip/common_voice_it_17853625.mp3 | 1.14 2.76 | .92 | Non c'è via di scampo.
-it cecchino mancato | cv22/clip/common_voice_it_19032844.mp3 | 0.85 3.06 | 1 | Dannazione, questo è un bel problema.
-it cecchino perso | cv22/clip/common_voice_it_19032844.mp3 | 0.85 3.06 | 1 | Dannazione, questo è un bel problema.
-it cecchino mancato | cv22/clip/common_voice_it_31122854.mp3 | 1.05 2.17 | 1 | Non vedo niente!
-it cecchino bravo | cv22/clip/common_voice_it_40368943.mp3 | 0.47 1.80 | 1 | Ogni missione compiuta.
-it cecchino ferito | lv/enricoiv_2308_librivox/enricoiv_04_pirandello_64kb.mp3 | 230.38 231.52 | .94 | Basta! Basta!
-it cecchino colpito | cv22/clip/common_voice_it_27519876.mp3 | 0.99 1.79 | 1 | Ma non basta.
-it cecchino guardia | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_16_salgari_64kb.mp3 | 1024.58 1025.67 | .95 | Tenetevi saldi!
-it cecchino guardia | lv/enricoiv_2308_librivox/enricoiv_03_pirandello_64kb.mp3 | 2682.86 2684.41 | .85 | Zitti! Zitti!
-it cecchino fuoco | cv22/clip/common_voice_it_21451853.mp3 | 0.93 2.27 | .95 | Attacca il nemico!
-it cecchino attenti | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_16_salgari_64kb.mp3 | 943.58 944.47 | 1 | Attenzione!
-it cecchino attenti | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_18_salgari_64kb.mp3 | 1556.69 1557.79 | .9 | Tutti a terra!
-it cecchino granata | lv/sei_personaggi_in_cerca_dautore_2102_librivox/seipersonaggi_1_pirandello_64kb.mp3 | 944.53 946.11 | 1 | Attenzione! Attenzione!
-it cecchino ricarica | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_16_salgari_64kb.mp3 | 1017.82 1018.58 | 1 | Ci siamo!
-it cecchino inizio | cv22/clip/common_voice_it_25582950.mp3 | 0.43 1.32 | 1 | Siete pronti?
-it cecchino inizio | cv22/clip/common_voice_it_18089674.mp3 | 1.06 2.38 | 1 | Occorre far presto!
-it cecchino vittoria | lv/meraviglie_duemila_1107_librivox/meraviglieduemila_10_salgari_64kb.mp3 | 742.07 743.24 | 1 | Come si sta bene qui.
-it cecchino vittoria | cv22/clip/common_voice_it_20240209.mp3 | 0.76 2.75 | 1 | La missione ha successo.
-it cecchino sconfitta | cv22/clip/common_voice_it_21829028.mp3 | 0.82 2.28 | 1 | Si è perso.
-it cecchino ferito | ogv/death_pain_grunts.wav | 29.90 30.50 | 1 | (grida)
-it cecchino grave | ogv/death_pain_grunts.wav | 36.06 37.42 | .97 | (grida)
-it genio scelto | lv/cosiesevipare_2609_librivox/cosiesevipare_3_pirandello_64kb.mp3 | 2020.58 2021.31 | 1 | Pronto!
-it genio scelto | lv/sei_personaggi_in_cerca_dautore_2102_librivox/seipersonaggi_2_pirandello_64kb.mp3 | 116.97 117.78 | .95 | Sissignore!
-it genio scelto | lv/enricoiv_2308_librivox/enricoiv_03_pirandello_64kb.mp3 | 2605.70 2606.86 | 1 | Sissignore!
-it genio muove | lv/cosiesevipare_2609_librivox/cosiesevipare_2_pirandello_64kb.mp3 | 1816.64 1817.74 | 1 | Sì, vengo!
-it genio muove | lv/enricoiv_2308_librivox/enricoiv_01_pirandello_64kb.mp3 | 1043.77 1044.85 | .92 | Andiamo!
-it genio muove | lv/mandragola_2108_librivox/mandragola_4_machiavelli_64kb.mp3 | 786.28 787.18 | 1 | Vieni con noi.
-it genio rianima | lv/mandragola_2108_librivox/mandragola_4_machiavelli_64kb.mp3 | 786.28 787.18 | 1 | Vieni con noi.
-it genio contatto | lv/undecimo_comandamento_1607_librivox/lundecimocomandamento_18_barrili_64kb.mp3 | 1477.06 1477.79 | 1 | Eccolo qua!
-it genio sotto_tiro | cv22/clip/common_voice_it_20286082.mp3 | 0.87 2.19 | .9 | Ci stanno tracciando!
-it genio giu | lv/enricoiv_2308_librivox/enricoiv_02_pirandello_64kb.mp3 | 744.24 745.35 | 1 | Benissimo!
-it genio giu | lv/undecimo_comandamento_1607_librivox/lundecimocomandamento_08_barrili_64kb.mp3 | 886.50 887.31 | 1 | Ed ecco qua.
-it genio mancato | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 155.99 156.58 | 1 | Perbacco!
-it genio sotto_tiro | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 155.99 156.58 | 1 | Perbacco!
-it genio bravo | lv/undecimo_comandamento_1607_librivox/lundecimocomandamento_13_barrili_64kb.mp3 | 600.65 601.24 | 1 | Bravo!
-it genio bravo | lv/undecimo_comandamento_1607_librivox/lundecimocomandamento_10_barrili_64kb.mp3 | 953.01 954.64 | 1 | Bene, bravo, stupendo!
-it genio ferito | cv22/clip/common_voice_it_38631494.mp3 | 0.81 2.70 | .9 | Ah, che dolore, che dolore!
-it genio ferito | cv22/clip/common_voice_it_25589483.mp3 | 0.25 1.79 | 1 | Accidenti alla guerra!
-it genio guardia | lv/cosiesevipare_2609_librivox/cosiesevipare_2_pirandello_64kb.mp3 | 284.37 286.02 | 1 | Di qui non si scappa.
-it genio guardia | lv/cosiesevipare_2609_librivox/cosiesevipare_1_pirandello_64kb.mp3 | 302.16 303.56 | 1 | Guarda, zitto!
-it genio fuoco | cv22/clip/common_voice_it_27213734.mp3 | 0.98 1.97 | 1.1 | Alla battaglia!
-it genio attenti | lv/enricoiv_2308_librivox/enricoiv_01_pirandello_64kb.mp3 | 2460.79 2461.84 | 1 | Pericolosissimo!
-it genio granata | lv/enricoiv_2308_librivox/enricoiv_01_pirandello_64kb.mp3 | 1154.97 1155.66 | 1 | Fuori!
-it genio ricarica | lv/enricoiv_2308_librivox/enricoiv_02_pirandello_64kb.mp3 | 574.15 575.01 | .92 | Lasciami fare!
-it genio disinnesca | lv/cosiesevipare_2609_librivox/cosiesevipare_3_pirandello_64kb.mp3 | 1918.22 1919.42 | 1 | Non ci vuole niente.
-it genio inizio | lv/enricoiv_2308_librivox/enricoiv_01_pirandello_64kb.mp3 | 568.78 569.85 | 1 | Ed eccoci qua.
-it genio inizio | cv22/clip/common_voice_it_17551435.mp3 | 0.94 1.73 | 1.1 | Iniziamo!
-it genio vittoria | lv/cosiesevipare_2609_librivox/cosiesevipare_1_pirandello_64kb.mp3 | 1801.51 1802.45 | .88 | Benissimo!
-it genio sconfitta | cv22/clip/common_voice_it_17544020.mp3 | 0.00 1.54 | .8 | Tutto è finito!
-it genio grave | ogv/death_pain_grunts.wav | 3.97 6.10 | 1.05 | (grida)
-it genio ferito | ogv/death_pain_grunts.wav | 20.41 21.95 | 1.05 | (grida)
-it esploratore inizio | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 1563.79 1564.53 | 1 | Venite qui!
-it esploratore scelto | cv22/clip/common_voice_it_18078974.mp3 | 0.58 1.13 | 1.08 | Bene!
-it esploratore ricarica | cv22/clip/common_voice_it_18078974.mp3 | 0.58 1.13 | 1.08 | Bene!
-it esploratore muove | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 2677.24 2677.89 | 1 | Presto!
-it esploratore muove | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 701.74 702.51 | .95 | Presto!
-it esploratore muove | lv/enricoiv_2308_librivox/enricoiv_02_pirandello_64kb.mp3 | 344.17 345.08 | .9 | Avanti!
-it esploratore contatto | lv/cosiesevipare_2609_librivox/cosiesevipare_1_pirandello_64kb.mp3 | 1629.37 1630.19 | .92 | Eccolo qua!
-it esploratore contatto | lv/enricoiv_2308_librivox/enricoiv_03_pirandello_64kb.mp3 | 969.47 970.58 | 1 | Un po' più avanti!
-it esploratore giu | cv22/clip/common_voice_it_20004285.mp3 | 0.54 1.69 | 1.1 | È morto.
-it esploratore perso | cv22/clip/common_voice_it_20004285.mp3 | 0.54 1.69 | 1.1 | È morto.
-it esploratore colpito | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 2253.44 2254.91 | 1.05 | Vattene via di qui!
-it esploratore mancato | lv/cosiesevipare_2609_librivox/cosiesevipare_2_pirandello_64kb.mp3 | 1861.22 1861.62 | 1 | No.
-it esploratore sotto_tiro | cv22/clip/common_voice_it_17426070.mp3 | 0.60 2.41 | 1 | Mi avete fatto paura!
-it esploratore dall_alto | cv22/clip/common_voice_it_18449643.mp3 | 0.69 1.95 | 1 | Di sopra sparano!
-it esploratore sotto_tiro | cv22/clip/common_voice_it_17454705.mp3 | 0.57 2.62 | 1 | Sono tutti sotto attacco.
-it esploratore guardia | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 868.81 869.75 | 1 | Aspettate!
-it esploratore guardia | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 903.45 904.32 | 1 | Fermatevi!
-it esploratore attenti | cv22/clip/common_voice_it_18117024.mp3 | 0.44 2.60 | 1 | Ma dove vai? Rallenta!
-it esploratore granata | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 700.59 701.68 | .8 | Via! Via!
-it esploratore fuoco | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 700.59 701.68 | .8 | Via! Via!
-it esploratore scelto | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 1114.45 1115.07 | 1 | Ebbene?
-it esploratore inizio | cv22/clip/common_voice_it_25696331.mp3 | 0.57 2.60 | 1 | Allora bisogna far presto.
-it esploratore vittoria | cv22/clip/common_voice_it_19984653.mp3 | 0.87 2.25 | 1 | Il gioco è finito!
-it esploratore ferito | x_cd/cduckett-SoldierVoice/cduckett-Raw/soldiers.mp3 | 37.80 38.80 | 1.12 | (grida)
-it esploratore grave | x_cd/cduckett-SoldierVoice/cduckett-Raw/soldiers.mp3 | 35.98 37.24 | 1.1 | (grida)
+# corpo < 1: persona piu grossa. "(grida)": non ha lingua. Le righe "it" con voci_it/ le scrive voci_crea.py. Dopo una modifica: python voci.py FONTI ../audio/voci
+it assalto inizio | voci_it/it_assalto_inizio_1.ogg | 0 0 | 1 | Squadra, occhi aperti. Si comincia.
+it assalto inizio | voci_it/it_assalto_inizio_2.ogg | 0 0 | 1 | Restate uniti e coprite gli angoli. Andiamo.
+it assalto inizio | voci_it/it_assalto_inizio_3.ogg | 0 0 | 1 | Forza, squadra! In marcia!
+it assalto scelto | voci_it/it_assalto_scelto_1.ogg | 0 0 | 1 | Comandi!
+it assalto scelto | voci_it/it_assalto_scelto_2.ogg | 0 0 | 1 | Ti ascolto.
+it assalto scelto | voci_it/it_assalto_scelto_3.ogg | 0 0 | 1 | Dimmi dove, e ci arrivo.
+it assalto scelto | voci_it/it_assalto_scelto_4.ogg | 0 0 | 1 | Pronto all'azione.
+it assalto muove | voci_it/it_assalto_muove_1.ogg | 0 0 | 1 | In movimento!
+it assalto muove | voci_it/it_assalto_muove_2.ogg | 0 0 | 1 | Avanzo, copritemi!
+it assalto muove | voci_it/it_assalto_muove_3.ogg | 0 0 | 1 | Avanti, avanti!
+it assalto muove | voci_it/it_assalto_muove_4.ogg | 0 0 | 1 | Ricevuto, mi muovo.
+it assalto contatto | voci_it/it_assalto_contatto_1.ogg | 0 0 | 1 | Contatto! Contatto!
+it assalto contatto | voci_it/it_assalto_contatto_2.ogg | 0 0 | 1 | Nemico in vista!
+it assalto contatto | voci_it/it_assalto_contatto_3.ogg | 0 0 | 1 | Nemici davanti! Aprite il fuoco!
+it assalto contatto_cecchino | voci_it/it_assalto_contatto_cecchino_1.ogg | 0 0 | 1 | Cecchino! Tutti al riparo!
+it assalto contatto_cecchino | voci_it/it_assalto_contatto_cecchino_2.ogg | 0 0 | 1 | Attenti al cecchino! State giù!
+it assalto giu | voci_it/it_assalto_giu_1.ogg | 0 0 | 1 | Nemico a terra!
+it assalto giu | voci_it/it_assalto_giu_2.ogg | 0 0 | 1 | Abbattuto! Avanti il prossimo!
+it assalto giu | voci_it/it_assalto_giu_3.ogg | 0 0 | 1 | Uno in meno!
+it assalto giu | voci_it/it_assalto_giu_4.ogg | 0 0 | 1 | Bersaglio eliminato.
+it assalto colpito | voci_it/it_assalto_colpito_1.ogg | 0 0 | 1 | Colpito! È ancora in piedi!
+it assalto colpito | voci_it/it_assalto_colpito_2.ogg | 0 0 | 1 | L'ho preso! Finitelo!
+it assalto mancato | voci_it/it_assalto_mancato_1.ogg | 0 0 | 1 | Mancato!
+it assalto mancato | voci_it/it_assalto_mancato_2.ogg | 0 0 | 1 | Dannazione, l'ho mancato!
+it assalto bravo | voci_it/it_assalto_bravo_1.ogg | 0 0 | 1 | Bel colpo!
+it assalto bravo | voci_it/it_assalto_bravo_2.ogg | 0 0 | 1 | Ottimo lavoro, soldato.
+it assalto bravo | voci_it/it_assalto_bravo_3.ogg | 0 0 | 1 | Così si fa!
+it assalto dall_alto | voci_it/it_assalto_dall_alto_1.ogg | 0 0 | 1 | Sparano dall'alto!
+it assalto sotto_tiro | voci_it/it_assalto_sotto_tiro_1.ogg | 0 0 | 1 | Ci sparano addosso!
+it assalto sotto_tiro | voci_it/it_assalto_sotto_tiro_2.ogg | 0 0 | 1 | Fuoco nemico! State bassi!
+it assalto ferito | voci_it/it_assalto_ferito_1.ogg | 0 0 | 0.95 | Mi hanno colpito!
+it assalto ferito | voci_it/it_assalto_ferito_2.ogg | 0 0 | 0.95 | Sono ferito! Reggo ancora!
+it assalto grave | voci_it/it_assalto_grave_1.ogg | 0 0 | 0.95 | Medico! Mi serve un medico!
+it assalto grave | voci_it/it_assalto_grave_2.ogg | 0 0 | 0.95 | Sto perdendo sangue! Fate presto!
+it assalto perso | voci_it/it_assalto_perso_1.ogg | 0 0 | 1 | Uomo a terra! Uomo a terra!
+it assalto perso | voci_it/it_assalto_perso_2.ogg | 0 0 | 1 | No! Abbiamo perso un uomo!
+it assalto granata | voci_it/it_assalto_granata_1.ogg | 0 0 | 1 | Granata!
+it assalto granata | voci_it/it_assalto_granata_2.ogg | 0 0 | 1 | Lancio granata! State giù!
+it assalto attenti | voci_it/it_assalto_attenti_1.ogg | 0 0 | 1 | A terra! Tutti a terra!
+it assalto attenti | voci_it/it_assalto_attenti_2.ogg | 0 0 | 1 | Via di lì! Muoversi!
+it assalto cura | voci_it/it_assalto_cura_1.ogg | 0 0 | 1 | Fermo, ci penso io.
+it assalto cura | voci_it/it_assalto_cura_2.ogg | 0 0 | 1 | Stringi i denti, ti rimetto in piedi.
+it assalto curato | voci_it/it_assalto_curato_1.ogg | 0 0 | 1 | Grazie, sono di nuovo in piedi.
+it assalto curato | voci_it/it_assalto_curato_2.ogg | 0 0 | 1 | Sto meglio. Torno in linea.
+it assalto rianima | voci_it/it_assalto_rianima_1.ogg | 0 0 | 1 | In piedi, soldato! Non è finita!
+it assalto rianima | voci_it/it_assalto_rianima_2.ogg | 0 0 | 1 | Resta con me! Respira!
+it assalto disinnesca | voci_it/it_assalto_disinnesca_1.ogg | 0 0 | 1 | Trappola disinnescata. Via libera.
+it assalto guardia | voci_it/it_assalto_guardia_1.ogg | 0 0 | 1 | Copro io. Se si muovono, sparo.
+it assalto guardia | voci_it/it_assalto_guardia_2.ogg | 0 0 | 1 | Tengo la posizione.
+it assalto fuoco | voci_it/it_assalto_fuoco_1.ogg | 0 0 | 1 | Fuoco di copertura!
+it assalto fuoco | voci_it/it_assalto_fuoco_2.ogg | 0 0 | 1 | Teneteli giù! Fuoco, fuoco!
+it assalto ricarica | voci_it/it_assalto_ricarica_1.ogg | 0 0 | 1 | Ricarico!
+it assalto ricarica | voci_it/it_assalto_ricarica_2.ogg | 0 0 | 1 | Cambio caricatore!
+it assalto ricarica | voci_it/it_assalto_ricarica_3.ogg | 0 0 | 1 | Ricarico, copritemi!
+it assalto vittoria | voci_it/it_assalto_vittoria_1.ogg | 0 0 | 1 | Area sicura. Ottimo lavoro, squadra.
+it assalto vittoria | voci_it/it_assalto_vittoria_2.ogg | 0 0 | 1 | Missione compiuta. Si torna a casa.
+it assalto sconfitta | voci_it/it_assalto_sconfitta_1.ogg | 0 0 | 1 | Ritirata! Ripiegare, subito!
+it medico inizio | voci_it/it_medico_inizio_1.ogg | 0 0 | 1 | Restate vicini a me e tornate tutti interi.
+it medico inizio | voci_it/it_medico_inizio_2.ogg | 0 0 | 1 | Sono pronto. Speriamo di non dover lavorare.
+it medico inizio | voci_it/it_medico_inizio_3.ogg | 0 0 | 1 | Se vi colpiscono, chiamatemi. Arrivo.
+it medico scelto | voci_it/it_medico_scelto_1.ogg | 0 0 | 1 | Chi ha bisogno di me?
+it medico scelto | voci_it/it_medico_scelto_2.ogg | 0 0 | 1 | Eccomi.
+it medico scelto | voci_it/it_medico_scelto_3.ogg | 0 0 | 1 | Il medico è pronto.
+it medico scelto | voci_it/it_medico_scelto_4.ogg | 0 0 | 1 | Dimmi pure.
+it medico muove | voci_it/it_medico_muove_1.ogg | 0 0 | 0.95 | Arrivo subito!
+it medico muove | voci_it/it_medico_muove_2.ogg | 0 0 | 0.95 | Mi sposto, copritemi!
+it medico muove | voci_it/it_medico_muove_3.ogg | 0 0 | 1 | Vado, tenete gli occhi aperti.
+it medico muove | voci_it/it_medico_muove_4.ogg | 0 0 | 1 | Ricevuto, cambio posizione.
+it medico contatto | voci_it/it_medico_contatto_1.ogg | 0 0 | 0.95 | Nemico! Eccolo!
+it medico contatto | voci_it/it_medico_contatto_2.ogg | 0 0 | 0.95 | Contatto! Attenti!
+it medico contatto | voci_it/it_medico_contatto_3.ogg | 0 0 | 0.95 | Li vedo! Sono qui davanti!
+it medico contatto_cecchino | voci_it/it_medico_contatto_cecchino_1.ogg | 0 0 | 0.95 | Cecchino! Giù la testa!
+it medico giu | voci_it/it_medico_giu_1.ogg | 0 0 | 0.95 | L'ho messo a terra!
+it medico giu | voci_it/it_medico_giu_2.ogg | 0 0 | 1 | L'ho fermato. Andiamo avanti.
+it medico giu | voci_it/it_medico_giu_3.ogg | 0 0 | 1 | Nemico neutralizzato.
+it medico colpito | voci_it/it_medico_colpito_1.ogg | 0 0 | 0.95 | L'ho ferito!
+it medico colpito | voci_it/it_medico_colpito_2.ogg | 0 0 | 0.95 | Colpito, ma non molla!
+it medico mancato | voci_it/it_medico_mancato_1.ogg | 0 0 | 0.95 | Niente, l'ho mancato!
+it medico mancato | voci_it/it_medico_mancato_2.ogg | 0 0 | 1 | Accidenti, colpo a vuoto.
+it medico bravo | voci_it/it_medico_bravo_1.ogg | 0 0 | 1 | Bravo, continua così.
+it medico bravo | voci_it/it_medico_bravo_2.ogg | 0 0 | 0.95 | Ottimo tiro!
+it medico dall_alto | voci_it/it_medico_dall_alto_1.ogg | 0 0 | 0.95 | È sopra di noi! Al riparo!
+it medico sotto_tiro | voci_it/it_medico_sotto_tiro_1.ogg | 0 0 | 0.95 | Mi sparano! Sono sotto tiro!
+it medico sotto_tiro | voci_it/it_medico_sotto_tiro_2.ogg | 0 0 | 0.95 | Copritemi! Non posso muovermi!
+it medico ferito | voci_it/it_medico_ferito_1.ogg | 0 0 | 0.95 | Mi hanno preso! Me la cavo da solo!
+it medico ferito | voci_it/it_medico_ferito_2.ogg | 0 0 | 0.95 | Sono colpito!
+it medico grave | voci_it/it_medico_grave_1.ogg | 0 0 | 0.95 | Sono messo male, ragazzi!
+it medico grave | voci_it/it_medico_grave_2.ogg | 0 0 | 0.95 | Non riesco a fermare il sangue!
+it medico perso | voci_it/it_medico_perso_1.ogg | 0 0 | 0.95 | L'abbiamo perso! Maledizione!
+it medico perso | voci_it/it_medico_perso_2.ogg | 0 0 | 0.95 | È caduto! Vado da lui!
+it medico granata | voci_it/it_medico_granata_1.ogg | 0 0 | 0.95 | Granata! State indietro!
+it medico granata | voci_it/it_medico_granata_2.ogg | 0 0 | 0.95 | Attenti, lancio!
+it medico attenti | voci_it/it_medico_attenti_1.ogg | 0 0 | 0.95 | Al riparo, presto!
+it medico attenti | voci_it/it_medico_attenti_2.ogg | 0 0 | 0.95 | Giù! State giù!
+it medico cura | voci_it/it_medico_cura_1.ogg | 0 0 | 1 | Fermo così. Ti rimetto in piedi.
+it medico cura | voci_it/it_medico_cura_2.ogg | 0 0 | 1 | Tieni duro, ci sono io.
+it medico cura | voci_it/it_medico_cura_3.ogg | 0 0 | 1 | Non è niente, respira.
+it medico curato | voci_it/it_medico_curato_1.ogg | 0 0 | 1 | Meglio. Grazie.
+it medico curato | voci_it/it_medico_curato_2.ogg | 0 0 | 1 | Medicazione fatta, si riparte.
+it medico rianima | voci_it/it_medico_rianima_1.ogg | 0 0 | 0.95 | Apri gli occhi! Resta con me!
+it medico rianima | voci_it/it_medico_rianima_2.ogg | 0 0 | 0.95 | Non oggi, soldato! In piedi!
+it medico disinnesca | voci_it/it_medico_disinnesca_1.ogg | 0 0 | 1 | Trappola neutralizzata. Potete passare.
+it medico guardia | voci_it/it_medico_guardia_1.ogg | 0 0 | 1 | Tengo d'occhio il passaggio.
+it medico guardia | voci_it/it_medico_guardia_2.ogg | 0 0 | 1 | Da qui li vedo arrivare.
+it medico fuoco | voci_it/it_medico_fuoco_1.ogg | 0 0 | 0.95 | Vi copro io, muovetevi!
+it medico fuoco | voci_it/it_medico_fuoco_2.ogg | 0 0 | 0.95 | Fuoco di copertura!
+it medico ricarica | voci_it/it_medico_ricarica_1.ogg | 0 0 | 0.95 | Ricarico!
+it medico ricarica | voci_it/it_medico_ricarica_2.ogg | 0 0 | 1 | Cambio caricatore, un attimo.
+it medico vittoria | voci_it/it_medico_vittoria_1.ogg | 0 0 | 1 | È finita. Fatemi vedere le ferite.
+it medico vittoria | voci_it/it_medico_vittoria_2.ogg | 0 0 | 1 | Ce l'abbiamo fatta, tutti a casa.
+it medico sconfitta | voci_it/it_medico_sconfitta_1.ogg | 0 0 | 1 | Non ho potuto salvarli.
+it pesante inizio | voci_it/it_pesante_inizio_1.ogg | 0 0 | 0.95 | Mitragliatrice carica. Andiamo a fare rumore.
+it pesante inizio | voci_it/it_pesante_inizio_2.ogg | 0 0 | 0.95 | State dietro di me e andrà tutto bene.
+it pesante inizio | voci_it/it_pesante_inizio_3.ogg | 0 0 | 0.95 | Si balla, ragazzi!
+it pesante scelto | voci_it/it_pesante_scelto_1.ogg | 0 0 | 0.95 | Che c'è da buttare giù?
+it pesante scelto | voci_it/it_pesante_scelto_2.ogg | 0 0 | 0.95 | Pronto a sparare.
+it pesante scelto | voci_it/it_pesante_scelto_3.ogg | 0 0 | 0.95 | Sono qui.
+it pesante scelto | voci_it/it_pesante_scelto_4.ogg | 0 0 | 0.95 | Comanda.
+it pesante muove | voci_it/it_pesante_muove_1.ogg | 0 0 | 0.95 | Fate largo, passo io!
+it pesante muove | voci_it/it_pesante_muove_2.ogg | 0 0 | 0.95 | Avanzo!
+it pesante muove | voci_it/it_pesante_muove_3.ogg | 0 0 | 0.95 | Piano, ma arrivo.
+it pesante muove | voci_it/it_pesante_muove_4.ogg | 0 0 | 0.95 | Mi sposto più avanti.
+it pesante contatto | voci_it/it_pesante_contatto_1.ogg | 0 0 | 0.95 | Eccoli! Carne fresca!
+it pesante contatto | voci_it/it_pesante_contatto_2.ogg | 0 0 | 0.95 | Nemico! Lo vedo!
+it pesante contatto | voci_it/it_pesante_contatto_3.ogg | 0 0 | 0.95 | Contatto! Adesso li sistemo!
+it pesante contatto_cecchino | voci_it/it_pesante_contatto_cecchino_1.ogg | 0 0 | 0.95 | Un cecchino! Dov'è quel bastardo?
+it pesante giu | voci_it/it_pesante_giu_1.ogg | 0 0 | 0.95 | Giù! E restaci!
+it pesante giu | voci_it/it_pesante_giu_2.ogg | 0 0 | 0.95 | Fatto a pezzi!
+it pesante giu | voci_it/it_pesante_giu_3.ogg | 0 0 | 0.95 | Quello non si rialza più.
+it pesante giu | voci_it/it_pesante_giu_4.ogg | 0 0 | 0.95 | Avanti un altro!
+it pesante colpito | voci_it/it_pesante_colpito_1.ogg | 0 0 | 0.95 | Preso! Ne vuoi ancora?
+it pesante colpito | voci_it/it_pesante_colpito_2.ogg | 0 0 | 0.95 | È duro a morire, questo!
+it pesante mancato | voci_it/it_pesante_mancato_1.ogg | 0 0 | 0.95 | Maledetto, sta' fermo!
+it pesante mancato | voci_it/it_pesante_mancato_2.ogg | 0 0 | 0.95 | Mancato! La prossima è tua!
+it pesante bravo | voci_it/it_pesante_bravo_1.ogg | 0 0 | 0.95 | Niente male, ragazzo.
+it pesante bravo | voci_it/it_pesante_bravo_2.ogg | 0 0 | 0.95 | Così mi piaci!
+it pesante dall_alto | voci_it/it_pesante_dall_alto_1.ogg | 0 0 | 0.95 | Stanno di sopra, i vigliacchi!
+it pesante sotto_tiro | voci_it/it_pesante_sotto_tiro_1.ogg | 0 0 | 0.95 | Tutto qui? Mira meglio!
+it pesante sotto_tiro | voci_it/it_pesante_sotto_tiro_2.ogg | 0 0 | 0.95 | Mi sparano addosso!
+it pesante ferito | voci_it/it_pesante_ferito_1.ogg | 0 0 | 0.95 | Ci vuole ben altro!
+it pesante ferito | voci_it/it_pesante_ferito_2.ogg | 0 0 | 0.95 | Mi hanno beccato!
+it pesante grave | voci_it/it_pesante_grave_1.ogg | 0 0 | 0.95 | Stavolta mi hanno fatto male!
+it pesante grave | voci_it/it_pesante_grave_2.ogg | 0 0 | 0.95 | Un medico! Subito!
+it pesante perso | voci_it/it_pesante_perso_1.ogg | 0 0 | 0.95 | Bastardi! Questa la pagate!
+it pesante perso | voci_it/it_pesante_perso_2.ogg | 0 0 | 0.95 | Hanno preso uno dei nostri!
+it pesante granata | voci_it/it_pesante_granata_1.ogg | 0 0 | 0.95 | Prendete questa!
+it pesante granata | voci_it/it_pesante_granata_2.ogg | 0 0 | 0.95 | Granata! Tappatevi le orecchie!
+it pesante attenti | voci_it/it_pesante_attenti_1.ogg | 0 0 | 0.95 | Tutti giù, adesso!
+it pesante attenti | voci_it/it_pesante_attenti_2.ogg | 0 0 | 0.95 | Al riparo, tutti!
+it pesante cura | voci_it/it_pesante_cura_1.ogg | 0 0 | 0.95 | Fermo. Le mani sono grosse, ma ci so fare.
+it pesante cura | voci_it/it_pesante_cura_2.ogg | 0 0 | 0.95 | Non lamentarti, ti rimetto a posto.
+it pesante curato | voci_it/it_pesante_curato_1.ogg | 0 0 | 0.95 | Bene. Dove eravamo?
+it pesante curato | voci_it/it_pesante_curato_2.ogg | 0 0 | 0.95 | Torno a sparare.
+it pesante rianima | voci_it/it_pesante_rianima_1.ogg | 0 0 | 0.95 | Alzati! Non ti ho dato il permesso di morire!
+it pesante rianima | voci_it/it_pesante_rianima_2.ogg | 0 0 | 0.95 | Forza, su! Ti tiro io!
+it pesante disinnesca | voci_it/it_pesante_disinnesca_1.ogg | 0 0 | 0.95 | Fatto. Non scoppia più niente.
+it pesante guardia | voci_it/it_pesante_guardia_1.ogg | 0 0 | 0.95 | Da qui non passa nessuno.
+it pesante guardia | voci_it/it_pesante_guardia_2.ogg | 0 0 | 0.95 | Che ci provino.
+it pesante fuoco | voci_it/it_pesante_fuoco_1.ogg | 0 0 | 0.95 | State giù! Adesso tocca a me!
+it pesante fuoco | voci_it/it_pesante_fuoco_2.ogg | 0 0 | 0.95 | Fuoco a volontà!
+it pesante ricarica | voci_it/it_pesante_ricarica_1.ogg | 0 0 | 0.95 | Cambio nastro!
+it pesante ricarica | voci_it/it_pesante_ricarica_2.ogg | 0 0 | 0.95 | Ricarico, un momento!
+it pesante vittoria | voci_it/it_pesante_vittoria_1.ogg | 0 0 | 0.95 | Finito. Non è rimasto nessuno.
+it pesante vittoria | voci_it/it_pesante_vittoria_2.ogg | 0 0 | 0.95 | Abbiamo vinto! Si beve!
+it pesante sconfitta | voci_it/it_pesante_sconfitta_1.ogg | 0 0 | 0.95 | Ci hanno spazzati via.
+it cecchino inizio | voci_it/it_cecchino_inizio_1.ogg | 0 0 | 1 | In posizione. Aspetto un bersaglio.
+it cecchino inizio | voci_it/it_cecchino_inizio_2.ogg | 0 0 | 1 | Io guardo. Voi muovetevi.
+it cecchino inizio | voci_it/it_cecchino_inizio_3.ogg | 0 0 | 1 | Silenzio radio. Si comincia.
+it cecchino scelto | voci_it/it_cecchino_scelto_1.ogg | 0 0 | 1 | Ti ascolto.
+it cecchino scelto | voci_it/it_cecchino_scelto_2.ogg | 0 0 | 1 | Dammi un bersaglio.
+it cecchino scelto | voci_it/it_cecchino_scelto_3.ogg | 0 0 | 1 | Occhio al mirino.
+it cecchino scelto | voci_it/it_cecchino_scelto_4.ogg | 0 0 | 1 | Sono pronto.
+it cecchino muove | voci_it/it_cecchino_muove_1.ogg | 0 0 | 1 | Cambio postazione.
+it cecchino muove | voci_it/it_cecchino_muove_2.ogg | 0 0 | 1 | Mi sposto, in silenzio.
+it cecchino muove | voci_it/it_cecchino_muove_3.ogg | 0 0 | 1 | Cerco una linea di tiro.
+it cecchino muove | voci_it/it_cecchino_muove_4.ogg | 0 0 | 1 | Mi avvicino.
+it cecchino contatto | voci_it/it_cecchino_contatto_1.ogg | 0 0 | 1 | Contatto visivo.
+it cecchino contatto | voci_it/it_cecchino_contatto_2.ogg | 0 0 | 1 | Lo vedo. Nemico in vista.
+it cecchino contatto | voci_it/it_cecchino_contatto_3.ogg | 0 0 | 1 | Movimento davanti. Attenti.
+it cecchino contatto_cecchino | voci_it/it_cecchino_contatto_cecchino_1.ogg | 0 0 | 1 | Hanno un cecchino. È mio.
+it cecchino giu | voci_it/it_cecchino_giu_1.ogg | 0 0 | 1 | Bersaglio abbattuto.
+it cecchino giu | voci_it/it_cecchino_giu_2.ogg | 0 0 | 1 | Un colpo, un uomo.
+it cecchino giu | voci_it/it_cecchino_giu_3.ogg | 0 0 | 1 | Eliminato.
+it cecchino giu | voci_it/it_cecchino_giu_4.ogg | 0 0 | 1 | Non l'ha nemmeno sentito.
+it cecchino colpito | voci_it/it_cecchino_colpito_1.ogg | 0 0 | 1 | Colpito. È ancora vivo.
+it cecchino colpito | voci_it/it_cecchino_colpito_2.ogg | 0 0 | 1 | Preso di striscio.
+it cecchino mancato | voci_it/it_cecchino_mancato_1.ogg | 0 0 | 1 | Mancato. Correggo il tiro.
+it cecchino mancato | voci_it/it_cecchino_mancato_2.ogg | 0 0 | 1 | Maledizione. Vento sbagliato.
+it cecchino bravo | voci_it/it_cecchino_bravo_1.ogg | 0 0 | 1 | Bel tiro.
+it cecchino bravo | voci_it/it_cecchino_bravo_2.ogg | 0 0 | 1 | Pulito. Mi piace.
+it cecchino dall_alto | voci_it/it_cecchino_dall_alto_1.ogg | 0 0 | 1 | Sono in alto. Mi hanno visto.
+it cecchino sotto_tiro | voci_it/it_cecchino_sotto_tiro_1.ogg | 0 0 | 1 | Mi hanno trovato. Sono sotto tiro.
+it cecchino sotto_tiro | voci_it/it_cecchino_sotto_tiro_2.ogg | 0 0 | 1 | Vicino. Troppo vicino.
+it cecchino ferito | voci_it/it_cecchino_ferito_1.ogg | 0 0 | 1 | Colpito! Mi hanno colpito!
+it cecchino ferito | voci_it/it_cecchino_ferito_2.ogg | 0 0 | 1 | Dannazione! Sono ferito!
+it cecchino grave | voci_it/it_cecchino_grave_1.ogg | 0 0 | 1 | Ho bisogno del medico, adesso!
+it cecchino grave | voci_it/it_cecchino_grave_2.ogg | 0 0 | 1 | Non vedo più bene!
+it cecchino perso | voci_it/it_cecchino_perso_1.ogg | 0 0 | 1 | Uomo a terra. Ripeto, uomo a terra.
+it cecchino perso | voci_it/it_cecchino_perso_2.ogg | 0 0 | 1 | Ne abbiamo perso uno.
+it cecchino granata | voci_it/it_cecchino_granata_1.ogg | 0 0 | 1 | Granata!
+it cecchino granata | voci_it/it_cecchino_granata_2.ogg | 0 0 | 1 | Lancio. Coprite gli occhi.
+it cecchino attenti | voci_it/it_cecchino_attenti_1.ogg | 0 0 | 1 | Giù la testa!
+it cecchino attenti | voci_it/it_cecchino_attenti_2.ogg | 0 0 | 1 | Attenti! Spostatevi!
+it cecchino cura | voci_it/it_cecchino_cura_1.ogg | 0 0 | 1 | Non muoverti. Faccio presto.
+it cecchino cura | voci_it/it_cecchino_cura_2.ogg | 0 0 | 1 | Respira piano. Ci sono quasi.
+it cecchino curato | voci_it/it_cecchino_curato_1.ogg | 0 0 | 1 | Va meglio. La mano è ferma.
+it cecchino curato | voci_it/it_cecchino_curato_2.ogg | 0 0 | 1 | Posso ancora sparare.
+it cecchino rianima | voci_it/it_cecchino_rianima_1.ogg | 0 0 | 1 | Resta sveglio. Guardami.
+it cecchino disinnesca | voci_it/it_cecchino_disinnesca_1.ogg | 0 0 | 1 | Trappola disinnescata.
+it cecchino guardia | voci_it/it_cecchino_guardia_1.ogg | 0 0 | 1 | Ho tutto sotto controllo.
+it cecchino guardia | voci_it/it_cecchino_guardia_2.ogg | 0 0 | 1 | Il primo che si affaccia è mio.
+it cecchino fuoco | voci_it/it_cecchino_fuoco_1.ogg | 0 0 | 1 | Li tengo bloccati.
+it cecchino fuoco | voci_it/it_cecchino_fuoco_2.ogg | 0 0 | 1 | Fuoco di copertura. Muovetevi.
+it cecchino ricarica | voci_it/it_cecchino_ricarica_1.ogg | 0 0 | 1 | Colpo in canna.
+it cecchino ricarica | voci_it/it_cecchino_ricarica_2.ogg | 0 0 | 1 | Ricarico.
+it cecchino vittoria | voci_it/it_cecchino_vittoria_1.ogg | 0 0 | 1 | Nessun movimento. Area sicura.
+it cecchino vittoria | voci_it/it_cecchino_vittoria_2.ogg | 0 0 | 1 | Bersagli finiti. Rientro.
+it cecchino sconfitta | voci_it/it_cecchino_sconfitta_1.ogg | 0 0 | 1 | Missione fallita. Ripiegare.
+it genio inizio | voci_it/it_genio_inizio_1.ogg | 0 0 | 1 | Attenti a dove mettete i piedi.
+it genio inizio | voci_it/it_genio_inizio_2.ogg | 0 0 | 1 | Attrezzi pronti. Vediamo cosa c'è da smontare.
+it genio inizio | voci_it/it_genio_inizio_3.ogg | 0 0 | 1 | Se sentite un clic, non muovetevi.
+it genio scelto | voci_it/it_genio_scelto_1.ogg | 0 0 | 1 | Che c'è da riparare?
+it genio scelto | voci_it/it_genio_scelto_2.ogg | 0 0 | 1 | Il genio è qui.
+it genio scelto | voci_it/it_genio_scelto_3.ogg | 0 0 | 1 | Dimmi, faccio in fretta.
+it genio scelto | voci_it/it_genio_scelto_4.ogg | 0 0 | 1 | Pronto, capo.
+it genio muove | voci_it/it_genio_muove_1.ogg | 0 0 | 1 | Vado, vado.
+it genio muove | voci_it/it_genio_muove_2.ogg | 0 0 | 0.94 | Mi muovo! Coprite!
+it genio muove | voci_it/it_genio_muove_3.ogg | 0 0 | 1 | Occhio alle mine. Avanzo.
+it genio muove | voci_it/it_genio_muove_4.ogg | 0 0 | 0.94 | Passo di corsa!
+it genio contatto | voci_it/it_genio_contatto_1.ogg | 0 0 | 0.94 | Abbiamo visite!
+it genio contatto | voci_it/it_genio_contatto_2.ogg | 0 0 | 0.94 | Nemico! Là davanti!
+it genio contatto | voci_it/it_genio_contatto_3.ogg | 0 0 | 0.94 | Contatto! Preparatevi!
+it genio contatto_cecchino | voci_it/it_genio_contatto_cecchino_1.ogg | 0 0 | 0.94 | Occhio, un cecchino!
+it genio giu | voci_it/it_genio_giu_1.ogg | 0 0 | 0.94 | Uno sistemato!
+it genio giu | voci_it/it_genio_giu_2.ogg | 0 0 | 1 | Questo non dà più fastidio.
+it genio giu | voci_it/it_genio_giu_3.ogg | 0 0 | 0.94 | A terra! Fatto!
+it genio colpito | voci_it/it_genio_colpito_1.ogg | 0 0 | 0.94 | L'ho preso, ma cammina ancora!
+it genio colpito | voci_it/it_genio_colpito_2.ogg | 0 0 | 0.94 | Colpito!
+it genio mancato | voci_it/it_genio_mancato_1.ogg | 0 0 | 0.94 | Ma dai! Mancato!
+it genio mancato | voci_it/it_genio_mancato_2.ogg | 0 0 | 1 | Devo tarare il mirino.
+it genio bravo | voci_it/it_genio_bravo_1.ogg | 0 0 | 1 | Lavoro pulito, complimenti.
+it genio bravo | voci_it/it_genio_bravo_2.ogg | 0 0 | 0.94 | Gran tiro!
+it genio dall_alto | voci_it/it_genio_dall_alto_1.ogg | 0 0 | 0.94 | Occhio in alto! Sparano da sopra!
+it genio sotto_tiro | voci_it/it_genio_sotto_tiro_1.ogg | 0 0 | 0.94 | Ehi! Mi sparano!
+it genio sotto_tiro | voci_it/it_genio_sotto_tiro_2.ogg | 0 0 | 0.94 | Mi hanno mancato di un pelo!
+it genio ferito | voci_it/it_genio_ferito_1.ogg | 0 0 | 0.94 | Mi hanno preso, accidenti!
+it genio ferito | voci_it/it_genio_ferito_2.ogg | 0 0 | 0.94 | Brucia! Sono ferito!
+it genio grave | voci_it/it_genio_grave_1.ogg | 0 0 | 0.94 | Qui si mette male! Medico!
+it genio grave | voci_it/it_genio_grave_2.ogg | 0 0 | 0.94 | Non sento più le gambe!
+it genio perso | voci_it/it_genio_perso_1.ogg | 0 0 | 0.94 | È andato giù! Uomo a terra!
+it genio perso | voci_it/it_genio_perso_2.ogg | 0 0 | 1 | Ne abbiamo perso uno. Maledizione.
+it genio granata | voci_it/it_genio_granata_1.ogg | 0 0 | 0.94 | Bomba a mano!
+it genio granata | voci_it/it_genio_granata_2.ogg | 0 0 | 0.94 | Granata! Lontani!
+it genio attenti | voci_it/it_genio_attenti_1.ogg | 0 0 | 0.94 | È una trappola! Fermi!
+it genio attenti | voci_it/it_genio_attenti_2.ogg | 0 0 | 0.94 | Via! Via! Esplode!
+it genio cura | voci_it/it_genio_cura_1.ogg | 0 0 | 1 | Io aggiusto tutto. Anche te.
+it genio cura | voci_it/it_genio_cura_2.ogg | 0 0 | 1 | Fermo lì, ti sistemo io.
+it genio curato | voci_it/it_genio_curato_1.ogg | 0 0 | 1 | Come nuovo, o quasi.
+it genio curato | voci_it/it_genio_curato_2.ogg | 0 0 | 1 | Regge. Andiamo.
+it genio rianima | voci_it/it_genio_rianima_1.ogg | 0 0 | 0.94 | Su, vecchio mio! Alzati!
+it genio rianima | voci_it/it_genio_rianima_2.ogg | 0 0 | 0.94 | Non mi lasciare! Su!
+it genio disinnesca | voci_it/it_genio_disinnesca_1.ogg | 0 0 | 1 | Disinnescata. Era fatta anche male.
+it genio disinnesca | voci_it/it_genio_disinnesca_2.ogg | 0 0 | 1 | Filo tagliato. Passate pure.
+it genio guardia | voci_it/it_genio_guardia_1.ogg | 0 0 | 1 | Sto di guardia. Fate con calma.
+it genio guardia | voci_it/it_genio_guardia_2.ogg | 0 0 | 1 | Se passano di qui, saltano.
+it genio fuoco | voci_it/it_genio_fuoco_1.ogg | 0 0 | 0.94 | Vi copro! Correte!
+it genio fuoco | voci_it/it_genio_fuoco_2.ogg | 0 0 | 0.94 | Ci penso io! Andate!
+it genio ricarica | voci_it/it_genio_ricarica_1.ogg | 0 0 | 0.94 | Ricarico!
+it genio ricarica | voci_it/it_genio_ricarica_2.ogg | 0 0 | 0.94 | Caricatore vuoto! Un secondo!
+it genio vittoria | voci_it/it_genio_vittoria_1.ogg | 0 0 | 1 | E anche oggi si torna interi.
+it genio vittoria | voci_it/it_genio_vittoria_2.ogg | 0 0 | 0.94 | È fatta! Bel lavoro!
+it genio sconfitta | voci_it/it_genio_sconfitta_1.ogg | 0 0 | 1 | È andato tutto storto.
+it esploratore inizio | voci_it/it_esploratore_inizio_1.ogg | 0 0 | 1 | Vado avanti io. Seguitemi a distanza.
+it esploratore inizio | voci_it/it_esploratore_inizio_2.ogg | 0 0 | 1 | Terreno sconosciuto. Occhi aperti.
+it esploratore inizio | voci_it/it_esploratore_inizio_3.ogg | 0 0 | 1 | Fatemi dare un'occhiata, prima.
+it esploratore scelto | voci_it/it_esploratore_scelto_1.ogg | 0 0 | 1 | Dove vuoi che guardi?
+it esploratore scelto | voci_it/it_esploratore_scelto_2.ogg | 0 0 | 1 | Ci sono.
+it esploratore scelto | voci_it/it_esploratore_scelto_3.ogg | 0 0 | 1 | Ricognizione pronta.
+it esploratore scelto | voci_it/it_esploratore_scelto_4.ogg | 0 0 | 1 | Avanti, dimmi.
+it esploratore muove | voci_it/it_esploratore_muove_1.ogg | 0 0 | 1 | Mi muovo, basso e veloce.
+it esploratore muove | voci_it/it_esploratore_muove_2.ogg | 0 0 | 1 | Scatto! Copritemi!
+it esploratore muove | voci_it/it_esploratore_muove_3.ogg | 0 0 | 1 | Passo di là.
+it esploratore muove | voci_it/it_esploratore_muove_4.ogg | 0 0 | 1 | Vado a vedere.
+it esploratore contatto | voci_it/it_esploratore_contatto_1.ogg | 0 0 | 1 | Li vedo. Non ci hanno ancora sentito.
+it esploratore contatto | voci_it/it_esploratore_contatto_2.ogg | 0 0 | 1 | Contatto! Sono qui!
+it esploratore contatto | voci_it/it_esploratore_contatto_3.ogg | 0 0 | 1 | Nemico avvistato!
+it esploratore contatto_cecchino | voci_it/it_esploratore_contatto_cecchino_1.ogg | 0 0 | 1 | Cecchino! L'ho visto, state giù!
+it esploratore giu | voci_it/it_esploratore_giu_1.ogg | 0 0 | 1 | Preso! Via libera!
+it esploratore giu | voci_it/it_esploratore_giu_2.ogg | 0 0 | 1 | Fuori uno. Strada libera.
+it esploratore giu | voci_it/it_esploratore_giu_3.ogg | 0 0 | 1 | Nemico abbattuto!
+it esploratore colpito | voci_it/it_esploratore_colpito_1.ogg | 0 0 | 1 | L'ho colpito! Scappa!
+it esploratore colpito | voci_it/it_esploratore_colpito_2.ogg | 0 0 | 1 | Ferito. Lo tengo d'occhio.
+it esploratore mancato | voci_it/it_esploratore_mancato_1.ogg | 0 0 | 1 | Mancato, troppo veloce!
+it esploratore mancato | voci_it/it_esploratore_mancato_2.ogg | 0 0 | 1 | Non l'ho preso!
+it esploratore bravo | voci_it/it_esploratore_bravo_1.ogg | 0 0 | 1 | Bella mira!
+it esploratore bravo | voci_it/it_esploratore_bravo_2.ogg | 0 0 | 1 | Bravo. Uno di meno.
+it esploratore dall_alto | voci_it/it_esploratore_dall_alto_1.ogg | 0 0 | 1 | Sul tetto! Sparano dal tetto!
+it esploratore dall_alto | voci_it/it_esploratore_dall_alto_2.ogg | 0 0 | 1 | Sono di sopra! Riparatevi!
+it esploratore sotto_tiro | voci_it/it_esploratore_sotto_tiro_1.ogg | 0 0 | 1 | Mi hanno visto! Mi sparano!
+it esploratore sotto_tiro | voci_it/it_esploratore_sotto_tiro_2.ogg | 0 0 | 1 | Sono allo scoperto!
+it esploratore ferito | voci_it/it_esploratore_ferito_1.ogg | 0 0 | 0.95 | Sono colpito, sono colpito!
+it esploratore ferito | voci_it/it_esploratore_ferito_2.ogg | 0 0 | 0.95 | Mi hanno beccato al volo!
+it esploratore grave | voci_it/it_esploratore_grave_1.ogg | 0 0 | 0.95 | Non ce la faccio più! Aiuto!
+it esploratore grave | voci_it/it_esploratore_grave_2.ogg | 0 0 | 0.95 | Venite a prendermi! Sono a terra!
+it esploratore perso | voci_it/it_esploratore_perso_1.ogg | 0 0 | 1 | Uno dei nostri è giù!
+it esploratore perso | voci_it/it_esploratore_perso_2.ogg | 0 0 | 1 | Uomo a terra! Serve il medico!
+it esploratore granata | voci_it/it_esploratore_granata_1.ogg | 0 0 | 1 | Granata! Copritevi!
+it esploratore granata | voci_it/it_esploratore_granata_2.ogg | 0 0 | 1 | Lancio! Attenti!
+it esploratore attenti | voci_it/it_esploratore_attenti_1.ogg | 0 0 | 1 | Fermi! Non muovetevi!
+it esploratore attenti | voci_it/it_esploratore_attenti_2.ogg | 0 0 | 1 | Spostatevi da lì, subito!
+it esploratore cura | voci_it/it_esploratore_cura_1.ogg | 0 0 | 1 | Tranquillo, ti fascio io.
+it esploratore cura | voci_it/it_esploratore_cura_2.ogg | 0 0 | 1 | Un attimo e ripartiamo.
+it esploratore curato | voci_it/it_esploratore_curato_1.ogg | 0 0 | 1 | Tutto a posto. Riparto.
+it esploratore curato | voci_it/it_esploratore_curato_2.ogg | 0 0 | 1 | Grazie. Ti devo un favore.
+it esploratore rianima | voci_it/it_esploratore_rianima_1.ogg | 0 0 | 1 | Alzati, dai! Dobbiamo muoverci!
+it esploratore rianima | voci_it/it_esploratore_rianima_2.ogg | 0 0 | 1 | Svegliati! Guardami!
+it esploratore disinnesca | voci_it/it_esploratore_disinnesca_1.ogg | 0 0 | 1 | L'ho vista in tempo. Disinnescata.
+it esploratore guardia | voci_it/it_esploratore_guardia_1.ogg | 0 0 | 1 | Resto nascosto e guardo.
+it esploratore guardia | voci_it/it_esploratore_guardia_2.ogg | 0 0 | 1 | Se passa qualcuno, lo so prima io.
+it esploratore fuoco | voci_it/it_esploratore_fuoco_1.ogg | 0 0 | 1 | Li distraggo io, passate!
+it esploratore fuoco | voci_it/it_esploratore_fuoco_2.ogg | 0 0 | 1 | Fuoco di copertura! Via!
+it esploratore ricarica | voci_it/it_esploratore_ricarica_1.ogg | 0 0 | 1 | Ricarico!
+it esploratore ricarica | voci_it/it_esploratore_ricarica_2.ogg | 0 0 | 1 | Caricatore nuovo. Pronto.
+it esploratore vittoria | voci_it/it_esploratore_vittoria_1.ogg | 0 0 | 1 | Zona pulita. Non c'è più nessuno.
+it esploratore vittoria | voci_it/it_esploratore_vittoria_2.ogg | 0 0 | 1 | È finita, possiamo rientrare.
+it esploratore sconfitta | voci_it/it_esploratore_sconfitta_1.ogg | 0 0 | 1 | Sono troppi! Ripieghiamo!
+it assalto ferito | voci_it/grida_01.ogg | 0 0 | 0.96 | (grida)
+it medico ferito | voci_it/grida_02.ogg | 0 0 | 1 | (grida)
+it pesante ferito | voci_it/grida_03.ogg | 0 0 | 0.92 | (grida)
+it cecchino ferito | voci_it/grida_04.ogg | 0 0 | 0.97 | (grida)
+it genio ferito | voci_it/grida_05.ogg | 0 0 | 1 | (grida)
+it esploratore ferito | voci_it/grida_06.ogg | 0 0 | 0.95 | (grida)
+it assalto grave | voci_it/grida_07.ogg | 0 0 | 0.9 | (grida)
+it medico grave | voci_it/grida_08.ogg | 0 0 | 0.95 | (grida)
+it cecchino grave | voci_it/grida_09.ogg | 0 0 | 0.97 | (grida)
+it genio grave | voci_it/grida_10.ogg | 0 0 | 1 | (grida)
 en assalto scelto | fs/814231/814231.ogg | 27.13 27.79 | 1 | Guns up!
 en assalto muove | fs/814231/814231.ogg | 41.94 42.57 | 1 | Moving!
 en assalto muove | fs/814231/814231.ogg | 88.29 88.99 | 1 | Hey, come on!

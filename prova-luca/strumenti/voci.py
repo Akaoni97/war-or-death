@@ -1,11 +1,12 @@
-"""Le voci degli operatori, in italiano e in inglese: persone vere registrate, niente voci sintetiche (fonti e licenze in docs/CREDITI-AUDIO.md).
+"""Le voci degli operatori (fonti e licenze in docs/CREDITI-AUDIO.md). In inglese sono persone vere registrate; in italiano sono sei voci create per il gioco
+(voci_crea.py): gli originali puliti stanno in voci_it/, quindi per rifare l'italiano non serve scaricare niente.
 Uso: python voci.py FONTI ../audio/voci [pezzo del nome]     taglia, pulisce e passa tutto per la stessa radio, poi scrive ../audio/battute.gd
 Serve ffmpeg con libvorbis e rubberband. La tabella delle battute e in voci_battute.txt: lingua voce evento | file | da a | corpo | testo.
-corpo < 1 = persona piu grossa: scende il tono, la durata quasi no."""
+corpo < 1 = persona piu grossa: scende il tono, la durata quasi no. Un file di voci_it/ si prende intero (0 0)."""
 import sys, os, re, subprocess, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy.signal import butter, sosfiltfilt, stft, istft, lfilter
-from scipy.ndimage import uniform_filter1d
+from scipy.ndimage import uniform_filter1d, minimum_filter1d
 R = 44100; QUI = os.path.dirname(os.path.abspath(__file__)); TABELLA = os.path.join(QUI, "voci_battute.txt")
 RUOLI = ["assalto", "medico", "pesante", "cecchino", "genio", "esploratore"]
 def n(s): return int(round(s * R))
@@ -31,6 +32,12 @@ def volume(x):
     """Quanto forte la sente un orecchio (LUFS, i 400 millesimi piu forti): tutte le battute devono arrivare uguali."""
     k = np.tan(np.pi * 1681.974 / R); v = db(4); w = v ** .49967; d = 1 + k / .70718 + k * k; y = lfilter([(v + w * k / .70718 + k * k) / d, 2 * (k * k - v) / d, (v - w * k / .70718 + k * k) / d], [1, 2 * (k * k - 1) / d, (1 - k / .70718 + k * k) / d], np.concatenate([x, np.zeros(n(.4))]))
     y = filtra(y, 38, "high", 1); return -.691 + 10 * np.log10(uniform_filter1d(y * y, n(.4), mode="constant").max() + 1e-12)
+def livella(x, livello, tetto=.89):
+    """Porta la battuta al volume giusto. Le punte si abbassano da sole, pochi millesimi prima: schiacciarle con una curva rende la voce metallica."""
+    def limita(y): k = n(.004); g = minimum_filter1d(np.minimum(1, tetto / np.maximum(np.abs(y), 1e-9)), 2 * k + 1); return y * uniform_filter1d(uniform_filter1d(g, k), k)
+    g = db(livello - volume(x))
+    for _ in range(6): g *= db(livello - volume(limita(x * g)))
+    return limita(x * g)
 def tono(x, corpo):
     if abs(corpo - 1) < .004: return x
     return ff("-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-af", "rubberband=pitch=%.4f:tempo=%.4f:formant=shifted:pitchq=quality" % (corpo, corpo ** .3), dentro=x.astype("<f4").tobytes())
@@ -41,7 +48,23 @@ def radio(x, corpo=1.0, livello=-13.5):
     """La stessa radio per tutti: cosi un attore e un volontario suonano nella stessa squadra."""
     x = tono(x, corpo); x = pulisci(x / np.abs(x).max() * .5); a, b = bordi(x); x = np.concatenate([np.zeros(n(.004)), x[a:b]])
     x = filtra(x, 220, "high", 1); x = campana(x, 3000, 5, .7); x = filtra(x, 6200, "low", 3); x *= db(-20 - forza(x)); x = comprimi(x, -26, 3.2); x *= db(-14 - forza(x)); x = np.tanh(x * 1.4) / 1.4; x = filtra(x, 7000, "low")
-    for _ in range(5): x *= db(livello - volume(x)); x = .72 * np.tanh(x / .72)
+    x = livella(x, livello)
+    k = n(.006); x[:k] *= np.linspace(0, 1, k); k = n(.045); x[-k:] *= np.linspace(1, 0, k) ** 2; return x
+def accorcia(x, massimo):
+    """Toglie il mezzo delle pause lunghe: sotto tiro non si prende fiato tra una frase e l'altra."""
+    k = n(.01); m = int(massimo * 100); e = (x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1); zitto = e < e.max() * db(-34) ** 2; o = []; da = i = 0
+    while i < len(zitto):
+        j = i
+        while j < len(zitto) and zitto[j]: j += 1
+        if j - i > m and i > 0 and j < len(zitto): o.append(x[da:(i + m // 2) * k]); da = (j - m + m // 2) * k
+        i = max(j, i + 1)
+    return np.concatenate([*o, x[da:]])
+def radio_creata(x, corpo=1.0, pausa=.3, livello=-13.5):
+    """Le voci create nascono pulite e profonde: niente toglirumore ne distorsione, si lascia il petto e si stringe appena la banda."""
+    if abs(corpo - 1) > .004: x = np.interp(np.arange(0, len(x) - 1, corpo), np.arange(len(x)), x)
+    x = accorcia(x, pausa); x = x / np.abs(x).max() * .5; a, b = bordi(x, -40); x = np.concatenate([np.zeros(n(.004)), x[a:b]])
+    x = filtra(x, 150, "high", 1); x = campana(x, 230, 1, .8); x = campana(x, 2800, 4, .7); x = filtra(x, 6200, "low", 3); x *= db(-20 - forza(x)); x = comprimi(x, -24, 2.5)
+    x = livella(x, livello)
     k = n(.006); x[:k] *= np.linspace(0, 1, k); k = n(.045); x[-k:] *= np.linspace(1, 0, k) ** 2; return x
 _soffio = None
 def soffio(i):
@@ -59,8 +82,10 @@ def tabella():
         chi, f, t, c, testo = [x.strip() for x in r.split("|")]; k = chi.replace(" ", "_"); quante[k] = quante.get(k, 0) + 1; a, b = map(float, t.split()); o.append(("%s_%d" % (k, quante[k]), f, a, b, float(c), testo))
     return o
 def lavoro(j):
-    (nome, f, a, b, c, testo), fonti, uscita = j; da = max(0, a - .30); x = leggi(os.path.join(fonti, f), da, b - da + .30); k = n(.09)
-    y = radio(x[max(0, n(a - da) - k):n(b - da + .04)], c); y = np.concatenate([y, soffio(sum(map(ord, nome)))]); scrivi(os.path.join(uscita, nome + ".ogg"), y)
+    (nome, f, a, b, c, testo), fonti, uscita = j
+    if f.startswith("voci_it/"): y = radio_creata(leggi(os.path.join(QUI, f)), c)
+    else: da = max(0, a - .30); x = leggi(os.path.join(fonti, f), da, b - da + .30); k = n(.09); y = radio(x[max(0, n(a - da) - k):n(b - da + .04)], c)
+    y = np.concatenate([y, soffio(sum(map(ord, nome)))]); scrivi(os.path.join(uscita, nome + ".ogg"), y)
     return "%-34s %.2f s  volume %.1f  picco %.1f  %s" % (nome, len(y) / R, volume(y), 20 * np.log10(np.abs(y).max()), testo)
 def elenco():
     """audio/battute.gd: il gioco sa quante varianti ci sono e che cosa dicono."""

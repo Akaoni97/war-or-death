@@ -2,7 +2,7 @@
 
 Campioni in `prova-luca/audio/effetti/`, agganciati da `prova-luca/audio/audio_gioco.gd`.
 
-**Dalla v0.64** spari, ricariche, granata, coltello, dardo, bossoli e voci stanno in `audio/armi/` e `audio/voci/`: fonti in fondo, "Spari, ricariche e voci". I vecchi `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma`, `bossolo` restano in `audio/effetti/` ma il gioco non li usa piu.
+**Dalla v0.66** spari, ricariche, granata, coltello, dardo, bossoli e voci stanno in `audio/armi/` e `audio/voci/`: fonti in fondo, "Spari, ricariche e voci". I vecchi `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma`, `bossolo` restano in `audio/effetti/` ma il gioco non li usa piu.
 
 Preparato 2026-12-22, fix ritardo spari 22/12 sera (playtest Nicholas). Tutti i file: OGG Vorbis mono 44,1 kHz, normalizzati a picco
 con headroom (spari ≈ −3 dB, passi/UI molto più bassi), fade anti-click in/out.
@@ -167,10 +167,11 @@ https://opengameart.org/content/50-rpg-sound-effects
 
 `passo_neve_1..3` e `amb_vento_monte` (26 s, si richiude da solo): creati da zero con `prova-luca/strumenti/suoni_trincee.py`, nessun campione esterno.
 
-## Spari, ricariche e voci 24/12/2026 (v0.64, richiesta Nicholas)
+## Spari, ricariche e voci 24/12/2026 (v0.66, richiesta Nicholas)
 
-Solo registrazioni vere: niente sintesi, niente TTS, niente voci generate. Le voci CC BY e CC0 qui sotto sono state filtrate,
-accorciate e livellate; gli spari sono montati con piu registrazioni. Ogni fonte si riascolta all'indirizzo indicato: `freesound.org/s/<numero>`.
+Spari, ricariche, grida e voci inglesi sono registrazioni vere: niente sintesi. **Le voci italiane sono create** (scelta di Nicholas del 24/12/2026,
+dopo aver sentito quelle dei volontari). Le voci inglesi CC BY e CC0 qui sotto sono state filtrate, accorciate e livellate; gli spari sono montati
+con piu registrazioni. Ogni fonte si riascolta all'indirizzo indicato: `freesound.org/s/<numero>`.
 Le licenze sono state lette sulle pagine il 24/12/2026. Lo stesso elenco e nel gioco, in Crediti (`audio/crediti.gd`).
 
 ### Armi (`audio/armi/`, montate da `prova-luca/strumenti/suoni_armi.py`)
@@ -216,18 +217,17 @@ Eco del posto, da impulsi registrati in luoghi veri (tutti CC0): 732457 djericma
 
 La tabella `prova-luca/strumenti/voci_battute.txt` dice per ogni battuta file, secondi, tono e testo. Tutte passano per la stessa radio.
 
-**Italiano** (letture di volontari, pubblico dominio o CC0; nessuno di loro ha a che fare col gioco):
+**Italiano**: sei uomini che non esistono, creati per il gioco con `prova-luca/strumenti/voci_crea.py`. **Nessuna persona vera e stata copiata**: ogni voce
+nasce da una descrizione scritta (`strumenti/voci_it/voci.json`, per esempio "uomo di 48 anni, mitragliere, voce molto bassa e ruvida"), poi recita il copione
+(`strumenti/voci_copione.txt`). Gli originali puliti sono in `strumenti/voci_it/`.
 
-- Assalto e Pesante: *Cuore* letto da Filippo Gioachin, LibriVox. Il Pesante e abbassato di tono e ha anche altre voci.
-- Medico: *Le avventure di Pinocchio* e *Vita dei campi* lette da Simona, LibriVox, e qualche battuta dalle commedie qui sotto.
-- Cecchino: *Le meraviglie del Duemila* letto da Riccardo Fasol, LibriVox, e le commedie qui sotto.
-- Genio: *L'undecimo comandamento* letto da paolo67 e le commedie qui sotto.
-- Esploratore: Mirandolina in *La locandiera* (Dolcinea) e le commedie qui sotto.
-- Commedie a piu voci, LibriVox: *La locandiera*, *Enrico IV*, *Cosi e (se vi pare)*, *Sei personaggi in cerca d'autore*, *La mandragola*.
-- Frasi singole per tutti: Common Voice, italiano (CC0). Non si cerca di sapere chi parla: lo chiedono le regole di Common Voice.
-- Pagine: `archive.org/details/` + `cuore_fg_librivox`, `avventure_pinocchio_librivox`, `vita_dei_campi_s_librivox`, `meraviglie_duemila_1107_librivox`,
-  `undecimo_comandamento_1607_librivox`, `la_locandiera_1109_librivox`, `enricoiv_2308_librivox`, `cosiesevipare_2609_librivox`,
-  `sei_personaggi_in_cerca_dautore_2102_librivox`, `mandragola_2108_librivox`.
+| Cosa | Con che cosa | Licenza |
+|---|---|---|
+| Voci dalla descrizione | Qwen3-TTS-12Hz-1.7B-VoiceDesign, Qwen Team (Alibaba Cloud): https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign | Apache 2.0 |
+| Le frasi, sempre con la stessa voce | Qwen3-TTS-12Hz-1.7B-Base: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base | Apache 2.0 |
+| Grida di dolore, di una persona vera | "grunts of male death and pain", thebardofblasphemy (vedi sotto) | CC0 |
+
+**Per Steam**: nel modulo di pubblicazione va dichiarato che le voci italiane sono fatte con l'intelligenza artificiale (contenuto pregenerato). Va fatto quando si pubblica.
 
 **Inglese**:
 
@@ -240,7 +240,7 @@ La tabella `prova-luca/strumenti/voci_battute.txt` dice per ogni battuta file, s
 | Pesante | 163626 "Radio Chatter: Enemy down.", twisterman | CC BY 3.0 |
 | Cecchino | 730463, 730464, 730465 "Announcer Pack" Grenadier, Radio Soldier, Warlord, SoundBiterSFX (VoiceBosch) | CC BY 4.0 |
 | Genio, Esploratore, Medico | Voiceover Pack, Kenney: https://opengameart.org/content/voiceover-pack-40-lines | CC0 |
-| Medico, Esploratore (e le loro grida in italiano) | "Female Soldier Voice", Charlotte Duckett: https://opengameart.org/content/female-soldier-voice | CC BY 3.0 |
-| Grida degli altri, in tutte e due le lingue | "grunts of male death and pain", thebardofblasphemy: https://opengameart.org/content/grunts-male-death-and-pain | CC0 |
+| Medico, Esploratore | "Female Soldier Voice", Charlotte Duckett: https://opengameart.org/content/female-soldier-voice | CC BY 3.0 |
+| Grida: tutte quelle italiane; in inglese Pesante, Cecchino e Genio | "grunts of male death and pain", thebardofblasphemy: https://opengameart.org/content/grunts-male-death-and-pain | CC0 |
 
 SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui sono usate le sue registrazioni, tagliate.

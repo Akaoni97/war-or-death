@@ -23,11 +23,12 @@ func _init() -> void:
 		for k in Battute.ELENCO[l][chi][e].size():
 			var f := "%s%s_%s_%s_%d.ogg" % [VociOperatori.DIR, l, chi, e, k + 1]; quante[l] = quante.get(l, 0) + 1
 			if not ResourceLoader.exists(f): mancano.append(f); continue
-			var d: float = load(f).get_length(); if d < 0.35 or d > 2.6: lunghe.append("%s %.2f" % [f.get_file(), d])
-	ok("frasi: %s, mancano %s" % [quante, mancano], mancano.is_empty() and quante.it >= 150 and quante.en >= 100)
+			var d: float = load(f).get_length(); if d < 0.35 or d > 4.2: lunghe.append("%s %.2f" % [f.get_file(), d])
+	ok("frasi: %s, mancano %s" % [quante, mancano], mancano.is_empty() and quante.it >= 320 and quante.en >= 100)
 	ok("eventi con una regola: %s" % [strani], strani.is_empty()); ok("durata giusta: %s" % [lunghe], lunghe.is_empty())
+	# in italiano ogni ruolo sa dire tutto; in inglese a qualcuno manca qualcosa
 	for l: String in ["it", "en"]: for r in SuoniArmi.NOMI:
-		var senza: Array = ["scelto", "muove", "contatto", "giu", "ferito", "grave", "guardia", "granata", "ricarica", "inizio"].filter(func(e: String) -> bool: return not Battute.ELENCO[l][SuoniArmi.NOMI[r]].has(e))
+		var senza: Array = (VociOperatori.REGOLE.keys() if l == "it" else ["scelto", "muove", "contatto", "giu", "ferito", "grave", "guardia", "granata", "ricarica", "inizio"]).filter(func(e: String) -> bool: return not Battute.ELENCO[l][SuoniArmi.NOMI[r]].has(e))
 		if l == "it" or not senza.is_empty(): ok("%s %s: manca %s" % [l, SuoniArmi.NOMI[r], senza], senza.size() <= (0 if l == "it" else 2))
 	# parla la voce del ruolo, nella lingua scelta
 	ok("contatto", v.di("contatto", 0, Unit.Role.ASSAULT) and v.dette[-1].begins_with("it_assalto_contatto_")); ok("non lo ripete subito", not v.di("contatto", 1, Unit.Role.MEDIC))
