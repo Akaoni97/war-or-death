@@ -38,6 +38,19 @@ func _run() -> void:
 	u.sangue = Zombie.SANGUE; u.ap = 2; b.bende[1] = 2; g._refresh(); ok("chi sanguina lo legge nel riquadro, senza numeri a caso", g._scheda(u).nota == "SANGUINA"); await tasto(KEY_B); ok("B fascia se stesso", u.sangue == 0 and b.bende[1] == 1)
 	m.sangue = Zombie.SANGUE; g._refresh(); ok("sul compagno ferito il clic e una fasciatura", g._azione(m.cell).get("type", "") == "bandage"); await g._click(m.cell); ok("e lo fascia", m.sangue == 0 and b.bende[1] == 0)
 	b.colpi[1] = 0; g._refresh(); ok("a secco non si spara", not b.ha_colpi(u))
+	# finestre: X spacca, X toglie le schegge, Z passa. Il vetro che si vede e quello delle regole
+	var t: TavolaZombie = b.board; var dentro := Vector2i(4, 5); var fuori := Vector2i(3, 5); u.cell = dentro; g.pieces[1].cell = dentro; g.pieces[1].position = Mappa.at(dentro); b._refresh_sight(); u.ap = 2; g._select(1); g._refresh()
+	ok("davanti al vetro c'e il tasto ROMPI, e SCAVALCA no", g.vetro_btn.visible and not g.scavalca_btn.visible and g._vetro().type == "smash" and t.finestra(dentro, fuori) == Finestre.Stato.INTERA)
+	await tasto(KEY_X); ok("X rompe: restano le schegge, nelle regole e in scena", t.finestra(dentro, fuori) == Finestre.Stato.SCHEGGE and g.vista.stato(dentro, fuori) == Finestre.Stato.SCHEGGE and u.ap == 1 and g.conti.vetri == 1)
+	ok("con le schegge si puo pulire o passare lo stesso, e il gioco dice cosa si rischia", g.vetro_btn.visible and g.scavalca_btn.visible and g._vetro().type == "clear" and "TAGLIARSI" in g._dice_vetro("climb", fuori).to_upper())
+	await tasto(KEY_X); ok("X le toglie col fucile", t.finestra(dentro, fuori) == Finestre.Stato.PULITA and g.vista.stato(dentro, fuori) == Finestre.Stato.PULITA and u.ap == 0)
+	u.ap = 2; g._select(1); g._refresh(); ok("il clic oltre la finestra pulita fa scavalcare", g._azione(fuori).get("type", "") == "climb"); await tasto(KEY_Z); ok("Z passa di la senza un graffio", u.cell == fuori and g.pieces[1].cell == fuori and g.pieces[1].position.distance_to(Mappa.at(fuori)) < 0.05 and b.ferite[1].is_empty() and u.ap == 1)
+	# armi trovate, zaino, ferite
+	b.fianco[1] = {quale = Arsenale.Arma.POMPA, colpi = 4}; b.lame[1] = {quale = Arsenale.Arma.ASCIA, dura = 2}; g._refresh(); ok("c'e il tasto ARMA", g.cambia_btn.visible); await tasto(KEY_N); ok("N impugna il fucile trovato, gratis, e si vede in mano", not b.in_uso(u).is_empty() and g.pieces[1].quale == Arsenale.Arma.POMPA and u.ap == 1)
+	await tasto(KEY_N); ok("e N rimette la sua", b.in_uso(u).is_empty() and g.pieces[1].quale < 0)
+	ok("lo zaino si vede", g.zaino.visible); await tasto(KEY_I); ok("I lo chiude", not g.zaino.visible); await tasto(KEY_I); ok("e lo riapre", g.zaino.visible)
+	var fe: Array[Dictionary] = []; b._apre(u, Ferite.Parte.BRACCIA, Ferite.Tipo.MORSO, fe); g.busy = true; await g._play(fe); g.busy = false; u.ap = 2; b.bende[1] = 1; b.disinfettanti[1] = 1; g._refresh(); ok("la ferita alle braccia si legge sulla scheda e nella riga in basso", g._scheda(u).nota != "" and "MIRA -" in g._acciacchi(u))
+	await tasto(KEY_B); ok("B fascia il morso, che resta sporco", b.ferite[1][Ferite.Parte.BRACCIA].chiusa and b.bende[1] == 0 and u.sangue == 0); await tasto(KEY_B); ok("B col disinfettante lo guarisce", b.ferite[1].is_empty() and b.disinfettanti[1] == 0)
 	# un morso mortale, e chi e morso si rialza
 	var ev: Array[Dictionary] = []; m.hp = 1; g.pieces[0].hp = 1; m.scudo = 0; g.scudi[0] = 0
 	var z := b._nuovo(Zombie.Tipo.VAGANTE, Cpu.distances(b.board, [m.cell] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c) and (c - m.cell).length() == 1.0)[0]); g._nuovi(); b._refresh_sight(); g._allinea(); b.current_team = 1; z.ap = 2

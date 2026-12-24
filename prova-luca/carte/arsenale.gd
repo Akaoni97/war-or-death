@@ -1,0 +1,36 @@
+class_name Arsenale
+## Quello che si trova e si tiene addosso nella SOPRAVVIVENZA ZOMBIE (idea di Luca, 24/12/2026). I numeri sono tutti qui.
+## Un posto per l'arma da vicino, uno per una seconda arma da fuoco, e un pezzo di equipaggiamento per ogni parte del corpo (Ferite.Parte).
+## Chi trova una cosa la prende per se. Le armi finiscono: quelle da vicino si rompono, le altre restano senza colpi.
+
+enum Arma { PIEDE, MAZZA, ASCIA, POMPA, SILENZIATA }
+
+## vicino: si usa al posto del coltello, muta come lui. danno, dura = colpi prima di rompersi (0 = mai). pesi: quanto spesso si trova.
+const ARMI := {
+	Arma.PIEDE: {nome = "Piede di porco", vicino = true, danno = 3, dura = 0, peso = 24, dice = "danno 3, non si rompe. Rompe un vetro e toglie le schegge con un'azione sola"},
+	Arma.MAZZA: {nome = "Mazza chiodata", vicino = true, danno = 3, dura = 8, peso = 24, dice = "danno 3 e lo stordisce: un'azione in meno"},
+	Arma.ASCIA: {nome = "Ascia antincendio", vicino = true, danno = 5, dura = 6, peso = 18, dice = "danno 5: ne resta poco"},
+	Arma.POMPA: {nome = "Fucile a pompa", vicino = false, danno = 4, coperto = 2, gittata = 3, colpi = 4, rosa = 2, peso = 18, dice = "danno 4 entro 3 caselle, e 2 a chi gli sta attaccato. Si sente fino in periferia"},
+	Arma.SILENZIATA: {nome = "Mitraglietta silenziata", vicino = false, danno = 2, coperto = 1, gittata = 5, colpi = 6, rosa = 0, peso = 16, dice = "danno 2 entro 5 caselle, non la sente nessuno"}}
+
+const COLPI_IN_PIU := 2        # chi ha gia tutto e due le armi e ne trova un'altra: colpi per la sua
+
+## Un pezzo per parte del corpo. Il morso che ci finisce sopra fa DIFESA danni in meno e non apre ferite. Dopo TIENE volte e da buttare.
+const VESTI := ["Elmetto", "Guanti da lavoro", "Giacca di pelle", "Stivali"]
+const VESTI_DICE := ["para i morsi alla testa", "para i morsi alle braccia, e i vetri", "para i morsi al busto", "para i morsi alle gambe, e chi corre non fa rumore"]
+const TIENE := 3
+const DIFESA := 1
+
+
+## vicino: true o false per cercare solo tra quelle; altrimenti tutte.
+static func pesca(dado: int, solo: Array) -> Arma:
+	var tot := 0
+	for a in solo: tot += ARMI[a].peso
+	dado = dado % maxi(1, tot)
+	for a in solo:
+		dado -= ARMI[a].peso
+		if dado < 0: return a
+	return solo[0]
+
+
+static func di(vicino: bool) -> Array: return ARMI.keys().filter(func(a: int) -> bool: return ARMI[a].vicino == vicino)

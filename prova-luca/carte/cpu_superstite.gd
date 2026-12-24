@@ -32,6 +32,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	var lame := b.accoltellabili(u)
 	lame.sort_custom(func(x: Unit, y: Unit) -> bool: return x.hp < y.hp)
 	if not lame.is_empty() and (not corre or u.ap < 2): return {type = "knife", unit = u.id, target = lame[0].id}
+	if b.puo_cambiare(u) and not b.seconda[u.id] and not b.visible_enemies(team).is_empty(): return {type = "swap", unit = u.id}
 	var bersaglio: Unit = null; var vicino := INF
 	for f in b.visible_enemies(team):
 		var d := (Vector2(f.cell - u.cell)).length() - (3.0 if (f as UnitaZombie).tipo == Zombie.Tipo.URLATORE else 0.0)
@@ -73,6 +74,12 @@ func _carta(b: BattagliaZombie, u: UnitaCarte, i: int) -> Dictionary:
 
 
 func _va(b: BattagliaZombie, u: UnitaCarte, mete: Array[Vector2i]) -> Dictionary:
-	var passi := distances(b.board, mete); var meglio := u.cell; var meno: int = passi.get(u.cell, 999)
+	var tz := b._tz(); var rotta: bool = b.ferite[u.id].get(Ferite.Parte.GAMBE, {}).get("tipo", -1) == Ferite.Tipo.FRATTURA
+	var passi := distances(b.board, mete) if tz == null or rotta else tz.passi_dei_morti(mete)
+	if tz != null and not rotta:
+		var a := CpuZombie.finestra(b, u, passi)
+		if a.get("type") == "climb" and a.to in b.ripulibili(u) and not b.vesti[u.id].has(Ferite.Parte.BRACCIA) and not b.living(1).any(func(z: Unit) -> bool: return b._accanto(z.cell, u.cell)): a.type = "clear"   # i vetri si tolgono, se c'e il tempo
+		if not a.is_empty(): return a
+	var meglio := u.cell; var meno: int = passi.get(u.cell, 999)
 	for c: Vector2i in b.reachable(u): if passi.get(c, 999) < meno: meno = passi[c]; meglio = c
 	return {} if meglio == u.cell else {type = "move", unit = u.id, to = meglio}

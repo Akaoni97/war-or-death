@@ -66,6 +66,17 @@ func urla() -> void: _fai([[grido(0.0), 0.34, 0.06], [grido(1.0), 0.10, 0.20], [
 func esulta() -> void: urla()
 
 
+## Passa da una finestra rotta: il corridore la salta, gli altri ci strisciano sopra con la pancia e cadono di la.
+func scavalca(to: Vector2i) -> void:
+	face(to - cell); cell = to; var da := position; var a := Mappa.at(to); var salta := tipo == Zombie.Tipo.CORRIDORE
+	if not _vivo(): position = a; return
+	if salta: _fai([[GestiZombie.salta(), 0.20, 0.22], [_a_terra(), 0.12, 0.05]])
+	else: _fai([[GestiZombie.striscia(0), 0.26, 0.06], [GestiZombie.striscia(1), 0.36, 0.14], [GestiZombie.striscia(2), 0.24, 0.14]])
+	_base.visible = false; ring.visible = false; var tw := create_tween(); var alto := 0.30 if salta else 0.0
+	tw.tween_method(func(t: float) -> void: position = da.lerp(a, t if salta else PedinaSuperstite._strada(t)) + Vector3(0, alto * sin(t * PI), 0), 0.0, 1.0, 0.46 if salta else 1.05); await tw.finished
+	if is_instance_valid(self) and hp > 0: _base.visible = true; ring.visible = visible
+
+
 # --- pose. Le mani sono sempre libere: mano e destra sono viste dal busto.
 
 static func _libera(p: Scheletro.Posa, sin: Vector3, des: Vector3) -> Scheletro.Posa: p.libera = 1.0; p.libera_d = 1.0; p.mano = sin; p.destra = des; return p

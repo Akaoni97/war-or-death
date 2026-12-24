@@ -168,13 +168,19 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
 - **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il posto suggerisce la roba: colpi nelle casse militari e nei veicoli, bende nelle scrivanie, cure nel cibo. Gli scaffali si frugano stando nella loro casella, il resto da accanto.
 - **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5. I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
-- **Morso:** apre sempre una ferita, -1 vita a turno, e non smette da sola. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Le bende si trovano; il Medico parte con 2.
+- **Morso:** apre una ferita che sanguina, -1 vita a turno, e non smette da sola, salvo che una protezione lo pari. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Il Medico parte con 2 bende.
+- **Ferite (v0.69):** testa: mira -20. Braccia: mira -25 e 1 danno in meno da vicino. Busto: 2 caselle in meno al secondo movimento del turno. Gambe: 1 casella in meno, 2 se rotte, e con la gamba rotta non si scavalca. Il **taglio** guarisce con una benda. Il **morso** fasciato resta sporco: senza disinfettante dopo 4 turni viene la febbre, un'azione in meno. La **frattura** la fa il corridore che travolge (40%) e vuole una stecca. Il Medico che fascia un morso lo disinfetta; il kit guarisce tutto.
+- **Finestre (v0.69):** 14. Coprono come un muretto e ci si vede attraverso. ROMPI (X, 1 azione, rumore a 7 caselle, +1 alla barra), PULISCI (X, 1 azione, muto), SCAVALCA (Z, 1 azione). Con le schegge ci si taglia le braccia 75 volte su 100, coi guanti mai. Un colpo che ci passa le rompe. Da rotte ci entrano e ci mordono i morti; una barricata le chiude.
+- **Armi trovate (v0.69):** piede di porco (danno 3, non si rompe, apre un vetro pulito in una volta), mazza chiodata (3, stordisce, 8 colpi), ascia (5, 6 colpi), al posto del coltello con K. Fucile a pompa (4 entro 3 caselle, 2 a chi sta attaccato al bersaglio, 4 colpi) e mitraglietta silenziata (2 entro 5, muta, 6 colpi): si impugnano con N, gratis.
+- **Protezioni (v0.69):** elmetto, guanti, giacca, stivali. Su quella parte un morso fa 1 danno in meno e non apre ferite; reggono 3 volte. Con gli stivali chi corre non fa rumore.
 - **Infezione:** chi cade per mano dei morti si rialza zombie dopo 2 turni, se il Medico non lo rianima prima.
 - **Vagante:** 3 vita, 2 caselle per azione, morso da 2. **Corridore:** 2 vita, 4 caselle, morso da 1, si sente arrivare. **Urlatore:** 2 vita, non morde: se vede un soldato urla, chiama tutti quelli entro 12 caselle e riempie la barra di 3.
-- **Quanto e dura:** un giocatore finto, che ragiona poco, si salva tra il 20% e il 33% delle volte secondo quanto spara. Vince di piu quando spara solo da vicino. Una persona dovrebbe fare meglio.
+- **Quanto e dura:** un giocatore finto, che ragiona poco, si salva tra il 20% e il 33% delle volte secondo quanto spara; dalla v0.69 10 volte su 45. Vince di piu quando spara solo da vicino. Una persona dovrebbe fare meglio.
 
     godot --headless --path . -s res://tests/prova_zombie.gd
     godot --headless --path . -s res://tests/prova_zombie_scena.gd
+    godot --headless --path . -s res://tests/prova_zombie_finestre.gd
+    godot --headless --path . -s res://tests/prova_zombie_ferite.gd
 
 ## Grafica
 
@@ -226,3 +232,4 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/avversari.gd`: le cinque squadre avversarie, difficoltà e carattere; `carte/cpu_squadra.gd` come ragionano, `interfaccia/selezione_avversario.gd` la schermata, `interfaccia/schema_tattico.gd` lo schema animato
 - `carte/cpu_carte.gd`: come la CPU usa le carte; `carte/cpu_tattica.gd` il resto
 - `carte/zombie.gd`: numeri della Sopravvivenza zombie; `carte/battaglia_zombie.gd` le regole, `carte/cpu_zombie.gd` come si muovono i morti, `partita/partita_zombie.gd` la schermata, `operatori/pedina_zombie.gd` i pezzi, `interfaccia/riepilogo_zombie.gd` la fine partita. `carte/cpu_superstite.gd` e il giocatore finto delle prove
+- `carte/finestre.gd`, `ferite.gd`, `arsenale.gd`: numeri di vetri, ferite, armi e protezioni; `carte/tavola_zombie.gd` e `mappe/mappa_supermercato_zombie.gd` dove sono le finestre; `partita/partita_superstiti.gd` comandi e scritte, `interfaccia/zaino_zombie.gd` il riquadro, `effetti/finestre_vista.gd` i vetri, `effetti/gesti_zombie.gd` i movimenti

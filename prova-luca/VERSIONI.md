@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.69 - 24/12/2026 - Zombie: vetri, ferite e armi trovate
+
+- **Vetrine**: si rompono (X), si tolgono le schegge col fucile (X), si scavalca (Z). Di fretta ti tagli le braccia. E da lì entrano anche loro.
+- **Ferite per parte del corpo**: benda, disinfettante o stecca. Un morso sporco porta febbre.
+- **Da trovare**: tre armi da mischia, due da fuoco (N) e quattro protezioni.
+- **Zaino** a sinistra (I): cosa hai e dove sei ferito.
+
 ## v0.68 - 24/12/2026 - Ospedale
 
 - **Mappa nuova, su tre piani**: corsie, sale operatorie e pronto soccorso intorno a un cortile bombardato.

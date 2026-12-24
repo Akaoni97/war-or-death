@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Luca (con Claude) | **Sopravvivenza zombie piu corposa**: finestre da rompere e ripulire dai vetri, ferite per parte del corpo, equipaggiamento e armi da trovare. Nuovi: `carte/finestre.gd`, `carte/ferite.gd`, `carte/arsenale.gd`, `carte/tavola_zombie.gd`, `mappe/mappa_supermercato_zombie.gd`, `effetti/finestre_vista.gd`, `effetti/gesti_zombie.gd`, `interfaccia/zaino_zombie.gd`, `strumenti/suoni_finestre.py`, `tests/prova_zombie_*.gd`. Tocca: `carte/zombie.gd`, `battaglia_zombie.gd`, `unita_zombie.gd`, `cpu_zombie.gd`, `cpu_superstite.gd`, `partita/partita_zombie.gd`, `operatori/pedina_zombie.gd`, `interfaccia/riepilogo_zombie.gd`, `tests/prova_zombie*.gd`. Alla fine: `VERSIONI.md`, `carte/carte.gd` (solo il numero), `CARTE.md` | `claude/charming-dirac-g4dx0m` | in corso dal 24/12 | Il DeathMatch non cambia. Nessun file della Mappa Ospedale, vetrate comprese: le finestre degli zombie sono regole e stanno in file loro |
 
 ## Decisioni prese
 
