@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 18:10 - Armi vere e operatori che parlano (v0.64)
+- **Chi**: Claude per Nicholas.
+- **PR/commit**: branch `claude/audio-armi-voci`.
+- **Cosa e cambiato**: ogni arma (sei ruoli e arma speciale) ha il suo sparo, preso da registrazioni di armi vere: la raffica e un suono solo, con i colpi al passo dei lampi, piu l'eco del posto e i bossoli. Chi e nascosto si sente lontano e senza direzione. Dopo ogni attacco si ricarica, con un suono per arma e il gesto del soldato: solo scena, i colpi non si contano. Gli operatori parlano in 25 momenti della partita, una voce per ruolo: 204 battute in italiano e 147 in inglese, tutte registrazioni di persone, niente voci artificiali. Il nemico nascosto non parla. In Opzioni si sceglie Italiano, Inglese o Mute. Nuovi anche granata, coltello, dardo, colpi che passano vicino. Crediti completi nel gioco.
+- **File/aree**: nuovi `audio/armi.gd`, `voci.gd`, `battute.gd`, `crediti.gd`, `audio/armi/`, `audio/voci/`, `strumenti/suoni_armi.py`, `voci.py`, `voci_battute.txt`, `tests/prova_armi.gd`, `prova_voci.gd`; modifiche a `audio/audio_gioco.gd`, `partita/partita*.gd`, `operatori/pedina.gd`, `scheletro.gd`, `interfaccia/menu.gd`, `radio_menu.gd`, `docs/CREDITI-AUDIO.md`.
+- **Test**: 51 prove automatiche su 51, compresa quella dei comandi (10 su 10); battute finite ricontrollate col riconoscimento vocale; volumi misurati; opzioni, crediti e gesti guardati in schermata e in video.
+- **Da provare**: tutto a orecchio (Claude misura, non sente): quale arma stona, quale voce non convince, se parlano troppo.
+- **Note/rischi**: i vecchi campioni `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma` e `bossolo` in `audio/effetti/` non servono piu: lasciati dove sono. In italiano non si sono trovate frasi libere come "Ricarico!" e "Granata!": voce 21 di `SOSPESI.md`.
+
 ### 2026-12-24 15:28 - Trincee, passo di montagna (v0.63)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/trincee`, unito su `main`.

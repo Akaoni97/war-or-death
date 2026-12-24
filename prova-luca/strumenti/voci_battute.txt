@@ -185,7 +185,7 @@ it esploratore ricarica | cv22/clip/common_voice_it_18078974.mp3 | 0.58 1.13 | 1
 it esploratore muove | lv/la_locandiera_1109_librivox/lalocandiera_2_goldoni_64kb.mp3 | 2677.24 2677.89 | 1 | Presto!
 it esploratore muove | lv/la_locandiera_1109_librivox/lalocandiera_3_goldoni_64kb.mp3 | 701.74 702.51 | .95 | Presto!
 it esploratore muove | lv/enricoiv_2308_librivox/enricoiv_02_pirandello_64kb.mp3 | 344.17 345.08 | .9 | Avanti!
-it esploratore contatto | lv/cosiesevipare_2609_librivox/cosiesevipare_1_pirandello_64kb.mp3 | 1629.37 1630.19 | .82 | Eccolo qua!
+it esploratore contatto | lv/cosiesevipare_2609_librivox/cosiesevipare_1_pirandello_64kb.mp3 | 1629.37 1630.19 | .92 | Eccolo qua!
 it esploratore contatto | lv/enricoiv_2308_librivox/enricoiv_03_pirandello_64kb.mp3 | 969.47 970.58 | 1 | Un po' più avanti!
 it esploratore giu | cv22/clip/common_voice_it_20004285.mp3 | 0.54 1.69 | 1.1 | È morto.
 it esploratore perso | cv22/clip/common_voice_it_20004285.mp3 | 0.54 1.69 | 1.1 | È morto.
