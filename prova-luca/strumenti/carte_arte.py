@@ -177,10 +177,10 @@ def operatore(posa, squadra=(.02, .1, .7), mimetica=MIMETICA):
             for b in (0, 1):
                 for e in (0, 1): s = s + h(i + [a, b, e]) * (q[:, 0] if a else 1 - q[:, 0]) * (q[:, 1] if b else 1 - q[:, 1]) * (q[:, 2] if e else 1 - q[:, 2])
         return s
-    col = c[:, :3] ** 1.45; kind = np.floor(u2[:, 0] + .5); q = r * [9, 13, 9]; ca = np.tile(mimetica[0], (nv, 1)) ** 2.2
+    col = c[:, :3] ** 1.45; kind = np.floor(u2[:, 0] + .5); q = r * [5.6, 8.1, 5.6]; ca = np.tile(mimetica[0], (nv, 1)) ** 2.2
     for cc, s, a, b, o1, o2, t in ((mimetica[1], 1, 1, 2.7, 0, 0, .5), (mimetica[2], 1.25, 1, 2.5, 17, 5, .56), (mimetica[3], 1.7, 1, 2.5, 41, 9, .64)):
         n = vn(q * s + o1) * .6 + vn(q * s * b + o2) * .4; ca[n > t] = np.array(cc) ** 2.2
-    col[kind == 1] = ca[kind == 1]; col[kind == 3] = squadra; col *= (.35 + .65 * c[:, 3:4]); p = np.c_[v[:, 0], -v[:, 2], v[:, 1]]
+    col[kind == 1] = ca[kind == 1]; col[kind == 3] = squadra; sq = np.array(squadra); s6 = kind == 6; col[s6] = (sq * .7 + .3 * (sq @ [.3, .55, .15])) * .55 * (col[s6][:, :1] / .4767); col *= (.35 + .65 * c[:, 3:4]); p = np.c_[v[:, 0], -v[:, 2], v[:, 1]]
     me = bpy.data.meshes.new("op"); me.from_pydata(p.tolist(), [], f[:, ::-1].tolist()); at = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.c_[col, np.ones(nv)].astype("f4").ravel()); m = mat((.2, .2, .2), .05, .6, 0, .002, 160, vcol=True)
     return ogg("op", me, m), p[:, 2].max()
 def scatto():

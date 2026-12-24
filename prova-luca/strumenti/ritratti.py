@@ -5,8 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 POSE, USCITA = sys.argv[1:3]; SCELTI = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else []; C = sys.argv[4] if len(sys.argv) > 4 else "64"
 sys.argv = ["", USCITA, "", C]
 import bpy, carte_arte as A
-ROSSI = [(.33, .31, .30), (.20, .19, .19), (.42, .36, .33), (.10, .09, .09)]
-SQUADRE = {"blu": ((.01, .11, .89), A.MIMETICA, A.DIF), "rosso": ((.82, .015, .007), ROSSI, (1, .16, .06))}
+ROSSI = [(.41, .305, .26), (.31, .215, .185), (.51, .41, .345), (.22, .15, .135)]; BLU = [(.30, .345, .40), (.22, .26, .315), (.40, .44, .48), (.155, .185, .23)]   # come in mappa.gd
+SQUADRE = {"blu": ((.01, .11, .89), BLU, A.DIF), "rosso": ((.82, .015, .007), ROSSI, (1, .16, .06))}
 GIRO = {"assalto": 28, "medico": 20, "pesante": 24, "cecchino": 30, "genio": 22, "esploratore": 24}
 for nome in GIRO:
     for sq, (col, mim, tinta) in SQUADRE.items():

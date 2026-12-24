@@ -69,6 +69,10 @@ def cut(a,*bs,k=0.):
 def inter(a,b): return S(lambda p:np.maximum(a(p),b(p)),np.maximum(a.lo,b.lo),np.minimum(a.hi,b.hi))
 def grow(a,r): return S(lambda p:a(p)-r,a.lo-r,a.hi+r)
 def disp(a,g,pad=.01): return S(lambda p:a(p)-g(p),a.lo-pad,a.hi+pad)
+def fascia(a,c,u,hw,t):
+    "fascia che segue la forma di a: attorno a c, larga 2*hw lungo u, spessa t"
+    c=np.asarray(c,F);u=norm(u);return S(lambda p:np.maximum(a(p)-t,np.abs((p-c)@u)-hw),c-.15,c+.15)
+def grande(a,s): return S(lambda p:a(p/s)*s,a.lo*s,a.hi*s)
 def half(n,d):
     n=norm(n);return S(lambda p:p@n-d,A(-9,-9,-9),A(9,9,9))
 def chain(pts,r): return U(*[cap(pts[i],pts[i+1],r) for i in range(len(pts)-1)])
@@ -91,7 +95,7 @@ def noise(p,s):
             for z in(0,1):
                 w=(f[...,0] if x else 1-f[...,0])*(f[...,1] if y else 1-f[...,1])*(f[...,2] if z else 1-f[...,2]);r=r+w*hsh(i+np.array([x,y,z]))
     return r*2-1
-# ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce
+# ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra
 class Sh:
     def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None
 def ev(sd,p,ch=400000):

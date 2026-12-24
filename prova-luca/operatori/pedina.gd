@@ -68,7 +68,7 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
 	_ora = _pose.ready; _a = _ora; _da = _ora; ossa.applica(_ora)
 	var b := _base; var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; b.mesh = c; b.position.y = 0.025
-	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.03, 0.032, 0.036); bm.roughness = 0.4; b.material_override = bm; add_child(b)
+	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.115, 0.12, 0.13); bm.roughness = 0.75; bm.metallic_specular = 0.2; b.material_override = bm; add_child(b)
 	var t := TorusMesh.new(); t.inner_radius = 0.365; t.outer_radius = 0.41; t.rings = 32; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.6; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 1.6); add_child(ring)
 	face(Vector2i(1, 0) if u.team == 0 else Vector2i(-1, 0)); _yaw = _yaw_meta; _orienta(); set_process(false)
 

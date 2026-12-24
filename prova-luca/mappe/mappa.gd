@@ -148,8 +148,8 @@ func make_material(team: Color, rim := 0.0, enemy := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://mappe/uber.gdshader")
 	m.set_shader_parameter("team", team); m.set_shader_parameter("rim", rim); m.set_shader_parameter("detail", 0.0)
 	m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("fog_on", 1.0); m.set_shader_parameter("map_size", Vector2(dimensione))
-	if enemy:
-		m.set_shader_parameter("camo_a", Color(0.33, 0.31, 0.30)); m.set_shader_parameter("camo_b", Color(0.20, 0.19, 0.19)); m.set_shader_parameter("camo_c", Color(0.42, 0.36, 0.33)); m.set_shader_parameter("camo_d", Color(0.10, 0.09, 0.09))
+	var divisa: Array = [Color(0.41, 0.305, 0.26), Color(0.31, 0.215, 0.185), Color(0.51, 0.41, 0.345), Color(0.22, 0.15, 0.135)] if enemy else [Color(0.30, 0.345, 0.40), Color(0.22, 0.26, 0.315), Color(0.40, 0.44, 0.48), Color(0.155, 0.185, 0.23)]   # la mimetica tira al colore della squadra: si capisce chi e chi anche senza anello
+	for i in 4: m.set_shader_parameter("camo_" + "abcd"[i], divisa[i])
 	mats.append(m); return m
 
 func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D:
