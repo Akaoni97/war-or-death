@@ -19,6 +19,8 @@ var _walls: Dictionary[Vector3i, bool] = {}
 var quote: Dictionary[Vector2i, int] = {}
 var ponti: Dictionary[Vector2i, bool] = {}        # caselle alte sotto cui passa la vista
 var _salti: Dictionary[Vector3i, bool] = {}       # bordi chiusi solo dal dislivello: stanno anche in _walls, ma non sono muri
+var feritoie: Dictionary[Vector3i, bool] = {}     # muri con la fessura: riparano e non si passa, ma ci si vede e ci si spara. Solo sulle mappe con le quote
+var _mani := false                                # si cerca un passaggio per le mani o per uno scoppio: le feritoie sono chiuse
 
 
 func _init(board_size: Vector2i) -> void:
@@ -77,6 +79,9 @@ func a_gittata(da: Vector2i, a: Vector2i, gittata: int) -> bool:
 func add_salto(a: Vector2i, b: Vector2i) -> void:
 	var k := _edge(a, b)
 	if not _walls.has(k): _walls[k] = true; _salti[k] = true
+
+
+func add_feritoia(a: Vector2i, b: Vector2i) -> void: var k := _edge(a, b); _walls[k] = true; _salti.erase(k); feritoie[k] = true
 
 
 ## Da chiamare quando quote e muri veri sono a posto: dove la differenza e piu di mezzo piano non si passa.
@@ -173,7 +178,7 @@ func _vista_in_quota(from: Vector2i, to: Vector2i) -> bool:
 func _passa(a: Vector2i, b: Vector2i, h: int, den: int) -> bool:
 	var qa := quota(a); var qb := quota(b)
 	if (h < qa * den and not ponti.has(a)) or (h < qb * den and not ponti.has(b)): return false
-	var k := _edge(a, b); return not _walls.has(k) or _salti.has(k) or h >= (mini(qa, qb) + Quota.PIANO) * den   # dal soppalco si guarda oltre il muro di casa
+	var k := _edge(a, b); return not _walls.has(k) or _salti.has(k) or (feritoie.has(k) and not _mani) or h >= (mini(qa, qb) + Quota.PIANO) * den   # dal soppalco si guarda oltre il muro di casa
 
 
 ## C'e abbastanza luce per vedere quella casella da li? Le luci si spengono solo in TavolaCarte.

@@ -10,7 +10,7 @@ var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t._salti = b._salti.duplicate()
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate()
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
 	return t
 
@@ -24,7 +24,8 @@ func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
 
 
 ## Si arriva da una casella all'altra con le mani, o con uno scoppio: niente muri e niente piano in mezzo.
-func muri_liberi(from: Vector2i, to: Vector2i) -> bool: return super.has_line_of_sight(from, to) and (quote.is_empty() or absi(quota(from) - quota(to)) <= 1)
+func muri_liberi(from: Vector2i, to: Vector2i) -> bool:
+	_mani = true; var ok := super.has_line_of_sight(from, to) and (quote.is_empty() or absi(quota(from) - quota(to)) <= 1); _mani = false; return ok
 
 
 ## Stesso percorso della linea di vista, estremi compresi.

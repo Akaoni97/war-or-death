@@ -22,6 +22,8 @@ const GIRO := [[Vector2i(6, 15), Vector2i(10, 16), Vector2i(16, 16), Vector2i(17
 var pattuglia: Array = []            # vuoto = punti CPU storici
 var lastra := 6                      # lato dei quadri di pavimento: piu piccoli = piu luci diverse (8 per quadro)
 var stipiti := Color(0.75, 0.48, 0.05)
+var spessore := 0.12          # dei muri veri: serve ai buchi dei proiettili
+var fessure: Array = []       # muri con la feritoia: [casella, casella, da che altezza a che altezza e aperta]
 var giri: Array = []                 # strade larghe per il computer: per squadra, un elenco di percorsi tra cui sceglie. Vuoto = GIRO nel Magazzino, niente altrove
 var raggio_vista := 99               # nebbia: oltre questa distanza non si calcola (performance mappe grandi)
 var board := Board.new(SIZE)
@@ -59,6 +61,7 @@ static func crea() -> Mappa:
 		"supermercato": return MappaSupermercato.new()
 		"uffici": return MappaUffici.new()
 		"favela": return MappaFavela.new()
+		"trincee": return MappaTrincee.new()
 		_: return Mappa.new()
 
 
@@ -132,7 +135,17 @@ func _cell_image(marks: Dictionary) -> Image:
 ## Quanto e alta ogni casella della mappa che si sta giocando (vedi Quota). Vuoto = tutto a terra.
 static var alture: Dictionary[Vector2i, int] = {}
 
+var base := 0                        # la quota del terreno normale: sotto si scava, sopra si sale
+
+## Come si chiama il posto dove sta una casella, per le scritte in partita. Vuoto = niente da dire.
+func dove(c: Vector2i) -> String: return Quota.nome(board.quota(c)) if board.quota(c) > 0 else ""
+
+
 static func at(c: Vector2i) -> Vector3: return Vector3(c.x + 0.5, alture.get(c, 0) * Quota.MEZZO, c.y + 0.5)
+
+
+## Quanto sporge il bordo di una casella alta, dove sotto si cade. Zero: niente cordolo.
+func cordolo(_c: Vector2i, _d: Vector2i) -> float: return 0.1
 
 
 ## Il pavimento sotto un punto: il tetto se il punto ci sta sopra, se no la strada.

@@ -160,3 +160,7 @@ Loop pioggia/neon con crossfade testa/coda 1 s. Eventi rari ogni 22-48 s.
 https://opengameart.org/content/50-rpg-sound-effects
 - legno (`ferro`, `leva_1`, `leva_2`, `schianto`): chop, creak1/2/3, doorOpen_1, doorClose_1, bookPlace, metalClick.
 - plastica (`gancio_1`, `gancio_2`, `plastica`): metalLatch, bookPlace, handleSmallLeather, clothBelt.
+
+## Trincee 24/12/2026 (v0.63)
+
+`passo_neve_1..3` e `amb_vento_monte` (26 s, si richiude da solo): creati da zero con `prova-luca/strumenti/suoni_trincee.py`, nessun campione esterno.

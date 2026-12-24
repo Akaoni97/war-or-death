@@ -8,7 +8,7 @@ func ok(n: String, v: bool) -> void:
 	if not v: bad += 1
 
 func _init() -> void:
-	_banco(); _simmetria(); _in_piano(); print("ERRORI ", bad); quit(bad)
+	_banco(); _feritoia(); _trincea(); _simmetria(MappaFavela.new()); _simmetria(MappaTrincee.new()); _in_piano(); print("ERRORI ", bad); quit(bad)
 
 func _v(x: int, y: int) -> Vector2i: return Vector2i(x, y)
 
@@ -34,12 +34,29 @@ func _banco() -> void:
 	ok("niente mani tra un piano e l'altro, ma dalle scale si", not b.muri_liberi(_v(3, 0), _v(4, 0)) and b.muri_liberi(_v(3, 1), _v(4, 1)))
 	b.add_wall(_v(0, 2), _v(1, 2)); ok("dal tetto si guarda oltre un muro lontano, dalla strada no", b.has_line_of_sight(_v(4, 2), _v(0, 2)) == b.has_line_of_sight(_v(0, 2), _v(4, 2)) and not b.has_line_of_sight(_v(2, 2), _v(0, 2)))
 
-func _simmetria() -> void:
-	var m := MappaFavela.new(); m.build_rules(); var b := m.board; var ok2 := true; var uguale := true; var n := 0
+## Muro con la feritoia: si vede e si spara, ripara tutti e due, ma non si passa e le mani non ci arrivano.
+func _feritoia() -> void:
+	var b := Board.new(_v(8, 3)); b.quote[_v(7, 0)] = 0; b.add_feritoia(_v(3, 1), _v(4, 1)); b.add_wall(_v(3, 0), _v(4, 0)); b.add_wall(_v(3, 2), _v(4, 2)); var t := TavolaCarte.da(b)
+	ok("dalla feritoia si vede e non si passa", t.has_line_of_sight(_v(1, 1), _v(6, 1)) and t.has_wall(_v(3, 1), _v(4, 1)) and not t.has_line_of_sight(_v(1, 0), _v(6, 0)))
+	ok("ripara chi ci sta dietro", t.is_covered(_v(3, 1), _v(6, 1)) and t.is_covered(_v(4, 1), _v(1, 1)) and not t.is_covered(_v(1, 1), _v(6, 1)))
+	ok("niente mani attraverso la feritoia", not t.muri_liberi(_v(3, 1), _v(4, 1)) and t.has_line_of_sight(_v(3, 1), _v(4, 1)))
+
+## Terreno a 2 con una trincea a 1 in mezzo (x 4), una collina a 4 (x 9-10).
+func _trincea() -> void:
+	var b := Board.new(_v(12, 3))
+	for y in 3: for x in 12: b.quote[_v(x, y)] = 1 if x == 4 else (4 if x >= 9 else 2)
+	for y in 3: for x in [3, 5]: b.add_salto(_v(4, y), _v(x, y))
+	b.chiudi_salti(); var t := TavolaCarte.da(b)
+	ok("dalla trincea si vede e si spara", t.has_line_of_sight(_v(4, 1), _v(7, 1)) and t.has_line_of_sight(_v(7, 1), _v(4, 1)))
+	ok("la trincea copre da chi sta sul terreno, non da chi sta in cima", t.is_covered(_v(4, 1), _v(7, 1)) and not t.is_covered(_v(4, 1), _v(9, 1)))
+	ok("dal terreno alla trincea non e tiro dall'alto, dalla cima si", not t.dall_alto(_v(7, 1), _v(4, 1)) and t.dall_alto(_v(9, 1), _v(4, 1)))
+
+func _simmetria(m: Mappa) -> void:
+	m.build_rules(); var b := m.board; var ok2 := true; var uguale := true; var n := 0
 	for i in b.size.x * b.size.y: for j in i:
 		var p := _v(i % b.size.x, i / b.size.x); var q := _v(j % b.size.x, j / b.size.x); var v := b.has_line_of_sight(p, q); n += int(v)
 		ok2 = ok2 and v == b.has_line_of_sight(q, p); uguale = uguale and v == b.has_line_of_sight(m._specchio(p), m._specchio(q))
-	ok("se io vedo te, tu vedi me (%d coppie)" % n, ok2); ok("la vista e uguale per le due squadre", uguale); m.free()
+	ok("se io vedo te, tu vedi me (%s, %d coppie)" % [m.nome, n], ok2); ok("la vista e uguale per le due squadre: " + m.nome, uguale); m.free()
 
 func _in_piano() -> void:
 	for id in ["magazzino", "supermercato", "uffici"]:
