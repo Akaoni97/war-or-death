@@ -100,6 +100,9 @@ func _vetri(g: Node, m: MappaOspedale, d: Danni) -> void:
 	v.passa(t.origin + n * 0.2 + Vector3.UP * 2, t.origin - n * 0.2 + Vector3.UP * 2); ok("un colpo sopra non tocca i vetri", v.rotte == 0)
 	m._fog_goal.fill(0.0); v.passa(t.origin + n * 0.2, t.origin - n * 0.2); ok("un colpo attraverso ne rompe uno, con il suo rumore", v.rotte == 1 and v.lastre[i][3] and chiama == [t.origin] and g.suoni.suonati.get("mat_vetro", 0) == 1)
 	ok("al buio niente briciole che luccicano", not v._briciole.any(func(x: CPUParticles3D) -> bool: return x.emitting)); v.passa(t.origin + n * 0.2, t.origin - n * 0.2); ok("quello rotto non si rompe due volte", v.rotte == 1)
+	v.intere(); var coppia := []
+	for x: Array in v.lastre: for y: Array in v.lastre: if coppia.is_empty() and not x[3] and not y[3] and x[0].origin != y[0].origin and x[0].origin.y == y[0].origin.y and x[0].origin.distance_to(y[0].origin) < 0.52: coppia = [x, y]
+	var montante: Vector3 = (coppia[0][0].origin + coppia[1][0].origin) / 2; var fuori: Vector3 = (coppia[0][0] as Transform3D).basis.z.normalized() * 0.2; v.passa(montante + fuori, montante - fuori); ok("un colpo sul montante butta giu le due lastre accanto", v.rotte == 2 and coppia[0][3] and coppia[1][3]); v.intere()
 	m._fog_goal.fill(1.0); d.scoppio(t.origin); ok("uno scoppio li butta giu tutti intorno (%d)" % v.rotte, v.rotte > 1 and v.lastre.all(func(l: Array) -> bool: return l[3] or l[0].origin.distance_to(t.origin) >= Vetrate.SCOPPIO) and v._briciole.any(func(x: CPUParticles3D) -> bool: return x.emitting))
 	g.start(false); await process_frame; ok("partita nuova: tornano come prima", conta.call() == intere and v.rotte == 0)
 

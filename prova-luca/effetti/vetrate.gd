@@ -7,6 +7,7 @@ signal rotta(dove: Vector3)
 
 const SCOPPIO := 3.4          # metri: entro qui uno scoppio le butta giu tutte
 const COCCI := 12             # per lastra
+const SCOSSA := 0.14          # metri: un colpo sul montante butta giu anche le lastre accanto
 
 var lastre: Array = []        # [posto, posto al contrario, rotta in partenza, rotta adesso, seme]
 var rotte := 0                # quante ne sono andate in partita
@@ -37,7 +38,7 @@ func passa(da: Vector3, a: Vector3) -> void:
 		var l: Array = lastre[i]; if l[3]: continue
 		var p: Vector3 = l[1] * da; var q: Vector3 = l[1] * a
 		if p.z * q.z >= 0.0: continue
-		var o := p.lerp(q, p.z / (p.z - q.z)); if absf(o.x) < 0.5 and absf(o.y) < 0.5: _rompi(i, Vector2(o.x, o.y), (a - da).normalized() * 1.6)
+		var o := p.lerp(q, p.z / (p.z - q.z)); if absf(o.x) < 0.5 + SCOSSA / (l[0] as Transform3D).basis.x.length() and absf(o.y) < 0.5: _rompi(i, Vector2(o.x, o.y), (a - da).normalized() * 1.6)
 
 
 func scoppio(pos: Vector3) -> void:
