@@ -16,6 +16,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 25/12/2026 Nicholas (in chat a Claude), **bombole d'ossigeno dell'Ospedale**: restano arredo, non esplodono come i barili.
+
 - 24/12/2026 Nicholas (in chat a Claude), **voci italiane create per il gioco**: da uomo, professionali, da militari, il meno robotiche possibile ("Prova un po' a crearle tu"). Il "niente voci finte" del 22/12 non vale piu per le sole voci italiane. Gli spari restano registrazioni vere e nessuna persona vera si copia.
 
 - 24/12/2026 Nicholas: **ogni mappa la sua canzone** — Favela «Siege of the Hilltop», Uffici «Unattended Terminal», Supermercato «Lights Off at Aisle Nine»; menu «Before the Iron Gates» fino a inizio partita. Magazzino resta «Before the First Shell Falls»; Trincee senza canzone propria finche Nicholas non la assegna, fallback Magazzino dichiarato.
