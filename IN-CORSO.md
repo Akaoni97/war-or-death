@@ -13,9 +13,12 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael (Nicholas) | Online coop + DeathMatch: nuovi `prova-luca/online/*`, `prova-luca/tests/prova_online.gd`; agganci `prova-luca/interfaccia/menu.gd`, `prova-luca/audio/musica.gd`, `prova-luca/project.godot`, `prova-luca/partita/partita.gd`, `prova-luca/partita/partita_carte.gd`, `prova-luca/partita/partita_coop.gd`, `MODIFICHE.md`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd` (solo versione) | `kael/online` | In corso | ENet host autoritativo, codice stanza, UPnP; locale intatto |
 
 
 ## Decisioni prese
+
+- 24/12/2026 Nicholas: **online insieme e contro** — Cooperativa Online contro CPU e DeathMatch Online Nicholas/Luca, stanza con codice.
 
 - 24/12/2026 Nicholas: **canzone menu principale Before the Iron Gates**, dal menu fino a inizio partita, in loop con dissolvenza all avvio partita e ritorno al menu.
 
