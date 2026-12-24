@@ -179,6 +179,10 @@ func vai_coop(due: Array[String]) -> void:
 	pending = 1
 	get_tree().change_scene_to_file("res://partita/partita_coop.tscn")
 
+func vai_zombie() -> void:
+	pending = 1
+	get_tree().change_scene_to_file("res://partita/partita_zombie.tscn")
+
 func vai_online() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete == null: return

@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.67 - 24/12/2026 - Sopravvivenza zombie
+
+- **Modalità nuova, sotto DeathMatch**: Supermercato di notte, cinque vivi e troppi morti. Resistete 15 round, poi scappate dall'uscita.
+- **Colpi contati**: 4 a testa. Il resto si fruga (C) o si passa al compagno (F).
+- **Ogni sparo li chiama.** Barra piena: orda. Il coltello è muto.
+- **I morsi sanguinano** finché non li fasci. Chi cade si rialza, dalla parte sbagliata.
+- Tre morti diversi: Vagante, Corridore, Urlatore.
+
 ## v0.66 - 24/12/2026 - Armi vere e operatori che parlano
 
 - **Ogni arma ha il suo sparo**, preso da armi vere, con l'eco del posto. Se ti mancano, senti il colpo che passa.

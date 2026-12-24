@@ -39,6 +39,7 @@ var avvistati: Array[Dictionary] = [{}, {}]           # nemico -> ultima casella
 var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni squadra (bordi)
 
 var allarme := 0                                      # rumore fatto finora dalle due squadre (Allarme)
+var soglia := Allarme.SOGLIA                           # quanto ne serve; nella Sopravvivenza zombie e un'altra
 var sbloccate: Array[Dictionary] = [{guardia = true, reazione = true}, {guardia = true, reazione = true}]   # mosse permesse a ogni squadra: le toglie la partita vera, vedi Carriera
 
 
@@ -605,7 +606,7 @@ func _end_turn() -> Array[Dictionary]:
 	var ev := super()
 	if is_over: return ev
 	if current_team == _first_team and round_number == Carte.ARMA_ROUND: ev.append_array(_posa_arma())
-	if Allarme.SOGLIA > 0 and allarme >= Allarme.SOGLIA: allarme = 0; ev.append_array(_rifornisci())
+	if soglia > 0 and allarme >= soglia: allarme = 0; ev.append_array(_rifornisci())
 	var morti := []
 	for u: UnitaCarte in living(current_team):
 		if _tav().fuoco.has(u.cell): _brucia(u, ev)

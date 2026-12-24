@@ -59,6 +59,10 @@ Operatori e oggetti sono generati da codice, nessun asset esterno. Servono Pytho
     python props.py
     godot --headless --path .. -s res://strumenti/bin2res.gd -- <percorso assoluto di strumenti/out>
 
+I tre zombie sono in `strumenti/zombie.py`. Le loro voci in `strumenti/suoni_zombie.py`, sintetizzate da zero:
+
+    python suoni_zombie.py ../audio/effetti
+
 ## Avvio e aggiornamenti (Windows)
 
 Si gioca dal launcher radio WAR OR DEATH (cartella `launcher/` nella repo, zip nella GitHub Release): scarica il gioco e aggiorna da solo a ogni nuova build. La vecchia icona desktop `avvio/` e stata rimossa perche superata dal launcher.

@@ -1,0 +1,58 @@
+class_name CpuZombie
+extends Cpu
+## La testa dei morti: poca. Ognuno pensa per se: morde chi ha accanto, va verso chi vede o verso l'ultimo rumore, se no ciondola.
+## Se una barricata gli chiude la strada, la butta giu.
+
+var _caso := RandomNumberGenerator.new()    # suo: non sposta i dadi della partita
+
+
+func _init(sd := 0) -> void: super(1, [] as Array[Vector2i]); _caso.seed = sd
+
+
+func choose(battle: Battle) -> Dictionary:
+	var b := battle as BattagliaZombie
+	if b.is_over or b.current_team != team: return {type = "end_turn"}
+	for z: UnitaZombie in b.living(team):
+		if z.ap < 1 or z.fermo: continue
+		var a := _pensa(b, z)
+		if not a.is_empty(): return a
+		z.fermo = true
+	return {type = "end_turn"}
+
+
+func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
+	var preda := b.vede_chi(z)
+	if preda != null: z.meta = preda.cell
+	var vicini := b.mordibili(z)
+	if not vicini.is_empty():
+		vicini.sort_custom(func(x: Unit, y: Unit) -> bool: return x.hp < y.hp)
+		return {type = "bite", unit = z.id, target = vicini[0].id}
+	if z.accoltellato: return {}                 # ha morso: resta attaccato
+	if z.tipo == Zombie.Tipo.URLATORE and preda != null:
+		return {} if z.has_shot else {type = "scream", unit = z.id}   # chi ha urlato resta li a guardare
+	if z.meta != BattagliaTattica.NESSUNA and preda == null and maxi(absi(z.meta.x - z.cell.x), absi(z.meta.y - z.cell.y)) <= 1: z.meta = BattagliaTattica.NESSUNA
+	return _ciondola(b, z) if z.meta == BattagliaTattica.NESSUNA else _verso(b, z)
+
+
+func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
+	var passi := distances(b.board, [z.meta] as Array[Vector2i]); var qui: int = passi.get(z.cell, 999)
+	var tav := b.board as TavolaCarte
+	if qui == 999 and not tav.barricate.is_empty():   # la strada e sbarrata: verso le assi, e giu
+		var assi := b.sfondabili(z)
+		if not assi.is_empty(): return {type = "force", unit = z.id, to = assi[0]}
+		var mete: Array[Vector2i] = []
+		for k in tav.barricate: for bordo in tav.barricate[k]: mete.append(bordo[0]); mete.append(bordo[1])
+		passi = distances(b.board, mete); qui = passi.get(z.cell, 999)
+	var meglio := z.cell; var meno := qui * 10
+	for c: Vector2i in b.reachable(z):
+		var v: int = passi.get(c, 999) * 10 + (c - z.meta).length_squared() / 40
+		if v < meno and passi.get(c, 999) < qui: meno = v; meglio = c
+	return {} if meglio == z.cell else {type = "move", unit = z.id, to = meglio}
+
+
+## Senza un motivo si muovono poco e a caso, e una volta sola.
+func _ciondola(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
+	z.fermo = true
+	if z.ap < 2 or _caso.randf() < 0.4: return {}
+	var c := b.reachable(z).keys(); c.erase(z.cell)
+	return {} if c.is_empty() else {type = "move", unit = z.id, to = c[_caso.randi_range(0, c.size() - 1)]}
