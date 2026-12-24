@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 13:46 - Online insieme e contro (v0.60)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/online`, PR da aprire; release automatica da main se le prove passano.
+- **Cosa e cambiato**: Cooperativa Online insieme contro CPU (un soldato a testa a ruota, CPU mossa dall'host) e DeathMatch Online uno contro l'altro con nebbia/carte separate. Stanza con codice invito e pulsante COPIA, nomi salvati, PRONTO, avvio host. ENet UDP 27815 host autoritativo: il client manda intenti, l'host valida turno/unita/CPU, numera e conferma le azioni; stessa config/seme, hash di controllo, snapshot config+registro per disconnessione/rientro e desync. UPnP prova ad aprire la porta; senza relay CGNAT/firewall possono bloccare e serve port-forward UDP 27815 o relay futuro. Locale invariato; tornando al menu o partendo in locale la radio online si chiude, in pausa online niente ricomincia/cambio mappa.
+- **File/aree**: nuovi `prova-luca/online/rete.gd`, `stanza.gd`, `tests/prova_online.gd`; agganci `interfaccia/menu.gd`, `audio/musica.gd`, `project.godot`, `partita/partita.gd`, `partita_carte.gd`, `partita_coop.gd`, `partita_carriera.gd`; versione v0.60, prove menu/selezione mappa aggiornate.
+- **Test**: `prova_online` due istanze locali (trasporto WebSocket solo nella prova perche la sandbox blocca UDP loopback; in gioco ENet), codice, pronti, intenti validi/fuori turno, CPU, hash/snapshot, disconnessione/rientro, aggancio coop/DeathMatch e validazione partita. Suite completa esclusa `prova_comandi`: tutto OK; `prova_mappa_citta` in parallelo ha sforato il tempo CPU (112 ms) ed e passata da sola (43 ms). Screenshot stanza controllato.
+- **Da provare**: MANUAL TEST REQUIRED Nicholas/Luca da case diverse: creazione codice, UPnP/firewall, coop CPU, DeathMatch turni/nebbia/carte, disconnessione/rientro, FPS grafica integrata.
+- **Note/rischi**: niente relay/signaling: il codice contiene IP/porta/PIN. Lockstep deterministico: fog/carte non sono spedite in chiaro ma lo stato completo esiste su entrambi i PC, quindi non e anti-cheat da memoria. ENet internet vero NOT VERIFIED finche Nicholas/Luca non provano.
+
 ### 2026-12-24 12:50 - Radio del menu in 3D e scelta mappa nuova (v0.59)
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/menu-3d`, unito su `main`.

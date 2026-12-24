@@ -30,6 +30,22 @@ func liberi() -> Array[Unit]:
 
 
 ## Finita l'intercettazione (e il turno del nemico, se comincia lui) tocca al primo giocatore.
+func _online_tocca() -> int: return tocca
+func _online_tocca_a_me() -> bool:
+	var rete := _rete()
+	return rete == null or not rete.attivo or tocca == rete.giocatore
+func _online_passa() -> void: await _passa()
+func _online_passa_rapido() -> void:
+	fatti[in_campo if in_campo >= 0 else selected] = tocca
+	in_campo = -1; selected = -1; in_uso = -1
+	if not liberi().is_empty():
+		tocca = 1 - tocca; return
+	tocca = battle.round_number % 2; fatti.clear()
+	_applica({type = "end_turn"})
+func _online_dopo_replay_azione(a: Dictionary) -> void:
+	if a.has("unit"): in_campo = int(a.unit)
+
+
 func _comincia(primo: int) -> void:
 	var g := game; await super(primo)
 	if g == game and not battle.is_over: _tocca_a()
@@ -66,7 +82,10 @@ func _act(a: Dictionary) -> void:
 func end_turn() -> void:
 	if not _my_turn(): return
 	if selected < 0 and in_campo < 0: _select_next(); return
-	_ag().suona("fine_turno"); await _passa()
+	_ag().suona("fine_turno")
+	if _online() and not _online_esegui and not _online_replay:
+		busy = true; _rete().invia_intento({type = "passa"}); return
+	await _passa()
 
 
 func _passa() -> void:

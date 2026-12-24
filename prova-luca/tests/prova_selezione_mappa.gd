@@ -93,7 +93,14 @@ func _init() -> void:
 	await process_frame
 	menu.first_btn.pressed.emit()
 	await process_frame
-	ok("DeathMatch apre la selezione", menu.selezione.visible)
+	await process_frame
+	var vs_cpu: Button
+	for n in menu.find_children("*", "Button", true, false):
+		if n.text == "DeathMatch vs CPU": vs_cpu = n
+	ok("DeathMatch apre il pannello CPU/online", vs_cpu != null and not vs_cpu.disabled)
+	vs_cpu.pressed.emit()
+	await process_frame
+	ok("DeathMatch vs CPU apre la selezione", menu.selezione.visible)
 	menu.selezione.carte[3].pressed.emit()
 	ok("poi l'avversario", menu.avversario.visible and not menu.squadra.visible)
 	menu.avversario.schede[0].pressed.emit()

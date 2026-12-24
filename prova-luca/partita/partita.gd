@@ -41,6 +41,14 @@ var squadre: Array = []         # ruoli delle due squadre, posto per posto (Libr
 var scelta_squadra := SelezioneSquadra.new()
 var scelta_avversario := SelezioneAvversario.new()
 var sangue := Sangue.new()
+# --- online (ReteOnline): intenti confermati dall'host, stessa partita/seme ---
+var _online_coda: Array = []
+var _online_in_corso := false
+var _online_esegui := false
+var _online_seq_fatta := 0
+var _online_replay := false
+var _online_seq_cpu := -1
+var _online_avviso := Label.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> Battle:
 	var us: Array[Unit] = []
@@ -55,6 +63,7 @@ static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
 func _ready() -> void:
 	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; _atmosfera(); add_child(ui); _build_ui(); ui.add_child(impostazioni); decisivo.rig = rig; decisivo.mappa = map; decisivo.ui = ui; decisivo.aperto.connect(_scena); add_child(decisivo)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
+	_online_collega()
 	var musica := get_node_or_null("/root/Musica")
 	if musica != null and musica.pending >= 0:
 		var vs_cpu: bool = musica.pending == 1; musica.pending = -1; start(vs_cpu)
@@ -75,7 +84,7 @@ func start(vs_cpu: bool) -> void:
 	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
 	game += 1; _botta.clear(); _momenti.clear(); _in_caduta.clear(); effetti.pulisci(); sangue.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
-	pieces.clear(); squadre = Libreria.squadre(); battle = make_battle(map.board, randi(), map.partenze, squadre); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = 0
+	pieces.clear(); squadre = _online_squadre(); battle = make_battle(map.board, _online_seme(), map.partenze, squadre); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = _online_viewer()
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
 		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); pieces.append(p)
@@ -113,7 +122,13 @@ func _foe(c: Vector2i) -> Unit:
 	for u in battle.visible_enemies(viewer): if u.cell == c: return u
 	return null
 
-func _my_turn() -> bool: return battle != null and not busy and not battle.is_over and battle.current_team == viewer
+func _my_turn() -> bool:
+	if battle == null or busy or battle.is_over or battle.current_team != viewer: return false
+	var rete := _rete()
+	if rete == null or not rete.attivo: return true
+	if not rete.connesso or _online_in_corso or not _online_coda.is_empty(): return false
+	if rete.modo == "coop": return _online_tocca_a_me()
+	return true
 
 func _click(c: Vector2i) -> void:
 	if not _my_turn() or c.x < 0: return
@@ -157,6 +172,7 @@ func _gesto(a: Dictionary) -> void:
 		"revive": p.face(pieces[a.target].cell - p.cell); p.soccorre()
 
 func _act(a: Dictionary) -> void:
+	if _online_intercetta(a): return
 	busy = true; var g := game; var ev := _applica(a); _refresh()
 	if not ev.is_empty(): _gesto(a)
 	await _play(ev)
@@ -170,12 +186,162 @@ func _act(a: Dictionary) -> void:
 func _applica(a: Dictionary) -> Array[Dictionary]:
 	var ev := battle.apply(a); cronaca.segna(a, ev); return ev
 
+# --- online: host autoritativo, conferme in coda, hash e snapshot ---
+func _rete() -> Node: return get_node_or_null("/root/ReteOnline")
+func _online() -> bool:
+	var rete := _rete(); return rete != null and rete.attivo and rete.avviata
+func _online_config() -> Dictionary:
+	var rete := _rete(); return rete.config if rete != null else {}
+func _online_seme() -> int: return int(_online_config().get("seme", randi())) if _online() else randi()
+func _online_viewer() -> int:
+	var rete := _rete()
+	return rete.giocatore if _online() and rete.modo == "deathmatch" else 0
+func _online_squadre() -> Array:
+	if _online() and _online_config().has("squadre"):
+		var out: Array = []
+		for squadra in _online_config().squadre:
+			var ruoli: Array = []
+			for r in squadra: ruoli.append(int(r))
+			out.append(ruoli)
+		if out.size() == 2: return out
+	return Libreria.squadre()
+func _online_tocca_a_me() -> bool: return true ## coop lo restringe
+func _online_collega() -> void:
+	var rete := _rete()
+	if rete == null: return
+	rete.valida = _online_valida
+	if not rete.conferma.is_connected(_online_conferma): rete.conferma.connect(_online_conferma)
+	if not rete.connessione_cambiata.is_connected(_online_connessione): rete.connessione_cambiata.connect(_online_connessione)
+	if not rete.snapshot_ricevuto.is_connected(_online_snapshot): rete.snapshot_ricevuto.connect(_online_snapshot)
+	if not rete.rifiuto.is_connected(_online_rifiuto): rete.rifiuto.connect(_online_rifiuto)
+func _online_intercetta(a: Dictionary) -> bool:
+	if not _online() or _online_esegui or _online_replay: return false
+	busy = true; _refresh()
+	if not _rete().invia_intento(a):
+		busy = false; _refresh()
+	return true
+func _online_valida(a: Dictionary, chi: int) -> bool:
+	if battle == null or battle.is_over or not _online(): return false
+	var rete := _rete()
+	var tipo := str(a.get("type", ""))
+	if tipo not in ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "end_turn", "passa"]: return false
+	if a.has("to") and not a.to is Vector2i: return false
+	if a.has("verso") and not a.verso is Vector2i: return false
+	if a.has("target") and (not a.target is int or a.target < 0 or a.target >= battle.units.size()): return false
+	if a.has("card") and (not a.card is int or a.card < 0 or a.card > 20): return false
+	if rete.modo == "coop":
+		if chi == 2: return battle.current_team == 1 and (tipo == "end_turn" or _online_unita_ok(a, 1))
+		if battle.current_team != 0 or chi != _online_tocca(): return false
+		return tipo == "passa" or _online_unita_ok(a, 0)
+	if chi < 0 or chi > 1 or battle.current_team != chi: return false
+	return tipo == "end_turn" or _online_unita_ok(a, chi)
+func _online_tocca() -> int: return 0 ## coop lo restringe
+func _online_unita_ok(a: Dictionary, team: int) -> bool:
+	if not a.has("unit") or not a.unit is int: return false
+	var u := battle.get_unit(a.unit)
+	return u != null and u.team == team and u.is_alive() and u.ap > 0
+func _online_conferma(seq: int, chi: int, azione: Dictionary) -> void:
+	if seq <= _online_seq_fatta: return
+	_online_coda.append({"seq": seq, "giocatore": chi, "azione": azione.duplicate(true)})
+	_online_processa()
+func _online_processa() -> void:
+	if _online_in_corso: return
+	_online_in_corso = true
+	while not _online_coda.is_empty():
+		if int(_online_coda[0].seq) == _online_seq_cpu: break ## la esegue _online_cpu, dentro il turno CPU
+		var voce: Dictionary = _online_coda.pop_front()
+		if int(voce.seq) <= _online_seq_fatta: continue
+		busy = true; _online_esegui = true
+		await _online_esegui_azione(voce.azione)
+		_online_esegui = false
+		_online_seq_fatta = int(voce.seq)
+		_rete().registra_hash(_online_seq_fatta, _online_hash())
+	_online_in_corso = false
+	if battle != null and not battle.is_over and _rete().connesso:
+		busy = false
+		if _my_turn(): _select_next()
+	_refresh()
+func _online_esegui_azione(a: Dictionary) -> void:
+	if str(a.get("type", "")) == "end_turn":
+		await end_turn()
+	elif str(a.get("type", "")) == "passa":
+		await _online_passa()
+	else:
+		await _act(a)
+func _online_passa() -> void: pass ## coop lo esegue
+func _online_hash() -> int:
+	if battle == null: return 0
+	var pezzi: Array[String] = [str(battle.current_team), str(battle.round_number), str(battle.winner)]
+	for u in battle.units:
+		var x := u as UnitaCarte
+		pezzi.append("%d:%d:%d,%d:%d:%d:%d:%s:%d:%d:%d:%d:%d" % [u.id, u.team, u.cell.x, u.cell.y, u.hp, u.ap, int(u.has_shot), ",".join(PackedStringArray(x.mano.map(func(c: int) -> String: return str(c)))) if x != null else "", x.scudo if x != null else 0, x.dardi if x != null else 0, x.sangue if x != null else 0, x.a_terra if x != null else 0, x.arma if x != null else 0])
+	return ("|".join(pezzi)).hash()
+func _online_connessione(connesso: bool) -> void:
+	if not _online(): return
+	busy = not connesso
+	_online_mostra_avviso("" if connesso else "CONNESSIONE PERSA · partita in pausa, riconnessione...")
+	_refresh()
+func _online_rifiuto(motivo: String) -> void:
+	busy = false; _online_mostra_avviso(motivo); _refresh()
+func _online_mostra_avviso(t: String) -> void:
+	_online_avviso.text = t
+	_online_avviso.visible = t != ""
+func _online_snapshot(snap: Dictionary) -> void:
+	if not _online() or snap.is_empty(): return
+	var seq := int(snap.get("seq", 0))
+	if seq < _online_seq_fatta:
+		# Desync: si riparte dalla config e si rigioca il registro host.
+		var musica := get_node_or_null("/root/Musica")
+		if musica != null: musica.vai_online()
+		return
+	for voce in snap.get("registro", []):
+		if int(voce.seq) > _online_seq_fatta:
+			_online_conferma(int(voce.seq), int(voce.giocatore), voce.azione)
+func _online_replay_registro() -> void:
+	var rete := _rete()
+	if rete == null or rete.ultimo_snapshot.is_empty(): return
+	var snap: Dictionary = rete.ultimo_snapshot
+	if int(snap.get("seq", 0)) <= _online_seq_fatta: return
+	_online_replay = true; busy = true
+	for voce in snap.get("registro", []):
+		if int(voce.seq) <= _online_seq_fatta: continue
+		var a: Dictionary = voce.azione
+		if str(a.get("type", "")) == "passa":
+			await _online_passa_rapido()
+		elif str(a.get("type", "")) == "end_turn":
+			_applica(a)
+		else:
+			_applica(a)
+			_online_dopo_replay_azione(a)
+		_online_seq_fatta = int(voce.seq)
+	_online_replay = false
+	_online_sincronizza_pedine()
+	busy = false; selected = -1; _show_side(true)
+	if _my_turn(): _select_next()
+	_refresh()
+func _online_passa_rapido() -> void: pass ## coop lo esegue
+func _online_dopo_replay_azione(_a: Dictionary) -> void: pass
+func _online_sincronizza_pedine() -> void:
+	for u in battle.units:
+		var p := pieces[u.id]
+		p.hp = u.hp; p.cell = u.cell; p.position = Mappa.at(u.cell); p.rest(map.board)
+	_show_side(true)
+
+
 func end_turn() -> void:
-	if not _my_turn(): return
+	if _online() and not _online_esegui and not _online_replay:
+		if _my_turn(): busy = true; _rete().invia_intento({type = "end_turn"})
+		return
+	if battle == null or battle.is_over: return
+	if not _online() and not _my_turn(): return
 	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
 	selected = -1; _applica({type = "end_turn"})
 	if battle.is_over: _finish(); return
 	if cpu == null:
+		if _online():
+			busy = battle.current_team != viewer; _refresh()
+			if not busy: _select_next()
+			return
 		busy = true; _refresh(); _menu("TURNO " + TEAM[1 - viewer], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	busy = true; _refresh(); var g := game; await get_tree().create_timer(0.5).timeout
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
@@ -453,6 +619,15 @@ func _place(c: Control, ax: float, ay: float, r: Rect2) -> void:
 const SCHEDA := Vector2(126, 178)
 
 func _build_ui() -> void:
+	_online_avviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_online_avviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_online_avviso.add_theme_font_size_override("font_size", 24)
+	_online_avviso.add_theme_color_override("font_color", Color(1, 0.72, 0.35))
+	_online_avviso.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_online_avviso.add_theme_constant_override("outline_size", 10)
+	_online_avviso.visible = false
+	_place(_online_avviso, 0.5, 0, Rect2(-500, 92, 1000, 42))
+	if _online_avviso.get_parent() == null: ui.add_child(_online_avviso)
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
 	_place(title, 0.5, 0, Rect2(-420, 0, 840, 76)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
 	# il suggerimento sta sopra i riquadri degli operatori
@@ -585,9 +760,10 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
-		_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca"), start.bind(true))
-		_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
-		if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper())); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
+		if not _online():
+			_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca"), start.bind(true))
+			_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
+			if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper())); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
 		_button("Impostazioni", impostazioni.apri); _button("Menu" if fine else "Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:

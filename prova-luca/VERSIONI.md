@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.60 - 24/12/2026 - Online insieme e contro
+
+- **Cooperativa Online**: Nicholas e Luca nella stessa squadra contro il computer, un soldato a testa a ruota come in locale. La CPU la muove il PC dell'host e le sue azioni arrivano confermate all'altro.
+- **DeathMatch Online**: uno contro l'altro, ognuno con la sua nebbia e le sue carte. Nel menu: DeathMatch o Cooperativa, poi CREA STANZA o UNISCITI.
+- **Codice stanza**: chi crea manda il codice (pulsante COPIA), chi entra lo incolla e segna PRONTO; l'host avvia. Host autoritativo ENet UDP 27815 con prova UPnP: se router/CGNAT blocca, serve port-forward UDP o un relay futuro.
+- **Disconnessione**: la partita si mette in pausa e il client riprova da solo; rientrando riceve config + registro azioni e si riallinea. Locale invariato.
+- **Da provare da case diverse**: MANUAL TEST REQUIRED Nicholas/Luca (internet, UPnP/firewall, rientro, FPS).
+
 ## v0.59 - 24/12/2026 - Radio vera e scelta mappa in 3D
 
 - **La radio del menu ora è 3D**: segue il mouse e i tasti si premono davvero. Manopole per musica ed effetti, levetta per la musica, microfono. **Gira la sintonia** e cambia la scena dietro.
