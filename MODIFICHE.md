@@ -32,6 +32,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: giudizio Nicholas/Luca contro il Magazzino, leggibilita corsie/insegne, FPS su grafica integrata
 - **Note/rischi**: sangue/personaggi Claude v0.52, `VERSIONI.md` e `carte/carte.gd` intoccati
 
+### 2026-12-24 10:20 - Soldati in stile black ops (v0.53)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: branch `claude/soldati-blackops`
+- **Cosa e cambiato**: divise scure con pannelli e luci tattiche nel colore della squadra (visori, spalle, elmetto, petto, schiena); volti coperti e copricapo proprio per ogni ruolo; pieghe, cordura, fettucce e graffi da texture; base sotto i piedi grigia, cosi le gambe scure si staccano. Ritratti fatti nel gioco invece che in Blender.
+- **File/aree**: `strumenti/man.py`, `ruoli.py`, `sdf.py`, `carte_arte.py`; nuovi `strumenti/tessuti_texture.py`, `strumenti/ritratti.gd` (sostituisce `ritratti.py`), `operatori/texture/`; `operatori/modelli/`, `operatori/ritratti/`, `operatori/pedina.gd`; `mappe/uber.gdshader`, `mappe/mappa.gd` (solo `make_material`)
+- **Test**: tutte le prove OK, compresa quella dei comandi; guardati nel Magazzino, dentro e nel piazzale buio.
+- **Da provare**: se da lontano si capisce subito chi e di chi, soprattutto al buio e nelle altre mappe.
+- **Note/rischi**: FPS su grafica integrata e altre mappe NOT VERIFIED. La carta Scatto mostra ancora il soldato vecchio. Regole e numeri invariati.
+
 ### 2026-12-24 09:10 - Soldati piu leggibili e dettagliati, sangue piu vero (v0.52)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: branch `claude/sangue-soldati`
