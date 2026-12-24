@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.62 - 24/12/2026 - Favela, si combatte sui tetti
+
+- **Mappa nuova: Favela.** Vicoli, mercato, tetti e una torretta al centro.
+- **Si sale**: scale, tetti e passerelle si camminano. Per ora non si salta giù.
+- **Dall'alto** vedi oltre i muri, tiri 1 casella più lontano, e casse e sacchi non coprono chi sta sotto. **Dal basso**, chi è sul bordo del tetto è coperto.
+- Banco, serbatoi, mattoni, frigo e motorino si rompono.
+
 ## v0.61 - 24/12/2026 - Online insieme e contro
 
 - **Cooperativa Online**: Nicholas e Luca nella stessa squadra contro il computer, un soldato a testa a ruota come in locale. La CPU la muove il PC dell'host e le sue azioni arrivano confermate all'altro.

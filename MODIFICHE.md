@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-24 14:50 - Favela e piani alti (v0.62)
+- **Chi**: Claude per Nicholas.
+- **PR/commit**: branch `claude/favela`, unito su `main`.
+- **Cosa e cambiato**: quarta mappa, Favela 24x16 dalla tavola di Nicholas (LD-WAR-FAV04), con tetti, scale, passerelle e torretta giocabili. Regole dei piani in `mappe/quota.gd`: si sale solo dalle scale, vista ad altezza vera, dall'alto +1 di gittata e niente riparo da casse e sacchi, dal basso il bordo del tetto copre; coltello, cure, casse ed esplosioni non passano di piano. Danni, sangue, caduti, passi e mouse seguono l'altezza. Otto modelli nuovi, cinque si rompono. In pausa il cambio mappa passa anche dalla Favela.
+- **File/aree**: nuovi `mappe/mappa_favela.gd`, `favela.gdshader`, `quota.gd`, modelli `p_*`, `effetti/dettagli_favela.gd`, `ambiente_favela.gd`, `strumenti/favela.py`, `favela_texture.py`; modifiche a `mappe/board.gd`, `mappa.gd`, regole, CPU, `effetti/`, `partita_tattica.gd`, scelta mappa e pianta.
+- **Test**: suite completa e `prova_comandi`; nuove `prova_quote` e `prova_mappa_favela`. Vista, coperture e partite a seme fisso su Magazzino, Supermercato e Uffici identiche alla v0.60. 48 partite CPU contro CPU sulla Favela: 25 a 23.
+- **Da provare**: FPS su grafica integrata, NOT VERIFIED. Favela online tra due PC, NOT VERIFIED.
+- **Note/rischi**: i numeri dei piani li ha scelti Claude, da confermare (`SOSPESI.md`, voce 19). Non si salta giu dai tetti.
+
 ### 2026-12-24 14:05 - Online insieme e contro (v0.61)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/online-v061b` (PR #78; release automatica da main se le prove passano.
