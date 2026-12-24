@@ -88,7 +88,7 @@ func start(vs_cpu: bool) -> void:
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
 		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); pieces.append(p)
-	busy = false; _show_side(true); _select_next()
+	busy = false; _autore = -1; _show_side(true); _select_next()
 
 # --- comandi
 
@@ -97,7 +97,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion: _hover(_pick(ev.position))
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _click(_pick(ev.position))
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
-		if ev.keycode == KEY_TAB: _select_next()
+		if ev.keycode == KEY_TAB: _select_next(); _parla("scelto", selected)
 		elif ev.keycode == KEY_SPACE: end_turn()
 		elif ev.keycode >= KEY_1 and ev.keycode < KEY_1 + Battle.IN_SQUADRA: _pick_card(ev.keycode - KEY_1)
 		elif ev.keycode == KEY_ESCAPE: _menu("PAUSA", "", true)
@@ -133,7 +133,7 @@ func _my_turn() -> bool:
 func _click(c: Vector2i) -> void:
 	if not _my_turn() or c.x < 0: return
 	var id := _mine(c)
-	if id >= 0: _select(id); return
+	if id >= 0: _scelgo(id); return
 	if selected < 0: return
 	var f := _foe(c)
 	if f != null:
@@ -143,13 +143,16 @@ func _click(c: Vector2i) -> void:
 func _pick_card(i: int) -> void:
 	if not _my_turn(): return
 	var id := Battle.numero(viewer, i)
-	if battle.get_unit(id).is_alive(): _select(id); rig.look(Mappa.at(battle.get_unit(id).cell))
+	if battle.get_unit(id).is_alive(): _scelgo(id); rig.look(Mappa.at(battle.get_unit(id).cell))
 
 func _select(id: int) -> void:
-	if id >= 0 and id != selected:
-		_ag().suona("selezione")
-		if Battle.lato(id) == viewer: _ag().voce("andiamo", id, pieces[id].position, rig.goal)
+	if id >= 0 and id != selected: _ag().suona("selezione")
 	selected = id; _refresh()
+
+## Lo ha voluto chi gioca, e lui risponde. Quando si passa da soli al prossimo, no.
+func _scelgo(id: int) -> void:
+	var prima := selected; _select(id)
+	if id != prima: _parla("scelto", id)
 
 func _select_next() -> void:
 	if not _my_turn(): return
@@ -170,6 +173,7 @@ func _gesto(a: Dictionary) -> void:
 	match a.type:
 		"search": p.face(a.to - p.cell); p.fruga()
 		"revive": p.face(pieces[a.target].cell - p.cell); p.soccorre()
+		"move": if Battle.lato(a.unit) == viewer: _parla("muove", a.unit)
 
 func _act(a: Dictionary) -> void:
 	if _online_intercetta(a): return
@@ -379,12 +383,55 @@ func _play(events: Array[Dictionary]) -> void:
 				else: p.step(e.to, false)
 				if Battle.lato(p.unit_id) == viewer: _fog()
 			"spotted":
-				if seen: _ag().suona("radio_click"); _ag().voce("contatto", viewer * 5, pieces[e.unit].position, rig.goal); pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
+				if seen: _ag().suona("radio_click"); pieces[e.unit].visible = true; _contatto(e.unit); _pop(pieces[e.unit].position, "!", Color(1, 0.8, 0.2)); await get_tree().create_timer(0.25).timeout
 			"lost": if seen: pieces[e.unit].visible = false
-			"shot": await _shot(e)
+			"shot": _autore = e.unit; await _shot(e)
 			"eliminated": await _cade(e.unit)
 		if g == game: over.queue_redraw()
 	if g == game and moved != null: moved.rest(map.board)
+
+# --- chi parla (audio/voci.gd) e chi ricarica (audio/armi.gd)
+
+var _autore := -1            # chi ha agito per ultimo: se qualcuno cade, e stato lui
+
+## Parla solo chi si vede ed e in piedi.
+func _parla(evento: String, id: int, aspetta := 0.0) -> bool:
+	if id < 0 or not pieces[id].visible or pieces[id].hp <= 0 or cover.visible: return false
+	return _ag().voci.di(evento, id, pieces[id].ruolo, Battle.lato(id) == viewer, aspetta)
+
+## La missione comincia: uno dei miei carica gli altri.
+func _si_parte() -> void: _ag().voci.zitti(); _parla("inizio", selected if selected >= 0 else _vicino(rig.goal, viewer), 0.9)
+
+## Il compagno in piedi piu vicino: risponde o avvisa lui.
+func _vicino(dove: Vector3, lato: int, fuori := -1) -> int:
+	var o := -1; var m := INF
+	for p in pieces:
+		if Battle.lato(p.unit_id) == lato and p.unit_id != fuori and p.hp > 0 and p.visible and p.position.distance_to(dove) < m: m = p.position.distance_to(dove); o = p.unit_id
+	return o
+
+func _contatto(id: int) -> void:
+	var chi := _vicino(pieces[id].position, viewer)
+	if pieces[id].ruolo != Unit.Role.SNIPER or not _parla("contatto_cecchino", chi): _parla("contatto", chi)
+
+## Colpito e ancora in piedi: si lamenta, o chiama aiuto se gli resta poco.
+func _lamenta(id: int, danno: int) -> void:
+	if danno > 0 and pieces[id].hp > 0: _parla("grave" if pieces[id].hp <= 1 and Battle.lato(id) == viewer else "ferito", id)
+
+## Uno e caduto: i suoi lo piangono, chi l'ha preso lo dice e un compagno gli risponde. L'ultima parola della partita e di _finish.
+func _commenta(id: int) -> void:
+	if battle.is_over: return
+	if Battle.lato(id) == viewer: _parla("perso", _vicino(pieces[id].position, viewer, id))
+	elif _autore >= 0 and Battle.lato(_autore) == viewer and _parla("giu", _autore): _parla("bravo", _vicino(pieces[_autore].position, viewer, _autore))
+
+## Dopo ogni attacco si cambia il caricatore. Solo scena: i colpi non si contano e nessuno aspetta.
+func _ricarica(id: int, arma: String) -> void:
+	var p := pieces[id]; if not p.visible or p.hp <= 0: return
+	var mio := Battle.lato(id) == viewer; _ag().armi.ricarica(arma, p.position, rig.goal, mio); p.ricarica(arma)
+	if mio: _parla("ricarica", id)
+
+## Ha sparato con l'arma speciale? Lo sa partita_tattica.gd.
+func _speciale(_id: int) -> bool: return false
+
 
 # --- il colpo decisivo (effetti/colpo_decisivo.gd)
 
@@ -428,7 +475,7 @@ var _botta := {}             # soldato -> [arma, verso]: l'ultima cosa che l'ha 
 func _ferito(e: Dictionary, i: int, n: int) -> void:
 	var a := pieces[e.unit]; var b := pieces[e.target]
 	if not e.hit or not b.visible: return
-	var arma := _arma(battle.get_unit(e.unit).role); var dir := ((b.position - a.position) * Vector3(1, 0, 1)).normalized() if a.visible else Vector3.ZERO   # chi spara dal buio non lascia una direzione
+	var arma := _arma(battle.get_unit(e.unit).role) if not e.get("speciale", false) else "pesante"; var dir := ((b.position - a.position) * Vector3(1, 0, 1)).normalized() if a.visible else Vector3.ZERO   # chi spara dal buio non lascia una direzione
 	_colpito_da(e.target, arma, dir, e.damage)
 	if e.damage <= 0: return
 	sangue.colpo(b.position + Vector3(0, 0.85, 0), dir, arma, 1.0 / n, e.damage / 3.0, i == n - 1, _chi_vede(e.target)); sangue.ferite[e.target] = 1.0
@@ -468,46 +515,57 @@ func _cade(id: int) -> void:
 	var scena := decisivo.attivo
 	while g == game and ((_in_caduta.has(id) and not scena) or decisivo.attivo): await get_tree().process_frame
 	if scena and g == game: p.fine_caduta(); p.visible = _resta(id)
+	if g == game: _commenta(id)
 
 func _arrivato(i: int, n: int, e: Dictionary) -> void:
 	var fine: bool = i == n - 1 and e.get("mortale", false)
 	if decisivo.attivo and i == n - 1: decisivo.colpo(); _ag().suona("impatto_operatore", pieces[e.target].position, rig.goal, -3.0); fine = true
 	_ferito(e, i, n)
+	if i == n - 1 and not e.hit: _ag().armi.passa(pieces[e.target].position, rig.goal, Battle.lato(e.target) == viewer)
 	if fine: _botta[e.target] = _botta.get(e.target, [_arma(battle.get_unit(e.unit).role), Vector3.ZERO]); _abbatti(e.target)
 	_arriva(i, n, e)
 
 func _shot(e: Dictionary) -> void:
-	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game
-	var mortale: bool = e.hit and b.hp > 0 and b.hp - e.damage <= 0; e = e.duplicate(); e.mortale = mortale   # deciso qui: se il PC rallenta il proiettile arriva quando la vita e gia stata tolta
+	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game; var ruolo := battle.get_unit(e.unit).role
+	var mortale: bool = e.hit and b.hp > 0 and b.hp - e.damage <= 0; e = e.duplicate(); e.mortale = mortale; e.speciale = _speciale(e.unit); a.impugna(e.speciale)   # deciso qui: se il PC rallenta il proiettile arriva quando la vita e gia stata tolta
 	var m := _momento(e.target) if mortale else 0
 	if mortale: _momenti[e.target] = 0   # deciso adesso, non si tira due volte
 	if m > 0: _apri_decisivo(e.target, e.unit, m); a.face(d); await get_tree().create_timer(0.35).timeout; if g != game: return
-	a.face(d); a.pose("aim_m"); rig.look((a.position + b.position) / 2 if from_seen else b.position); await get_tree().create_timer(0.35).timeout
+	a.face(d); a.pose("aim_m"); rig.look((a.position + b.position) / 2 if from_seen else b.position); if from_seen: _ag().armi.imbraccia(a.position, rig.goal)
+	await get_tree().create_timer(0.35).timeout
 	var dir := (b.position - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else (0.5 if randf() < 0.5 else -0.5))
 	var t := b.position + Vector3(0, 0.85, 0) + side
 	if not e.hit: t += dir * 0.9; t.y = 0.05   # i colpi a vuoto alzano polvere dietro il bersaglio
-	var cosa := "terra" if not e.hit else ("scudo" if e.get("absorbed", 0) > 0 else "carne"); var n: int = a.raffica[0]
+	var cosa := "terra" if not e.hit else ("scudo" if e.get("absorbed", 0) > 0 else "carne"); var n: int = a.raffica[0]; var via := _ora
+	_ag().sparo(ruolo, a.position, rig.goal, from_seen, n, a.raffica[1], e.speciale)   # la raffica e un suono solo
 	for i in n:
-		_ag().sparo(battle.get_unit(e.unit).role, a.position, rig.goal, from_seen, 0.0 if i == 0 else -7.0)
 		if from_seen: effetti.sparo(bocca, dir, a.grosso)
 		rig.scossa(0.12 * a.grosso)
 		var q := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = bm; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
 		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa)); tw.tween_callback(_arrivato.bind(i, n, e))
 		if i == n - 1: decisivo.parte()
-		await get_tree().create_timer(a.raffica[1]).timeout
+		await get_tree().create_timer(maxf(0.001, via + (i + 1) * a.raffica[1] - _ora)).timeout   # contati dal primo colpo: i lampi restano sul suono
 		if g != game: return   # hanno ricominciato a meta raffica
 	if e.hit:
 		if not _in_caduta.has(e.target): _ag().suona("impatto_operatore", b.position, rig.goal, -3.0)
-		if mortale and Battle.lato(e.unit) == viewer: _ag().voce("bersaglio_giu", e.unit, a.position, rig.goal, from_seen)
-		elif b.visible: _ag().voce("ferito", e.target, b.position, rig.goal)
 	elif effetti.danni == null:   # con i danni ogni proiettile suona sul materiale che colpisce
 		_ag().impatto("terra" if _ag().mappa != "magazzino" else "cemento", b.position, rig.goal)
-	if battle.get_unit(e.unit).role in [Unit.Role.HEAVY, Unit.Role.SNIPER]:
-		_ag().ricarica(e.unit, a.position, rig.goal, from_seen)
 	if e.hit: rig.scossa(0.25)
-	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9)); await get_tree().create_timer(0.6).timeout
+	b.hp -= e.damage; _pop(b.position, "-%d" % e.damage if e.hit else "MANCATO", Color(1, 0.3, 0.2) if e.hit else Color(0.85, 0.88, 0.9))
+	if not mortale: _dopo_il_colpo(e, a, b)
+	await get_tree().create_timer(0.6).timeout
 	if g != game: return
 	a.rest(map.board); a.face(d)
+	if not e.get("ancora", false): _ricarica(e.unit, SuoniArmi.SPECIALE if e.speciale else SuoniArmi.NOMI[ruolo])
+
+## Uno dei due dice la sua: chi e stato preso, chi ha sbagliato, chi si e sentito fischiare i colpi intorno.
+func _dopo_il_colpo(e: Dictionary, a: Pedina, b: Pedina) -> void:
+	var mio := Battle.lato(e.target) == viewer
+	if e.hit:
+		if mio or not _parla("colpito", e.unit): _lamenta(e.target, e.damage)
+	elif not mio:
+		if not e.get("sopprime", false): _parla("mancato", e.unit)
+	elif not (a.visible and a.position.y - b.position.y > 0.9 and _parla("dall_alto", e.target)): _parla("sotto_tiro", e.target)
 
 ## Per chi aggiunge regole (partita_tattica.gd): il proiettile numero i e arrivato; una carica e esplosa.
 func _arriva(_i: int, _n: int, _e: Dictionary) -> void: pass
@@ -524,6 +582,8 @@ func _finish() -> void:
 	if battle.winner == viewer: _ag().suona("vittoria")
 	elif battle.winner >= 0: _ag().suona("sconfitta")
 	else: _ag().suona("radio_statica")
+	var parla := _vicino(rig.goal, viewer)
+	if parla >= 0 and battle.winner >= 0: _ag().voci.di("vittoria" if battle.winner == viewer else "sconfitta", parla, pieces[parla].ruolo, true, 0.9)
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	var w := battle.winner
 	var festa: Array[Pedina] = pieces.filter(func(p: Pedina) -> bool: return p.visible and p.hp > 0 and Battle.lato(p.unit_id) == w)
@@ -575,8 +635,9 @@ func _braccio(da: Vector3) -> void:
 		if p.visible and p.hp > 0 and da.distance_to(p.position + Vector3(0, 1.2, 0)) < 0.1: p.lancia(); await get_tree().create_timer(Pedina.RILASCIO).timeout; return
 
 var _hud_t := 0.0
+var _ora := 0.0
 func _process(_dt: float) -> void:
-	_respirano(_dt)
+	_ora += _dt; _respirano(_dt)
 	# ECG e LED respirano a 11 fotogrammi al secondo: vivi, senza costare i 60 FPS.
 	_hud_t += _dt
 	if _hud_t >= 0.09 and battle != null and not cover.visible:

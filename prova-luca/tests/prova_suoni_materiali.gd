@@ -24,7 +24,7 @@ func _run() -> void:
 	ok("la cassa che cede si sente", s.suonati.get("mat_crepa", 0) == 1)
 	# mai piu lettori del previsto, e i lettori degli spari restano liberi
 	await create_timer(1.5).timeout; s.suonati.clear(); var b: Node3D = g.map.barili_vista[Vector2i(16, 13)]; g.rig.goal = b.position; b.visible = false; ag.sparo(0, b.position, b.position); d.scoppio(b.position); await create_timer(0.3).timeout
-	ok("lo sparo non viene tagliato", ag._players.any(func(p: AudioStreamPlayer) -> bool: return p.playing and "sparo_assalto" in p.stream.resource_path)); await create_timer(1.6).timeout
+	ok("lo sparo non viene tagliato", ag.armi._lettori.any(func(p: AudioStreamPlayer) -> bool: return p.playing and "raffica_assalto" in p.stream.resource_path)); await create_timer(1.6).timeout
 	var attivi: int = s._liberi.filter(func(p: AudioStreamPlayer) -> bool: return p.playing).size(); var nomi := s.suonati.keys(); print("barile: ", s.suonati)
 	ok("il barile: squarcio, lamiere e coperchi (%d voci insieme)" % attivi, "mat_squarcio" in nomi and "mat_lamiera" in nomi and "mat_coperchio" in nomi and s.suonati.get("mat_sasso", 0) <= 14 and s._liberi.size() == SuoniMateriali.LETTORI)
 	ok("lontano non si sente", not s.suona("mat_sasso", b.position + Vector3(60, 0, 0), -18.0)); b.visible = true

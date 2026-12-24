@@ -1,5 +1,5 @@
 """Spari, code d'ambiente e spari lontani: solo registrazioni di armi vere (fonti e licenze in docs/CREDITI-AUDIO.md).
-Uso: python suoni_armi.py FONTI USCITA [armi separate da virgola]   (serve ffmpeg con libvorbis)
+Uso: python suoni_armi.py FONTI USCITA [armi, oppure altri suoni, separati da virgola]   (serve ffmpeg con libvorbis)
 FONTI/ffsl = The Free Firearm Sound Library estratta; FONTI/fs/N/N.ogg = suono N di freesound.
 Un'arma registrata da vicino e uno schiocco di 10 millesimi: qui la coda vera, che c'e ma e bassissima, viene alzata fino a una curva scelta (modella)."""
 import sys, os, subprocess, numpy as np
@@ -150,6 +150,9 @@ def bossoli(nome, i):
     for j in range(q):
         f, da, quanto = prese[(i * 3 + j * 2) % len(prese)]; x = filtra(leggi(ferro(f), da, quanto), 700); P.append((j * passo + (rg.random() * .05 if j else 0), sfuma(picco(intona(x, tono * (1 + .06 * (rg.random() - .5))), 0), .15), -2.5 * rg.random()))
     return picco(somma(*P), -13 + d)
+def bossolo(i):
+    """Un tocco solo sul cemento: lo suona la fisica quando il bossolo tocca terra (audio/suoni_materiali.gd). Va in audio/effetti."""
+    x = intona(filtra(leggi(ferro(210102), [.03, 9.94, 10.44][i % 3], .23), 700, 14000), [.78, .70, .84][i % 3]); q = np.abs(x); x = x[max(0, int(np.argmax(q > q.max() * .2)) - 40):]; return sfuma(picco(x, -14), .12)
 # --- colpi che passano vicino e rimbalzi veri (calibro 22 registrato a 30 metri)
 def passaggio(i):
     c = leggi(ferro(855248)); c = picco(filtra(c, 500), 0); w = leggi(ferro(789222)); a = int(np.argmax(np.abs(w))); w = picco(filtra(w[max(0, a - n(.10)):][:n(.34)], 900, 9000), 0); k = n(.04); w[:k] *= np.linspace(0, 1, k)
@@ -159,6 +162,18 @@ def rimbalzo(i):
 # --- il fucile che si alza prima di sparare: Garand maneggiato e carabina scossa
 def imbraccia(i):
     f, da, quanto = [(460850, 2.98, .42), (460850, .86, .40), (460850, 13.18, .36), (460850, 11.06, .40)][i % 4]; x = filtra(leggi(ferro(f), da, quanto), 180, 9000); k = n(.02); x[:k] *= np.linspace(0, 1, k); return stanza(sfuma(picco(x, -14), .16), .2, -34)
+# --- granata: dinamite vera (Chacaltaya, 5300 metri, e Valle Sacra). In presa diretta si sente lontana: qui la si porta addosso
+def granata(i):
+    f, t, tono = [(251401, .06, .92), (160798, .0, .80), (251401, .06, .80)][i % 3]; D = 2.0; x = leggi(ferro(f), max(0, t - .01), D / tono + .3); q = np.abs(x[:n(.4)]); x = intona(x[max(0, int(np.argmax(q > q.max() * .22)) - 50):], tono); b = lungo(picco(x, 0), n(D))
+    b = modella(b, {.5: -2, 5: -3, 20: -3.5, 60: -4.5, 130: -7, 260: -12, 480: -19, 900: -28, 1500: -39, 2000: -52}, 34); s = lungo(colpo(L_FONTI(L + "Nova/O_21P.wav"), [.431, 3.465][i % 2], .5), n(.5)); s = modella(intona(s, .8), {.5: -1, 5: -3, 20: -7, 60: -14, 160: -30, 500: -50})
+    y = lungo(somma((0, b, 0), (0, s, -4)), n(D)); y = campana(campana(y, 55, 3), 1800, 3); y = picco(y, 0) + lungo(petto(38, .50), n(D)) * db(0); y = passa(y, da=26); y, _ = spingi(y, -9.0, -.6); return sfuma(y, .7)
+# --- coltello: lama vera in un melone, con la stoffa che si muove prima
+def coltello(i):
+    x = leggi(ferro(411742)); c = filtra(x[n(.355):n(.355) + n(.22)], 70); c[:n(.003)] *= np.linspace(0, 1, n(.003)); u = filtra(x[n(1.80):n(1.80) + n(.32)], 300); u[:n(.03)] *= np.linspace(0, 1, n(.03)); v = filtra(leggi(ferro(460850), [2.98, .86][i % 2], .22), 900, 9000); v[:n(.06)] *= np.linspace(0, 1, n(.06))
+    y = somma((0, sfuma(picco(v, 0), .08), -19), (.12, sfuma(picco(intona(c, [.86, .78][i % 2]), 0), .08), 0), (.12, lungo(petto(95, .07), n(.2)), -9), (.34, sfuma(picco(intona(u, [1, .9][i % 2]), 0), .12), -13)); y, _ = spingi(y, -19.0, -4.0); return y
+# --- fucile lanciadardi del medico: aria compressa vera
+def dardo(i):
+    x = leggi(ferro(466311), 3.97, .5); q = np.abs(x[:n(.12)]); x = x[max(0, int(np.argmax(q > q.max() * .25)) - 60):]; x = filtra(modella(lungo(x, n(.34)), {.5: -2, 4: -5, 20: -8, 60: -14, 140: -25, 340: -50}, 34), 220); y = somma((0, picco(campana(x, 1500, 4), 0), 0), (.035, sfuma(picco(filtra(leggi(ferro(377551), 2.32, .2), 700), 0), .1), -12)); return picco(y, -9)
 
 def scrivi(nome, x, q=5):
     f = os.path.join(OUT, nome + ".ogg"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", str(q), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", f], input=x.astype("<f4").tobytes(), check=True); return nome, len(x) / R, os.path.getsize(f)
@@ -170,15 +185,16 @@ def lavoro(j):
     if cosa == "coda": return scrivi("coda_%s_%s" % (nome, k), eco(nome, k), 4)
     if cosa == "ricarica": return scrivi("ricarica_" + nome, ricarica(nome))
     if cosa == "bossoli": return scrivi("bossoli_%s_%d" % (nome, k + 1), bossoli(nome, k), 4)
-    if cosa == "altro": return scrivi("%s_%d" % (nome, k + 1), {"passaggio": passaggio, "rimbalzo": rimbalzo, "imbraccia": imbraccia}[nome](k), 4)
+    if cosa == "altro": return scrivi("%s_%d" % (nome, k + 1), {"passaggio": passaggio, "rimbalzo": rimbalzo, "imbraccia": imbraccia, "granata": granata, "coltello": coltello, "dardo": dardo, "mat_bossolo": bossolo}[nome](k), 5 if nome == "granata" else 4)
     return scrivi("sparo_%s_lontano" % nome, lontano(nome), 4)
 FONTI = OUT = ""; DETTO = bool(os.environ.get("DETTO"))
 if __name__ == "__main__":
-    A = sys.argv[3].split(",") if len(sys.argv) > 3 else list(ARMI); J = []
-    for a in A:
+    A = sys.argv[3].split(",") if len(sys.argv) > 3 else list(ARMI); J = []; ALTRO = {"passaggio": 3, "rimbalzo": 5, "imbraccia": 4, "granata": 3, "coltello": 2, "dardo": 1, "mat_bossolo": 3}
+    for a in A if A[0] in ARMI else []:
         auto = BOSSOLI[a][0] > 1   # chi spara a raffica ha 3 raffiche intere e 2 colpi singoli
         J += [("colpo", a, i) for i in range(2 if auto else ARMI[a]["varianti"])] + [("raffica", a, i) for i in range(3 if auto else 0)] + [("coda", a, q) for q in ECHI] + [("lontano", a, 0)] + ([("raffica lontana", a, 0)] if auto else []) + [("ricarica", a, 0), ("bossoli", a, 0), ("bossoli", a, 1)]
-    if len(sys.argv) < 4: J += [("altro", a, i) for a, q in (("passaggio", 3), ("rimbalzo", 5), ("imbraccia", 4)) for i in range(q)]
+    if len(sys.argv) < 4: J += [("altro", a, i) for a, q in ALTRO.items() for i in range(q)]
+    elif A[0] in ALTRO: J = [("altro", a, i) for a in A for i in range(ALTRO[a])]
     with ProcessPoolExecutor(int(os.environ.get("N", "3"))) as ex:
         t = 0
         for r in ex.map(lavoro, J): t += r[2]; print("%-28s %.2f s %6d byte" % r)

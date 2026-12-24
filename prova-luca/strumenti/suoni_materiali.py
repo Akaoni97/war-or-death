@@ -68,7 +68,6 @@ def _():   # la moneta che gira sempre piu veloce e poi si ferma di colpo
     q, passo, p = 0, .150, []
     while passo > .011: p.append((q, disco(.22, 345 * rg.uniform(.98, 1.02), .22) + .35 * botta(.22, 300, 2500, .012), .35 + .65 * min(1, passo / .09))); q += passo; passo *= .905
     return stanza(somma(q + .2, *p), .12)
-varianti("bossolo", -17, 3, lambda i: stanza(risuona(.30, np.array([3150, 4870, 6900, 8350, 10900, 13100]) * (1 + .07 * i) * rg.uniform(.98, 1.02, 6), np.array([.22, .17, .12, .10, .07, .05]), np.array([.8, 1, .7, .5, .35, .2])) + .18 * botta(.30, 3000, 12000, .006), .06, .3, .1))
 varianti("sacco", -9, 2, lambda i: stanza(somma(.34, (0, botta(.2, 55, 210 + 40 * i, .12), 1), (0, botta(.09, 300, 1500, .04), .35), (.02, filtra(rumore(.28), 2500, 8000) * np.exp(-t(.28) * 14), .035)), .06, .3, .1))
 varianti("scatola", -10, 2, lambda i: stanza(somma(.3, (0, botta(.14, 110, 420 + 70 * i, .06), 1), (0, botta(.05, 700, 2600, .02), .5), (.06 + .02 * i, botta(.12, 130, 480, .05), .45), (.06 + .02 * i, botta(.04, 800, 2800, .015), .2)), .07, .3, .1))
 # rotture

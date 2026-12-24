@@ -1,12 +1,11 @@
 extends Node
-## Audio di gioco: spari reali, passi, radio, colpi, carte, ambiente.
+## Audio di gioco: passi, radio, colpi, carte, ambiente. Le armi stanno in armi.gd, gli operatori che parlano in voci.gd.
 ## Campioni CC0/CC-BY in res://audio/effetti/ (crediti: docs/CREDITI-AUDIO.md).
 ## Bus "Effetti" separato da "Musica", pool limitato per grafica integrata,
 ## file mancanti tollerati senza crash. Tasto M: effetti muti/riattivati.
 const DIR := "res://audio/effetti/"
 var CFG := "user://opzioni.cfg" ## sovrascrivibile nei test
 const POOL := 12
-const RUOLI := ["assalto", "medico", "pesante", "cecchino", "genio"] ## ordine Unit.Role; l'Esploratore ha la carabina del Medico
 var volume := 0.75 ## 0..1, dal menu opzioni
 var muto := false
 var _streams: Dictionary = {}
@@ -22,8 +21,8 @@ var _duck_tween: Tween
 var mappa := "magazzino" ## magazzino | citta | tavola: ambiente, passi e spari coerenti
 var _ambiente_db := -10.0
 var bossoli_veri := false ## li fa suonare SuoniMateriali, quando toccano terra
-var _ultima_voce := -99.0
-var _voci_cooldown: Dictionary = {}
+var armi := SuoniArmi.new()
+var voci := VociOperatori.new()
 
 func _ready() -> void:
 	if AudioServer.get_bus_index("Effetti") < 0:
@@ -35,6 +34,13 @@ func _ready() -> void:
 	if cfg.load(CFG) == OK:
 		volume = clampf(float(cfg.get_value("audio", "volume_effetti", 0.75)), 0.0, 1.0)
 		muto = bool(cfg.get_value("audio", "effetti_muti", false))
+		voci.scegli(str(cfg.get_value("audio", "voci", "it")))
+	## raffica, eco e scoppi insieme passano il massimo: qui si fermano senza gracchiare
+	var effetti := AudioServer.get_bus_index("Effetti")
+	if AudioServer.get_bus_effect_count(effetti) == 0:
+		var tetto := AudioEffectHardLimiter.new()
+		tetto.ceiling_db = -0.5
+		AudioServer.add_bus_effect(effetti, tetto)
 	for k in POOL:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Effetti"
@@ -43,6 +49,8 @@ func _ready() -> void:
 	for q in [_ambiente, _pioggia, _neon]:
 		q.bus = "Effetti"
 		add_child(q)
+	add_child(armi)
+	add_child(voci)
 	_apply()
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -65,11 +73,17 @@ func set_muto(m: bool) -> void:
 	_apply()
 	_save()
 
+## Le voci degli operatori: "it", "en" oppure "no".
+func set_voci(lingua: String) -> void:
+	voci.scegli(lingua)
+	_save()
+
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(CFG) ## carica-modifica-salva: non cancella le chiavi di Musica
 	cfg.set_value("audio", "volume_effetti", volume)
 	cfg.set_value("audio", "effetti_muti", muto)
+	cfg.set_value("audio", "voci", voci.lingua)
 	cfg.save(CFG)
 
 func _stream(nome: String) -> AudioStream:
@@ -107,23 +121,15 @@ func suona_ritardato(nome: String, secondi: float, pos := Vector3.INF, rif := Ve
 ## La mappa in corso decide ambiente, superficie dei passi e riverbero spari.
 func imposta_mappa(nome_mappa: String) -> void:
 	var n := nome_mappa.to_lower()
+	armi.prepara(nome_mappa)
 	mappa = "favela" if "favela" in n else "trincee" if "trincee" in n else "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
 	if _ambiente_attivo:
 		ambiente_ferma()
 		ambiente_avvia()
 
-## Sparo del ruolo (Unit.Role): interno con eco magazzino, lontano se il
-## tiratore e nascosto o distante, variante _1/_2 all'aperto vicino.
-## Attacco immediato misurato <10ms su tutti i campioni (docs/CREDITI-AUDIO.md).
-func sparo(ruolo: int, pos: Vector3, rif: Vector3, visibile := true, extra_db := 0.0) -> void:
-	var r: String = RUOLI[1 if ruolo == Unit.Role.SCOUT else clampi(ruolo, 0, 4)]
-	var lontano := not visibile or pos.distance_to(rif) > 18.0
-	var nome := "sparo_%s_lontano" % r if lontano else ("sparo_%s_interno" % r if mappa == "magazzino" else "sparo_%s_%d" % [r, randi_range(1, 2)])
-	if not suona(nome, pos, rif, extra_db + (0.0 if visibile else -6.0)):
-		suona("sparo_%s_%d" % [r, randi_range(1, 2)], pos, rif, extra_db + (0.0 if visibile else -9.0))
-	if extra_db == 0.0 and not (bossoli_veri and visibile): ## dove il bossolo cade davvero suona quando tocca terra (suoni_materiali.gd)
-		## primo colpo della raffica: bossolo che cade a terra
-		suona_ritardato("bossolo", 0.22, pos, rif)
+## Tutti i colpi di un attacco, al primo: quanti sono e ogni quanti secondi.
+func sparo(ruolo: int, pos: Vector3, rif: Vector3, visibile := true, quanti := 1, ogni := 0.1, speciale := false) -> void:
+	armi.sparo(SuoniArmi.SPECIALE if speciale else SuoniArmi.NOMI[ruolo], pos, rif, visibile, quanti, ogni, not bossoli_veri)
 	_duck_ambiente()
 
 ## Passo sulla superficie della mappa/casella: cemento e legno nel magazzino,
@@ -141,28 +147,10 @@ func passo(pos: Vector3, rif: Vector3, superficie := "") -> void:
 	if not suona("passo_%s_%d" % [sup, randi_range(1, 3)], pos, rif, -2.0):
 		suona("passo_%d" % randi_range(1, 3), pos, rif, -2.0)
 
-## Voce di soldato vera (Kenney Voiceover CC0, radio): uomo/donna per
-## operatore, cooldown anti-spam globale e per evento. Niente TTS.
-func voce(evento: String, unit_id: int, pos := Vector3.INF, rif := Vector3.INF, visibile := true) -> bool:
-	var ora := Time.get_ticks_msec() / 1000.0
-	if ora - _ultima_voce < 2.2: return false
-	if ora - float(_voci_cooldown.get(evento, -99.0)) < 7.0: return false
-	var nome := "voce_ferito" if evento == "ferito" else "voce_%s_%s" % [evento, "f" if unit_id % 2 == 1 else "m"]
-	if not ResourceLoader.exists(DIR + nome + ".ogg"):
-		nome = "voce_%s_f" % evento ## fermo esiste solo donna
-	if not suona(nome, pos, rif, -2.0 if visibile else -9.0, 0.02): return false
-	_ultima_voce = ora
-	_voci_cooldown[evento] = ora
-	return true
-
 ## Impatto sul materiale colpito: cemento, metallo, legno, terra.
 func impatto(materiale: String, pos: Vector3, rif: Vector3) -> void:
 	if not suona("impatto_" + materiale, pos, rif, -3.0):
 		suona("impatto_copertura", pos, rif, -3.0)
-
-func ricarica(unit_id: int, pos: Vector3, rif: Vector3, visibile := true) -> void:
-	suona("ricarica_arma", pos, rif, -4.0 if visibile else -10.0)
-	voce("ricarica", unit_id, pos, rif, visibile)
 
 func ui_hover() -> void:
 	var ora := Time.get_ticks_msec() / 1000.0
@@ -249,19 +237,12 @@ func _duck_ambiente() -> void:
 func campioni_presenti() -> Array[String]:
 	var attesi := ["impatto_operatore", "impatto_copertura", "caduta", "passo_1",
 		"radio_click", "radio_statica", "selezione", "fine_turno", "vittoria",
-		"sconfitta", "dardo", "cura", "rianima", "cassa", "carta", "granata",
+		"sconfitta", "cura", "rianima", "cassa", "carta",
 		"fumogeno", "drone", "equipaggiamento", "ui_hover", "ui_click",
 		"ambiente_magazzino"]
-	for r in RUOLI:
-		attesi.append("sparo_" + r + "_1")
-		attesi.append("sparo_" + r + "_interno")
-		attesi.append("sparo_" + r + "_lontano")
 	for sup in ["cemento", "asfalto", "ghiaia", "erba", "terra", "legno", "detriti", "vetro", "neve"]:
 		for v in 3: attesi.append("passo_%s_%d" % [sup, v + 1])
-	for ev in ["contatto", "ricarica", "medico", "movimento", "coprimi", "giu", "cecchino", "granata", "bersaglio_giu", "rinforzi", "spalle", "fuoco_copertura", "occhio", "rpg", "andiamo", "sbrigati"]:
-		attesi.append("voce_" + ev + "_m")
-		attesi.append("voce_" + ev + "_f")
-	attesi.append_array(["voce_fermo_f", "voce_ferito", "ambiente_citta_notte", "ambiente_vento", "amb_pioggia_tetto", "amb_pioggia_asfalto", "amb_tuono_lontano", "amb_corvo", "amb_sirena_lontana", "amb_artiglieria_lontana", "amb_spari_lontani", "amb_scricchiolio", "amb_neon", "amb_gocce", "amb_raffica_vento", "ricarica_arma", "bossolo", "impatto_cemento", "impatto_metallo", "impatto_legno", "impatto_terra"])
+	attesi.append_array(["ambiente_citta_notte", "ambiente_vento", "amb_pioggia_tetto", "amb_pioggia_asfalto", "amb_tuono_lontano", "amb_corvo", "amb_sirena_lontana", "amb_artiglieria_lontana", "amb_spari_lontani", "amb_scricchiolio", "amb_neon", "amb_gocce", "amb_raffica_vento", "impatto_cemento", "impatto_metallo", "impatto_legno", "impatto_terra"])
 	var presenti: Array[String] = []
 	for n in attesi:
 		if _stream(n) != null: presenti.append(n)

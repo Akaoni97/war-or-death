@@ -20,7 +20,7 @@ func start(vs_cpu: bool) -> void:
 		await _comincia(int(_online_config().get("primo", 0)))
 		await _online_replay_registro()
 		return
-	if not Sorteggio.attivo: return
+	if not Sorteggio.attivo: _si_parte(); return
 	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome))
 	var primo: int = await sorteggio.deciso
 	if g == game: await _comincia(primo)
@@ -34,12 +34,12 @@ func _comincia(primo: int) -> void:
 	var g := game; Inizio.applica(_b(), map.nome, primo); busy = false; selected = -1; _show_side(true)
 	if _online() and int(_rete().ultimo_snapshot.get("seq", 0)) > 0:
 		busy = true; _refresh(); return ## rientro: rigioca il registro, niente CPU doppia
-	if primo == viewer: _avvisa("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _refresh(); return
+	if primo == viewer: _avvisa("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _si_parte(); _refresh(); return
 	busy = true; _refresh()
 	if cpu == null:
 		if _online(): _avvisa("Comincia " + _rete().nomi[primo]); _refresh(); return
 		_menu("TURNO " + TEAM[primo], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
-	_avvisa("Comincia il nemico"); await _aspetta(1.0)
+	_avvisa("Comincia il nemico"); _si_parte(); await _aspetta(1.0)
 	if _online() and not _rete().host:
 		_refresh(); return ## CPU dell'host: arrivano le conferme
 	while g == game and not battle.is_over and battle.current_team == cpu.team:

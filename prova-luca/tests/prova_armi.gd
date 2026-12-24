@@ -1,0 +1,48 @@
+extends SceneTree
+## Ogni arma ha i suoi suoni e il suo cambio di caricatore (audio/armi.gd, operatori/pedina.gd).
+## Uso: godot --headless --path . -s tests/prova_armi.gd
+var bad := 0
+
+
+func ok(nome: String, cond: bool) -> void: bad += int(not cond); print("OK " if cond else "ERRORE ", nome)
+
+
+func _init() -> void:
+	await process_frame
+	var ag: Node = root.get_node("AudioGioco"); var armi: SuoniArmi = ag.armi; var qui := Vector3(8, 0, 8); var la := Vector3(10, 0, 8); var nomi: Array = SuoniArmi.NOMI.values() + [SuoniArmi.SPECIALE]
+	# tutti i campioni che il gioco puo chiedere
+	var voluti: Array[String] = ["dardo_1"]; var mancano: Array[String] = []
+	for v in ["passaggio", "rimbalzo", "imbraccia", "granata", "coltello"]: for k in SuoniArmi.VARIANTI.get(v, 2): voluti.append("%s_%d" % [v, k + 1])
+	for a: String in nomi:
+		for l in ["capannone", "uffici", "sala", "strada", "monte"]: voluti.append("coda_%s_%s" % [a, l])
+		for k in SuoniArmi.VARIANTI.get("sparo_" + a, 2): voluti.append("sparo_%s_%d" % [a, k + 1])
+		voluti.append_array(["sparo_%s_lontano" % a, "ricarica_" + a, "bossoli_%s_1" % a, "bossoli_%s_2" % a])
+	for r in SuoniArmi.NOMI: if Pedina.RAFFICA[r][0] > 1: for k in ["1", "2", "3", "lontano"]: voluti.append("raffica_%s_%s" % [SuoniArmi.NOMI[r], k])
+	for n in voluti: if armi._campione(n) == null: mancano.append(n)
+	ok("campioni delle armi: %d, mancano %s" % [voluti.size(), mancano], mancano.is_empty())
+	# la raffica dura quanto i colpi che si vedono
+	for r in SuoniArmi.NOMI:
+		var q: Array = Pedina.RAFFICA[r]; if q[0] < 2: continue
+		var s := armi._campione("raffica_%s_1" % SuoniArmi.NOMI[r]).get_length(); var ultimo: float = (q[0] - 1) * q[1]
+		ok("raffica %s: %.2f s, ultimo colpo a %.2f" % [SuoniArmi.NOMI[r], s, ultimo], s > ultimo + 0.2 and s < ultimo + 0.6)
+	# chi spara: un suono per attacco, l'eco del posto, e chi non si vede si sente solo da lontano
+	for caso in [["Magazzino", "capannone"], ["Uffici", "uffici"], ["Supermercato", "sala"], ["Favela", "strada"], ["Trincee", "monte"]]:
+		ag.imposta_mappa(caso[0]); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(0.5, 0, 0.5), la)
+		ok("eco in %s" % caso[0], armi.suonati[0].begins_with("sparo_cecchino_") and armi.suonati[1] == "coda_cecchino_" + caso[1])
+	ag.imposta_mappa("Magazzino"); armi.suonati.clear(); ag.sparo(Unit.Role.HEAVY, qui, la, true, 6, 0.08); ok("la raffica e un suono solo", armi.suonati.size() == 1 and armi.suonati[0].begins_with("raffica_pesante_")); await create_timer(0.55).timeout; ok("poi l'eco", "coda_pesante_capannone" in armi.suonati)
+	armi.suonati.clear(); ag.sparo(Unit.Role.HEAVY, qui, la, false, 6, 0.08); ok("chi non si vede: colpo sordo, senza direzione", armi.suonati == (["raffica_pesante_lontano"] as Array[String]) and armi._lettori.filter(func(p: AudioStreamPlayer) -> bool: return p.playing and p.stream == armi._campione("raffica_pesante_lontano")).all(func(p: AudioStreamPlayer) -> bool: return p.bus == &"Effetti"))
+	armi.suonati.clear(); ag.sparo(Unit.Role.MEDIC, qui, la, true, 1, 0.1, true); ok("arma speciale: la sua voce", armi.suonati[0].begins_with("sparo_speciale_"))
+	var visti := {}; var prima := ""; var doppi := 0
+	for i in 40: var n := armi._una("raffica_genio"); doppi += int(n == prima); prima = n; visti[n] = true
+	ok("varianti: tutte, mai due volte di fila la stessa", visti.size() == 3 and doppi == 0)
+	ok("canali di lato e tetto al volume", AudioServer.get_bus_send(AudioServer.get_bus_index("Lato -2")) == &"Effetti" and AudioServer.get_bus_effect(AudioServer.get_bus_index("Effetti"), 0) is AudioEffectHardLimiter)
+	# la ricarica: il gesto finisce insieme al suono, e un comando lo interrompe
+	var mondo := Node3D.new(); root.add_child(mondo)
+	for r in SuoniArmi.NOMI:
+		var p := Pedina.new(); mondo.add_child(p); p.setup(Unit.new(int(r), 0, r, Vector2i(r, 3)), StandardMaterial3D.new(), Color.WHITE)
+		var a: String = SuoniArmi.NOMI[r]; var fine: float = Pedina.RICARICHE[a][-1][0]; var suono := armi._campione("ricarica_" + a).get_length()
+		ok("ricarica %s: gesto %.2f s, suono %.2f" % [a, fine + 0.22, suono], fine + 0.22 > suono - 0.6 and fine + 0.22 < suono + 0.2)
+		p.ricarica(a); ok("gesto di " + a, p.posa == "gesto" and is_instance_valid(p._tiene) == Pedina.IN_MANO.has(a)); p.pose("aim"); await process_frame; ok("si interrompe", p.posa == "aim" and p._gesto == null and not is_instance_valid(p._tiene))
+		p.impugna(true); ok("arma speciale: un colpo solo", p.raffica[0] == 1 and p.grosso > 2.0); p.impugna(false); ok("poi torna la sua", p.raffica == Pedina.RAFFICA[r])
+	mondo.free()
+	print("PROVA ARMI: ", "OK" if bad == 0 else "ERRORI %d" % bad); quit(bad)

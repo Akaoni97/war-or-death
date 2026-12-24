@@ -220,6 +220,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			if su: _colpito_da(e.unit, "scoppio" if clay else "sfinito", Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) if clay else Vector3.ZERO, e.damage)
 			if p.hp > 0 and p.hp <= e.damage: _muore_ora(e.unit)
 			p.hp -= e.damage; scudi[e.unit] -= e.absorbed
+			_autore = -1; _lamenta(e.unit, e.damage)
 			if su: _parato = e.absorbed; _pop(p.position, "-%d" % e.damage, ROSSO); _parato = 0
 			if su and e.damage > 0:
 				if clay: sangue.scoppio(p.position, dove, e.damage / 3.0, _chi_vede(e.unit))
@@ -227,17 +228,17 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 				sangue.ferite[e.unit] = 1.0
 			_avvisa(("CLAYMORE" if clay else "FILO A STRAPPO") + (": ci sei finito sopra" if Battle.lato(p.unit_id) == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
 		"found":
-			if seen: _ag().suona("radio_click"); _terreno(); rig.look(Mappa.at(e.cells[0])); _pop(Mappa.at(e.cells[0]), "TRAPPOLA!", ROSSO); await _aspetta(0.6)
+			if seen: _ag().suona("radio_click"); _terreno(); rig.look(Mappa.at(e.cells[0])); _pop(Mappa.at(e.cells[0]), "TRAPPOLA!", ROSSO); _parla("attenti", _vicino(Mappa.at(e.cells[0]), viewer)); await _aspetta(0.6)
 		"disarm":
-			if seen: _ag().suona("radio_click", Mappa.at(e.to), rig.goal); _pop(Mappa.at(e.to), "DISINNESCATA", AZZURRO); await _aspetta(0.4)
+			if seen: _ag().suona("radio_click", Mappa.at(e.to), rig.goal); _parla("disinnesca", e.unit); _pop(Mappa.at(e.to), "DISINNESCATA", AZZURRO); await _aspetta(0.4)
 		"guard":
-			if seen and pieces[e.unit].visible: pieces[e.unit].pose("aim"); _ag().suona("radio_click"); _ag().voce("coprimi", e.unit, pieces[e.unit].position, rig.goal); _pop(pieces[e.unit].position, "GUARDIA", GIALLO); await _aspetta(0.4)
+			if seen and pieces[e.unit].visible: pieces[e.unit].pose("aim"); _ag().suona("radio_click"); _parla("guardia", e.unit); _pop(pieces[e.unit].position, "GUARDIA", GIALLO); await _aspetta(0.4)
 		"suppress":
-			_ag().voce("fuoco_copertura", e.unit, pieces[e.unit].position, rig.goal, pieces[e.unit].visible)
-			for id in e.targets: _invece = "SOPPRESSO: -1 AZIONE"; await _shot({unit = e.unit, target = id, hit = false, damage = 0, absorbed = 0}); _invece = ""
-		"barrel": await _colpo_al_barile(e)
+			_parla("fuoco", e.unit)
+			for id in e.targets: _invece = "SOPPRESSO: -1 AZIONE"; await _shot({unit = e.unit, target = id, hit = false, damage = 0, absorbed = 0, sopprime = true, ancora = id != e.targets[-1]}); _invece = ""
+		"barrel": _autore = e.unit; await _colpo_al_barile(e)
 		"boom":
-			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().suona("granata", d, rig.goal); _centro_scoppio = d; effetti.esplosione(d); _scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
+			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().armi.granata(d, rig.goal); _centro_scoppio = d; effetti.esplosione(d); _scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
 		"force", "broken":
 			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
 		"cover":
@@ -250,7 +251,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			_pop(pieces[e.unit].position + Vector3(0, 0.4, 0), "FERITA", ROSSO); await _aspetta(0.4); _prima_ferita()
 		"medica":
 			var x := pieces[e.target]
-			if seen: rig.look(x.position); _ag().suona("cura", x.position, rig.goal); _ag().voce("medico", e.unit, pieces[e.unit].position, rig.goal)
+			if seen: rig.look(x.position); _ag().suona("cura", x.position, rig.goal); _parla("cura", e.unit); _parla("curato", e.target, 1.0)
 			x.hp += e.amount; sangue.ferite.erase(e.target)
 			if seen: effetti.aura(x.position, VERDE); _pop(x.position, "+%d VITA" % e.amount if e.amount > 0 else "MEDICATO", VERDE); await _aspetta(0.5)
 		"bandage":
@@ -274,12 +275,24 @@ func _arriva_arma(e: Dictionary) -> void:
 
 func _colpo_al_barile(e: Dictionary) -> void:
 	var a := pieces[e.unit]; var d := Mappa.at(e.to) + Vector3(0, 0.5, 0); var dir := (d - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0)
-	a.face(Vector2i(e.to) - a.cell); a.pose("aim"); rig.look((a.position + d) / 2 if a.visible else d); await _aspetta(0.35)
+	a.impugna(false); a.face(Vector2i(e.to) - a.cell); a.pose("aim"); rig.look((a.position + d) / 2 if a.visible else d); if a.visible: _ag().armi.imbraccia(a.position, rig.goal)
+	await _aspetta(0.35)
 	_ag().sparo(battle.get_unit(e.unit).role, a.position, rig.goal, a.visible)
 	if a.visible: effetti.sparo(bocca, dir, a.grosso)
 	effetti.impatto(d if e.hit else d + Vector3(0.6, -0.4, 0.4), dir, "terra"); await _aspetta(0.2)
 	if not e.hit: _pop(d, "MANCATO", Color(0.85, 0.88, 0.9)); await _aspetta(0.4)
-	a.rest(map.board)
+	a.rest(map.board); _ricarica(e.unit, SuoniArmi.NOMI[a.ruolo])
+
+
+# --- l'arma speciale ha la sua voce e il suo lampo: chi l'ha appena usata ha un colpo in meno di prima
+
+var _colpi_prima := {}       # soldato -> colpi speciali prima di questo comando
+
+func _applica(a: Dictionary) -> Array[Dictionary]:
+	_colpi_prima.clear(); for u: UnitaCarte in battle.units: _colpi_prima[u.id] = u.arma
+	return super(a)
+
+func _speciale(id: int) -> bool: return int(_colpi_prima.get(id, 0)) > (battle.get_unit(id) as UnitaCarte).arma
 
 
 func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:

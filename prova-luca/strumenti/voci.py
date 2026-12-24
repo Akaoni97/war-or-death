@@ -1,0 +1,75 @@
+"""Le voci degli operatori, in italiano e in inglese: persone vere registrate, niente voci sintetiche (fonti e licenze in docs/CREDITI-AUDIO.md).
+Uso: python voci.py FONTI ../audio/voci [pezzo del nome]     taglia, pulisce e passa tutto per la stessa radio, poi scrive ../audio/battute.gd
+Serve ffmpeg con libvorbis e rubberband. La tabella delle battute e in voci_battute.txt: lingua voce evento | file | da a | corpo | testo.
+corpo < 1 = persona piu grossa: scende il tono, la durata quasi no."""
+import sys, os, re, subprocess, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from scipy.signal import butter, sosfiltfilt, stft, istft, lfilter
+from scipy.ndimage import uniform_filter1d
+R = 44100; QUI = os.path.dirname(os.path.abspath(__file__)); TABELLA = os.path.join(QUI, "voci_battute.txt")
+RUOLI = ["assalto", "medico", "pesante", "cecchino", "genio", "esploratore"]
+def n(s): return int(round(s * R))
+def db(x): return 10 ** (x / 20)
+def ff(*a, dentro=None): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", *a, "-ac", "1", "-ar", str(R), "-f", "f32le", "-"], input=dentro, capture_output=True, check=True).stdout, "<f4").astype(float)
+def leggi(f, da=0.0, dura=None): return ff(*(["-ss", "%.3f" % da] if da > 0 else []), *(["-t", "%.3f" % dura] if dura else []), "-i", f)
+def filtra(x, f, tipo, ordine=2): return sosfiltfilt(butter(ordine, f, tipo, fs=R, output="sos"), x)
+def campana(x, f, g, q):
+    w = 2 * np.pi * f / R; a = np.sin(w) / 2 / q; A = db(g / 2); b = np.array([1 + a * A, -2 * np.cos(w), 1 - a * A]); c = np.array([1 + a / A, -2 * np.cos(w), 1 - a / A]); return lfilter(b / c[0], c / c[0], x)
+def pulisci(x):
+    """Abbassa il fondo della stanza: quello che c'e anche nelle pause. Di piu mangia le F e le Z."""
+    k = 1024; z = np.concatenate([np.zeros(k * 2), x, np.zeros(k * 2)]); _, _, Z = stft(z, R, nperseg=k, noverlap=k * 3 // 4); A = np.abs(Z); N = np.percentile(A, 12, axis=1, keepdims=True); G = np.clip((A - 1.25 * N) / (A + 1e-12), .2, 1)
+    G = uniform_filter1d(uniform_filter1d(G, 3, axis=0), 3, axis=1); _, y = istft(Z * G, R, nperseg=k, noverlap=k * 3 // 4); return y[k * 2:k * 2 + len(x)]
+def comprimi(x, soglia, rap, att=.004, ril=.09):
+    k = 44; e = np.sqrt(np.maximum(uniform_filter1d(x * x, 220), 1e-12))[::k]; a, r = np.exp(-k / R / att), np.exp(-k / R / ril); g = np.zeros(len(e)); s = 0.
+    for i, v in enumerate(20 * np.log10(e)):
+        t = min(0., -(v - soglia) * (1 - 1 / rap)); s = a * s + (1 - a) * t if t < s else r * s + (1 - r) * t; g[i] = s
+    return x * db(np.interp(np.arange(len(x)), np.arange(len(e)) * k, g))
+def forza(x):
+    """Livello solo dove si parla."""
+    k = 441; e = (x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1); return 10 * np.log10(e[e > e.max() / 300].mean() + 1e-12)
+def tono(x, corpo):
+    if abs(corpo - 1) < .004: return x
+    return ff("-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-af", "rubberband=pitch=%.4f:tempo=%.4f:formant=shifted:pitchq=quality" % (corpo, corpo ** .3), dentro=x.astype("<f4").tobytes())
+def bordi(x, soglia=-36.0, testa=.065, fondo=.08):
+    """Dove comincia e finisce la voce, con un po' di aria: la F di "Fermi" e la prima cosa che si perde."""
+    y = filtra(x, [150, 7000], "band"); k = n(.005); e = 20 * np.log10(np.sqrt((y[:len(y) // k * k].reshape(-1, k) ** 2).mean(1)) + 1e-7); on = np.flatnonzero(e > e.max() + soglia); return max(0, on[0] * k - n(testa)), min(len(x), (on[-1] + 1) * k + n(fondo))
+def radio(x, corpo=1.0, livello=-14.5):
+    """La stessa radio per tutti: cosi un attore e un volontario suonano nella stessa squadra."""
+    x = tono(x, corpo); x = pulisci(x / np.abs(x).max() * .5); a, b = bordi(x); x = np.concatenate([np.zeros(n(.004)), x[a:b]])
+    x = filtra(x, 220, "high", 1); x = campana(x, 3000, 5, .7); x = filtra(x, 6200, "low", 3); x *= db(-20 - forza(x)); x = comprimi(x, -26, 3.2); x *= db(-14 - forza(x)); x = np.tanh(x * 1.4) / 1.4; x = filtra(x, 7000, "low")
+    for _ in range(3): x *= db(livello - forza(x)); x = .72 * np.tanh(x / .72)
+    k = n(.006); x[:k] *= np.linspace(0, 1, k); k = n(.045); x[-k:] *= np.linspace(1, 0, k) ** 2; return x
+_soffio = None
+def soffio(i):
+    """La portante che si chiude: 90 millesimi di statica vera, appena percettibile."""
+    global _soffio
+    if _soffio is None: _soffio = filtra(leggi(os.path.join(QUI, "../audio/effetti/radio_statica.ogg")), [500, 4200], "band")
+    k = n(.09); a = (i * 7919) % max(1, len(_soffio) - k); s = _soffio[a:a + k].copy(); s *= db(-34 - 20 * np.log10(np.sqrt((s * s).mean()) + 1e-9)); s[:n(.004)] *= np.linspace(0, 1, n(.004)); return s * np.linspace(1, .1, k)
+def scrivi(f, x): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", f], input=x.astype("<f4").tobytes(), check=True)
+
+def tabella():
+    """[(nome, file, da, a, corpo, testo)] con le varianti numerate."""
+    o = []; quante = {}
+    for r in open(TABELLA, encoding="utf8"):
+        if not r.strip() or r[0] == "#": continue
+        chi, f, t, c, testo = [x.strip() for x in r.split("|")]; k = chi.replace(" ", "_"); quante[k] = quante.get(k, 0) + 1; a, b = map(float, t.split()); o.append(("%s_%d" % (k, quante[k]), f, a, b, float(c), testo))
+    return o
+def lavoro(j):
+    (nome, f, a, b, c, testo), fonti, uscita = j; da = max(0, a - .30); x = leggi(os.path.join(fonti, f), da, b - da + .30); k = n(.09)
+    y = radio(x[max(0, n(a - da) - k):n(b - da + .04)], c); y = np.concatenate([y, soffio(sum(map(ord, nome)))]); scrivi(os.path.join(uscita, nome + ".ogg"), y)
+    return "%-34s %.2f s  forza %.1f  picco %.1f  %s" % (nome, len(y) / R, forza(y), 20 * np.log10(np.abs(y).max()), testo)
+def elenco():
+    """audio/battute.gd: il gioco sa quante varianti ci sono e che cosa dicono."""
+    E = {}
+    for nome, _, _, _, _, testo in tabella(): l, v, e = re.match(r"(..)_([a-z]+)_(.+)_\d+$", nome).groups(); E.setdefault(l, {}).setdefault(v, {}).setdefault(e, []).append(testo)
+    s = "class_name Battute\n## Che cosa sa dire ogni operatore. Lo scrive strumenti/voci.py: si cambia strumenti/voci_battute.txt, non qui.\n## File: audio/voci/<lingua>_<voce>_<evento>_<numero da 1>.ogg\n\nconst ELENCO := {\n"
+    for l in E:
+        s += '\t"%s": {\n' % l
+        for v in RUOLI: s += '\t\t"%s": {%s},\n' % (v, ", ".join('"%s": [%s]' % (e, ", ".join('"%s"' % t for t in E[l][v][e])) for e in E[l].get(v, {})))
+        s += "\t},\n"
+    open(os.path.join(QUI, "../audio/battute.gd"), "w", encoding="utf8").write(s + "}\n")
+if __name__ == "__main__":
+    fonti, uscita = sys.argv[1:3]; solo = sys.argv[3] if len(sys.argv) > 3 else ""; os.makedirs(uscita, exist_ok=True)
+    with ProcessPoolExecutor(int(os.environ.get("N", "3"))) as ex:
+        for r in ex.map(lavoro, [(t, fonti, uscita) for t in tabella() if solo in t[0]], chunksize=4): print(r)
+    elenco()
