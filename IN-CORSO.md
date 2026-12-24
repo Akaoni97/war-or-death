@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (Nicholas) | Sangue piu realistico e soldati piu dettagliati e leggibili: `prova-luca/effetti/sangue.gd`, `effetti/sangue.gdshader`, `effetti/texture/sangue.png`, `strumenti/sangue_texture.py`, `strumenti/man.py`, `strumenti/ruoli.py`, `strumenti/ossa.py`, `strumenti/ritratti.py`, `operatori/modelli/`, `operatori/ritratti/`, `operatori/pedina.gd`, `mappe/uber.gdshader`, prove di sangue e ruoli; alla fine `carte/carte.gd`, `VERSIONI.md` | `claude/sangue-soldati` | in corso | Richiesta di Nicholas |
 
 
 ## Decisioni prese
