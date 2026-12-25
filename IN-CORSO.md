@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Casse armi**: contenitore nuovo al posto della cassa di legno (che resta solo riparo) e armi sbloccate da trovare dentro, richiesta di Nicholas. `effetti/apertura_cassa.gd`, `effetti/piede_di_porco.gd`, `effetti/cassa_armi.gd` (nuovo), `effetti/ripari.gd`, `mappe/*.gd` (solo gli oggetti sulle caselle delle casse), `mappe/modelli/`, `strumenti/`, `carte/battaglia_carte.gd`, `carte/battaglia_tattica.gd`, `carte/battaglia_operatori.gd`, `carte/carte.gd`, `carte/unita_carte.gd`, `carte/armeria.gd`, `carte/cpu_carte.gd`, `carte/cpu_tattica.gd`, `partita/partita_carte.gd`, `partita/partita_tattica.gd`, `partita/partita_carriera.gd`, `partita/partita.gd`, `operatori/pedina.gd`, `operatori/arma*.gd`, `interfaccia/carriera.gd`, `interfaccia/menu.gd`, `interfaccia/pianta_mappa.gd`, `online/rete.gd`, `audio/`, `tests/` | `claude/armi` | in corso | La modalita zombie resta com'e nelle regole |
 
 ## Decisioni prese
 
