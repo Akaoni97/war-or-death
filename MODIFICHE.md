@@ -23,14 +23,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 02:59 - Crolli e corsie del Supermercato (v0.75)
+### 2026-12-25 03:15 - Crolli e corsie del Supermercato (v0.76)
 - **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`
 - **Cosa e cambiato**: seconda parte della fisica che conta. Scaffali, librerie, armadi, schedari, distributori, server, mattoni, bancarelle, fari e lampioni, quando si rompono, cadono di una casella (il lampione due) lontano da chi ha sparato: 2 danni a chi c'e sotto, che finisce li accanto. Resta un mucchio che ripara e chiude il passo, e regge 3 attacchi; se taglierebbe in due la mappa ci si cammina sopra. Se tocca un'altra cosa alta cade anche quella. Le corsie del Supermercato sono 18 pezzi che si rompono e cadono come il resto. Puntando un nemico o una granata si vedono le caselle dove cade e su chi. Il computer lo usa e lo teme.
 - **File/aree**: nuovi `carte/crolli.gd`, `tests/prova_crolli.gd`, `tests/prova_crolli_scena.gd`. Toccati `carte/{battaglia_fisica,tavola_carte,cpu_fisica,cpu_tattica}.gd`, `mappe/{board,mappa_supermercato}.gd` (`Board.corsie`), `partita/{partita_fisica,partita_tattica}.gd`, `effetti/{danni,ripari,dettagli_supermercato}.gd`, `audio/suoni_materiali.gd`. `PROTOCOLLO` online da 3 a 4.
 - **Test**: tutte le prove automatiche, comprese le due nuove. 600 partite del computer, 100 per mappa: chi comincia vince il 52%, 10,3 round, la fisica fa il 2,7% dei danni. Guardate le schermate di anteprima, caduta e mucchio al Supermercato e negli Uffici. NOT VERIFIED: online tra due PC veri, suoni a orecchio.
 - **Da provare**: se 2 danni sono giusti; se il mucchio che chiude il passo aiuta o da fastidio.
-- **Note/rischi**: online la v0.74 e la v0.75 non si collegano. Il computer fa cadere qualcosa addosso a qualcuno una volta ogni 12 partite circa: una persona che lo cerca di piu. Le corsie tra loro non fanno domino, sono a 3 caselle (voce 28 di `SOSPESI.md`). Al Supermercato chi comincia vince il 44% (margine 10 punti). Mancano fuoco che si allarga, acqua e corrente.
+- **Note/rischi**: online la v0.75 e la v0.76 non si collegano. Il computer fa cadere qualcosa addosso a qualcuno una volta ogni 12 partite circa: una persona che lo cerca di piu. Le corsie tra loro non fanno domino, sono a 3 caselle (voce 28 di `SOSPESI.md`). Al Supermercato chi comincia vince il 44% (margine 10 punti). Mancano fuoco che si allarga, acqua e corrente.
+
+### 2026-12-25 03:10 - Sopravvivenza zombie a orde (v0.75)
+- **Chi**: Claude per Luca ("vorrei che la giocata si svolgesse in orde man mano piu difficili... si inizia tutti con la pistola e poi man mano si trovano armi. Giubbotti anti proiettile. E altri gadget utili").
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
+- **Cosa e cambiato**: al posto dei 15 round ci sono dieci orde contate, un round di pausa tra una e l'altra (scelta di Luca), nessun avviso su cosa arriva, l'uscita dopo la decima. Si parte tutti con la pistola GRILLO del roster di Nicholas, che non finisce mai i colpi. Le altre armi del roster si trovano frugando: ognuno trova solo quelle del suo ruolo, le migliori nelle orde piu avanti, coi colpi contati; scarica, l'arma resta in attesa di altri colpi. Nuovi: giubbotto leggero e pesante, torretta, radiosveglia, adrenalina, cassa della pausa, tasto PRONTI, contatore delle orde. Un boss alla quinta orda, due alla decima. DeathMatch e cooperative non cambiano.
+- **File/aree**: nuovi `carte/{ondate,battaglia_ondate,cpu_ondate}.gd` (numeri in `ondate.gd`), `partita/partita_ondate.gd`, `effetti/gadget_vista.gd`, `interfaccia/{avviso_orde,tasca_ondate,icone_gadget}.gd`, `strumenti/{gadget,icone_gadget,suoni_gadget}.py`, otto suoni `audio/effetti/orde_*`, tre modelli. Agganci in `carte/{arsenale,battaglia_zombie,cpu_superstite,zombie}.gd`, `partita/{partita_zombie,partita_superstiti}.gd`, `operatori/pedina_superstite.gd`, `interfaccia/{zaino_zombie,menu}.gd`.
+- **Test**: `prova_ondate` e `prova_ondate_scena` nuove; tutte le altre OK. Schermate guardate. Partite finte del computer: 5 vinte su 28, nessuna bloccata.
+- **Da provare**: quanto e dura davvero giocata da una persona, e quanto dura una partita. I suoni dei gadget a orecchio.
+- **Note/rischi**: numeri in prova, voce 30 di `SOSPESI.md`. Le regole a 15 round restano nel codice come base (`partita_orda.gd`), fuori dal menu.
 
 ### 2026-12-25 03:05 - ARMERIA: soldato e canna interi anche con le armi lunghe (v0.74)
 - **Chi**: Claude per Nicholas (difetto della v0.72, visto registrando il video).

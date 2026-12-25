@@ -61,6 +61,7 @@ const POSTI := {
 	cibo = {nome = "CIBO", pesi = [20, 0, 15, 45, 0, 12, 3, 5, 0]},
 	veicolo = {nome = "VEICOLO", pesi = [8, 30, 8, 0, 8, 0, 12, 12, 22]},
 	carrelli = {nome = "CARRELLI", pesi = [28, 8, 25, 5, 0, 5, 9, 12, 8]},
+	rifornimento = {nome = "RIFORNIMENTI", pesi = [0, 50, 50, 0, 0, 0, 0, 0, 0]},   # la cassa delle orde: cosa c'e lo decide Ondate
 	corpo = {nome = "CADAVERE", pesi = [44, 30, 10, 0, 0, 2, 2, 8, 4]}}
 ## Carte che contro i morti non servono: qui non si trovano.
 const CARTE_VIA: Array[int] = [Carte.Id.PERFORANTE, Carte.Id.KIT]

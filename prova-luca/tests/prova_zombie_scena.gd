@@ -18,7 +18,7 @@ func uguali() -> bool:
 func _run() -> void:
 	await process_frame; seed(5); Mappa.file = "user://prova_mappa.cfg"; Impostazioni.percorso = "user://prova_impostazioni.cfg"
 	var prima := Mappa.scelta(); var sorteggio := Sorteggio.attivo
-	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_zombie_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
+	g = Node3D.new(); g.set_script(load("res://partita/partita_orda.gd")); g.file = "user://prova_zombie_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame
 	ok("si apre sul suo menu, senza scelta della mappa o dell'avversario", not bottoni().is_empty() and bottoni().all(func(t: String) -> bool: return not "mappa" in t.to_lower() and not "avversario" in t.to_lower()))
 	seed(5); g.start(true); b = g.battle; Engine.time_scale = 12.0
