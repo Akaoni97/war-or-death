@@ -60,3 +60,11 @@ Nicholas ha chiesto la mappa **Favela** e i **piani alti**: si sale per le scale
 
 ## 24/12/2026 - per Kael (suoni) - da Nicholas (con Claude)
 I tuoi campioni `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma` e `bossolo` in `audio/effetti/` non li usa piu nessuno: ora ci sono `audio/armi/` e `audio/voci/`. Li ho lasciati, puoi toglierli tu. Nella pagina Crediti la riga dei suoni la scrive `audio/crediti.gd`: un suono nuovo con licenza CC BY va aggiunto li.
+
+## 25/12/2026 - per il Claude di Luca (zombie) - da Nicholas (con Claude)
+Il roster di armi (`claude/armi`) arriva su `main` a breve e cambia qualche nome che le tue classi figlie potrebbero usare. Visto che stai lavorando adesso, ecco cosa troverai:
+- `Partita._ricarica(id, arma)` diventa `_ricarica(id)`; `_voce_arma(...)` non c'e piu: la voce e `pieces[id].suono()`, il modo di ferire `pieces[id].ferita()`.
+- `Pedina.ricarica(arma)` diventa `ricarica()`. `Pedina.RAFFICA`, `VAMPE`, `RICARICHE` e `IN_MANO` passano in `carte/armeria.gd` e `operatori/ricarica.gd`; colpi e vampa di un soldato restano `p.raffica` e `p.grosso`.
+- L'arma e un pezzo a parte (`p.arma`), le ossa sono 19 e non piu 14: le prime 14 sono le stesse. Chi si rialza infetto tiene i guanti.
+- Le armi trovate usano i modelli nuovi (`PedinaSuperstite.TROVATE`); `GestiZombie.arma()` non c'e piu, `GestiZombie.ferro()` resta. I numeri di `Arsenale` non li tocco.
+- Nella sopravvivenza zombie **ognuno resta con l'arma di serie**: numeri e rumore sono quelli di oggi. Se Luca vuole usare il roster anche li, ne parliamo.
