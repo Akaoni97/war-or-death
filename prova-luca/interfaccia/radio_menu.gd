@@ -1,7 +1,7 @@
 class_name RadioMenu
 extends Control
 ## La radio da campo del menu, in 3D vero (Nicholas, 24/12/2026: quella di prima, disegnata, sembrava uno sticker).
-## Segue il mouse, i sette tasti si premono, due manopole sono il volume di musica ed effetti, la levetta spegne la musica,
+## Segue il mouse, i cinque tasti si premono, due manopole sono il volume di musica ed effetti, la levetta spegne la musica,
 ## quella grande cerca le frequenze: su ogni canale c'e una scena diversa dietro al menu. Anche il microfono risponde.
 ## Vive in un mondo suo, sopra il Magazzino. I tasti restano bottoni veri: mouse, frecce e Invio come prima. Pezzi: strumenti/radio.py.
 
@@ -10,10 +10,10 @@ signal sintonizzata(canale: int)          # 0, 1, 2... la scena da mostrare
 const AMBRA := Color(1.0, 0.56, 0.16)
 const CANALI := [36.4, 47.9, 62.5, 79.1]  # uno per scena di SceneMenu
 const NOMI := ["IMBOSCATA", "IRRUZIONE", "ALLE SPALLE", "AGGUATO"]
-const TASTO_Y := 0.242                    # centro del primo tasto
-const PASSO := 0.1157
+const TASTO_Y := 0.240                    # centro del primo tasto
+const PASSO := 0.155                      # cinque tasti (GIOCA, Luca 25/12): spazio vero, non schiacciati
 const TASTO := Vector3(0.415, 0.046, 0.030)
-const BASSO := 0.86                       # il modello del tasto e per sei: schiacciato cosi ce ne stanno sette
+const BASSO := 1.0                        # grandezza piena: con GIOCA i tasti sono cinque
 const GRANDE := Vector3(0.375, 0.70, 0.216)
 const MUSICA := Vector3(0.055, -0.69, 0.216)
 const EFFETTI := Vector3(0.250, -0.69, 0.216)
