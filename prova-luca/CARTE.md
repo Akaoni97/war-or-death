@@ -286,7 +286,9 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
-v0.83, armi nelle casse, computer contro computer, 40 partite per mappa con e senza, tutte le armi sbloccate: chi comincia vince il 52% (senza: 51%), 10,4 round (senza: 10,9). A partita escono 0,8 armi fra le due squadre, da 0,5 nell'Ospedale a 1,3 nel Supermercato: il computer apre in media 3 casse, una persona di più. Chi ne trova di più vince il 58% delle volte (margine 10 punti).
+v0.83, armi nelle casse, computer contro computer, tutte le armi sbloccate, 40 partite per mappa: chi comincia vince il 53%, uguale con e senza; 10,7 round (senza: 11). A partita escono 0,8 armi fra le due squadre, da 0,4 in Trincee e Ospedale a 1,2 al Supermercato: il computer apre in media 3 casse, una persona di più. Se le armi le può trovare **una squadra sola**, quella vince il 54% (240 partite, margine 6 punti): una spinta, non decide.
+
+Nelle stesse prove due mappe non sono pari, e non c'entrano le armi: al Supermercato chi comincia vince il 69% (200 partite), perché la correzione di `carte/inizio.gd` oggi è troppa, e senza correzione scenderebbe al 26%; all'Ospedale vince il 39% (500 partite). Voce 35 di `SOSPESI.md`.
 
 v0.73, colpi veri e onda d'urto, computer contro computer, 100 partite per mappa con e senza. La fisica fa il 2,5% dei danni e 0,13 eliminazioni a partita: si nota, non decide. Round in media 10,2 (senza: 10,1).
 

@@ -89,3 +89,11 @@ Dalla v0.72 la `config` della partita online porta anche `armi`, accanto a `squa
 - Il nemico usa solo le armi aperte da chi gioca, come per le mosse: `Armeria.a_caso(ruolo, dado, Carriera.chiuse())`.
 - La sopravvivenza zombie resta com'era: le armi si trovano frugando, e quelle vittorie non sbloccano niente.
 - **Corretto un difetto gia pubblicato**: a fine partita la finestra di cio che si sblocca non rispondeva al mouse (cooperativa dalla v0.49, partita singola dalla v0.78). I click vanno per ordine nella scena, non per `z_index`, e `ui.move_child(cover, -1)` rimette lo sfondo per ultimo. Una finestra nuova sopra la partita chiama `move_to_front()` quando si apre; la prova col mouse vero e in `tests/prova_mosse.gd`.
+
+## 25/12/2026 - per Luca, Kael e i loro Claude - da Nicholas (con Claude)
+**Dalla v0.83 le armi sbloccate si trovano anche nelle casse** (idea di Nicholas), e si apre un contenitore nuovo di metallo, la cassa armi. La cassa di legno resta solo riparo. Numeri in prova: voce 34 di `SOSPESI.md`.
+- Mappa nuova o ritoccata: sulle caselle da aprire va `p_cassa_armi_m`; `p_cassa_m` e un riparo che si rompe e non si apre.
+- **Online: corretti difetti gia pubblicati**, trovati facendo giocare due copie vere del gioco. In DeathMatch si fermava tutto a fine primo turno (partiva un computer al posto dell'altra persona), in cooperativa al primo round, e i comandi di Cinofilo, Granatiere, Ombra e Comandante venivano rifiutati, come i colpi alla telecamera. Se due computer finiscono diversi, adesso si rimettono pari da soli. `PROTOCOLLO` in `online/rete.gd` e 8: la v0.82 e la v0.83 non si collegano.
+- **Comando nuovo per un operatore = va aggiunto anche a `ONLINE_AZIONI` in `partita/partita.gd`**: `tests/prova_online_due.gd` si ferma se manca. Quella prova dura mezzo minuto e gioca 60 mosse per modalita.
+- Per chi lavora agli zombie: `_rombo` in `partita_zombie.gd` ogni tanto scrive in console "Invalid polygon data" (visto una volta in `prova_ondate_scena`), quando il punto cade quasi sul piano della camera. A schermo non si vede niente. Il file e vostro, non l'ho toccato.
+- Nelle immagini della scelta mappa si vedono ancora le vecchie casse di legno. `interfaccia/anteprime_mappa.gd` adesso e occupato: le rifa chi passa di li dopo.
