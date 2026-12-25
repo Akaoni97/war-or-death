@@ -1,6 +1,6 @@
 class_name GadgetVista
 extends Node3D
-## Torrette e radiosveglie sulla mappa. Modelli di strumenti/gadget.py, regole in BattagliaOndate.
+## Torrette e radiosveglie sulla mappa. Modelli di strumenti/gadget.py, regole in BattagliaOndate e BattagliaVetri.
 
 const ALTA := 0.545              # dove sta il perno della testa
 const GRANDE := 1.08
@@ -27,15 +27,15 @@ func _pezzo(nome: String, su: Node3D) -> MeshInstance3D: var x := MeshInstance3D
 func _nodo(c: Vector2i) -> Node3D: var n := Node3D.new(); add_child(n); n.position = Mappa.at(c); return n
 
 
-## Il cerchio di luce a terra: dice che quella cosa e nostra.
+## Il cerchio di luce a terra: dice di chi e quella cosa.
 func _cerchio(su: Node3D, col: Color, raggio: float) -> void:
 	var t := TorusMesh.new(); t.inner_radius = raggio - 0.035; t.outer_radius = raggio; t.rings = 40; t.ring_segments = 4
 	var s := MeshInstance3D.new(); s.mesh = t; s.position.y = 0.03; s.material_override = Pedina.glow(col, 0.9); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; su.add_child(s)
 
 
-func torretta(c: Vector2i, verso := Vector2i(0, 1), subito := false) -> void:
+func torretta(c: Vector2i, verso := Vector2i(0, 1), subito := false, colore := Color(0.40, 0.70, 1.0)) -> void:
 	if _torrette.has(c): return
-	var n := _nodo(c); _pezzo("torretta_base", n); var testa := _pezzo("torretta_testa", n); testa.position.y = ALTA; testa.rotation.y = atan2(verso.x, verso.y); _cerchio(n, Color(0.40, 0.70, 1.0), 0.60)
+	var n := _nodo(c); _pezzo("torretta_base", n); var testa := _pezzo("torretta_testa", n); testa.position.y = ALTA; testa.rotation.y = atan2(verso.x, verso.y); _cerchio(n, colore, 0.60)
 	n.scale = Vector3.ONE * GRANDE; _torrette[c] = {nodo = n, testa = testa}
 	if subito: return
 	testa.position.y = ALTA - 0.28; n.scale = Vector3(GRANDE, 0.2, GRANDE)

@@ -10,16 +10,13 @@ const CON := {benda = "BENDA", disinfettante = "DISINFETTA", stecca = "STECCA"}
 const DOVE := ["ALLA TESTA", "ALLE BRACCIA", "AL BUSTO", "ALLE GAMBE"]
 const PARATE := ["L'ELMETTO HA RETTO", "I GUANTI HANNO RETTO", "LA GIACCA HA RETTO", "GLI STIVALI HANNO RETTO"]
 const CEDUTO := ["ELMETTO ANDATO", "GUANTI ANDATI", "GIACCA ANDATA", "STIVALI ANDATI"]
-var vista := FinestreVista.new()
+var vista: FinestreVista:          # la prepara la mappa, prima che cominci la partita
+	get: return (map as MappaSupermercato).vetrate
 var zaino := ZainoZombie.new()
 var vetro_btn := Button.new()
 var scavalca_btn := Button.new()
 var cambia_btn := Button.new()
 var cosa := "colpi"            # cosa si passa al compagno
-
-
-func _ready() -> void:
-	super(); add_child(vista); vista.prepara(map as MappaSupermercatoZombie)
 
 
 func start(vs_cpu: bool) -> void:
