@@ -1,0 +1,40 @@
+class_name Bestiario
+## Cosa sanno fare i morti oltre a mordere (Luca, 25/12/2026: "un bel po' di varieta di zombie"). Vita, passo e morso stanno in Zombie.TIPI.
+## I numeri sono tutti qui, le regole in battaglia_orda.gd.
+
+const LAMPI: Array[Zombie.Tipo] = [Zombie.Tipo.CORRIDORE, Zombie.Tipo.CANE]   # passano da una finestra senza fermarsi
+
+# --- cani: arrivano in coppia
+const MUTA := 2
+# --- striscianti: un vagante abbattuto ogni tanto si spezza e continua
+const SPEZZA := 20             # su cento
+# --- bestione: al posto del morso, un pugno
+const SPINTA := 1              # caselle. Se dietro c'e qualcosa, si rompe un osso
+# --- vomitatore
+const VOMITO := 4              # caselle di gittata
+const VOMITO_DANNO := 1        # subito. Scioglie anche una protezione
+const ACIDO := 2               # round che resta a terra
+const ACIDO_DANNO := 1         # a chi ci entra o ci comincia il turno. Ai morti non fa niente
+const VOMITO_PAUSA := 2        # un turno si e uno no
+# --- gonfio: scoppia quando cade, o quando arriva addosso a qualcuno
+const SCOPPIO := 2             # danno a tutti nelle caselle attorno, morti compresi
+const SCOPPIO_ALLARME := 2
+# --- corazzato
+const SCUDO := 1               # danno in meno da davanti, mai sotto 1. Il coltello lo aggira
+# --- macellaio
+const GANCIO := [2, 5]         # caselle, in vista e senza muri o vetri in mezzo
+const GANCIO_DANNO := 1
+const GANCIO_PAUSA := 2
+# --- vedova
+const RIALZA := 6              # fin dove arriva, in caselle
+const RIALZA_QUANTI := 2
+const RIALZA_VITA := 2         # con quanta vita tornano
+const RIALZA_PAUSA := 3
+# --- boss: uno prima, uno dopo, in ordine a caso
+const BOSS: Array[Zombie.Tipo] = [Zombie.Tipo.MACELLAIO, Zombie.Tipo.VEDOVA]
+const BOSS_ROUND: Array[int] = [6, 12]
+const BOSS_TASCHE := {colpi = 3, benda = 1, disinfettante = 1, stecca = 0}   # piu un'arma, sempre
+## Nell'orda, su cento: corridori che sono cani, vaganti che sono altro (uno di questi, a caso).
+const ORDA_CANI := 50
+const ORDA_ALTRI := 45
+const ORDA_CHI: Array[Zombie.Tipo] = [Zombie.Tipo.GONFIO, Zombie.Tipo.CORAZZATO, Zombie.Tipo.VOMITATORE, Zombie.Tipo.BESTIONE]

@@ -53,6 +53,7 @@ def orda():
     t = np.arange(len(y)) / R; y *= np.interp(t, [0, 1.2, 3., 5., t[-1]], [.15, 1, 1, .2, 0])
     for q in rg.uniform(.6, 4.2, 70): d = n(.09); i = n(q); y[i:i + d] += filtra(rg.normal(0, 1, d), 60, 260) * np.exp(-6 * np.arange(d) / d) * rg.uniform(1, 3)
     return y[:n(5.4)] * np.minimum(1, (n(5.4) - np.arange(n(5.4))) / n(.5))
-for i, (d, h, a, b) in enumerate([(1.9, 88, U, O), (1.35, 112, O, U), (2.3, 76, O, A), (1.1, 128, E, O)]): salva(f"zombie_lamento_{i + 1}", lamento(d, h, a, b), -27.)
-for i in range(2): salva(f"zombie_morso_{i + 1}", morso(), -21.)
-salva("zombie_urlo", urlo(), -17.); salva("zombie_orda", orda(), -20.)
+if __name__ == "__main__":
+    for i, (d, h, a, b) in enumerate([(1.9, 88, U, O), (1.35, 112, O, U), (2.3, 76, O, A), (1.1, 128, E, O)]): salva(f"zombie_lamento_{i + 1}", lamento(d, h, a, b), -27.)
+    for i in range(2): salva(f"zombie_morso_{i + 1}", morso(), -21.)
+    salva("zombie_urlo", urlo(), -17.); salva("zombie_orda", orda(), -20.)
