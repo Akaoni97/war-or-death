@@ -1,6 +1,6 @@
 # Zombie: dagli albori a oggi (proposta di Luca per Nicholas, 25/12/2026)
 
-**Stato: proposta.** Non si costruisce niente finché Nicholas non dice la sua.
+**Stato, 25/12/2026:** Nicholas ha detto sì a **15 Ospite, 18 Cieco e 19 Sporoso**, e sono nel gioco dalla v0.96 (`prova-luca/MORTI.md`). Gli altri 17 aspettano una sua risposta: finché non arriva non si costruiscono.
 
 ## Cosa vorrebbe Luca
 Riprendere tutta la storia degli zombie: dai primi, lenti, che ti vengono addosso con il loro urletto, fino a tutto quello che è venuto dopo. I suoi esempi:
@@ -18,7 +18,7 @@ Per ora **solo zombie e cani, niente mutanti**. Come farli entrare si decide dop
 
 ## Cosa c'è già
 - **Nel gioco (11):** Vagante, Corridore, Urlatore, Cane, Strisciante, Bestione, Vomitatore, Gonfio, Corazzato e i boss Macellaio e Vedova. Regole in `prova-luca/MORTI.md`.
-- **In lavorazione da Nicholas:** gli undici rifatti con più dettaglio e facce diverse, più tre nuovi: Carrellista, Finto morto, Bruciato.
+- **Usciti con la v0.94:** gli undici rifatti con più dettaglio e facce diverse, più tre nuovi: Carrellista, Finto morto, Bruciato.
 
 Quelli qui sotto si aggiungono a questi quattordici, senza doppioni.
 

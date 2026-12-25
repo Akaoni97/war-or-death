@@ -1,5 +1,5 @@
 """Voci e mestieri dei morti nuovi (v0.71), create da zero con la gola finta di suoni_zombie.py: nessun campione esterno.
-Uso: python suoni_morti.py CARTELLA_USCITA [nuovi]   (serve ffmpeg con libvorbis)"""
+Uso: python suoni_morti.py CARTELLA_USCITA [nuovi|infezione]   (serve ffmpeg con libvorbis)"""
 from suoni_zombie import *
 def rumore(N, da, a, o=2): return filtra(rg.normal(0, 1, N), da, a, o)
 def colpo(y, quando, dur, da, a, forza, cala=5):
@@ -105,8 +105,50 @@ def brace():
 def fiato():
     """Uno che dovrebbe essere morto, e invece no: dentro piano dal naso, fuori piano."""
     N = n(2.2); t = np.arange(N) / R; y = rumore(N, 700, 3000, 1) * np.exp(-((t - .55) / .26) ** 2) * .8 + rumore(N, 380, 1900, 1) * np.exp(-((t - 1.38) / .34) ** 2) + .25 * gola(N, np.full(N, 62.), .9, .2) * np.exp(-((t - 1.42) / .25) ** 2); return stanza(y, .5, .2)
+def schiude():
+    """Un collo che cede: si tende, si strappa, e le ossa escono in fila."""
+    N = n(2.0); t = np.arange(N) / R; y = .45 * norma(rumore(N, 180, 1300, 1) * lento(N, 34, .6)) * np.interp(t, [0, .5, .60, .75, 2.], [.15, .9, 1, .1, 0]); [colpo(y, q, rg.uniform(.02, .05), 500, 3600, rg.uniform(.15, .6) * (.4 + q)) for q in np.sort(rg.uniform(.05, .6, 22))]
+    tonfo(y, .60, 74, .35, 1.3); colpo(y, .60, .22, 160, 3000, 1.5); bolle(y, .55, 1.5, 34, .4, 140, 700)
+    for k, q in enumerate(np.linspace(.68, 1.35, 13)): colpo(y, q, .018, 900 + 60 * k, 5200, .75 - .02 * k); tonfo(y, q, 230 + 14 * k, .03, .4)
+    return stanza(np.tanh(y * 1.1), .8, .2)
+def frusta():
+    """La spina che si tira indietro scricchiolando, il fischio, lo schiocco."""
+    N = n(1.1); t = np.arange(N) / R; y = np.zeros(N)
+    for q in np.linspace(.02, .26, 8): colpo(y, q, .014, 1100, 5600, .30 + q); tonfo(y, q, 260, .025, .2)
+    f = np.interp(t, [0, .28, .39, .45], [0, 0, 1, 0]); a = rumore(N, 700, 2600, 1); b = rumore(N, 2200, 8200, 1); y += (.7 * norma(a) * f + .6 * norma(b) * f ** 2); colpo(y, .395, .030, 1500, 11000, 2.0, 7); colpo(y, .40, .10, 300, 2600, 1.1); tonfo(y, .40, 120, .12, .6); return stanza(np.tanh(y), .5, .16)
+def spore():
+    """Tante sacche che cedono insieme: colpi morbidi e un soffio lungo, asciutto."""
+    N = n(2.2); t = np.arange(N) / R; y = .8 * norma(rumore(N, 260, 2200, 1) * lento(N, 18, .25)) * np.interp(t, [0, .04, .22, .8, 2.2], [0, 1, .7, .22, 0]) + .3 * norma(rumore(N, 2400, 7500, 1)) * np.interp(t, [0, .05, .4, 2.0], [0, .8, .25, 0])
+    for q, h in ((.0, 88), (.05, 120), (.11, 104), (.19, 140), (.30, 126)): tonfo(y, q, h, .13, .8); colpo(y, q, .05, 180, 1500, .7)
+    return stanza(y, .7, .16)
+def tosse(k):
+    """Un colpo di tosse secco e uno che non finisce: lo scatto della gola, l'aria, la voce che graffia."""
+    y = np.zeros(n(1.0))
+    for q, f, d in ((.02, 1., .24), (.34, .8, .34)):
+        N = n(d); v = voce(d, 128 * k, [(0, 1.35), (.25, 1.05), (1, .72)], [(0, 0), (.04, 1), (.30, .55), (1, 0)], A, O, .75, 1.7); a = norma(rumore(N, 480 * k, 3000 * k, 1)) * np.exp(-np.arange(N) / R * 13); i = n(q); y[i:i + N] += f * np.tanh((.75 * v + .85 * a) * 1.8); colpo(y, q, .012, 300, 4200, .9 * f)
+    return stanza(y, .35, .10)
+def cieco():
+    """Annusa, tende l'orecchio, batte i denti due volte e si lamenta piano a bocca chiusa."""
+    N = n(2.4); t = np.arange(N) / R; y = np.zeros(N)
+    for q in (.05, .33, .55): d = n(.17); i = n(q); y[i:i + d] += .55 * norma(rumore(d, 900, 4200, 1)) * np.sin(np.pi * np.arange(d) / d) ** 1.5
+    for q in (.95, 1.07): colpo(y, q, .02, 1400, 6000, .7); tonfo(y, q, 420, .03, .4)
+    v = voce(1.2, 93, [(0, .85), (.4, 1.15), (.7, 1.02), (1, .8)], [(0, 0), (.2, .8), (.7, 1), (1, 0)], U, U, .55, .35); v = filtra(v, 60, 900); y[n(1.15):n(1.15) + len(v)] += .8 * norma(v); return stanza(y, .9, .24)
+def ospite_():
+    """Una voce che deve passare attorno a qualcosa: ingozzata, piena di bolle, e sotto le ossa che si muovono."""
+    v = voce(1.9, 84, [(0, .8), (.35, 1.2), (.6, .95), (1, .7)], [(0, 0), (.2, 1), (.45, .5), (.7, 1), (1, 0)], O, U, .95, .9); N = n(2.2); y = np.zeros(N); y[:len(v)] += v * (1 + .7 * np.sin(2 * np.pi * 11 * np.arange(len(v)) / R)); bolle(y, .1, 1.9, 44, .45, 130, 520)
+    for q in np.sort(rg.uniform(.3, 1.9, 9)): colpo(y, q, .015, 900, 4200, .35)
+    return stanza(np.tanh(y * 1.2), .8, .2)
+def spina():
+    """Niente gola, niente voce: vertebre che battono in fila e un soffio."""
+    N = n(1.7); t = np.arange(N) / R; y = .22 * norma(rumore(N, 500, 3200, 1) * lento(N, 20, .5)) * np.interp(t, [0, .4, 1.2, 1.7], [0, 1, .6, 0]); q = .06
+    while q < 1.45: k = .5 + .5 * np.sin(q * 5.2); colpo(y, q, .016, 1000 + 900 * k, 6200, .35 + .55 * k); tonfo(y, q, 240 + 120 * k, .028, .35); q += .085 - .05 * k
+    return stanza(y, .6, .2)
 
 if __name__ == "__main__":
+    if "infezione" in sys.argv:   # solo quelli della v0.96
+        for i, k in enumerate((1., .9, 1.12)): salva(f"tosse_{i + 1}", tosse(k), -17.)
+        for nome, y, media in (("schiude", schiude(), -17.), ("frusta", frusta(), -18.), ("spore", spore(), -19.), ("cieco", cieco(), -22.), ("ospite", ospite_(), -21.), ("spina", spina(), -22.)): salva("morti_" + nome, y, media)
+        sys.exit()
     if "nuovi" in sys.argv:   # solo quelli della v0.91: rifare gli altri li cambierebbe
         for k in range(3): salva(f"morti_ruote_{k + 1}", ruota(k), -30.)
         for nome, y, media in (("gratta", gratta(), -21.), ("carica", carica(), -17.), ("travolge", travolge(), -16.), ("schianto", schianto(), -16.), ("presa", presa(), -17.), ("vampa", vampa(), -21.), ("brace", brace(), -23.), ("fiato", fiato(), -27.)): salva("morti_" + nome, y, media)

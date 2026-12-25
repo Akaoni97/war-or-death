@@ -86,7 +86,25 @@ def bruciato(t):   # carbone, brace negli occhi, la testa in fiamme
     t.p((255, 96, 36), (9, 40), (5, 24), (13, 27), (13, 8), (23, 17), (30, 0), (38, 14), (48, 4), (50, 21), (59, 17), (55, 42)); t.p((255, 196, 72), (15, 38), (14, 26), (20, 29), (22, 16), (29, 22), (33, 10), (39, 23), (46, 16), (46, 30), (51, 28), (49, 40))
     testa(t, 32, 38, 17, 18, (92, 62, 96), (58, 34, 66)); t.occhi(32, 36, 6, (255, 176, 56), .6, 8.6); t.bocca(33, 51, 9, 4); t.l((255, 130, 48), 1.8, (21, 47), (25, 43), (23, 39)); t.l((255, 130, 48), 1.8, (38, 25), (42, 28), (41, 31)); t.l((255, 130, 48), 1.6, (29, 26), (26, 29))
 
+def ospite(t):   # il gozzo piu grande della testa, con la spina sotto la pelle
+    testa(t, 23, 25, 14, 17); t.occhi(23, 24, 4.4, OCCHIO, 1, 6.6); t.bocca(22, 38, 6.5, 3.6); t.o(OMBRA, 43, 40, 19); t.o(ROSA, 43, 39, 17.5); t.l((176, 40, 96), 2.6, (33, 47), (40, 51), (49, 49), (55, 41), (52, 31), (44, 28), (37, 33), (38, 41), (44, 43))
+    for x, y in ((33, 47), (41, 51), (50, 48), (55, 40), (51, 31), (43, 28), (37, 34)): t.o((255, 214, 226), x, y, 2.3)
+def ospite_aperto(t):   # niente testa: la spina a esse e l'uncino
+    t.p(OMBRA, (8, 62), (12, 50), (24, 45), (40, 45), (52, 50), (56, 62))
+    for q in (((21, 48), (12, 41), (9, 30)), ((43, 48), (52, 41), (55, 31))): t.l(DENTI, 3.4, *q)
+    t.o((150, 20, 48), 32, 48, 12, 6); P = [(32, 48), (28, 40), (26, 32), (29, 24), (36, 19), (43, 18)]; t.l((214, 40, 72), 7, *P)
+    for x, y in P: t.o(DENTI, x, y, 4.2)
+    t.p(DENTI, (41, 11), (56, 14), (61, 27), (57, 40), (54, 28), (47, 23), (41, 24))
+def cieco(t):   # funghi al posto degli occhi, testa inclinata
+    testa(t, 32, 36, 16, 19); t.o((120, 90, 30), 24, 33, 5); t.o((120, 90, 30), 40, 33, 5); t.bocca(32, 51, 7.5, 4.2); CR, CA = (252, 236, 190), (222, 142, 62)
+    for x, y, r, c, a in ((25, 14, 11, CA, 24), (43, 13, 9, CA, 22), (22, 29, 9, CR, 33), (42, 28, 9.5, CR, 33), (53, 23, 6, CA, 30)): t.l((226, 206, 160), r * .42, (x, y + r * .3), ((x + 32) / 2, a + r * .6)); t.d.pieslice([(x - r) * K, (y - r * .8) * K, (x + r) * K, (y + r * .9) * K], 180, 360, fill=c); t.o(BUIO, x, y + r * .06, r * .82, r * .12)
+def sporoso(t):   # la gobba di vesce, e la polvere
+    CR, SC = (250, 236, 196), (150, 112, 60)
+    for x, y, r in ((18, 24, 13), (46, 22, 14), (32, 13, 11), (54, 38, 8), (10, 40, 8)): t.o((206, 180, 124), x, y, r + 1.2); t.o(CR, x - .6, y - .8, r); t.o(SC, x, y - r * .62, r * .24, r * .16)
+    testa(t, 32, 42, 13, 16); t.occhi(32, 40, 4.2, OCCHIO, .8, 6.2); t.bocca(32, 53, 6, 3.2)
+    for x, y in ((6, 12), (59, 8), (60, 54), (5, 56), (32, 1.8)): t.o(CR, x, y, 1.9)
+
 
 if __name__ == "__main__":
     dove = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "interfaccia", "icone_morti"); os.makedirs(dove, exist_ok=True)
-    for f in (vagante, corridore, urlatore, cane, strisciante, bestione, vomitatore, gonfio, corazzato, macellaio, vedova, infetto, carrellista, finto, bruciato): t = Tela(); f(t); t.salva(f.__name__, dove)
+    for f in (vagante, corridore, urlatore, cane, strisciante, bestione, vomitatore, gonfio, corazzato, macellaio, vedova, infetto, carrellista, finto, bruciato, ospite, ospite_aperto, cieco, sporoso): t = Tela(); f(t); t.salva(f.__name__, dove)

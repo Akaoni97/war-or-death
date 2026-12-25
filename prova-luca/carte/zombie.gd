@@ -3,8 +3,8 @@ class_name Zombie
 ## I mestieri dei morti (acido, gancio, scoppio...) in bestiario.gd e battaglia_orda.gd.
 ## In DeathMatch vince chi vede prima. Qui campa chi fa meno rumore e sa quando smettere di sparare.
 
-## I primi tre sono della v0.67, gli altri della v0.71 e, gli ultimi tre, della v0.94 (mosse e numeri in Bestiario). I nuovi si aggiungono in fondo.
-enum Tipo { VAGANTE, CORRIDORE, URLATORE, CANE, STRISCIANTE, BESTIONE, VOMITATORE, GONFIO, CORAZZATO, MACELLAIO, VEDOVA, CARRELLISTA, FINTO, BRUCIATO }
+## I primi tre sono della v0.67, gli altri della v0.71, dal Carrellista della v0.94, dall'Ospite della v0.96 (mosse e numeri in Bestiario). I nuovi si aggiungono in fondo.
+enum Tipo { VAGANTE, CORRIDORE, URLATORE, CANE, STRISCIANTE, BESTIONE, VOMITATORE, GONFIO, CORAZZATO, MACELLAIO, VEDOVA, CARRELLISTA, FINTO, BRUCIATO, OSPITE, CIECO, SPOROSO }
 ## passo: caselle per azione. morso: danno. baccano: camminando si fa sentire. mira: punti in meno a chi gli spara (sotto zero: in piu, e grosso). boss: uno alla volta.
 const TIPI := {
 	Tipo.VAGANTE: {nome = "Vagante", vita = 3, passo = 2, morso = 2, baccano = false, dice = "lento, ma arriva in branco"},
@@ -20,7 +20,10 @@ const TIPI := {
 	Tipo.VEDOVA: {nome = "Vedova", vita = 6, passo = 2, morso = 2, baccano = false, boss = true, dice = "rialza i cadaveri che nessuno ha frugato"},
 	Tipo.CARRELLISTA: {nome = "Carrellista", vita = 3, passo = 3, morso = 1, baccano = true, dice = "se ti ha in linea prende la rincorsa e al turno dopo ti travolge: spostati di lato. Se sbatte resta stordito"},
 	Tipo.FINTO: {nome = "Finto morto", vita = 3, passo = 2, morso = 2, baccano = false, dice = "cade e fa finta: chi lo fruga ci rimette le gambe. Prima una coltellata"},   # finche non si scopre si vede un Vagante (UnitaZombie.aspetto): stessi numeri
-	Tipo.BRUCIATO: {nome = "Bruciato", vita = 5, passo = 3, morso = 1, baccano = true, dice = "lascia fuoco dove passa e addosso a chi morde. Perde 1 vita a turno: a volte conviene scappare"}}
+	Tipo.BRUCIATO: {nome = "Bruciato", vita = 5, passo = 3, morso = 1, baccano = true, dice = "lascia fuoco dove passa e addosso a chi morde. Perde 1 vita a turno: a volte conviene scappare"},
+	Tipo.OSPITE: {nome = "Ospite", vita = 3, passo = 2, morso = 2, baccano = false, dice = "ha qualcosa nel collo: se lo uccidi, esce. Fallo da lontano, o col fuoco"},
+	Tipo.CIECO: {nome = "Cieco", vita = 4, passo = 3, morso = 4, baccano = false, dice = "non ti vede, ti sente: chi sta fermo e zitto non viene morso. Usa il coltello"},
+	Tipo.SPOROSO: {nome = "Sporoso", vita = 2, passo = 2, morso = 1, baccano = false, dice = "quando cade lascia una nube che fa tossire: abbattilo da lontano, o col fuoco"}}
 
 # --- la notte
 const ROUND_USCITA := 15       # round da resistere; poi si apre l'uscita

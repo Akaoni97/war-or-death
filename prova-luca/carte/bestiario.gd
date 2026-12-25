@@ -43,6 +43,19 @@ const FINTO_TASCHE := {colpi = 4, benda = 1, disinfettante = 0, stecca = 0}   # 
 const CONSUMA := 1             # vita che perde a ogni suo turno
 const SCIA := 2                # turni di squadra che brucia dove passa: tutto il vostro prossimo turno
 const BRUCIATO_A_TERRA := 4    # lo stesso, dove cade
+# --- ospite: ucciso, torna subito in piedi senza testa. Bruciato no
+const OSPITE_VITA := 2         # con quanta vita
+const FRUSTA := 2              # caselle, senza muri o vetri in mezzo. Al posto del morso
+const FRUSTA_DANNO := 1        # e apre un taglio: sanguina, ma non infetta
+const OSPITE_DICE := "senza testa, ma frusta a 2 caselle: tenetevi lontani, ha poca vita"
+# --- cieco: gli serve un rumore. Quello di chi non sta fermo, e gli spari come tutti
+const CIECO_PASSI := 5         # caselle: fin dove sente uno che cammina, anche una volta sola. Con gli stivali buoni no
+const CIECO_TENTONI := 3       # senza rumori gira a caso, fin qui da qualcuno
+# --- sporoso: la nube che lascia, 3x3. Il fuoco la mangia
+const SPORE := 2               # round che resta in aria
+const SPORE_MIRA := 20         # punti in meno a chi spara da li dentro
+const SENTE_TOSSE := 6         # chi ci finisce il turno tossisce: fin dove lo sentono
+const TOSSE_ALLARME := 1
 # --- boss: uno prima, uno dopo, in ordine a caso
 const BOSS: Array[Zombie.Tipo] = [Zombie.Tipo.MACELLAIO, Zombie.Tipo.VEDOVA]
 const BOSS_ROUND: Array[int] = [6, 12]

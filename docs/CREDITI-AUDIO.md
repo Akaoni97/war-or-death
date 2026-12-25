@@ -313,3 +313,7 @@ SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui s
 ## Morti nuovi 25/12/2026 (v0.94)
 
 `morti_ruote_1..3`, `morti_gratta`, `morti_carica`, `morti_travolge`, `morti_schianto` (Carrellista), `morti_presa`, `morti_fiato` (Finto morto), `morti_vampa`, `morti_brace` (Bruciato): creati da zero con `prova-luca/strumenti/suoni_morti.py`, nessun campione esterno.
+
+## Morti nuovi 25/12/2026 (v0.96)
+
+`morti_ospite`, `morti_schiude`, `morti_spina`, `morti_frusta` (Ospite), `morti_cieco` (Cieco), `morti_spore` (Sporoso) e la tosse dei soldati, `tosse_1..3`: creati da zero con `suoni_morti.py CARTELLA infezione`, nessun campione esterno.

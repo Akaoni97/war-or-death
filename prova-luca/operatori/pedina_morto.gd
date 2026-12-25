@@ -9,13 +9,13 @@ const ANELLO := Color(0.44, 0.20, 0.68)      # il cerchiolino a terra: spento, n
 const CAPO := Color(0.66, 0.26, 0.92)         # i boss
 ## I modelli di ogni razza. Chi ne ha piu d'uno prende faccia e vestiti da UnitaZombie.persona.
 const GENTE: Array[String] = ["vagante_commesso", "vagante_cliente", "vagante_operaio", "vagante_nonno", "vagante_ragazzo", "vagante_guardia"]
-const FILE := {T.VAGANTE: GENTE, T.CORRIDORE: ["corridore", "corridore_donna"], T.URLATORE: ["urlatore"], T.CANE: ["cane"], T.STRISCIANTE: GENTE, T.BESTIONE: ["bestione"], T.VOMITATORE: ["vomitatore"], T.GONFIO: ["gonfio"], T.CORAZZATO: ["corazzato"], T.MACELLAIO: ["macellaio"], T.VEDOVA: ["vedova"], T.CARRELLISTA: ["carrellista"], T.FINTO: GENTE, T.BRUCIATO: ["bruciato"]}
+const FILE := {T.VAGANTE: GENTE, T.CORRIDORE: ["corridore", "corridore_donna"], T.URLATORE: ["urlatore"], T.CANE: ["cane"], T.STRISCIANTE: GENTE, T.BESTIONE: ["bestione"], T.VOMITATORE: ["vomitatore"], T.GONFIO: ["gonfio"], T.CORAZZATO: ["corazzato"], T.MACELLAIO: ["macellaio"], T.VEDOVA: ["vedova"], T.CARRELLISTA: ["carrellista"], T.FINTO: GENTE, T.BRUCIATO: ["bruciato"], T.OSPITE: ["ospite"], T.CIECO: ["cieco"], T.SPOROSO: ["sporoso"]}
 const ANDATURE := {T.CORRIDORE: T.CORRIDORE, T.CANE: T.CORRIDORE, T.URLATORE: T.URLATORE, T.VEDOVA: T.URLATORE}
-const GRANDE := {T.VAGANTE: 1.03, T.CORRIDORE: 0.97, T.URLATORE: 1.0, T.CANE: 1.06, T.STRISCIANTE: 1.0, T.BESTIONE: 1.24, T.VOMITATORE: 1.02, T.GONFIO: 1.10, T.CORAZZATO: 1.05, T.MACELLAIO: 1.30, T.VEDOVA: 1.16, T.CARRELLISTA: 1.04, T.FINTO: 1.03, T.BRUCIATO: 1.05}
+const GRANDE := {T.VAGANTE: 1.03, T.CORRIDORE: 0.97, T.URLATORE: 1.0, T.CANE: 1.06, T.STRISCIANTE: 1.0, T.BESTIONE: 1.24, T.VOMITATORE: 1.02, T.GONFIO: 1.10, T.CORAZZATO: 1.05, T.MACELLAIO: 1.30, T.VEDOVA: 1.16, T.CARRELLISTA: 1.04, T.FINTO: 1.03, T.BRUCIATO: 1.05, T.OSPITE: 1.05, T.CIECO: 1.07, T.SPOROSO: 1.03}
 ## Secondi per casella.
-const PASSI := {T.VAGANTE: 0.40, T.CORRIDORE: 0.17, T.URLATORE: 0.30, T.CANE: 0.13, T.STRISCIANTE: 0.66, T.BESTIONE: 0.62, T.VOMITATORE: 0.42, T.GONFIO: 0.46, T.CORAZZATO: 0.40, T.MACELLAIO: 0.46, T.VEDOVA: 0.42, T.CARRELLISTA: 0.30, T.FINTO: 0.40, T.BRUCIATO: 0.27}
-const SGUARDI := {T.CORRIDORE: Color(1.0, 0.26, 0.40), T.URLATORE: Color(0.72, 0.90, 1.0), T.CANE: Color(1.0, 0.26, 0.40), T.VOMITATORE: Color(0.55, 1.0, 0.20), T.GONFIO: Color(1.0, 0.55, 0.12), T.MACELLAIO: Color(1.0, 0.25, 0.75), T.VEDOVA: Color(1.0, 0.25, 0.75), T.BRUCIATO: Color(1.0, 0.58, 0.16)}
-const ALTEZZA := {T.CANE: 1.06, T.STRISCIANTE: 0.78, T.BESTIONE: 1.74, T.MACELLAIO: 1.86, T.VEDOVA: 1.72, T.VOMITATORE: 1.66, T.BRUCIATO: 1.78}
+const PASSI := {T.VAGANTE: 0.40, T.CORRIDORE: 0.17, T.URLATORE: 0.30, T.CANE: 0.13, T.STRISCIANTE: 0.66, T.BESTIONE: 0.62, T.VOMITATORE: 0.42, T.GONFIO: 0.46, T.CORAZZATO: 0.40, T.MACELLAIO: 0.46, T.VEDOVA: 0.42, T.CARRELLISTA: 0.30, T.FINTO: 0.40, T.BRUCIATO: 0.27, T.OSPITE: 0.38, T.CIECO: 0.36, T.SPOROSO: 0.44}
+const SGUARDI := {T.CORRIDORE: Color(1.0, 0.26, 0.40), T.URLATORE: Color(0.72, 0.90, 1.0), T.CANE: Color(1.0, 0.26, 0.40), T.VOMITATORE: Color(0.55, 1.0, 0.20), T.GONFIO: Color(1.0, 0.55, 0.12), T.MACELLAIO: Color(1.0, 0.25, 0.75), T.VEDOVA: Color(1.0, 0.25, 0.75), T.BRUCIATO: Color(1.0, 0.58, 0.16), T.SPOROSO: Color(0.95, 0.90, 0.62)}
+const ALTEZZA := {T.CANE: 1.06, T.STRISCIANTE: 0.78, T.BESTIONE: 1.74, T.MACELLAIO: 1.86, T.VEDOVA: 1.72, T.VOMITATORE: 1.66, T.BRUCIATO: 1.78, T.OSPITE: 1.66, T.CIECO: 1.80}
 const VOMITO := 0.44     # da vomita() a quando esce
 const GANCIO := 0.34     # da aggancia() a quando la catena parte
 const EVOCA := 0.95      # da evoca() a quando i corpi si muovono

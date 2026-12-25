@@ -1,4 +1,4 @@
-extends "res://partita/partita_razze.gd"
+extends "res://partita/partita_infezione.gd"
 ## SOPRAVVIVENZA A ORDE (scelte di Luca, 25/12/2026), la schermata: conto delle orde, pausa, cassa, giubbotti, gadget e uscita.
 ## Regole: BattagliaOndate, numeri: Ondate. In alto a destra: AvvisoOrde. Accanto allo zaino: TascaOndate. Sulla mappa: GadgetVista.
 

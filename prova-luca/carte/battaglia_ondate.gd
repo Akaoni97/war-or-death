@@ -1,6 +1,6 @@
 class_name BattagliaOndate
-extends BattagliaRazze
-## SOPRAVVIVENZA A ORDE: BattagliaRazze (tutti i morti e i loro mestieri) con i morti che arrivano a ondate contate, la pausa, la cassa, i giubbotti e i gadget. Numeri in Ondate.
+extends BattagliaInfezione
+## SOPRAVVIVENZA A ORDE: BattagliaInfezione (tutti i morti e i loro mestieri) con i morti che arrivano a ondate contate, la pausa, la cassa, i giubbotti e i gadget. Numeri in Ondate.
 ##
 ## Azioni nuove:
 ##   {type = "gadget", unit, quale, to}   Ondate.Gadget. La sveglia e la torretta costano 1 azione, l'adrenalina niente
@@ -66,7 +66,7 @@ func _fanne_entrare(quanti: int, ev: Array[Dictionary]) -> void:
 	for i in mini(quanti, in_arrivo.size()):
 		var t: Zombie.Tipo = in_arrivo.pop_front()
 		if not _entra(t): in_arrivo.append(t); break
-	for i in range(prima, units.size()): units[i].start_turn(); (units[i] as UnitaZombie).meta = _il_piu_vicino(units[i].cell)
+	for i in range(prima, units.size()): units[i].start_turn(); (units[i] as UnitaZombie).meta = _meta_di(units[i] as UnitaZombie)
 	if in_arrivo.is_empty(): while _capi_ora > 0: _capi_ora -= 1; _arriva_il_capo(ev)
 	_fermi = true
 
@@ -75,6 +75,10 @@ func _il_piu_vicino(c: Vector2i) -> Vector2i:
 	var meglio := NESSUNA; var meno := 1 << 30
 	for u in living(0): var d := (u.cell - c).length_squared(); if d < meno: meno = d; meglio = u.cell
 	return meglio
+
+
+## Dritto dai soldati. Il cieco non sa dove sono: gira li attorno.
+func _meta_di(z: UnitaZombie) -> Vector2i: return a_tentoni(z) if cieco(z) else _il_piu_vicino(z.cell)
 
 
 ## Solo dai lati di quest'orda, se c'e posto, e dai punti piu vicini alla squadra: niente mezz'ora di passeggiata.
@@ -140,7 +144,7 @@ func _tocca_ai_morti(piena: bool, ev: Array[Dictionary]) -> void:
 		Fase.FUGA:
 			for i in Ondate.FUGA[0]: in_arrivo.append(Zombie.Tipo.VAGANTE if i < Ondate.FUGA[1] else Zombie.Tipo.CORRIDORE)
 			_fanne_entrare(in_arrivo.size(), ev)
-	for z: UnitaZombie in living(1): if z.meta == NESSUNA or rimasti() <= Ondate.POCHI: z.meta = _il_piu_vicino(z.cell)
+	for z: UnitaZombie in living(1): if z.meta == NESSUNA or (rimasti() <= Ondate.POCHI and not cieco(z)): z.meta = _meta_di(z)
 	_sparano_le_torrette(ev)
 	for c: Vector2i in sveglie.keys():
 		sveglie[c] -= 1

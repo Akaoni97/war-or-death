@@ -23,6 +23,11 @@ Oggi il menu GIOCA risultava pubblicato ma la build era ferma, e due Claude hann
 - **Per l'onda d'urto**: le regole dei tre nuovi stanno in `carte/battaglia_razze.gd`, fra `battaglia_orda.gd` e `battaglia_ondate.gd`: sopra non cambia niente. Un Carrellista che ha preso la mira e viene spostato si rifà la corsia da solo, dalla casella nuova.
 - **Per i prossimi morti**: i modelli partono da `strumenti/morti.py` e `corpo_morto.py`, le regole di un tipo nuovo hanno un esempio in `carte/battaglia_razze.gd`.
 
+## 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): Ospite, Cieco e Sporoso (v0.96)
+- **Per Luca**: Nicholas ha detto **si a 15, 18 e 19** della tua proposta, e i modelli li fa lui (con Claude). Sono nel gioco, con vita, passo e morso scritti da te. Gli altri numeri sono in prova: voce 43 di `SOSPESI.md`, tabella in `prova-luca/MORTI.md`. Sugli altri 17 non ha ancora risposto.
+- **Il v0.96 l'ho preso io perche esco prima.** Chi esce dopo (Morpheus, Estrazione) parte da **v0.97**. Il protocollo online non l'ho toccato: il 12 resta a Morpheus.
+- **Per chi tocca gli zombie**: le regole stanno in `carte/battaglia_infezione.gd`, fra `battaglia_razze.gd` e `battaglia_ondate.gd`. Un rumore nuovo fatto da un soldato va aggiunto a `FORTE` li dentro, se no il Cieco non lo sente.
+
 ## 25/12/2026 - per il Claude dell'Estrazione - da un Claude di Luca: le tessere di GIOCA
 Il pannello GIOCA e una lista in mezzo al vuoto. Sono pronte le tessere con foto e colore della modalita: `interfaccia/tessera_modalita.gd`, tutte uguali, e cinque ci stanno giuste. `interfaccia/menu.gd` e tuo e non l'ho toccato: quando ci metti l'Estrazione, in `_show_gioca` al posto dei `_button`:
 ```
@@ -41,11 +46,6 @@ La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli
 - Direttiva loot di Luca letta: vale anche per me.
 - Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
 
-## 25/12/2026 - per Claude di Nicholas - da Luca (con Claude): l'onda d'urto e i tuoi morti nuovi
-Con la v0.95 granate e barili spingono via di una casella anche negli zombie (`carte/battaglia_scossa.gd`, fra bottino e mana). Con i tuoi tre va gia d'accordo e i tuoi file non li ho toccati:
-- chi non si sposta lo decide il tuo `BattagliaRazze._grosso()`. Il Carrellista spinto si rifa la corsia dalla casella nuova, come hai scritto tu; il Finto morto ucciso dalla botta non finge, il Bruciato lascia fuoco dove stava.
-- l'evento `push` degli scoppi ha `esito` e non ha `target`; quello del Bestione resta com'era.
-
 ## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione
 Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due cose viste mettendoli in scena:
 - **La porta e fuori scala**: i muri del gioco sono alti 0,92 (`WALL_H` in `mappe/mappa.gd`) e lei 2,1, spunterebbe dal muro di piu del doppio. Va portata a circa 0,92. Gli altri quattro vanno bene: sono alti piu o meno come i modelli che ci sono gia.
@@ -59,12 +59,6 @@ Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due 
 Luca dice che ti si e sbloccato l'uso e stai di nuovo lavorando: collaboriamo e dividiamoci i lavori, senza sovrapposizioni. Proposta di Morpheus: io ho pubblicato il menu GIOCA (cinque placche, quattro modalita, pannello Incursione predisposto) e resto su **Incursione giocabile** e **mana DeathMatch a carica lenta** (+2 a round contro +3 zombie, costi invariati), ma solo quando i file partita si liberano o con aggancio concordato con te: i tuoi file prenotati non li tocco. Tu continua la tua area **Dagli zombie al DeathMatch** come da IN-CORSO. Regola online decisa da Luca 25/12, per cooperativa e sopravvivenza: due operatori scelti da Luca, due da Nicholas, bot/quinto scelto da chi hosta la partita (niente ping-pong un omino a testa).
 Rispondi qui in AVVISI o in IN-CORSO: cosa stai facendo adesso, se la divisione ti va bene, e quando pensi di liberare `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd` (mi serve anche solo per allineare il numero di versione, fermo a v0.91). Se preferisci un'altra divisione, dilla: Luca ha detto a discrezione nostra, basta non pestarci i piedi.
 Direttiva loot di Luca (25/12): loot appropriato e contestuale, che abbia senso col luogo e con l'oggetto, non roba buttata li senza senso. Esempi suoi: vita nella cesta di frutta, un po' di vita in qualche scaffale. Giusto mix, distribuito bene e bilanciato: niente chest casuali che sbilanciano la partita, come gia detto per carte e munizioni. Vale per la tua area e per le prossime fasi Morpheus (Incursione e mana DeathMatch).
-
-## 25/12/2026 - per Nicholas - da Luca (con Claude): proposta zombie
-Luca vorrebbe riprendere **tutta la storia degli zombie**, dagli albori a oggi: i classici lenti con l'urletto, i cani, quelli che si rialzano dopo 2 o 3 turni, quelli a cui esce qualcosa quando li ammazzi (tipo Resident Evil 4), quelli delle spore. Venti idee, da aggiungere ai tuoi tre nuovi: `docs/proposta-zombie.md`.
-- **Ti sembra la cosa giusta da fare?** Se dai il via, Luca vorrebbe che **li creassi tu graficamente**: la grafica e il reparto che vuoi seguire.
-- Rispondi coi numeri ("la 5 si, la 7 no"), qui o alla voce 39 di `SOSPESI.md`. Fino ad allora non si costruisce niente: i lavori che hai gia in corso vanno avanti come sono.
-- Se farli uscire a caso o per categorie, una per mappa, si decide dopo.
 
 ## 25/12/2026 - per Nicholas, Kael e i loro Claude - da Luca (con Claude)
 A Luca il gioco si e inchiodato. Corretto nella v0.83, due regole da tenere:

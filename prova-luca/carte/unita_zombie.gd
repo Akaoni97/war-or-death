@@ -13,6 +13,8 @@ var stordito := false          # ha sbattuto: il prossimo turno lo perde
 var finge := false             # il finto morto sta fra i cadaveri, ma non e morto
 var smascherato := false       # il finto morto si e scoperto: adesso si vede chi e
 var finito := false            # morto sul serio: non puo piu fingere
+var aperto := false            # l'ospite e gia morto una volta: niente testa, frusta
+var arso := false              # morto nel fuoco: non esce niente, ne la cosa ne le spore
 var persona := 0               # chi era da vivo: faccia e vestiti (PedinaMorto.FILE). Non cambia se si spezza o si rialza
 
 
@@ -31,4 +33,4 @@ func start_turn() -> void:
 func aspetto() -> Zombie.Tipo: return Zombie.Tipo.VAGANTE if tipo == Zombie.Tipo.FINTO and not smascherato else tipo
 func nome() -> String: return "Infetto" if era >= 0 else Zombie.TIPI[aspetto()].nome
 func boss() -> bool: return era < 0 and Zombie.TIPI[tipo].get("boss", false)
-func dice() -> String: return Zombie.TIPI[aspetto()].dice if era < 0 else "era dei vostri"
+func dice() -> String: return Bestiario.OSPITE_DICE if aperto else Zombie.TIPI[aspetto()].dice if era < 0 else "era dei vostri"

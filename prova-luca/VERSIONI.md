@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.96 - 25/12/2026 - Tre morti nuovi: Ospite, Cieco, Sporoso
+
+- **Ospite**: lo uccidete e dal collo esce una spina che frusta a due caselle. Col fuoco non esce niente.
+- **Cieco**: non vede, ma sente tutto e morde forte. Fermi e zitti vi passa accanto. Col coltello è sempre di sorpresa.
+- **Sporoso**: quando cade lascia una nube che fa tossire e mirare peggio. Abbattetelo da lontano.
+
+Arrivano dalla quarta orda in poi. Ognuno ha il suo modello, i suoi versi, il suo stemma e la scheda che lo spiega la prima volta. Le idee sono di Luca, scelte da Nicholas. I numeri sono in prova: tabella in `MORTI.md`.
+
 ## v0.95 - 25/12/2026 - Onda d'urto anche negli zombie
 
 - **Granate e barili spingono via di una casella** chi resta in piedi, morti e compagni, come nel DeathMatch.

@@ -1,4 +1,4 @@
-"""I morti con un mestiere, per la Sopravvivenza zombie: Bestione, Vomitatore, Gonfio, Corazzato, Carrellista col suo carrello, Bruciato, i boss Macellaio e Vedova, il Cane, e quello che resta sotto uno Strisciante.
+"""I morti con un mestiere, per la Sopravvivenza zombie: Bestione, Vomitatore, Gonfio, Corazzato, Carrellista col suo carrello, Bruciato, Ospite (con la testa e senza), Cieco, Sporoso, i boss Macellaio e Vedova, il Cane, e quello che resta sotto uno Strisciante.
 Il corpo comune sta in corpo_morto.py. Ognuno si riconosce dalla sagoma vista dall'alto, prima che dal colore.
     python morti.py tutti 1.6     oppure     python morti.py gonfio,cane 1.6     poi bin2res.gd come per gli altri modelli (LEGGIMI.md)"""
 import sys,time
@@ -202,8 +202,96 @@ def budella():
         co.append(tubo(P,[g*(1+.13*np.sin(i*1.35))*(1-.45*(i/n)**4) for i in range(n)],7))
     z.ad_pezzi(co,(.46,.20,.17),r=.18,k=9,h=.003,w=0,sangue=.55);z.ad(U(*[cone(p0+A(np.sin(a)*.130,-.050,np.cos(a)*.100),p0+A(np.sin(a)*.150,-.110-.05*abs(np.sin(a*2.3)),np.cos(a)*.112),.0170,.0035) for a in np.arange(0,6.2,.52)],k=.006),CARNE,.28,0,9,.0036,0,1.2)
     return z.fatto()
+CREMA=(.80,.745,.58)
+def tornio(o,d,prof,lati=15):
+    "forma tornita attorno a d, liscia: prof = [(altezza, raggio)] dal basso in alto"
+    o=A(*o);d=norm(d);f=tubo([o+d*h for h,_ in prof],[q for _,q in prof],lati,su=(.31,.2,.93));B=[];n=len(prof)
+    for i in range(n):
+        a,b=prof[max(i-1,0)],prof[min(i+1,n-1)];dh,dr=b[0]-a[0],b[1]-a[1];l=np.hypot(dh,dr)+1e-9
+        for j in range(lati): v=f[1][i*lati+j]-(o+d*prof[i][0]);B.append(norm(v)*dh/l-d*dr/l)
+    return f[0],f[1],f[2],np.array(B+[-d,d],F)
+def fungo(o,d,gambo,r,piega=.25):
+    "un fungo da o verso d: gambo e cappello, due forme separate"
+    o=A(*o);d=norm(d);u=norm(d+A(0,piega,0));p=o+d*gambo*.55;c=o+d*gambo*.6+u*gambo*.4;g=tubo([o-d*.010,o,p,c+u*r*.2],[r*.30,r*.26,r*.20,r*.26],7)
+    return g,tornio(c,u,[(r*h,r*q) for h,q in((0,.30),(.02,.70),(.05,.96),(.15,1.05),(.30,.98),(.45,.80),(.56,.57),(.63,.31),(.655,.03))])
+def ospite(testa=True):
+    "il direttore: camicia bianca, cravatta, e un collo che ha strappato il colletto. Senza testa: il moncone aperto, le costole che fanno da corolla. Il gozzo e la spina sono modelli a parte"
+    z=Morto(sh=.180,shy=.150,ga=.98,gl=1.,hip=.095,tor=(1.02,1.,1.),hd=(-.060,1.640,.075),hs=.98,gira=(14,0,26),mano=1.05,bac=1.,pelle=(.60,.545,.50),seme=151,collo=1.25);c=z.chs;n=z.nk;CA=(.66,.67,.66);RO=(.40,.055,.075);VI=(.36,.13,.24)
+    if testa:
+        z.testa(lar=.98,mas=.98,giu=.052,storta=.010,lingua=True,scavo=1.3,palpebre=(6,8),iride=(.40,.36,.30),bulbo=(.66,.60,.52),rosso=1.,rughe=1.5);z.collo(imp=1.6);z.chioma(stempiato(.060),(.105,.085,.075),.0065,.35);z.occhiali(lente=(0,1))
+    else:
+        co=disp(U(cone(n+A(0,-.06,-.012),n+A(0,.055,.010),.082,.098),ell(n+A(0,-.030,0),(.105,.060,.085)),k=.02),lambda p:.0035*noise(p,34.),.006);z.osso=CHS;bu=cone(n+A(0,-.02,0),n+A(0,.13,.02),.040,.080)
+        z.ad(cut(co,bu,strappo(n+A(.03,.075,.05),(.050,.036,.040)),strappo(n+A(-.07,.070,-.03),(.040,.034,.040),34.,.013,4.),k=.004),z.pelle,.55,0,4,.0034,.1,1.6);z.ad(cut(grow(co,-.007),bu,k=.004),CARNE,.22,0,9,.0034,0,1.6);z.sporca(n+A(0,.05,.02),(.12,.09,.12),1.,2.6);r_=np.random.default_rng(3);ar=[]
+        for i,a in enumerate(np.radians((8,62,118,176,236,300))):   # la corolla: sei artigli d'osso che si sono aperti
+            d=A(np.sin(a),0,np.cos(a));L=(.19,.15,.20,.17,.21,.16)[i];b=n+d*.066+A(0,.015,0);P=[b+d*L*(.05+.62*np.sin(t*1.75))+A(0,L*(.95*t-.30*t*t*t),0) for t in np.linspace(0,1,8)];ar.append(tubo(P,[.0165,.0170,.0155,.0138,.0115,.0088,.0056,.0010],6,piatto=.62,su=d))
+            z.ad_pezzi([tubo([P[0]-A(0,.02,0),P[0],P[1],P[2]],[.021,.023,.021,.012],6)],CARNE,r=.2,k=9,h=.003,w=0)
+        z.ad_pezzi(ar,(.80,.72,.55),r=.32,k=0,h=.002,w=.5,sangue=.30)
+        li=[tubo([n+A(np.sin(a)*.085,.045,np.cos(a)*.080)+A(np.sin(a)*q*.045,-L*q*q,np.cos(a)*q*.045) for q in np.linspace(0,1,6)],[.018,.016,.013,.010,.007,.001],5,piatto=.35,su=(np.sin(a),.1,np.cos(a))) for a,L in((.5,.12),(1.9,.17),(3.6,.13),(4.7,.19),(5.6,.10))];z.ad_pezzi(li,z.pelle,r=.5,k=4,h=.003,w=0)
+    z.tinta(n+A(0,.0,.02),(.12,.12,.12),VI,.50);z.braccia(imp=1.2);z.mani(1,.8);z.mani(-1,.9);z.sporca(c+A(0,.10,.13),(.11,.09,.09),1.,2.8);z.sporca(z.shR,(.09,.08,.09),.8,2.);z.sporca(z.kL+A(0,.05,.05),(.06,.09,.06),.6,2.)
+    z.calzoni((.165,.17,.195),1.,.062,cinta=(.10,.07,.05));g=z.tessuto(U(grow(z.torace,.009),z.manica(1,1.72,1.02,largo=.005),z.manica(-1,1.20,1.02,3.,largo=.005),k=.02),.0052,6.);g=orlo(g,z.pel[1]-.020,.030);g=z.scollo(g,.030,.130,.026);z.veste(g,CA,imp=1.4);z.bottoni(g,[(.002,1.275-.068*i) for i in range(4)],(.80,.79,.74),.0060)
+    for x,L,s_ in((.040,.30,.020),(-.026,.37,-.025)):   # il nodo ha ceduto: la cravatta pende slacciata
+        P=[(x*(1.25-.4*t)+s_*t,1.415-L*t,.5) for t in np.linspace(0,1,7)];z.veste(nastro_su(U(g,z.cono(.012),k=.01),P,(0,0,-1),.040,.0085,.0050),RO,2,1.6,.0030,z.pb,tagli=False)
+    pl=[g_ for g_ in (z.su(.090,1.30,sd=g),)];m=normale(g,pl[0]);z.ad_pezzi([scatola(pl[0]+m*.005,(.030,.012,.0022),basis(m))],(.70,.60,.26),r=.3,m=.7,k=0,h=.002,w=.3,osso=CHS)
+    for l in(1,-1): z.scarpa(l,(.085,.060,.045),(.03,.03,.03),'classica',1.02)
+    return z.fatto()
+def gola():
+    "il gozzo dell'Ospite, visto a parte perche pulsa: sotto la pelle si vede la spina arrotolata. Sta dove sta nel corpo"
+    z=Morto(hd=(-.060,1.640,.075),hs=.98,gira=(14,0,26),pelle=(.60,.39,.36),seme=152);n=z.nk;z.s=[];z.osso=CHS;C=n+A(.042,.050,.035);go=U(ell(C,(.112,.104,.108)),ell(n+A(-.055,.020,.045),(.070,.066,.070)),ell(n+A(.02,.02,-.055),(.085,.078,.066)),k=.035)
+    sp=[]
+    for t in np.linspace(0,1,17): a=-1.1+t*6.6;q=.098-.052*t;d=norm(A(np.sin(a)*q*1.1+.35*.05,.066-.02*t+np.cos(a)*q*.8,.085+.010*np.sin(a)));sp.append(ell(posa(go,C+d*.35,-d,-.008),(.0205-.006*t,)*3))
+    go=U(go,*sp,k=.012);go=disp(go,lambda p:.0022*noise(p,40.),.004);[z.tinta(C+A(*o),(.055,.060,.055),q,.70) for o,q in(((.07,.05,.05),(.44,.13,.24)),((-.03,-.05,.09),(.40,.12,.20)),((.02,.09,.0),(.72,.52,.36)),((.09,-.04,-.02),(.36,.12,.26)))]
+    z.sporca(C+A(-.03,-.08,.07),(.06,.05,.06),.8,1.6);z.ad(go,z.pelle,.28,0,4,.0040,0,1.9);z.bolle(C,(.115,.110,.105),9,5,go,(.007,.014),(.2,.3,.9),(.70,.50,.30),CHS)
+    return z.fatto()
+def vertebra():
+    "un anello della spina che esce dal collo: in gioco se ne mettono tanti in fila. Asse y, le punte verso -z"
+    z=Morto(seme=6);z.s=[];z.osso=CHS;OS=(.80,.72,.55);z.sporca((0,-.012,0),(.03,.012,.03),.7,1.)
+    z.ad_pezzi([tubo([A(0,y,0) for y in(-.0225,-.017,-.006,.006,.017,.0225)],[.0250,.0300,.0225,.0225,.0300,.0250],9,su=(.2,.1,1)),tubo([A(0,.004,-.012),A(0,.000,-.042),A(0,-.016,-.074)],[.0125,.0085,.0008],5)]+[tubo([A(x*.012,0,-.004),A(x*.042,.003,-.012),A(x*.058,.014,-.018)],[.0105,.0068,.0008],5) for x in(1,-1)],OS,r=.34,k=0,h=.0024,w=.5)
+    z.ad_pezzi([tubo([A(x,-.032,zz),A(x*1.12,0,zz*1.12),A(x,.032,zz)],[.0085,.0125,.0085],6) for x,zz in((.020,.016),(-.020,.016),(.0,.027),(.024,-.010),(-.024,-.010))],CARNE,r=.2,k=9,h=.0024,w=0,sangue=0);return z.fatto()
+def uncino():
+    "la punta della spina: una lama d'osso ricurva. La base in basso, y in avanti, il taglio verso z"
+    z=Morto(seme=7);z.s=[];z.osso=CHS;z.sporca((0,.16,.03),(.05,.07,.06),.9,1.);P=[A(0,.215*np.sin(t*1.25),.020+.165*t*t*t-.045*np.sin(t*3.1)) for t in np.linspace(0,1,12)]
+    z.ad_pezzi([tubo(P,[.024,.031,.034,.033,.031,.028,.0245,.021,.0165,.012,.0065,.0006],8,piatto=.40,su=(1,0,0)),tubo([A(0,.055,-.015),A(0,.060,-.055),A(0,.030,-.085)],[.013,.008,.0006],5),tubo([A(0,.10,-.02),A(0,.115,-.055),A(0,.095,-.080)],[.011,.007,.0006],5)],(.84,.77,.60),r=.25,k=0,h=.002,w=.6);z.ad_pezzi([tubo([A(x,-.02,.0),A(x*1.2,.03,-.004),A(x*.5,.085,.0)],[.013,.016,.003],6) for x in(.020,-.020)],CARNE,r=.2,k=9,h=.0024,w=0);return z.fatto()
+def cieco():
+    "l'addetto alla frutta e verdura: grembiule verde, e i funghi che gli sono cresciuti dagli occhi e fuori dal cranio"
+    z=Morto(sh=.172,shy=.152,ga=.88,gl=.92,hip=.093,tor=(.94,1.03,.92),hd=(0,1.630,.030),hs=1.02,gira=(2,0,20),mano=1.18,bac=.96,br=(.310,.295),pelle=(.56,.56,.47),seme=161,collo=.94);c=z.chs;VE=(.130,.270,.140);CR=CREMA;BR=(.64,.27,.08)
+    z.testa(lar=.97,mas=.92,giu=.030,storta=-.004,scavo=1.6,zig=1.2,occhi=(0,0),orecchie=(1,1),rosso=.6,rughe=1.4,cranio_rotto=((.046,.098,.010),(.034,.030,.044)));z.collo();z.chioma(lambda p:np.maximum(folti(.012)(p),p[...,0]-.012),(.36,.31,.24),.0065,.30);z.braccia(imp=1.3);z.mani(1,.4,1.8);z.mani(-1,.5,1.8)
+    # i funghi: dagli occhi, a grappolo; dal cranio, piu grandi; qualcuno sul collo e sulla spalla
+    F_=[]
+    for x in(1,-1):
+        o=A(x*.0310,.0125,.0800);q=1.0 if x>0 else .86
+        for d,g,r in(((x*.10,.18,1.),.046,.0300),((x*.62,.46,.80),.034,.0205),((-x*.18,.72,.75),.036,.0175),((x*.45,-.38,.85),.030,.0165),((x*.95,.02,.55),.026,.0130),((-x*.22,-.30,.95),.026,.0115)): F_.append(fungo(o,d,g*q*1.25,r*q*1.42))
+    for p,d,g,r in(((.046,.100,.010),(.40,1.,.10),.052,.0440),((.062,.080,-.022),(1.,.62,-.25),.044,.0330),((.030,.118,-.030),(.05,1.,-.55),.040,.0300),((.062,.078,.040),(.95,.50,.62),.036,.0270),((.022,.118,.030),(-.15,1.,.55),.032,.0220),((.076,.050,.004),(1.,.12,.05),.034,.0240),((.070,.052,-.045),(.9,.15,-.6),.030,.0190)): F_.append(fungo(p,d,g*1.45,r*1.72))
+    z.osso=HEAD;z.ad_pezzi([a for a,_ in F_],(.74,.69,.57),z.H,r=.6,k=0,h=.002,w=0,sangue=.25);z.ad_pezzi([b for i,(_,b) in enumerate(F_) if i<12],CR,z.H,r=.36,k=0,h=.002,w=0,sangue=.12);z.ad_pezzi([b for i,(_,b) in enumerate(F_) if i>=12],BR,z.H,r=.32,k=0,h=.002,w=0,sangue=.12)
+    for o in((.031,.012,.075),(-.031,.012,.075),(.046,.098,.010)): z.tinta(z.in_testa(o),(.030,.028,.030),(.40,.36,.22),.75)
+    q=z.calzoni((.235,.215,.18),.96,.060,cinta=(.12,.09,.06));g=z.tessuto(U(grow(z.torace,.009),z.manica(1,.95,.96,largo=.006),z.manica(-1,.88,.96,3.,largo=.006),k=.02),.0050,9.);g=orlo(g,z.pel[1]-.02,.02);g=z.scollo(g,.012,.060,.008);z.veste(g,(.62,.62,.52),14,1.4)
+    pe=grow(U(z.torace,z.bacino,k=.05),.013);z.veste(inter(z.tessuto(pe,.0050,2.),zona(lambda p:np.maximum(np.maximum(p[...,1]-(c[1]+.075),1.035-p[...,1]),np.maximum(np.abs(p[...,0])-.098-.30*np.maximum(0,c[1]-p[...,1]),-p[...,2])))),VE,2,1.5);z.grembiule(VE,U(z.torace,z.bacino,z.gamba(1),z.gamba(-1),k=.04),1.050,.500,lambda v:.155+.030*v,2,.0055,.024,sfila=.03,ph=2.)
+    z.veste(cinghia(pe,[(A(np.sin(a)*.6,1.045,np.cos(a)*.6),(-np.sin(a),0,-np.cos(a))) for a in np.linspace(-np.pi,np.pi,15)],.026,.0085,.004,2),tuple(np.array(VE)*.7),2,1.2,.0032,z.pb,tagli=False)
+    p=z.su(.0,1.215,t=.012);z.ad_pezzi([gettone(p,(0,.1,1),.030,.0030,16)],(.66,.12,.09),r=.4,k=0,h=.002,w=.1,osso=CHS);z.ad_pezzi([tubo([p+A(.004,.026,.003),p+A(.012,.042,.004)],[.004,.002],5)],(.30,.42,.12),r=.5,k=0,h=.002,w=0,osso=CHS)
+    sh=[fungo(posa(U(z.torace,z.braccio(1),k=.03),A(*o)+A(0,.2,0),(0,-1,0),.012),d,g_*1.4,r*1.75) for o,d,g_,r in((z.shL+A(.0,0,-.01),(.35,1.,.1),.040,.0330),(z.shL+A(-.055,0,-.03),(-.1,1.,-.35),.030,.0220),(z.shL+A(.035,0,.035),(.6,.9,.6),.028,.0190),(z.shL+A(-.03,0,.045),(0,.9,.7),.024,.0160))];z.osso=z.pb;z.ad_pezzi([a for a,_ in sh],(.74,.69,.57),r=.6,k=0,h=.002,w=0,sangue=0);z.ad_pezzi([b for _,b in sh],BR,r=.36,k=0,h=.002,w=0,sangue=.1)
+    z.sporca(c+A(.02,.06,.12),(.07,.08,.08),.55,2.4);z.sporca(z.kR+A(0,.0,.05),(.05,.07,.05),.5,2.)
+    for l in(1,-1): z.scarpa(l,(.20,.165,.12),GOMMA,'lavoro',1.02)
+    return z.fatto()
+def sporoso():
+    "la donna delle pulizie: camice celeste, schiena curva sotto un grappolo di vesce chiare, piene di polvere"
+    z=Morto(sh=.166,shy=.142,ga=.92,gl=.92,hip=.098,tor=(.98,1.,1.),hd=(0,1.595,.085),hs=1.0,gira=(8,0,-6),mano=1.0,bac=1.08,pelle=(.60,.585,.475),seme=171,collo=.94);c=z.chs;CE=(.27,.435,.555);BI=(.66,.67,.65)
+    z.testa(lar=.98,mas=.90,giu=.026,storta=.006,scavo=1.1,palpebre=(26,16),iride=(.52,.50,.38),bulbo=(.62,.60,.50),rosso=.6);z.collo();lim=lambda p:np.where(p[...,2]>.018,.070-p[...,1]+.30*(p[...,2]-.05),np.where(p[...,2]>-.02,.020-p[...,1]+1.6*(p[...,2]+.02),-.034-p[...,1]));z.chioma(lim,(.40,.26,.15),.0090,.9,ciuffi=26,lungo=(.02,.05));z.braccia();z.mani(1,.5,guanto=(.66,.50,.10));z.mani(-1,.6,guanto=(.66,.50,.10))
+    z.osso=HEAD;z.ad(z.H(disp(ell((0,.098,-.090),(.040,.036,.036)),lambda p:.0030*np.sin(np.arctan2(p[...,0],p[...,1]-.098)*9+p[...,2]*90),.004)),(.40,.26,.15),.6,0,10,.0026,.1,1.6)
+    z.calzoni((.30,.33,.36),.98,.062,fino=.02);g=z.tessuto(U(grow(z.torace,.010),z.manica(1,1.02,.96,largo=.006),z.manica(-1,.98,.96,3.,largo=.006),k=.02),.0052,5.);g=S(lambda p,q=g:np.maximum(q(p),.99-p[...,1]),g.lo,g.hi);g=cut(z.scollo(g,.012,.070,.010),strappo(c+A(0,.05,-.16),(.135,.150,.085)));z.veste(g,CE,imp=1.4);z.gonna(CE,1.035,.560,(.140,.112),(.225,.205),9,.018,.030,ph=1.2,segue=.80);z.abbottona(g,BI,y1=1.02,w=.026,n=4)
+    p=z.su(-.080,1.285,sd=g);m=normale(g,p);z.ad_pezzi([scatola(p+m*.005,(.028,.018,.0022),basis(m))],(.74,.74,.70),r=.4,k=0,h=.002,w=.1,osso=CHS)
+    # le vesce: una grande gobba e le altre attorno, ognuna col suo foro in cima
+    SA=[((.030,.110,-.205),.150),((-.120,.060,-.165),.112),((.140,-.010,-.150),.100),((-.030,-.090,-.185),.118),((-.070,.215,-.130),.088),((.105,.200,-.110),.078),((.105,-.130,-.135),.070),((-.145,-.070,-.115),.066),((-.165,.165,-.055),.056),((.185,.105,-.060),.052)];z.osso=CHS
+    def pol(p): k=liscio(noise(p,17.)+.6*noise(p,41.),-.25,.55)[:,None];b=liscio(p[:,1],c[1]-.20,c[1]+.26)[:,None];return (np.array((.50,.36,.20),F)*(1-k)+np.array((.80,.73,.55),F)*k)*(.74+.30*b)
+    sa=[disp(ell(c+A(*o),(r,r*.93,r)),lambda p,r=r:.0014*noise(p,60.)+.0022*np.maximum(0,noise(p,26.)),.005) for o,r in SA];z.ad(U(*sa,k=.007),pol,.62,0,4,.0052,0,1.5,sangue=.45)
+    O_=[];SC=[]
+    for (o,r) in SA:
+        o=c+A(*o);d=norm(o-(c+A(0,-.02,.02))+A(0,.10,0));q=o+d*r*.985;O_.append(gettone(q,d,r*.17,.0040,9));SC.append(tubo(cerchio(q+d*.001,d,r*.20,11),r*.055,5,True))
+        for k_ in range(5): e=norm(d+A(*z.r.normal(size=3))*.65);SC.append(gettone(o+e*r*.985,e,r*.065,.0032,6,.4))
+    z.ad_pezzi(O_,(.10,.075,.045),r=.9,k=0,h=.002,w=0,sangue=0);z.ad_pezzi(SC,(.56,.43,.24),r=.8,k=0,h=.002,w=0,sangue=0);z.bolle(c+A(0,.06,-.02),(.19,.16,.13),9,12,U(z.torace,ell(z.shL,(.075,)*3),ell(z.shR,(.075,)*3),k=.03),(.012,.024),(0,.7,-.5),(.70,.60,.40),z.pb)
+    z.sporca(c+A(.02,.08,.12),(.07,.08,.07),.6,2.4);z.gambe_nude(imp=1.,fino=.60) if 0 else None
+    for l in(1,-1): z.scarpa(l,(.60,.60,.58),(.40,.40,.40),'pantofola',.98)
+    return z.fatto()
 from cane_morto import cane
-MESTIERI={'bestione':(bestione,24000),'vomitatore':(vomitatore,22000),'gonfio':(gonfio,23000),'corazzato':(corazzato,23000),'macellaio':(macellaio,28000),'vedova':(vedova,28000),'carrellista':(carrellista,21000),'carrello':(carrello,9000),'bruciato':(bruciato,21000),'budella':(budella,5600),'cane':(cane,18000)}
+MESTIERI={'bestione':(bestione,24000),'vomitatore':(vomitatore,22000),'gonfio':(gonfio,23000),'corazzato':(corazzato,23000),'macellaio':(macellaio,28000),'vedova':(vedova,28000),'carrellista':(carrellista,21000),'carrello':(carrello,9000),'bruciato':(bruciato,21000),'ospite':(ospite,21000),'ospite_aperto':(lambda:ospite(False),21000),'gola':(gola,3600),'vertebra':(vertebra,300),'uncino':(uncino,420),'cieco':(cieco,24000),'sporoso':(sporoso,24000),'budella':(budella,5600),'cane':(cane,18000)}
 if __name__=='__main__':
     q=float(sys.argv[2]) if len(sys.argv)>2 else 1.6
     for n in (MESTIERI if sys.argv[1]=='tutti' else sys.argv[1].split(',')): t=time.time();f,m=MESTIERI[n];s,g=f();build(s,{'m':m},q,'zombie_'+n,giunti=g);print(n,round(time.time()-t),'s',flush=True)
