@@ -128,8 +128,11 @@ func imposta_mappa(nome_mappa: String) -> void:
 		ambiente_avvia()
 
 ## Tutti i colpi di un attacco, al primo: quanti sono e ogni quanti secondi.
-func sparo(ruolo: int, pos: Vector3, rif: Vector3, visibile := true, quanti := 1, ogni := 0.1, speciale := false) -> void:
-	armi.sparo(SuoniArmi.SPECIALE if speciale else SuoniArmi.NOMI[ruolo], pos, rif, visibile, quanti, ogni, not bossoli_veri)
+func sparo(ruolo: int, pos: Vector3, rif: Vector3, visibile := true, quanti := 1, ogni := 0.1, speciale := false) -> void: spara(SuoniArmi.SPECIALE if speciale else SuoniArmi.NOMI[ruolo], pos, rif, visibile, quanti, ogni)
+
+## Lo stesso, con la voce di un'arma del roster (Armeria.ARMI, suono).
+func spara(voce: String, pos: Vector3, rif: Vector3, visibile := true, quanti := 1, ogni := 0.1) -> void:
+	armi.sparo(voce, pos, rif, visibile, quanti, ogni, not bossoli_veri)
 	_duck_ambiente()
 
 ## Passo sulla superficie della mappa/casella: cemento e legno nel magazzino,

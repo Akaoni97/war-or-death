@@ -9,17 +9,18 @@ const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
 ## Quando partono i colpi dopo pose("aim"): gli stessi tempi di partita.gd, cosi il rinculo cade sul lampo.
 const MIRA := 0.35
-## Raffica di ogni ruolo: quanti colpi e ogni quanti secondi. Solo scena: il danno lo decide battle.gd.
-const RAFFICA := {Unit.Role.ASSAULT: [3, 0.09], Unit.Role.MEDIC: [2, 0.12], Unit.Role.HEAVY: [6, 0.08], Unit.Role.SNIPER: [1, 0.12], Unit.Role.ENGINEER: [3, 0.1], Unit.Role.SCOUT: [2, 0.11]}
-const CANNE := {Unit.Role.HEAVY: 0.98, Unit.Role.SNIPER: 1.17}   # lunghezza dell'arma, per non farla entrare nel pavimento
-const GROSSO := {Unit.Role.HEAVY: 1.35, Unit.Role.SNIPER: 1.7}   # vampa e rinculo
+const SPECIALE := {raffica = [1, 0.12], grosso = 2.4}   # l'arma speciale delle casse: un colpo solo, enorme
 var verso := Vector2i.ZERO   # da che parte guarda: serve alla nebbia (partita_vista.gd)
-var raffica: Array = [3, 0.09]
-var grosso := 1.0
+var raffica: Array = [3, 0.09]   # quanti colpi e ogni quanti secondi. Solo scena: il danno lo decide battle.gd
+var grosso := 1.0                # vampa e rinculo
+var voce: Dictionary             # la sua arma nel roster (carte/armeria.gd)
+var speciale := false            # questo colpo e dell'arma speciale
+var arma := ArmaInMano.new()
 var unit_id: int
 var ruolo := Unit.Role.ASSAULT
 var cell: Vector2i
 signal a_terra(dove: Vector3)   # il busto tocca il pavimento
+signal espelle(quanti: int)      # ha appena aperto l'arma: cadono i bossoli
 ## Se scende e l'operatore e vivo, accusa il colpo. Se glielo ha gia dato accusa(), basta quello.
 var hp := Unit.MAX_HP:
 	set(v):
@@ -53,21 +54,28 @@ var _spari := 0
 var _alza := false           # si rialza da terra
 var _riposo := "ready"       # posa a cui tornare dopo un gesto
 var _gesto: Tween
-var _tiene: Node3D          # il caricatore in mano mentre ricarica
+var _tiene: Node3D          # nastro o cartucce in mano mentre ricarica
+var _ric := -1.0             # da quanti secondi ricarica
+var _cambia := {}            # il gesto (Ricarica.di)
+var _modo := ""              # come si chiama quel gesto
+var _lento := 1.0
+var _scatto := 0.0           # il carrello che va indietro a ogni colpo
+var _pompa := -1.0           # da quanti secondi ha finito di sparare chi deve pompare
+var _camere := 0.0           # di quante camere e girato il tamburo del revolver
+var _gira_tamburo := 0.0
 var _caduta: Tween
 var _vita := 0.0             # quanto si vede il respiro, da 0 a 1
 var _ore := 0.0              # tempo del respiro, diverso per ognuno
 
 func setup(u: Unit, mat: Material, col: Color) -> void:
 	unit_id = u.id; ruolo = u.role; cell = u.cell; position = Mappa.at(cell); _ore = u.id * 7.31
-	raffica = RAFFICA[u.role]; grosso = GROSSO.get(u.role, 1.0)
 	_size = SCALE * SIZE.get(u.role, 1.0)
 	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
 	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
-	_ora = _pose.ready; _a = _ora; _da = _ora; ossa.applica(_ora)
+	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome())
 	var b := _base; var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; b.mesh = c; b.position.y = 0.025
 	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.33, 0.335, 0.35); bm.roughness = 0.9; bm.metallic_specular = 0.2; b.material_override = bm; add_child(b)
 	var t := TorusMesh.new(); t.inner_radius = 0.365; t.outer_radius = 0.41; t.rings = 32; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.6; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 1.6); add_child(ring)
@@ -82,7 +90,7 @@ func _vivo() -> bool: return is_inside_tree() and is_visible_in_tree() and _ora 
 func pose(p: String) -> void:
 	var da_terra := posa == "morto" and corpo != null and _vivo()
 	if posa == "morto": _base.scale = Vector3.ONE; _base.visible = true
-	if da_terra: _steso.clear(); for i in 14: _steso.append(ossa.get_bone_pose(i))
+	if da_terra: _steso.clear(); for i in ossa.get_bone_count(): _steso.append(ossa.get_bone_pose(i))
 	if posa == "morto" or p.trim_suffix("_m") != "ready": corpo = corpo if corpo != null and not corpo.morto else null
 	_ferma_gesto(); posa = p.trim_suffix("_m"); _corre = false; _alza = da_terra
 	_mira_da = 0.0 if posa == "aim" else -1.0; _spari = 0
@@ -94,7 +102,7 @@ func pose(p: String) -> void:
 func _ferma_gesto() -> void:
 	if _gesto != null: _gesto.kill(); _gesto = null
 	if is_instance_valid(_tiene): _tiene.queue_free()
-	_alza = false
+	_alza = false; _ric = -1.0; _pompa = -1.0; ossa.a_posto()
 
 ## Una sequenza di pose [posa, quanto ci mette, quanto resta], poi torna a riposo.
 func _fai(passi: Array) -> void:
@@ -110,34 +118,59 @@ func accoltella() -> void:
 	_fai([[Scheletro.affondo(0), 0.18, 0.03], [Scheletro.affondo(1), 0.09, 0.14], [Scheletro.affondo(0), 0.16, 0.0]])
 	var l := ossa.lama(); _gesto.finished.connect(l.queue_free); get_tree().create_timer(1.5).timeout.connect(func() -> void: if is_instance_valid(l): l.queue_free())
 
-## L'arma speciale spara un colpo solo, enorme.
-func impugna(speciale: bool) -> void: raffica = [1, 0.12] if speciale else RAFFICA[ruolo]; grosso = 2.4 if speciale else GROSSO.get(ruolo, 1.0)
+## Un'altra arma del roster in mano.
+func prendi(quale: String) -> void:
+	voce = Armeria.ARMI[quale]; arma.impugna(quale, ossa, voce.classe == Armeria.Classe.PISTOLA); arma.nastro(quale == "orso" and ruolo == Unit.Role.HEAVY); impugna(false); ossa.applica(_ora)
 
-const TASCA := Vector3.INF
-const SOTTO := Vector3(0.05, -0.20, 0.34)      # il polso, con la mano sul caricatore
-const FUORI := Vector3(0.09, -0.36, 0.30)
-const FIANCO := Vector3(0.09, 0.01, 0.22)      # fermo dell'otturatore
-const MANETTA := Vector3(0.08, 0.04, 0.30)
-const COPERCHIO := Vector3(0.05, 0.13, 0.30)
-const POMELLO := Vector3(-0.07, 0.03, 0.20)    # l'otturatore del cecchino, mano destra
-## Quando la mano arriva dove, in secondi. I tempi sono quelli dei suoni: RICARICHE in strumenti/suoni_armi.py.
-const RICARICHE := {
-	assalto = [[0.12, SOTTO], [0.30, FUORI], [0.48, TASCA], [0.64, FUORI], [0.74, SOTTO], [1.08, FIANCO], [1.17, FIANCO + Vector3(-0.05, 0, 0)], [1.38, FIANCO]],
-	medico = [[0.12, SOTTO], [0.24, FUORI], [0.36, TASCA], [0.48, SOTTO], [0.80, MANETTA], [0.94, MANETTA + Vector3(0, 0, -0.12)], [1.06, MANETTA]],
-	genio = [[0.12, SOTTO], [0.32, FUORI + Vector3(0, 0, 0.10)], [0.52, TASCA], [0.70, SOTTO], [1.20, MANETTA], [1.38, MANETTA + Vector3(0, 0, -0.14)], [1.58, MANETTA]],
-	esploratore = [[0.14, TASCA], [0.40, TASCA], [0.58, FUORI], [0.76, SOTTO], [1.12, FIANCO], [1.22, FIANCO + Vector3(-0.05, 0, 0)], [1.42, FIANCO]],
-	pesante = [[0.14, COPERCHIO], [0.42, COPERCHIO + Vector3(0.05, 0.14, -0.10)], [0.66, Vector3(0.18, -0.16, 0.30)], [0.98, COPERCHIO + Vector3(0.08, 0.02, 0.02)], [1.14, COPERCHIO + Vector3(0.05, 0.14, -0.10)], [1.27, COPERCHIO], [1.74, MANETTA], [1.94, MANETTA + Vector3(0, 0, -0.15)], [2.14, MANETTA], [2.50, MANETTA]],
-	cecchino = [[0.08, POMELLO], [0.22, POMELLO + Vector3(0, 0.05, -0.13)], [0.50, POMELLO + Vector3(0, 0.05, -0.13)], [0.64, POMELLO + Vector3(0, 0.03, 0)], [0.76, POMELLO]],
-	speciale = [[0.12, MANETTA], [0.30, MANETTA + Vector3(0, 0, -0.15)], [0.56, SOTTO], [0.76, FUORI], [1.02, SOTTO], [1.52, MANETTA], [1.74, MANETTA + Vector3(0, 0, -0.15)], [1.94, MANETTA], [2.20, MANETTA]]}
-## Da quando a quando la sinistra tiene il caricatore; per il Pesante e il nastro.
-const IN_MANO := {assalto = [0.12, 0.74], medico = [0.12, 0.48], genio = [0.12, 0.70], esploratore = [0.40, 0.76], pesante = [0.66, 1.10], speciale = [0.56, 1.02]}
-func ricarica(arma: String) -> void:
-	var passi: Array = []; var t := 0.0
-	for q in RICARICHE[arma]: passi.append([ossa.cambio(_pose[_riposo], q[1], arma == "cecchino"), q[0] - t, 0.0]); t = q[0]
+func impugna(la_speciale: bool) -> void: speciale = la_speciale; var v: Dictionary = SPECIALE if speciale else voce; raffica = v.raffica; grosso = v.grosso
+
+## Cambia il caricatore, le cartucce, il nastro: ogni arma a modo suo (ricarica.gd).
+func ricarica() -> void:
+	var modo: String = "speciale" if speciale else voce.gesto; var lento: float = 1.0 if speciale else voce.get("lento", 1.0); var q := Ricarica.di(modo, arma.punti); var passi: Array = []; var t := 0.0
+	for s: Array in q.mani: passi.append([ossa.cambio(_pose[_riposo], s[2], s[1] == Ricarica.DES, s[3] if s.size() > 3 else Vector3.ZERO), (s[0] - t) * lento, 0.0]); t = s[0]
 	_fai(passi)
-	if posa != "gesto" or not IN_MANO.has(arma): return
-	_tiene = ossa.caricatore(arma); _tiene.visible = false; var q: Array = IN_MANO[arma]
-	var tw := _tiene.create_tween(); tw.tween_interval(q[0]); tw.tween_callback(_tiene.show); tw.tween_interval(q[1] - q[0]); tw.tween_callback(_tiene.queue_free)
+	if posa != "gesto": return
+	if q.has("carica"): ossa.impugna_caricatore(ossa.cambio(_pose[_riposo], arma.punti[ArmaInMano.CARICA])); ossa.applica(_ora)
+	_ric = 0.0; _cambia = q; _modo = modo; _lento = lento; _tiene = null
+
+## Mentre ricarica e mentre spara: dove stanno adesso caricatore, carrello, pompa, tamburo.
+func _pezzi(dt: float) -> void:
+	var gesto: String = voce.gesto
+	if _ric >= 0.0:
+		var prima := _ric / _lento; _ric += dt; var t := _ric / _lento
+		if _cambia.has("espelle") and prima < _cambia.espelle[0] and t >= _cambia.espelle[0]: espelle.emit(_cambia.espelle[1])
+		if _cambia.has("carica"):
+			var e: Array = _cambia.carica; var ora: int = Scheletro.AL_POSTO if t < (e[0] if e[0] >= 0.0 else e[1]) or t >= e[3] else Scheletro.IN_MANO if t < e[1] or t >= e[2] else Scheletro.CADE
+			if ora == Scheletro.CADE and ossa.caricatore != ora: ossa.molla_caricatore()
+			ossa.caricatore = ora; ossa.caduto_da += dt
+		if _cambia.has("tiene"):
+			var c: Array = _cambia.tiene; var si: bool = (t >= c[1] and t < c[2]) or (c.size() > 3 and t >= c[3] and t < c[4])
+			if si and not is_instance_valid(_tiene): _tiene = ossa.in_mano(c[0])
+			if is_instance_valid(_tiene): _tiene.visible = si
+		ossa.segue = _cambia.has("segue") and t >= _cambia.segue
+		ossa.pezzi[int(_modo != "tamburo")] = Ricarica.pezzo(_modo, arma.punti, Ricarica.quanto(_cambia.scorre, t))
+		return
+	if _pompa >= 0.0:   # su e giu con la mano sinistra
+		if _pompa < 0.36 and _pompa + dt >= 0.36: espelle.emit(1)
+		_pompa += dt; ossa.segue = true; ossa.pezzi[1] = Ricarica.pezzo(gesto, arma.punti, Ricarica.quanto(POMPA, _pompa))
+		if _pompa > POMPA[-1][0]: _pompa = -1.0; ossa.a_posto()
+	elif _scatto > 0.0:
+		_scatto = maxf(0.0, _scatto - dt / 0.085)
+		if gesto not in FERME: ossa.pezzi[1] = Ricarica.pezzo(gesto, arma.punti, sin(minf(1.0, _scatto) * PI) if _scatto > 0.0 else 0.0)
+	if _gira_tamburo != _camere: _gira_tamburo = move_toward(_gira_tamburo, _camere, dt / 0.07)
+	if gesto == "tamburo": ossa.pezzi[0] = Ricarica.camere(arma.punti, _gira_tamburo)
+
+const FERME := ["cecchino", "pompa", "doppietta", "tamburo", "pesante"]   # a ogni colpo non si vede scorrere niente
+const POMPA := [[0.26, 0], [0.38, 1], [0.44, 1], [0.56, 0]]               # dopo l'ultimo colpo. Gli stessi tempi del suono
+
+## Da dove escono la vampa e i bossoli, nel mondo. da_sola: il bossolo esce a ogni colpo; dalle altre quando il soldato le apre (espelle).
+func bocca() -> Vector3: return arma.bocca()
+func espulsione() -> Vector3: return arma.espulsione()
+func da_sola() -> bool: return speciale or voce.gesto not in ["cecchino", "pompa", "doppietta", "tamburo"]
+func a_pallini() -> bool: return voce.classe == Armeria.Classe.POMPA and not speciale
+## Come colpisce chi la prende (Corpo.MODI).
+func ferita() -> String: return "pesante" if speciale else voce.ferita
+func suono() -> String: return SuoniArmi.SPECIALE if speciale else voce.suono
 
 func fruga() -> void: _fai([[ossa.chino(0.2, 0), 0.24, 0.0], [ossa.chino(0.5, -1), 0.14, 0.0], [ossa.chino(0.4, 1), 0.16, 0.0], [ossa.chino(0.6, -0.6), 0.14, 0.0], [ossa.chino(0.2, 0.3), 0.14, 0.08]])
 ## Una posa decisa da fuori, fotogramma per fotogramma (piede_di_porco.gd). Finisce con pose().
@@ -189,7 +222,7 @@ func _o_indietro(dir: Vector3) -> Vector3: return dir if dir != Vector3.ZERO els
 
 func _nasce(ostacoli: Array[AABB]) -> void:
 	var miei: Array[AABB] = []; for b in ostacoli: miei.append(AABB(b.position - position, b.size))
-	corpo = Corpo.new(_sul_tavolo(ossa.punti()), ossa.punti_a_riposo(), _size, miei); corpo.sagoma = Scheletro.sagoma(fig.mesh, 1); corpo.canna = CANNE.get(ruolo, 0.82); corpo.arma_su = Basis(Vector3.UP, _yaw) * ossa.arma_su(); _quanto = 1.0
+	corpo = Corpo.new(_sul_tavolo(ossa.punti()), ossa.punti_a_riposo(), _size, miei); corpo.sagoma = Scheletro.sagoma(fig.mesh, 1); corpo.canna = arma.lunga(); corpo.arma_su = Basis(Vector3.UP, _yaw) * ossa.arma_su(); _quanto = 1.0
 
 func _sul_tavolo(p: PackedVector3Array) -> PackedVector3Array: return Transform3D(fig.basis, fig.position) * p
 
@@ -197,8 +230,10 @@ func _corpo_fa(dt: float) -> void:
 	if corpo == null: set_process(false); return
 	if not corpo.morto: corpo.mira = _sul_tavolo(ossa.punti())
 	var prima := corpo.caduto; var da: Array[Transform3D] = []
-	if not corpo.morto: for i in 14: da.append(ossa.get_bone_pose(i))
-	var p := corpo.avanza(dt); ossa.da_punti(Transform3D(fig.basis, fig.position).affine_inverse() * p, Basis(Vector3.UP, -_yaw) * corpo.arma_su)
+	if not corpo.morto: for i in ossa.get_bone_count(): da.append(ossa.get_bone_pose(i))
+	var p := corpo.avanza(dt); var mollate: Array[float] = []
+	if corpo.morto: for m: float in corpo._molla: mollate.append(smoothstep(0.0, 0.16, corpo.tempo - m))
+	ossa.da_punti(Transform3D(fig.basis, fig.position).affine_inverse() * p, Basis(Vector3.UP, -_yaw) * corpo.arma_su, mollate)
 	if corpo.morto:
 		_base.scale = Vector3.ONE * maxf(0.01, 1.0 - corpo.tempo / 0.3); _base.visible = corpo.tempo < 0.3
 		if corpo.caduto and not prima: a_terra.emit(position + corpo.busto() * Vector3(1, 0, 1))
@@ -207,7 +242,7 @@ func _corpo_fa(dt: float) -> void:
 	# vivo: quando i muscoli hanno ripreso, si torna alla posa senza scatti
 	if corpo.tempo > corpo._ripresa: _quanto = move_toward(_quanto, 0.0, dt / 0.22)
 	else: _quanto = 1.0
-	if _quanto < 1.0: for i in 14: _verso(i, da[i], 1.0 - smoothstep(0, 1, _quanto))
+	if _quanto < 1.0: for i in ossa.get_bone_count(): _verso(i, da[i], 1.0 - smoothstep(0, 1, _quanto))
 	if _quanto <= 0.0: corpo = null
 
 func _verso(i: int, t: Transform3D, k: float) -> void:
@@ -251,8 +286,8 @@ func _passo(dt: float) -> void:
 	_orienta()
 	if _mira_da >= 0:
 		_mira_da += dt
-		while _spari < raffica[0] and _mira_da >= MIRA + _spari * raffica[1]: _spari += 1; _rinculo = grosso
-		if _spari == raffica[0]: _mira_da = -1.0
+		while _spari < raffica[0] and _mira_da >= MIRA + _spari * raffica[1]: _spari += 1; _rinculo = grosso; _scatto = 1.0; _camere += 1.0
+		if _spari == raffica[0]: _mira_da = -1.0; _pompa = 0.0 if voce.gesto == "pompa" and not speciale else -1.0
 	var p := _ora
 	if _corsa > 0: p = Scheletro.Posa.mix(p, Scheletro.corsa(_fase), smoothstep(0, 1, _corsa))
 	if _rinculo > 0 or _colpito > 0:
@@ -263,11 +298,12 @@ func _passo(dt: float) -> void:
 		_rinculo = maxf(0, _rinculo - dt / 0.12); _colpito = maxf(0, _colpito - dt / 0.38)
 	_vita = move_toward(_vita, 0.0, dt / 0.15)
 	if _vita > 0: _ore += dt; p = _vivi(p)
+	if _ric >= 0 or _pompa >= 0 or _scatto > 0 or _gira_tamburo != _camere: _pezzi(dt)
 	ossa.applica(p)
-	if _alza: for i in 14: _verso(i, _steso[i], 1.0 - s)
+	if _alza: for i in ossa.get_bone_count(): _verso(i, _steso[i], 1.0 - s)
 	if corpo != null: _corpo_fa(dt)
 	# da fermo non costa niente
-	if _t >= 1 and not _corre and _corsa == 0 and _rinculo == 0 and _colpito == 0 and _mira_da < 0 and corpo == null and is_equal_approx(_yaw, _yaw_meta): set_process(false)
+	if _t >= 1 and not _corre and _corsa == 0 and _rinculo == 0 and _colpito == 0 and _mira_da < 0 and _ric < 0 and _pompa < 0 and _scatto == 0 and _gira_tamburo == _camere and corpo == null and is_equal_approx(_yaw, _yaw_meta): set_process(false)
 
 # --- vivo anche da fermo
 

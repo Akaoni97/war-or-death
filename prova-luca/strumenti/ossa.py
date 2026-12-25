@@ -1,12 +1,12 @@
 """Ossa degli operatori: a quale osso segue ogni pezzo, e come si piegano divisa e cinghie.
 L'ordine delle ossa e dei giunti e lo stesso di operatori/scheletro.gd."""
 from sdf import *
-PEL,CHS,HEAD,ARMA,AL,FL,AR,FR,TL,SL,FTL,TR,SR,FTR=range(14)
+PEL,CHS,HEAD,ARMA,AL,FL,AR,FR,TL,SL,FTL,TR,SR,FTR,MANO_S,MANO_D,CARICA,SCORRE,CINGHIA=range(19)   # le mani, il caricatore, quello che scorre (carrello, otturatore, pompa) e l'attacco della cinghia
 def liscio(x,a,b):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def _seg(p,a,b):
     ab=b-a;h=np.clip(((p-a)@ab)/(ab@ab),0,1);return ln(p-a-h[...,None]*ab)
-def _vuoto(p): return np.zeros((len(p),14),F)
+def _vuoto(p): return np.zeros((len(p),19),F)
 def gambe(hipL,kL,anL,hipR,kR,anR):
     def f(p):
         w=_vuoto(p);lato=liscio(p[:,0],-.03,.03)

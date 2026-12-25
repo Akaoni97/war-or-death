@@ -4,7 +4,8 @@ extends Skeleton3D
 ## gambe e braccia si piegano da sole per arrivarci, cosi le mani restano sempre sull'arma.
 ## Misure in metri del modello, +Z avanti. Le ossa nascono in strumenti/ossa.py, nello stesso ordine.
 
-enum {PEL, CHS, HEAD, ARMA, AL, FL, AR, FR, TL, SL, FTL, TR, SR, FTR}
+## Le ultime cinque seguono l'arma: le mani che la stringono, il caricatore, cio che scorre (carrello, otturatore, pompa, canne) e l'attacco della cinghia.
+enum {PEL, CHS, HEAD, ARMA, AL, FL, AR, FR, TL, SL, FTL, TR, SR, FTR, MANO_S, MANO_D, CARICA, SCORRE, CINGHIA}
 # giunti salvati nel modello
 enum {J_PEL, J_VITA, J_COLLO, J_ARMA, J_SPL, J_GOL, J_POL, J_SPR, J_GOR, J_POR, J_ANL, J_GIL, J_CAL, J_ANR, J_GIR, J_CAR, J_GX, J_GY, J_GZ}
 const POLO_GOMITO := [Vector3(0.75, -1, -0.1), Vector3(-1, -0.75, -0.25)]
@@ -41,17 +42,70 @@ static func giro(x := 0.0, y := 0.0, z := 0.0) -> Quaternion:
 
 var g: PackedVector3Array
 var _arto0: Array[Basis] = []   # orientamento a riposo delle 8 ossa di braccia e gambe
+# l'arma in mano (operatori/arma.gd): tutto visto dal suo sistema, calcio nell'origine, +Z canna, +Y alto
+const ATTACCO := Vector3(0.018, 0, 0.20)      # dove nasce la cinghia nel modello del soldato
+const FIANCO_CINGHIA := Vector3(-0.150, 0.03, 0.125)   # con una pistola in mano la cinghia resta sul petto, vista dalla vita
+var sua := Basis.IDENTITY                     # com'e girata l'arma a riposo
+var polsi: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var pezzi: Array[Transform3D] = [Transform3D.IDENTITY, Transform3D.IDENTITY]   # caricatore e carrello, spostati dal loro posto
+var segue := false                            # la sinistra va dietro a cio che scorre: la pompa, le canne della doppietta
+var _cinghia := Vector3.ZERO                  # di quanto si sposta l'attacco; INF = sul petto
+var _resta: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY]   # la mano vista dall'avambraccio, quando non stringe l'arma
+var _libere: Array[float] = [0.0, 0.0]
+var _pugno: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]   # dal polso al centro del pugno, visto dall'arma
+enum {AL_POSTO, IN_MANO, CADE}
+var caricatore := AL_POSTO                    # dove sta il caricatore mentre si ricarica
+var caduto_da := 0.0                          # da quanti secondi cade
+var _tenuto := Transform3D.IDENTITY           # visto dalla mano che lo tiene
+var _lasciato := Transform3D.IDENTITY         # dov'era quando la mano si e aperta
 
 
 func prepara(giunti: PackedVector3Array) -> void:
 	g = giunti
-	var perni := [g[J_PEL], g[J_VITA], g[J_COLLO], g[J_ARMA], g[J_SPL], g[J_GOL], g[J_SPR], g[J_GOR], g[J_ANL], g[J_GIL], g[J_CAL], g[J_ANR], g[J_GIR], g[J_CAR]]
-	for i in 14:
+	var perni := [g[J_PEL], g[J_VITA], g[J_COLLO], g[J_ARMA], g[J_SPL], g[J_GOL], g[J_SPR], g[J_GOR], g[J_ANL], g[J_GIL], g[J_CAL], g[J_ANR], g[J_GIR], g[J_CAR], g[J_POL], g[J_POR], g[J_ARMA], g[J_ARMA], g[J_ARMA]]
+	sua = Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized(); polsi = [sua.transposed() * (g[J_POL] - g[J_ARMA]), sua.transposed() * (g[J_POR] - g[J_ARMA])]
+	for i in perni.size():
 		add_bone("osso%d" % i); set_bone_rest(i, Transform3D(Basis.IDENTITY, perni[i])); set_bone_pose_position(i, perni[i])
 	var r := Posa.new()
 	for a in [[J_SPL, J_GOL, J_POL, POLO_GOMITO[0]], [J_SPR, J_GOR, J_POR, POLO_GOMITO[1]], [J_ANL, J_GIL, J_CAL, r.polo[0]], [J_ANR, J_GIR, J_CAR, r.polo[1]]]:
 		var n: Vector3 = (g[a[2]] - g[a[0]]).cross(a[3]).normalized()
 		_arto0.append(_asse(g[a[1]] - g[a[0]], n)); _arto0.append(_asse(g[a[2]] - g[a[1]], n))
+
+
+## Cambia arma: dove vuole i polsi, dove stringono i pugni e dove si aggancia la cinghia (INF: resta sul petto, come con le pistole).
+func monta(sui_polsi: Array[Vector3], sui_pugni: Array[Vector3], attacco: Vector3) -> void:
+	polsi = sui_polsi; a_posto(); _cinghia = attacco - ATTACCO if attacco.is_finite() else attacco
+	for i in 2: _pugno[i] = sui_pugni[i] - polsi[i]; set_bone_rest(MANO_S + i, Transform3D(Basis.IDENTITY, g[J_ARMA] + sua * polsi[i]))
+	applica(Posa.new())   # a riposo le mani stringono l'arma: di qui si sa come stanno rispetto all'avambraccio
+	for i in 2: _resta[i] = (Basis(get_bone_pose_rotation(FL + i * 2)).transposed() * Basis(get_bone_pose_rotation(ARMA))).orthonormalized()
+
+
+## Caricatore e carrello tornano al loro posto.
+func a_posto() -> void: pezzi = [Transform3D.IDENTITY, Transform3D.IDENTITY]; caricatore = AL_POSTO; segue = false
+
+
+## Come sta il caricatore nella mano: lo stesso di quando lo spinge dentro, nella posa p.
+func impugna_caricatore(p: Posa) -> void: applica(p); _tenuto = get_bone_pose(MANO_S).affine_inverse() * get_bone_pose(CARICA)
+func molla_caricatore() -> void: _lasciato = get_bone_pose(CARICA); caduto_da = 0.0; caricatore = CADE
+
+
+## Mani, caricatore, carrello e cinghia, quando arma e braccia sono gia al loro posto. libere: 0 stringe l'arma, 1 segue l'avambraccio.
+func _dietro_l_arma(w: Vector3, wb: Basis, c: Vector3, cb: Basis, libere: Array[float], dita: Array[Vector3]) -> void:
+	_libere = libere; var a := Transform3D(sua, Vector3.ZERO); var su := Transform3D(wb, w) * a; var via := a.affine_inverse()
+	for i in 2:
+		var t := su * (pezzi[1] if i == 0 and segue else Transform3D.IDENTITY); var k := libere[i]; var q := (t.basis * sua.transposed()).get_rotation_quaternion()
+		if k > 0.0: q = q.slerp((Basis(get_bone_pose_rotation(FL + i * 2)) * _resta[i]).get_rotation_quaternion(), k)
+		set_bone_pose_position(MANO_S + i, (t * polsi[i]).lerp(dita[i], minf(1.0, k * 6.0))); set_bone_pose_rotation(MANO_S + i, q)
+		var p := su * pezzi[i] * via
+		if i == 0 and caricatore == IN_MANO: p = get_bone_pose(MANO_S) * _tenuto
+		elif i == 0 and caricatore == CADE: p = _lasciato.rotated_local(Vector3.RIGHT, 5.0 * caduto_da); p.origin.y = maxf(0.03, p.origin.y - 0.3 * caduto_da - 7.0 * caduto_da * caduto_da)
+		set_bone_pose_position(CARICA + i, p.origin); set_bone_pose_rotation(CARICA + i, p.basis.get_rotation_quaternion())
+	if _cinghia.is_finite(): _metti(CINGHIA, w + wb * (sua * _cinghia), wb)
+	else: _metti(CINGHIA, c + cb * (FIANCO_CINGHIA - sua * ATTACCO), cb)
+
+
+## Un punto dell'arma, dov'e adesso, nello spazio dello scheletro.
+func dell_arma(p: Vector3) -> Vector3: return get_bone_pose_position(ARMA) + Basis(get_bone_pose_rotation(ARMA)) * (sua * p)
 
 
 static func _asse(d: Vector3, n: Vector3) -> Basis:
@@ -75,15 +129,16 @@ func applica(p: Posa) -> void:
 	var pb := Basis(p.pel_q); var cb := Basis(p.chs_q); _metti(PEL, p.pel, pb)
 	var c := p.pel + pb * (g[J_VITA] - g[J_PEL]); _metti(CHS, c, cb)
 	_metti(HEAD, c + cb * (g[J_COLLO] - g[J_VITA]), Basis(p.head_q))
-	var w := c + cb * p.arma; var wb := cb * Basis(p.arma_q); _metti(ARMA, w, wb)
+	var w := c + cb * p.arma; var wb := cb * Basis(p.arma_q); _metti(ARMA, w, wb); var dita: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 	for i in 2:
 		var s: int = [J_SPL, J_SPR][i]; var h: int = [J_ANL, J_ANR][i]
-		var presa := w + wb * (g[s + 2] - g[J_ARMA])
+		var presa := w + wb * (sua * (pezzi[1] * polsi[0] if i == 0 and segue else polsi[i]))
 		if i == 0 and p.libera > 0: presa = presa.lerp(c + cb * p.mano, p.libera)
 		if i == 1 and p.libera_d > 0: presa = presa.lerp(c + cb * p.destra, p.libera_d)
-		_arto(i * 2, AL + i * 2, c + cb * (g[s] - g[J_VITA]), presa, g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i])
+		dita[i] = _arto(i * 2, AL + i * 2, c + cb * (g[s] - g[J_VITA]), presa, g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i])
 		var e := _arto(4 + i * 2, TL + i * 3, p.pel + pb * (g[h] - g[J_PEL]), p.pie[i], g[h].distance_to(g[h + 1]), g[h + 1].distance_to(g[h + 2]), p.polo[i])
 		_metti(FTL + i * 3, e, Basis(p.pie_q[i]))
+	_dietro_l_arma(w, wb, c, cb, [p.libera, p.libera_d], dita)
 
 
 # --- il corpo che cade (corpo.gd)
@@ -106,8 +161,8 @@ func arma_su() -> Vector3: return get_bone_pose(ARMA).basis * g[J_GY]
 
 static func _terna(lato: Vector3, su: Vector3) -> Basis: var y := su.normalized(); var x := (lato - y * lato.dot(y)).normalized(); return Basis(x, y, x.cross(y))
 
-## Mette le ossa dove dicono i punti di un Corpo.
-func da_punti(p: PackedVector3Array, su_arma: Vector3) -> void:
+## Mette le ossa dove dicono i punti di un Corpo. mollate: quanto ogni mano ha gia lasciato l'arma.
+func da_punti(p: PackedVector3Array, su_arma: Vector3, mollate: Array[float] = []) -> void:
 	var r := punti_a_riposo(); var mr := (r[0] + r[1]) / 2; var m := (p[0] + p[1]) / 2
 	var pb := _terna(p[0] - p[1], p[2] - m) * _terna(r[0] - r[1], r[2] - mr).transposed(); _metti(PEL, m + pb * (g[J_PEL] - mr), pb)
 	var cb := _terna(p[3] - p[4], p[5] - p[2]) * _terna(r[3] - r[4], r[5] - r[2]).transposed(); _metti(CHS, p[2] + cb * (g[J_VITA] - _pancia()), cb)
@@ -117,6 +172,9 @@ func da_punti(p: PackedVector3Array, su_arma: Vector3) -> void:
 		var s := 3 + i; var e := 7 + i * 4; _segmenti(i * 2, AL + i * 2, p[s], p[e], p[e + 1], cb * POLO_GOMITO[i])
 		var k: Array = Corpo.GAMBA[i]; var t := Corpo.telaio(pb, r, p, k); _metti(TL + i * 3, p[k[0]], t[0]); _metti(SL + i * 3, p[k[1]], t[1])
 		_metti(FTL + i * 3, p[k[2]], Corpo._porta(t[1], PUNTA, p[k[3]] - p[k[2]]))
+	var ora := _libere
+	if not mollate.is_empty(): ora = [maxf(_libere[0], mollate[0]), maxf(_libere[1], mollate[1])]
+	_dietro_l_arma(p[15], Basis(get_bone_pose_rotation(ARMA)), get_bone_pose_position(CHS), cb, ora, [p[8], p[12]])
 
 func _segmenti(k: int, osso: int, a: Vector3, m: Vector3, c: Vector3, polo: Vector3) -> Basis:
 	var u := (c - a).normalized(); var piega := m - a - u * (m - a).dot(u); var h := piega.length(); polo = (polo - u * polo.dot(u)).normalized()
@@ -176,23 +234,40 @@ static func affondo(k: float) -> Posa:
 	p.pel = Vector3(0, lerpf(0.88, 0.82, k), lerpf(-0.04, 0.17, k)); p.pel_q = giro(lerpf(0, 8, k), lerpf(16, -12, k)); p.chs_q = giro(lerpf(2, 22, k), lerpf(30, -30, k)); p.head_q = giro(lerpf(0, -8, k), 0)
 	p.mano = Vector3(lerpf(0.36, 0.06, k), lerpf(0.26, 0.28, k), lerpf(0.02, 0.62, k)); return p
 
-## Mentre ricarica, partendo dalla posa b. polso: dove va, visto dall'arma (x a sinistra, y in alto, z verso la bocca); INF = alla tasca sul petto.
-## destra: lavora la mano destra, come con l'otturatore del cecchino.
-func cambio(b: Posa, polso: Vector3, destra := false) -> Posa:
-	var p := Posa.mix(b, b, 0.0); var sua := Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized()
-	p.arma = b.arma.lerp(Vector3(-0.10, 0.40, 0.17), 0.8); p.arma_q = b.arma_q.slerp(giro(-20, -10, -8 if destra else 16), 0.8)
+## Mentre ricarica, partendo dalla posa b. dove: il punto dell'arma da stringere (x a sinistra, y in alto, z verso la bocca), INF = la tasca sul petto, null = la mano resta sull'arma.
+## destra: lavora la mano destra. gira: gradi in piu dell'arma, per chi la rovescia o la spezza.
+func cambio(b: Posa, dove: Variant, destra := false, gira := Vector3.ZERO) -> Posa:
+	var p := Posa.mix(b, b, 0.0)
+	p.arma = b.arma.lerp(Vector3(-0.10, 0.40, 0.17), 0.8); p.arma_q = b.arma_q.slerp(giro(-20, -10, -8 if destra else 16) * giro(gira.x, gira.y, gira.z), 0.8)
 	p.chs_q = b.chs_q * giro(5, 0, 0); p.head_q = b.head_q * giro(16, 4, 0)
-	var m := p.arma + Basis(p.arma_q) * (sua * polso) if polso.is_finite() else Vector3(0.15, 0.05, 0.19)
+	if dove == null: return p
+	var cb := Basis(p.chs_q); var c := p.pel + Basis(p.pel_q) * (g[J_VITA] - g[J_PEL]); var m := Vector3(0.15, 0.05, 0.19)
+	if dove.is_finite(): m = cb.transposed() * (_polso_per(int(destra), c + cb * (g[J_SPR if destra else J_SPL] - g[J_VITA]), cb, c + cb * (p.arma + Basis(p.arma_q) * (sua * dove))) - c)
 	if destra: p.destra = m; p.libera_d = 1.0
 	else: p.mano = m; p.libera = 1.0
 	return p
 
-## Quello che la mano sinistra tiene mentre ricarica: il caricatore, oppure il nastro del Pesante. Lo toglie chi lo ha chiesto.
-func caricatore(arma: String) -> BoneAttachment3D:
-	var su := BoneAttachment3D.new(); su.bone_idx = FL; add_child(su); var r := get_bone_rest(FL).affine_inverse(); var polso := r * g[J_POL]; var d := (polso - r * g[J_GOL]).normalized()
-	var m := MeshInstance3D.new(); var b := BoxMesh.new(); var mat := StandardMaterial3D.new(); mat.roughness = 0.6; m.mesh = b; m.material_override = mat; su.add_child(m)
-	b.size = {pesante = Vector3(0.035, 0.24, 0.05), speciale = Vector3(0.05, 0.22, 0.10)}.get(arma, Vector3(0.034, 0.19, 0.075)); mat.albedo_color = Color(0.80, 0.62, 0.26) if arma == "pesante" else Color(0.40, 0.35, 0.26)
-	m.quaternion = Quaternion(Vector3.UP, d) * giro(28); m.position = polso + d * 0.13; return su
+
+## Dove deve stare il polso perche il pugno chiuda proprio su quel punto: la mano segue l'avambraccio, quindi si cerca per tentativi. Non muove niente.
+func _polso_per(i: int, spalla: Vector3, cb: Basis, punto: Vector3) -> Vector3:
+	var s: int = [J_SPL, J_SPR][i]; var m := punto; var prima: Array[Transform3D] = [get_bone_pose(AL + i * 2), get_bone_pose(FL + i * 2)]
+	for k in 5: _arto(i * 2, AL + i * 2, spalla, m, g[s].distance_to(g[s + 1]), g[s + 1].distance_to(g[s + 2]), cb * POLO_GOMITO[i]); m = m.lerp(punto - Basis(get_bone_pose_rotation(FL + i * 2)) * (_resta[i] * (sua * _pugno[i])), 0.8)
+	for k in 2: _metti(AL + i * 2 + k, prima[k].origin, prima[k].basis)
+	return m
+
+
+## Quello che la mano sinistra ha in mano mentre ricarica: nastro, cartucce, le sei palle del revolver. Lo toglie chi lo ha chiesto.
+func in_mano(cosa: String) -> BoneAttachment3D:
+	var su := BoneAttachment3D.new(); su.bone_idx = MANO_S; add_child(su); var perno := Node3D.new(); perno.transform = Transform3D(sua, sua * _pugno[0]); su.add_child(perno)
+	var ottone := StandardMaterial3D.new(); ottone.albedo_color = Color(0.80, 0.60, 0.24); ottone.metallic = 0.6; ottone.roughness = 0.4; var rosso := StandardMaterial3D.new(); rosso.albedo_color = Color(0.60, 0.08, 0.06); rosso.roughness = 0.6
+	var tubo := func(p: Vector3, r: float, l: float, m: Material, giu: bool) -> void:
+		var n := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = l; c.radial_segments = 10; c.rings = 0; n.mesh = c; n.material_override = m; n.position = p; perno.add_child(n)
+		if not giu: n.rotation_degrees.x = 90
+	match cosa:
+		"nastro": for i in 9: tubo.call(Vector3(0.0, 0.05 - i * 0.021, 0.0), 0.0075, 0.075, ottone, false)
+		"lunetta": for i in 6: tubo.call(Vector3(sin(i * TAU / 6) * 0.0175, cos(i * TAU / 6) * 0.0175, 0.045), 0.0070, 0.045, ottone, false)
+		_: for i in 2 if cosa == "cartucce" else 1: tubo.call(Vector3(i * 0.024, 0.0, 0.045), 0.0105, 0.055, rosso, false); tubo.call(Vector3(i * 0.024, 0.0, 0.015), 0.0112, 0.014, ottone, false)
+	return su
 
 ## Un coltello nella mano sinistra. Lo toglie chi lo ha chiesto.
 func lama() -> BoneAttachment3D:
@@ -214,13 +289,11 @@ func chino(basso: float, k: float) -> Posa:
 func _a_due_mani(p: Posa, sin: Vector3, des: Vector3) -> Posa:
 	var cb := Basis(p.chs_q); var giu := Basis.looking_at(Vector3(0.42, -1, 0.10), Vector3(0, 0.2, 1), true); p.arma = Vector3(-0.17, 0.30, 0.15); p.arma_q = Quaternion((giu * Basis(g[J_GX], g[J_GY], g[J_GZ]).orthonormalized().transposed()).orthonormalized())
 	var c := p.pel + Basis(p.pel_q) * (g[J_VITA] - g[J_PEL]); p.libera = 1.0; p.libera_d = 1.0
-	for i in 2:   # il polso sta dietro al palmo, dalla parte del gomito
-		var m: Vector3 = [sin, des][i]; var spalla := c + cb * (g[[J_SPL, J_SPR][i]] - g[J_VITA]); var v := cb.transposed() * (m - (m - (spalla + Vector3(0, -0.28, 0))).normalized() * PALMO - c)
+	for i in 2:
+		var m: Vector3 = [sin, des][i]; var v := cb.transposed() * (_polso_per(i, c + cb * (g[[J_SPL, J_SPR][i]] - g[J_VITA]), cb, m) - c)
 		if i == 0: p.mano = v
 		else: p.destra = v
 	return p
-
-const PALMO := 0.07
 
 ## In piedi, piegato sul lavoro. alto: bacino; avanti: quanto si sporge; chino e storto: gradi del busto.
 func lavoro(alto: float, avanti: float, piega: float, storto: float, sin: Vector3, des: Vector3) -> Posa:
@@ -231,11 +304,8 @@ func lavoro(alto: float, avanti: float, piega: float, storto: float, sin: Vector
 func chinato(alto: float, piega: float, sin: Vector3, des: Vector3) -> Posa:
 	var p := ginocchio(); p.pel = Vector3(0, alto, 0.0); p.pel_q = Quaternion.IDENTITY; p.chs_q = giro(piega, 0); p.head_q = giro(piega + 12); return _a_due_mani(p, sin, des)
 
-## I palmi adesso, nel mondo: sinistro, destro.
-func palmi() -> Array[Vector3]:
-	var r: Array[Vector3] = []
-	for k in [[FL, J_POL, J_GOL], [FR, J_POR, J_GOR]]: r.append(global_transform * (get_bone_pose(k[0]) * (get_bone_rest(k[0]).affine_inverse() * (g[k[1]] + (g[k[1]] - g[k[2]]).normalized() * PALMO))))
-	return r
+## Il centro dei pugni adesso, nel mondo: sinistro, destro.
+func palmi() -> Array[Vector3]: return [global_transform * (get_bone_pose(MANO_S) * (sua * _pugno[0])), global_transform * (get_bone_pose(MANO_D) * (sua * _pugno[1]))]
 
 ## Pugno sinistro alzato, l'arma resta nella destra. su: 0 raccolto, 1 in alto.
 static func esulta(su: float) -> Posa:

@@ -36,14 +36,14 @@ def rifle(MOB=TAN):
     up=box((0,.012,.305),(.0165,.021,.098),.006);lo=box((0,-.020,.285),(.0145,.020,.078),.006)
     port=box((-.017,.012,.31),(.004,.0085,.03),.002)
     a(cut(U(up,lo,k=.004),port,cap((.0,-.034,.33),(0,-.034,.37),.0) if 0 else port))
-    a(box((-.0145,.012,.31),(.002,.0075,.029),.001),(.32,.31,.29),.3,.95)
+    a(box((-.0145,.012,.31),(.002,.0075,.029),.001),(.32,.31,.29),.3,.95);s[-1].pezzo=SCORRE
     a(box((0,-.048,.345),(.0145,.018,.032),.004))
     # caricatore curvo
     mg=[]
     for i in range(7):
         t=i/6;mg.append(box((0,-.062-.105*t,.345+.030*t*t),(.0112,.0125,.0275),.003,rot(-14*t)))
     ribs=[box((0,-.082-.022*i,.347+.026*((.02+.022*i)/.105)**2),(.0128,.0022,.024),.002,rot(-12*(.2+.2*i))) for i in range(4)]
-    a(U(*mg,*ribs,k=.002),TAN,.6,0.,w=.4)
+    a(U(*mg,*ribs,k=.002),TAN,.6,0.,w=.4);s[-1].pezzo=CARICA
     # impugnatura, grilletto, ponticello
     a(cut(cone((0,-.036,.252),(0,-.112,.222),.0165,.0175),*[box((0,-.062-.012*i,.262-.005*i),(.03,.0018,.006),.001,rot(-20)) for i in range(4)]),MOB,.75,0)
     a(U(chain([(0,-.040,.262),(0,-.066,.272),(0,-.068,.300),(0,-.046,.314)],.0028)))
@@ -95,7 +95,10 @@ def man(pose='ready',gear='assalto'):
     hL,kpL,wL=fingers(lc,lax,G@A(.75,0,-.65),.0140,1)
     wR=wR+norm(shR-wR+A(0,-.25,0))*.055;wL=wL+norm(shL-wL+A(.05,-.35,0))*.055
     eR=ik(shR,wR,.295,.265,(-1,-.75,-.25));eL=ik(shL,wL,.295,.265,(.75,-1,-.1))
-    for h_,kp in((hR,kpR),(hL,kpL)): ad(h_,GUA,.85,0,2,.0024,.3,1.5);ad(kp,BLK,.55,h=.002)
+    # l'arma e i guanti vanno in un file loro (operatori/armi): nel gioco ognuno puo impugnarne un'altra. Medico, Genio ed Esploratore usano quelle di armi.py
+    MIA='a_'+DI_SERIE[gear] if gear in DI_SERIE else 'scarto'
+    for h_,kp,ad.osso in((hR,kpR,MANO_D),(hL,kpL,MANO_S)):
+        ad(h_,GUA,.85,0,2,.0024,.3,1.5);s[-1].va=MIA;ad(kp,BLK,.55,h=.002);s[-1].va=MIA
     for w_,e_,ad.osso in((wR,eR,FR),(wL,eL,FL)):
         d=norm(e_-w_);ad(U(cone(w_-d*.028,w_+d*.03,.031,.036),tor(w_+d*.022,d,.035,.0045)),GUA,.85,0,2,.003)
     # --- divisa
@@ -270,8 +273,8 @@ def man(pose='ready',gear='assalto'):
     elif gear=='esploratore': zaino_esploratore(ad,B,T)
     elif gear=='pesante':
         corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel);TT=rot(6 if aim else 0)
-        a0,a1=TT@A(-.13,.02,-.21)+chs,W((-.040,.0,.345));ad.osso=misto(CHS,ARMA,lambda p:liscio(ln(p-a0)/(ln(p-a0)+ln(p-a1)),.1,.9))
-        nastro(ad,TT@A(-.13,.02,-.21)+chs,TT@A(-.42,-.22,.02)+chs,W((-.040,.0,.345)))
+        a0,a1=TT@A(-.13,.02,-.21)+chs,W((-.040,.0,.345));ad.osso=misto(CHS,CARICA,lambda p:liscio(ln(p-a0)/(ln(p-a0)+ln(p-a1)),.1,.9))
+        nastro(ad,TT@A(-.13,.02,-.21)+chs,TT@A(-.42,-.22,.02)+chs,W((-.040,.0,.345)));s[-1].va='nastro'   # si vede solo con l'Orso
     else:
         ps=disp(U(box((0,.0,-.055),(.115,.155,.050),.030),box((0,.115,-.05),(.105,.045,.055),.028),k=.02),lambda p:.005*noise(p-chs,16.)+.0018*noise(p,44.),.01)
         BP=(.25,.255,.26)
@@ -282,16 +285,19 @@ def man(pose='ready',gear='assalto'):
         ad(B(U(cap((-.12,-.175,-.055),(.12,-.175,-.055),.036),*[tor((x,-.175,-.055),(1,0,0),.036,.004) for x in(-.07,.07)])),(.21,.21,.20),.95,0,2,.0035)
         ad(B(box((0,-.085,-.139),(.046,.0055,.004),.002)),SQ,.3,0,7,.002,0)
     # --- fucile e cinghia
-    for r in ARMI[gear](rifle(MOBILIO[gear])): r.sd=xf(r.sd,G,st);r.bone=ARMA;s.append(r)
+    for r in ARMI[gear](rifle(MOBILIO[gear])): r.sd=xf(r.sd,G,st);r.bone=ARMA if r.pezzo is None else r.pezzo;r.va=MIA;s.append(r)
     sl=[W((.018,.0,.20)),chs+A(-.04,.07,.205) if not aim else W((.05,-.07,.12)),chs+A(.09,.17,.158),chs+A(.115,.222,.05),chs+A(.09,.21,-.06)]
-    ad.osso=misto(ARMA,CHS,lambda p:liscio(ln(p-sl[0]),.03,.24))
+    ad.osso=misto(CINGHIA,CHS,lambda p:liscio(ln(p-sl[0]),.03,.24))
     ad(strap(sl,[A(0,.2,1),A(0,.3,1),A(0,.8,.7),A(0,1,-.2)],.026,.0045),(.10,.10,.10),.95,0,2,.0024)
     # giunti nella posa di riposo, nello stesso ordine di operatori/scheletro.gd
     ossa=[pel,A(0,1.03,0)+O,nk,st,shL,eL,wL,shR,eR,wR,hipL,kL,anL,hipR,kR,anR,G[:,0],G[:,1],G[:,2]]
-    return s,np.array(ossa,F)
+    sua=lambda w:G.T@(w-st);altri={}   # i punti dell'arma, nello stesso ordine di armi.py
+    if gear in DI_SERIE: altri[MIA]=(G,st,np.array([sua(wL),sua(wR),*PUNTI[gear],sua(lc),sua(gc),*G.T,st],F))
+    if gear=='pesante': altri['nastro']=(np.eye(3,dtype=F),A(0,0,0),np.array(ossa,F))
+    return s,np.array(ossa,F),altri
 if __name__=='__main__':
     t=time.time();q=float(sys.argv[2]) if len(sys.argv)>2 else 1.
     # python man.py tutti 1.8   oppure   python man.py cecchino,genio 1.8   (piu fitto di cosi i triangoli raddoppiano e i pezzi piccoli peggiorano)
     # un modello per ruolo, in piedi: le altre pose le fa lo scheletro nel gioco
     for n in (VESTE if sys.argv[1]=='tutti' else sys.argv[1].split(',')):
-        m,g=man('ready',n);build(m,{'m':34000},q,n,giunti=g);print(n,round(time.time()-t),'s')
+        m,g,al=man('ready',n);build(m,{'m':34000},q,n,giunti=g,altri=al);print(n,round(time.time()-t),'s')

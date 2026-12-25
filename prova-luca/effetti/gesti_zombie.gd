@@ -61,7 +61,7 @@ static func salta() -> Scheletro.Posa:
 	return PedinaZombie._libera(p, Vector3(0.36, 0.20, 0.30), Vector3(-0.38, 0.30, 0.10))
 
 
-# --- ferri e armi: modelli fatti di pezzi semplici, si vedono in piccolo
+# --- ferri: modelli fatti di pezzi semplici, si vedono in piccolo. Le armi da fuoco trovate sono quelle del roster (PedinaSuperstite.TROVATE)
 
 static func _mat(c: Color, metallo := 0.0, ruvido := 0.7) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.metallic = metallo; m.roughness = ruvido; return m
 static func _metti(su: Node3D, mesh: Mesh, p: Vector3, m: Material, r := Vector3.ZERO) -> void: var n := MeshInstance3D.new(); n.mesh = mesh; n.position = p; n.rotation_degrees = r; n.material_override = m; su.add_child(n)
@@ -80,16 +80,4 @@ static func ferro(quale: int) -> Node3D:
 		_:
 			_metti(n, _tubo(0.016, 0.018, 0.70), Vector3(0, 0.33, 0), _mat(Color(0.52, 0.34, 0.16))); _metti(n, _scatola(0.035, 0.085, 0.10), Vector3(0, 0.62, 0.0), _mat(Color(0.62, 0.05, 0.03), 0.3, 0.5)); var lama := PrismMesh.new(); lama.size = Vector3(0.17, 0.09, 0.022)
 			_metti(n, lama, Vector3(0, 0.62, 0.095), _mat(Color(0.80, 0.83, 0.86), 0.9, 0.25), Vector3(-90, 90, 0)); _metti(n, _tubo(0.018, 0.002, 0.09), Vector3(0, 0.62, -0.09), _mat(Color(0.62, 0.05, 0.03), 0.3, 0.5), Vector3(-90, 0, 0))
-	return n
-
-
-## Una seconda arma: calcio nell'origine, canna verso +Z, sopra +Y. Lunga come quelle degli operatori.
-static func arma(quale: int) -> Node3D:
-	var n := Node3D.new(); var nero := _mat(Color(0.075, 0.08, 0.085), 0.55, 0.42); var legno := _mat(Color(0.42, 0.22, 0.09), 0.0, 0.55)
-	if quale == Arsenale.Arma.POMPA:
-		_metti(n, _scatola(0.045, 0.12, 0.24), Vector3(0, -0.015, 0.09), legno, Vector3(6, 0, 0)); _metti(n, _scatola(0.05, 0.085, 0.24), Vector3(0, 0.03, 0.32), nero); _metti(n, _tubo(0.019, 0.019, 0.56), Vector3(0, 0.05, 0.70), nero, Vector3(90, 0, 0))
-		_metti(n, _tubo(0.017, 0.017, 0.46), Vector3(0, 0.008, 0.65), nero, Vector3(90, 0, 0)); _metti(n, _scatola(0.058, 0.058, 0.19), Vector3(0, 0.0, 0.60), legno); _metti(n, _scatola(0.036, 0.11, 0.05), Vector3(0, -0.055, 0.26), legno, Vector3(24, 0, 0))
-	else:
-		_metti(n, _scatola(0.05, 0.10, 0.30), Vector3(0, 0.02, 0.30), nero); _metti(n, _scatola(0.018, 0.018, 0.20), Vector3(0, 0.04, 0.08), nero); _metti(n, _scatola(0.03, 0.11, 0.02), Vector3(0, 0.0, -0.01), nero); _metti(n, _scatola(0.034, 0.12, 0.05), Vector3(0, -0.07, 0.24), nero, Vector3(16, 0, 0))
-		_metti(n, _scatola(0.03, 0.21, 0.045), Vector3(0, -0.12, 0.38), _mat(Color(0.16, 0.17, 0.17), 0.6, 0.4), Vector3(-8, 0, 0)); _metti(n, _tubo(0.032, 0.032, 0.32), Vector3(0, 0.035, 0.61), _mat(Color(0.05, 0.052, 0.055), 0.4, 0.6), Vector3(90, 0, 0)); _metti(n, _scatola(0.02, 0.035, 0.05), Vector3(0, 0.088, 0.34), nero)
 	return n

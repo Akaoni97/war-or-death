@@ -32,8 +32,12 @@ func _ready() -> void:
 
 ## Si caricano prima: il primo sparo non deve far saltare un fotogramma.
 func prepara(nome_mappa: String) -> void:
-	mappa = nome_mappa.to_lower()
-	for a in NOMI.values() + [SPECIALE]:
+	mappa = nome_mappa.to_lower(); carica(NOMI.values() + [SPECIALE])
+
+
+## Le voci delle armi in campo in questa partita.
+func carica(quali: Array) -> void:
+	for a: String in quali:
 		for s in ["raffica_%s_1", "raffica_%s_2", "raffica_%s_3", "sparo_%s_1", "sparo_%s_2", "sparo_%s_3", "ricarica_%s"]: _campione(s % a)
 		for q in [Vector3.ZERO, Vector3(12, 0, 8)]: _campione("coda_%s_%s" % [a, _posto(q)])   # dentro e fuori
 

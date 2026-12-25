@@ -14,10 +14,11 @@ const ARMA := {
 	leggera = {gocce = 70, apre = 0.24, forte = 4.4, schizzo = Vector2(1.35, 1.0), largo = true},
 	pesante = {gocce = 92, apre = 0.42, forte = 4.0, schizzo = Vector2(1.35, 1.3), largo = true},
 	precisa = {gocce = 78, apre = 0.10, forte = 6.6, schizzo = Vector2(2.15, 1.2), largo = false},
-	carabina = {gocce = 58, apre = 0.19, forte = 4.0, schizzo = Vector2(1.10, 0.85), largo = true}}
+	carabina = {gocce = 58, apre = 0.19, forte = 4.0, schizzo = Vector2(1.10, 0.85), largo = true},
+	rosa = {gocce = 120, apre = 0.52, forte = 4.6, schizzo = Vector2(1.55, 1.6), largo = true}}
 ## Quanto e larga la pozza sotto chi muore, da a, e quanto spesso ne ha altre accanto.
-const POZZE := {precisa = {da = 1.15, a = 2.35, altre = 0.30}, pesante = {da = 1.30, a = 2.60, altre = 0.60}, leggera = {da = 0.95, a = 2.10, altre = 0.45}, carabina = {da = 0.75, a = 1.70, altre = 0.35}, scoppio = {da = 0.85, a = 2.10, altre = 0.70}, sfinito = {da = 1.20, a = 2.20, altre = 0.25}}
-const SGORGA := {precisa = 1.25, pesante = 1.0, leggera = 0.8, carabina = 0.65, scoppio = 0.8, sfinito = 0.35}
+const POZZE := {precisa = {da = 1.15, a = 2.35, altre = 0.30}, pesante = {da = 1.30, a = 2.60, altre = 0.60}, leggera = {da = 0.95, a = 2.10, altre = 0.45}, carabina = {da = 0.75, a = 1.70, altre = 0.35}, rosa = {da = 1.20, a = 2.45, altre = 0.70}, scoppio = {da = 0.85, a = 2.10, altre = 0.70}, sfinito = {da = 1.20, a = 2.20, altre = 0.25}}
+const SGORGA := {precisa = 1.25, pesante = 1.0, leggera = 0.8, carabina = 0.65, rosa = 1.1, scoppio = 0.8, sfinito = 0.35}
 const PASSI_SPORCHI := 9
 static var attivo := true     # Impostazioni: "Sangue"
 

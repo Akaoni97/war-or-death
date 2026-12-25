@@ -12,10 +12,12 @@ func _run() -> void:
 		var p := Pedina.new(); root.add_child(p); p.setup(Unit.new(0, 0, role, Vector2i(2, 2)), StandardMaterial3D.new(), Color.BLUE); ps.append(p)
 		var m := p.fig.mesh; ok("modello ripetuto " + m.resource_path, not seen.has(m.resource_path)); seen[m.resource_path] = true
 		ok("versioni leggere " + m.resource_path, RenderingServer.mesh_get_surface(m.get_rid(), 0).get("lods", []).size() >= 3)
-		# a riposo lo scheletro non deve deformare niente
+		# a riposo lo scheletro non deve deformare niente: solo il braccio sinistro si aggiusta un po' sull'arma che tiene
 		var storto := 0.0
-		for i in 14:
-			var d := p.ossa.get_bone_global_pose(i) * p.ossa.get_bone_global_rest(i).affine_inverse(); storto = maxf(storto, d.origin.length() + d.basis.get_rotation_quaternion().get_angle())
+		for i in p.ossa.get_bone_count():
+			var d := p.ossa.get_bone_global_pose(i) * p.ossa.get_bone_global_rest(i).affine_inverse(); var gira := d.basis.get_rotation_quaternion().get_angle()
+			if i in [Scheletro.FL - 1, Scheletro.FL]: ok("braccio sinistro girato di %.1f gradi, ruolo %d" % [rad_to_deg(gira), role], gira < deg_to_rad(12)); continue
+			storto = maxf(storto, d.origin.length() + gira)
 		ok("riposo deformato di %.3f, ruolo %d" % [storto, role], storto < 0.02)
 		for k in ["ready", "aim", "kneel"]: _mani(p, p._pose[k], k)
 		for i in 20: _mani(p, Scheletro.corsa(i / 20.0), "corsa %d" % i)
@@ -34,7 +36,7 @@ func _run() -> void:
 	ok("si rialza", absf(a.fig.rotation.x) < 0.01 and a.ossa.get_bone_global_pose(Scheletro.HEAD).origin.y > 1.4 and a.corpo == null and a._base.visible)
 	print("modelli ", seen.size(), " | ERRORI ", bad); quit(mini(bad, 1))
 func _mani(p: Pedina, posa: Scheletro.Posa, n: String) -> void:
-	p.ossa.applica(posa); var g := p.ossa.g; var arma := p.ossa.get_bone_global_pose(Scheletro.ARMA)
-	for i in 2:
+	p.ossa.applica(posa); var g := p.ossa.g
+	for i in 2:   # il polso in fondo all'avambraccio e quello del guanto che stringe l'arma sono lo stesso punto
 		var pol: int = [Scheletro.J_POL, Scheletro.J_POR][i]; var fa := p.ossa.get_bone_global_pose(Scheletro.FL + i * 2)
-		var d := (fa * (g[pol] - g[pol - 1])).distance_to(arma * (g[pol] - g[Scheletro.J_ARMA])); ok("polso staccato di %.3f in %s" % [d, n], d < 0.03)
+		var d := (fa * (g[pol] - g[pol - 1])).distance_to(p.ossa.dell_arma(p.arma.punti[ArmaInMano.SINISTRA + i])); ok("%s: polso staccato di %.3f in %s" % [p.arma.nome, d, n], d < 0.03)

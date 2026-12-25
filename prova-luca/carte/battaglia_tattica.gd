@@ -118,10 +118,14 @@ func _ancora_visto(t: int, e: Unit) -> bool:
 
 
 ## Uno sparo dal buio non dice chi e stato, ma si sente da dove.
-func _sparo_sentito(u: Unit, ev: Array[Dictionary]) -> void:
+func _sparo_sentito(u: Unit, ev: Array[Dictionary], muto := false) -> void:
 	var t := 1 - u.team
-	if not Vista.ATTIVA or _visible[t].has(u.id): return
+	if muto or not Vista.ATTIVA or _visible[t].has(u.id): return
 	rumori[t][u.cell] = u.id; ev.append({type = "noise", unit = u.id, cell = u.cell, sparo = true, seen_by = [t]})
+
+
+## Le armi silenziate: dal buio non le sente nessuno, e non riempiono la barra dell'allarme.
+func _muto(u: UnitaCarte) -> bool: return u.arma < 1 and u.imbracciata().muta
 
 
 # --- trappole
@@ -278,7 +282,7 @@ func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	return avanti
 
 
-func _a_tiro(u: Unit, c: Vector2i) -> bool: return board.a_gittata(u.cell, c, Unit.REACH[u.role]) and board.has_line_of_sight(u.cell, c)
+func _a_tiro(u: Unit, c: Vector2i) -> bool: return board.a_gittata(u.cell, c, u.gittata()) and board.has_line_of_sight(u.cell, c)
 
 
 func _sorveglia(g: UnitaCarte, c: Vector2i) -> bool: return Vista.cono(g.cell, g.verso, c) and _a_tiro(g, c)
@@ -302,8 +306,9 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	var p := super(unit, target)
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
-	p.incrociato = p.damage < DAMAGE and _incrociato(u, target as UnitaCarte)
-	p.pieno = p.damage >= DAMAGE or p.incrociato; p.spalle = Passante.alle_spalle(self, u, target) > 0
+	var riparo := board.is_covered(target.cell, u.cell) and not u.perforante
+	p.incrociato = riparo and _incrociato(u, target as UnitaCarte)
+	p.pieno = not riparo or p.incrociato; p.spalle = Passante.alle_spalle(self, u, target) > 0
 	p.damage = _danno(u, p.pieno) + Passante.alle_spalle(self, u, target); return p
 
 
@@ -320,7 +325,7 @@ func _trapassa(x: UnitaCarte, ev: Array[Dictionary], dove: int) -> void:
 
 func _danno(u: UnitaCarte, pieno: bool) -> int:
 	if u.arma > 0: return Carte.ARMA_DANNO if pieno else Carte.ARMA_DANNO_COPERTO
-	return DAMAGE if pieno else DAMAGE_COVERED
+	return u.imbracciata().danno if pieno else u.imbracciata().coperto
 
 
 ## Un compagno gli ha gia sparato in questo turno dal lato opposto.
@@ -332,13 +337,14 @@ func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	if unit == null or not target_id is int: return []
 	var u := unit as UnitaCarte; var t := get_unit(target_id) as UnitaCarte
 	if t == null or preview_shot(u, t).is_empty(): return []
-	var prima := Reazione.si_butta(self, u, t); var p := preview_shot(u, t); var x := Passante.secondo(self, u, t) if p.get("pieno", false) and (t.giubbotto < 1 or u.perforante) else null; var ev := super(unit, target_id)
+	var prima := Reazione.si_butta(self, u, t); var p := preview_shot(u, t); var x := Passante.secondo(self, u, t) if p.get("pieno", false) and (t.giubbotto < 1 or u.perforante) else null; var muto := _muto(u); var ev := super(unit, target_id)
 	if ev.is_empty(): return ev
+	if muto: ev[0].muto = true
 	u.arma = maxi(0, u.arma - 1); ev[0].incrociato = p.incrociato; ev[0].spalle = p.spalle; t.tiri_da.append([u.id, u.cell]); _rovina(t.cell, u.cell, ev, 1); _ferisce(t, p.damage, ev, 1)
 	if x != null and ev[0].hit:
 		_trapassa(x, ev, 1)
 		if not x.is_alive(): _muoiono([x], ev)
-	_sparo_sentito(u, ev); Reazione.risponde(self, u, t, ev); prima.append_array(ev); return prima
+	_sparo_sentito(u, ev, muto); Reazione.risponde(self, u, t, ev); prima.append_array(ev); return prima
 
 
 ## Un colpo pieno andato a segno puo aprire una ferita. Lo scudo la evita.
@@ -358,18 +364,18 @@ func _guardia(u: UnitaCarte) -> Array[Dictionary]:
 
 ## Il tiro fatto nel turno dell'altro. modo: "guardia" o "reazione", per chi lo mostra.
 func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], percento := Carte.GUARDIA_PERCENTO, modo := "guardia") -> void:
-	g.guardia = false
+	g.guardia = false; var muto := _muto(g)
 	var pieno := not board.is_covered(t.cell, g.cell); var x := Passante.secondo(self, g, t) if pieno and t.giubbotto < 1 else null
 	var danno := _danno(g, pieno) + Passante.alle_spalle(self, g, t); var spalle := Passante.alle_spalle(self, g, t) > 0; g.arma = maxi(0, g.arma - 1)
 	if t.giubbotto > 0: danno = DAMAGE_COVERED
-	var hit := _rng.randi_range(1, 100) <= percento; var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
-	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, spalle = spalle, seen_by = [0, 1]}); ev[-1][modo] = true
+	var hit := _rng.randi_range(1, 100) <= g.mano_ferma(percento); var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
+	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, spalle = spalle, seen_by = [0, 1]}); ev[-1][modo] = true; ev[-1].muto = muto
 	var dopo := ev.size()
 	if t.is_alive(): _ferisce(t, danno, ev, dopo)
 	_rovina(t.cell, g.cell, ev, dopo)
 	if _gira(g, t.cell): ev.append_array(_refresh_sight())
 	if x != null and hit: _trapassa(x, ev, dopo)
-	_sparo_sentito(g, ev)
+	_sparo_sentito(g, ev, muto)
 	_muoiono([t, x].filter(func(q: UnitaCarte) -> bool: return q != null and not q.is_alive()), ev)
 
 
@@ -394,7 +400,7 @@ func _sopprimi(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
 	if t == null or t not in sopprimibili(u): return []
 	u.ap -= 1; u.has_shot = true; var chi := soppressi(u, t)
 	for f: UnitaCarte in chi: f.soppresso = true
-	var ev: Array[Dictionary] = [{type = "suppress", unit = u.id, targets = chi.map(func(f: Unit) -> int: return f.id), seen_by = [0, 1]}]
+	var ev: Array[Dictionary] = [{type = "suppress", unit = u.id, targets = chi.map(func(f: Unit) -> int: return f.id), muto = _muto(u), seen_by = [0, 1]}]
 	for f: UnitaCarte in chi: _rovina(f.cell, u.cell, ev, ev.size())
 	return ev
 
@@ -416,7 +422,7 @@ func _cede(o: Dictionary, da: Vector2i, giu: bool) -> Dictionary:
 ## Come preview_shot, per un barile.
 func tiro_barile(u: UnitaCarte, c: Vector2i) -> Dictionary:
 	if not _puo(u) or u.has_shot or not board.barili.has(c) or not _a_tiro(u, c): return {}
-	return {chance = Carte.MIRA_PERCENTO if u.mira else HIT_CHANCE, damage = Carte.BARILE_DANNO}
+	return {chance = Carte.MIRA_PERCENTO if u.mira else int(u.imbracciata().mira), damage = Carte.BARILE_DANNO}
 
 
 func _spara_barile(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
@@ -425,7 +431,7 @@ func _spara_barile(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if p.is_empty(): return []
 	u.ap -= 1; u.has_shot = true; u.mira = false; u.perforante = false
 	var hit := _rng.randi_range(1, 100) <= int(p.chance)
-	var ev: Array[Dictionary] = [{type = "barrel", unit = u.id, to = to, hit = hit, seen_by = [0, 1]}]
+	var ev: Array[Dictionary] = [{type = "barrel", unit = u.id, to = to, hit = hit, muto = u.imbracciata().muta, seen_by = [0, 1]}]
 	if hit: _scoppia(to, ev)
 	return ev
 

@@ -101,7 +101,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 ## L'arma trovata, se e quella che ha in mano. Vuoto = usa la sua.
 func in_uso(u: Unit) -> Dictionary: return Arsenale.ARMI[fianco[u.id].quale] if seconda.get(u.id, false) and not fianco[u.id].is_empty() and (u as UnitaCarte).arma < 1 else {}
 func carica(u: Unit) -> int: return fianco[u.id].colpi if not in_uso(u).is_empty() else colpi.get(u.id, 0)
-func gittata(u: Unit) -> int: var a := in_uso(u); return a.gittata if not a.is_empty() else Unit.REACH[u.role]
+func gittata(u: Unit) -> int: var a := in_uso(u); return a.gittata if not a.is_empty() else u.gittata()
 
 
 func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
@@ -514,7 +514,7 @@ func _rifornisci() -> Array[Dictionary]: return []
 
 func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	if not unit is UnitaZombie:
-		var u := unit as UnitaCarte; var s := u.scatto; u.scatto = maxi(1 - Unit.MOVE[u.role], s - meno_passo(u)); var out := super(unit); u.scatto = s; return out
+		var u := unit as UnitaCarte; var s := u.scatto; u.scatto = maxi(1 - u.passo(), s - meno_passo(u)); var out := super(unit); u.scatto = s; return out
 	var chiuse: Dictionary[Vector2i, bool] = {}
 	for x in living(1) + visible_enemies(1): if x != unit: chiuse[x.cell] = true
 	return board.reachable(unit.cell, Zombie.TIPI[(unit as UnitaZombie).tipo].passo, chiuse)

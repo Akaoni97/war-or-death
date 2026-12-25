@@ -65,7 +65,7 @@ func _parti(b: BattagliaTattica) -> void:
 		_strada.push_front(c)
 	# di fianco vanno i piu veloci, mai il medico
 	var veloci := b.living(team).filter(func(u: Unit) -> bool: return u.role != Unit.Role.MEDIC)
-	veloci.sort_custom(func(x: Unit, y: Unit) -> bool: return Unit.MOVE[x.role] > Unit.MOVE[y.role] if Unit.MOVE[x.role] != Unit.MOVE[y.role] else x.id < y.id)
+	veloci.sort_custom(func(x: Unit, y: Unit) -> bool: return x.passo() > y.passo() if x.passo() != y.passo() else x.id < y.id)
 	for u: Unit in veloci.slice(0, _c("fianco", 0)): _larghi.append(u.id)
 
 
@@ -88,26 +88,26 @@ func _guarda(b: BattagliaTattica) -> void:
 		for u in vivi:
 			if u.ap < 1 or u.has_shot: continue
 			var da: Array = [u.cell] + (b.reachable(u).keys() if u.ap > 1 else [])
-			for f in nemici: if da.any(func(c: Vector2i) -> bool: return b.board.a_gittata(c, f.cell, Unit.REACH[u.role]) and b.board.has_line_of_sight(c, f.cell)): _sotto[f.id] += 1
+			for f in nemici: if da.any(func(c: Vector2i) -> bool: return b.board.a_gittata(c, f.cell, u.gittata()) and b.board.has_line_of_sight(c, f.cell)): _sotto[f.id] += 1
 	if carattere.has("minaccia"):
 		var ora := nemici.map(func(f: Unit) -> Array: return [f.id, f.cell])
 		if ora != _rischio_di: _rischio_di = ora; _conta_rischio(b, nemici)
 
 
-## Dove possono colpire i nemici in vista dopo un movimento, e quanto male fanno: 2 allo scoperto, 1 al riparo.
+## Dove possono colpire i nemici in vista dopo un movimento, e quanto male fanno: allo scoperto e al riparo, con l'arma che hanno.
 func _conta_rischio(b: BattagliaTattica, nemici: Array[Unit]) -> void:
 	_rischio.clear()
 	for f in nemici:
-		var fr: int = Unit.REACH[f.role] + (0 if b.board.quote.is_empty() else Quota.GITTATA); var suo := {}; var da: Array[Vector2i] = [f.cell]; var visti := {f.cell: 0}; var i := 0
+		var sua := f.imbracciata(); var fr: int = sua.gittata + (0 if b.board.quote.is_empty() else Quota.GITTATA); var suo := {}; var da: Array[Vector2i] = [f.cell]; var visti := {f.cell: 0}; var i := 0
 		while i < da.size():
 			var c := da[i]; i += 1
-			if visti[c] >= Unit.MOVE[f.role]: continue
+			if visti[c] >= f.passo(): continue
 			for d in Board.DIRS: if not visti.has(c + d) and b.board.is_walkable(c + d) and not b.board.has_wall(c, c + d): visti[c + d] = visti[c] + 1; da.append(c + d)
 		for p in da:
 			for y in range(-fr, fr + 1): for x in range(-fr, fr + 1):
 				var c := p + Vector2i(x, y)
-				if c == p or not b.board.a_gittata(p, c, Unit.REACH[f.role]) or suo.get(c, 0) == 2 or not b.board.is_walkable(c) or not b.board.has_line_of_sight(p, c): continue
-				suo[c] = maxi(suo.get(c, 0), 1 if b.board.is_covered(c, p) else 2)
+				if c == p or not b.board.a_gittata(p, c, sua.gittata) or suo.get(c, 0) >= sua.danno or not b.board.is_walkable(c) or not b.board.has_line_of_sight(p, c): continue
+				suo[c] = maxi(suo.get(c, 0), sua.coperto if b.board.is_covered(c, p) else sua.danno)
 		for c in suo: _rischio[c] = _rischio.get(c, 0) + suo[c]
 
 
@@ -185,18 +185,18 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 
 ## Quello che da quella casella si guadagna in piu del tiro semplice: alle spalle, incrociato, o di coltello.
 func _mestiere(b: BattagliaTattica, u: UnitaCarte, c: Vector2i, foes: Array[Unit]) -> float:
-	var semplice := 0.0; var vero := 0.0; var qui := u.cell; u.cell = c
+	var semplice := 0.0; var vero := 0.0; var qui := u.cell; var mia := u.imbracciata(); u.cell = c
 	for f in foes:
-		if not b.board.a_gittata(c, f.cell, Unit.REACH[u.role]): continue
+		if not b.board.a_gittata(c, f.cell, u.gittata()): continue
 		if not u.has_shot and b.board.has_line_of_sight(c, f.cell):
-			semplice = maxf(semplice, _shot(1 if b.board.is_covered(f.cell, c) else 2, f)); var p := _tiro(b, u, f)
-			if not p.is_empty(): vero = maxf(vero, _shot(p.damage, f))
+			semplice = maxf(semplice, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, mia.mira)); var p := _tiro(b, u, f)
+			if not p.is_empty(): vero = maxf(vero, _shot(p.damage, f, p.chance))
 		if not u.accoltellato and b._accanto(c, f.cell): vero = maxf(vero, _shot(Coltello.DANNO + (Coltello.SORPRESA if Coltello.di_sorpresa(u, f) else 0), f) * 100.0 / Battle.HIT_CHANCE)
 	u.cell = qui; return (vero - semplice) * 0.9
 
 
-func _shot(danno: int, f: Unit) -> float:
-	var v := super(danno, f)
+func _shot(danno: int, f: Unit, mira := Battle.HIT_CHANCE) -> float:
+	var v := super(danno, f, mira)
 	if _sotto.has(f.id): var x := f as UnitaCarte; v += _c("concentra", 0.0) * minf(_sotto[f.id] * 1.5 / (x.hp + x.scudo), 1.5)
 	return v
 
