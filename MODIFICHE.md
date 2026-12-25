@@ -23,6 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 14:12 - Armi nelle casse, cassa nuova e online che non si blocca (v0.85)
+- **Chi**: Nicholas (idea e scelta) + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**:
+  - le armi sbloccate vincendo si trovano anche in partita: una cassa armi su tre ne da una, fra quelle che il ruolo puo portare. Chi la trova la impugna subito e la sua gli resta addosso, sulla schiena o nella fondina. N le scambia, gratis, una volta a turno. Due armi a testa, non di piu. Le trova e le usa anche il computer
+  - si apre un contenitore nuovo, la **cassa armi** di metallo: quattro petali, una ruota che salta via, luce ambra dalle fessure finche e piena. L'arma esce dalla carta in 3D, gira e fa vedere i numeri contro quelli della vecchia. La **cassa di legno** resta sulle sei mappe solo come riparo che si rompe. Scelta di Nicholas
+  - sopra le carte c'e la targa delle due armi; col mouse sul nemico si legge anche cosa ha addosso
+  - **online: corretti difetti gia pubblicati**, trovati facendo giocare due copie vere del gioco. DeathMatch si bloccava a fine primo turno e la cooperativa al primo round, i comandi dei quattro operatori nuovi venivano rifiutati, il soldato scelto saltava a ogni mossa, chi caricava la mappa piu tardi perdeva le prime mosse. Se le due partite diventano diverse, si rimettono pari da sole
+  - le foto nella scelta mappa sono rifatte con le casse nuove: le scatta `strumenti/scatta_mappe.gd`
+- **File/aree**: nuovi `carte/{battaglia_armi,cpu_armi}.gd`, `partita/partita_armi.gd`, `effetti/cassa_armi.gd`, `operatori/arma_addosso.gd`, `interfaccia/{foto_arma,numeri_arma}.gd`, `strumenti/cassa_armi.py`; cambiati `effetti/{apertura_cassa,piede_di_porco}.gd`, `carte/{battaglia_carte,unita_carte,cpu_tattica,carta_vista}.gd`, `operatori/{pedina,scheletro}.gd`, `mappe/*.gd`, `strumenti/suoni_casse.py`; online: `partita/{partita,partita_coop,partita_carriera}.gd`, `online/rete.gd` (`PROTOCOLLO` 8), `audio/musica.gd`; una riga in `interfaccia/stile.gd` (`sfuma`) e in `partita/partita_zombie.gd` (`_rombo`) contro due avvisi che ogni tanto uscivano in console
+- **Test**: 75 prove automatiche OK e comandi 10 OK, col lavoro di Luca della v0.83 e v0.84 gia dentro. Tre nuove: `prova_casse_armi` (regole e computer), `prova_armi_scena` (scoperta, targa, tasto N), `prova_online_due` (due copie, 60 mosse per modalita, una che carica in ritardo, una guastata apposta, chi rientra). Due partite intere online fra due copie: 98 e 142 mosse, nessuna rifiutata, stesso stato. 720 partite del computer: numeri in `CARTE.md`. Guardati a schermo scoperta, targa, cambio arma, casse su tutte le mappe
+- **Da provare**: se una cassa su tre e il numero giusto; se si capisce che il legno non si apre; l'online da due case, NOT VERIFIED
+- **Note/rischi**: i numeri li ha scelti Claude, in prova (voce 34 di `SOSPESI.md`). Online la v0.85 non si collega con quelle di prima. Supermercato e Ospedale non sono pari fra chi comincia e chi no, ed era cosi anche prima (voce 35). NOT VERIFIED: i suoni nuovi a orecchio, la build su Windows, i fotogrammi al secondo con la grafica integrata
+
 ### 2026-12-25 13:45 - Zombie senza neon e versi nuovi (v0.84)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR da `claude/amazing-edison-mypmc6`
