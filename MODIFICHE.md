@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 02:00 - Zombie: undici mostri, due boss, tutti viola (v0.71)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: nella Sopravvivenza zombie i morti sono viola sulla mappa (pedana, anello, luce per terra e sul bordo del corpo), i boss magenta. Accanto al nome c'e lo stemma della razza, anche nei segnaposto di chi e stato visto prima. Otto razze nuove: Cane, Strisciante, Bestione, Vomitatore, Gonfio, Corazzato e i boss Macellaio e Vedova. La prima volta che se ne vede una esce la sua scheda; il boss ha l'annuncio e la vita in alto. Tabella con vita, passo e mestieri in `prova-luca/MORTI.md`. Bilanciamento: 5 colpi a testa, meno morti all'inizio. DeathMatch e Cooperativa non cambiano.
+- **File/aree**: nuovi `carte/{battaglia_orda,bestiario,cpu_orda}.gd`, `operatori/{pedina_morto,scheletro_cane}.gd`, `effetti/orda_vista.gd`, `partita/partita_orda.gd`, `interfaccia/{icone_morti,avviso_morti}.gd`, 7 modelli, 12 stemmi, 10 suoni, `strumenti/{morti,icone_morti,suoni_morti}.py`; toccati `carte/{zombie,unita_zombie}.gd`, `partita/partita_zombie.gd` e `.tscn`
+- **Test**: tutte le prove OK, con le nuove `prova_orda` (regole) e `prova_orda_scena` (ogni mossa speciale e due notti intere in scena). Guardate le schermate. Il superstite finto vince 22 notti su 80. NOT VERIFIED: i suoni sono stati generati e misurati, non ascoltati
+- **Da provare**: se si distinguono bene a colpo d'occhio, se i boss ai round 6 e 12 sono giusti, volume e tono dei versi nuovi
+- **Note/rischi**: numeri da confermare, voce 26 di `SOSPESI.md`. Il nuovo codice non usa il numero fisso delle ossa, in vista del roster di armi di Nicholas
+
 ### 2026-12-25 00:39 - Relay online senza port forwarding, pronto da accendere (v0.70)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: branch `kael/online-relay` (release automatica da main se le prove passano)

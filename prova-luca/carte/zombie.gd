@@ -1,29 +1,40 @@
 class_name Zombie
 ## SOPRAVVIVENZA ZOMBIE (idea e scelte di Luca, 24/12/2026). Tutti i numeri della modalita stanno qui; le regole in battaglia_zombie.gd.
+## I mestieri dei morti (acido, gancio, scoppio...) in bestiario.gd e battaglia_orda.gd.
 ## In DeathMatch vince chi vede prima. Qui campa chi fa meno rumore e sa quando smettere di sparare.
 
-enum Tipo { VAGANTE, CORRIDORE, URLATORE }
-## passo: caselle per azione. morso: danno. baccano: camminando si fa sentire.
+## I primi tre sono della v0.67, gli altri della v0.71 (mosse e numeri in Bestiario). I nuovi si aggiungono in fondo.
+enum Tipo { VAGANTE, CORRIDORE, URLATORE, CANE, STRISCIANTE, BESTIONE, VOMITATORE, GONFIO, CORAZZATO, MACELLAIO, VEDOVA }
+## passo: caselle per azione. morso: danno. baccano: camminando si fa sentire. mira: punti in meno a chi gli spara (sotto zero: in piu, e grosso). boss: uno alla volta.
 const TIPI := {
 	Tipo.VAGANTE: {nome = "Vagante", vita = 3, passo = 2, morso = 2, baccano = false, dice = "lento, ma arriva in branco"},
 	Tipo.CORRIDORE: {nome = "Corridore", vita = 2, passo = 4, morso = 1, baccano = true, dice = "veloce, cade con un colpo"},
-	Tipo.URLATORE: {nome = "Urlatore", vita = 2, passo = 3, morso = 0, baccano = false, dice = "non morde: se ti vede, chiama tutti gli altri"}}
+	Tipo.URLATORE: {nome = "Urlatore", vita = 2, passo = 3, morso = 0, baccano = false, dice = "non morde: se ti vede, chiama tutti gli altri"},
+	Tipo.CANE: {nome = "Cane", vita = 1, passo = 5, morso = 1, baccano = true, mira = 15, dice = "velocissimo e basso, difficile da centrare. Azzanna le gambe"},
+	Tipo.STRISCIANTE: {nome = "Strisciante", vita = 1, passo = 1, morso = 1, baccano = false, mira = 10, dice = "la metà che non ha capito di essere morta. Morde le gambe"},
+	Tipo.BESTIONE: {nome = "Bestione", vita = 4, passo = 1, morso = 3, baccano = true, mira = -10, dice = "lento e grosso: ti scaraventa via, e contro un muro rompe le ossa"},
+	Tipo.VOMITATORE: {nome = "Vomitatore", vita = 3, passo = 2, morso = 1, baccano = false, dice = "vomita acido fin dove ti vede: scioglie le protezioni e resta a terra"},
+	Tipo.GONFIO: {nome = "Gonfio", vita = 2, passo = 2, morso = 0, baccano = false, mira = -10, dice = "scoppia: abbattilo da lontano, meglio se in mezzo agli altri"},
+	Tipo.CORAZZATO: {nome = "Corazzato", vita = 3, passo = 2, morso = 2, baccano = true, dice = "davanti lo scudo para 1 danno: prendilo di fianco o col coltello"},
+	Tipo.MACELLAIO: {nome = "Macellaio", vita = 6, passo = 2, morso = 3, baccano = true, boss = true, dice = "ti aggancia da lontano e ti tira a sé. Poi mannaia"},
+	Tipo.VEDOVA: {nome = "Vedova", vita = 6, passo = 2, morso = 2, baccano = false, boss = true, dice = "rialza i cadaveri che nessuno ha frugato"}}
 
 # --- la notte
 const ROUND_USCITA := 15       # round da resistere; poi si apre l'uscita
 const USCITA_LARGA := 3        # caselle
 const USCITA_PASSI := [10, 15]   # quanto e lontana dal soldato piu vicino, se la mappa lo permette
-const ALL_INIZIO := 5          # zombie gia in giro
-const ARRIVI := [0, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 2, 2, 2, 2, 2]   # quanti ne entrano a ogni round; dopo, sempre l'ultimo numero
+const ALL_INIZIO := 4          # zombie gia in giro
+const ARRIVI := [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 2, 2]   # quanti ne entrano a ogni round; dopo, sempre l'ultimo numero
 const MASSIMI := 16            # in piedi insieme
 const FIUTO := 50              # su cento: chi entra va dritto dove sta un soldato, invece che a curiosare
 const ALLARME := 10            # rumore che chiama l'orda (nel DeathMatch: Allarme.SOGLIA)
 const ORDA := [5, 2]           # allarme pieno: vaganti e corridori che entrano insieme, diretti dove c'e stato rumore
 const LONTANI := 6             # a quante caselle dai soldati possono comparire, fuori dalla loro vista
 const LONTANI_VISTI := 10      # se tengono d'occhio tutti i bordi, entrano lo stesso ma da piu lontano
-## Quanti su cento sono corridori e urlatori, all'inizio e all'uscita. Gli altri sono vaganti.
-const CORRIDORI := [10, 35]
-const URLATORI := [8, 15]
+## Quanti su cento sono, all'inizio e all'uscita. Sotto zero: arrivano piu tardi. Quello che manca a cento sono vaganti.
+const QUANTI := {
+	Tipo.CORRIDORE: [10, 16], Tipo.URLATORE: [8, 9], Tipo.CANE: [10, 14], Tipo.GONFIO: [6, 11],
+	Tipo.VOMITATORE: [5, 12], Tipo.CORAZZATO: [2, 10], Tipo.BESTIONE: [2, 10]}
 
 # --- rumore: fin dove attira i morti, in caselle
 const SENTE_SPARO := 9
@@ -33,7 +44,7 @@ const SENTE_URLO := 12
 const URLO_ALLARME := 3        # quanto riempie la barra
 
 # --- roba
-const COLPI := 4               # a testa, all'inizio
+const COLPI := 5               # a testa, all'inizio
 const COLPI_TROVATI := 2
 const COLPI_PASSATI := 2       # al compagno accanto, con un'azione
 const BENDE := {Unit.Role.MEDIC: 2}   # all'inizio le ha solo il Medico
@@ -69,8 +80,11 @@ static func arrivi(giro: int) -> int: return ARRIVI[clampi(giro - 1, 0, ARRIVI.s
 
 ## Che zombie entra a questo round. Piu tardi e, piu sono brutti.
 static func quale(giro: int, dado: int) -> Tipo:
-	var q := clampf(float(giro - 1) / ROUND_USCITA, 0.0, 1.0); var c := lerpf(CORRIDORI[0], CORRIDORI[1], q); var u := lerpf(URLATORI[0], URLATORI[1], q)
-	return Tipo.CORRIDORE if dado <= c else (Tipo.URLATORE if dado <= c + u else Tipo.VAGANTE)
+	var q := clampf(float(giro - 1) / ROUND_USCITA, 0.0, 1.0); var fin_qui := 0.0
+	for t: Tipo in QUANTI:
+		fin_qui += maxf(0.0, lerpf(QUANTI[t][0], QUANTI[t][1], q))
+		if dado <= fin_qui: return t
+	return Tipo.VAGANTE
 
 
 static func pesca(tipo: String, dado: int) -> Roba:
