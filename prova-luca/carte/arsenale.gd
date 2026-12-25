@@ -22,6 +22,29 @@ const TIENE := 3
 const DIFESA := 1
 
 
+## Le armi del roster di Nicholas (carte/armeria.gd) quando si trovano per terra: un numero da qui in su, stessi danni, gittata, mira e passo di la. I colpi sono contati.
+const ROSTER := 100
+const COLPI_DI := {Armeria.Classe.PISTOLA: 0, Armeria.Classe.MITRA: 8, Armeria.Classe.ASSALTO: 8, Armeria.Classe.POMPA: 5, Armeria.Classe.PRECISIONE: 5, Armeria.Classe.MITRAGLIATRICE: 10}
+const ROSA := 2                # i pallini che arrivano a chi sta attaccato al bersaglio, con quelle a pompa
+static var _voci := {}
+
+
+static func dal_roster(nome: String) -> int: return ROSTER + Armeria.ARMI.keys().find(nome)
+static func nome_roster(q: int) -> String: return Armeria.ARMI.keys()[q - ROSTER] if q >= ROSTER else ""
+
+
+## Tutto di un'arma trovata, da dovunque venga.
+static func voce(q: int) -> Dictionary:
+	if q < ROSTER: return ARMI[q]
+	if not _voci.has(q):
+		var a: Dictionary = Armeria.ARMI[nome_roster(q)]; var pompa: bool = a.classe == Armeria.Classe.POMPA; var d := "danno %d%s, %d caselle" % [a.danno, " (%d dietro un riparo)" % a.coperto if a.coperto != a.danno else "", a.gittata]
+		if pompa: d += ", e %d a chi gli sta attaccato" % ROSA
+		_voci[q] = {quale = q, nome = a.nome.capitalize(), vicino = false, danno = a.danno, coperto = a.coperto, gittata = a.gittata, colpi = COLPI_DI[a.classe], rosa = ROSA if pompa else 0, muta = a.muta, dice = d + (". Non la sente nessuno" if a.muta else "")}
+	return _voci[q]
+
+static func quale_di(a: Dictionary) -> int: return a.get("quale", ARMI.find_key(a) if not a.is_empty() else -1)
+
+
 ## vicino: true o false per cercare solo tra quelle; altrimenti tutte.
 static func pesca(dado: int, solo: Array) -> Arma:
 	var tot := 0

@@ -97,7 +97,7 @@ func _build_ui() -> void:
 	add_child(ui)
 	ui.add_child(radio)
 	first_btn = radio.aggiungi("DeathMatch", "Contro il computer o online contro un amico", _show_deathmatch)
-	radio.aggiungi("Sopravvivenza zombie", "Cinque vivi, pochi colpi, troppi morti", _show_zombie)
+	radio.aggiungi("Sopravvivenza zombie", "Cinque vivi, una pistola a testa, dieci orde", _show_zombie)
 	radio.aggiungi("Cooperativa", "In due nella stessa squadra", _show_coop)
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
@@ -203,8 +203,8 @@ func _show_deathmatch() -> void:
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
 	_open_panel("SOPRAVVIVENZA ZOMBIE")
-	_body_text("Supermercato di notte. Resistete %d round, poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA)
-	_body_text("Avete %d colpi a testa. Il resto si trova frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no." % Zombie.COLPI)
+	_body_text("Supermercato di notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
+	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
 	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; squadra.apri("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
 
 
@@ -257,7 +257,7 @@ func _show_help() -> void:
 	_body_text("RUMORE: chi si muove due volte nello stesso turno si fa sentire entro %d caselle. ZAINI: chi cade lascia le sue carte, 1 azione per prenderne una." % Carte.RUMORE_RAGGIO)
 	_body_text("ARMA SPECIALE: dal round %d, una sola, al centro. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
-	_body_text("SOPRAVVIVENZA ZOMBIE: %d colpi a testa, il resto si fruga (C) o si passa al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Dal round %d si scappa." % [Zombie.COLPI, Zombie.RIALZA, Zombie.ROUND_USCITA + 1])
+	_body_text("SOPRAVVIVENZA ZOMBIE: %d orde, un round di pausa tra una e l'altra. Si parte con la pistola: armi, giubbotti e gadget (H e J) si trovano frugando (C), e tante cose si passano al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Respinta l'ultima orda si scappa." % [Ondate.QUANTE, Zombie.RIALZA])
 	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")

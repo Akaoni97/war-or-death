@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 29
+Ultimo numero usato: 30
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -28,3 +28,4 @@ Ultimo numero usato: 29
 26. [regole] Mostri della Sopravvivenza zombie (v0.71), in prova: vanno bene i numeri scelti da Claude? Boss ai round 6 e 12, cani in coppia, acido per 2 round, gonfio da 2 danni, 5 colpi a testa. Quali mostri aggiungere, togliere o cambiare? - tabella in `prova-luca/MORTI.md`, numeri in `carte/bestiario.gd` e `carte/zombie.gd` (Luca, dopo averci giocato)
 28. [regole] Fisica che conta: Luca ha confermato regole e numeri di `docs/proposta-fisica.md` (25/12), compresi compagni feriti dai colpi mancati e corsie del Supermercato che cadono. Qualcosa non convince Nicholas? - la prima parte, colpi veri e onda d'urto, è nella v0.73; seguono crolli, poi fuoco e corrente. Il Supermercato va guardato: vince chi comincia il 43% (senza fisica 48%, margine 10) (Nicholas)
 29. [regole] Roster di armi (v0.72), in prova: vanno bene i numeri scelti da Claude? 22 armi, cinque pistole per tutti e le altre solo per certi ruoli; il computer pesca le sue a caso; nella Sopravvivenza zombie restano quelle di serie. Da decidere: sbloccarle vincendo o tutte subito, come adesso? Usarle anche contro gli zombie? - tutti i numeri in `carte/armeria.gd`, tabella in `prova-luca/CARTE.md` (Nicholas e Luca, dopo averci giocato)
+30. [regole] Sopravvivenza a orde (v0.75), in prova: vanno bene i numeri scelti da Claude? Dieci orde da 3 a 11 morti, 1 di vita ripresa a ogni pausa, pistola senza fine, armi trovate da 5 a 10 colpi, giubbotti da 2 e 4 punti, torretta da 8 colpi, due gadget a testa. Tutti in `prova-luca/carte/ondate.gd`.

@@ -29,7 +29,7 @@ func campo() -> void:
 
 func _run() -> void:
 	await process_frame; Mappa.file = "user://prova_mappa_orda.cfg"; Impostazioni.percorso = "user://prova_impostazioni_orda.cfg"
-	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_orda_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
+	g = Node3D.new(); g.set_script(load("res://partita/partita_orda.gd")); g.file = "user://prova_orda_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
 	campo(); Engine.time_scale = 12.0

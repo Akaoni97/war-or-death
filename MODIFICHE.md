@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 03:15 - Il colpo decisivo segue il corpo (v0.75)
+### 2026-12-25 03:15 - Il colpo decisivo segue il corpo (v0.76)
 - **Chi**: Claude per Nicholas (difetto visto registrando il video delle armi).
 - **PR/commit**: branch `claude/armi`, unito su `main`.
 - **Cosa e cambiato**: da quando i corpi cadono con la fisica, un colpo grosso li butta indietro anche di 1,2 metri. La camera del colpo decisivo restava sulla casella: con NIBBIO e TALPA il corpo usciva dallo schermo, col MASTINO finiva sul bordo. Ora la camera lo segue con dolcezza e lo tiene al centro, sopra la scritta. Scegliendo da dove guardare controlla anche che il punto in cui cade non sia coperto.
@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: tutte le prove automatiche OK. Corpo sullo schermo a 0,54 e 0,52 con tutte e quattro le armi (prima a 1,11 e 0,74 col NIBBIO). Guardato il filmato.
 - **Da provare**: se in partita si legge bene chi cade, anche vicino ai muri.
 - **Note/rischi**: nessuno.
+
+### 2026-12-25 03:10 - Sopravvivenza zombie a orde (v0.75)
+- **Chi**: Claude per Luca ("vorrei che la giocata si svolgesse in orde man mano piu difficili... si inizia tutti con la pistola e poi man mano si trovano armi. Giubbotti anti proiettile. E altri gadget utili").
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
+- **Cosa e cambiato**: al posto dei 15 round ci sono dieci orde contate, un round di pausa tra una e l'altra (scelta di Luca), nessun avviso su cosa arriva, l'uscita dopo la decima. Si parte tutti con la pistola GRILLO del roster di Nicholas, che non finisce mai i colpi. Le altre armi del roster si trovano frugando: ognuno trova solo quelle del suo ruolo, le migliori nelle orde piu avanti, coi colpi contati; scarica, l'arma resta in attesa di altri colpi. Nuovi: giubbotto leggero e pesante, torretta, radiosveglia, adrenalina, cassa della pausa, tasto PRONTI, contatore delle orde. Un boss alla quinta orda, due alla decima. DeathMatch e cooperative non cambiano.
+- **File/aree**: nuovi `carte/{ondate,battaglia_ondate,cpu_ondate}.gd` (numeri in `ondate.gd`), `partita/partita_ondate.gd`, `effetti/gadget_vista.gd`, `interfaccia/{avviso_orde,tasca_ondate,icone_gadget}.gd`, `strumenti/{gadget,icone_gadget,suoni_gadget}.py`, otto suoni `audio/effetti/orde_*`, tre modelli. Agganci in `carte/{arsenale,battaglia_zombie,cpu_superstite,zombie}.gd`, `partita/{partita_zombie,partita_superstiti}.gd`, `operatori/pedina_superstite.gd`, `interfaccia/{zaino_zombie,menu}.gd`.
+- **Test**: `prova_ondate` e `prova_ondate_scena` nuove; tutte le altre OK. Schermate guardate. Partite finte del computer: 5 vinte su 28, nessuna bloccata.
+- **Da provare**: quanto e dura davvero giocata da una persona, e quanto dura una partita. I suoni dei gadget a orecchio.
+- **Note/rischi**: numeri in prova, voce 30 di `SOSPESI.md`. Le regole a 15 round restano nel codice come base (`partita_orda.gd`), fuori dal menu.
 
 ### 2026-12-25 03:05 - ARMERIA: soldato e canna interi anche con le armi lunghe (v0.74)
 - **Chi**: Claude per Nicholas (difetto della v0.72, visto registrando il video).
