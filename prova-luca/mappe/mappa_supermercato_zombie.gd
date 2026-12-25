@@ -38,11 +38,14 @@ func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> Mes
 
 ## Qui il posto dice cosa contiene: legno e frutta stanno solo dove si fruga davvero, il resto sono bancali di sacchi. Niente casse armi di metallo: le armi stanno nelle casse militari (CassaMilitare).
 func _props() -> Array:
-	var out := super()
-	for p in out:
-		if p[0] not in [CassaArmi.NOME, "p_cassa_m", "p_frutta_m"]: continue
+	var out: Array = []; var dove := Bottino.dove(self)
+	for p in super():
+		if p[0] not in [CassaArmi.NOME, "p_cassa_m", "p_frutta_m"]: out.append(p); continue
 		var c := Vector2i(floori(p[1].x), floori(p[1].z)); var n := "p_pallet_m"
-		if Zombie.DOVE[nome].get(c, "") == "cibo": n = "p_frutta_m"
+		var posto: String = dove.get(c, "")
+		if posto == Bottino.MILITARE: board.add_crate(c); continue   # l'armeria: il modello e CassaMilitare
+		if posto == Bottino.VESTIARIO: p[0] = "p_armadietti_m"; board.add_crate(c); out.append(p); continue
+		if posto == "cibo": n = "p_frutta_m"
 		elif c in casse_carte: n = "p_cassa_m"
-		p[0] = n; board.add_crate(c, n); board.rompibili[c] = {celle = [c], nome = n, colpi = 0}   # il metallo non si rompe, questi si
+		p[0] = n; board.add_crate(c, n); board.rompibili[c] = {celle = [c], nome = n, colpi = 0}; out.append(p)   # il metallo non si rompe, questi si
 	return out

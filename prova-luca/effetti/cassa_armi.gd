@@ -51,6 +51,10 @@ func mostra(e_vuota: bool) -> void:
 	vuota = e_vuota; cassa.mesh = _fusa() if vuota else CHIUSA; _anello.visible = not vuota
 
 
+## L'anello sul coperchio dice il genere della cassa (carte/punti.gd). null = ambra, come tutte.
+func colora(m: Material) -> void: _anello.material_override = m if m != null else _acceso
+
+
 ## Partita nuova, anche nel mezzo di un'apertura.
 func richiudi() -> void: _via(); in_moto = false; vuota = true; mostra(false)
 

@@ -23,6 +23,7 @@ const D := Unit.Role.COMMANDER
 
 ## chi: i ruoli che la possono portare. gittata: caselle. passo: caselle in piu o in meno per ogni movimento. mira: per cento. danno, coperto: vita tolta allo scoperto e dietro un riparo.
 ## muta: non sveglia i nemici lontani. raffica: [colpi, secondi fra l'uno e l'altro], solo scena. grosso: vampa e rinculo. ferita: come colpisce chi la prende (Corpo.MODI, Sangue).
+## nascosta: non si sceglie e non si sblocca, sta in un posto strano della mappa (Punti). Resta l'ultima della lista: il posto nella lista e il suo numero.
 ## gesto: come si ricarica (operatori/ricarica.gd). lento: quanto ci mette rispetto a quel gesto. suono: i file di audio/armi/.
 const ARMI := {
 	grillo = {nome = "GRILLO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D], gittata = 5, passo = 1, mira = 80, danno = 2, coperto = 1, muta = false,
@@ -69,6 +70,8 @@ const ARMI := {
 		raffica = [6, 0.08], grosso = 1.35, ferita = "pesante", gesto = "pesante", suono = "pesante", dice = "La mitragliatrice del Pesante, col nastro dallo zaino."},
 	molosso = {nome = "MOLOSSO", classe = Classe.MITRAGLIATRICE, chi = [P], gittata = 6, passo = 1, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [5, 0.095], grosso = 1.25, ferita = "pesante", gesto = "caricatore", lento = 1.25, suono = "molosso", dice = "Mitragliatrice a caricatore: il Pesante torna a muoversi."},
+	gazza = {nome = "GAZZA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D], gittata = 5, passo = 1, mira = 85, danno = 3, coperto = 2, muta = false, nascosta = true,
+		raffica = [1, 0.12], grosso = 1.5, ferita = "precisa", gesto = "pistola", lento = 1.1, suono = "gazza", dice = "Tutta d'oro, col rubino nel calcio. Qualcuno l'aveva imboscata bene."},
 }
 
 
@@ -80,10 +83,12 @@ static func nome_di(quale: String, ruolo: int) -> String: return quale if ARMI.h
 
 static func puo(ruolo: int, quale: String) -> bool: return ARMI.has(quale) and ruolo in ARMI[quale].chi
 
-## Le armi che quel ruolo puo portare: prima la sua, poi le altre nell'ordine del roster.
+static func nascosta(quale: String) -> bool: return ARMI[quale].get("nascosta", false)
+
+## Le armi che quel ruolo puo scegliere: prima la sua, poi le altre nell'ordine del roster.
 static func di(ruolo: int) -> Array[String]:
 	var out: Array[String] = [DI_SERIE[ruolo]]
-	for n: String in ARMI: if n != out[0] and ruolo in ARMI[n].chi: out.append(n)
+	for n: String in ARMI: if n != out[0] and ruolo in ARMI[n].chi and not nascosta(n): out.append(n)
 	return out
 
 ## Chi ha raccolto l'ARMA SPECIALE: ogni numero e il migliore fra i suoi (danno), quelli di serie del ruolo e quelli dell'arma scelta. Prenderla non fa mai perdere niente.

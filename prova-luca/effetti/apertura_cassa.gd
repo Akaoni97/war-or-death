@@ -176,13 +176,14 @@ func gira_arma(d: Dictionary) -> void:
 
 ## Passano sempre piu piano e si fermano su una coperta: quella. respiro: quanto si aspetta prima di voltarla.
 func _girano(possibili: Array, armi: Array, respiro: float) -> CartaVista:
-	var g := _giro; var n: int = GIRI[forte]; var fila: Array[int] = []; var prima := -1; passate = 0
+	var una := possibili.size() < 2 and (armi.is_empty() or armi == possibili)   # si sa gia cosa esce (infermeria): poche carte e via
+	var g := _giro; var n: int = 3 if una else GIRI[forte]; var fila: Array[int] = []; var prima := -1; passate = 0
 	for i in n + 4:
 		var da: Array = armi if not armi.is_empty() and randf() < ARMI_IN_GIRO else possibili; var x: int = da.pick_random()
 		while x == prima and da.size() > 1: x = da.pick_random()
 		fila.append(x); prima = x
 	fila[n] = -1; _misura(); var stato := [-1, 0.0]; var c := _carte[n % CARTE]
-	await _per(GIRA[forte], func(q: float) -> void:
+	await _per(0.40 if una else GIRA[forte], func(q: float) -> void:
 		var u := n * (1.0 - pow(1.0 - q, 2.6)); _disponi(u, fila, 1.0 - smoothstep(0.0, 0.12, q)); var ora := Time.get_ticks_msec() / 1000.0
 		if int(u + 0.5) != stato[0]:
 			stato[0] = int(u + 0.5); passate = stato[0]
@@ -333,6 +334,9 @@ func _alza(n: MeshInstance3D, da: Vector3) -> Dictionary:
 	var c := MeshInstance3D.new(); c.mesh = due[1]; c.material_override = n.material_override; c.position = -fulcro; perno.add_child(c)
 	coperchi[n] = {perno = perno, prima = n.mesh, aperta = due[0], ganci = []}; n.mesh = due[0]
 	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio, vano = v.vano, bordo = v.bordo, nome = nome, fronte = -dietro}
+
+
+func colora(c: Vector2i, m: Material) -> void: if armi.has(c): armi[c].colora(m)
 
 
 ## Partita nuova: tutte chiuse.

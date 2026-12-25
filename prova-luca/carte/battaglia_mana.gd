@@ -23,7 +23,7 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_p
 
 
 static func crea(m: Mappa, tavola: TavolaCarte, sd: int, ruoli: Array) -> BattagliaMana:
-	return BattagliaMana.new(tavola, squadra(m, tavola, ruoli), sd, m.casse_carte, Zombie.DOVE.get(m.nome, {}))
+	return BattagliaMana.new(tavola, squadra(m, tavola, ruoli), sd, m.casse_carte, Bottino.dove(m))
 
 
 static func _piene(u: Unit) -> int: return Mana.ELENCO[Mana.di(u.role)].cariche if Mana.di(u.role) >= 0 else 0
@@ -283,5 +283,5 @@ func _ricarica(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) -> bo
 
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
 	if posto_ == Ondate.CASSA: super(u, posto_, to, ev); _ricarica(u, Mana.NEI_RIFORNIMENTI, to, ev); return
-	if posto_ not in [Bottino.MILITARE, Bottino.FARMACIA] and _rng.randi_range(1, 100) <= Mana.TROVA and _ricarica(u, 1, to, ev): return
+	if posto_ not in Bottino.SICURI and _rng.randi_range(1, 100) <= Mana.TROVA and _ricarica(u, 1, to, ev): return
 	super(u, posto_, to, ev)
