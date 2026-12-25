@@ -102,6 +102,10 @@ func imbraccia(pos: Vector3, rif: Vector3) -> void: suona(_una("imbraccia"), pos
 func ricarica(arma: String, pos: Vector3, rif: Vector3, mio := true) -> void: suona("ricarica_" + arma, pos, rif, -9.0 if mio else -13.0)
 
 
+## Nell'ARMERIA: la voce di un'arma, senza una stanza intorno.
+func assaggio(arma: String, quanti := 1) -> void: suona(_una(("raffica_" if quanti > 1 else "sparo_") + arma), Vector3.INF, Vector3.INF, FORTE)
+
+
 ## Colpo a vuoto: lo schiocco vicino all'orecchio e, a volte, il rimbalzo.
 func passa(pos: Vector3, rif: Vector3, mio := true) -> void:
 	suona(_una("passaggio"), pos, rif, 0.0 if mio else -5.0, true, 0.06)

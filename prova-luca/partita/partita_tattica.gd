@@ -359,7 +359,7 @@ func _disegna_tasto(i: int) -> void:
 
 func _spiega_tasto(i: int) -> void:
 	_ag().ui_hover(); info.visible = true
-	info.text = ["GUARDIA: 1 azione, al posto del tiro. Spari al primo nemico che ti entra in vista e a tiro (%d%%)" % Carte.GUARDIA_PERCENTO, "SOPPRIMI: 1 azione, al posto del tiro. Niente danni, il bersaglio avrà 1 azione in meno", "BENDA: 1 azione, chiude la ferita aperta"][i]
+	info.text = ["GUARDIA: 1 azione, al posto del tiro. Spari al primo nemico che ti entra in vista e a tiro (%d%%)" % (_scelto().mano_ferma(Carte.GUARDIA_PERCENTO) if _scelto() != null else Carte.GUARDIA_PERCENTO), "SOPPRIMI: 1 azione, al posto del tiro. Niente danni, il bersaglio avrà 1 azione in meno", "BENDA: 1 azione, chiude la ferita aperta"][i]
 
 
 func _refresh() -> void:

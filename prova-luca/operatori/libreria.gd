@@ -34,10 +34,10 @@ static func voce(ruolo: int) -> Dictionary:
 	return {}
 
 
-## Quanto si scosta dal soldato comune (l'Assalto), letto dai numeri veri: [scritta, a favore].
+## Quanto si scosta dal soldato comune (l'Assalto), letto dai numeri veri: [scritta, a favore]. La gittata e dell'arma (Armeria).
 static func scarti(r: int) -> Array:
 	var b := Unit.Role.ASSAULT; var out := []
-	for q in [["Mobilità", Unit.MOVE[r] - Unit.MOVE[b]], ["Gittata", Unit.REACH[r] - Unit.REACH[b]], ["Vita", UnitaCarte.VITA[r] - UnitaCarte.VITA[b]], ["Scudo", UnitaCarte.SCUDO.get(r, 0) - UnitaCarte.SCUDO.get(b, 0)]]:
+	for q in [["Mobilità", Unit.MOVE[r] - Unit.MOVE[b]], ["Vita", UnitaCarte.VITA[r] - UnitaCarte.VITA[b]], ["Scudo", UnitaCarte.SCUDO.get(r, 0) - UnitaCarte.SCUDO.get(b, 0)]]:
 		if q[1] != 0: out.append(["%s %+d" % q, q[1] > 0])
 	return out
 

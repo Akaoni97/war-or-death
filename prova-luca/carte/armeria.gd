@@ -8,6 +8,7 @@ class_name Armeria
 
 enum Classe { PISTOLA, MITRA, ASSALTO, POMPA, PRECISIONE, MITRAGLIATRICE }
 const CLASSI := {Classe.PISTOLA: "PISTOLE", Classe.MITRA: "MITRA", Classe.ASSALTO: "FUCILI D'ASSALTO", Classe.POMPA: "A POMPA", Classe.PRECISIONE: "DI PRECISIONE", Classe.MITRAGLIATRICE: "MITRAGLIATRICI"}
+const CLASSE_DI := {Classe.PISTOLA: "Pistola", Classe.MITRA: "Mitra", Classe.ASSALTO: "Fucile d'assalto", Classe.POMPA: "Fucile a pompa", Classe.PRECISIONE: "Fucile di precisione", Classe.MITRAGLIATRICE: "Mitragliatrice"}
 const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero"}
 const A := Unit.Role.ASSAULT
 const M := Unit.Role.MEDIC
@@ -69,6 +70,9 @@ const ARMI := {
 
 ## La voce di quell'arma; con un nome che non c'e, quella di serie del ruolo.
 static func arma(quale: String, ruolo := Unit.Role.ASSAULT) -> Dictionary: return ARMI[quale] if ARMI.has(quale) else ARMI[DI_SERIE[ruolo]]
+
+## Il nome vero nel roster: vuoto o sconosciuto = quella di serie.
+static func nome_di(quale: String, ruolo: int) -> String: return quale if ARMI.has(quale) else DI_SERIE[ruolo]
 
 static func puo(ruolo: int, quale: String) -> bool: return ARMI.has(quale) and ruolo in ARMI[quale].chi
 

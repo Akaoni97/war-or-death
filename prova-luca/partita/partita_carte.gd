@@ -443,7 +443,8 @@ func _refresh() -> void:
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
-	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], u.passo() + u.scatto, u.gittata(), _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
+	elif foe == null: info.text = "%s, %s: movimento %d, gittata %d%s" % [NAMES[u.role], u.imbracciata().nome.capitalize(), u.passo() + u.scatto, u.gittata(), _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
+	if foe != null and not foe is UnitaZombie: info.text += "   ·   imbraccia %s, gittata %d" % [foe.imbracciata().nome, foe.gittata()]   # con chi si ha davanti si decide quanto avvicinarsi
 
 
 ## Verde = qui l'operatore scelto puo curare, rianimare o cercare. Rosso = puo sparargli.
