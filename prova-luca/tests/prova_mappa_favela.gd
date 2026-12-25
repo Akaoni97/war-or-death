@@ -35,6 +35,7 @@ func _pianta(m: MappaFavela) -> void:
 func _partite(m: MappaFavela) -> void:
 	var P: GDScript = load("res://partita/partita_carte.gd"); var b0 := m.board; var vinte := {0: 0, 1: 0, -1: 0}; var inizia := 0; var lento := preload("res://tests/cronometro.gd").new(); var su := 0; var mosse := 0; var tiri := 0; var alto := 0; var primo := 0; var finite := 0; var quante := 40 if OS.get_environment("TANTE") != "" else 12
 	for g in quante:
+		seed(700 + g)   # senza seme il computer gioca partite diverse a ogni giro e la prova diventa una lotteria
 		var b: BattagliaCarte = P.crea(TavolaCarte.da(b0), 700 + g, m.partenze, m.casse_carte); Inizio.applica(b, m.nome, g % 2)
 		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0; var visto := false
 		for t in 2: ai[t].giro.assign(m.giri[t][(g / 2 + t) % 2])

@@ -31,6 +31,7 @@ func _pianta(m: MappaSupermercato) -> void:
 func _partite(m: MappaSupermercato) -> void:
 	var P: GDScript = load("res://partita/partita_carte.gd"); var vinte := {0: 0, 1: 0, -1: 0}; var lento := preload("res://tests/cronometro.gd").new(); var round_tot := 0; var tiri := 0; var centro := 0; var primo := 0; var finite := 0
 	for g in 16:
+		seed(300 + g)   # senza seme il computer gioca partite diverse a ogni giro e la prova diventa una lotteria
 		var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), 300 + g, m.partenze, m.casse_carte); var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0; var visto := false
 		while not b.is_over and k < 6000:
 			k += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lento.segna(Time.get_ticks_usec() - t0); var ev := b.apply(a)
