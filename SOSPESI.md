@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 29
+Ultimo numero usato: 30
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
