@@ -23,6 +23,18 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 12:05 - Build di nuovo verde con l'online acceso, e due ritocchi (v0.82)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**:
+  - la build col relay acceso (`1a70d53`) era fallita, quindi l'online di Kael non era ancora nel launcher: ci arriva con questa. Il gioco era a posto, sbagliava la prova: `prova_online` chiamava il server vero di Render, che rispondendo cambiava il codice a meta prova. Adesso le prove dell'online restano dentro il PC
+  - chi vince e preme subito Rigioca, Menu o un altro pulsante di fine partita prima vede cosa ha sbloccato, poi va dove voleva. Prima quella finestra andava persa: succedeva anche con le mosse
+  - l'Ombra che chiude la partita da nascosta restava velata nel finale: era un errore in `_riappare`, ora si rivede
+- **File/aree**: `tests/prova_online.gd`, `partita/partita_carriera.gd` (`_button`, `_prima_lo_sblocco`), `carte/battaglia_operatori.gd` (`_riappare`), `tests/prova_{mosse,operatori}.gd`
+- **Test**: 70 prove automatiche OK, comandi 10 OK, finale dell'Ombra guardato. In piu due copie del gioco si sono parlate passando dal server vero di Render, col solo codice di 6 caratteri, in cooperativa e in DeathMatch: codice in 0,4 secondi a server sveglio, mosse in circa 0,15
+- **Da provare**: Nicholas e Luca da due case, NOT VERIFIED
+- **Note/rischi**: una prova non deve mai dipendere da un server su internet: per il relay c'e `prova_relay.gd`, che ne accende uno sul PC
+
 ### 2026-12-25 11:33 - Armi da sbloccare vincendo (v0.81)
 - **Chi**: Nicholas (scelta) + Claude
 - **PR/commit**: su `main` da `claude/armi`

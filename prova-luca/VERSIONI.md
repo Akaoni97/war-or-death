@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.82 - 25/12/2026 - Online col codice breve
+
+- **Online acceso**: chi crea la stanza manda all'altro un codice di 6 caratteri e si gioca, senza toccare il router. La prima stanza può metterci un minuto. Aggiornate tutti e due.
+- **Armi da sbloccare**: ogni vittoria contro il computer ne apre di nuove. Anche se premi subito Rigioca, vedi prima cosa hai vinto.
+- L'Ombra che vince la partita da nascosta torna visibile.
+
 ## v0.81 - 25/12/2026 - Armi da sbloccare
 
 - **Ogni vittoria contro il computer apre armi nuove**, anche in cooperativa. In 9 le hai tutte, e quelle già fatte contano.

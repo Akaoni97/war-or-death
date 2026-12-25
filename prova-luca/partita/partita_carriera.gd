@@ -4,6 +4,7 @@ extends "res://partita/partita_reazione.gd"
 
 var sorteggio := Sorteggio.new()
 var sblocco := Sblocco.new()
+var _da_dire: Array[Dictionary] = []   # appena sbloccate e non ancora mostrate
 
 
 func start(vs_cpu: bool) -> void:
@@ -62,11 +63,25 @@ func _comincia(primo: int) -> void:
 func _finish() -> void:
 	var g := game; super()
 	if cpu == null or battle.winner != viewer: return
-	var nuove := Carriera.vince()
-	if nuove.is_empty(): return
+	_da_dire = Carriera.vince()
+	if _da_dire.is_empty(): return
 	await _aspetta(2.4)
 	while g == game and _guarda_altro(): await get_tree().process_frame
-	if g == game: _ag().suona("equipaggiamento"); sblocco.mostra(nuove)
+	if g == game: _mostra_sblocco()
+
+
+func _mostra_sblocco() -> void:
+	if _da_dire.is_empty(): return
+	_ag().suona("equipaggiamento"); sblocco.mostra(_da_dire); _da_dire = []
+
+
+## Chi ha fretta e preme subito un pulsante di fine partita vede prima cosa ha sbloccato, poi va dove voleva.
+func _button(t: String, f: Callable) -> void: super(t, _prima_lo_sblocco.bind(f))
+
+
+func _prima_lo_sblocco(f: Callable) -> void:
+	if not _da_dire.is_empty(): _mostra_sblocco(); await sblocco.chiuso
+	f.call()
 
 
 ## Prima il riepilogo fino in fondo. E chi ha gia aperto un'altra schermata non se la trova coperta.

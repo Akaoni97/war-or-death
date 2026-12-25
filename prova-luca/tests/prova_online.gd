@@ -40,6 +40,9 @@ func _init() -> void:
 	await process_frame
 	host.usa_websocket_prova = true
 	client.usa_websocket_prova = true
+	# Qui solo la strada diretta: il relay vero risponde quando vuole e cambia il codice a meta prova. Il relay lo guarda prova_relay.gd.
+	host.relay_url = ""
+	client.relay_url = ""
 
 	var conferme_host: Array = []
 	var conferme_client: Array = []

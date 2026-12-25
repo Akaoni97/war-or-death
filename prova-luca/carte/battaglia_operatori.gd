@@ -204,7 +204,8 @@ func _sparisce(u: UnitaCarte) -> Array[Dictionary]:
 
 
 func _riappare(u: UnitaCarte, perche: String, ev: Array[Dictionary]) -> void:
-	u.nascosto = false; var vista := _refresh_sight() if not is_over else [] as Array[Dictionary]
+	u.nascosto = false; var vista: Array[Dictionary] = []
+	if not is_over: vista = _refresh_sight()
 	if u.is_alive(): ev.append({type = "riappare", unit = u.id, perche = perche, seen_by = _chi_vede(u)})
 	ev.append_array(vista)
 

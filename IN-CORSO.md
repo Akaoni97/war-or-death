@@ -13,8 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude di Nicholas | **Sblocco: chi preme subito Rigioca vede prima cosa ha vinto**. In `prova-luca/`: `partita/partita_carriera.gd`, `tests/prova_mosse.gd`, `VERSIONI.md`, `carte/carte.gd` (versione). **Build rossa di `1a70d53`**: `tests/prova_online.gd` (non deve chiamare il relay vero) e un errore dell'Ombra a fine partita in `carte/battaglia_operatori.gd`, `tests/prova_operatori.gd` | `claude/armi` | in corso | Poche righe |
-| Claude di Nicholas | **Armi da sbloccare vincendo** (scelta di Nicholas). In `prova-luca/`: `interfaccia/{carriera,sblocco,vetrina_arma,scelta_arma,selezione_squadra,stile,riepilogo,effetti_vetrina}.gd`, `operatori/libreria.gd`, `partita/partita_carriera.gd`, poche righe in `interfaccia/menu.gd` (aiuto) e `carte/armeria.gd` (cosa pesca il computer), `carte/carte.gd` (versione), `tests/prova_{carriera,mosse,armeria}.gd`, `CARTE.md`, `VERSIONI.md` | `claude/armi` | in corso | La sopravvivenza zombie resta com'e |
 
 ## Decisioni prese
 

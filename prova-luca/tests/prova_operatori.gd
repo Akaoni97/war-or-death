@@ -142,6 +142,12 @@ func _ombra() -> void:
 	b = campo({0: Vector2i(5, 5), 8: Vector2i(7, 5)}, 7, {}, ALTRI); via(b); b.apply({type = "move", unit = 0, to = Vector2i(6, 5)}); ok("accanto la vedono, ma resta nascosta agli altri", vista(b) and un(b, 0).nascosto)
 	b = campo({0: Vector2i(6, 5), 8: Vector2i(7, 5)}, 7, {}, ALTRI); ok("con un nemico accanto non sparisce", via(b).is_empty())
 	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); ev = b.apply({type = "shoot", unit = 0, target = 8}); ok("se spara si scopre", not un(b, 0).nascosto and uno(ev, "riappare").perche == "attacco" and vista(b))
+	for sd in 20:
+		b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, sd, {}, ALTRI); via(b)
+		for i in [5, 6, 7, 9]: un(b, i).hp = 0
+		un(b, 8).hp = 1; ev = b.apply({type = "shoot", unit = 0, target = 8})
+		if b.is_over: break
+	ok("si scopre anche se quel colpo chiude la partita", b.is_over and b.winner == 0 and not un(b, 0).nascosto and uno(ev, "riappare").get("perche") == "attacco")
 	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); b.apply({type = "shoot", unit = 0, target = 8}); ok("chi ha gia attaccato non sparisce", via(b).is_empty() and un(b, 0).ap == 1)
 	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); passa(b); un(b, 8).mano.append(Carte.Id.GRANATA); ev = b.apply({type = "card", unit = 8, card = 0, to = Vector2i(6, 5)})
 	ok("una granata alla cieca la scopre", un(b, 0).hp < 5 and not un(b, 0).nascosto and uno(ev, "riappare").perche == "ferita")
