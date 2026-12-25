@@ -98,7 +98,7 @@ func _riga(parte: int, u: UnitaCarte) -> void:
 func _armi(u: UnitaCarte) -> void:
 	var l: Dictionary = _b.lame[_id]; var s: Dictionary = _b.fianco[_id]; var usa := not _b.in_uso(u).is_empty()
 	_voce(224, "Coltello" if l.is_empty() else Arsenale.ARMI[l.quale].nome, "" if l.is_empty() or l.dura < 1 else "%d colpi" % l.dura, not l.is_empty(), false)
-	_voce(243, "Nessuna seconda arma" if s.is_empty() else Arsenale.ARMI[s.quale].nome, "" if s.is_empty() else "%d colpi" % s.colpi, not s.is_empty(), usa)
+	_voce(243, _b.senza_seconda(u) if s.is_empty() else Arsenale.voce(s.quale).nome, "" if s.is_empty() else "%d colpi" % s.colpi, not s.is_empty(), usa)
 	var x := 14.0
 	for r in [["benda", _b.bende], ["disinfettante", _b.disinfettanti], ["stecca", _b.stecche]]:
 		var n: int = r[1].get(_id, 0); var a := 1.0 if n > 0 else 0.28; _icona(r[0], Vector2(x + 10, 269), a); Stile.scrivi(self, Stile.TITOLI, "x%d" % n, Vector2(x + 25, 275), 15, Color(Stile.CHIARO, a), 3); x += 78

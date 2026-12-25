@@ -29,6 +29,8 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for i in u.mano.size():
 		var a := _carta(b, u, i)
 		if not a.is_empty(): return a
+	var g := _gadget(b as BattagliaOndate, u)
+	if not g.is_empty(): return g
 	var lame := b.accoltellabili(u)
 	lame.sort_custom(func(x: Unit, y: Unit) -> bool: return x.hp < y.hp)
 	if not lame.is_empty() and (not corre or u.ap < 2): return {type = "knife", unit = u.id, target = lame[0].id}
@@ -36,7 +38,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	var bersaglio: Unit = null; var vicino := INF
 	for f in b.visible_enemies(team):
 		var d := (Vector2(f.cell - u.cell)).length() - (3.0 if (f as UnitaZombie).tipo == Zombie.Tipo.URLATORE else 0.0)
-		if d <= spara_a and d < vicino and not b.tiro_noto(u, f).is_empty(): vicino = d; bersaglio = f
+		if d <= (spara_a if not b is BattagliaOndate else 9.0) and d < vicino and not b.tiro_noto(u, f).is_empty(): vicino = d; bersaglio = f
 	if bersaglio != null: return {type = "shoot", unit = u.id, target = bersaglio.id}
 	if corre: return _va(b, u, b.uscita)
 	for x: UnitaCarte in b.medicabili(u): if x.max_hp - x.hp > 1: return {type = "medica", unit = u.id, target = x.id}
@@ -46,7 +48,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for x in b.living(team): if u.role == Unit.Role.MEDIC and ((x as UnitaCarte).sangue > 0): return _va(b, u, [x.cell] as Array[Vector2i])
 	for x in b.a_terra(team): if u.role == Unit.Role.MEDIC: return _va(b, u, [x.cell] as Array[Vector2i])
 	if u.ap < 2:   # il secondo movimento fa rumore: solo se ha addosso qualcuno
-		if b.puo_guardia(u) and b.colpi[u.id] > 1 and not b.visible_enemies(team).is_empty(): return {type = "guard", unit = u.id}
+		if b.puo_guardia(u) and b.carica(u) > 1 and not b.visible_enemies(team).is_empty(): return {type = "guard", unit = u.id}
 		return {}
 	var pieni: Array[Vector2i] = []
 	for c in b.casse:
@@ -57,6 +59,20 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for x in vivi: mezzo += Vector2(x.cell) / vivi.size()
 	var uniti := pieni.filter(func(c: Vector2i) -> bool: return Vector2(c).distance_to(mezzo) <= 7.0)   # restano insieme
 	return _va(b, u, uniti if not uniti.is_empty() else pieni) if not pieni.is_empty() else {}
+
+
+## Torretta e sveglia quando ne vede almeno tre, l'adrenalina quando ha gia finito le azioni buone.
+func _gadget(b: BattagliaOndate, u: UnitaCarte) -> Dictionary:
+	if b == null or b.gadget[u.id].is_empty(): return {}
+	var visti := b.visible_enemies(team)
+	if visti.size() < 3: return {}
+	for q: int in b.gadget[u.id]:
+		var dove := b.usabili(u, q)
+		if dove.is_empty() or (q == Ondate.Gadget.ADRENALINA and u.has_shot): continue
+		var c := dove[0]; var x := visti[0].cell
+		for d in dove: if ((d - x).length_squared() < (c - x).length_squared()) == (q == Ondate.Gadget.TORRETTA): c = d   # la torretta verso di loro, la sveglia lontano
+		return {type = "gadget", unit = u.id, quale = q, to = c}
+	return {}
 
 
 ## Le carte facili: si protegge appena puo, e butta granate e molotov sui mucchi.

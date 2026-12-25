@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.75 - 25/12/2026 - Zombie: dieci orde
+
+- **La Sopravvivenza zombie va a orde**: dieci, sempre più dure, con un round di pausa in mezzo. Respinta l'ultima si apre l'uscita.
+- **Partite tutti con la pistola**: colpi senza fine. Le armi vere si trovano frugando, sempre migliori ma coi colpi contati.
+- **Giubbotti antiproiettile**, leggeri e pesanti.
+- **Gadget** (H e J): la torretta spara da sola, la radiosveglia attira i morti, l'adrenalina dà un'azione in più.
+- A ogni pausa ognuno riprende 1 di vita e cade una **cassa di rifornimenti**. Se siete già pronti, P fa entrare subito l'orda.
+- In alto a destra: che orda è e quanti morti restano.
+
 ## v0.74 - 25/12/2026 - Armeria: si vede tutto
 
 - **Fucili lunghi**: nell'ARMERIA la camera si allarga da sola, così vedi interi il soldato e la canna.

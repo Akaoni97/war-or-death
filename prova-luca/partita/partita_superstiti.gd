@@ -124,7 +124,7 @@ func _play(events: Array[Dictionary]) -> void:
 
 
 func _in_mano(p: PedinaSuperstite) -> void:
-	var a := _z().in_uso(battle.get_unit(p.unit_id)); p.imbraccia(Arsenale.ARMI.find_key(a) if not a.is_empty() else -1)
+	var a := _z().in_uso(battle.get_unit(p.unit_id)); p.imbraccia(Arsenale.quale_di(a))
 
 
 func _dei_morti(e: Dictionary, seen: bool) -> void:
@@ -140,9 +140,9 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			_pop(vista.centro(e.from, e.to), "TELAIO PULITO", VETRO); await _aspetta(0.35)
 		"climb": await _scavalcata(e, p, seen)
 		"swap":
-			var s := p as PedinaSuperstite; _ag().suona("equipaggiamento", p.position, rig.goal, -3.0); s.imbraccia(e.quale); _pop(p.position, Arsenale.ARMI[e.quale].nome.to_upper() if e.quale >= 0 else "LA SUA ARMA", FERRO); await _aspetta(0.25)
+			var s := p as PedinaSuperstite; _ag().suona("equipaggiamento", p.position, rig.goal, -3.0); s.imbraccia(e.quale); _pop(p.position, Arsenale.voce(e.quale).nome.to_upper() if e.quale >= 0 else "LA SUA ARMA", FERRO); await _aspetta(0.25)
 		"spenta":
-			var a: Dictionary = Arsenale.ARMI[e.quale]
+			var a: Dictionary = Arsenale.voce(e.quale)
 			if a.vicino: _suona("mat_asse", p.position, 0.0); _getta(p, "asse", Color(0.46, 0.29, 0.14)); _pop(p.position + Vector3(0, 0.3, 0), "%s ROTTA" % a.nome.to_upper(), ROSSO)
 			else: _suona("mat_lamiera", p.position, -5.0); _getta(p, "lamiera", Color(0.12, 0.12, 0.13)); _pop(p.position + Vector3(0, 0.3, 0), "%s SCARICA" % a.nome.to_upper(), ROSSO)
 			(p as PedinaSuperstite).imbraccia(-1); await _aspetta(0.5)
@@ -204,7 +204,7 @@ func _trovato(e: Dictionary, p: Pedina, seen: bool) -> void:
 		"vestito":
 			conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal); effetti.aura(p.position, FERRO); _pop(p.position, Arsenale.VESTI[e.quale].to_upper(), FERRO); _avvisa("%s: %s" % [Arsenale.VESTI[e.quale], Arsenale.VESTI_DICE[e.quale]]); zaino.lampo(e.unit, e.quale)
 		"arma":
-			var a: Dictionary = Arsenale.ARMI[e.quale]; conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal, 2.0); effetti.aura(p.position, OTTONE); effetti.onda(p.position, OTTONE, 1.4, 0.6); _pop(p.position, a.nome.to_upper(), OTTONE); _avvisa("%s: %s" % [a.nome, a.dice])
+			var a: Dictionary = Arsenale.voce(e.quale); conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal, 2.0); effetti.aura(p.position, OTTONE); effetti.onda(p.position, OTTONE, 1.4, 0.6); _pop(p.position, a.nome.to_upper(), OTTONE); _avvisa("%s: %s" % [a.nome, a.dice])
 			(p as PedinaSuperstite).ammira(e.quale); await _aspetta(0.7)
 		_: await super._dei_morti(e, seen); return
 	await _aspetta(0.6)
@@ -277,7 +277,7 @@ func _spiega_reagisci() -> void: _dice_nota("PASSA al compagno accanto, 1 azione
 
 func _spiega_cambia() -> void:
 	if not _pronto() or _z().fianco[selected].is_empty(): return
-	var a: Dictionary = Arsenale.ARMI[_z().fianco[selected].quale]; _dice_nota("TORNA ALLA SUA ARMA: gratis" if not _z().in_uso(_scelto()).is_empty() else "%s, %d colpi: %s. Cambiare è gratis" % [a.nome.to_upper(), _z().fianco[selected].colpi, a.dice])
+	var a: Dictionary = Arsenale.voce(_z().fianco[selected].quale); _dice_nota("TORNA ALLA SUA ARMA: gratis" if not _z().in_uso(_scelto()).is_empty() else "%s, %d colpi: %s. Cambiare è gratis" % [a.nome.to_upper(), _z().fianco[selected].colpi, a.dice])
 
 
 ## La cosa piu urgente da fare con B, e a chi: [tipo, id]. Vuoto se niente.
@@ -314,7 +314,7 @@ func _disegna_taglio() -> void:
 
 func _dice(x: UnitaCarte) -> String:
 	var q: int = _z().lame[selected].get("quale", -1); var s := Coltello.di_sorpresa(_scelto(), x)
-	return "%s SU %s: danno %d%s, non sbaglia, non fa rumore%s" % [Arsenale.ARMI[q].nome.to_upper() if q >= 0 else "COLTELLO", _nome(x).to_upper(), _z().danno_lama(_scelto(), x), ", DI SORPRESA" if s else "", ", stordisce" if q == Arsenale.Arma.MAZZA else ""]
+	return "%s SU %s: danno %d%s, non sbaglia, non fa rumore%s" % [Arsenale.voce(q).nome.to_upper() if q >= 0 else "COLTELLO", _nome(x).to_upper(), _z().danno_lama(_scelto(), x), ", DI SORPRESA" if s else "", ", stordisce" if q == Arsenale.Arma.MAZZA else ""]
 
 
 ## Cosa toglie il corpo malridotto, per la riga in basso.

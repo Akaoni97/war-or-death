@@ -99,7 +99,8 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 # --- colpi contati
 
 ## L'arma trovata, se e quella che ha in mano. Vuoto = usa la sua.
-func in_uso(u: Unit) -> Dictionary: return Arsenale.ARMI[fianco[u.id].quale] if seconda.get(u.id, false) and not fianco[u.id].is_empty() and (u as UnitaCarte).arma < 1 else {}
+func in_uso(u: Unit) -> Dictionary: return Arsenale.voce(fianco[u.id].quale) if seconda.get(u.id, false) and not fianco[u.id].is_empty() and (u as UnitaCarte).arma < 1 else {}
+func senza_seconda(_u: UnitaCarte) -> String: return "Nessuna seconda arma"   # scritto nello zaino
 func carica(u: Unit) -> int: return fianco[u.id].colpi if not in_uso(u).is_empty() else colpi.get(u.id, 0)
 func gittata(u: Unit) -> int: var a := in_uso(u); return a.gittata if not a.is_empty() else u.gittata()
 
@@ -406,8 +407,8 @@ func _vetri_del_tiro(ev: Array[Dictionary], a := {}) -> void:
 		if ev[i].type != "shot": continue
 		var e := ev[i]
 		if not a.is_empty():
-			e.quale = Arsenale.ARMI.find_key(a)
-			if e.quale == Arsenale.Arma.SILENZIATA: e.type = "shot_muto"; e.muto = true
+			e.quale = Arsenale.quale_di(a)
+			if a.get("muta", e.quale == Arsenale.Arma.SILENZIATA): e.type = "shot_muto"; e.muto = true
 		_vetri(units[e.unit], units[e.target].cell, ev, i)
 
 
