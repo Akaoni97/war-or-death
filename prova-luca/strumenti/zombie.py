@@ -39,7 +39,7 @@ def operaio():
 def nonno():
     "pelato, capelli bianchi ai lati, occhiali con una lente sola, golf verde e pantofole"
     z=Morto(sh=.166,shy=.140,ga=.88,gl=.92,hip=.092,tor=(.94,.97,.98),hd=(0,1.612,.050),hs=.99,gira=(12,0,7),mano=1.02,bac=1.,pelle=(.55,.53,.47),seme=21,collo=.90)
-    z.testa(lar=.97,mas=.94,giu=.030,storta=.007,scavo=1.4,zig=1.1,occhi=(0,1),palpebre=(12,24),denti=(.55,.46,.30),rughe=2.0);z.collo();z.chioma(lambda p:np.maximum(-.030-p[...,1],np.maximum(p[...,1]-.070-.05*noise(p,14.),p[...,2]-.030)),(.60,.59,.56),.0085,.75,ciuffi=60,lungo=(.018,.042));z.occhiali(lente=(0,1));z.braccia();z.mani(1,.2);z.mani(-1,.7)
+    z.testa(lar=.97,mas=.94,giu=.030,storta=.007,scavo=1.4,zig=1.1,occhi=(0,1),palpebre=(12,24),denti=(.55,.46,.30),rughe=2.0);z.collo();z.chioma(lambda p:np.maximum(-.030-p[...,1],np.maximum(p[...,1]-.066-.05*noise(p,14.),p[...,2]-.010)),(.60,.59,.56),.0085,.75,ciuffi=60,lungo=(.018,.042));z.occhiali(lente=(0,1));z.braccia();z.mani(1,.2);z.mani(-1,.7)
     z.sporca(z.chs+A(-.02,.06,.12),(.07,.10,.08),.85,2.2);z.calzoni((.36,.315,.235),1.02,.064);z.scarpa(1,(.30,.10,.085),(.10,.09,.08),'pantofola');z.piede(-1)
     CEL=(.40,.47,.54);c=z.scollo(orlo(z.tessuto(grow(z.torace,.007),.0035),z.pel[1]-.010,.02),.008);z.veste(c,CEL,imp=.8);z.colletto(c,CEL,punte=.024);z.abbottona(c,CEL,n=4)
     V=(.255,.285,.155);g=orlo(z.tessuto(U(grow(z.torace,.018),z.manica(1,1.84,1.,largo=.008),z.manica(-1,1.62,1.,3.,largo=.008),k=.024),.0062,5.),z.pel[1]-.055,.016,30.,2.);g=cut(z.scollo(g,.024),zona(lambda p:np.maximum(np.abs(p[...,0]+.004)-.010-.30*np.clip(p[...,1]-1.20,0,.3)-.12*np.clip(1.06-p[...,1],0,.3),-p[...,2])),k=.006);g=disp(g,lambda p:.0011*np.sin(p[...,0]*700+p[...,2]*700),.002);g=cut(g,strappo(z.eL+A(.02,-.035,-.02),(.030,.030,.034)));z.veste(g,V)
@@ -52,7 +52,7 @@ def ragazzo():
     z.testa(lar=.96,mas=.93,giu=.034,storta=.004,guancia_rotta=1,iride=(.40,.42,.38),palpebre=(22,24));z.collo();z.chioma(folti(.034),(.075,.060,.055),.0100,ciuffi=120,lungo=(.034,.070));z.cuffie((.52,.075,.060));z.braccia();z.mani(1,.8);z.mani(-1,.5)
     z.ferita(z.chs+A(-.030,-.150,.105),(.058,.050,.060),interiora=True);z.gambe_nude(imp=1.2);z.sporca(z.kR*.6+z.anR*.4+A(0,0,.05),(.05,.09,.05),.95,1.6)
     z.calzoni((.33,.30,.215),1.10,.07,fino=.560);z.scarpa(1,(.56,.55,.52),(.44,.10,.07),'ginnastica');z.scarpa(-1,(.56,.55,.52),(.44,.10,.07),'ginnastica')
-    for l in(1,-1): k,a=(z.kL,z.anL) if l>0 else (z.kR,z.anR);u=norm(k-a);z.osso=FTL if l>0 else FTR;z.ad(cut(cyl(a+u*.010,a+u*(.105 if l>0 else .060),.044,.004),zona(lambda p:-1-p[...,1])),(.62,.61,.58),.95,0,2,.0032,.2,1.,z.pg)
+    for l in(1,-1): k,a=(z.kL,z.anL) if l>0 else (z.kR,z.anR);u=norm(k-a);z.osso=FTL if l>0 else FTR;z.ad(disp(cone(a+u*.012,a+u*(.120 if l>0 else .055),.0440,.0470),lambda p,l=l:.0022*np.sin(p[...,1]*(260 if l>0 else 420)+2*noise(p,20.)),.004),(.62,.61,.58),.95,0,2,.0032,.2,1.,z.pg)
     c=orlo(z.tessuto(U(grow(z.torace,.009),z.manica(1,.70,.92,largo=.008),z.manica(-1,.66,.92,3.,largo=.008),k=.02),.0052,3.),z.pel[1]-.045,.030);c=z.scollo(c,.012);z.veste(c,(.42,.545,.50),14);z.girocollo(c,(.13,.20,.19),gioco=.012)
     ZA=(.135,.185,.30);B=lambda sd:xf(sd,rot(4),z.chs+A(0,0,-.115));zp=disp(U(box((0,.010,-.075),(.128,.175,.066),.045),box((0,-.075,-.135),(.098,.075,.035),.026),k=.012),lambda p:.0045*noise(p,17.)+.0018*noise(p,40.),.008);z.ad(B(zp),ZA,.9,0,2,.0042,.4,1.3,CHS)
     z.ad(B(U(strap([(-.112,.110,-.090),(-.075,.172,-.110),(.075,.172,-.110),(.112,.110,-.090)],[A(-.6,.6,-.2),A(0,1,-.3),A(.6,.6,-.2)],.009,.005),strap([(-.080,-.035,-.171),(.080,-.035,-.171)],A(0,.2,-1),.009,.005),box((0,.178,-.050),(.026,.008,.007),.004))),(.60,.59,.55),.4,.5,0,.0024,.3,1.4,CHS)
@@ -61,7 +61,7 @@ def ragazzo():
 def guardia():
     "la guardia del negozio: camicia azzurra, cravatta blu, berretto con la visiera, cinturone e radio"
     z=Morto(sh=.190,shy=.150,ga=1.08,gl=1.04,hip=.100,tor=(1.08,1.,1.10),hs=1.02,gira=(6,0,6),mano=1.05,bac=1.08,pelle=(.48,.52,.45),seme=44,collo=1.10);z.pancia(1.05,-.185,.055)
-    z.testa(lar=1.04,mas=1.06,giu=.015,storta=-.004,guance=.5,scavo=.5,ghigno=1.,guancia_rotta=-1);z.collo(morso=1);z.chioma(folti(.010),(.10,.085,.075),.0055);z.braccia();z.mani(1,.8);z.mani(-1,.3)
+    z.testa(lar=1.04,mas=1.06,giu=.015,storta=-.004,guance=.5,scavo=.5,ghigno=1.,guancia_rotta=-1);z.collo(morso=1);z.chioma(lambda p:np.maximum(folti(.010)(p),p[...,1]-.055),(.10,.085,.075),.0055);z.braccia();z.mani(1,.8);z.mani(-1,.3)
     NAVY=(.085,.105,.165);z.berretto_guardia(NAVY)
     z.ferita(z.chs+A(.100,-.100,.105),(.050,.052,.060));z.sporca(z.chs+A(-.02,.08,.12),(.08,.09,.09),.7,2.8);z.calzoni((.095,.105,.140),1.02,.062)
     z.scarpa(1,NERO,(.05,.05,.05),'lavoro');z.scarpa(-1,NERO,(.05,.05,.05),'lavoro');AZ=(.33,.43,.56);c=z.tessuto(U(grow(z.torace,.009),z.manica(1,1.80,1.06),z.manica(-1,.80,1.06,3.),k=.02),.0045,6.);c=z.scollo(orlo(c,z.pel[1]-.005,.012),.008);z.veste(c,AZ);z.colletto(c,AZ);z.abbottona(c,AZ);z.cravatta(c,NAVY,-.025,.30)
@@ -76,15 +76,15 @@ def guardia():
 def corridore():
     "felpa arancione col cappuccio alzato, tuta con la riga, magro"
     z=Morto(sh=.168,shy=.146,ga=.84,gl=.92,hip=.090,tor=(.88,1.,.88),hs=1.,gira=(-6,0,-4),mano=1.04,bac=.94,pelle=(.55,.51,.45),seme=51,collo=.88)
-    z.testa(lar=.97,mas=.95,giu=.034,storta=-.004,scavo=1.3,zig=1.1,ghigno=1.,iride=(.36,.24,.17),palpebre=(26,22),rosso=1.);z.collo();z.chioma(folti(.035),(.10,.07,.05),ciuffi=30);z.braccia();z.mani(1,.95);z.mani(-1,.6)
+    z.testa(lar=.97,mas=.95,giu=.034,storta=-.004,scavo=1.3,zig=1.1,ghigno=1.,iride=(.36,.24,.17),palpebre=(26,22),rosso=1.);z.collo();z.chioma(lambda p:np.maximum(folti(.035)(p),.030-p[...,2]),(.10,.07,.05),.0055,ciuffi=0);z.braccia();z.mani(1,.95);z.mani(-1,.6)
     z.ferita(z.chs+A(-.055,-.070,.095),(.055,.080,.060),costole=True);NE=(.115,.120,.140);q=z.calzoni(NE,1.,.052,tagli=[(z.kR+A(0,.0,.055),(.036,.045,.040))]);z.gambe_nude((-1,),.5,.62)
     ri=[]
-    for l in(1,-1): h,k,a=(z.hipL,z.kL,z.anL) if l>0 else (z.hipR,z.kR,z.anR);P=[h+(k-h)*t for t in(.18,.5,.85)]+[k+(a-k)*t for t in(.15,.5,.86)];ri.append(cinghia(q,[(x+A(l*.3,0,0),(-l,0,0)) for x in P],.026,.0050))
+    for l in(1,-1): h,k,a=(z.hipL,z.kL,z.anL) if l>0 else (z.hipR,z.kR,z.anR);P=[h+(k-h)*t for t in(.18,.5,.85)]+[k+(a-k)*t for t in(.15,.5,.86)];ri.append(cinghia(q,[(x+A(l*.3,0,0),(-l,0,0)) for x in P],.026,.0085,.0025,3))
     z.ad(U(*ri),(.72,.70,.64),.9,0,2,.0030,.2,1.5,z.pg)
     for l in(1,-1): z.scarpa(l,(.60,.58,.54),(.44,.10,.07),'ginnastica')
     AR=(.66,.265,.045);c=orlo(z.tessuto(U(grow(z.torace,.014),z.manica(1,1.80,.94,largo=.008),z.manica(-1,.92,.94,3.,largo=.008),k=.024),.0060,2.),z.pel[1]+.010,.034);z.veste(c,AR);z.sporca(z.chs+A(0,.08,.12),(.08,.09,.09),.85,2.6)
     z.veste(piastra(c,(0,1.085,.5),(0,0,-1),(.092,.050,.0060),.004),tuple(np.array(AR)*.94),2,1.2,.0034,z.pb);nk,hd=z.nk,z.hd
-    cp=disp(cut(U(ell(hd+A(0,.024,-.024),(.114,.130,.130)),ell(nk+A(0,.02,-.050),(.120,.078,.092)),k=.05),U(ell(hd+A(0,.0,.050),(.084,.112,.130)),ell(hd+A(0,.012,-.012),(.100,.118,.112)),k=.02)),lambda p:.0045*np.sin(p[...,1]*55+3*noise(p,12.))+.0015*noise(p,40.),.01);z.ad(cp,AR,.95,0,2,.0034,.2,2.0,misto(CHS,HEAD,lambda p:liscio(p[:,1],nk[1]+.06,nk[1]+.16)*.8))
+    fu=disp(U(z.H(ell((0,.030,-.020),(.107,.125,.125))),ell(nk+A(0,.02,-.050),(.120,.078,.092)),k=.05),lambda p:.0042*np.sin(p[...,1]*55+3*noise(p,12.))+.0015*noise(p,40.),.008);cp=cut(S(lambda p:np.abs(fu(p)+.0055)-.0060,fu.lo,fu.hi),z.H(ell((0,.002,.066),(.083,.112,.128))),z.cono(.006),k=.006);z.ad(cp,AR,.95,0,2,.0034,.2,2.0,misto(CHS,HEAD,lambda p:liscio(p[:,1],nk[1]+.06,nk[1]+.16)*.8))
     z.ad(U(*[chain([posa(c,z.chs+A(x,.165,.4),(0,0,-1)),posa(c,z.chs+A(x*1.2,.09,.4),(0,0,-1),.002),posa(c,z.chs+A(x*1.3,y,.4),(0,0,-1),.002)],.0042) for x,y in((.026,.01),(-.026,.045))]),(.74,.72,.66),.8,0,0,.0024,.1,1.8,CHS)
     return z.fatto()
 def corridora():
@@ -94,7 +94,7 @@ def corridora():
     r_=np.random.default_rng(9);co=[(0,.085,-.105),(.012,.092,-.155),(.022,.050,-.195),(.030,-.015,-.205),(.022,-.090,-.190),(.034,-.150,-.170)];z.ad_pezzi([tubo([A(*co[0])]+[A(*c_)+o_*(1.+.35*i) for i,c_ in enumerate(co[1:])],[.009,.0105,.0105,.0095,.0070,.0010],4,piatto=.6,su=(1,0,.2)) for o_ in [A(*r_.uniform(-1,1,3))*A(.020,.012,.016) for _ in range(22)]],COL,H,r=.6,k=10,h=.003,w=.1,sangue=.6);z.ad(H(tor((0,.086,-.108),(0,.15,-1),.016,.0060)),(.66,.265,.045),.8,0,2,.0022,0,1.6)
     z.ad(H(cut(inter(grow(z.calotta,.0125),zona(lambda p:np.abs(p[...,1]-.062-.12*p[...,2])-.012)),grow(z.calotta,.004))),(.66,.265,.045),.9,0,2,.0024,.2,1.8);z.braccia();z.mani(1,.5);z.mani(-1,.95)
     NE=(.075,.078,.092);q=z.calzoni(NE,.90,.038,tagli=[(z.kL+A(.0,.05,.050),(.040,.060,.045))]);z.gambe_nude((1,),.6,.66);AR=(.66,.265,.045)
-    for l in(1,-1): z.scarpa(l,(.62,.255,.05),(.66,.65,.60),'ginnastica',.94);h,k,a=(z.hipL,z.kL,z.anL) if l>0 else (z.hipR,z.kR,z.anR);z.ad(cinghia(q,[(k+(a-k)*t+A(l*.3,0,0),(-l,0,0)) for t in(.12,.4,.7,.92)],.018,.0045),AR,.9,0,2,.0028,.2,1.4,z.pg)
+    for l in(1,-1): z.scarpa(l,(.62,.255,.05),(.66,.65,.60),'ginnastica',.94);h,k,a=(z.hipL,z.kL,z.anL) if l>0 else (z.hipR,z.kR,z.anR);z.ad(cinghia(q,[(k+(a-k)*t+A(l*.3,0,0),(-l,0,0)) for t in(.12,.4,.7,.92)],.020,.0080,.0025,3),AR,.9,0,2,.0028,.2,1.4,z.pg)
     b=U(grow(z.torace,.009),ell(z.chs+A(.058,.030,.080),(.054,.052,.044)),ell(z.chs+A(-.058,.030,.080),(.054,.052,.044)),z.manica(1,1.86,.88),z.manica(-1,1.30,.88,3.),k=.03);c=z.scollo(orlo(z.tessuto(b,.0042,4.),z.pel[1]+.050,.020),.010);z.ferita(z.chs+A(.075,-.110,.085),(.048,.050,.060),costole=False);z.veste(c,AR)
     z.veste(inter(grow(c,.0025),zona(lambda p:np.maximum(np.abs(p[...,1]-1.235-.25*np.abs(p[...,0]))-.030,-1))),NE,2,1.3,.0034);z.veste(nastro_su(c,[(0,y,.5) for y in(1.405,1.33,1.25,1.15,1.05)],(0,0,-1),.012,.006,0.),(.70,.69,.62),2,1.2,.0024,z.pb);z.colletto(c,NE,2,.06,.0,.0034);z.sporca(z.chs+A(0,.09,.12),(.07,.08,.08),.8,2.6)
     return z.fatto()
@@ -103,7 +103,7 @@ def urlatore():
     z=Morto(sh=.160,shy=.146,ga=.72,gl=.78,hip=.090,tor=(.82,1.02,.84),hs=1.03,gira=(-14,0,5),mano=1.10,bac=.90,pelle=(.64,.65,.61),seme=66,collo=.86,br=(.300,.275))
     z.tinta(z.chs,(.3,.3,.3),(.60,.60,.60),.3);z.testa(lar=.96,mas=.92,giu=.070,storta=.004,scavo=1.2,zig=1.15,palpebre=(34,30),iride=(.46,.48,.47),bulbo=(.66,.68,.66),rosso=.95,imp=2.6);z.collo(gola=U(ell(z.nk+A(0,.030,.046),(.066,.052,.044)),ell(z.nk+A(.030,.010,.050),(.030,.030,.026)),k=.02),imp=1.6);z.ciocche(104,(.050,.044,.047),(.18,.38),.70,4,1.06,mosse=.8)
     z.braccia(imp=1.3);z.mani(1,.6);z.mani(-1,.7);z.gambe_nude(imp=1.2,fino=.80);z.piede(1);z.piede(-1);z.sporca(z.kR+A(0,-.05,.05),(.06,.14,.06),.8,1.5);CA=(.60,.64,.62);z.sporca(z.chs+A(0,.05,.12),(.085,.12,.10),.98,3.2)
-    b=z.tessuto(U(grow(z.torace,.012),z.manica(1,.66,.95,largo=.016),z.manica(-1,.80,.95,3.,largo=.016),k=.022),.0055,7.);b=S(lambda p,q=b:np.maximum(q(p),1.02-p[...,1]),b.lo,b.hi);b=z.scollo(cut(b,strappo(z.chs+A(.100,.115,.080),(.050,.055,.070))),.022);z.veste(b,CA);z.gonna(CA,1.055,.50,(.150,.118),(.240,.212),10,.024,.085,ph=2.,imp=1.9);z.girocollo(b,(.30,.44,.46),gioco=.022)
+    b=z.tessuto(U(grow(z.torace,.012),z.manica(1,.66,.95,largo=.016),z.manica(-1,.80,.95,3.,largo=.016),k=.022),.0055,7.);b=S(lambda p,q=b:np.maximum(q(p),1.02-p[...,1]),b.lo,b.hi);b=z.scollo(cut(b,strappo(z.chs+A(.100,.115,.080),(.050,.055,.070))),.022);z.veste(b,CA);z.gonna(CA,1.055,.50,(.137,.106),(.236,.206),10,.024,.085,ph=2.,imp=1.9);z.girocollo(b,(.30,.44,.46),gioco=.022)
     f=[z.eL*.35+z.wL*.65+A(.005,.036,0),z.eL*.35+z.wL*.65+A(.050,.050,-.03),z.eL+A(.050,-.10,.02),z.eL+A(.03,-.28,.05),z.eL+A(.06,-.44,.03)];z.ad(U(chain(f,.0040),box(f[0],(.017,.006,.012),.003,rot(20)),box(f[-1],(.010,.026,.007),.003)),(.72,.75,.72),.3,0,0,.0024,.1,1.6,FL)   # la flebo strappata
     z.ad(U(*[cut(cyl(z.wR-norm(z.wR-z.eR)*.030,z.wR-norm(z.wR-z.eR)*.014,.0285,.002),cyl(z.wR-norm(z.wR-z.eR)*.05,z.wR+norm(z.wR-z.eR)*.01,.024,.001))]),(.70,.72,.74),.4,0,0,.0020,0,1.6,FR)
     return z.fatto()

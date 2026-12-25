@@ -69,7 +69,7 @@ def orlo(sd,y,amp=.03,fr=26.,ph=0.):
     return S(lambda p:np.maximum(sd(p),(y+amp*noise(p*A(1,.15,1)+ph,fr)-p[...,1])*.8),sd.lo,sd.hi)
 def attorno(sd,c,k):
     c=A(*c);return S(lambda p:sd((p-c)/k+c)*k,(sd.lo-c)*k+c,(sd.hi-c)*k+c)
-def zona(f,lo=(-1,-1,-1),hi=(1,1,1)): return S(f,A(*lo),A(*hi))
+def zona(f,lo=(-1,-1,-1),hi=(1,2,1)): return S(f,A(*lo),A(*hi))
 def posa(sd,p,d,t=0.):
     "dal punto p verso d fino a toccare sd; t: quanto resta fuori"
     p=A(*p).copy();d=norm(d)
@@ -91,6 +91,9 @@ def piastra(sd,p,d,h,rd=.002,alto=0.,gira=0.):
     "una targhetta, una tasca, un bottone quadrato appoggiato su sd: h = mezze misure (largo, alto, spesso)"
     q=posa(sd,p,d,alto);n=normale(sd,q);return box(q,h,rd,basis(n)@rot(0,0,gira))
 def bottone(sd,p,d,r=.0062,t=.0022): q=posa(sd,p,d);n=normale(sd,q);return cyl(q-n*t,q+n*t,r,.001)
+def anello(c,u,w,r,t):
+    "un anello di catena, lungo u e largo w"
+    return tubo([c+u*np.cos(g)*r*1.25+w*np.sin(g)*r*.80 for g in np.arange(8)*2*np.pi/8],t,4,True,su=norm(np.cross(u,w)))
 def anelli(a,b,passo,r,t):
     "catena: anelli alternati da a a b"
     a,b=A(*a),A(*b);d=norm(b-a);n=max(2,int(np.linalg.norm(b-a)/passo));u=norm(np.cross(d,(.31,.9,.2)));v=np.cross(d,u)
@@ -98,7 +101,7 @@ def anelli(a,b,passo,r,t):
 
 class Morto:
     def __init__(s,sh=.180,shy=.150,ga=1.,gl=1.,hip=.095,tor=(1.,1.,1.),hd=(0,1.622,.030),hs=1.,gira=(4,0,9),mano=1.,bac=1.,br=(.295,.265),pelle=(.47,.50,.41),seme=1,apre=.055,collo=1.):
-        s.s=[];s.fonti=[];s.tinte=[];s.buchi=[];s.tagli=[];s.base_=pelle;s.osso=CHS;s.r=np.random.default_rng(seme);s.ga,s.gl,s.hs,s.mano,s.bac,s.tor,s.gc=ga,gl,hs,mano,bac,tor,collo
+        s.s=[];s.fonti=[];s.tinte=[];s.buchi=[];s.tagli=[];s.bile=False;s.tipo=4;s.base_=pelle;s.osso=CHS;s.r=np.random.default_rng(seme);s.ga,s.gl,s.hs,s.mano,s.bac,s.tor,s.gc=ga,gl,hs,mano,bac,tor,collo
         s.pel=pel=A(0,.95,0);s.chs=chs=A(0,1.27,.01);s.nk=nk=A(0,1.47,.005);s.hd=A(*hd);s.T0=rot(*gira);s.gira=gira
         s.hipL,s.hipR=A(hip,.92,0),A(-hip,.92,0);lg=max(0.,gl-1)*.042;s.anL,s.anR=A(.165+lg,.105,.06),A(-.185-lg,.105,-.07)
         s.kL=ik(s.hipL,s.anL,.42,.415,(.25,0,1));s.kR=ik(s.hipR,s.anR,.42,.415,(-.35,0,1))
@@ -110,10 +113,10 @@ class Morto:
         s.torace=U(ell(chs+A(0,.02,-.005),(.165*tx,.205*ty,.112*tz+.004)),ell(chs+A(0,-.17,0),(.142*tx,.16,.106*tz)),cone(s.shL+A(-.05,.01,0),s.shR+A(.05,.01,0),spa,spa),ell(nk+A(0,-.03,-.02),(.085*tx,.055,.066*tz)),k=.05)
         s.bacino=ell(pel+A(0,-.005,-.012),(.156*bac,.112,.119*bac))
     # --- colore, sangue
-    def ad(s,sd,c,r=.8,m=0.,k=0,h=.004,w=.35,imp=1.,osso=None,sangue=1.,bile=False):
-        x=Sh(sd,c,r,m,k+(20 if bile else 0),h,w,imp);x.bone=s.osso if osso is None else osso
+    def ad(s,sd,c,r=.8,m=0.,k=0,h=.004,w=.35,imp=1.,osso=None,sangue=1.,bile=None):
+        k=s.tipo if k==4 else k;x=Sh(sd,c,r,m,k+(20 if (s.bile if bile is None else bile) else 0),h,w,imp);x.bone=s.osso if osso is None else osso
         if sangue>0: x.sangue=lambda p,q=sangue:q*s.quanto(p)
-        if k in(2,4,9,10,11,12,13,14): x.vivo=.25   # corpo e stoffa sono morbidi: niente faccette
+        if k in(2,4,9,10,11,12,13,14,15): x.vivo=.25   # corpo e stoffa sono morbidi: niente faccette
         s.s.append(x);return sd
     def ad_pezzi(s,forme,c,T=None,**k):
         "forme gia fatte di triangoli (sfera, scatola): precise anche se piccole. T: portale al loro posto"
@@ -135,7 +138,7 @@ class Morto:
     # --- testa. Misure dal centro della testa: occhi a y .013, bocca a y -.050, +z avanti
     def H(s,sd): return xf(grande(sd,1.05*s.hs),s.T0,s.hd)
     def in_testa(s,v): return (np.asarray(v,F)*1.05*s.hs)@s.T0.T+s.hd
-    def testa(s,lar=1.,mas=1.,giu=.018,storta=0.,naso=1.,zig=1.,scavo=1.,orecchie=(1,1),iride=(.30,.31,.27),bulbo=(.60,.57,.46),occhi=(1,1),palpebre=(16,20),guance=0.,guancia_rotta=0,denti=OSSO,cranio_rotto=None,ghigno=0.,imp=2.3,rughe=1.,bava=False,via=0.,lingua=False,rosso=.85):
+    def testa(s,lar=1.,mas=1.,giu=.018,storta=0.,naso=1.,zig=1.,scavo=1.,orecchie=(1,1),iride=(.36,.37,.33),bulbo=(.47,.42,.33),occhi=(1,1),palpebre=(16,20),guance=0.,guancia_rotta=0,denti=OSSO,cranio_rotto=None,ghigno=0.,imp=2.3,rughe=1.,bava=False,via=0.,lingua=False,rosso=.85):
         H=s.H;g=giu;J=A(storta,-g,-g*.28);due=(1,-1);s.giu=g;s.storta=storta;s.lar=lar;s.mas=mas
         s.calotta=U(ell((0,.040,-.014),(.0765*lar,.0925,.0975)),ell((0,.044,.026),(.0660*lar,.066,.0635)),k=.03)
         naso_=U(cone((0,.022,.0885),(0,-.009,.1075),.0060,.0088),ell((0,-.0120,.1065),(.0092,.0082,.0084)),*[ell((x*.0088,-.0145,.0985),(.0062,.0060,.0080)) for x in due],k=.006)
@@ -169,7 +172,7 @@ class Morto:
         for i,o in enumerate(occ):
             x=due[i];s.tinta(s.in_testa(o+A(0,-.002,.012)),A(.0225,.0170,.020),(.17,.105,.115),.80)
             if not occhi[i]: s.ad(H(ell(o+A(0,0,.002),(.0130,.0120,.0120))),(.12,.03,.028),.3,0,9,.0022,0,1.4);s.sporca(s.in_testa(o+A(0,-.004,.012)),(.018,.015,.022),.85,3.0);continue
-            gu_=A(.05*x+storta*2,-.05,1.);[s.ad_pezzi([sfera(o,r_,14,m_,gu_,ap_)],c_,H,r=.2,k=7,w=0,h=.002,sangue=0) for r_,m_,ap_,c_ in((.0126,8,120.,bulbo),(.0129,4,27.,iride),(.01305,3,9.5,(.035,.03,.03)))]
+            gu_=A(.05*x+storta*2,-.05,1.);[s.ad_pezzi([sfera(o,r_,14,m_,gu_,ap_)],c_,H,r=.2,k=7,w=w_,h=.002,sangue=0) for r_,m_,ap_,c_,w_ in((.0126,8,120.,bulbo,0.),(.0129,4,33.,iride,.9),(.01305,3,8.,(.035,.03,.03),0.))]
         # dentro la bocca: buio, gengive e denti lungo l'arcata; quelle di sotto scendono con la mandibola
         s.ad(H(ell(bo+A(0,0,-.034),(rx+.002,ry+.002,.030))),BUIO,.5,0,0,.0026,0,.6);arc=lambda th,y,z0,o:A(.0232*np.sin(th),y,z0+.0272*np.cos(th))+o;sotto=J*A(1,1,1)
         for su,y,z0,o in((1,su_+.0015,.0600,A(0,0,0)),(0,giu__-.0010+g,.0580,sotto)):
@@ -323,12 +326,22 @@ class Morto:
         return cut(capo,q)
     def cono(s,r=0.): g=s.gc;a=s.nk+A(0,-.05,-.012);b=s.hd+A(0,-.070*s.hs,-.018);return cone(a,b,.059*g+r,.049*g+r)
     def girocollo(s,capo,col,k=2,r=.0052,gioco=.010): co=s.cono(gioco);g=S(lambda p:np.sqrt(co(p)**2+capo(p)**2)-r,s.nk-.13,s.nk+.13);s.ad(g,col,.9,0,k,.0026,.2,1.2,CHS)
-    def colletto(s,capo,col,k=2,apre=0.,punte=.026,t=.0034,imp=1.6):
+    def colletto(s,capo,col,k=2,apre=0.,punte=.030,t=.0052,alto=.0078):
         "colletto da camicia: sale attorno al collo, si ripiega e si posa sul capo, con le due punte davanti"
-        n=s.nk;co=s.cono()
-        def f(p):
-            v=n[1]+.036-.33*(p[...,2]-n[2])-p[...,1];an=np.abs(np.arctan2(p[...,0],p[...,2]-n[2]+.010));L=.033+punte*np.exp(-((an-.55-apre)/.22)**2);c_=co(p);q=np.abs(np.minimum(c_-.0065-.50*v,capo(p)-.0034))-t;w=np.sqrt(np.maximum(v,0)**2+np.maximum(c_-.0065,0)**2);return np.maximum(np.maximum(q,np.maximum(-v,(w-L)*.9)),(.07+apre+6.*np.maximum(v,0)-an)*.05)
-        s.ad(S(f,n+A(-.15,-.09,-.13),n+A(.15,.08,.15)),col,.94,0,k,.0026,.2,imp,CHS)
+        n=s.nk;a=n+A(0,-.05,-.012);b=s.hd+A(0,-.070*s.hs,-.018);g=s.gc;co=s.cono();R=[];U_=np.concatenate([[0,.025,.055,.095],np.linspace(.15,.85,17),[.905,.945,.975,1.]])
+        for w,su in ((-.020,1),(-.004,1),(.0,0),(.007,0),(.35,0),(.68,0),(1.,0)):   # dentro, la piega, poi la falda fino al bordo
+            riga=[]
+            for u in U_:
+                L=.037+punte*np.exp(-(min(u,1-u)/.050)**2);x=w if w<.01 else w*L;a0=.10+apre+7.5*max(0.,x);th=a0+(2*np.pi-2*a0)*u;d=A(np.sin(th),0,np.cos(th));y=n[1]+.040-.30*np.cos(th)*.058-max(0.,x)*.92+(w if su else 0.)
+                h=np.clip((y-a[1])/(b[1]-a[1]),0,1);c=a+(b-a)*h;c[1]=y;p=c+d*(.059+(.049-.059)*h)*g;p=p+d*((.0045 if su else .0100)+.50*max(0.,x))
+                if not su:
+                    for _ in range(6):
+                        q=float(capo(p[None])[0])
+                        if q>=alto: break
+                        p=p+norm(normale(capo,p)*.75+d*.25)*(alto-q)
+                riga.append(p)
+            R.append(riga)
+        s.ad_pezzi([foglio(R,t)],col,r=.94,k=k,h=.003,w=.2,osso=CHS)
     def abbottona(s,sd,col,k=2,y1=None,x=.004,bott=(.70,.68,.60),n=6,w=.030):
         "la striscia dei bottoni, giu fino all'orlo"
         y1=s.pel[1]+.02 if y1 is None else y1;y0=s.nk[1]-.055;s.veste(nastro_su(sd,[(x,y,.5) for y in np.linspace(y0,y1,6)],(0,0,-1),w,.0050,-.001),col,k,1.2,.0030,s.pb);s.bottoni(sd,[(x,y0+(y1-y0)*(i+.4)/n) for i in range(n)],bott,alto=.003)
@@ -337,7 +350,7 @@ class Morto:
         for x,y in xy: q=posa(sd,(x,y,.5),(0,0,-1),alto);o.append(gettone(q,normale(sd,q),r,t,8))
         s.ad_pezzi(o,col,r=.4,k=0,h=.002,w=.2,sangue=.5);s.s[-1].bone=s.pb
     def cravatta(s,sd,col,storta=.035,lunga=.34):
-        n=s.nk;q=[(.002+storta*t*t,n[1]-.030-lunga*t,.5) for t in np.linspace(0,1,7)];s.veste(U(nastro_su(sd,q[:3],(0,0,-1),.032,.0085,.0045),nastro_su(sd,q[2:5],(0,0,-1),.045,.0085,.0045),nastro_su(sd,q[4:],(0,0,-1),.055,.0085,.0045),k=.008),col,2,1.7,.0028,s.pb,tagli=False);p=posa(sd,(.002,n[1]-.022,.5),(0,0,-1));s.veste(U(cone(p+A(0,.010,.006),p+A(0,-.014,.009),.0165,.0115),k=0),col,2,1.6,.0024,CHS,tagli=False)
+        n=s.nk;su=U(sd,s.cono(.007),k=.01);giu=(0,0,-1);q=[(.002+storta*t*t,n[1]-.036-lunga*t,.5) for t in np.linspace(0,1,7)];s.veste(U(nastro_su(su,q[:3],giu,.030,.0090,.0055),nastro_su(su,q[2:5],giu,.045,.0085,.0050),nastro_su(su,q[4:],giu,.056,.0085,.0045),k=.008),col,2,1.7,.0028,s.pb,tagli=False);p=posa(su,(.002,n[1]-.026,.5),giu);s.veste(U(cone(p+A(0,.017,.000),p+A(0,-.013,.010),.0225,.0125),k=0),col,2,1.6,.0024,CHS,tagli=False)
     def occhiali(s,col=(.06,.055,.05),lente=(1,0)):
         "montatura di fil di ferro; lente: quali vetri ci sono ancora (sinistra, destra)"
         o=[A(x*.0315,.0085,.1010) for x in(1,-1)];s.osso=HEAD;P=[]
@@ -360,9 +373,9 @@ class Morto:
         "berretto rigido: fascia stretta, piatto largo e sollevato davanti, visiera lucida"
         c=s.calotta;H=s.H;s.osso=HEAD;R=rot(-13);O=A(0,.058,-.004);G=lambda sd:H(xf(sd,R,O))
         s.ad(H(cut(S(lambda p:np.maximum(c(p)-.0085,np.abs(p[...,1]-.066-.20*p[...,2])-.0200),c.lo-.02,c.hi+.02),grow(c,.003))),tuple(np.array(col)*.62),.8,0,2,.0028,.2,1.2)
-        def piatto(p): x,y,z=p[...,0],p[...,1],p[...,2]+.002;ro=np.sqrt((x/1.0)**2+(z/1.04)**2);rr=.088+.040*np.clip((y-.008)/.036,0,1)**.8;return np.maximum(np.maximum((ro-rr)*.75,.006-y),y-(.0500+.0120*(1-np.minimum(ro/.128,1)**4)-.0035*np.cos(np.arctan2(x,z)*5)*(ro/.128)**2*0))
-        s.ad(G(S(piatto,A(-.14,-.01,-.145),A(.14,.075,.145))),col,.9,0,2,.0034,.25,imp);s.ad_pezzi([tubo([R@(c_-A(0,0,.002))+O for c_ in [A(np.sin(g)*.1275,.0485,np.cos(g)*.1325) for g in np.arange(24)*2*np.pi/24]],.0042,5,True)],tuple(np.array(col)*.55),H,r=.7,k=0,h=.003,w=.2)
-        vi=[[A(np.sin(g)*(.0865+.010*t),.049-.030*t-.010*(1-np.cos(g))+.004*(1-t),.006+np.cos(g)*(.0915+.052*t*max(np.cos(g),0.)**.5)) for g in np.radians(np.linspace(-66,66,13))] for t in (0.,.35,.7,1.)];s.ad_pezzi([foglio(vi,.0038)],visiera,H,r=.16,k=0,h=.003,w=.4)
+        def piatto(p): x,y,z=p[...,0],p[...,1],p[...,2]+.002;ro=np.sqrt((x/1.0)**2+(z/1.04)**2);rr=.088+.040*np.clip((y-.008)/.036,0,1)**.8;return np.maximum(np.maximum((ro-rr)*.75,.006-y),y-(.0560+.0330*(1-np.minimum(ro/.128,1)**2.4)))
+        s.ad(G(S(piatto,A(-.14,-.01,-.145),A(.14,.102,.145))),col,.9,0,2,.0034,.25,imp);s.ad_pezzi([tubo([R@(c_-A(0,0,.002))+O for c_ in [A(np.sin(g)*.1275,.0540,np.cos(g)*.1325) for g in np.arange(24)*2*np.pi/24]],.0042,5,True)],tuple(np.array(col)*.55),H,r=.7,k=0,h=.003,w=.2)
+        vi=[[A(np.sin(g)*(.0865+.008*t),.049-.019*t-.010*(1-np.cos(g))+.004*(1-t),.006+np.cos(g)*(.0915+.038*t*max(np.cos(g),0.)**.5)) for g in np.radians(np.linspace(-66,66,13))] for t in (0.,.35,.7,1.)];s.ad_pezzi([foglio(vi,.0038)],visiera,H,r=.16,k=0,h=.003,w=.4)
         s.ad(H(ell((0,.079,.1080),(.0120,.0150,.0055))),(.62,.54,.28),.3,.85,0,.0020,.4,2.);s.ad_pezzi([tubo([v+A(0,.0065,.0020) for v in vi[0][2:-2]],.0030,4)],(.62,.54,.28),H,r=.35,m=.8,k=0,h=.003,w=.3)
     def cuffie(s,col,imbottitura=(.05,.05,.055)):
         "cuffie grandi sulla testa"
@@ -390,4 +403,53 @@ class Morto:
         if costole: y=[c[1]+(i-1)*.030 for i in range(-1,4) if abs((i-1)*.030)<r[1]*1.05];n=1. if c[2]>0 else -1.;s.ad(inter(U(*[S(lambda p,y_=y_:np.maximum(np.abs(b(p)+.0095)-.0050,np.abs(p[...,1]-y_-.10*np.abs(p[...,0])+.35*(p[...,2]*n-.10)*0)-.0068),b.lo,b.hi) for y_ in y],k=.002),attorno(ell(c,r),c,1.35)),OSSO,.5,0,0,.0026,.3,1.8,sangue=.5)
         if interiora:
             q=[c+A(s.r.uniform(-.5,.5)*r[0],-r[1]*(.1+.32*i),0) for i in range(5)];q=[posa(b,x+A(0,0,.3),(0,0,-1),.004) for x in q];s.ad(U(*[cap(q[i],q[i+1],.0135+.003*(i%2)) for i in range(4)],k=.004),(.42,.17,.15),.2,0,9,.0030,0,1.3)
+    def su(s,x,y,lato=1,t=0.,sd=None): return posa(s.torace if sd is None else sd,(x,y,.8*lato),(0,0,-lato),t)   # il punto del busto davanti (lato 1) o dietro (-1)
+    def nudo(s,amp=.0024,imp=1.3,h=.0042,costole=0.,vene=None):
+        "il busto senza vestiti; costole: quanto si contano sotto la pelle; vene: di che colore, in rilievo"
+        def f(p):
+            q=amp*noise(p,26.)+.0012*np.sin(p[...,1]*130+noise(p,18.)*5)
+            if costole: q=q+costole*cresta((p[...,1]+np.abs(p[...,0])*.42)*88)*np.clip(1-np.abs(p[...,1]-s.chs[1]+.01)/.13,0,1)
+            return q
+        sd=disp(s.torace,f,.008);v=grow(s.torace,amp*.6+.0016)
+        if s.tagli: sd=cut(sd,*[strappo(c,A(*r)*1.10,32.,.010,i*3.) for i,(c,r) in enumerate(s.tagli)])
+        s.osso=s.pb;s.ad(sd,s.pelle,.6,0,4,h,.1,imp)
+        if vene is not None: s.ad(inter(v,S(lambda p:(np.abs(noise(p+4.,8.)+.4*noise(p,17.))-.040)*.05,v.lo,v.hi)),vene,.45,0,4,.0042,0,.9)
+        return sd
+    def bolle(s,c,r,n,seme,sd,rag=(.010,.022),verso=None,col=(.60,.50,.17),osso=None,T=None):
+        "pustole appoggiate su sd, a caso attorno a c: pelle infiammata alla base, cima tesa e lucida"
+        g=np.random.default_rng(seme);b=[];cime=[];c=A(*c);t=0
+        while len(cime)<n and t<n*40:
+            t+=1;v=norm(g.normal(size=3))
+            if verso is not None and float(v@norm(verso))<.15: continue
+            p=posa(sd,c+v*A(*r)*1.5,-v)
+            if abs(float(sd(p[None])[0]))>.004 or any(np.linalg.norm(p-q[0])<q[1]*2.1 for q in cime): continue
+            nn=normale(sd,p);q=g.uniform(*rag);cime.append((p,q,nn));b.append(ell(p-nn*q*.15,(q*1.45,)*3))
+        if osso is not None: s.osso=osso
+        T_=T or (lambda x:x);s.ad(T_(inter(U(*b,k=.012),grow(sd,rag[1]*.42))),tuple(np.array(s.base_)*(.86,.56,.56)),.45,0,4,.0030,0,1.9);s.ad_pezzi([sfera(p+nn*q*.22,q*.84,11,5,nn,96.) for p,q,nn in cime],col,T,r=.22,k=12,h=.003,w=0,sangue=.25)
+    def catena(s,sd,pd,r=.0150,t=.0044,osso=None,alto=.004,passo=None):
+        "catena appoggiata su sd lungo i punti (punto, direzione): anelli veri, uno per dritto e uno di taglio"
+        fi=[(A(*pd[i][0])*(1-a)+A(*pd[i+1][0])*a,norm(norm(pd[i][1])*(1-a)+norm(pd[i+1][1])*a)) for i in range(len(pd)-1) for a in np.arange(12)/12]+[pd[-1]];Q=[posa(sd,p,d,alto) if d is not None else A(*p) for p,d in fi];N=[normale(sd,q) for q in Q];L=np.concatenate([[0],np.cumsum([np.linalg.norm(Q[i+1]-Q[i]) for i in range(len(Q)-1)])]);n=max(2,int(L[-1]/(passo or r*1.42)));o=[]
+        for i in range(n+1):
+            l=L[-1]*i/n;k=min(int(np.searchsorted(L,l,'right'))-1,len(Q)-2);a=(l-L[k])/max(L[k+1]-L[k],1e-6);q=Q[k]*(1-a)+Q[k+1]*a;u=norm(Q[k+1]-Q[k]);nn=norm(N[k]*(1-a)+N[k+1]*a);b=norm(np.cross(nn,u));nn=np.cross(u,b);w=b if i%2 else norm(nn*.85+b*.5);o.append(anello(q,u,w,r,t))
+        s.ad_pezzi(o,FERRO,r=.38,m=.8,k=0,h=.003,w=.6,osso=s.pb if osso is None else osso,sangue=.7)
+    def pende(s,a,b,osso,r=.0150,t=.0044):
+        "catena che pende dritta da a a b"
+        a,b=A(*a),A(*b);n=max(2,int(np.linalg.norm(b-a)/(r*1.42)));u=norm(b-a);v=norm(np.cross(u,(.3,.1,.9)));s.ad_pezzi([anello(a+(b-a)*(i/n),u,v if i%2 else np.cross(u,v),r,t) for i in range(n+1)],FERRO,r=.38,m=.8,k=0,h=.003,w=.6,osso=osso,sangue=.7)
+    def grembiule(s,col,su,y0,y1,largo,k=2,t=.006,alto=.014,r=.94,sfila=.03,onde=9,ph=0.,colonne=17,righe=17,osso=None):
+        "telo davanti: si appoggia sul corpo su, poi cade dritto. largo(v): mezza larghezza, da 0 in alto a 1 in basso"
+        P=[];g=np.random.default_rng(3)
+        for i in range(righe):
+            v=i/(righe-1);R=[]
+            for j in range(colonne):
+                u=j/(colonne-1)*2-1;y=y0+(y1-y0)*v-(sfila*abs(g.normal())*.7 if i==righe-1 else 0.);x=u*largo(v);z=float(posa(su,(x,y,.8),(0,0,-1))[2])+alto;zc=float(posa(su,(0,y,.8),(0,0,-1))[2])+alto if y>.80 else -9.
+                z=max(z,zc-2.3*x*x-.012 if zc>-1 else -9.);z=max(z,P[-1][j][2]-.16*(P[-1][j][1]-y)) if P else z;R.append(A(x,y,z+.016*max(0.,v-.35)*np.sin(u*onde+ph+1.5*np.sin(v*5+u*2))))
+            P.append(R)
+        def pesi(p): w=s.pg(p);q=np.zeros_like(w);q[:,PEL]=1;a=liscio(.96-p[:,1],0,.34)[:,None]*.60;b=s.pb(p);c=liscio(p[:,1],.98,1.06)[:,None];return (q*(1-a)+w*a)*(1-c)+b*c
+        s.ad_pezzi([foglio(P,t)],col,r=r,k=k,h=.004,w=.25,osso=osso or pesi);return P
+    def pugno(s,l,asse,r=.014,chiude=1.,imp=1.7):
+        "mano chiusa attorno a un manico: asse e il verso del pollice. Rende il centro del manico"
+        w,e=(s.wL,s.eL) if l>0 else (s.wR,s.eR);d=norm(w-e);c=w+d*(.062*s.mano);m,kn,_=fingers((0,0,0),-norm(asse),-d,r/s.mano,l);q=U(m,cone(-d*.030,-d*.066,.024,.0235),k=.010);s.osso=FL if l>0 else FR;s.ad(xf(grande(q,s.mano),None,c),s.pelle,.6,0,4,.0026,.1,imp);s.tinta(c,(.05,.05,.05),tuple(np.array(s.base_)*(.55,.40,.44)),.6);s.sporca(c,A(.06,.05,.06)*s.mano,.85,1.2);return c
+    def stivale(s,l,col,suola,alto=.30,g=1.1):
+        "stivale di gomma: la scarpa e il gambale, che segue la tibia"
+        s.scarpa(l,col,suola,'lavoro',g);a,k=(s.anL,s.kL) if l>0 else (s.anR,s.kR);u=norm(k-a);q=s.gl*.5+.5;s.ad(cut(U(cone(a+u*.035,a+u*alto,.055*q,.074*q),tor(a+u*alto,u,.071*q,.0050)),cyl(a+u*(alto-.035),a+u*(alto+.05),.066*q,.001)),col,.32,0,0,.0040,.4,1.2,SL if l>0 else SR)
     def fatto(s): return s.s,s.giunti

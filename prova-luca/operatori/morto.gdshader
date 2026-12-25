@@ -1,6 +1,6 @@
 shader_type spatial;
 // La superficie dei morti. Stessi vertici di mappe/uber.gdshader, con in piu il sangue: COLOR.rgb colore, COLOR.a occlusione | UV = ruvidita, metallo | UV2.x = tipo + sangue (da 0 a 0.45), UV2.y = usura.
-// Tipi: 0 duro (osso, metallo, plastica), 2 stoffa, 4 pelle, 5 lente, 7 occhi, 9 carne viva, 10 capelli, 11 carbone, 12 pustola, 13 flanella a quadri, 14 righe. +20: al posto del sangue c'e la bile.
+// Tipi: 0 duro (osso, metallo, plastica), 2 stoffa, 4 pelle, 5 lente, 7 occhi, 9 carne viva, 10 capelli, 11 carbone, 12 pustola, 13 flanella a quadri, 14 righe, 15 pelo corto. +20: al posto del sangue c'e la bile.
 // Il disegno del sangue sta nell'immagine e non nei triangoli: il vertice dice solo quanto ce n'e, cosi il bordo cola e non ha spigoli. Immagini: strumenti/carne_texture.py
 uniform vec3 team : source_color = vec3(0.9, 0.55, 1.0);   // lo sguardo
 uniform float fog_on = 0.0;
@@ -32,12 +32,14 @@ void fragment() {
 		vec2 f = textureGrad(rilievo, uv * 4.0, ux * 4.0, uy * 4.0).ba * 2.0 - 1.0; p = f * 0.75; c *= 0.62 + 0.75 * t.a; c = mix(c, vec3(0.42, 0.24, 0.19), smoothstep(0.55, 0.95, abs(f.x)) * 0.30); r = 0.26; lucido = 0.60;
 	} else if (kind == 10.0) {   // capelli: ciocche per il lungo
 		float f = textureGrad(carne, uv * vec2(31.0, 1.1), ux * vec2(31.0, 1.1), uy * vec2(31.0, 1.1)).a * 0.6 + textureGrad(carne, uv * vec2(8.0, 0.8) + 0.4, ux * vec2(8.0, 0.8), uy * vec2(8.0, 0.8)).a * 0.4; p.x = (f - 0.5) * 1.1; c *= 0.40 + 1.20 * f; r = 0.58; lucido = 0.20;
+	} else if (kind == 15.0) {   // pelo corto: ciuffi brevi, che seguono il corpo
+		float f = textureGrad(carne, uv * vec2(24.0, 5.5), ux * vec2(24.0, 5.5), uy * vec2(24.0, 5.5)).a * 0.55 + textureGrad(carne, uv * vec2(10.0, 3.0) + 0.4, ux * vec2(10.0, 3.0), uy * vec2(10.0, 3.0)).a * 0.45; p = vec2((f - 0.5) * 1.3, (t.a - 0.5) * 0.35); c *= 0.42 + 1.15 * f; r = 0.70; lucido = 0.16;
 	} else if (kind == 11.0) {   // carbone: placche nere, e sotto ancora la brace
 		vec4 g = textureGrad(carne, uv * 2.3 + 0.37, ux * 2.3, uy * 2.3); p = (textureGrad(rilievo, uv * 3.0, ux * 3.0, uy * 3.0).rg * 2.0 - 1.0) * 1.1;
 		float crepa = max(g.g, smoothstep(0.80, 0.97, g.r) * 0.55); float vivo = smoothstep(0.42, 0.85, g.b + 0.10 * sin(TIME * 1.7 + op.y * 9.0)); c *= 0.60 + 0.80 * t.a; c = mix(c, vec3(0.20, 0.17, 0.15), smoothstep(0.62, 0.95, t.a) * 0.35);
 		luce = mix(vec3(0.75, 0.07, 0.005), vec3(1.25, 0.42, 0.06), crepa * vivo) * crepa * vivo * brace; r = 0.92; lucido = 0.20;
 	} else if (kind == 12.0) { c *= 0.75 + 0.5 * t.b; luce = c * 0.10; r = 0.22; lucido = 0.55; }
-	else if (kind == 2.0 || kind > 12.5) {   // stoffa
+	else if (kind == 2.0 || kind == 13.0 || kind == 14.0) {   // stoffa
 		p = (textureGrad(stoffa, uv * 3.6, ux * 3.6, uy * 3.6).rg * 2.0 - 1.0) * 0.22; float netto = clamp(1.0 - px * 60.0, 0.0, 1.0);
 		if (kind == 13.0) { vec2 q = abs(fract(uv * 13.0) - 0.5); vec2 b = smoothstep(vec2(0.30 + px * 13.0), vec2(0.24), q); vec2 l = smoothstep(vec2(0.035 + px * 9.0), vec2(0.015), abs(q - 0.40)); c = mix(c * 0.62, c * mix(1.0, 0.16, (b.x + b.y) * 0.5) + vec3(0.10, 0.09, 0.07) * max(l.x, l.y), netto); }
 		if (kind == 14.0) { float q = abs(fract(op.y * 11.0) - 0.5); c = mix(c * 0.70, mix(c, c * 0.22, smoothstep(0.27 + px * 11.0, 0.23, q)), netto); }
@@ -59,7 +61,7 @@ void fragment() {
 		NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dot(g, ax) * r1 + dot(g, ay) * r2) + NORMAL * 1e-9);
 	}
 	c *= mix(0.22, 1.0, ao); float seen = smoothstep(0.15, 0.85, mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on));
-	if (kind == 7.0) { float b = c.r / 0.35; c = mix(c, team * 0.45, 0.10); luce = mix(vec3(1.0, 0.92, 0.80), team, 0.55) * 0.30 * b; r = 0.12; lucido = 0.7; }
+	if (kind == 7.0) { float b = c.r / 0.35; c = mix(c, team * 0.45, 0.10); luce = mix(vec3(1.0, 0.92, 0.80), team, 0.25 + 0.45 * UV2.y) * b * mix(0.10, 0.85, UV2.y); r = 0.12; lucido = 0.7; }
 	ALBEDO = c * mix(vec3(0.05, 0.06, 0.074), vec3(mix(1.0, 1.15, fog_on)), seen) + dot(c, vec3(0.3, 0.59, 0.11)) * vec3(0.094, 0.11, 0.136) * (1.0 - seen);
 	AO = ao; AO_LIGHT_AFFECT = 0.55; SPECULAR = lucido * mix(0.15, 1.0, seen) * mix(0.15, 1.0, ao); METALLIC = UV.y * (1.0 - bagnato); ROUGHNESS = clamp(r, 0.06, 1.0);
 	// la luna sulle spalle: un filo freddo dall'alto, che stacca la sagoma dal pavimento. Non e un neon e non ha colore di squadra
