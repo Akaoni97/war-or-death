@@ -2,11 +2,20 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.73 - 25/12/2026 - Armeria: si vede tutto
+## v0.74 - 25/12/2026 - Armeria: si vede tutto
 
 - **Fucili lunghi**: nell'ARMERIA la camera si allarga da sola, così vedi interi il soldato e la canna.
-- **Dalla v0.72**: scegli tu l'arma di ogni operatore fra 22, sotto la sua figura in SCEGLI LA SQUADRA. Cambiano danno, mira, gittata, passo, sparo e ricarica.
-- Online: aggiornate il gioco tutti e due.
+- **Dalla v0.73**: i colpi mancati proseguono, granate e barili spingono.
+- **Dalla v0.72**: scegli tu l'arma di ogni operatore fra 22, sotto la sua figura in SCEGLI LA SQUADRA. Cambiano danno, mira, gittata, passo e sparo.
+
+## v0.73 - 25/12/2026 - Colpi veri e onda d'urto
+
+- **Un colpo mancato non sparisce**: prosegue per 4 caselle. Chi è sulla linea rischia 1 danno, anche i tuoi. Barili, ripari e quadri compresi.
+- **Sulla lamiera rimbalza.**
+- **Granate e barili spingono** di una casella. Contro muri, ripari o altri soldati 1 danno in più, giù dal tetto 2.
+- **Si vede prima**: punta il nemico o la granata.
+- Scatoloni, divani e fioriere non riparano più.
+- Online: aggiornate tutti e due.
 
 ## v0.72 - 25/12/2026 - Ventidue armi
 

@@ -186,6 +186,17 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Molotov | fuoco in 3x3 per 2 round: 1 danno a chi ci entra o ci comincia il turno, amici compresi. Lancio 5 caselle |
 | Barricata | chiude un passaggio largo al massimo 2 caselle: blocca passo e vista. Si sfonda con 2 azioni, una granata o un barile |
 
+## Fisica che conta (v0.73, scelte di Luca, 25/12/2026)
+
+Regole complete e cosa manca: `docs/proposta-fisica.md`. Prima parte su tre. Nella Sopravvivenza zombie non c'è.
+
+- **Colpi veri:** un tiro mancato contro chi è allo scoperto prosegue per 4 caselle, anche di guardia o in reazione. Ogni soldato sulla linea lo prende al 50%, 1 danno, compagni compresi; il primo colpito lo ferma. Barili: scoppiano. Ripari che si rompono: contano un attacco dei 3. Quadri elettrici: si staccano. Muri, cemento, sacchi e terra lo fermano.
+- **Rimbalzo:** su container, veicoli, server, frigoriferi e generatore rimbalza una volta sola, ad angolo uguale, per altre 3 caselle.
+- **Materiali:** scatoloni, divani e fioriere nascondono ma non riparano.
+- **Onda d'urto:** granate e barili spingono di 1 casella chi resta vivo nel 3x3, tranne chi sta al centro. Chi si sposta perde guardia e reazione. Contro muro o riparo 1 danno in più; contro un altro soldato 1 a testa e nessuno si sposta; giù di un piano 2. Trappole e fuoco scattano. Al bordo della mappa o del burrone ci si ferma.
+- **Si vede prima:** puntando un nemico si disegna la linea oltre di lui con chi rischia; con una granata o un barile, le frecce. Contano solo i nemici in vista.
+- **Il computer** cerca la spinta contro il muro ed evita di spingere i suoi.
+
 ## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
 
 - **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
@@ -241,6 +252,20 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
+v0.73, colpi veri e onda d'urto, computer contro computer, 100 partite per mappa con e senza. La fisica fa il 2,5% dei danni e 0,13 eliminazioni a partita: si nota, non decide. Round in media 10,2 (senza: 10,1).
+
+| Mappa | Vince chi comincia | Senza fisica |
+|---|---|---|
+| Magazzino | 59% | 59% |
+| Supermercato | 43% | 48% |
+| Uffici | 51% | 52% |
+| Favela | 52% | 57% |
+| Trincee | 58% | 60% |
+| Ospedale | 51% | 55% |
+| Tutte | 52% ±4 | 55% ±4 |
+
+Per ogni mappa il margine è di 10 punti. A partita: 7,5 colpi mancati, 0,66 soldati presi da un colpo vagante, 0,14 rimbalzi, 0,9 danni da spinta. Compagni feriti dai propri: 1 ogni 100 partite, il computer non si mette sulla linea; tra persone può succedere di più.
+
 v0.72, roster di armi, computer contro computer, 60-70 partite per misura (margine 12 punti): una squadra di serie contro la stessa squadra con **un soldato** che cambia arma. Quante ne vince chi l'ha cambiata:
 
 | Arma | In mano a | Vince |
@@ -278,6 +303,7 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/carte.gd`: versione, carte, casse, medico, testi, numeri. le prime righe hanno mano, casse e rifornimenti
 - `carte/carta_vista.gd`: disegno della carta
 - `carte/armeria.gd`: il roster, **tutti i numeri delle armi** e chi le porta; `interfaccia/scelta_arma.gd` la schermata ARMERIA, `operatori/arma.gd` l'arma in mano, `operatori/ricarica.gd` i gesti di ricarica. Modelli in `strumenti/armi.py`, immagini in `strumenti/icone_armi.gd`, suoni in `strumenti/suoni_armi.py`
+- `carte/traiettoria.gd`, `carte/urto.gd`, `carte/materiali.gd`: **i numeri della fisica**; `carte/battaglia_fisica.gd` le regole, `carte/cpu_fisica.gd` il computer, `partita/partita_fisica.gd` scena e anteprime, `effetti/traiettoria_vista.gd` la scia
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione

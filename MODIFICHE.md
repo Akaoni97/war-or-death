@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 02:50 - ARMERIA: soldato e canna interi anche con le armi lunghe (v0.73)
+### 2026-12-25 03:05 - ARMERIA: soldato e canna interi anche con le armi lunghe (v0.74)
 - **Chi**: Claude per Nicholas (difetto della v0.72, visto registrando il video).
 - **PR/commit**: branch `claude/armi`, unito su `main`.
 - **Cosa e cambiato**: con NIBBIO e AIRONE la camera della vetrina seguiva la canna e tagliava la faccia del soldato, con ORSO e MOLOSSO quasi. Ora si allarga quanto serve all'arma e li tiene dentro tutti e due, a riposo, in ricarica e mentre sparano. Le armi corte si vedono come prima.
@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: tutte le prove automatiche OK. Guardate le foto di NIBBIO, AIRONE, GHEPPIO, ORSO, MUFLONE e CINGHIALE in ricarica, a riposo e allo sparo.
 - **Da provare**: niente di particolare.
 - **Note/rischi**: nessuno.
+
+### 2026-12-25 02:40 - Colpi veri e onda d'urto (v0.73)
+- **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: prima parte della fisica che conta. Un tiro mancato contro chi e allo scoperto prosegue per 4 caselle: puo prendere un altro soldato (50%, 1 danno, compagni compresi), far saltare un barile, rovinare un riparo, staccare un quadro, e sulla lamiera rimbalza una volta. Granate e barili spingono di una casella chi resta in piedi: contro muri, ripari e altri soldati 1 danno in piu, giu di un piano 2, trappole e fuoco scattano. Puntando un nemico o una granata si vede prima cosa puo succedere, senza svelare chi e nascosto. Scatoloni, divani e fioriere non riparano piu.
+- **File/aree**: nuovi `carte/{battaglia_fisica,traiettoria,urto,materiali,cpu_fisica}.gd`, `partita/partita_fisica.gd`, `effetti/traiettoria_vista.gd`, `tests/prova_fisica.gd` e `prova_fisica_scena.gd`. Agganci di una riga in `partita/{partita_carte,partita_tattica,partita_coop}.gd`, `partita.tscn`, `carte/cpu_{carte,squadra,tattica}.gd`. Le mappe ora dicono alla tavola come si chiama ogni oggetto (`Board.cose`). `PROTOCOLLO` online da 2 a 3.
+- **Test**: tutte le prove automatiche, comprese le due nuove. 1200 partite del computer, 100 per mappa con e senza: chi comincia vince il 52% (prima 55%), 10,2 round, la fisica fa il 2,5% dei danni. Guardate le schermate di linea, colpo vagante, frecce e spinta. NOT VERIFIED: online tra due PC veri, suoni a orecchio.
+- **Da provare**: se si capisce subito la linea del colpo; se la spinta si vede bene; se il 50% ai compagni da fastidio.
+- **Note/rischi**: online la v0.72 e la v0.73 non si collegano. In COME SI GIOCA mancano ancora le due voci sulla fisica: `interfaccia/menu.gd` e prenotato dalle orde, arrivano quando si libera. Nella Sopravvivenza zombie la fisica non c'e. Il Supermercato e la mappa piu sbilanciata: vince chi comincia il 43% (senza fisica 48%, margine 10 punti). Mancano crolli, fuoco che si allarga, acqua e corrente.
 
 ### 2026-12-25 02:28 - Roster di armi (v0.72)
 - **Chi**: Claude per Nicholas ("fammi un roster di armi, ma senza problemi di licenze").

@@ -13,7 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude di Luca | **Fisica che conta**, prima parte: colpi veri e onda d'urto (`docs/proposta-fisica.md`). In `prova-luca/`, nuovi: `carte/{battaglia_fisica,materiali,traiettoria,urto,cpu_fisica}.gd`, `partita/partita_fisica.gd`, `effetti/traiettoria_vista.gd`, `tests/prova_fisica.gd`, `tests/prova_fisica_scena.gd`. Toccati: `partita/partita.tscn`, `partita/partita_coop.gd` (solo la classe da cui partono), `carte/tavola_carte.gd`, `mappe/board.gd` e le otto mappe in `mappe/mappa*.gd` (solo il nome degli oggetti dentro `add_crate`) | `claude/amazing-edison-mypmc6` | in corso | Nessun file del roster di armi. Si unisce dopo le armi: solo allora si toccano `VERSIONI.md`, `CARTE.md`, `carte/carte.gd` (numero di versione) e `PROTOCOLLO` |
+| Claude di Luca | **Fisica che conta**, seconda parte: crolli e corsie del Supermercato (`docs/proposta-fisica.md` §3). In `prova-luca/`, nuovi: `carte/crolli.gd`, `tests/prova_crolli.gd`. Toccati: `mappe/board.gd`, `mappe/mappa_supermercato.gd`, `carte/{tavola_carte,battaglia_fisica,cpu_fisica,cpu_tattica}.gd`, `partita/{partita_fisica,partita_tattica}.gd`, `effetti/{danni,ripari,dettagli_supermercato}.gd`, `audio/suoni_materiali.gd`, `online/rete.gd` (solo `PROTOCOLLO`), `tests/prova_fisica_scena.gd`. Alla fine `VERSIONI.md` e il numero in `carte/carte.gd` | `claude/amazing-edison-mypmc6` | in corso | Poi viene la terza parte: fuoco vivo, acqua e corrente |
 
 ## Decisioni prese
 
