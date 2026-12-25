@@ -68,7 +68,7 @@ func _props() -> Array:
 		for lato in 2:
 			var celle: Array = p[1] if lato == 0 else p[1].map(_specchio); var n: String = p[0] if lato == 0 else p[3]; var centro := Vector3.ZERO; var o := {celle = celle, nome = n, colpi = 0}
 			for q: Vector2i in celle:
-				board.add_crate(q); centro += at(q)
+				board.add_crate(q, n); centro += at(q)
 				if Ripari.PEZZO.has(n): board.rompibili[q] = o
 			out.append([n, centro / celle.size(), p[2] if lato == 0 else p[4], celle])
 	return out

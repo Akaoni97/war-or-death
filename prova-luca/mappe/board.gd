@@ -11,12 +11,15 @@ var _crates: Dictionary[Vector2i, bool] = {}
 var barili: Dictionary[Vector2i, bool] = {}
 ## Ripari che a forza di colpi si distruggono: casella -> {celle, nome del modello, colpi presi}. Su piu caselle e sempre lo stesso.
 var rompibili: Dictionary[Vector2i, Dictionary] = {}
+## Cosa c'e su una casella chiusa: casella -> nome del modello. Vale solo finche la casella e chiusa.
+var cose: Dictionary[Vector2i, String] = {}
 ## Quadri elettrici della mappa (vedi Quadri). Vuoto = luci fisse.
 var quadri: Array = []
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).
 var _walls: Dictionary[Vector3i, bool] = {}
 ## Altezze (vedi Quota): casella -> mezzi piani. Vuoto = tutta in piano, e allora qui non cambia niente.
 var quote: Dictionary[Vector2i, int] = {}
+var suolo := 0                                    # la quota del terreno: da qui in su sono piani, sotto e scavato
 var ponti: Dictionary[Vector2i, bool] = {}        # caselle alte sotto cui passa la vista
 var _salti: Dictionary[Vector3i, bool] = {}       # bordi chiusi solo dal dislivello: stanno anche in _walls, ma non sono muri
 var feritoie: Dictionary[Vector3i, bool] = {}     # muri con la fessura: riparano e non si passa, ma ci si vede e ci si spara. Solo sulle mappe con le quote
@@ -43,8 +46,10 @@ static func first_slice() -> Board:
 	return board
 
 
-func add_crate(cell: Vector2i) -> void:
+## nome: il modello che ci sta sopra, quando conta di cosa e fatto (carte/materiali.gd).
+func add_crate(cell: Vector2i, nome := "") -> void:
 	_crates[cell] = true
+	if nome != "": cose[cell] = nome
 
 
 ## Muro sul bordo tra due celle adiacenti.
@@ -204,7 +209,7 @@ func _coperto_in_quota(target: Vector2i, shooter: Vector2i) -> bool:
 		if dir == Vector2i.ZERO: continue
 		var c := target + dir; var k := _edge(target, c)
 		if _walls.has(k) and ((not _salti.has(k) and su - quota(c) < Quota.PIANO) or (quota(c) > su and not alto) or (basso and quota(c) < su)): return true
-		if is_crate(c) and quota(c) >= su and not alto: return true
+		if ripara(c) and quota(c) >= su and not alto: return true
 	return false
 
 
@@ -218,7 +223,11 @@ func ripari(target: Vector2i, shooter: Vector2i) -> Array[Dictionary]:
 
 
 func _shields(cell: Vector2i, dir: Vector2i) -> bool:
-	return is_crate(cell + dir) or has_wall(cell, cell + dir)
+	return ripara(cell + dir) or has_wall(cell, cell + dir)
+
+
+## L'oggetto su quella casella ferma i colpi diretti a chi ci sta dietro?
+func ripara(cell: Vector2i) -> bool: return is_crate(cell)
 
 
 func _edge(a: Vector2i, b: Vector2i) -> Vector3i:

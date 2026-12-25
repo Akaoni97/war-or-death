@@ -212,7 +212,7 @@ func _lancia(b: BattagliaTattica) -> Dictionary:
 			var id: int = u.mano[pos]
 			if id != Carte.Id.GRANATA and id != Carte.Id.MOLOTOV: continue
 			for c in b.bersagli(u, id):
-				var p := _punti(b, b.area_granata(c) if id == Carte.Id.GRANATA else b.caselle_fuoco(c), Carte.GRANATA_DANNO if id == Carte.Id.GRANATA else Carte.MOLOTOV_DANNO)
+				var p := _punti(b, b.area_granata(c) if id == Carte.Id.GRANATA else b.caselle_fuoco(c), Carte.GRANATA_DANNO if id == Carte.Id.GRANATA else Carte.MOLOTOV_DANNO, c if id == Carte.Id.GRANATA else BattagliaTattica.NESSUNA)
 				if p > migliore: migliore = p; a = {type = "card", unit = u.id, card = pos, to = c}
 	return a
 
