@@ -24,6 +24,16 @@ func campo(ruolo: int, altri := LONTANI) -> void:
 	seed(4); Libreria.blu = tutti; g.start(true); g._letto(); b = g.battle
 	for i in 5: var c: Vector2i = Vector2i(5, 5) if i == 0 else altri[i - 1]; b.units[i].cell = c; b.units[i].verso = Vector2i(1, 0); g.pieces[i].cell = c; g.pieces[i].position = Mappa.at(c)
 	b.fase = b.Fase.ORDA; b.ondata = 1; b.in_arrivo.clear(); b.mana = Mana.MASSIMO; morto(T.VAGANTE, Vector2i(20, 1), 99); b._refresh_sight(); g._allinea(); g._select(0); scritte.clear()
+## Il posto scelto da Luca: BENDA, SUPER MOSSA, FINE TURNO, e il mana steso sopra. Con la mano piena non si tocca niente.
+func _posti() -> void:
+	b.units[0].mano = [Carte.Id.SCATTO, Carte.Id.FUMOGENO, Carte.Id.GRANATA] as Array[int]; b.mana = 5; g._refresh(); var r := func(c: Control) -> Rect2: return c.get_global_rect()
+	var benda: Rect2 = r.call(g.tasti[2]); var mossa: Rect2 = r.call(g.potere_btn); var fine: Rect2 = r.call(g.end_btn); var barra: Rect2 = r.call(g.barra_mana)
+	ok("in fila: benda, super mossa, fine turno", benda.end.x < mossa.position.x and mossa.position.x - benda.end.x < 12 and mossa.end.x < fine.position.x and fine.position.x - mossa.end.x < 12)
+	ok("il mana sta sopra a tutti e due", barra.position.x <= mossa.position.x and barra.end.x >= fine.end.x - 1 and barra.end.y < mossa.position.y and mossa.position.y - barra.end.y < 12)
+	var pezzi: Array = [g.potere_btn, g.barra_mana, g.end_btn, g.fruga_btn, g.reagisci, g.taglio] + g.tasti + g.mano + g.scarta_btn + g.cards; var urti := []
+	for i in pezzi.size(): for j in i: if pezzi[i].is_visible_in_tree() and pezzi[j].is_visible_in_tree() and r.call(pezzi[i]).grow(-1).intersects(r.call(pezzi[j]).grow(-1)): urti.append([pezzi[i], pezzi[j]])
+	ok("carte, tasti e schede non si sovrappongono %s" % [urti], urti.is_empty() and g.scarta_btn[2].visible); ok("la super mossa dice prezzo e cariche", g.potere_btn.quale == Mana.di(b.units[0].role) and g.potere_btn.cariche == b.cariche[0])
+	b.units[0].mano.clear(); b.mana = 0; g._refresh()
 func foto(n: String) -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.is_empty(): return
@@ -39,7 +49,7 @@ func _run() -> void:
 	for i in 3: await process_frame
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
 	seed(4); g.start(true); ok("la partita usa il mana", g.battle is BattagliaMana); ok("le regole si rileggono, e ne parlano", g.regole.visible and g._regole().any(func(r: Array) -> bool: return "mana" in r[0])); g._letto(); Engine.time_scale = 12.0
-	b = g.battle; ok("si parte da zero", g.barra_mana.ora == 0 and g.barra_mana.visible); g._select(0); g._premi_potere(); ok("premuto a vuoto dice quanto manca", "mancano" in g._avviso.text and not g.mira_potere)
+	b = g.battle; ok("si parte da zero", g.barra_mana.ora == 0 and g.barra_mana.visible); g._select(0); _posti(); g._premi_potere(); ok("premuto a vuoto dice quanto manca", "mancano" in g._avviso.text and not g.mira_potere)
 	await g.end_turn(); ok("fatto il giro la barra sale", b.mana == Mana.A_ROUND and g.barra_mana.ora == b.mana and uguali())
 	# granata
 	campo(R.ASSAULT); var a := morto(T.VAGANTE, Vector2i(8, 5), 9); var c := morto(T.VAGANTE, Vector2i(9, 5), 1); g._premi_potere(); ok("T aspetta una casella", g.mira_potere and g.info.text.begins_with("GRANATA")); g._premi_potere(); ok("premuto di nuovo annulla", not g.mira_potere)
