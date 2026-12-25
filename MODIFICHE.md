@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 16:54 - Canzoni Zombie in rotazione
+- **Chi**: Nicholas (canzoni) + Kael
+- **PR/commit**: PR #118, merge `4dc85a7`
+- **Cosa e cambiato**: in Sopravvivenza Zombie girano alternate le due canzoni di Nicholas, "Under the Weight of Concrete" e "Cold Steel Corridors", con fade incrociato a fine brano e volume basso sotto effetti e voci. Fuori Zombie resta la canzone della mappa, nel menu "Before the Iron Gates". Crediti menu aggiornati
+- **File/aree**: `prova-luca/audio/musica.gd`, mp3 Zombie in `prova-luca/audio/`, riga crediti in `prova-luca/interfaccia/menu.gd`, `prova-luca/tests/prova_canzoni_zombie.gd`
+- **Test**: CI `prova` success su head `1d17c35` aggiornato con main v0.90; prove locali precedenti canzoni Zombie/mappe OK
+- **Da provare**: ascolto Nicholas/Luca di rotazione, fade e volume in Zombie (MANUAL TEST REQUIRED)
+- **Note/rischi**: nessuno
+
 ### 2026-12-25 16:45 - Super mossa in prima fila e mana piu grande (v0.90)
 - **Chi**: Luca (richiesta) + Claude
 - **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
