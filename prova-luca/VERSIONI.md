@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.97 - 25/12/2026 - Le carte Torretta e Adrenalina
+
+- **Torretta** e **Adrenalina** hanno la loro illustrazione, nello stile delle altre carte. Prima c'era una sagoma provvisoria.
+
 ## v0.96 - 25/12/2026 - Tre morti nuovi: Ospite, Cieco, Sporoso
 
 - **Ospite**: lo uccidete e dal collo esce una spina che frusta a due caselle. Col fuoco non esce niente.

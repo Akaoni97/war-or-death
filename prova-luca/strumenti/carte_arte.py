@@ -399,6 +399,76 @@ def barricata():
         for x in xs: P += sacco(ts[k % 3], (x, y + rg.uniform(-.03, .03), z), (rg.uniform(-3, 3), rg.uniform(-3, 3), rg.uniform(-7, 7)), seme=k); k += 1
     lega(P, (0, .15, .0), (0, 0, 17), .80); terra(0, .0, 1.9, 1.1, .035, 5, 3, 60); scena(DIF, (0, 0, .98), (0, -7.6, 1.45), 76, 5.0, chiave=1.7, seme=14)
 
+def torretta():
+    """La torretta del gioco (strumenti/gadget.py) in grande: treppiede, corpo oliva, due canne, cassetta dei colpi, occhio rosso. Una canna ha appena sparato."""
+    ol = oliva(.9); ol2 = mat((.045, .058, .026), .1, .55, .8, .012, 40, bordo=(.30, .30, .25)); ac = acciaio(.32); ne = nero(.4); gom = mat((.02, .02, .02), 0, .85); ar = mat((.85, .20, .015), 0, .45, .7, .006, 50, bordo=(.30, .28, .25)); ot = mat((.62, .36, .10), 1, .24, .3, .004, 50, bordo=(.95, .75, .4)); P = []
+    for a in (-90, 30, 150):   # treppiede: gamba in due pezzi, morsetto, piede di gomma, tirante
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); q = lambda r, z: (r * c, r * s, z)
+        P += [asta(q(.16, 1.30), q(.66, .62), .085, ol), asta(q(.56, .76), q(1.12, .10), .052, ac), asta(q(.60, .70), q(.70, .57), .105, ne), asta(q(.10, .52), q(.62, .66), .026, ac), cil(.17, .10, gom, q(1.15, .05)), cil(.07, .10, ac, q(1.13, .13))]
+        P += [cil(.022, .24, ac, q(.645, .635), (90, 0, a))]
+    P += [cil(.22, .36, ol, (0, 0, 1.30)), cil(.07, .80, ac, (0, 0, .82)), cil(.27, .07, ne, (0, 0, 1.50)), cil(.235, .05, ar, (0, 0, 1.555)), cil(.20, .10, ac, (0, 0, 1.62))]
+    for i in range(8): a = i * math.pi / 4; P.append(cil(.022, .03, ac, (.245 * math.cos(a), .245 * math.sin(a), 1.535), n=6))
+    # testa: davanti e -y
+    z = 1.98; P += [box((.34, .46, .22), ol2, (0, 0, 1.76), w=.03), lastra([(-.36, -.25), (.36, -.25), (.36, .16), (.27, .27), (-.27, .27), (-.36, .16)], 1.12, ol, (0, -.56, z), w=.035), box((.36, .56, .06), ol2, (0, .20, z + .30), w=.02), box((.40, .05, .30), ne, (0, -.575, z - .02), w=.02)]
+    for s in (-1, 1):
+        P += [box((.045, .60, .32), ol2, (s * .385, .10, z - .02), w=.015)] + [cil(.018, .02, ac, (s * .412, y, z + h), (0, 90, 0), n=6, w=.003) for y in (-.14, .34) for h in (-.14, .10)]
+        x = s * .125; P += [cil(.050, 1.05, ac, (x, -1.08, z - .02), (90, 0, 0)), cil(.088, .52, ne, (x, -.84, z - .02), (90, 0, 0)), cil(.076, .20, ne, (x, -1.62, z - .02), (90, 0, 0)), cil(.034, .012, mat((.002, .002, .002), 0, 1), (x, -1.722, z - .02), (90, 0, 0), w=.001)]
+        for i in range(6): P.append(anello(.088, .013, ne, (x, -.63 - .085 * i, z - .02), (90, 0, 0)))
+        for y in (-1.57, -1.66): P.append(box((.165, .035, .035), mat((.004, .004, .004), 0, 1), (x, y, z - .02), w=.004))
+    P.append(box((.40, .07, .13), ac, (0, -1.12, z - .02), w=.02))
+    # cassetta dei colpi e nastro
+    P += [box((.38, .62, .54), ol2, (.66, .10, z - .13), w=.035), box((.41, .65, .06), ol, (.66, .10, z + .165), w=.018), box((.05, .30, .04), ac, (.66, .10, z + .22), w=.012), box((.012, .40, .17), ar, (.857, .10, z - .13), w=.003), box((.10, .03, .16), ac, (.66, -.225, z + .06), w=.01), box((.28, .012, .13), ar, (.66, -.216, z - .18), w=.003)]
+    for i in range(9): P.append(cil(.027, .30, ot, (.40 + .035 * math.sin(i * .5), -.10 - .062 * i + .20, z + .13 + .05 * math.sin(i * .42)), (90, 0, 82), w=.006))
+    # occhio, antenna, tre lucine
+    ro = mat((1, .006, .002), luce=5); P += [box((.27, .34, .23), ne, (-.20, -.30, z + .385), w=.035), box((.31, .40, .03), ol2, (-.20, -.32, z + .515), w=.01), cil(.105, .05, ac, (-.20, -.485, z + .385), (90, 0, 0)), cil(.075, .02, ro, (-.20, -.512, z + .385), (90, 0, 0)), anello(.082, .016, ne, (-.20, -.515, z + .385), (90, 0, 0))]
+    P += [tubo([(.20, .42, z + .25), (.21, .44, z + .60), (.25, .47, z + .86)], .012, ne), cil(.028, .05, ne, (.25, .47, z + .87))] + [cil(.018, .02, mat((.10, 1, .22), luce=10), (.21 + .055 * i, -.10, z + .338)) for i in range(3)]
+    e = lega(P, (-.12, .10, .0), (0, 0, 30), .93); bpy.context.view_layer.update(); b = e.matrix_world @ Vector((-.125, -1.74, z - .02)); v = (e.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+    VAMPE.append((tuple(b), tuple(b + v * .5)))   # la vampa si dipinge dopo la resa (vampa), qui c'e la sua luce sul metallo
+    l = bpy.data.lights.new("p", "POINT"); l.energy = 60; l.color = (1, .42, .10); l.shadow_soft_size = .10; o = bpy.data.objects.new("p", l); bpy.context.collection.objects.link(o); o.location = b + v * .14
+    rg = np.random.default_rng(3)
+    for i in range(22): d = (v + Vector(rg.normal(0, .45, 3))).normalized() * rg.uniform(.25, .95); bpy.ops.mesh.primitive_uv_sphere_add(radius=rg.uniform(.004, .009), segments=8, ring_count=6, location=b + d); bpy.context.object.data.materials.append(mat((1, .28, .03), luce=rg.uniform(3, 9)))
+    for x, y, r in ((.55, -1.15, 20), (.85, -.85, 75), (.20, -1.25, 130), (1.05, -1.05, 160), (.72, -1.42, 100), (-.95, -.95, 40)): lega([tornio([(.0001, 0), (.030, .002), (.030, .012), (.024, .018), (.030, .026), (.029, .17), (.024, .19), (.020, .19), (.020, .05), (.0001, .05)], ot, n=32)], (x, y, .034), (0, 90, r), 1.0)
+    scena(ATT, (.0, 0, 1.06), (0, -7.4, 1.65), 72, 5.0, chiave=1.5, seme=17, fuoco=(-.1, -.5, 1.4))
+VAMPE = []
+def vampa(file, canna, davanti):
+    """Vampa dello sparo sull'immagine finita: cuore bianco, quattro lingue irregolari lungo la canna e alone caldo."""
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    from PIL import Image
+    s = bpy.context.scene; im = np.asarray(Image.open(file).convert("RGB"), float) / 255; h, w = im.shape[:2]; P = [wc(s, s.camera, Vector(q)) for q in (canna, davanti)]; (x0, y0), (x1, y1) = [(q.x * w, (1 - q.y) * h) for q in P]
+    k = w / 640; Y, X = np.mgrid[0:h, 0:w]; an = np.arctan2(Y - y0, X - x0); r = np.hypot(X - x0, Y - y0) / k + 1e-3; dir0 = math.atan2(y1 - y0, x1 - x0); luce = np.zeros((h, w)); rg = np.random.default_rng(12)
+    for da, l, la in ((0, 118, .17), (.42, 66, .12), (-.50, 74, .12), (1.25, 52, .10), (-1.35, 58, .10), (2.6, 30, .12), (-2.5, 26, .12)):
+        d = np.angle(np.exp(1j * (an - dir0 - da))) + .05 * np.sin(r / 7 + da * 9) * (r / l); luce += np.exp(-(d / (la * (1.15 - .8 * np.clip(r / l, 0, 1)))) ** 2) * np.clip(1 - r / l, 0, 1) ** .8 * 1.5
+    luce += 1.9 * np.exp(-(r / 17) ** 2); al = .42 * np.exp(-r / 46) + .16 * np.exp(-r / 130); c = np.stack([luce * 1.5 + al, luce ** 1.5 * .85 + al * .42, luce ** 2.6 * .42 + al * .10], -1)
+    im = 1 - (1 - im) * np.exp(-np.clip(c, 0, 6)); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype("u1")).save(file)
+def asta(a, b, r, m):
+    a, b = Vector(a), Vector(b); o = cil(r, (b - a).length, m, tuple((a + b) / 2), n=40); o.rotation_euler = (b - a).to_track_quat("Z", "Y").to_euler(); return o
+def adrenalina():
+    """Siringa da campo: vetro, liquido ambra che fa luce, stantuffo premuto a meta, ago con le gocce. Due fiale in piedi."""
+    def vetro(c=(.92, .96, 1)):
+        m = mat(c, 0, .02); n = m.node_tree; b = n.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = 1; b.inputs["IOR"].default_value = 1.32; [n.links.remove(l) for k in ("Normal", "Roughness") for l in list(b.inputs[k].links)]; b.inputs["Roughness"].default_value = .02; return m
+    def liquido(e):
+        m = mat((1, .22, .004), 0, .05); n = m.node_tree; b = n.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = .55; b.inputs["Emission Color"].default_value = (1, .17, .002, 1); b.inputs["Emission Strength"].default_value = e; [n.links.remove(l) for l in list(b.inputs["Normal"].links)]; return m
+    ve, li, ac, ne = vetro(), liquido(.55), acciaio(.22), nero(.45); ol = oliva(.8); gi = mat((.95, .48, .02), 0, .4, .5, .006, 50, bordo=(.35, .30, .22)); bi = mat((.80, .76, .66), 0, .7, .5, .004, 40, bordo=(.5, .45, .36)); P = []
+    P += [tornio([(.27, -.80), (.27, .78), (.24, .86), (.12, .90), (.12, .84), (.235, .80), (.243, .76), (.243, -.80)], ve), tornio([(.0001, -.26), (.236, -.26), (.236, .755), (.22, .80), (.10, .83), (.0001, .83)], li)]
+    P += [tornio([(.0001, -.42), (.238, -.42), (.238, -.38), (.21, -.36), (.238, -.34), (.238, -.29), (.12, -.27), (.0001, -.27)], ne), cil(.055, 1.15, ac, (0, 0, -.98)), cil(.25, .07, ac, (0, 0, -1.57)), cil(.20, .05, ne, (0, 0, -1.62))]
+    P += [cil(.315, .13, ol, (0, 0, -.80)), cil(.33, .03, ac, (0, 0, -.73)), cil(.315, .09, ol, (0, 0, .80)), box((1.02, .17, .075), ac, (0, 0, -.86), w=.035)] + [anello(.115, .034, ac, (s * .50, 0, -.90), (90, 0, 0)) for s in (-1, 1)]
+    for a in (45, 135, 225, 315): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); P.append(cil(.020, 1.55, ac, (.292 * c, .292 * s, 0)))
+    P += [tornio([(.13, .86), (.13, .93), (.085, .96), (.075, 1.08), (.05, 1.12), (.0001, 1.12)], gi), cil(.0135, .72, ac, (0, 0, 1.44), w=.002), cil(.045, .05, ac, (0, 0, 1.13))]
+    # tacche e fulmine: stanno sulla curva del vetro, dal lato della camera
+    r = .274; su = lambda x: -math.sqrt(max(.0001, r * r - x * x))
+    for i in range(11): l = .15 if i % 5 == 0 else .085; n = 6; xs = np.linspace(.245 - l, .245, n); P.append(mesh([(x, su(x), -.24 + i * .094 + h) for h in (0, .014) for x in xs], [(j, j + 1, n + j + 1, n + j) for j in range(n - 1)], bi, False))
+    fu = [(.03, .36), (-.15, .02), (-.03, .02), (-.07, -.26), (.13, .11), (.01, .11), (.09, .36)]; bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x - .03, 0, z + .24)) for x, z in fu])
+    for k in range(1, 12): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(-.2 + k * .035, 0, 0), plane_no=(1, 0, 0))
+    for v in bm.verts: v.co.y = su(v.co.x) - .004
+    me = bpy.data.meshes.new("f"); bm.to_mesh(me); bm.free(); o = ogg("f", me, mat((.02, .012, .006), 0, .6)); o.modifiers.new("s", "SOLIDIFY").thickness = .008; P.append(o)
+    lega(P, (.10, 0, 1.09), (0, -40, 0), .82); rg = np.random.default_rng(6); d = Vector((-math.sin(math.radians(40)), 0, math.cos(math.radians(40)))); punta = Vector((.10, 0, 1.09)) + d * 1.80 * .82
+    for i in range(11):   # schizzo dalla punta: gocce sempre piu rade che ricadono
+        t = i / 10; bpy.ops.mesh.primitive_uv_sphere_add(radius=.030 * (1 - .55 * t) * rg.uniform(.7, 1.2), segments=20, ring_count=12, location=punta + d * (.02 + .52 * t) + Vector((rg.normal(0, .035 * t + .003), rg.normal(0, .04), -.22 * t * t))); g = bpy.context.object; g.scale = (1, 1, 1.35); g.rotation_euler = (0, -.7, 0); g.data.materials.append(liquido(.4)); g.data.shade_smooth()
+    for x, y, h, a in ((-.92, .10, 0, 20), (-.38, .55, 0, -25)):   # fiale
+        lega([tornio([(.0001, 0), (.20, 0), (.215, .02), (.215, .46), (.19, .54), (.11, .60), (.11, .70), (.095, .70), (.095, .60), (.17, .53), (.195, .45), (.195, .03), (.0001, .02)], ve), tornio([(.0001, .03), (.19, .035), (.19, .34), (.0001, .345)], liquido(.35)), cil(.135, .11, ac, (0, 0, .735)), cil(.10, .02, gi, (0, 0, .795)), tornio([(.2175, .10), (.2175, .30)], bi)], (x, y, h), (0, 0, a), .92)
+    l = bpy.data.lights.new("p", "POINT"); l.energy = 26; l.color = (1, .50, .10); l.shadow_soft_size = .25; o = bpy.data.objects.new("p", l); bpy.context.collection.objects.link(o); o.location = (.15, -.75, .75)
+    scena(TAT, (.05, 0, 1.05), (0, -7.4, 1.35), 74, 5.0, chiave=1.1, seme=21, fuoco=(.1, -.25, 1.2))
+
 if __name__ == "__main__":
-    for nome in NOMI or ["mira", "perforante", "granata", "fumogeno", "scatto", "piastra", "kit", "drone", "giubbotto", "claymore", "filo", "molotov", "barricata"]:
-        pulisci(); globals()[nome](); bpy.context.scene.render.filepath = os.path.join(OUT, nome + ".png"); bpy.ops.render.render(write_still=True); print("FATTO", nome, flush=True)
+    for nome in NOMI or ["mira", "perforante", "granata", "fumogeno", "scatto", "piastra", "kit", "drone", "giubbotto", "claymore", "filo", "molotov", "barricata", "torretta", "adrenalina"]:
+        pulisci(); globals()[nome](); bpy.context.scene.render.filepath = os.path.join(OUT, nome + ".png"); bpy.ops.render.render(write_still=True); [vampa(bpy.context.scene.render.filepath, *q) for q in VAMPE]; VAMPE.clear(); print("FATTO", nome, flush=True)

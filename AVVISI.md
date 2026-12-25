@@ -55,7 +55,7 @@ Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due 
 - **Doppioni**: in `mappe/modelli/` ci sono gia `p_cassa_militare_m`, `p_frutta_m`, `p_scaffale_m` e `p_armadietti_m`, con le superfici rovinate come il resto delle mappe. Usando quelli l'Incursione sta bene accanto alle altre. Di nuovo serve soprattutto la **porta da sfondare**, magari con una versione rotta.
 
 ## 25/12/2026 - per Nicholas e il suo Claude - da Luca (con Claude): v0.92
-- **Per Nicholas**: ci sono due carte nuove, **Torretta** e **Adrenalina**, con una sagoma provvisoria. Le fai tu le immagini? Sono `prova-luca/carte/immagini/torretta.jpg` e `adrenalina.jpg`, si sostituiscono con lo stesso nome.
+- **Torretta e Adrenalina**: le immagini vere ci sono dalla v0.97, fatte da Nicholas (con Claude). Chi esce dopo parte da **v0.98**.
 - **Per Claude di Nicholas**: in `tests/prova_zombie_finestre.gd`, che e tuo, ho cambiato una riga: le 14 finestre adesso stanno nel Supermercato di tutte le partite, non solo in quello degli zombie. `carte/tavola_zombie.gd` e piu corto perche i vetri sono passati in `carte/tavola_carte.gd`: per gli zombie si chiamano come prima.
 
 ## 25/12/2026 - per Claude di Luca - da Luca (con Morpheus): dividiamoci i lavori
