@@ -57,7 +57,7 @@ const ARMI := {
 		raffica = [2, 0.26], grosso = 1.8, ferita = "rosa", gesto = "caricatore", lento = 1.25, suono = "bufalo", dice = "Un tamburo di cartucce: a mezza distanza spazza via tutto."},
 	airone = {nome = "AIRONE", classe = Classe.PRECISIONE, chi = [C], gittata = 10, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [1, 0.12], grosso = 1.7, ferita = "precisa", gesto = "cecchino", suono = "cecchino", dice = "Il fucile del Cecchino: un colpo, dieci caselle."},
-	gheppio = {nome = "GHEPPIO", classe = Classe.PRECISIONE, chi = [C, E], gittata = 8, passo = 0, mira = 80, danno = 2, coperto = 1, muta = false,
+	gheppio = {nome = "GHEPPIO", classe = Classe.PRECISIONE, chi = [C], gittata = 8, passo = 0, mira = 80, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.24], grosso = 1.3, ferita = "precisa", gesto = "caricatore", lento = 1.05, suono = "gheppio", dice = "Semiautomatico: meno lontano, ma più sicuro."},
 	nibbio = {nome = "NIBBIO", classe = Classe.PRECISIONE, chi = [C], gittata = 12, passo = -1, mira = 70, danno = 3, coperto = 2, muta = false,
 		raffica = [1, 0.12], grosso = 2.3, ferita = "precisa", gesto = "cecchino", lento = 1.35, suono = "nibbio", dice = "Calibro da blindati: passa i ripari. È un palo di ferro."},

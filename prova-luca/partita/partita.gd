@@ -844,7 +844,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		if not _online():
 			_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca"), start.bind(true))
 			_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
-			if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper())); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
+			if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper(), not battle is BattagliaZombie)); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
 		_button("Impostazioni", impostazioni.apri); _button("Menu" if fine else "Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:

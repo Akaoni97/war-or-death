@@ -1,0 +1,85 @@
+extends SceneTree
+## Il roster delle armi (carte/armeria.gd): numeri, chi porta cosa, scelta ricordata, regole in partita, silenziate, computer e online.
+## I suoni e le ricariche li prova prova_armi.gd. Uso: godot --headless --path . -s tests/prova_armeria.gd
+const P := preload("res://partita/partita_carte.gd")
+const R := Unit.Role
+## Marchi e modelli veri: non devono comparire in nessuna scritta delle armi.
+const MARCHI := ["BERETTA", "GLOCK", "COLT", "BENELLI", "REMINGTON", "WINCHESTER", "MOSSBERG", "WALTHER", "RUGER", "SMITH", "WESSON", "SIG", "SAUER", "HECKLER", "KOCH", "UZI", "KALASHNIKOV", "FRANCHI", "TIKKA", "SAVAGE", "BARRETT", "BERGARA", "STEYR", "TAVOR", "MAUSER", "LUGER", "THOMPSON", "AK", "M4", "M16", "AR15", "MP5", "SPAS", "PPSH", "SKS", "AUG", "FAMAS", "SCAR", "GALIL", "VECTOR"]
+var bad := 0
+
+
+func ok(nome: String, cond: bool) -> void: bad += int(not cond); print("OK " if cond else "ERRORE ", nome)
+
+
+## Due soldati uno davanti all'altro su un campo vuoto, gli altri lontani: spara il primo dei blu, prende il primo dei rossi.
+func duello(ruolo: int, arma: String, lontano: int, riparo := false) -> BattagliaTelecamera:
+	var t := TavolaCarte.new(Vector2i(30, 24)); if riparo: t.add_crate(Vector2i(4 + lontano, 5))
+	var blu: Array = [ruolo] + Libreria.ELENCO.map(func(v: Dictionary) -> int: return v.ruolo).filter(func(r: int) -> bool: return r != ruolo).slice(0, 4)
+	var b: BattagliaTelecamera = P.crea(t, 7, [[Vector2i(5, 5), Vector2i(0, 20), Vector2i(1, 20), Vector2i(2, 20), Vector2i(3, 20)], [Vector2i(5 + lontano, 5), Vector2i(26, 22), Vector2i(27, 22), Vector2i(28, 22), Vector2i(29, 22)]], [], [blu, Battle.SQUAD])
+	b.units[0].armamento = arma; b.units[0].ap = 2; b.units[0].has_shot = false; b._visible[0][5] = true; return b
+
+
+func _init() -> void:
+	await process_frame
+	Libreria.file = "user://prova_armeria.cfg"; Mappa.file = "user://prova_armeria_mappa.cfg"
+	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	# il roster
+	var nomi: Array = Armeria.ARMI.keys(); ok("ventidue armi, sei famiglie: " + ", ".join(nomi), nomi.size() == 22 and range(Armeria.CLASSI.size()).all(func(c: int) -> bool: return nomi.any(func(n: String) -> bool: return Armeria.ARMI[n].classe == c)))
+	var scritte := " ".join(nomi.map(func(n: String) -> String: return "%s %s" % [Armeria.ARMI[n].nome, Armeria.ARMI[n].dice])).to_upper(); var parole := scritte.replace(".", " ").replace(",", " ").replace(":", " ").split(" ", false)
+	ok("nessun marchio e nessun modello vero nelle scritte", MARCHI.all(func(m: String) -> bool: return not m in parole))
+	for r: int in Armeria.DI_SERIE:
+		var a: Dictionary = Armeria.arma("", r); ok("%s senza scelta gioca come prima: %s" % [Libreria.NOMI[r], a.nome], a.gittata == Unit.REACH[r] and a.passo == 0 and a.mira == Battle.HIT_CHANCE and a.danno == Battle.DAMAGE and a.coperto == Battle.DAMAGE_COVERED and not a.muta and r in a.chi and a.chi.size() == 1)
+		ok("%s: %d armi fra cui scegliere, prima la sua" % [Libreria.NOMI[r], Armeria.di(r).size()], Armeria.di(r).size() >= 7 and Armeria.di(r)[0] == Armeria.DI_SERIE[r] and Armeria.di(r).all(func(n: String) -> bool: return Armeria.puo(r, n)))
+		var uscite := {}; for d in 200: uscite[Armeria.a_caso(r, d)] = true
+		ok("%s: il computer le pesca tutte, solo permesse" % Libreria.NOMI[r], uscite.size() == Armeria.di(r).size() and uscite.keys().all(func(n: String) -> bool: return Armeria.puo(r, n)))
+	for n: String in nomi:
+		var a: Dictionary = Armeria.ARMI[n]; var m := ArmaInMano.modello(n) if ResourceLoader.exists("res://operatori/armi/a_%s_m.res" % n) else null
+		ok("%s: modello, punti, immagine, gesto, ferita" % n, m != null and m.get_meta("punti").size() == 14 and SceltaArma.immagine(n) != null and Corpo.MODI.has(a.ferita) and not Ricarica.di(a.gesto, m.get_meta("punti")).mani.is_empty())
+		# ogni arma deve avere un perche: rispetto a quella di serie guadagna qualcosa e paga qualcosa
+		if a.chi.size() == 1 and n == Armeria.DI_SERIE[a.chi[0]]: continue
+		for r: int in a.chi: var s := Armeria.scarti(n, r); ok("%s in mano al %s: qualcosa in piu e qualcosa in meno %s" % [n, Libreria.NOMI[r], s.map(func(x: Array) -> String: return x[0])], s.any(func(x: Array) -> bool: return x[1]) and s.any(func(x: Array) -> bool: return not x[1]))
+	# la scelta resta, e quella sbagliata non passa
+	Libreria.armi = {}; Libreria.impugna(R.SNIPER, "nibbio"); Libreria.impugna(R.MEDIC, "nibbio"); Libreria.impugna(R.HEAVY, "molosso"); Libreria.armi = {}; Libreria.ricorda_armi()
+	ok("scelta ricordata, il Medico non porta il fucile del Cecchino", Libreria.armi == {R.SNIPER: "nibbio", R.HEAVY: "molosso"})
+	var c := ConfigFile.new(); c.load(Libreria.file); c.set_value("squadra", "armi", {"Cecchino": "bazooka", "Fantasma": "grillo", "Assalto": "volpe"}); c.save(Libreria.file); Libreria.ricorda_armi(); ok("file rovinato: resta solo cio che esiste", Libreria.armi == {R.ASSAULT: "volpe"})
+	c.set_value("squadra", "armi", "volpe"); c.save(Libreria.file); Libreria.ricorda_armi(); ok("file sbagliato: di serie", Libreria.armi.is_empty())
+	Libreria.sorteggio = false; ok("senza sorteggio l'avversario ha le armi di serie", Libreria.armamenti([Battle.SQUAD, Battle.SQUAD])[1].all(func(n: String) -> bool: return n == ""))
+	# le regole leggono i numeri dell'arma
+	for n: String in nomi:
+		var a: Dictionary = Armeria.ARMI[n]; var r: int = a.chi[0]
+		var b := duello(r, n, a.gittata); var u: UnitaCarte = b.units[0]; var t: Unit = b.units[5]; var p := b.preview_shot(u, t)
+		var q := duello(r, n, a.gittata, true); var p2 := q.preview_shot(q.units[0], q.units[5])
+		var l := duello(r, n, a.gittata + 1)
+		ok("%s: %d%%, danno %d, dietro un riparo %d, fino a %d caselle" % [n, a.mira, a.danno, a.coperto, a.gittata], p.get("chance") == a.mira and p.get("damage") == a.danno and p2.get("chance") == a.mira and p2.get("damage") == a.coperto and l.preview_shot(l.units[0], l.units[5]).is_empty() and u.passo() == maxi(1, Unit.MOVE[r] + a.passo))
+		u.cell = Vector2i(14, 12); u.ap = 1; ok("%s: %d caselle a movimento" % [n, u.passo()], b.reachable(u).keys().map(func(x: Vector2i) -> int: return absi(x.x - 14) + absi(x.y - 12)).max() == u.passo())
+		var e := duello(r, n, a.gittata); var ev: Array[Dictionary] = e.apply({type = "shoot", unit = 0, target = 5}); var spari := ev.filter(func(x: Dictionary) -> bool: return x.type == "shot")
+		ok("%s: %s" % [n, "non la sente nessuno" if a.muta else "fa rumore"], spari.size() == 1 and e.allarme == (0 if a.muta else Allarme.SPARO))
+	var g1 := duello(R.ASSAULT, "raganella", 3); ok("guardia e reazione seguono la mira", g1.units[0].mano_ferma(Carte.GUARDIA_PERCENTO) == 65 and duello(R.ASSAULT, "cinghiale", 3).units[0].mano_ferma(Reazione.PERCENTO) == 20)
+	var g2 := duello(R.ASSAULT, "cinghiale", 3, true); (g2.units[0] as UnitaCarte).perforante = true; ok("PERFORANTE: il danno pieno di quell'arma", g2.preview_shot(g2.units[0], g2.units[5]).damage == 3)
+	# il computer gioca con qualunque arma
+	var m2 := Mappa.new(); m2.build_rules(); var finite := 0
+	for k in 4:
+		var schiere := [Libreria.a_caso(), Libreria.a_caso()]; var b := P.crea(TavolaCarte.da(m2.board), 700 + k, m2.partenze, Carte.CASSE, schiere); var cpu := [P.crea_cpu(0, m2.pattuglia), P.crea_cpu(1, m2.pattuglia)]; var passi := 0
+		for u in b.units: u.armamento = Armeria.a_caso(u.role, k * 31 + u.id * 7)
+		while not b.is_over and passi < 6000:
+			passi += 1
+			if b.apply(cpu[b.current_team].choose(b)).is_empty(): break
+		finite += int(b.is_over)
+	m2.free(); ok("4 partite del computer con armi a caso, tutte finite", finite == 4)
+	# in partita: in mano a ognuno c'e la sua, e si legge
+	Libreria.blu = [R.MEDIC, R.ASSAULT, R.ENGINEER, R.HEAVY, R.SNIPER]; Libreria.armi = {R.ASSAULT: "istrice", R.SNIPER: "nibbio", R.MEDIC: "civetta"}; Libreria.sorteggio = true; Sorteggio.attivo = false; seed(11)
+	var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(false)
+	var volute := ["civetta", "istrice", "mulo", "orso", "nibbio"]
+	ok("ognuno con la sua arma, le regole e il modello", range(5).all(func(i: int) -> bool: return g.battle.units[i].arma_nome() == volute[i] and g.pieces[i].arma.nome == volute[i] and g.pieces[i].arma.mesh == ArmaInMano.modello(volute[i])))
+	ok("l'avversario ha armi permesse", range(5, 10).all(func(i: int) -> bool: return Armeria.puo(g.battle.units[i].role, g.battle.units[i].arma_nome()) and g.pieces[i].arma.nome == g.battle.units[i].arma_nome()))
+	g.viewer = g.battle.current_team; var mio: int = Battle.numero(g.viewer, 1); g._select(mio); g.hover = Vector2i(-1, -1); g._refresh(); ok("si legge: " + g.info.text, g.battle.units[mio].imbracciata().nome.capitalize() in g.info.text)
+	var suo: Unit = g.battle.units[Battle.numero(1 - g.viewer, 4)]; g.battle._visible[g.viewer][suo.id] = true; g.hover = suo.cell; g._refresh(); ok("e si legge quella del nemico che si vede: " + g.info.text, suo.imbracciata().nome in g.info.text)
+	# online: le armi viaggiano con le squadre e i due computer se ne accorgono se non sono uguali
+	var prima: int = g._online_hash(); var era: String = g.battle.units[1].armamento; g.battle.units[1].armamento = "volpe"; var dopo: int = g._online_hash(); g.battle.units[1].armamento = era; ok("il controllo online vede un'arma diversa", prima != dopo and g._online_hash() == prima)
+	var rete: Node = root.get_node_or_null("ReteOnline")
+	if rete != null:
+		var c0: Dictionary = rete.config; var attiva: bool = rete.attivo; rete.attivo = true; rete.avviata = true; rete.config = {"armi": [["civetta", "volpe", "", "nibbio", "nibbio"], []], "squadre": [Libreria.blu, Battle.SQUAD]}; g.squadre = [Libreria.blu, Battle.SQUAD]; var v: Array = g._online_armi(); rete.config = c0; rete.attivo = attiva; rete.avviata = false
+		ok("online valgono quelle di chi crea la stanza, le vietate tornano di serie: %s" % [v], v == [["civetta", "volpe", "", "", "nibbio"], ["", "", "", "", ""]])
+	g.queue_free(); await process_frame
+	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	print("PROVA ARMERIA: ", "OK" if bad == 0 else "ERRORI %d" % bad); quit(bad)

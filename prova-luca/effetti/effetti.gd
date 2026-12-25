@@ -112,7 +112,7 @@ const PLASTICA := Color(0.62, 0.07, 0.05)
 
 ## Bossoli d'ottone, o cartucce rosse dei fucili a pompa. piano: cadono dal tamburo o dalle canne aperte, nessuna molla li lancia.
 func bossoli(da: Vector3, dir: Vector3, quanti := 1, grosso := 1.0, cartuccia := false, piano := false) -> void:
-	var lato := dir.cross(Vector3.UP).normalized(); var tinta := PLASTICA if cartuccia else OTTONE; var mis := Vector3(0.030, 0.082, 0.030) if cartuccia else Vector3(0.022, 0.058, 0.022) * (0.8 + 0.3 * clampf(grosso, 0.5, 2.0))
+	var lato := dir.cross(Vector3.UP).normalized(); var tinta := PLASTICA if cartuccia else OTTONE; var mis := Vector3(0.032, 0.088, 0.032) if cartuccia else Vector3(0.022, 0.058, 0.022) * (0.8 + 0.3 * clampf(grosso, 0.5, 2.0))
 	for i in quanti:
 		var via := lato * randf_range(0.9, 1.5) + Vector3(0, randf_range(1.3, 1.9), 0) - dir * randf_range(0.0, 0.4) if not piano else lato * randf_range(-0.35, 0.35) - dir * randf_range(0.1, 0.5) + Vector3(0, randf_range(-0.2, 0.3), 0)
 		if danni != null:   # dove c'e la fisica il bossolo cade, rotola e resta

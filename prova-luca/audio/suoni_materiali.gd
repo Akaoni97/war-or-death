@@ -5,7 +5,7 @@ extends Node
 ## Campioni mat_*: creati da strumenti/suoni_materiali.py. Volume e muto sono quelli degli effetti.
 
 const LETTORI := 10
-const VARIANTI := {mat_asse = 3, mat_scheggia = 3, mat_sasso = 3, mat_lamiera = 3, mat_coperchio = 2, mat_bossolo = 3, mat_coccio = 3, mat_sacco = 2, mat_scatola = 2, mat_crepa = 2, mat_macerie = 2, mat_colpo_metallo = 3, mat_colpo_legno = 2, mat_colpo_muro = 2, mat_colpo_sacco = 2}
+const VARIANTI := {mat_asse = 3, mat_scheggia = 3, mat_sasso = 3, mat_lamiera = 3, mat_coperchio = 2, mat_bossolo = 3, mat_cartuccia = 3, mat_coccio = 3, mat_sacco = 2, mat_scatola = 2, mat_crepa = 2, mat_macerie = 2, mat_colpo_metallo = 3, mat_colpo_legno = 2, mat_colpo_muro = 2, mat_colpo_sacco = 2}
 const COLPI := {muro = "mat_colpo_muro", legno = "mat_colpo_legno", metallo = "mat_colpo_metallo", sacco = "mat_colpo_sacco", terra = "impatto_cemento"}
 const CEDE := {p_cassa_m = [["mat_crepa", 0.0]], p_frutta_m = [["mat_crepa", -2.0]], p_scrivania_m = [["mat_crepa", -2.0]], p_pallet_m = [["mat_sacco", 0.0], ["mat_macerie", -5.0]], p_server_m = [["mat_lamiera", 0.0], ["mat_scintilla", 0.0]],
 	p_lampione_m = [["mat_vetro", 0.0], ["mat_squarcio", -7.0]], p_scaffale_m = [["mat_squarcio", -5.0], ["mat_trema", 0.0]], p_faro_m = [["mat_vetro", 0.0], ["mat_lamiera", -5.0]],
@@ -17,7 +17,8 @@ const CEDE := {p_cassa_m = [["mat_crepa", 0.0]], p_frutta_m = [["mat_crepa", -2.
 	p_monitor_m = [["mat_lamiera", 0.0], ["mat_scintilla", 0.0]], p_farmaci_m = [["mat_trema", 0.0], ["mat_scatola", -2.0]], p_banco_farmacia_m = [["mat_crepa", 0.0], ["mat_vetro", -7.0]], p_accettazione_m = [["mat_crepa", 0.0]], p_sedie_m = [["mat_lamiera", 0.0], ["mat_trema", -4.0]]}   # riparo che cede -> [suono, volume]
 const GRANDE := {sacco = 0.38, scatola = 0.32, piastra = 0.40, asse = 0.45, scheggia = 0.17, sasso = 0.06, lamiera = 0.33, coperchio = 0.36, bossolo = 0.058, coccio = 0.065}   # misura normale: piu piccolo = piu acuto
 const PAUSA := 0.045          # secondi tra due suoni uguali
-const MINUTI := {mat_sasso = 0.13, mat_scheggia = 0.12, mat_bossolo = 0.07, mat_coccio = 0.08}   # i pezzi piccoli sono tanti: piu radi, non coprono gli altri
+const CARTUCCIA := 0.085      # un bossolo piu lungo di cosi e una cartuccia da caccia
+const MINUTI := {mat_sasso = 0.13, mat_scheggia = 0.12, mat_bossolo = 0.07, mat_cartuccia = 0.07, mat_coccio = 0.08}   # i pezzi piccoli sono tanti: piu radi, non coprono gli altri
 const SENTI := 13.0           # metri oltre i quali fuoco e generatore tacciono
 
 var suonati := {}             # nome -> quante volte (per le prove)
@@ -55,7 +56,8 @@ func _exit_tree() -> void: if _ag() != null: _ag().bossoli_veri = false
 ## Un pezzo ha toccato qualcosa. forza: di quanti m/s ha cambiato velocita.
 func _urto(forma: String, dove: Vector3, forza: float, misura: float) -> void:
 	if forma == "piastra": forma = "lamiera"; misura *= 0.8
-	suona("mat_" + forma, dove, (-5.0 if MINUTI.has("mat_" + forma) else 0.0) + lerpf(-22.0, 0.0, clampf(log(forza / 0.7) / log(9.0), 0.0, 1.0)), clampf(pow(GRANDE[forma] / maxf(misura, 0.01), 0.45), 0.75, 1.45))
+	if forma == "bossolo" and misura > CARTUCCIA: forma = "cartuccia"; misura = GRANDE.bossolo   # quelle dei fucili a pompa: plastica, non ottone
+	suona("mat_" + forma, dove, (-5.0 if MINUTI.has("mat_" + forma) else 0.0) + lerpf(-22.0, 0.0, clampf(log(forza / 0.7) / log(9.0), 0.0, 1.0)), clampf(pow(GRANDE.get(forma, misura) / maxf(misura, 0.01), 0.45), 0.75, 1.45))
 
 
 ## Un campione, scelto tra le sue varianti. Se i lettori sono tutti occupati passa solo se si sentirebbe piu del piu piano.

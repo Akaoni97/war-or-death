@@ -8,7 +8,7 @@ const DIR := "res://audio/armi/"
 const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
 const SPECIALE := "speciale"
 const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte", "ospedale": "uffici"}   # le altre mappe: strada
-const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2
+const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, sparo_cinghiale = 3, sparo_istrice = 3, sparo_nibbio = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2
 const LETTORI := 12
 const LONTANO := 18.0         # metri oltre i quali si sente solo il colpo sordo
 const FORTE := -3.0           # quanto sotto il massimo suona uno sparo
@@ -32,7 +32,7 @@ func _ready() -> void:
 
 ## Si caricano prima: il primo sparo non deve far saltare un fotogramma.
 func prepara(nome_mappa: String) -> void:
-	mappa = nome_mappa.to_lower(); carica(NOMI.values() + [SPECIALE])
+	mappa = nome_mappa.to_lower(); carica([SPECIALE])
 
 
 ## Le voci delle armi in campo in questa partita.

@@ -52,11 +52,20 @@ func _run() -> void:
 	await clic(casella(s, R.SCOUT)); ok("entra nel primo posto libero: " + s._nome.text, s.squadra[0] == R.SCOUT and "ESPLORATORE" in s._nome.text); await clic(casella(s, R.MEDIC)); ok("di nuovo piena", s.piena()); await snap("3_con_esploratore")
 	await clic(s.griglia[-1]); ok("le caselle vuote non fanno niente", s.piena())
 	s.btn_indietro.pressed.emit(); ok("indietro: di nuovo l'avversario, niente salvato", menu.avversario.visible and not s.visible and Libreria.ricorda() == Array(Battle.SQUAD))
-	menu.avversario.schede[1].pressed.emit(); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT)); s.inizia.pressed.emit()
+	menu.avversario.schede[1].pressed.emit(); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT))
+	# l'ARMERIA: si apre dall'arma sotto l'operatore, si sceglie, si prova, si torna
+	ok("sotto ogni operatore c'e la sua arma", s.armi.size() == Battle.IN_SQUADRA and s.armi.all(func(b: Button) -> bool: return b.visible and schermo.encloses(b.get_global_rect())))
+	await clic(s.armi[1]); await process_frame; var ar: SceltaArma = s.armeria; ok("si apre con le armi dell'Assalto", ar.visible and ar.carte.size() == Armeria.di(R.ASSAULT).size() and Armeria.di(R.ASSAULT).all(func(n: String) -> bool: return ar.carte.has(n)) and ar.sua() == "mastino" and ar.soldato.arma.nome == "mastino")
+	ok("ARMERIA tutta dentro lo schermo", (ar.carte.values() + [ar.prova, ar.fatto]).all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect()))); await snap("3b_armeria")
+	await clic(ar.carte["volpe"]); ok("presa in mano", ar.sua() == "volpe" and ar.soldato.arma.nome == "volpe" and Libreria.armi.get(R.ASSAULT) == "volpe")
+	var ag: Node = root.get_node("AudioGioco"); ag.armi.suonati.clear(); await clic(ar.prova); await create_timer(0.8).timeout
+	ok("PROVALA: spara con la sua voce", ag.armi.suonati.any(func(n: String) -> bool: return "volpe" in n)); await clic(ar.fatto); await process_frame; ok("FATTO: si torna alla squadra", not ar.visible and s.visible and s._arma(R.ASSAULT).nome == "VOLPE")
+	s.apri("SOPRAVVIVENZA", false); ok("contro gli zombie le armi non si scelgono", s.armi.all(func(b: Button) -> bool: return not b.visible) and s._arma(R.ASSAULT).nome == "MASTINO"); s.apri("DEATHMATCH"); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT)); s.inizia.pressed.emit()
 	for i in 6: await process_frame
 	menu.queue_free(); await process_frame
 	var voluta := [R.SCOUT, R.ASSAULT, R.ENGINEER, R.HEAVY, R.SNIPER]; var g := current_scene
 	ok("si gioca con quella squadra", g != null and g.battle != null and range(5).all(func(i: int) -> bool: return g.battle.units[i].role == voluta[i] and g._scheda(g.battle.units[i]).nome == Libreria.NOMI[voluta[i]]))
+	ok("e con le armi scelte", g.battle.units[1].arma_nome() == "volpe" and g.pieces[1].arma.nome == "volpe" and g.battle.units[2].arma_nome() == "mulo")
 	ok("modelli uguali alle regole", g.pieces.all(func(p: Pedina) -> bool: return p.fig.mesh.resource_path.get_file() == Pedina.FILES[g.battle.units[p.unit_id].role] + "_m.res"))
 	ok("avversario valido, pescato dalla libreria", Libreria.sorteggio and Libreria.valida(g.battle.units.slice(5).map(func(u: Unit) -> int: return u.role)))
 	ok("scelta ricordata", Libreria.ricorda() == voluta); await snap("4_partita")
