@@ -28,6 +28,7 @@ func _init() -> void:
 	ok("eventi con una regola: %s" % [strani], strani.is_empty()); ok("durata giusta: %s" % [lunghe], lunghe.is_empty())
 	# in italiano ogni ruolo sa dire tutto; in inglese a qualcuno manca qualcosa
 	for l: String in ["it", "en"]: for r in SuoniArmi.NOMI:
+		if r == Unit.Role.DOG: continue   # il cane robot non parla
 		var senza: Array = (VociOperatori.REGOLE.keys() if l == "it" else ["scelto", "muove", "contatto", "giu", "ferito", "grave", "guardia", "granata", "ricarica", "inizio"]).filter(func(e: String) -> bool: return not Battute.ELENCO[l][SuoniArmi.NOMI[r]].has(e))
 		if l == "it" or not senza.is_empty(): ok("%s %s: manca %s" % [l, SuoniArmi.NOMI[r], senza], senza.size() <= (0 if l == "it" else 2))
 	# parla la voce del ruolo, nella lingua scelta

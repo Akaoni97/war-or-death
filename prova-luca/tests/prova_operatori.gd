@@ -36,7 +36,7 @@ func passa(b: Battle) -> Array[Dictionary]: return b.apply({type = "end_turn"})
 func cane(b: Battle, to: Vector2i, chi := K) -> Array[Dictionary]: return b.apply({type = "cane", unit = chi, to = to})
 func spara(b: Battle, to: Vector2i, tipo: int, chi := G) -> Array[Dictionary]: return b.apply({type = "lancia", unit = chi, to = to, tipo = tipo})
 
-func _init() -> void: _numeri(); _accendi(); _morde(); _fine(); _lancia(); _carta(); _cassa(); _computer(); print("ERRORI ", bad); quit(bad)
+func _init() -> void: _numeri(); _mette(); _morde(); _fine(); _lancia(); _carta(); _cassa(); _computer(); print("ERRORI ", bad); quit(bad)
 
 func _numeri() -> void:
 	var b := campo({}); var c := b.cane(0)
@@ -48,7 +48,7 @@ func _numeri() -> void:
 	ok("senza Cinofilo non ci sono cani e i numeri sono quelli di prima", v.units.size() == 10 and v.cane(0) == null and Battle.lato(10) == 1 and not Carte.Id.COLPO in v.mazzi[0])
 	ok("la squadra sola col cane ha perso, non vince lui", b.living(0).size() == 5 and b.total_hp(0) == 6 + 6 + 7 + 6 + 5)
 
-func _accendi() -> void:
+func _mette() -> void:
 	var b := campo({K: Vector2i(5, 5)}); var u := un(b, K)
 	ok("solo accanto e solo il Cinofilo", cane(b, Vector2i(8, 5)).is_empty() and cane(b, Vector2i(6, 5), G).is_empty() and u.ap == 2)
 	var ev := cane(b, Vector2i(6, 5)); var c := b.cane(0)

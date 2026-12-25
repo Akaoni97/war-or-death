@@ -22,6 +22,14 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
+**Cinofilo, Granatiere e cassa speciale** (v0.79, in prova, numeri scelti da Claude: `carte/cane.gd`, `carte/lanciagranate.gd`)
+
+- **Cane robot**: il Cinofilo lo mette a terra accanto con 1 azione. Vita 4. Non si comanda: a fine turno della sua squadra fa 5 caselle verso l'ultimo nemico a cui il Cinofilo ha sparato, se lo si vede ancora, altrimenti verso il più vicino in vista, e morde (75%, 2 danni). Senza nemici segue il Cinofilo. Fa scattare le trappole, non sanguina, non si cura con dardi e kit. Distrutto, ne arriva un altro dopo 3 round. Se resta in piedi solo lui la squadra ha perso.
+- **Lanciagranate**: 1 azione al posto del tiro, gittata 7 in linea libera, anche dove non si vede nessuno. Un colpo per tipo all'inizio, al massimo 3. Esplosivo come la granata; incendiario come la molotov; stordente, 3x3: chi è dentro ha 1 azione in meno e perde guardia e reazione. Colpiscono anche i compagni.
+- **Carta COLPO SPECIALE**: gratis, un colpo a caso al Granatiere ovunque sia. Quattro nel mazzo, solo se la squadra ha il Granatiere.
+- **Cassa speciale**: dal round 3, una sola, in un punto alla pari per le due squadre; la successiva 5 round dopo che qualcuno l'ha aperta. Con 1 azione ricarica tutta la squadra: un colpo per tipo al Granatiere, i dardi al Medico, la telecamera persa all'Esploratore, il cane al Cinofilo (vita piena, o subito uno nuovo).
+- Nella Sopravvivenza zombie il cane e il lanciagranate non ci sono ancora.
+
 **Piani alti** (v0.62, scelta di Nicholas, in prova; Favela, Trincee e Ospedale, numeri in `mappe/quota.gd`)
 
 - **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
@@ -273,6 +281,8 @@ v0.73, colpi veri e onda d'urto, computer contro computer, 100 partite per mappa
 
 Per ogni mappa il margine è di 10 punti. A partita: 7,5 colpi mancati, 0,66 soldati presi da un colpo vagante, 0,14 rimbalzi, 0,9 danni da spinta. Compagni feriti dai propri: 1 ogni 100 partite, il computer non si mette sulla linea; tra persone può succedere di più.
 
+v0.79, computer contro computer, 40 partite tra Magazzino e Cittadina a parti alterne (margine 15 punti): una squadra con Cinofilo e Granatiere ne vince 25 contro la vecchia squadra di serie. Prima del fuoco vivo erano 23 su 40; provati uno alla volta, Granatiere 24 su 40, Cinofilo 17 su 40. Il cane di solito dura poco: il nemico gli spara volentieri, e sono colpi in meno sugli altri.
+
 v0.72, roster di armi, computer contro computer, 60-70 partite per misura (margine 12 punti): una squadra di serie contro la stessa squadra con **un soldato** che cambia arma. Quante ne vince chi l'ha cambiata:
 
 | Arma | In mano a | Vince |
@@ -317,6 +327,7 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono e GUARDATI ATTORNO
 - `partita/partita_ricordi.gd`: sagome e "?" dei nemici visti (regola: `ricordi` in `carte/battaglia_tattica.gd`)
 - `carte/quadri.gd`: posti, zone e numeri dei quadri elettrici; `carte/tavola_carte.gd` il buio, `effetti/quadri_vista.gd` modello e lampade, `partita/partita_quadri.gd` comandi
+- `carte/cane.gd`, `carte/lanciagranate.gd`: numeri del cane, dei colpi e della cassa speciale; `carte/battaglia_operatori.gd` le regole, `carte/cpu_operatori.gd` la CPU, `partita/partita_operatori.gd` comandi e scena, `effetti/operatori_vista.gd` cassa e colpi
 - `carte/telecamera.gd`: numeri e cono della telecamera; `carte/battaglia_telecamera.gd` le regole, `carte/cpu_telecamera.gd` la CPU, `partita/partita_telecamera.gd` comandi e disegno
 - `partita/partita_carte.gd`: comandi e scritte delle carte; `partita/partita_tattica.gd` ci aggiunge tutto il combattimento
 - `effetti/terreno.gd`: modelli a terra (trappole, zaini, arma, barricate, fuoco)

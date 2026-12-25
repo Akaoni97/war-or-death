@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 02:42 - Cinofilo col cane robot, Granatiere e cassa speciale (v0.79)
+- **Chi**: Luca + Claude (idee di Luca; numeri e dettagli scelti da Claude su sua delega, `docs/proposta-operatori.md`)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: due operatori nuovi nella libreria. Il **Cinofilo** mette a terra un cane robot (T, 1 azione) che a fine turno corre da solo dal nemico e morde. Il **Granatiere** ha un lanciagranate (T, al posto del tiro) con tre tipi di colpo: esplosivo, incendiario, stordente. Altri colpi arrivano dalla carta COLPO SPECIALE, nel mazzo solo se in squadra c'e lui. Dal round 3 arriva la **cassa speciale**: chi la apre ricarica colpi, dardi, telecamera e cane di tutta la squadra. Il computer usa tutto quanto, e li pesca anche per le sue squadre a caso.
+- **File/aree**: nuovi `carte/{cane,lanciagranate,battaglia_operatori,cpu_operatori}.gd`, `partita/partita_operatori.gd`, `operatori/{unita_cane,pedina_cane}.gd`, `effetti/operatori_vista.gd`, `strumenti/{cane_robot,suoni_operatori,carta_colpo}.py`, modelli, ritratti, `audio/effetti/op_*`, `audio/armi/*lancia*`, due prove. `partita.tscn` e `partita_coop.gd` ora partono da `partita_operatori.gd`. Poche righe in `operatori/{unit,libreria,pedina}.gd`, `carte/{unita_carte,armeria,carte,carta_vista}.gd`, `partita/{partita,partita_carte,cronaca}.gd`, `interfaccia/{menu,stile,selezione_squadra}.gd`. `PROTOCOLLO` online da 5 a 6.
+- **Test**: tutte le prove automatiche, comprese le due nuove (regole e scena). Guardate le schermate di cane, morso, mira, scoppio, fuoco, stordente e cassa. Partite del computer: vedi `CARTE.md`.
+- **Da provare**: se il cane che fa da solo piace o si vuole comandare; se il Granatiere e troppo forte; i suoni a orecchio; online tra due computer veri.
+- **Note/rischi**: online la v0.78 e la v0.79 non si collegano. Nella Sopravvivenza zombie i due nuovi combattono senza cane e senza lanciagranate. I due nuovi usano le voci di Genio e Pesante. L'immagine della carta COLPO SPECIALE e provvisoria: se Nicholas vuole, la fa lui (`carte/immagini/colpo.jpg`, 640x904).
+
 ### 2026-12-25 03:22 - Fuoco vivo, benzina, acqua e corrente (v0.78)
 - **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md` §4 e §5)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

@@ -181,7 +181,7 @@ func _spara_granata(e: Dictionary, d: Vector3) -> void:
 	else:   # da dove arriva non si sa: si sente il tonfo e si vede cadere
 		_ag().spara("lancia", d, rig.goal, false); rig.look(d); _lancia(p, d); await vista.vola(d + Vector3(0, 6, 0), d + Vector3(0, 0.1, 0), e.tipo)
 	if g != game: return
-	_pop(d, Lanciagranate.NOMI[e.tipo], Lanciagranate.COLORI[e.tipo])
+	if e.tipo != Lanciagranate.Colpo.ESPLOSIVO: _pop(d, Lanciagranate.NOMI[e.tipo], Lanciagranate.COLORI[e.tipo])
 	if p.visible: p.lanciagranate(false); p.rest(map.board)
 	if e.tipo == Lanciagranate.Colpo.INCENDIARIO: suoni.suona("mat_vampata", d); effetti.onda(d, Color(1, 0.5, 0.15, 0.9), 2.0, 0.4); rig.scossa(0.4); await _aspetta(0.6)
 
@@ -189,7 +189,8 @@ func _spara_granata(e: Dictionary, d: Vector3) -> void:
 func _si_ricarica(e: Dictionary, d: Vector3) -> void:
 	var g := game; var mia := Battle.lato(e.unit) == viewer; rig.look(d); _ag().suona("op_scatti", d, rig.goal); await _aspetta(0.55)
 	if g != game: return
-	_cassa_nota = BattagliaTattica.NESSUNA; _terreno(); effetti.onda(d, OperatoriVista.LUCE, 2.2, 0.5); _ag().suona("op_ricarica", d, rig.goal); _pop(d, "SQUADRA RICARICATA" if mia else "PRESA DAL NEMICO", OperatoriVista.LUCE if mia else ROSSO)
+	_cassa_nota = BattagliaTattica.NESSUNA; _terreno(); effetti.onda(d, OperatoriVista.LUCE, 2.2, 0.5); _ag().suona("op_ricarica", d, rig.goal);
+	if not mia: _pop(d, "PRESA DAL NEMICO", ROSSO)
 	for q: Array in e.chi:
 		var p := pieces[q[0]]
 		if q[1] == "CANE":
@@ -266,7 +267,7 @@ func _spiega_speciale() -> void:
 
 func _stato_cane(t: int) -> String:
 	var k := _o().cane(t)
-	if k.is_alive(): return "È a terra, vita %d. A fine turno va da chi ha preso di mira il Cinofilo e morde" % k.hp
+	if k.is_alive(): return "È a terra, vita %d. A fine turno corre dal nemico a cui il Cinofilo ha sparato, o dal più vicino, e morde" % k.hp
 	var fra := _o().cane_dal[t] - battle.round_number
 	return "Distrutto: un altro fra %d round" % fra if fra > 0 else "Lo metti a terra accanto, poi fa da solo: a fine turno corre e morde (%d%%, %d danni)" % [Cane.PERCENTO, Cane.MORSO]
 
@@ -301,7 +302,7 @@ func _mira_cane(u: UnitaCarte) -> void:
 
 
 func _mira_granata(u: UnitaCarte) -> void:
-	var m := {}; reach = {}; oltre = {}; spinte.clear(); cadute.clear(); info.visible = true; var fuoco := tipo_scelto == Lanciagranate.Colpo.INCENDIARIO
+	var m := {}; reach = {}; oltre = {}; spinte.clear(); cadute.clear(); segnate.clear(); info.visible = true; var fuoco := tipo_scelto == Lanciagranate.Colpo.INCENDIARIO
 	for c in Carte.area(u.cell, Lanciagranate.GITTATA, map.board): if _o().arriva(u, c): m[c] = 1
 	info.text = "%s: %s. T cambia colpo, Esc annulla" % [Lanciagranate.NOMI[tipo_scelto], Lanciagranate.FA[tipo_scelto]]
 	if m.has(hover):
@@ -309,7 +310,8 @@ func _mira_granata(u: UnitaCarte) -> void:
 		var miei := battle.living(viewer).filter(func(x: Unit) -> bool: return x.cell in zona); var loro := battle.visible_enemies(viewer).filter(func(x: Unit) -> bool: return x.cell in zona)
 		info.text = "%s: %s" % [Lanciagranate.NOMI[tipo_scelto], ", ".join(loro.map(func(x: Unit) -> String: return NAMES[x.role].to_upper())) if not loro.is_empty() else "nessuno che si veda"]
 		if not miei.is_empty(): info.text += "   ATTENTO AI TUOI: " + ", ".join(miei.map(func(x: Unit) -> String: return NAMES[x.role].to_upper()))
-		if tipo_scelto == Lanciagranate.Colpo.ESPLOSIVO: _conta_scoppio(_o(), hover, Carte.GRANATA_DANNO)
+		if tipo_scelto == Lanciagranate.Colpo.ESPLOSIVO: _conta_scoppio(_o(), hover, Carte.GRANATA_DANNO); _segna_scoppio(_o(), hover, _o().area_granata(hover))
+		elif fuoco: _segna_vampa(_o(), _o().caselle_fuoco(hover))
 	map.set_marks(m)
 
 

@@ -66,6 +66,10 @@ func _altri_pezzi() -> void: pass
 func _chiude(_ev: Array[Dictionary]) -> void: _finish()
 
 
+## Le carte che girano aprendo una cassa: quelle di un solo operatore si vedono solo se ne e uscita una.
+func _possibili(id: int) -> Array: return Carte.comuni() + ([id] if id not in Carte.comuni() else [])
+
+
 ## Sotto il turno si legge anche contro chi si gioca.
 func _testo_turno() -> Array:
 	var t := super()
@@ -298,7 +302,7 @@ func _dalla_cassa(e: Dictionary, seen: bool) -> void:
 	var g := game
 	if not seen: await apertura.coperta(pieces[e.unit].position); return
 	_disponi(); var u := battle.get_unit(e.unit) as UnitaCarte; var arrivo := mano[clampi(u.mano.size() - 1, 0, mano.size() - 1)].posto
-	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else Carte.ELENCO.keys(), arrivo)
+	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else _possibili(e.id), arrivo)
 	if g == game: in_arrivo = -1; _refresh()
 
 

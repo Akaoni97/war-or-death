@@ -23,7 +23,7 @@ signal snapshot_ricevuto(snapshot: Dictionary)
 signal desync(seq: int)
 
 const PORTA := 27815
-const PROTOCOLLO := 5   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78)
+const PROTOCOLLO := 6   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79)
 const ALFABETO := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 ## Relay stanze: vuoto = disattivato. Dopo il deploy (Render gratis,
 ## istruzioni in relay/README.md) diventa es.

@@ -19,7 +19,7 @@ var voce: Dictionary             # la sua arma nel roster (carte/armeria.gd)
 var speciale := false            # questo colpo e dell'arma speciale
 var arma := ArmaInMano.new()
 var _dorso: MeshInstance3D   # il lanciagranate sulla schiena
-var _sua := ""               # l'arma da riprendere dopo
+var _solita := ""               # l'arma da riprendere dopo
 var unit_id: int
 var ruolo := Unit.Role.ASSAULT
 var cell: Vector2i
@@ -134,8 +134,8 @@ func _appendi(mat: Material) -> void:
 func lanciagranate(si: bool) -> void:
 	if _dorso == null or si != _dorso.visible: return
 	_dorso.visible = not si
-	if not si: prendi(_sua); return
-	_sua = arma.nome; voce = LANCIA; arma.impugna("lancia", ossa); impugna(false); ossa.applica(_ora)
+	if not si: prendi(_solita); return
+	_solita = arma.nome; voce = LANCIA; arma.impugna("lancia", ossa); impugna(false); ossa.applica(_ora)
 
 func impugna(la_speciale: bool) -> void: speciale = la_speciale; var v: Dictionary = SPECIALE if speciale else voce; raffica = v.raffica; grosso = v.grosso
 

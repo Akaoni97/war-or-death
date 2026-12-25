@@ -56,8 +56,8 @@ static func speciali(r: int) -> Array[String]:
 		Unit.Role.ENGINEER: out = ["Disinnesca trappole gratis", "Fumogeno: %d round" % Carte.FUMO_ROUND_GENIO]
 		Unit.Role.HEAVY: out = ["SOPPRIMI: due nemici vicini"]
 		Unit.Role.SCOUT: out = ["Telecamera da piazzare"]
-		Unit.Role.HANDLER: out = ["Cane robot: %d vita, morso da %d" % [UnitaCarte.VITA[Unit.Role.DOG], Cane.MORSO], "Punta chi ha preso di mira lui"]
-		Unit.Role.GRENADIER: out = ["Lanciagranate: 3 tipi di colpi, gittata %d" % Lanciagranate.GITTATA, "Altri colpi dalle carte e dalla cassa speciale"]
+		Unit.Role.HANDLER: out = ["Cane robot: %d vita, morso da %d" % [UnitaCarte.VITA[Unit.Role.DOG], Cane.MORSO], "A fine turno corre e morde da solo"]
+		Unit.Role.GRENADIER: out = ["Lanciagranate: 3 tipi, gittata %d" % Lanciagranate.GITTATA, "Altri colpi: carte e cassa"]
 	if r in Passante.RUOLI: out.append("Colpo passante: %d a chi è dietro" % Passante.DANNO)
 	return out
 

@@ -39,7 +39,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 	if is_over: return []
 	var u := _ready_unit(a.get("unit")) as UnitaCarte; var to: Variant = a.get("to")
 	match a.get("type"):
-		"cane": return _accendi(u, to)
+		"cane": return _mette_a_terra(u, to)
 		"lancia": return _lancia(u, to, a.get("tipo"))
 		"ricarica": return _ricarica(u, to)
 	return super(a)
@@ -62,11 +62,11 @@ func cane(t: int) -> UnitaCane: return units[IN_SQUADRA * 2 + t] as UnitaCane if
 func posti_cane(u: UnitaCarte) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not _puo(u) or u.role != Unit.Role.HANDLER or u.ap < Cane.COSTO or cane(u.team).is_alive() or round_number < cane_dal[u.team]: return out
-	for c in Carte.area(u.cell, 1, board): if _piazzabile(u, c) and not _camera_su(c) and not _tav().fuoco.has(c): out.append(c)
+	for c in Carte.area(u.cell, 1, board): if _piazzabile(u, c) and not _camera_su(c) and not _tav().fuoco.has(c) and not _tav().corrente.has(c): out.append(c)
 	return out
 
 
-func _accendi(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
+func _mette_a_terra(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in posti_cane(u): return []
 	u.ap -= Cane.COSTO; var k := cane(u.team); k.accendi(to, to - u.cell); var vista := _refresh_sight()
 	var ev: Array[Dictionary] = [{type = "cane", unit = u.id, chi = k.id, to = to, seen_by = _chi_vede(k)}]; ev.append_array(vista)
@@ -101,7 +101,7 @@ func _cane_va(k: UnitaCane, dove: Vector2i, ev: Array[Dictionary]) -> void:
 	k.ap = 1
 	var vie := reachable(k)
 	for c: Vector2i in [k.cell] + vie.keys():
-		if not passi.has(c) or _tav().fuoco.has(c): continue
+		if not passi.has(c) or _tav().fuoco.has(c) or _tav().corrente.has(c): continue
 		var v := (0.0 if _accanto(c, dove) else float(passi[c])) + 0.01 * (c - k.cell).length()
 		if v < voto: voto = v; meglio = c
 	if meglio != k.cell: ev.append_array(_move(k, meglio))
@@ -145,7 +145,7 @@ func _lancia(u: UnitaCarte, to: Variant, tipo: Variant) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = [{type = "lancia", unit = u.id, to = to, tipo = tipo, seen_by = [0, 1]}]
 	match tipo:
 		Lanciagranate.Colpo.ESPLOSIVO: ev.append({type = "boom", to = to, seen_by = [0, 1]}); ev.append_array(_esplode(to))
-		Lanciagranate.Colpo.INCENDIARIO: for c in caselle_fuoco(to): _tav().fuoco[c] = Carte.MOLOTOV_ROUND * 2
+		Lanciagranate.Colpo.INCENDIARIO: for c in caselle_fuoco(to): _tav().fuoco[c] = (Incendio.PIOGGIA_DURA if c in board.pioggia else Carte.MOLOTOV_ROUND) * 2
 		Lanciagranate.Colpo.STORDENTE:
 			var chi: Array[int] = []; var zona := area_granata(to)
 			for x: UnitaCarte in units: if x.is_alive() and x.cell in zona: x.soppresso = true; x.guardia = false; x.reazione = 0; x.attorno = false; chi.append(x.id)
@@ -220,6 +220,12 @@ func _shoot(unit: Unit, target_id: Variant) -> Array[Dictionary]:
 	var ev := super(unit, target_id)
 	if not ev.is_empty() and unit.role == Unit.Role.HANDLER: prede[unit.team] = target_id
 	return ev
+
+
+## La scossa a un soldato toglie un'azione. Il cane non ne ha: per quel turno sta fermo.
+func _start_team_turn() -> void:
+	super(); var k := cane(current_team)
+	if k != null and k.ap < 0: k.ap = 0; k.stordito = true
 
 
 func _end_turn() -> Array[Dictionary]:

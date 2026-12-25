@@ -49,7 +49,7 @@ func lampo(pos: Vector3, effetti: Effetti) -> void:
 	var l := OmniLight3D.new(); l.light_color = Color(0.85, 0.95, 1.0); l.light_energy = 14.0; l.omni_range = 7.0; l.position = pos + Vector3(0, 0.9, 0); add_child(l)
 	var tw := l.create_tween(); tw.tween_property(l, "light_energy", 0.0, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_callback(l.queue_free)
 	var b := SphereMesh.new(); b.radius = 0.5; b.height = 1.0; b.radial_segments = 24; b.rings = 12
-	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_color = Color(0.8, 0.93, 1.0, 0.9); m.disable_fog = true
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_color = Color(0.8, 0.93, 1.0, 0.5); m.disable_fog = true
 	var s := _pezzo(self, b, m, pos + Vector3(0, 0.5, 0)); s.scale = Vector3.ONE * 0.3
 	var t2 := s.create_tween().set_parallel(); t2.tween_property(s, "scale", Vector3.ONE * 3.0, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART); t2.tween_property(m, "albedo_color:a", 0.0, 0.30); t2.chain().tween_callback(s.queue_free)
 	effetti.onda(pos, Color(0.75, 0.92, 1.0, 0.95), 2.1, 0.45); effetti.onda(pos + Vector3(0, 0.5, 0), Color(0.62, 0.85, 1.0, 0.6), 1.7, 0.6); effetti.polvere(pos, 1.3)

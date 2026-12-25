@@ -28,7 +28,8 @@ func _init() -> void:
 	var scritte := " ".join(nomi.map(func(n: String) -> String: return "%s %s" % [Armeria.ARMI[n].nome, Armeria.ARMI[n].dice])).to_upper(); var parole := scritte.replace(".", " ").replace(",", " ").replace(":", " ").split(" ", false)
 	ok("nessun marchio e nessun modello vero nelle scritte", MARCHI.all(func(m: String) -> bool: return not m in parole))
 	for r: int in Armeria.DI_SERIE:
-		var a: Dictionary = Armeria.arma("", r); ok("%s senza scelta gioca come prima: %s" % [Libreria.NOMI[r], a.nome], a.gittata == Unit.REACH[r] and a.passo == 0 and a.mira == Battle.HIT_CHANCE and a.danno == Battle.DAMAGE and a.coperto == Battle.DAMAGE_COVERED and not a.muta and r in a.chi and a.chi.size() == 1)
+		if r == R.DOG: continue   # il cane robot non spara: ha una riga solo perche ogni soldato ne vuole una
+		var a: Dictionary = Armeria.arma("", r); ok("%s senza scelta gioca come prima: %s" % [Libreria.NOMI[r], a.nome], a.gittata == Unit.REACH[r] and a.passo == 0 and a.mira == Battle.HIT_CHANCE and a.danno == Battle.DAMAGE and a.coperto == Battle.DAMAGE_COVERED and not a.muta and r in a.chi and a.chi.all(func(x: int) -> bool: return Armeria.DI_SERIE[x] == Armeria.DI_SERIE[r]))
 		ok("%s: %d armi fra cui scegliere, prima la sua" % [Libreria.NOMI[r], Armeria.di(r).size()], Armeria.di(r).size() >= 7 and Armeria.di(r)[0] == Armeria.DI_SERIE[r] and Armeria.di(r).all(func(n: String) -> bool: return Armeria.puo(r, n)))
 		var uscite := {}; for d in 200: uscite[Armeria.a_caso(r, d)] = true
 		ok("%s: il computer le pesca tutte, solo permesse" % Libreria.NOMI[r], uscite.size() == Armeria.di(r).size() and uscite.keys().all(func(n: String) -> bool: return Armeria.puo(r, n)))
@@ -36,8 +37,7 @@ func _init() -> void:
 		var a: Dictionary = Armeria.ARMI[n]; var m := ArmaInMano.modello(n) if ResourceLoader.exists("res://operatori/armi/a_%s_m.res" % n) else null
 		ok("%s: modello, punti, immagine, gesto, ferita" % n, m != null and m.get_meta("punti").size() == 14 and SceltaArma.immagine(n) != null and Corpo.MODI.has(a.ferita) and not Ricarica.di(a.gesto, m.get_meta("punti")).mani.is_empty())
 		# ogni arma deve avere un perche: rispetto a quella di serie guadagna qualcosa e paga qualcosa
-		if a.chi.size() == 1 and n == Armeria.DI_SERIE[a.chi[0]]: continue
-		for r: int in a.chi: var s := Armeria.scarti(n, r); ok("%s in mano al %s: qualcosa in piu e qualcosa in meno %s" % [n, Libreria.NOMI[r], s.map(func(x: Array) -> String: return x[0])], s.any(func(x: Array) -> bool: return x[1]) and s.any(func(x: Array) -> bool: return not x[1]))
+		for r: int in a.chi.filter(func(x: int) -> bool: return Armeria.DI_SERIE[x] != n): var s := Armeria.scarti(n, r); ok("%s in mano al %s: qualcosa in piu e qualcosa in meno %s" % [n, Libreria.NOMI[r], s.map(func(x: Array) -> String: return x[0])], s.any(func(x: Array) -> bool: return x[1]) and s.any(func(x: Array) -> bool: return not x[1]))
 	# la scelta resta, e quella sbagliata non passa
 	Libreria.armi = {}; Libreria.impugna(R.SNIPER, "nibbio"); Libreria.impugna(R.MEDIC, "nibbio"); Libreria.impugna(R.HEAVY, "molosso"); Libreria.armi = {}; Libreria.ricorda_armi()
 	ok("scelta ricordata, il Medico non porta il fucile del Cecchino", Libreria.armi == {R.SNIPER: "nibbio", R.HEAVY: "molosso"})

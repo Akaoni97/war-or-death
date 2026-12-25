@@ -2,7 +2,7 @@ class_name UnitaCane
 extends UnitaCarte
 ## Il cane robot. Nasce spento: lo accende il Cinofilo. Non ha mai azioni sue, lo muove BattagliaOperatori a fine turno.
 
-var stordito := false          # uno stordente o un fuoco di soppressione: per questo turno non si muove
+var stordito := false          # uno stordente, un fuoco di soppressione o la scossa: per questo turno non si muove
 
 
 func _init(id_: int, squadra: int, dove: Vector2i) -> void:

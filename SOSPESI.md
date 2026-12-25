@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 30
+Ultimo numero usato: 32
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -29,3 +29,5 @@ Ultimo numero usato: 30
 28. [regole] Fisica che conta: Luca ha confermato regole e numeri di `docs/proposta-fisica.md` (25/12), compresi compagni feriti dai colpi mancati e corsie del Supermercato che cadono. Qualcosa non convince Nicholas? - colpi veri e onda d'urto sono nella v0.73, i crolli nella v0.77, fuoco, benzina, acqua e corrente nella v0.78. Da confermare (Luca): "la pioggia spegne il fuoco" vale solo nel cortile dell'Ospedale, dove niente prende fuoco e la molotov dura 1 round invece di 2. Da scegliere (Luca): le corsie del Supermercato distano 3 caselle e cadono di 1, quindi tra loro non fanno domino; per averlo il numero va portato a 3 in `carte/crolli.gd` (`LUNGHE`), e una corsia che cade riempirebbe tutto il passaggio. Il Supermercato va guardato: vince chi comincia il 43% (senza fisica 48%, margine 10) (Nicholas)
 29. [regole] Roster di armi (v0.72), in prova: vanno bene i numeri scelti da Claude? 22 armi, cinque pistole per tutti e le altre solo per certi ruoli; il computer pesca le sue a caso; nella Sopravvivenza zombie restano quelle di serie. Da decidere: sbloccarle vincendo o tutte subito, come adesso? Usarle anche contro gli zombie? - tutti i numeri in `carte/armeria.gd`, tabella in `prova-luca/CARTE.md` (Nicholas e Luca, dopo averci giocato)
 30. [regole] Sopravvivenza a orde (v0.75), in prova: vanno bene i numeri scelti da Claude? Dieci orde da 3 a 11 morti, 1 di vita ripresa a ogni pausa, pistola senza fine, armi trovate da 5 a 10 colpi, giubbotti da 2 e 4 punti, torretta da 8 colpi, due gadget a testa. Tutti in `prova-luca/carte/ondate.gd`.
+31. [operatori] Cinofilo, Granatiere e cassa speciale (v0.79), in prova: vanno bene i numeri scelti da Claude? Cane con 4 di vita, passo 5, morso 75% da 2 danni, un altro dopo 3 round; lanciagranate a gittata 7, un colpo per tipo all'inizio e al massimo 3; cassa dal round 3, poi ogni 5. E il cane va bene che faccia da solo, o si vuole comandare? - (Luca, dopo averci giocato)
+32. [operatori] Cane e lanciagranate anche nella Sopravvivenza zombie? Oggi li i due nuovi combattono come soldati comuni. - (Luca)

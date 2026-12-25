@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Luca (con Claude) | **Operatori nuovi**: Cinofilo col cane robot, Granatiere, cassa speciale (`docs/proposta-operatori.md`). In `prova-luca/`, nuovi: `carte/{cane,lanciagranate,battaglia_operatori,cpu_operatori}.gd`, `partita/partita_operatori.gd`, `operatori/{unita_cane,pedina_cane}.gd`, `effetti/operatori_vista.gd`, `strumenti/{cane_robot,suoni_operatori}.py`, modelli e ritratti `cinofilo`, `granatiere`, `cane_robot`, `audio/effetti/op_*`, `tests/prova_operatori*.gd`. Toccati con poche righe: `operatori/{unit,libreria,pedina}.gd`, `carte/{unita_carte,armeria,carte}.gd`, `regole/battle.gd` (solo `lato`), `partita/{partita.gd,partita.tscn,partita_carte.gd,partita_coop.gd}`, `interfaccia/{stile,menu}.gd`, `audio/armi.gd`, `strumenti/{ruoli.py,ritratti.gd}`, `tests/prova_squadra.gd`. Alla fine `VERSIONI.md`, il numero in `carte/carte.gd` e `PROTOCOLLO` in `online/rete.gd` | `claude/charming-dirac-g4dx0m` | in corso | I file della fisica non si toccano: ci si aggancia sopra |
 
 ## Decisioni prese
 
