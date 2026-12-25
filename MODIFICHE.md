@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 00:30 - Le schermate delle modalita, in 3D (v0.98)
+### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
 - **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude
 - **PR/commit**: branch `claude/armi`, caricato su `main`
 - **Cosa e cambiato**: GIOCA, DeathMatch, Zombie, Cooperativa e Incursione non sono piu un riquadro di testo ma pannelli di metallo che si inclinano col mouse, con una luce che ci scorre sopra. Nella finestra ci sono soldati e morti veri del gioco, vivi. I tasti si accendono, si premono e hanno il loro suono; vanno anche con frecce, Invio ed Esc. Neon che sfarfalla nella Zombie, conto alla rovescia nell'Incursione, i due colori che si alternano in "a chi tocca". La radio non e stata toccata. Come si gioca, Opzioni e Crediti restano come prima
@@ -31,6 +31,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: tutte le prove, piu `prova_schermate` (93 controlli: ogni tasto del menu ha il suo posto e fa la stessa cosa, scritte leggibili, cinque misure di schermo). Schermate guardate a 1920x1080, 1280x720 e 2560x1080. Lavoro per la scheda video: GIOCA disegna meno della radio da sola, DeathMatch e Zombie circa meta in piu
 - **Da provare**: fluidita su un PC con grafica integrata, suoni a orecchio, e se piace come si muovono i pannelli
 - **Note/rischi**: per l'Estrazione schermata e quinto riquadro sono gia pronti e compaiono quando arriva il suo tasto in `menu.gd`. Se una modalita cambia numero di tasti si vede il pannello di prima
+
+### 2026-12-25 23:21 - Tiro variabile: riparo, distanza e luce decidono quanto si prende (v0.98)
+- **Chi**: Luca + Claude (chat meccaniche)
+- **PR/commit**: [PR 134](https://github.com/Akaoni97/war-or-death/pull/134)
+- **Cosa cambia**: prima ogni colpo aveva la mira fissa dell'arma. Adesso conta quanto e grosso il riparo del bersaglio (cassetta 70%, riparo medio 55, grande 40, scoperto 90 con l'arma di serie), chi spara appoggiato a un riparo prende +10, a due passi si e al 90-95% e al limite della gittata fra 50 e 65%. Contano buio, fumo e altezza. Vale in DeathMatch, cooperativa e zombie, per guardia, reazione, torrette, barili e computer.
+- **Sullo schermo**: la percentuale su ogni nemico a tiro, i motivi col mouse sopra, e su una casella quanto lo prendi da li e quanto ti prende lui.
+- **File**: nuovi `prova-luca/carte/tiro.gd`, `interfaccia/percento_tiro.gd`, `tests/prova_tiro.gd`, `tests/prova_tiro_scena.gd`, `strumenti/partite_finte.gd` (partite computer contro computer, per misurare le mappe; non entra nel gioco). Ritoccati quelli prenotati, piu `carte/arsenale.gd` (le armi trovate negli zombie ora usano la loro mira, prima quella dell'altra arma) e `mappe/mappa_ospedale.gd` e `mappa_trincee.gd` (il terreno ha un nome).
+- **Per il futuro** (Luca): ogni oggetto nuovo sulle mappe ha la sua taglia. Regola in `AGENTS.md`, e una prova si ferma se manca.
+- **Provato**: suite completa; partite simulate prima e dopo, computer contro computer. I colpi a segno passano dal 75 all'80-84%, contro chi e al riparo scendono dal 75 a circa il 60; la durata non cambia. Chi comincia vince un po' meno all'Ospedale (dal 32 al 25%) e un po' di piu alle Trincee (dal 70 al 76%, su 395 partite: era gia alto). Nella Sopravvivenza zombie il computer vince 18 notti su 64, prima 13 su 74.
+- **Da decidere**: voce 44 di `SOSPESI.md`. Protocollo online 13: si gioca solo fra due copie aggiornate.
 
 ### 2026-12-25 22:57 - Le immagini vere di Torretta e Adrenalina (v0.97)
 - **Chi**: Nicholas (richiesta: "torretta e adrenalina falle pure!"), chieste da Luca nella v0.92 + Claude

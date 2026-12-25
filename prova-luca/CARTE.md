@@ -40,6 +40,31 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 - L'onda d'urto degli scoppi qui c'è dalla v0.73; nella Sopravvivenza zombie dalla v0.95.
 - File: `carte/battaglia_vetri.gd` (regole), `carte/cpu_vetri.gd` (il computer), `partita/partita_vetri.gd` (comandi e scena), numeri in `carte/carte.gd`, `carte/arsenale.gd` (`IN_PARTITA`) e `carte/finestre.gd`.
 
+## Tiro variabile (v0.98, idea di Luca, in prova)
+
+Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bersaglio. La percentuale finale si legge sul nemico prima di sparare, con i motivi. Mai sotto 5 né sopra 96. I numeri sono tutti in `carte/tiro.gd`.
+
+| Bersaglio | Somma | Con l'arma di serie (75) |
+|---|---|---|
+| Allo scoperto | +15 | 90% |
+| Dietro cartone, stoffa o piante: nascondono, non riparano | 0 | 75% |
+| Riparo **piccolo** (cassetta, barile, pallet, sacchi) | -5 | 70% |
+| Riparo **medio** (cassa, jersey, scrivania, finestra, bordo di un tetto) | -20 | 55% |
+| Riparo **grande** (muro, scaffale, furgone, container, trincea) | -35 | 40% |
+
+| Distanza | Allo scoperto |
+|---|---|
+| A due passi (fino a 2 caselle) | 90% con ogni arma, 95% con pistole, mitra e fucili a pompa. Il riparo conta meno: +5, -5, -10 |
+| Fino a due terzi della gittata | non cambia niente |
+| Oltre | cala fino al limite della gittata, dove ogni arma sta fra 50 e 65%. Dietro un riparo la distanza pesa la metà |
+
+- **Chi spara appoggiato a un riparo**: +10. Per questo lo stesso scontro non vale uguale per tutti e due.
+- **Bersaglio in una zona buia** -15, **fumo** -15, **da un piano sopra** +5.
+- **Guardia, reazione e torrette** partono dalla loro percentuale: chi corre allo scoperto non regala il +15, a due passi +20, al limite -15.
+- **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: almeno 95%, qualunque cosa ci sia in mezzo.
+- Il **danno** dietro un riparo resta quello di prima (colonna «Riparo» delle armi).
+- Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
+
 ## Regole
 
 | | Partita base | Gioco |
@@ -171,7 +196,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 - Si scelgono in SCEGLI LA SQUADRA: click sull'arma sotto ogni operatore e si apre l'**ARMERIA**. La scelta resta salvata. Chi non sceglie ha l'arma di serie, che vale come prima.
 - **Si sbloccano vincendo** (v0.81, scelta di Nicholas; ordine e numero scelti da Claude, in prova): quelle di serie ci sono da subito, le altre 16 si aprono con le vittorie contro il computer, cooperativa compresa. Ogni vittoria apre due cose, contando GUARDIA e REAZIONE: in 9 vittorie si ha tutto. Valgono anche le vittorie già fatte. Quelle chiuse hanno il lucchetto: nell'ARMERIA si guardano e si provano, in partita non ci vanno. L'ordine sta in `interfaccia/carriera.gd`.
 - Ogni ruolo porta solo alcune armi: le cinque pistole le portano tutti. Cinofilo e Ombra hanno di serie il LEVRIERO, Granatiere e Comandante il MULO. Ogni arma guadagna qualcosa e paga qualcosa rispetto a quella di serie.
-- **Passo**: caselle in più o in meno per ogni movimento. **Mira**: probabilità di colpire. **Riparo**: danno a chi è in copertura.
+- **Passo**: caselle in più o in meno per ogni movimento. **Mira**: probabilità di colpire prima di contare riparo, distanza e luce (più sopra, «Tiro variabile»). **Riparo**: danno a chi è in copertura.
 - **Silenziata**: chi non ti vede non sente lo sparo, e non riempie la barra dell'allarme.
 - Guardia e reazione salgono o scendono quanto la mira dell'arma. PERFORANTE usa il suo danno pieno.
 - Il computer pesca le sue a caso fra quelle permesse a ogni ruolo e **già sbloccate da chi gioca**, un po' più spesso quella di serie: nelle prime partite ha solo armi di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
@@ -222,7 +247,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 | Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che gli **entra** davanti, in vista e a tiro, al 50% (di più o di meno se l'arma prende meglio o peggio di quella di serie). Chi era già sotto tiro non la fa scattare |
 | Soppressione (R) | 1 azione, al posto del tiro, nessun danno: il bersaglio comincia il suo turno con 1 azione in meno. Una volta per bersaglio. Il Pesante ne prende 2 vicini |
 | Ripari che si distruggono | nel Magazzino e nel Supermercato casse, bancali, scrivanie, scaffali, server, fari, lampioni e banchi della frutta (corsie, casse con il nastro, frigoriferi e carrelli no): 3 attacchi contro chi ci sta dietro (anche mancati, anche guardia e soppressione), o subito con granata e barile. Poi non coprono e ci si passa. La carta della cassa resta tra i rottami |
-| Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura. Vale anche se il primo ha mancato |
+| Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura, nella mira e nel danno. Vale anche se il primo ha mancato |
 | Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
 | Barili | si colpiscono con la mira dell'arma: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
 | Rumore | chi si muove 2 volte nello stesso turno si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |

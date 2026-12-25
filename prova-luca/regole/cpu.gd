@@ -5,6 +5,7 @@ extends RefCounted
 ## Rispetta la nebbia: ragiona solo sui nemici in vista o su dove li ha visti l'ultima volta.
 const FERMO := 4.0
 const FERMO_CIECO := 2.0
+const PAURA := 0.4             # quanto pesa il danno che ci si aspetta stando su una casella
 var team: int
 var patrol: Array[Vector2i]
 var _last_seen := {}
@@ -53,8 +54,8 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 	var v := -maxf(float(walk.get(c, 60)), _fermo(u, foes)) * 0.2; var shot := 0.0
 	for f in foes:
 		var sees := b.board.has_line_of_sight(c, f.cell); var sua := f.imbracciata()
-		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, mia.mira))
-		if sees and b.board.a_gittata(f.cell, c, sua.gittata): v -= 0.3 * sua.coperto if b.board.is_covered(c, f.cell) else 0.325 * sua.danno
+		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, Tiro.percento(b.board, c, f.cell, mia, reach)))
+		if sees and b.board.a_gittata(f.cell, c, sua.gittata): v -= PAURA * (sua.coperto if b.board.is_covered(c, f.cell) else sua.danno) * Tiro.percento(b.board, f.cell, c, sua, sua.gittata) / 100.0
 	return v + shot * 0.9
 
 ## Il tiro come lo conosce il computer: le regole con segreti lo cambiano (vedi CpuCarte).

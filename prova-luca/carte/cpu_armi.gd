@@ -20,5 +20,5 @@ static func vale(cpu: CpuTattica, b: BattagliaArmi, u: UnitaCarte) -> float:
 	if not nemici.is_empty():
 		for c: Vector2i in [u.cell] + (b.reachable(u).keys() if u.ap > 1 else []):
 			for f in nemici:
-				if b.board.a_gittata(c, f.cell, u.gittata()) and b.board.has_line_of_sight(c, f.cell): v = maxf(v, cpu._shot(a.coperto if b.board.is_covered(f.cell, c) else a.danno, f, a.mira))
+				if b.board.a_gittata(c, f.cell, u.gittata()) and b.board.has_line_of_sight(c, f.cell): v = maxf(v, cpu._shot(a.coperto if b.board.is_covered(f.cell, c) else a.danno, f, Tiro.percento(b.board, c, f.cell, a, a.gittata)))
 	return v if v > 0.0 else 0.2 * (a.mira / 100.0 * a.danno + 0.4 * a.coperto + 0.12 * a.gittata + 0.4 * a.passo)

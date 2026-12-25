@@ -69,7 +69,7 @@ func _layout() -> void:
 		for c: Vector2i in [Vector2i(x, y), _specchio(Vector2i(x, y))]:
 			board.quote[c] = TERRA if s == "=" else int(s)
 			if s == "=": board.ponti[c] = true
-			if s == "5": board.add_crate(c)
+			if s == "5": board.add_crate(c, "terra")
 	for x in dimensione.x: board.add_wall(Vector2i(x, -1), Vector2i(x, 0)); board.add_wall(Vector2i(x, dimensione.y - 1), Vector2i(x, dimensione.y))   # il bordo del diorama: tagliato, senza muro
 	for y in dimensione.y: board.add_wall(Vector2i(-1, y), Vector2i(0, y)); board.add_wall(Vector2i(dimensione.x - 1, y), Vector2i(dimensione.x, y))
 	# il bunker: porta a ovest, breccia a est in basso, feritoie verso il burrone e la trincea

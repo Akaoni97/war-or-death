@@ -108,7 +108,7 @@ func _props() -> Array:
 				board.add_crate(q, n); centro += Vector3(q.x + 0.5, (TERRA if q in alti else board.quota(q)) * Quota.MEZZO, q.y + 0.5)
 				if Ripari.PEZZO.has(n): board.rompibili[q] = o
 			out.append([n, centro / celle.size(), p[2] if lato == 0 else p[4], celle])
-	for c in alti: board.add_crate(c)
+	for c in alti: board.add_crate(c, "terra" if not board.is_crate(c) else "")
 	return out
 
 

@@ -33,7 +33,7 @@ func _razze() -> void:
 	var chi := {}; for d in range(1, 101): chi[Zombie.quale(15, d)] = true
 	ok("all'uscita arriva di tutto, ma mai un boss a caso", chi.size() == 9 and Bestiario.BOSS.all(func(t: int) -> bool: return not chi.has(t)) or chi.size() == 8 and not chi.has(T.STRISCIANTE))
 	var b := campo(); var prima := b.units.size(); b._entra(T.CANE); ok("i cani arrivano in due, vicini", b.units.size() == prima + 2 and (b.units[-1].cell - b.units[-2].cell).length() < 3.0)
-	b = campo(); var a := morto(b, Vector2i(3, 4), T.VAGANTE); var c := morto(b, Vector2i(3, 7), T.CANE); var g := morto(b, Vector2i(3, 10), T.BESTIONE)
+	b = campo(); var a := morto(b, Vector2i(5, 4), T.VAGANTE); var c := morto(b, Vector2i(5, 7), T.CANE); var g := morto(b, Vector2i(5, 10), T.BESTIONE)   # un po' lontani: da vicino il tetto del 96 nasconde la differenza
 	ok("al cane si mira peggio, al bestione meglio", b.tiro_noto(s(b, 1), c).chance == b.tiro_noto(s(b, 0), a).chance - 15 and b.tiro_noto(s(b, 2), g).chance == b.tiro_noto(s(b, 0), a).chance + 10)
 
 

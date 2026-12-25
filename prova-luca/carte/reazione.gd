@@ -20,14 +20,14 @@ static func prepara(b: BattagliaTattica, u: UnitaCarte, modo: Variant) -> Array[
 	return [{type = "react", unit = u.id, modo = modo, seen_by = [u.team]}]
 
 
-## Dove si butterebbe se u gli sparasse adesso: la casella accanto in cui il colpo fa meno danno. La sua, se non ce n'e di migliori.
+## Dove si butterebbe se u gli sparasse adesso: la casella accanto in cui il colpo fa meno danno e, a pari danno, prende meno. La sua, se li farebbe male uguale.
 static func casella(b: BattagliaTattica, u: UnitaCarte, t: UnitaCarte) -> Vector2i:
-	var qui := t.cell; var meglio := qui; var meno: int = b.tiro_noto(u, t).get("damage", 0)
+	var qui := t.cell; var meglio := qui; var ora: int = b.tiro_noto(u, t).get("damage", 0); var meno := ora * 1000
 	for d in Board.DIRS:
 		var c := qui + d
 		if not b.board.is_walkable(c) or b.board.has_wall(qui, c) or b._is_occupied(c) or b.trappole.has(c) or b._tav().fuoco.has(c) or b._tav().corrente.has(c) or c == b.arma_cella: continue
 		t.cell = c; var p := b.tiro_noto(u, t)
-		if not p.is_empty() and p.damage < meno: meno = p.damage; meglio = c
+		if not p.is_empty() and p.damage < ora and p.damage * 1000 + p.chance < meno: meno = p.damage * 1000 + p.chance; meglio = c
 		t.cell = qui
 	return meglio
 
