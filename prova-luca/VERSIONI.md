@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.71 - 25/12/2026 - Ventidue armi
+## v0.72 - 25/12/2026 - Ventidue armi
 
 - **Scegli con cosa combattere**: sotto ogni operatore c'è la sua arma. Cliccala e si apre l'ARMERIA, dove la provi.
 - **22 armi**: cinque pistole, mitra, fucili d'assalto, a pompa, di precisione, mitragliatrici. Ognuna ha la sua forma, il suo sparo e la sua ricarica.
@@ -10,6 +10,13 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - Anche il nemico arriva armato a modo suo: passaci sopra il mouse e leggi cosa imbraccia.
 - L'arma speciale non vale mai meno della tua.
 - Online: aggiornate il gioco tutti e due.
+
+## v0.71 - 25/12/2026 - Zombie: undici mostri e due boss
+
+- **I morti sono viola**, con il loro stemma accanto al nome: li riconosci al volo.
+- **Sei mostri nuovi**: cani in coppia, bestioni che ti scaraventano, chi vomita acido, chi scoppia, chi ha lo scudo, chi striscia ancora.
+- **Due boss da 6 di vita**: il Macellaio ti aggancia da lontano, la Vedova rialza i cadaveri che non hai frugato.
+- **5 colpi a testa** invece di 4.
 
 ## v0.70 - 25/12/2026 - Relay online pronto
 

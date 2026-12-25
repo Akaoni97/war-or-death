@@ -9,7 +9,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Limite | 15 round | 30 round |
 | Vita | 4 per tutti | Medico 7, Pesante 7, Assalto 6, Genio 6, Cecchino 5 |
 | Scudo | no | Pesante 3. Si consuma prima della vita e non ricresce |
-| Gittata (v0.65) | la stessa del gioco | la dà l'arma (v0.71). Con quella di serie: Cecchino 10, Pesante 7, tutti gli altri 6 caselle in linea d'aria |
+| Gittata (v0.65) | la stessa del gioco | la dà l'arma (v0.72). Con quella di serie: Cecchino 10, Pesante 7, tutti gli altri 6 caselle in linea d'aria |
 | Carte | no | ogni operatore ha la sua mano, si trovano nelle casse |
 | Medico | come gli altri | 3 dardi curativi, rianima i compagni |
 
@@ -112,7 +112,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Il nemico la vede solo se qualcuno la guarda. La distrugge con un tiro (con la mira della sua arma, al posto del tiro del turno) o con granate e barili, anche propri. Distrutta è persa per tutta la partita.
 - Numeri in `carte/telecamera.gd`. Per togliere soldato e telecamera: via la sua riga da `operatori/libreria.gd`.
 
-**Le armi** (v0.71, richiesta di Nicholas; numeri scelti da Claude, in prova)
+**Le armi** (v0.72, richiesta di Nicholas; numeri scelti da Claude, in prova)
 
 - 22 armi in sei famiglie, con nomi di animali dei nostri boschi. **Nessuna copia un'arma vera**: forme disegnate da noi, nessun marchio nelle scritte, suoni da registrazioni libere (`docs/CREDITI-AUDIO.md`).
 - Si scelgono in SCEGLI LA SQUADRA: click sull'arma sotto ogni operatore e si apre l'**ARMERIA**. La scelta resta salvata. Chi non sceglie ha l'arma di serie, che vale come prima.
@@ -161,7 +161,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
 | Barili | si colpiscono con la mira dell'arma: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
 | Rumore | chi si muove 2 volte nello stesso turno si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |
-| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se la tua arma ha un numero migliore vale quello: raccoglierla non fa mai perdere niente (v0.71). Se chi la porta cade, resta a terra con i colpi rimasti |
+| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se la tua arma ha un numero migliore vale quello: raccoglierla non fa mai perdere niente (v0.72). Se chi la porta cade, resta a terra con i colpi rimasti |
 
 **Medico**
 
@@ -241,7 +241,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
-v0.71, roster di armi, computer contro computer, 60-70 partite per misura (margine 12 punti): una squadra di serie contro la stessa squadra con **un soldato** che cambia arma. Quante ne vince chi l'ha cambiata:
+v0.72, roster di armi, computer contro computer, 60-70 partite per misura (margine 12 punti): una squadra di serie contro la stessa squadra con **un soldato** che cambia arma. Quante ne vince chi l'ha cambiata:
 
 | Arma | In mano a | Vince |
 |---|---|---|

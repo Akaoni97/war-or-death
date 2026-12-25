@@ -76,7 +76,7 @@ ARMI = {
     # arma speciale: calibro 12 Nova rallentata piu .30-06, un cannone portatile
     "speciale": dict(vicino=(L + "Nova/O_21P.wav", [.431, 3.465]), mezzo=(L + "1917/B_16P.wav", [.606, 5.971]), varianti=3, dura=1.25, tono=.66, curva={.5: -1, 4: -2, 15: -2.5, 40: -3.5, 90: -5.5, 180: -10, 350: -17, 700: -27, 1250: -48}, petto=(1, 41, .42), eq=[(50, 4.0), (240, 5.0), (1400, -4.0), (5000, -4.0)], forza=-9.5, tetto=-.7),
 
-    # --- il roster (v0.71, carte/armeria.gd). I marchi qui dentro dicono solo che arma e stata registrata: nel gioco nessuna li porta
+    # --- il roster (v0.72, carte/armeria.gd). I marchi qui dentro dicono solo che arma e stata registrata: nel gioco nessuna li porta
     # 9 mm: schiocco secco e corto, il carrello subito dietro
     "grillo": dict(vicino=(L + "Walther PPQ/X_39P.wav", [1.406, 6.444, 10.660]), mezzo=(L + "Walther PPQ/X_31P.wav", [1.085, 5.242]), varianti=3, dura=.30, tono=1.04, curva={.5: -2.5, 4: -4.5, 15: -7.5, 40: -12, 80: -18, 150: -28, 300: -48}, petto=(-16, 128, .06), eq=[(180, -2.0), (1500, 4.0), (4800, 5.0)], ferro=(674569, [3.50], .20, 1.20, .040, -15), forza=-16.0, tetto=-3.0),
     # .22 chiusa in un silenziatore: uno sbuffo, e soprattutto il carrello

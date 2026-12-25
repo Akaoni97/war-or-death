@@ -209,7 +209,7 @@ Eco del posto, da impulsi registrati in luoghi veri (tutti CC0): 732457 djericma
 | Cecchino | 377550 "Bolt Cycle Fast", Bunny_Clark (CC BY 4.0); 508747 "Bolt Action Rifle Reload", AugustSandberg (CC0) |
 | Speciale | 855599 e 855601, qubodup (CC0) |
 
-### Il roster: sedici armi in piu (v0.71, 25/12/2026, richiesta di Nicholas: "senza problemi di licenze")
+### Il roster: sedici armi in piu (v0.72, 25/12/2026, richiesta di Nicholas: "senza problemi di licenze")
 
 Tutto **CC0**, pubblico dominio: niente da chiedere e nessun nome da citare per obbligo (gli autori li citiamo lo stesso, qui e nei Crediti del gioco).
 Le licenze sono state lette sulle pagine il 25/12/2026. I nomi di marche e modelli qui sotto dicono solo che cosa e stato registrato: **nel gioco non compaiono mai**,
