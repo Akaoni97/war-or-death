@@ -18,7 +18,7 @@ const AMBRA := Color(1.0, 0.62, 0.16)
 const OLIVA := Color(0.13, 0.15, 0.10, 0.96)
 const KAKI := Color(0.62, 0.58, 0.42)
 const SQUADRA := [Color(0.40, 0.68, 1.0), Color(1.0, 0.40, 0.28)]
-const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere"}
+const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante"}
 static var _ritratti := {}
 static var PIANO: Font = ThemeDB.fallback_font   # testo corrente
 
@@ -139,6 +139,13 @@ static func simbolo_ruolo(su: CanvasItem, ruolo: int, p: Vector2, r: float, col:
 		Unit.Role.GRENADIER:   # un colpo da quaranta
 			su.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.52, r), p + Vector2(-r * 0.52, r * 0.28), p + Vector2(r * 0.52, r * 0.28), p + Vector2(r * 0.52, r)]), col)
 			su.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.52, r * 0.06), p + Vector2(-r * 0.46, -r * 0.45), p + Vector2(-r * 0.2, -r * 0.92), p + Vector2(r * 0.2, -r * 0.92), p + Vector2(r * 0.46, -r * 0.45), p + Vector2(r * 0.52, r * 0.06)]), col)
+		Unit.Role.SHADOW:   # due lame in croce
+			for s: float in [-1.0, 1.0]:
+				su.draw_line(p + Vector2(-s * r * 0.52, r * 0.52), p + Vector2(s * r * 0.95, -r * 0.95), col, r * 0.26, true)
+				su.draw_line(p + Vector2(-s * r * 0.86, r * 0.26), p + Vector2(-s * r * 0.26, r * 0.86), col, r * 0.22, true); su.draw_line(p + Vector2(-s * r * 0.6, r * 0.6), p + Vector2(-s * r, r), col, r * 0.36, true)
+		Unit.Role.COMMANDER:   # la stella
+			var punte := PackedVector2Array(); for i in 10: punte.append(p + Vector2.UP.rotated(i * PI / 5) * r * (1.15 if i % 2 == 0 else 0.48))
+			su.draw_colored_polygon(punte, col)
 		_:
 			su.draw_line(p + Vector2(-r * 1.25, r * 0.55), p + Vector2(r * 1.25, -r * 0.55), col, r * 0.34, true)
 			su.draw_line(p + Vector2(-r * 0.1, r * 0.1), p + Vector2(r * 0.25, r * 0.95), col, r * 0.3, true)
@@ -211,8 +218,9 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	# riga bassa: scudo, azioni LED, carte in mano
 	scudo(su, Vector2(36, 382) * k, 17 * k, d.scudo, luce)
 	scrivi(su, PIANO, "SCUDO", Vector2(58, 390) * k, roundi(17 * k), Color(KAKI, 0.95) * luce, 3)
-	for i in Unit.MAX_AP:
-		var p := Vector2(150 + i * 34, 382) * k; var acceso: bool = vivo and i < d.azioni
+	var pallini := maxi(Unit.MAX_AP, d.azioni)   # tre, se il Comandante gliene ha data una
+	for i in pallini:
+		var p := Vector2(150 + i * (34 if pallini == Unit.MAX_AP else 25), 382) * k; var acceso: bool = vivo and i < d.azioni
 		if acceso: su.draw_circle(p, 13 * k, Color(AMBRA, 0.30))
 		su.draw_circle(p, 9 * k, AMBRA * luce if acceso else Color(0.20, 0.20, 0.18) * luce)
 		su.draw_arc(p, 9 * k, 0, TAU, 20, Color(KAKI, 0.8) * luce, maxf(1.0, 1.6 * k), true)

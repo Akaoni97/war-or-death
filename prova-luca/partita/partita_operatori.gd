@@ -1,16 +1,19 @@
 extends "res://partita/partita_fisica.gd"
-## IL GIOCO, con gli operatori nuovi: il cane robot del Cinofilo, il lanciagranate del Granatiere, la cassa speciale. Regole: carte/battaglia_operatori.gd.
+## IL GIOCO, con gli operatori nuovi: il cane robot del Cinofilo, il lanciagranate del Granatiere, l'Ombra che sparisce, il Comandante che da ordini, la cassa speciale. Regole: carte/battaglia_operatori.gd.
 ## Un tasto solo (T), dove sta la TELECAMERA: cambia con il soldato scelto. Col lanciagranate T passa al tipo di colpo dopo.
 
-const MIEI := ["cane", "morso", "lancia", "stordito", "colpo", "cassa_speciale", "ricarica"]
+const MIEI := ["cane", "morso", "lancia", "stordito", "colpo", "cassa_speciale", "ricarica", "sparisce", "riappare", "ordine"]
 const AMBRA := Color(1.0, 0.72, 0.26)
 const PUNTA := 0.34            # da quando prende il lanciagranate a quando spara
 const TARGHE := ["SCOPPIO", "FUOCO", "STORDISCI"]
-const CHI_USA := [Unit.Role.HANDLER, Unit.Role.GRENADIER]
+const CHI_USA := [Unit.Role.HANDLER, Unit.Role.GRENADIER, Unit.Role.SHADOW, Unit.Role.COMMANDER]
+const BUIO := Color(0.62, 0.66, 0.86)   # l'Ombra
+const TRADITA := {turno = "DI NUOVO VISIBILE", attacco = "SCOPERTA", ferita = "SCOPERTA"}
 var vista := OperatoriVista.new()
 var speciale := Button.new()
 var tipi: Array[Button] = []
 var mette_cane := false        # sta scegliendo dove metterlo a terra
+var ordina := false            # il Comandante sta scegliendo a chi dare l'azione
 var tipo_scelto := -1          # colpo in canna mentre si mira
 var _cassa_nota := BattagliaTattica.NESSUNA   # quella che chi guarda ha gia visto arrivare
 var _detto := false            # la cassa si spiega una volta a partita
@@ -36,7 +39,7 @@ func _altri_pezzi() -> void:
 
 # --- comandi
 
-func _annulla() -> void: super(); mette_cane = false; tipo_scelto = -1
+func _annulla() -> void: super(); mette_cane = false; ordina = false; tipo_scelto = -1
 
 
 func _mio_speciale() -> bool: return _o() != null and _scelto() != null and _scelto().team == viewer and _scelto().role in CHI_USA
@@ -48,20 +51,22 @@ func _lanciabili() -> Array[int]:
 	return out
 
 
-func _puo_speciale() -> bool: return _mio_speciale() and _my_turn() and (not _lanciabili().is_empty() or not _o().posti_cane(_scelto()).is_empty())
+func _puo_speciale() -> bool: var u := _scelto(); return _mio_speciale() and _my_turn() and (not _lanciabili().is_empty() or not _o().posti_cane(u).is_empty() or _o().puo_sparire(u) or not _o().comandabili(u).is_empty())
 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and not cover.visible:
-		if ev.keycode == KEY_ESCAPE and (mette_cane or tipo_scelto >= 0): _annulla(); _refresh(); return
+		if ev.keycode == KEY_ESCAPE and (mette_cane or ordina or tipo_scelto >= 0): _annulla(); _refresh(); return
 		if ev.keycode == KEY_T and _mio_speciale(): _usa_speciale(); return
 	super(ev)
 
 
 func _usa_speciale() -> void:
 	if not _puo_speciale(): return
-	var era := tipo_scelto; var stava := mette_cane; _annulla(); in_uso = -1; sopprime = false; _scelta_aperta = false; _ag().ui_click()
+	var era := tipo_scelto; var stava := mette_cane or ordina; _annulla(); in_uso = -1; sopprime = false; _scelta_aperta = false; _ag().ui_click()
 	if _scelto().role == Unit.Role.HANDLER: mette_cane = not stava
+	elif _scelto().role == Unit.Role.COMMANDER: ordina = not stava
+	elif _scelto().role == Unit.Role.SHADOW: await _act({type = "sparisce", unit = selected}); return
 	else:
 		var ok := _lanciabili(); var dopo := ok.filter(func(k: int) -> bool: return k > era)
 		tipo_scelto = dopo[0] if not dopo.is_empty() else ok[0]
@@ -74,11 +79,17 @@ func _scegli_tipo(k: int) -> void:
 
 
 func _click(c: Vector2i) -> void:
-	if not _my_turn() or (not mette_cane and tipo_scelto < 0): await super(c); return
-	var u := _scelto(); var k := tipo_scelto; var cane := mette_cane; _annulla()
+	if not _my_turn() or (not mette_cane and not ordina and tipo_scelto < 0): await super(c); return
+	var u := _scelto(); var k := tipo_scelto; var cane := mette_cane; var a_chi := _comandato(c); _annulla()
+	if a_chi >= 0: await _act({type = "ordine", unit = u.id, target = a_chi}); return
 	if cane and c in _o().posti_cane(u): await _act({type = "cane", unit = u.id, to = c})
 	elif k >= 0 and _o().arriva(u, c): await _act({type = "lancia", unit = u.id, to = c, tipo = k})
 	else: _refresh()
+
+
+func _comandato(c: Vector2i) -> int:
+	if ordina: for x in _o().comandabili(_scelto()): if x.cell == c: return x.id
+	return -1
 
 
 func _azione(c: Vector2i) -> Dictionary:
@@ -90,6 +101,7 @@ func _azione(c: Vector2i) -> Dictionary:
 func _gesto(a: Dictionary) -> void:
 	super(a)
 	if a.type in ["cane", "ricarica"]: pieces[a.unit].face(a.to - pieces[a.unit].cell); pieces[a.unit].fruga()
+	if a.type == "ordine": pieces[a.unit].comanda()
 
 
 ## Il cane fa da solo: non si sceglie, e non ha niente da dire.
@@ -126,6 +138,7 @@ func _play(events: Array[Dictionary]) -> void:
 	if corre != null: corre.rest(map.board)
 	if not resto.is_empty() or events.is_empty(): await super(resto)
 	elif g == game: _versi(); _fog(); _ricorda()
+	if g == game: _veli()
 
 
 func _trotta(e: Dictionary, p: Pedina) -> void:
@@ -155,6 +168,33 @@ func _nuovo_operatore(e: Dictionary, seen: bool) -> void:
 			_cassa_nota = e.to; _terreno(); rig.look(d); _ag().suona("op_cassa", d, rig.goal); effetti.polvere(d, 1.7); rig.scossa(0.4); _pop(d, "CASSA SPECIALE", OperatoriVista.LUCE)
 			_avvisa("Cassa speciale: chi arriva primo ricarica tutta la squadra" if not _detto else "È arrivata un'altra cassa speciale"); _detto = true; _fog(); await _aspetta(1.0)
 		"ricarica": await _si_ricarica(e, d)
+		"sparisce", "riappare": await _svanisce(e, seen)
+		"ordine": await _da_ordine(e, seen)
+
+
+## Chi e sparito si vede velato: i compagni sempre, il nemico solo se gli sta accanto.
+func _veli() -> void:
+	for p in pieces: if not p is PedinaCane: p.velo((battle.units[p.unit_id] as UnitaCarte).nascosto and p.hp > 0, Stile.SQUADRA[battle.units[p.unit_id].team])
+
+
+func _svanisce(e: Dictionary, seen: bool) -> void:
+	var p := pieces[e.unit]; var va: bool = e.type == "sparisce"
+	if not seen: return
+	if not va and battle.units[e.unit].is_alive() and not p.visible: _fog()
+	if not p.visible: return
+	rig.look(p.position); _ag().suona("op_" + e.type, p.position, rig.goal); effetti.polvere(p.position, 1.3 if va else 0.8); effetti.onda(p.position, BUIO, 1.2 if va else 0.8, 0.45)
+	p.velo(va, Stile.SQUADRA[Battle.lato(e.unit)]); _pop(p.position, "SPARITA" if va else TRADITA[e.perche], BUIO)
+	if va and Battle.lato(e.unit) != viewer: p.visible = false; _avvisa("L'Ombra nemica è sparita: si vede solo da accanto")
+	await _aspetta(0.6 if va or e.perche != "turno" else 0.25)
+
+
+func _da_ordine(e: Dictionary, seen: bool) -> void:
+	var x := pieces[e.target]; var p := pieces[e.unit]
+	if not seen: return
+	if p.visible: rig.look((p.position + x.position) / 2); _ag().suona("op_ordine", p.position, rig.goal)
+	await _aspetta(0.35)
+	if x.visible: effetti.aura(x.position, AMBRA); _pop(x.position, "+%d AZIONE" % Comando.DA, AMBRA)
+	await _aspetta(0.5)
 
 
 func _morde(e: Dictionary) -> void:
@@ -205,6 +245,7 @@ func _si_ricarica(e: Dictionary, d: Vector3) -> void:
 func _show_side(instant: bool) -> void:
 	if _o() != null: _cassa_nota = _o().speciale
 	super(instant)
+	if _o() != null and pieces.size() == battle.units.size(): _veli()
 
 
 func _altre_cose(v: Dictionary) -> void:
@@ -230,6 +271,7 @@ func _colpito_da(id: int, arma: String, dir: Vector3, danno: int) -> void:
 
 
 func _abbatti(id: int) -> void:
+	if not _cane(id): pieces[id].velo(false, AMBRA)
 	if _cane(id) and pieces[id].visible and pieces[id].posa != "morto" and not _in_caduta.has(id): vista.guasto(pieces[id].position, effetti); _ag().suona("op_spento", pieces[id].position, rig.goal)
 	await super(id)
 
@@ -252,6 +294,8 @@ func _disegna_speciale() -> void:
 	var u := _scelto()
 	if u == null: return
 	if u.role == Unit.Role.HANDLER: _targa(speciale, "CANE", "T", AMBRA, mette_cane)
+	elif u.role == Unit.Role.SHADOW: _targa(speciale, "NASCOSTA" if u.nascosto else "SPARISCI", "T", BUIO, u.nascosto)
+	elif u.role == Unit.Role.COMMANDER: _targa(speciale, "ORDINE", "T", AMBRA, ordina)
 	else: _targa(speciale, "GRANATE", "T   x%d" % (u.colpi[0] + u.colpi[1] + u.colpi[2]), AMBRA, tipo_scelto >= 0)
 
 
@@ -262,7 +306,21 @@ func _spiega_speciale() -> void:
 	var u := _scelto(); _ag().ui_hover(); info.visible = true
 	if u == null or _o() == null: return
 	if u.role == Unit.Role.GRENADIER: info.text = "LANCIAGRANATE: 1 azione, al posto del tiro. Gittata %d. T cambia colpo. Altri colpi dalle carte e dalla cassa speciale" % Lanciagranate.GITTATA; return
+	if u.role == Unit.Role.SHADOW: info.text = _spiega_ombra(u); return
+	if u.role == Unit.Role.COMMANDER: info.text = _spiega_ordine(u); return
 	info.text = "CANE ROBOT: %d azione. " % Cane.COSTO + _stato_cane(u.team)
+
+
+func _spiega_ombra(u: UnitaCarte) -> String:
+	if u.nascosto: return "NASCOSTA fino al tuo prossimo turno. La tradiscono un attacco, una ferita, un nemico accanto e il drone"
+	if u.has_shot or u.accoltellato: return "SPARISCI: non nel turno in cui ha attaccato"
+	if battle.visible_enemies(u.team).any(func(x: Unit) -> bool: return _o()._vicina(u.cell, x.cell)): return "SPARISCI: non con un nemico accanto"
+	return "SPARISCI: %d azione. Il nemico non la vede più fino al tuo prossimo turno, se non attacca e nessuno le arriva accanto" % Ombra.COSTO
+
+
+func _spiega_ordine(u: UnitaCarte) -> String:
+	if u.comandato: return "ORDINE: già dato in questo turno"
+	return "ORDINE: %d azione. Un compagno entro %d caselle ne ha una in più, una volta per turno" % [Comando.COSTO, Comando.ENTRO] + ("" if u.ap < 1 or not _o().comandabili(u).is_empty() else ". Adesso non c'è nessuno vicino")
 
 
 func _stato_cane(t: int) -> String:
@@ -279,12 +337,13 @@ func _refresh() -> void:
 	super()
 	if _o() == null: return
 	var u := _scelto(); var mio := _mio_speciale()
-	if mio and (mette_cane or tipo_scelto >= 0) and not _puo_speciale(): mette_cane = false; tipo_scelto = -1
+	if mio and (mette_cane or ordina or tipo_scelto >= 0) and not _puo_speciale(): mette_cane = false; ordina = false; tipo_scelto = -1
 	speciale.visible = mio; speciale.disabled = not _puo_speciale(); speciale.queue_redraw()
 	if mio and tasti.size() > TELECAMERA: tasti[TELECAMERA].visible = false
 	for k in 3: tipi[k].visible = tipo_scelto >= 0; tipi[k].disabled = k not in _lanciabili(); tipi[k].queue_redraw()
 	if u == null or u.team != viewer or not _my_turn() or in_uso >= 0: return
 	if mette_cane: _mira_cane(u)
+	elif ordina: _mira_ordine(u)
 	elif tipo_scelto >= 0: _mira_granata(u)
 	elif _azione(hover).get("type", "") == "ricarica":
 		var chi := _o().ricariche(viewer); info.text = "CASSA SPECIALE: 1 azione. " + ("Ricarica " + ", ".join(chi.map(func(q: Array) -> String: return "%s (%s)" % [NAMES[battle.get_unit(q[0]).role], q[1].to_lower()])) if not chi.is_empty() else "Adesso non serve a nessuno, ma la togli al nemico")
@@ -299,6 +358,14 @@ func _mira_cane(u: UnitaCarte) -> void:
 	for c in _o().posti_cane(u): m[c] = 1
 	if m.has(hover): m[hover] = 2
 	map.set_marks(m); info.visible = true; info.text = "CANE ROBOT: scegli dove metterlo a terra. Esc annulla"
+
+
+func _mira_ordine(u: UnitaCarte) -> void:
+	var m := {}; reach = {}; var chi := _comandato(hover)
+	for x in _o().comandabili(u): m[x.cell] = 2 if x.id == chi else 1
+	map.set_marks(m); info.visible = true; info.text = "ORDINE: a chi? Esc annulla"
+	if chi < 0: return
+	var x := battle.get_unit(chi) as UnitaCarte; info.text = "ORDINE A %s: avrà %d %s" % [NAMES[x.role].to_upper(), x.ap + Comando.DA, "azione" if x.ap + Comando.DA == 1 else "azioni"] + (", ma ha già sparato" if x.has_shot else "")
 
 
 func _mira_granata(u: UnitaCarte) -> void:
@@ -323,12 +390,18 @@ func _scheda(x: Unit) -> Dictionary:
 	var d := super(x); var u := x as UnitaCarte
 	if u == null or _o() == null or not u.is_alive() or u.role not in CHI_USA or d.nota != "": return d
 	d.nota_colore = AMBRA
+	if u.role in [Unit.Role.SHADOW, Unit.Role.COMMANDER]:
+		if u.team != viewer: return d
+		if u.role == Unit.Role.SHADOW and u.nascosto: d.nota = "NASCOSTA"; d.nota_colore = BUIO
+		elif u.role == Unit.Role.COMMANDER and battle.current_team == viewer: d.nota = "ORDINE DATO" if u.comandato else "ORDINE PRONTO"
+		return d
 	if u.role == Unit.Role.GRENADIER: d.nota = "COLPI %d·%d·%d" % u.colpi; return d
 	var k := _o().cane(u.team); var fra := _o().cane_dal[u.team] - battle.round_number
 	d.nota = "CANE: %d VITA" % k.hp if k.is_alive() else ("CANE FRA %d" % fra if fra > 0 else "CANE PRONTO"); return d
 
 
 func _effetti(u: UnitaCarte, prima := "") -> String:
+	if u.nascosto and u.team == viewer: var altro := super(u); return prima + "NASCOSTA" + (" " + altro if altro != "" else "")
 	return super(u, prima) if not u is UnitaCane or not (u as UnitaCane).stordito or u.soppresso else prima + "STORDITO"
 
 

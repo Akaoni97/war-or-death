@@ -98,7 +98,10 @@ func _passa() -> void:
 
 
 ## La cronaca segna anche quale dei due ha giocato: alla fine c'e la sfida.
-func _applica(a: Dictionary) -> Array[Dictionary]: cronaca.giocatore = tocca; return super(a)
+func _applica(a: Dictionary) -> Array[Dictionary]:
+	cronaca.giocatore = tocca; var ev := super(a)
+	if a.type == "ordine" and not ev.is_empty(): fatti.erase(a.target)   # aveva gia agito: con l'azione del Comandante rientra nel giro
+	return ev
 
 
 # --- interfaccia

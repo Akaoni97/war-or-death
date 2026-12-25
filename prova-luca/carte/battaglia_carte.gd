@@ -338,13 +338,17 @@ func _ancora_visto(_t: int, _e: Unit) -> bool: return false
 func _vede(t: int, c: Vector2i) -> bool: return living(t).any(func(u: Unit) -> bool: return vede(u, c))
 
 
+## Chi sta li davanti e non si vede lo stesso (l'Ombra, BattagliaOperatori). Il drone lo trova comunque.
+func _sfugge(_t: int, _e: Unit) -> bool: return false
+
+
 ## Come in Battle, ma vede anche il drone.
 func _refresh_sight() -> Array[Dictionary]:
 	var ev: Array[Dictionary] = []
 	for t in 2:
 		var ora := {}
 		for e in living(1 - t):
-			if _vede(t, e.cell) or _ancora_visto(t, e) or _droni[t].any(func(c: Vector2i) -> bool: return maxi(absi(c.x - e.cell.x), absi(c.y - e.cell.y)) <= Carte.DRONE_RAGGIO): ora[e.id] = true
+			if not _sfugge(t, e) and (_vede(t, e.cell) or _ancora_visto(t, e)) or _droni[t].any(func(c: Vector2i) -> bool: return maxi(absi(c.x - e.cell.x), absi(c.y - e.cell.y)) <= Carte.DRONE_RAGGIO): ora[e.id] = true
 		for id: int in ora: if not _visible[t].has(id): ev.append({type = "spotted", unit = id, cell = units[id].cell, seen_by = [t]})
 		for id: int in _visible[t]: if not ora.has(id) and units[id].is_alive(): ev.append({type = "lost", unit = id, seen_by = [t]})
 		_visible[t] = ora

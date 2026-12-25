@@ -7,7 +7,7 @@ const ENTRO := 12              # passi fino alla cassa speciale perche valga la 
 static func idea(cpu: CpuTattica, battle: BattagliaTattica) -> Dictionary:
 	var b := battle as BattagliaOperatori
 	if b == null: return {}
-	for f: Callable in [_colpo, _lancia, _cane, _cassa]:
+	for f: Callable in [_colpo, _lancia, _cane, _ordine, _sparisce, _cassa]:
 		var a: Dictionary = f.call(cpu, b)
 		if not a.is_empty(): return a
 	return {}
@@ -50,6 +50,30 @@ static func _cane(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:
 	var dove := posti[0]
 	for c in posti: if cpu._vicino(b, c) < cpu._vicino(b, dove): dove = c
 	return {type = "cane", unit = u.id, to = dove}
+
+
+## Al compagno che con un'azione in piu puo sparare o accoltellare. Prima pero spara lui.
+static func _ordine(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:
+	var u := b._di_ruolo(cpu.team, Unit.Role.COMMANDER)
+	if u == null or (u.ap < 2 and cpu._ha_tiro(b, u)): return {}
+	var meglio: UnitaCarte = null; var punti := 0.0
+	for x: UnitaCarte in b.comandabili(u):
+		if x.ap > 0:   # uno che deve ancora arrivare a tiro: si muove e poi spara
+			if x.ap == 1 and not x.has_shot and punti < 1.0 and not cpu._ha_tiro(b, x) and not b.visible_enemies(cpu.team).is_empty(): punti = 1.0; meglio = x
+			continue
+		x.ap = 1; var p := 0.0
+		if cpu._ha_tiro(b, x): p = 2.0 + x.gittata() * 0.01
+		elif not b.accoltellabili(x).is_empty(): p = 3.0
+		x.ap = 0
+		if p > punti: punti = p; meglio = x
+	return {type = "ordine", unit = u.id, target = meglio.id} if meglio != null else {}
+
+
+## Con l'azione che avanza, se il nemico e in giro e un colpo non ce l'ha. Ferito, anche prima.
+static func _sparisce(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:
+	var u := b._di_ruolo(cpu.team, Unit.Role.SHADOW)
+	if u == null or not b.puo_sparire(u) or cpu._ha_tiro(b, u) or b.visible_enemies(cpu.team).is_empty() and b.ricordi[cpu.team].is_empty(): return {}
+	return {type = "sparisce", unit = u.id} if u.ap == 1 or u.hp <= 2 else {}
 
 
 static func _cassa(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:

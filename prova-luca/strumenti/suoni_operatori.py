@@ -59,6 +59,19 @@ def ricarica():
     for j in range(4): q = .12 * j; ferro(y, q, .08, .7, (600 + 60 * j, 1300, 2200, 3300)); tonfo(y, q, 150 + 12 * j, .05, .7)
     for q, h in ((.56, 587), (.66, 880), (.76, 1175)): m = n(.85); i = n(q); m = min(m, len(y) - i); y[i:i + m] += .16 * tono(m, h, (1, .4, .15)) * np.exp(-3.4 * np.arange(m) / R / .85)
     return stanza(y, 1.0, .22)
+def sparisce():
+    """Stoffa tirata, e l'aria che si richiude: non resta nessuno."""
+    y = np.zeros(n(1.3)); m = n(.55); y[:m] += .50 * rumore(m, 260, 2600, 1) * curva(m, [(0, 0), (.55, 1), (.80, .7), (1, 0)]) ** 1.5
+    for q in (.05, .14, .24): colpo(y, q, .05, 500, 3200, .35, 4)
+    m = n(.5); i = n(.42); f = np.linspace(210, 48, m); y[i:i + m] += .55 * np.sin(2 * np.pi * np.cumsum(f) / R) * np.exp(-5 * np.arange(m) / m); return stanza(y, .9, .24)
+def riappare():
+    """Lo stesso fiato al contrario, e una lama che esce."""
+    y = np.zeros(n(.95)); m = n(.26); y[:m] += .42 * rumore(m, 400, 3200, 1) * (np.arange(m) / m) ** 2; colpo(y, .25, .05, 300, 2600, .9, 5); tonfo(y, .25, 110, .08, .7); ferro(y, .29, .26, .5, (2350, 3480, 4900, 6800)); return stanza(y, .6, .16)
+def ordine():
+    """La radio si apre, due note secche, si chiude."""
+    y = np.zeros(n(.95)); colpo(y, .0, .018, 1500, 6000, 1.); m = n(.46); i = n(.02); y[i:i + m] += .07 * rumore(m, 700, 3200, 1)
+    for q, h, d in ((.09, 784, .09), (.21, 1175, .17)): bip(y, q, h, d, .42)
+    colpo(y, .49, .03, 1200, 5000, 1.1); return filtra(stanza(y, .35, .08), 260, 5200, 1)
 def tubo(k=1.):
     """Il lanciagranate: un tonfo cavo, non uno sparo."""
     N = n(.95); y = np.zeros(N); f = 150 * k * curva(N, [(0, 1.5), (.06, .85), (1, .6)]); fase = 2 * np.pi * np.cumsum(f) / R; t = np.arange(N) / R; y += 1.3 * np.sin(fase) * np.exp(-t * 15); tonfo(y, .0, 60, .16, 1.5); colpo(y, .0, .07, 220, 2400, 1.7, 6); colpo(y, .0, .015, 1500, 6500, .9)
@@ -69,5 +82,5 @@ def coda(luce, lunga): y = np.zeros(n(lunga)); tonfo(y, .0, 60, .3, .5); colpo(y
 if __name__ == "__main__":
     if len(sys.argv) > 2:
         voci = [("sparo_lancia_1", tubo(), -15.), ("sparo_lancia_2", tubo(1.07), -15.), ("sparo_lancia_lontano", lontano(), -22.)] + [("coda_lancia_" + l, coda(h, d), -27.) for l, h, d in (("strada", 1300, 1.3), ("capannone", 1700, 1.9), ("uffici", 2200, .9), ("sala", 1900, 1.5), ("monte", 1000, 2.0))]
-    else: voci = [("op_" + a, y, k) for a, y, k in (("accende", accende(), -20.), ("zampa", zampa(), -25.), ("ringhio", ringhio(), -21.), ("morso", morso(), -17.), ("vuoto", vuoto(), -20.), ("lamiera", lamiera(), -20.), ("spento", spento(), -19.), ("stordente", stordente(), -14.), ("colpo", colpo_(), -21.), ("cassa", cassa(), -17.), ("scatti", scatti(), -20.), ("ricarica", ricarica(), -19.))]
+    else: voci = [("op_" + a, y, k) for a, y, k in (("accende", accende(), -20.), ("zampa", zampa(), -25.), ("ringhio", ringhio(), -21.), ("morso", morso(), -17.), ("vuoto", vuoto(), -20.), ("lamiera", lamiera(), -20.), ("spento", spento(), -19.), ("stordente", stordente(), -14.), ("colpo", colpo_(), -21.), ("cassa", cassa(), -17.), ("scatti", scatti(), -20.), ("ricarica", ricarica(), -19.), ("sparisce", sparisce(), -20.), ("riappare", riappare(), -20.), ("ordine", ordine(), -20.))]
     for nome, y, media in voci: salva(nome, y, media)

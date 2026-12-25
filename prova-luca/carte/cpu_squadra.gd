@@ -191,7 +191,7 @@ func _mestiere(b: BattagliaTattica, u: UnitaCarte, c: Vector2i, foes: Array[Unit
 		if not u.has_shot and b.board.has_line_of_sight(c, f.cell):
 			semplice = maxf(semplice, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, mia.mira)); var p := _tiro(b, u, f)
 			if not p.is_empty(): vero = maxf(vero, _shot(p.damage, f, p.chance))
-		if not u.accoltellato and b._accanto(c, f.cell): vero = maxf(vero, _shot(Coltello.DANNO + (Coltello.SORPRESA if Coltello.di_sorpresa(u, f) else 0), f) * 100.0 / Battle.HIT_CHANCE)
+		if not u.accoltellato and b._accanto(c, f.cell): vero = maxf(vero, _shot(Coltello.pieno(u, f), f) * 100.0 / Battle.HIT_CHANCE)
 	u.cell = qui; return (vero - semplice) * 0.9
 
 

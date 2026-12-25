@@ -23,7 +23,7 @@ Escono uno o due alla volta, ognuno con le sue prove.
 - Una sulla mappa, riconoscibile da lontano. Chi la apre **ricarica tutta la squadra**: colpi speciali del Granatiere, dardi del Medico, telecamera dell'Esploratore, cane distrutto del Cinofilo.
 - Dopo 5 round ne arriva un'altra.
 
-## 4. Dopo: altri due
+## 4. Altri due (fatti nella v0.80, regole precise in `prova-luca/CARTE.md`)
 - **Ombra** (dall'assassino): 1 azione e non lo si vede fino al suo prossimo turno, o finché non attacca. Coltello più cattivo.
 - **Comandante** (dal bardo): dà un'azione a un compagno vicino, una volta per turno.
 

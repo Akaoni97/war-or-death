@@ -24,9 +24,13 @@ const ELENCO := [
 		esperto = "Esperto in cani d'acciaio"},
 	{ruolo = Unit.Role.GRENADIER, nome = "Granatiere", fa = "Al posto del tiro usa il lanciagranate: scoppio, fuoco o stordente.",
 		esperto = "Esperto in colpi speciali"},
+	{ruolo = Unit.Role.SHADOW, nome = "Ombra", fa = "Sparisce alla vista e col coltello fa più male di tutti.",
+		esperto = "Esperto in lame e silenzio"},
+	{ruolo = Unit.Role.COMMANDER, nome = "Comandante", fa = "Passa un'azione a un compagno vicino: quello può averne tre.",
+		esperto = "Esperto in ordini"},
 ]
 const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore",
-	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot"}
+	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante"}
 
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
@@ -58,6 +62,8 @@ static func speciali(r: int) -> Array[String]:
 		Unit.Role.SCOUT: out = ["Telecamera da piazzare"]
 		Unit.Role.HANDLER: out = ["Cane robot: %d vita, morso da %d" % [UnitaCarte.VITA[Unit.Role.DOG], Cane.MORSO], "A fine turno corre e morde da solo"]
 		Unit.Role.GRENADIER: out = ["Lanciagranate: 3 tipi, gittata %d" % Lanciagranate.GITTATA, "Altri colpi: carte e cassa"]
+		Unit.Role.SHADOW: out = ["Sparisce fino al turno dopo", "Coltello: %d danni" % (Coltello.DANNO + Ombra.LAMA)]
+		Unit.Role.COMMANDER: out = ["Dà un'azione a un compagno", "Entro %d caselle, 1 volta per turno" % Comando.ENTRO]
 	if r in Passante.RUOLI: out.append("Colpo passante: %d a chi è dietro" % Passante.DANNO)
 	return out
 

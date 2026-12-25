@@ -1,5 +1,5 @@
 extends "res://tests/prova_fisica_scena.gd"
-## Cane robot, lanciagranate e cassa speciale visti in partita. Le regole le guarda prova_operatori.gd. Argomento facoltativo: cartella per le immagini.
+## Cane robot, lanciagranate, cassa speciale, Ombra e Comandante visti in partita. Le regole le guarda prova_operatori.gd. Argomento facoltativo: cartella per le immagini.
 const CIN := 0
 const GRA := 1
 const MED := 2
@@ -61,5 +61,22 @@ func _run() -> void:
 	g.start(false); await process_frame; ok("partita nuova: niente cassa, cani spenti", g._cassa_nota == b().NESSUNA and g.pieces.size() == 12 and not g.pieces[10].visible)
 	# senza Cinofilo non ci sono cani e niente cambia
 	Libreria.blu = Battle.SQUAD.duplicate(); g.start(false); await process_frame; ok("squadra di serie: dieci pezzi", g.pieces.size() == 10 and g.battle.units.size() == 10 and g.speciale != null and not g.speciale.visible)
+	await _ombra_e_comandante()
 	g.free(); for f in [Mappa.file, Libreria.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	print("TUTTO OK" if bad == 0 else "ERRORI: %d" % bad); quit(bad)
+
+
+## 0 l'Ombra, 1 il Comandante, 2 il Medico.
+func _ombra_e_comandante() -> void:
+	var R := Unit.Role; Libreria.blu = [R.SHADOW, R.COMMANDER, R.MEDIC, R.SCOUT, R.HEAVY]; g.start(false); await process_frame; var o := campo()
+	await prepara({0: o, 1: o + Vector2i(0, 1), 2: o + Vector2i(1, 1), 5: o + Vector2i(5, 0)}); var p: Pedina = g.pieces[0]; var vero: Material = p.fig.material_override; g._select(0); g._refresh(); ok("tasto dell'Ombra", g.speciale.visible and not g.speciale.disabled); await snap("9_prima")
+	await g._usa_speciale(); ok("sparisce: per chi gioca resta un velo", un(0).nascosto and p.visible and p.fig.material_override != vero and p.arma.material_override == p.fig.material_override and un(0).ap == 1 and g._scheda(un(0)).nota == "NASCOSTA" and g.speciale.disabled); await guarda(o); await snap("10_sparita")
+	g._select(0); await g._act({type = "shoot", unit = 0, target = 5}); ok("spara e torna com'era", not un(0).nascosto and p.fig.material_override == vero and p.arma.material_override == vero)
+	# quella nemica: sparisce dalla vista, e se cade nascosta il corpo si vede
+	await prepara({0: o, 5: o + Vector2i(4, 0)}); un(5).role = R.SHADOW; var x: Pedina = g.pieces[5]; b().current_team = 1; un(5).ap = 2; ok("prima si vede", x.visible); var ev: Array[Dictionary] = b().apply({type = "sparisce", unit = 5}); g.busy = true; await g._play(ev); g.busy = false; g._fog()
+	ok("l'Ombra nemica sparisce anche dallo schermo", un(5).nascosto and not x.visible); un(5).cell = o + Vector2i(1, 0); x.cell = un(5).cell; x.position = Mappa.at(x.cell); ev = b()._refresh_sight(); g.busy = true; await g._play(ev); g.busy = false; ok("accanto si rivede, velata", x.visible and x._sotto != null)
+	await prepara({0: o, 5: o + Vector2i(4, 0)}); b().current_team = 0; p = g.pieces[0]; vero = p.fig.material_override; un(0).nascosto = true; un(0).hp = 1; un(0).scudo = 0; p.hp = 1; g._veli(); ok("velo", p._sotto != null); ev = b()._esplode(o + Vector2i(1, 0)); g.busy = true; await g._play(ev); g.busy = false; ok("chi cade nascosto cade in carne e ossa", p.hp <= 0 and p._sotto == null and p.fig.material_override == vero)
+	# il Comandante
+	g.start(false); await process_frame; await prepara({0: o, 1: o + Vector2i(0, 1), 2: o + Vector2i(1, 1), 5: o + Vector2i(6, 0)}); un(2).ap = 0; g._select(1); g._usa_speciale(); ok("sceglie a chi", g.ordina); await guarda(o + Vector2i(1, 1)); ok("si legge: " + g.info.text, "ORDINE A MEDICO" in g.info.text and "1 azione" in g.info.text); await snap("11_ordine")
+	g._annulla(); ok("Esc annulla", not g.ordina); g._usa_speciale(); await g._click(o + Vector2i(1, 1)); ok("il Medico riparte", un(2).ap == 1 and un(1).ap == 1 and not g.ordina and g.speciale.disabled and "DATO" in g._scheda(un(1)).nota)
+	un(0).ap = 3; ok("tre azioni si vedono tutte", g._scheda(un(0)).azioni == 3); g._refresh(); await snap("12_tre")

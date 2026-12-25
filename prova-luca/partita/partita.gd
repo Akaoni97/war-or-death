@@ -290,6 +290,7 @@ func _online_hash() -> int:
 		var x := u as UnitaCarte
 		pezzi.append("%d:%d:%d,%d:%d:%d:%d:%s:%d:%d:%d:%d:%d:%s" % [u.id, u.team, u.cell.x, u.cell.y, u.hp, u.ap, int(u.has_shot), ",".join(PackedStringArray(x.mano.map(func(c: int) -> String: return str(c)))) if x != null else "", x.scudo if x != null else 0, x.dardi if x != null else 0, x.sangue if x != null else 0, x.a_terra if x != null else 0, x.arma if x != null else 0, u.armamento])
 		if x != null and x.role == Unit.Role.GRENADIER: pezzi.append(str(x.colpi))
+		if x != null and (x.nascosto or x.comandato): pezzi.append("%d%d" % [int(x.nascosto), int(x.comandato)])
 	return ("|".join(pezzi)).hash()
 func _online_connessione(connesso: bool) -> void:
 	if not _online(): return

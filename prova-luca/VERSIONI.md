@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.80 - 25/12/2026 - Ombra e Comandante
+
+- **Ombra**: con **T** sparisce fino al tuo prossimo turno. La tradiscono un attacco, una ferita, un nemico accanto o il drone. Col **coltello** fa più male di tutti.
+- **Comandante**: con **T** dà un'azione in più a un compagno vicino, una volta per turno. Con tre azioni si va lontano.
+- Li usa anche il computer.
+- Contro gli zombie per ora l'Ombra non sparisce e il Comandante non dà ordini.
+
 ## v0.79 - 25/12/2026 - Cinofilo e Granatiere
 
 - **Cinofilo**: con **T** mette a terra il suo **cane robot**. A fine turno corre da solo dal nemico e morde.

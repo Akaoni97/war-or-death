@@ -6,9 +6,12 @@ extends BattagliaFisica
 ##   {type = "cane", unit, to}             il Cinofilo mette a terra il cane robot, accanto
 ##   {type = "lancia", unit, to, tipo}     il Granatiere, al posto del tiro: tipo in Lanciagranate.Colpo
 ##   {type = "ricarica", unit, to}         chiunque, da accanto: apre la cassa speciale
+##   {type = "sparisce", unit}             l'Ombra (vedi Ombra): non nel turno in cui ha attaccato, ne con un nemico accanto
+##   {type = "ordine", unit, target}       il Comandante passa un'azione a un compagno vicino, una volta per turno (vedi Comando)
 ## Eventi nuovi:
 ##   cane {unit, chi, to}   morso {unit, target, hit, damage, absorbed}   lancia {unit, to, tipo}   stordito {to, chi}
 ##   colpo {unit, tipo}   cassa_speciale {to}   ricarica {unit, to, chi}    chi: [[soldato, cosa]]
+##   sparisce {unit}   riappare {unit, perche}   ordine {unit, target}    perche: "turno", "attacco", "ferita"
 ## Il cane e un soldato vero, acceso a meta partita: mine, guardie, tiri e scoppi lo trattano come gli altri.
 
 var prede: Array[int] = [NONE, NONE]          # a chi ha sparato il Cinofilo in questo turno
@@ -35,14 +38,27 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Ar
 func _aggiunte(t: int) -> void: if granatiere(t) != null: for k in Lanciagranate.CARTE_NEL_MAZZO: mazzi[t].append(Carte.Id.COLPO)
 
 
+## Chi e sparito e attacca o si ferisce, si rivede.
 func _applica(a: Dictionary) -> Array[Dictionary]:
+	var prima := {}
+	for u: UnitaCarte in units: if u.nascosto: prima[u] = u.hp + u.scudo
+	var ev := _fa(a)
+	for u: UnitaCarte in prima:
+		var ferito: bool = u.hp + u.scudo < prima[u]
+		if u.nascosto and (ferito or ev.any(func(e: Dictionary) -> bool: return Ombra.si_tradisce(e, u.id))): _riappare(u, "ferita" if ferito else "attacco", ev)
+	return ev
+
+
+func _fa(a: Dictionary) -> Array[Dictionary]:
 	if is_over: return []
 	var u := _ready_unit(a.get("unit")) as UnitaCarte; var to: Variant = a.get("to")
 	match a.get("type"):
 		"cane": return _mette_a_terra(u, to)
 		"lancia": return _lancia(u, to, a.get("tipo"))
 		"ricarica": return _ricarica(u, to)
-	return super(a)
+		"sparisce": return _sparisce(u)
+		"ordine": return _ordina(u, a.get("target"))
+	return super._applica(a)
 
 
 func _di_ruolo(t: int, r: Unit.Role) -> UnitaCarte:
@@ -172,6 +188,42 @@ func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	ev.append({type = "colpo", unit = g.id, tipo = tipo, seen_by = [g.team]}); return ev
 
 
+# --- l'Ombra
+
+func puo_sparire(u: UnitaCarte) -> bool:
+	return _puo(u) and u.role == Unit.Role.SHADOW and u.ap >= Ombra.COSTO and not u.nascosto and not u.has_shot and not u.accoltellato and not visible_enemies(u.team).any(func(x: Unit) -> bool: return _vicina(u.cell, x.cell))
+
+
+func _sfugge(t: int, e: Unit) -> bool: return (e as UnitaCarte).nascosto and not living(t).any(func(u: Unit) -> bool: return _vicina(u.cell, e.cell))
+
+
+func _sparisce(u: UnitaCarte) -> Array[Dictionary]:
+	if not puo_sparire(u): return []
+	var ev: Array[Dictionary] = [{type = "sparisce", unit = u.id, seen_by = _chi_vede(u)}]
+	u.ap -= Ombra.COSTO; u.nascosto = true; ev.append_array(_refresh_sight()); return ev
+
+
+func _riappare(u: UnitaCarte, perche: String, ev: Array[Dictionary]) -> void:
+	u.nascosto = false; var vista := _refresh_sight() if not is_over else [] as Array[Dictionary]
+	if u.is_alive(): ev.append({type = "riappare", unit = u.id, perche = perche, seen_by = _chi_vede(u)})
+	ev.append_array(vista)
+
+
+# --- il Comandante
+
+func comandabili(u: UnitaCarte) -> Array[Unit]:
+	if not _puo(u) or u.role != Unit.Role.COMMANDER or u.ap < Comando.COSTO or u.comandato: return []
+	return living(u.team).filter(func(x: Unit) -> bool: return x != u and not x is UnitaCane and (x.cell - u.cell).length_squared() <= Comando.ENTRO ** 2)
+
+
+func _ordina(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
+	if u == null or not id is int: return []
+	var x := get_unit(id)
+	if x == null or x not in comandabili(u): return []
+	u.ap -= Comando.COSTO; u.comandato = true; x.ap += Comando.DA
+	return [{type = "ordine", unit = u.id, target = x.id, seen_by = _chi_vede(u)}]
+
+
 # --- la cassa speciale
 
 func puo_ricaricare(u: UnitaCarte) -> bool: return _puo(u) and speciale != NESSUNA and _accanto(u.cell, speciale)
@@ -233,5 +285,6 @@ func _end_turn() -> Array[Dictionary]:
 	_cane_agisce(t, ev); prede[t] = NONE
 	if is_over: return ev
 	ev.append_array(super())
+	for u: UnitaCarte in living(current_team): if u.nascosto and not is_over: _riappare(u, "turno", ev)
 	if not is_over and current_team == _first_team and speciale == NESSUNA and round_number >= speciale_round: ev.append_array(_posa_speciale())
 	return ev

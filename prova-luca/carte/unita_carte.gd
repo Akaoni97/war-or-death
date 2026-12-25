@@ -2,7 +2,7 @@ class_name UnitaCarte
 extends Unit
 ## Operatore con vita diversa per ruolo, scudo ed effetti delle carte.
 
-const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5, Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 4}
+const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5, Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 4, Role.SHADOW: 5, Role.COMMANDER: 6}
 const SCUDO := {Role.HEAVY: 3}
 
 var mano: Array[int] = []      # le sue carte
@@ -24,6 +24,8 @@ var colpi: Array[int] = [0, 0, 0]   # del lanciagranate, uno per tipo (Lanciagra
 var verso := Vector2i.ZERO    # da che parte guarda (Vista); ZERO = tutto intorno
 var attorno := false          # si e guardato attorno: vede ovunque finche non si muove o finisce il turno
 var accoltellato := false     # ha gia usato il coltello in questo turno
+var nascosto := false         # sparito: il nemico non lo vede (Ombra)
+var comandato := false        # ha gia dato il suo ordine in questo turno (Comando)
 var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
 
 
@@ -38,7 +40,7 @@ func imbracciata() -> Dictionary: return _arma if arma < 1 else Armeria.speciale
 
 func start_turn() -> void:
 	super(); if soppresso: ap -= 1
-	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false
+	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false
 
 
 ## Lo scudo si consuma per primo e non ricresce. Restituisce {vita, scudo} persi.

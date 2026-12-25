@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 04:40 - Ombra e Comandante (v0.80)
+- **Chi**: Luca + Claude (idea di Luca, "ed altri così, vedi tu"; numeri e dettagli scelti da Claude, `docs/proposta-operatori.md`)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: altri due operatori nella libreria, che ora ne ha dieci. L'**Ombra** (T, 1 azione) sparisce: il nemico e le sue telecamere non la vedono fino all'inizio del suo turno dopo. Si scopre se attacca, se si ferisce, se un nemico le sta accanto (la vede solo finche resta li) o se c'e il drone. Non puo sparire nel turno in cui ha attaccato. Il suo coltello fa 1 danno in piu. Il **Comandante** (T, 1 azione, una volta per turno) da un'azione in piu a un compagno entro 3 caselle. Il computer li usa e li pesca per le sue squadre a caso.
+- **File/aree**: nuovi `carte/{ombra,comando}.gd`, `operatori/ombra.gdshader`, modelli, ritratti e suoni `ombra`, `comandante`, `op_{sparisce,riappare,ordine}`. Cambiati `carte/{battaglia_operatori,cpu_operatori,battaglia_carte,battaglia_tattica,coltello,cpu_squadra,unita_carte,armeria}.gd`, `partita/{partita_operatori,partita_coop,partita_coltello,partita_carte,partita}.gd`, `operatori/{unit,libreria,pedina}.gd`, `interfaccia/{stile,menu,selezione_squadra}.gd`, `strumenti/`. `PROTOCOLLO` online da 6 a 7.
+- **Test**: 69 prove automatiche e quella dei comandi, tutte OK, con casi nuovi per sparizione, guardia, telecamera, drone, granata, coltello, ordine e cooperativa; 8 partite intere fra computer coi due nuovi senza mosse rifiutate. Forza, 40 partite a confronto (margine 15 punti): Ombra 23, Comandante 24, insieme 27. Guardate le schermate di scelta squadra, sparizione e ordine
+- **Da provare**: se l'Ombra e troppo forte in mano a una persona, se si capisce quando e nascosta e quando no, se il Comandante vale il posto. In cooperativa un soldato che ha gia agito rientra nel giro se riceve l'ordine.
+- **Note/rischi**: numeri in prova, raccolti in `carte/ombra.gd` e `carte/comando.gd`. Suoni mai ascoltati da una persona, online tra due PC NOT VERIFIED. Parlano con le voci del Cecchino e dell'Assalto.
+
 ### 2026-12-25 02:42 - Cinofilo col cane robot, Granatiere e cassa speciale (v0.79)
 - **Chi**: Luca + Claude (idee di Luca; numeri e dettagli scelti da Claude su sua delega, `docs/proposta-operatori.md`)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
