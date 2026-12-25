@@ -32,6 +32,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: numeri della voce 41 di `SOSPESI.md`; una partita online vera fra due computer
 - **Note/rischi**: chi ha una versione vecchia non entra nelle partite online della nuova. Le immagini delle due carte sono provvisorie, chieste a Nicholas in `AVVISI.md`
 
+### 2026-12-25 18:54 - Online: chi si rimette pari lo fa una volta sola (la build era ancora ferma)
+- **Chi**: Claude di Nicholas
+- **PR/commit**: caricato su `main`
+- **Cosa e cambiato**: quando le due copie online non sono piu uguali, la partita si rifa da capo in un attimo. Ogni tanto si rifaceva due volte: la scena vecchia, mentre spariva, rispondeva ancora con lo stato sbagliato. Adesso tace. Era anche il motivo per cui `prova_online_due` falliva a caso e il menu GIOCA non usciva nel launcher
+- **File/aree**: `prova-luca/partita/partita.gd` (tre righe), `prova-luca/tests/prova_online_due.gd` (controllo nuovo)
+- **Test**: `prova_online_due` cinque volte tutte OK, `prova_online` OK
+- **Da provare**: una partita vera da due case diverse (MANUAL TEST REQUIRED)
+- **Note/rischi**: con tante copie di Godot insieme sullo stesso computer una prova e caduta dentro il motore (`AudioServer::_mix_step`, signal 11): e una corsa rara dell'audio di Godot quando i fotogrammi non hanno limite, non del gioco. Se capita in una build, si rilancia
+
 ### 2026-12-25 18:39 - Riparata la build ferma dopo il menu GIOCA
 - **Chi**: Claude di Nicholas
 - **PR/commit**: caricato su `main`
