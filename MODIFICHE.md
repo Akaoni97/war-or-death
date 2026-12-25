@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 16:45 - Super mossa in prima fila e mana piu grande (v0.90)
+- **Chi**: Luca (richiesta) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: nella Sopravvivenza zombie il potere si chiama SUPER MOSSA e sta fra BENDA e FINE TURNO: si riempie col mana e si accende quando e pronto. Il mana e una barra larga sopra quei due tasti, con gemma e numero, la graffa su quello che si spende e in rosso quello che manca. La mano di carte e salita di poco, gli altri tasti si sono stretti verso destra. Regole e numeri uguali
+- **File/aree**: `interfaccia/{barra_mana,tasto_potere}.gd`, `partita/partita_mana.gd`
+- **Test**: `prova_mana_scena.gd` controlla ordine dei tasti e che niente si sovrapponga a mano piena; schermate guardate
+- **Da provare**: se la barra si legge bene mentre si gioca
+- **Note/rischi**: nessuno
+
 ### 2026-12-25 16:10 - Punti strategici in ogni mappa (v0.89)
 - **Chi**: Luca (idea) + Claude
 - **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
