@@ -25,13 +25,13 @@ void fragment() {
 	vec4 t = textureGrad(carne, uv * 3.1 + 0.31 * float(a1), ux * 3.1, uy * 3.1); vec2 p = vec2(0.0); float w2 = clamp((nr[a2] - 0.5) / 0.2071, 0.0, 1.0) * 0.5;
 	if (w2 > 0.02) { vec3 fu = eu_[a2]; vec3 fv = ev_[a2]; t = mix(t, textureGrad(carne, vec2(dot(op, fu), dot(op, fv)) * 3.1 + 0.31 * float(a2), vec2(dot(ax, fu), dot(ax, fv)) * 3.1, vec2(dot(ay, fu), dot(ay, fv)) * 3.1), w2); }   // dove la superficie gira le due vedute si fondono: niente cuciture
 	if (kind == 4.0) {   // pelle: lividi, vene, giallo dove e tesa
-		p = (textureGrad(rilievo, uv * 4.2, ux * 4.2, uy * 4.2).rg * 2.0 - 1.0) * 0.55;
+		p = (textureGrad(rilievo, uv * 4.2, ux * 4.2, uy * 4.2).rg * 2.0 - 1.0) * mix(0.30, 0.52, smoothstep(1.36, 1.50, op.y));
 		c = mix(c, c * vec3(0.66, 0.50, 0.68), smoothstep(0.48, 0.88, t.b) * 0.62); c = mix(c, c * vec3(1.12, 1.02, 0.70), smoothstep(0.50, 0.12, t.b) * 0.40);
 		c = mix(c, c * vec3(0.38, 0.30, 0.48), t.g * 0.62); c *= 0.80 + 0.40 * t.a; r += (t.a - 0.5) * 0.25; lucido = 0.40;
 	} else if (kind == 9.0) {   // muscolo: fibre, membrana chiara, bagnato
 		vec2 f = textureGrad(rilievo, uv * 4.0, ux * 4.0, uy * 4.0).ba * 2.0 - 1.0; p = f * 0.75; c *= 0.62 + 0.75 * t.a; c = mix(c, vec3(0.42, 0.24, 0.19), smoothstep(0.55, 0.95, abs(f.x)) * 0.30); r = 0.26; lucido = 0.60;
 	} else if (kind == 10.0) {   // capelli: ciocche per il lungo
-		float f = textureGrad(carne, uv * vec2(11.0, 1.3), ux * vec2(11.0, 1.3), uy * vec2(11.0, 1.3)).a; p.x = (f - 0.5) * 1.3; c *= 0.45 + 1.15 * f; r = 0.62; lucido = 0.22;
+		float f = textureGrad(carne, uv * vec2(31.0, 1.1), ux * vec2(31.0, 1.1), uy * vec2(31.0, 1.1)).a * 0.6 + textureGrad(carne, uv * vec2(8.0, 0.8) + 0.4, ux * vec2(8.0, 0.8), uy * vec2(8.0, 0.8)).a * 0.4; p.x = (f - 0.5) * 1.1; c *= 0.40 + 1.20 * f; r = 0.58; lucido = 0.20;
 	} else if (kind == 11.0) {   // carbone: placche nere, e sotto ancora la brace
 		vec4 g = textureGrad(carne, uv * 2.3 + 0.37, ux * 2.3, uy * 2.3); p = (textureGrad(rilievo, uv * 3.0, ux * 3.0, uy * 3.0).rg * 2.0 - 1.0) * 1.1;
 		float crepa = max(g.g, smoothstep(0.80, 0.97, g.r) * 0.55); float vivo = smoothstep(0.42, 0.85, g.b + 0.10 * sin(TIME * 1.7 + op.y * 9.0)); c *= 0.60 + 0.80 * t.a; c = mix(c, vec3(0.20, 0.17, 0.15), smoothstep(0.62, 0.95, t.a) * 0.35);

@@ -97,13 +97,13 @@ def noise(p,s):
     return r*2-1
 # ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra,7 luce tattica della squadra,8 cordura con le fettucce MOLLE
 class Sh:
-    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None;s.lista=None;s.sangue=None;s.vivo=.82;s.ombra=.06   # vivo: sotto questo coseno lo spigolo resta vivo; ombra: quanto buio puo diventare in fondo ai buchi; col puo essere una funzione dei punti; sangue: quanto ce n'e, da 0 a 1 (solo operatori/morto.gdshader); lista: (V,T) gia pronti, per scritte e scatole a spigolo vivo (cassa_armi.py)
+    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None;s.lista=None;s.sangue=None;s.vivo=.82;s.ombra=.06   # vivo: sotto questo coseno lo spigolo resta vivo; ombra: quanto buio puo diventare in fondo ai buchi; col puo essere una funzione dei punti; sangue: quanto ce n'e, da 0 a 1 (solo operatori/morto.gdshader); lista: (V,T) o (V,T,N) gia pronti, per scritte e scatole a spigolo vivo (cassa_armi.py)
 def ev(sd,p,ch=400000):
     return np.concatenate([sd(p[i:i+ch]) for i in range(0,len(p),ch)]) if len(p) else np.zeros(0,F)
 _SH=None;_Q=1.
 def _mesh(i):
     s=_SH[i]
-    if s.lista is not None: return s.lista
+    if s.lista is not None: return s.lista[:2]
     h=s.h*_Q;lo=s.sd.lo-2.5*h;hi=s.sd.hi+2.5*h
     n=np.ceil((hi-lo)/h).astype(int)+1
     while n.prod()>14e6: h*=1.12;n=np.ceil((hi-lo)/h).astype(int)+1
@@ -116,7 +116,7 @@ def _mesh(i):
 def _attr(a):
     i,V,T=a;s=_SH[i]
     if not len(V): return None
-    e=s.h*.6;g=np.stack([ev(s.sd,V+np.eye(3,dtype=F)[k]*e)-ev(s.sd,V-np.eye(3,dtype=F)[k]*e) for k in range(3)],1);N=g/(ln(g)[:,None]+1e-9)
+    e=s.h*.6;g=np.stack([ev(s.sd,V+np.eye(3,dtype=F)[k]*e)-ev(s.sd,V-np.eye(3,dtype=F)[k]*e) for k in range(3)],1);N=g/(ln(g)[:,None]+1e-9) if s.lista is None or len(s.lista)<3 else np.array(s.lista[2],F)
     e=.006;c=-6*ev(s.sd,V)
     for k in range(3):
         c=c+ev(s.sd,V+np.eye(3,dtype=F)[k]*e)+ev(s.sd,V-np.eye(3,dtype=F)[k]*e)
