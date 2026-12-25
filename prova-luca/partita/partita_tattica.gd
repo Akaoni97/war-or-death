@@ -9,7 +9,8 @@ const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom"
 const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro", p_lampione_m = "Lampione", p_frutta_m = "Banco della frutta",
 	p_bancarella_m = "Banco del mercato", p_serbatoio_m = "Serbatoio dell'acqua", p_mattoni_m = "Bancale di mattoni", p_frigo_rotto_m = "Frigorifero", p_moto_m = "Motorino", p_munizioni_m = "Casse di munizioni", p_carretto_m = "Carro",
 	p_cubicolo_m = "Postazione", p_ribaltata_m = "Scrivania ribaltata", p_bancone_m = "Bancone", p_banconeA_m = "Bancone", p_tavolo_m = "Tavolo riunioni", p_libreria_m = "Libreria", p_divano_m = "Divano", p_vaso_m = "Fioriera", p_schedario_m = "Schedario", p_fotocopiatrice_m = "Fotocopiatrice", p_distributore_m = "Distributore", p_scatoloni_m = "Scatoloni",
-	p_letto_m = "Letto", p_letto_giu_m = "Letto ribaltato", p_barella_m = "Barella", p_operatorio_m = "Tavolo operatorio", p_armadio_m = "Armadio dei farmaci", p_monitor_m = "Respiratore", p_farmaci_m = "Scaffale dei farmaci", p_banco_farmacia_m = "Banco della farmacia", p_accettazione_m = "Accettazione", p_sedie_m = "Sala d'attesa"}
+	p_letto_m = "Letto", p_letto_giu_m = "Letto ribaltato", p_barella_m = "Barella", p_operatorio_m = "Tavolo operatorio", p_armadio_m = "Armadio dei farmaci", p_monitor_m = "Respiratore", p_farmaci_m = "Scaffale dei farmaci", p_banco_farmacia_m = "Banco della farmacia", p_accettazione_m = "Accettazione", p_sedie_m = "Sala d'attesa",
+	p_corsiaA_m = "Corsia", p_corsiaB_m = "Corsia", p_corsiaC_m = "Corsia"}
 static var file := "user://opzioni.cfg"        # dove si ricorda la spiegazione gia letta; le prove lo cambiano
 var terreno := Terreno.new()
 var tasti: Array[Button] = []                  # guardia, sopprimi, benda
@@ -175,7 +176,7 @@ static func _dopo(events: Array[Dictionary], i: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for k in range(i + 1, events.size()):
 		if events[k].type in ATTACCHI: break
-		if events[k].type == "cover": out.append(events[k])
+		if events[k].type == "cover" and not events[k].get("domino", false): out.append(events[k])   # il domino viene dopo, uno alla volta
 	return out
 
 
@@ -244,8 +245,8 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
 		"cover":
 			var d := _centro(e)
-			if e in _crolli: _crolla(e)   # di solito e gia successo, durante i colpi
-			if e.giu: _fog(); _pop(d, "RIPARO DISTRUTTO", ROSSO)
+			if e in _crolli or e.get("domino", false): _crolla(e)   # di solito e gia successo, durante i colpi
+			if e.giu: _fog(); _pop(d, "CROLLA!" if e.has("cade") else "RIPARO DISTRUTTO", ROSSO)
 			else: _pop(d, "RIPARO %d/%d" % [e.colpi, Carte.RIPARO_REGGE], GIALLO)
 			await _aspetta(0.3)
 		"bleed":

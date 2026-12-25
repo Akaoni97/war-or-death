@@ -13,6 +13,8 @@ var barili: Dictionary[Vector2i, bool] = {}
 var rompibili: Dictionary[Vector2i, Dictionary] = {}
 ## Cosa c'e su una casella chiusa: casella -> nome del modello. Vale solo finche la casella e chiusa.
 var cose: Dictionary[Vector2i, String] = {}
+## Corsie: muri fatti di scaffali che si possono buttare giu, bordo -> {bordi: coppie di caselle, celle, nome, colpi}. Su piu bordi e sempre la stessa. Per tutto il resto sono muri.
+var corsie: Dictionary[Vector3i, Dictionary] = {}
 ## Quadri elettrici della mappa (vedi Quadri). Vuoto = luci fisse.
 var quadri: Array = []
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).
@@ -55,6 +57,15 @@ func add_crate(cell: Vector2i, nome := "") -> void:
 ## Muro sul bordo tra due celle adiacenti.
 func add_wall(a: Vector2i, b: Vector2i) -> void:
 	_walls[_edge(a, b)] = true
+
+
+func add_corsia(bordi: Array, nome: String) -> void:
+	var o := {bordi = bordi, celle = bordi.map(func(b: Array) -> Vector2i: return b[0]), nome = nome, colpi = 0}
+	for b: Array in bordi: add_wall(b[0], b[1]); corsie[_edge(b[0], b[1])] = o
+
+
+## La corsia che sta tra due caselle vicine. Vuoto = nessuna.
+func corsia(a: Vector2i, b: Vector2i) -> Dictionary: return corsie.get(_edge(a, b), {})
 
 
 func in_bounds(cell: Vector2i) -> bool:

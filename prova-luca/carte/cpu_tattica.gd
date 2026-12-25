@@ -27,7 +27,7 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _medica, _benda, _genio, _barile, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_medico, _medica, _benda, _genio, _crollo, _barile, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
@@ -62,6 +62,7 @@ func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary:
 
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
 	var v := super(b, u, c, foes, walk, ap_left)
+	if CpuFisica.in_bilico(b, c, foes): v -= 1.5
 	if _fuoco(b as BattagliaTattica, c): v -= 2.0 if (u as UnitaCarte).hp > 1 else 6.0
 	return v
 
@@ -121,6 +122,9 @@ func _punti(b: BattagliaTattica, zona: Array[Vector2i], danno: int, centro := Ba
 	for f: UnitaCarte in b.visible_enemies(team): if f.cell in zona: p += 5 if f.hp + f.scudo <= danno else 2
 	for x in b.living(team): if x.cell in zona: p -= 4
 	return p
+
+
+func _crollo(b: BattagliaTattica) -> Dictionary: return CpuFisica.fai_cadere(b, team, _tiro)
 
 
 func _barile(b: BattagliaTattica) -> Dictionary:
