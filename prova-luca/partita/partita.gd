@@ -816,7 +816,7 @@ func _draw_title() -> void:
 	Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 42) + 6, 62), 17, Stile.GRIGIO, 3)
 	# a chi tocca
 	if d.mio:
-		Stile.scrivi(title, Stile.PIANO, "TOCCA A", Vector2(244, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, "TUO TURNO", Vector2(322, 27), 17, Stile.AMBRA, 3)
+		Stile.scrivi(title, Stile.PIANO, "TUO TURNO", Vector2(244, 26), 16, Stile.KAKI, 3)
 		var chi: String = d.chi if d.chi != "" else "SCEGLI UN OPERATORE"; var corpo := 32
 		while Stile.largo(Stile.TITOLI, chi, corpo) > 216: corpo -= 1
 		Stile.scrivi(title, Stile.TITOLI, chi, Vector2(244, 58), corpo, Stile.AMBRA)
