@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.73 - 25/12/2026 - Armeria: si vede tutto
+
+- **Fucili lunghi**: nell'ARMERIA la camera si allarga da sola, così vedi interi il soldato e la canna.
+- **Dalla v0.72**: scegli tu l'arma di ogni operatore fra 22, sotto la sua figura in SCEGLI LA SQUADRA. Cambiano danno, mira, gittata, passo, sparo e ricarica.
+- Online: aggiornate il gioco tutti e due.
+
 ## v0.72 - 25/12/2026 - Ventidue armi
 
 - **Scegli con cosa combattere**: sotto ogni operatore c'è la sua arma. Cliccala e si apre l'ARMERIA, dove la provi.

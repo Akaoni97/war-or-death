@@ -23,7 +23,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 02:45 - Roster di armi (v0.72)
+### 2026-12-25 02:50 - ARMERIA: soldato e canna interi anche con le armi lunghe (v0.73)
+- **Chi**: Claude per Nicholas (difetto della v0.72, visto registrando il video).
+- **PR/commit**: branch `claude/armi`, unito su `main`.
+- **Cosa e cambiato**: con NIBBIO e AIRONE la camera della vetrina seguiva la canna e tagliava la faccia del soldato, con ORSO e MOLOSSO quasi. Ora si allarga quanto serve all'arma e li tiene dentro tutti e due, a riposo, in ricarica e mentre sparano. Le armi corte si vedono come prima.
+- **File/aree**: `interfaccia/scelta_arma.gd`, `tests/prova_armeria.gd` (nuovo controllo su tutte le armi di tutti i ruoli).
+- **Test**: tutte le prove automatiche OK. Guardate le foto di NIBBIO, AIRONE, GHEPPIO, ORSO, MUFLONE e CINGHIALE in ricarica, a riposo e allo sparo.
+- **Da provare**: niente di particolare.
+- **Note/rischi**: nessuno.
+
+### 2026-12-25 02:28 - Roster di armi (v0.72)
 - **Chi**: Claude per Nicholas ("fammi un roster di armi, ma senza problemi di licenze").
 - **PR/commit**: branch `claude/armi`, unito su `main`.
 - **Cosa e cambiato**: 22 armi in sei famiglie (5 pistole, 4 mitra, 5 fucili d'assalto, 3 a pompa, 3 di precisione, 2 mitragliatrici), con nomi di animali dei boschi. Forme disegnate da noi, nessun marchio, nessuna copia di un'arma vera; suoni nuovi tutti CC0. Sotto ogni operatore, in SCEGLI LA SQUADRA, c'e la sua arma: click e si apre l'ARMERIA, con il soldato che la impugna, i numeri a confronto con quella di serie e PROVALA. Cambiano danno, danno ai ripari, mira, gittata e passo; due sono silenziate e non svegliano nessuno. Ognuna ha il suo sparo e i suoi suoni di ricarica; revolver, doppietta e pompa si ricaricano con gesti loro, i fucili a pompa buttano cartucce rosse. L'avversario arriva con armi a caso, e col mouse si legge cosa imbraccia. Chi non sceglie gioca come prima.
