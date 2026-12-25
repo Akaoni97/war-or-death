@@ -200,6 +200,7 @@ func _ricompare(u: UnitaCarte, perche: String, ev: Array[Dictionary]) -> void:
 # --- il cane robot: ingombra come un soldato, i morti lo mordono solo se non hanno altro
 
 func _is_occupied(c: Vector2i) -> bool: return _c_e_il_cane(c) or super(c)
+func _urta(c: Vector2i, z: UnitaZombie, ev: Array[Dictionary]) -> void: if _c_e_il_cane(c): _ferisce_il_cane(Bestiario.TRAVOLTO, z.id, ev)   # il carrello del Carrellista
 
 
 ## Per i morti ingombra anche chi non vedono: gli girano intorno senza sapere perche.

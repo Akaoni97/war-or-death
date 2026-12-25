@@ -1,5 +1,5 @@
 class_name CpuOndate
-extends CpuOrda
+extends CpuRazze
 ## La testa dei morti nelle orde: come sempre, ma una radiosveglia che suona viene prima di tutto, tranne di chi hanno gia addosso.
 
 

@@ -283,7 +283,7 @@ func _risveglia(z: UnitaZombie) -> Array[Dictionary]:
 	if chi.is_empty(): return []
 	z.ap -= 1; z.pausa = Bestiario.RIALZA_PAUSA; var ev: Array[Dictionary] = []
 	for x in chi:
-		_togli_corpo(x); var n := _nuovo(x.tipo, x.cell); n.era = x.era; n.tasche = x.tasche; n.persona = x.persona; n.hp = mini(n.max_hp, Bestiario.RIALZA_VITA); n.meta = z.meta; n.ap = 0; n.fermo = true
+		_togli_corpo(x); var n := _nuovo(x.tipo, x.cell); n.era = x.era; n.tasche = x.tasche; n.persona = x.persona; n.smascherato = true; n.hp = mini(n.max_hp, Bestiario.RIALZA_VITA); n.meta = z.meta; n.ap = 0; n.fermo = true
 		ev.append({type = "risen", unit = z.id, da = x.id, nuovo = n.id, to = x.cell, seen_by = [0, 1]})
 	ev.append_array(_refresh_sight()); return ev
 
