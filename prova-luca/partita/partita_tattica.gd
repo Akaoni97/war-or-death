@@ -5,7 +5,7 @@ extends "res://partita/partita_carte.gd"
 const ROSSO := Color(1, 0.3, 0.2)
 const GIALLO := Color(1, 0.8, 0.35)
 const AZZURRO := Color(0.6, 0.85, 1)
-const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover", "camera", "camera_take", "camera_shot", "camera_down", "medica", "quadro", "knife", "alarm", "react", "reacted", "prosegue", "push"]
+const NUOVE := ["trap", "found", "disarm", "guard", "suppress", "barrel", "boom", "force", "broken", "bleed", "bandage", "noise", "loot", "weapon", "armed", "cover", "camera", "camera_take", "camera_shot", "camera_down", "medica", "quadro", "knife", "alarm", "react", "reacted", "prosegue", "push", "prende", "spento", "scia", "vampa", "allaga", "scossa"]
 const RIPARI := {p_cassa_m = "Cassa di legno", p_pallet_m = "Bancale di sacchi", p_scrivania_m = "Scrivania", p_server_m = "Armadio server", p_scaffale_m = "Scaffale", p_faro_m = "Faro", p_lampione_m = "Lampione", p_frutta_m = "Banco della frutta",
 	p_bancarella_m = "Banco del mercato", p_serbatoio_m = "Serbatoio dell'acqua", p_mattoni_m = "Bancale di mattoni", p_frigo_rotto_m = "Frigorifero", p_moto_m = "Motorino", p_munizioni_m = "Casse di munizioni", p_carretto_m = "Carro",
 	p_cubicolo_m = "Postazione", p_ribaltata_m = "Scrivania ribaltata", p_bancone_m = "Bancone", p_banconeA_m = "Bancone", p_tavolo_m = "Tavolo riunioni", p_libreria_m = "Libreria", p_divano_m = "Divano", p_vaso_m = "Fioriera", p_schedario_m = "Schedario", p_fotocopiatrice_m = "Fotocopiatrice", p_distributore_m = "Distributore", p_scatoloni_m = "Scatoloni",
@@ -145,7 +145,7 @@ func _perde(id: int) -> bool: return (battle.get_unit(id) as UnitaCarte).sangue 
 ## Il fuoco brucia e basta. L'emorragia gocciola ai piedi.
 func _sanguina(e: Dictionary) -> void:
 	match e.get("causa", ""):
-		"fuoco": pass
+		"fuoco", "vampata", "scossa": pass
 		"sangue": sangue.gocciola(pieces[e.unit].position, _chi_vede(e.unit))
 		_: super(e)
 
@@ -164,7 +164,7 @@ func _play(events: Array[Dictionary]) -> void:
 			if e.type == "shot": await _prima_del_colpo(e)
 			if g != game: return
 			if e.get("trapassa", false) and viewer in e.seen_by and pieces[e.unit].visible: _pop(pieces[e.unit].position + Vector3(0, 0.35, 0), "TRAPASSATO", GIALLO)
-			if e.type == "hurt" and e.has("causa") and viewer in e.seen_by and pieces[e.unit].visible: _pop(pieces[e.unit].position + Vector3(0, 0.35, 0), "EMORRAGIA" if e.causa == "sangue" else "FUOCO", Color(1, 0.55, 0.3))
+			if e.type == "hurt" and e.has("causa") and viewer in e.seen_by and pieces[e.unit].visible: _pop(pieces[e.unit].position + Vector3(0, 0.35, 0), _causa(e).get_slice(" -%d" % (e.damage + e.absorbed), 0), Color(1, 0.55, 0.3))
 			await super([e] as Array[Dictionary])
 		if g != game: return
 		if e.type in NUOVE or e.type in ["card", "turn", "eliminated"]: _terreno()
@@ -381,6 +381,7 @@ func _refresh() -> void:
 		"loot": info.text = "PRENDI UNA CARTA DALLO ZAINO: 1 azione"
 		"force": info.text = "SFONDA LA BARRICATA: %d azioni" % Carte.SFONDA_COSTO
 		"barrel":
+			if a.has("come"): return   # la benzina a terra: partita_elementi.gd
 			info.text = "SPARA AL BARILE: %d%%, %d danni in 3x3, amici compresi" % [b.tiro_barile(u, hover).chance, Carte.BARILE_DANNO]
 			var m := _segni_base(); for c in b.area_granata(hover): m[c] = 4
 			map.set_marks(m)

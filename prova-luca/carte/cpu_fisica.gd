@@ -17,6 +17,8 @@ static func spinta(b: Battle, team: int, centro: Vector2i, danno: int) -> int:
 		p += _vale(male, resta, x.team == team)
 		if e.esito == "soldato": var y := f.units[e.contro] as UnitaCarte; p += _vale(e.danno, y.hp + y.scudo, y.team == team)
 	for o in _alti(f.board, zona): p += schiaccia(f, team, o, centro, danno, zona, chi)
+	for c: Vector2i in f.prevista(zona).scossa:
+		if chi.has(c): var x := f.units[chi[c]] as UnitaCarte; var vita := x.hp + x.scudo - (danno if c in zona else 0); if vita > 0: p += _vale(Corrente.DANNO, vita, x.team == team)
 	return p
 
 
@@ -61,6 +63,36 @@ static func in_bilico(b: Battle, c: Vector2i, nemici: Array[Unit]) -> bool:
 		var o: Dictionary = f.board.rompibili.get(c + d, f.board.corsia(c, c + d))
 		if not o.is_empty() and o.colpi >= Carte.RIPARO_REGGE - 1 and Crolli.alto(o) and nemici.any(func(n: Unit) -> bool: return c in Crolli.caduta(f.board, o, n.cell).get("celle", [])): return true
 	return false
+
+
+## Fermarsi li costa qualcosa: accanto a quello che brucia, o sulla benzina con un nemico in vista.
+static func scomodo(b: Battle, c: Vector2i, nemici: Array[Unit]) -> float:
+	var f := b as BattagliaFisica
+	if f == null: return 0.0
+	return (1.5 if not f.incendi.is_empty() and f.scotta(c) else 0.0) + (1.5 if not nemici.is_empty() and not f.bucati.is_empty() and f.scia_di(c) != BattagliaTattica.NESSUNA else 0.0)
+
+
+## Accende una scia con sopra un nemico, o vicina al suo barile. Se c'e un compagno che puo accenderla, prima la fa colare.
+## punti: CpuTattica._punti. ha_tiro: CpuTattica._ha_tiro.
+static func benzina(b: BattagliaTattica, team: int, punti: Callable, ha_tiro: Callable) -> Dictionary:
+	var f := b as BattagliaFisica
+	if f == null: return {}
+	for u: UnitaCarte in f.living(team):
+		if u.has_shot or u.ap < 1: continue
+		for k in f.bucati:
+			if f.bucati[k].is_empty() or _incendia(f, k, f.bucati[k], punti) < (4 if ha_tiro.call(b, u) else 2): continue
+			for c: Vector2i in f.bucati[k]: if not f.tiro_scia(u, c).is_empty(): return {type = "barrel", unit = u.id, to = c, come = "scia"}
+		for k in f.board.barili:
+			var celle := f.bucabile(u, k)
+			if celle.is_empty(): continue
+			var v := _incendia(f, k, celle, punti)
+			if v < 6 or v <= 2 * punti.call(b, f.area_granata(k), Carte.BARILE_DANNO, k): continue   # due colpi da segnare invece di uno
+			if f.living(team).any(func(x: UnitaCarte) -> bool: return x != u and x.ap > 0 and not x.has_shot and celle.any(func(c: Vector2i) -> bool: return c != x.cell and f._a_tiro(x, c))): return {type = "barrel", unit = u.id, to = k, come = "buca"}
+	return {}
+
+
+static func _incendia(f: BattagliaFisica, k: Vector2i, celle: Array, punti: Callable) -> int:
+	var scia: Array[Vector2i] = []; scia.assign(celle); return punti.call(f, scia, Carte.MOLOTOV_DANNO) + (punti.call(f, f.area_granata(k), Carte.BARILE_DANNO, k) if f.board.barili.has(k) else 0)
 
 
 static func _vale(danno: int, vita: int, amico: bool) -> int:

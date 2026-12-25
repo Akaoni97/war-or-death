@@ -17,7 +17,7 @@ static func alto(o: Dictionary) -> bool: return CADE and LUNGHE.has(o.nome) and 
 
 ## Da che parte va giu e cosa prende. Non cambia niente.
 ## da: da dove arriva il colpo. spinto: per il domino, la parte e gia decisa.
-## Restituisce {verso, celle, urta}. urta: le altre cose alte che si porta dietro. Senza celle si sbriciola sul posto; vuoto = resta in piedi.
+## Restituisce {verso, celle, urta, barili}. urta: le altre cose alte che si porta dietro. barili: quelli che schiaccia. Senza celle si sbriciola sul posto; vuoto = resta in piedi.
 static func caduta(b: Board, o: Dictionary, da: Vector2i, spinto := Vector2i.ZERO) -> Dictionary:
 	if not alto(o): return {}
 	var versi := _versi(o, da)
@@ -58,7 +58,7 @@ static func caselle(o: Dictionary) -> Array:
 
 
 static func _prova(b: Board, o: Dictionary, v: Vector2i) -> Dictionary:
-	var out := {verso = v, celle = [] as Array[Vector2i], urta = []}
+	var out := {verso = v, celle = [] as Array[Vector2i], urta = [], barili = []}
 	for q in _base(o, v):
 		var c := q
 		for i in LUNGHE[o.nome]:
@@ -70,6 +70,7 @@ static func _prova(b: Board, o: Dictionary, v: Vector2i) -> Dictionary:
 				break
 			if absi(b.quota(n) - b.quota(c)) > 1: break
 			if b.is_crate(n):
+				if b.barili.has(n) and n not in out.barili: out.barili.append(n)
 				if b.rompibili.has(n) and alto(b.rompibili[n]) and b.rompibili[n] not in out.urta: out.urta.append(b.rompibili[n])
 				break
 			out.celle.append(n); c = n

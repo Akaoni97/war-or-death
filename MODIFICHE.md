@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 03:22 - Fuoco vivo, benzina, acqua e corrente (v0.78)
+- **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md` §4 e §5)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: terza e ultima parte della fisica che conta. Legno, cartone e stoffa accanto alle fiamme prendono fuoco a fine round, fanno fumo e finiscono in cenere. Cliccando un barile si sceglie se farlo saltare o bucarlo: bucato lascia una scia di benzina da accendere. Frigoriferi, distributori e serbatoi colpiti allagano il pavimento; quello che e elettrico, se si rompe accanto all'acqua, da la scossa. Pozze, benzina, scariche e fiamme sugli oggetti si vedono e si sentono, e l'anteprima dice dove arrivano.
+- **File/aree**: nuovi `carte/{incendio,corrente,battaglia_elementi}.gd`, `partita/partita_elementi.gd`, `effetti/liquidi.{gd,gdshader}`, `strumenti/suoni_elementi.py`, `audio/effetti/el_*.ogg`, `tests/prova_elementi.gd`, `tests/prova_elementi_scena.gd`. `BattagliaFisica` ora estende `BattagliaElementi`, `partita_fisica.gd` estende `partita_elementi.gd`. Poche righe in `carte/{battaglia_fisica,crolli,tavola_carte,cpu_fisica,cpu_tattica,reazione}.gd`, `mappe/{board,mappa_ospedale}.gd`, `partita/{partita_fisica,partita_tattica,cronaca}.gd`
+- **Test**: tutte le prove automatiche, comprese le due nuove. `prova_tattica_schermo` ora clicca anche FAI SALTARE, perche il barile chiede cosa fare. 600 partite del computer, 100 per mappa: chi comincia vince il 51% (tra 46 e 56 a seconda della mappa, margine 10), 10,2 round, la fisica fa il 3,2% dei danni.
+- **Da provare**: se la scelta sul barile rallenta; se il fuoco si allarga abbastanza; i suoni nuovi a orecchio; online tra due computer veri.
+- **Note/rischi**: online la v0.77 e la v0.78 non si collegano. Il computer usa la benzina di rado. Un oggetto prende fuoco, o qualcosa si allaga, una partita su quattro. Le righe per COME SI GIOCA mancano finche `interfaccia/menu.gd` e occupato.
+
 ### 2026-12-25 03:40 - Crolli e corsie del Supermercato (v0.77)
 - **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

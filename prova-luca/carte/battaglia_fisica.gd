@@ -1,5 +1,5 @@
 class_name BattagliaFisica
-extends BattagliaTelecamera
+extends BattagliaElementi
 ## LA FISICA CHE CONTA (idee di Luca, 25/12/2026, docs/proposta-fisica.md), sopra alle altre regole. I numeri sono in Traiettoria, Urto e Materiali.
 ## Decidono i dadi e la mappa, qui. I pezzi che volano sono solo la messa in scena.
 ## La Sopravvivenza zombie non passa di qui.
@@ -61,7 +61,7 @@ func _prosegue(u: Unit, t: Unit, ev: Array[Dictionary]) -> void:
 					if _rng.randi_range(1, 100) > Traiettoria.PERCENTO: continue
 					e.fine = "soldato"; e.chi = x.id; _accorcia(e, p.cella); _ferito(x, Traiettoria.DANNO, {vagante = true}, ev); return
 			"rimbalzo", "riparo", "solido":
-				_quadro_colpito(u, p.cella, Vector2i.ZERO, e, ev)
+				_quadro_colpito(u, p.cella, Vector2i.ZERO, e, ev); _tocca_fissa(p.cella, false)
 				if board.rompibili.has(p.cella): var o: Dictionary = board.rompibili[p.cella]; o.colpi += 1; ev.append(_cede(o, t.cell, o.colpi >= Carte.RIPARO_REGGE))
 			"muro":
 				_quadro_colpito(u, p.cella, p.verso, e, ev)
@@ -84,7 +84,7 @@ func _accorcia(e: Dictionary, c: Vector2i) -> void:
 func _quadro_colpito(u: Unit, c: Vector2i, verso: Vector2i, e: Dictionary, ev: Array[Dictionary]) -> void:
 	for i in board.quadri.size():
 		if board.quadri[i].cella != c or board.quadri[i].su != verso or _tav().spenti.has(i): continue
-		e.fine = "quadro"; ev.append({type = "quadro", unit = u.id, to = c, quale = i, acceso = _tav().gira_quadro(i), colpito = true, seen_by = [0, 1]}); ev.append_array(_refresh_sight())
+		e.fine = "quadro"; _scariche.append([c, NESSUNA]); ev.append({type = "quadro", unit = u.id, to = c, quale = i, acceso = _tav().gira_quadro(i), colpito = true, seen_by = [0, 1]}); ev.append_array(_refresh_sight())
 
 
 func _ferito(x: UnitaCarte, danno: int, altro: Dictionary, ev: Array[Dictionary]) -> void:
@@ -144,7 +144,7 @@ func _cede(o: Dictionary, da: Vector2i, giu: bool) -> Dictionary:
 
 
 ## Anche il fuoco di soppressione rovina i ripari.
-func _applica(a: Dictionary) -> Array[Dictionary]: var ev := super(a); _crollano(ev); return ev
+func _applica(a: Dictionary) -> Array[Dictionary]: var ev := super(a); _crollano(ev); _elementi(ev); return ev
 
 
 func _crollano(ev: Array[Dictionary]) -> void:
@@ -159,6 +159,7 @@ func _crollano(ev: Array[Dictionary]) -> void:
 			ev.append_array(_refresh_sight())
 			for t in 2: if camere[t].get("cella", NESSUNA) in c.celle: _rompi(t, ev)
 			for x: UnitaCarte in units: if x.cell in c.celle and (x.is_alive() or x.a_terra > 0): _sotto(x, e.a_piedi, ev)
+		for q: Vector2i in c.barili: _versa(q, q + c.verso * 9, ev)   # schiacciato: perde benzina
 		for o: Dictionary in c.urta:   # il domino: dalla stessa parte
 			if (board.corsia(o.bordi[0][0], o.bordi[0][1]) if o.has("bordi") else board.rompibili.get(o.celle[0], {})) != o or Crolli.caduta(board, o, p.da, c.verso).is_empty(): continue
 			var g := _cede(o, p.da, true); g.domino = true; ev.append(g); _pendono[-1].spinto = c.verso
