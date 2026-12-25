@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.98 - 26/12/2026 - Le schermate delle modalità, in 3D
+
+- **GIOCA, DeathMatch, Zombie, Cooperativa e Incursione** rifatte: pannelli di metallo che si inclinano col mouse, come la radio.
+- Dentro ci sono **soldati e morti veri**: respirano, ricaricano, si guardano intorno.
+- I tasti si accendono, si premono e ognuno ha il suo suono. Vanno anche con **frecce, Invio ed Esc**.
+
 ## v0.97 - 25/12/2026 - Le carte Torretta e Adrenalina
 
 - **Torretta** e **Adrenalina** hanno la loro illustrazione, nello stile delle altre carte. Prima c'era una sagoma provvisoria.

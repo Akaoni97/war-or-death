@@ -1,5 +1,5 @@
 extends SceneTree
-# gruppi.gd -- cartella [nomi] : gruppi su fondo trasparente per gli esempi dei menu
+# schermate_menu_gente.gd -- cartella [nomi] : soldati e morti veri su fondo trasparente, per i riquadri di GIOCA (interfaccia/schermate/immagini/gente_*.webp, alti 760). Serve uno schermo, anche finto (xvfb-run).
 const T := Zombie.Tipo
 const R := Unit.Role
 var g: Node; var v: SubViewport; var cam: Camera3D; var luci: Array = []

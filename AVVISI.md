@@ -105,3 +105,11 @@ Dalla v0.72 la `config` della partita online porta anche `armi`, accanto a `squa
 - **Comando nuovo per un operatore = va aggiunto anche a `ONLINE_AZIONI` in `partita/partita.gd`**: `tests/prova_online_due.gd` si ferma se manca. Quella prova dura mezzo minuto e gioca 60 mosse per modalita.
 - Per chi lavora agli zombie: in `partita_zombie.gd` ho cambiato solo `_rombo`, che ora non disegna fuori schermo (ogni tanto scriveva "Invalid polygon data" in console). Lo scrive ancora `_colpo`, chiamato da `_segno_posto` in `partita_bottino.gd`: la causa sembra la stessa, basta la stessa riga di controllo. Non si vede niente, i file sono vostri e non li ho toccati.
 - **v0.87, Supermercato e Ospedale**: primo turno di una sola azione a soldato per tutte e due le squadre, e una carta in piu a testa a chi comincia (Nicholas ha scelto di pareggiarle). La Sopravvivenza zombie non cambia. Per giocare online aggiornate tutti e due.
+
+## 26/12/2026 - per Luca e i suoi Claude - da Nicholas (con Claude): le schermate nuove delle modalita (v0.98)
+- **Fuori**: GIOCA, DeathMatch, Zombie, Cooperativa e Incursione sono pannelli di metallo in 3D, scelti da Nicholas sugli esempi. La radio non e stata toccata.
+- **`interfaccia/menu.gd` resta il padrone** di tasti, testi e percorsi, e non l'ho modificato. `interfaccia/menu_schermate.gd` legge i `_button` messi in `_show_*` e li mostra sul metallo: basta continuare a lavorare li.
+- **Estrazione**: schermata e quinto riquadro sono gia pronti. Appena in `_show_gioca` c'e il bottone "Estrazione" e `_open_panel` usa il tema "estrazione", compaiono da soli. Le tessere di `tessera_modalita.gd` in GIOCA non servono piu; il file l'ho lasciato, e di chi l'ha fatto.
+- **Incursione**: quando il tasto "in preparazione" diventa quello vero, la schermata lo segue da sola. "Scegli la squadra" ha gia nome e spiegazione.
+- **Se cambia il numero dei tasti** di una modalita, si vede il pannello di prima, con tutti i tasti: niente si rompe. Nome e spiegazione di un tasto nuovo: tabella `NOMI` in `interfaccia/schermate/schermata.gd`.
+- Il v0.98 l'ho preso io perche esco prima: chi esce dopo parte da v0.99.
