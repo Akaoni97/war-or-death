@@ -600,7 +600,7 @@ func _scoppiato() -> void: pass
 func _pop(p: Vector3, s: String, c: Color) -> void:
 	if decisivo.attivo: return   # al rallentatore parlano le sue scritte
 	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)
-	var tw := l.create_tween(); tw.tween_property(l, "position:y", 2.4, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
+	var tw := l.create_tween(); tw.tween_property(l, "position:y", l.position.y + 0.7, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
 
 func _finish() -> void:
 	busy = true; _refresh()

@@ -18,7 +18,7 @@ const TIPI := {
 	Tipo.CORAZZATO: {nome = "Corazzato", vita = 3, passo = 2, morso = 2, baccano = true, dice = "davanti lo scudo para 1 danno: prendilo di fianco o col coltello"},
 	Tipo.MACELLAIO: {nome = "Macellaio", vita = 6, passo = 2, morso = 3, baccano = true, boss = true, dice = "ti aggancia da lontano e ti tira a sé. Poi mannaia"},
 	Tipo.VEDOVA: {nome = "Vedova", vita = 6, passo = 2, morso = 2, baccano = false, boss = true, dice = "rialza i cadaveri che nessuno ha frugato"},
-	Tipo.CARRELLISTA: {nome = "Carrellista", vita = 3, passo = 3, morso = 1, baccano = true, dice = "se ti ha in linea prende la rincorsa e al turno dopo ti travolge: spostati di lato. Contro un muro resta stordito"},
+	Tipo.CARRELLISTA: {nome = "Carrellista", vita = 3, passo = 3, morso = 1, baccano = true, dice = "se ti ha in linea prende la rincorsa e al turno dopo ti travolge: spostati di lato. Se sbatte resta stordito"},
 	Tipo.FINTO: {nome = "Finto morto", vita = 3, passo = 2, morso = 2, baccano = false, dice = "cade e fa finta: chi lo fruga ci rimette le gambe. Prima una coltellata"},   # finche non si scopre si vede un Vagante (UnitaZombie.aspetto): stessi numeri
 	Tipo.BRUCIATO: {nome = "Bruciato", vita = 5, passo = 3, morso = 1, baccano = true, dice = "lascia fuoco dove passa e addosso a chi morde. Perde 1 vita a turno: a volte conviene scappare"}}
 

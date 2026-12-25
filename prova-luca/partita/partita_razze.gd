@@ -205,7 +205,7 @@ func _alle_gambe(e: Dictionary) -> void:
 	if g != game: return
 	var dir := (t.position - Mappa.at(e.to)).normalized(); _suona("morso", t.position, 1.0); rig.scossa(0.35); if e.damage > 0: sangue.colpo(t.position + Vector3(0, 0.28, 0), dir, "leggera", 1.0, e.damage / 3.0, true, _chi_vede(e.target))
 	_prende(e, dir); _pop(t.position + Vector3(0, 0.45, 0), "PRESO PER LE GAMBE", MARCIO)
-	if not _detto("finto_spiegato"): _avvisa("Faceva finto. Prima di frugare guardate se respira, o una coltellata (K) per essere sicuri")
+	if not _detto("finto_spiegato"): _avvisa("Faceva finta! Prima di frugare guardate se respira, o una coltellata (K) per essere sicuri")
 	await _aspetta(0.9)
 	if g == game and t.hp > 0: t.rest(map.board)
 
