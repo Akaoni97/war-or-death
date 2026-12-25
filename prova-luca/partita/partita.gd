@@ -601,10 +601,16 @@ func _dopo_il_colpo(e: Dictionary, a: Pedina, b: Pedina) -> void:
 func _arriva(_i: int, _n: int, _e: Dictionary) -> void: pass
 func _scoppiato() -> void: pass
 
+const SCRITTA_ALTA := 0.7   # quanto una scritta sta sopra l'altra
+var _scritte_vive: Array[Label3D] = []   # le scritte in volo sulle teste
+
 func _pop(p: Vector3, s: String, c: Color) -> void:
 	if decisivo.attivo: return   # al rallentatore parlano le sue scritte
-	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)
-	var tw := l.create_tween(); tw.tween_property(l, "position:y", l.position.y + 0.7, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
+	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0)
+	for q in _scritte_vive:   # due sulla stessa testa si impilano: si devono leggere tutte e due
+		if absf(q.position.x - l.position.x) < 0.5 and absf(q.position.z - l.position.z) < 0.5 and absf(q.position.y - l.position.y) < SCRITTA_ALTA: l.position.y = q.position.y + SCRITTA_ALTA
+	_scritte_vive.append(l); add_child(l)
+	var tw := l.create_tween(); tw.tween_property(l, "position:y", l.position.y + 0.7, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(func() -> void: _scritte_vive.erase(l); l.queue_free())
 
 func _finish() -> void:
 	busy = true; _refresh()
