@@ -7,7 +7,6 @@ extends ColorRect
 signal pronta
 signal indietro
 
-## Quello che contro i morti non sanno ancora fare.
 const COLONNE := 10
 const CASELLE := 20            # la griglia mostra almeno questi posti: quelli vuoti aspettano operatori nuovi
 const GRANDE := Vector2(138, 195)     # l'immagine di chi e in squadra

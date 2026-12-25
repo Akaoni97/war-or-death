@@ -23,6 +23,19 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 14:28 - Mana di squadra contro i morti (v0.86)
+- **Chi**: Luca (idea, presa da Demeo) + Claude
+- **PR/commit**: su `main` da `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**:
+  - nella Sopravvivenza zombie c'e una barra di mana in comune: parte da 0, sale di 3 a round, tiene 12. Ogni operatore ha un potere suo sul tasto T, con le cariche gia piene: granata, incendiaria, torretta, cane robot, cura di gruppo, spallata, colpo che trapassa, sparizione, ordine, radiosveglia
+  - si puo scartare una carta per 2 mana (linguetta SCARTA sotto la carta). Le cariche si ritrovano nei rifornimenti e ogni tanto frugando
+  - Cinofilo, Granatiere, Ombra e Comandante contro i morti non sono piu soldati comuni
+  - le orde dalla terza in poi hanno qualche morto in piu, per compensare
+- **File/aree**: nuovi `carte/mana.gd` (tutti i numeri), `carte/battaglia_mana.gd`, `partita/partita_mana.gd`, `interfaccia/barra_mana.gd`, `interfaccia/icone_poteri.gd` e icone, `effetti/poteri_vista.gd`; ritocchi a `carte/ondate.gd`, `carte/cpu_superstite.gd`, `carte/cpu_ondate.gd`, `partita/cronaca.gd`, `partita/partita_zombie.tscn`, `interfaccia/selezione_squadra.gd`
+- **Test**: 77 prove su 77 piu quella dei comandi, due nuove (`prova_mana`, `prova_mana_scena`). 27 notti giocate dal computer: 7,7 orde in media, 26% di fughe, nessuna mossa rifiutata. Prima dei poteri: 7,1 orde e 14%
+- **Da provare**: Luca: se il mana sale troppo piano o troppo in fretta, e se le orde piu piene pesano. Numeri nella voce 36 di `SOSPESI.md`
+- **Note/rischi**: il computer usa poco cura, sparizione e spallata, quindi la misura vale poco per quelle. Regole scritte in `prova-luca/MORTI.md`. Per il lavoro sul bottino: `BattagliaMana` estende `BattagliaOndate` e `partita_mana.gd` estende `partita_ondate.gd`, vanno messi in fila con i vostri
+
 ### 2026-12-25 14:12 - Armi nelle casse, cassa nuova e online che non si blocca (v0.85)
 - **Chi**: Nicholas (idea e scelta) + Claude
 - **PR/commit**: su `main` da `claude/armi`
