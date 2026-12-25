@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 18:20 - Prop Blender per Incursione e Magazzino
+- **Chi**: Luca (richiesta) + Morpheus
+- **PR/commit**: branch `morpheus/prop-incursione-blender`
+- **Cosa e cambiato**: primo pacchetto di prop low-poly fatti con Blender headless, per stanze crude e loot con senso: cassa munizioni, cesta di frutta (vita), scaffale con scatole, armadietto con croce rossa e porta da sfondare. Scala una casella, origine a terra. Prototipo non ancora integrato nella partita
+- **File/aree**: nuovi `prova-luca/mappe/modelli/prop_incursione/` (.gltf + README), `prova-luca/strumenti/prop_incursione_blender.py`, `prova-luca/tests/prova_prop_incursione.gd`
+- **Test**: Blender 5.3.1 headless, export GLB/glTF e render guardato; Godot 4.8 headless import OK e `prova_prop_incursione` VERIFICA PROP INCURSIONE OK (mesh, base a terra, scala)
+- **Da provare**: aspetto dei prop in mappa quando si agganciano a Incursione (MANUAL TEST REQUIRED)
+- **Note/rischi**: materiali semplici senza texture, da sporcare in stile Magazzino al momento dell'integrazione; aggancio in partita quando i file partita prenotati si liberano
+
 ### 2026-12-25 19:10 - La mappa sul tavolo di guerra e placche ripulite (v0.93)
 - **Chi**: Luca (richiesta: controllare i lavori e migliorare la grafica senza stravolgere) + Claude
 - **PR/commit**: PR da `claude/amazing-edison-mypmc6`
