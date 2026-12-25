@@ -1,12 +1,12 @@
 extends "res://partita/partita_bottino.gd"
 ## IL MANA DI SQUADRA nella Sopravvivenza zombie (Luca, 25/12/2026), la schermata: barra, tasto del potere (T), carte da scartare, cane robot.
-## Regole: BattagliaMana, numeri: Mana. Barra: BarraMana, stemmi: IconePoteri, effetti: PoteriVista.
+## Regole: BattagliaMana, numeri: Mana. Barra: BarraMana, tasto SUPER MOSSA: TastoPotere, stemmi: IconePoteri, effetti: PoteriVista.
 
 const P := Mana.Potere
 const LUCE := BarraMana.LUCE
 const MIEI := ["potere", "mana", "riappare", "cane_va", "cane_morde", "cane_ferito", "cane_via"]
 var barra_mana := BarraMana.new()
-var potere_btn := Button.new()
+var potere_btn := TastoPotere.new()
 var scarta_btn: Array[Button] = []
 var poteri := PoteriVista.new()
 var mira_potere := false           # il potere scelto aspetta una casella
@@ -198,9 +198,17 @@ func _allinea() -> void:
 
 # --- interfaccia
 
+const SOPRA := 53.0                # la mano sale: sotto c'e la barra del mana
+
+
+## Da destra: FINE TURNO, SUPER MOSSA, BENDA e gli altri (scelta di Luca). I tasti delle file sopra si stringono verso destra, accanto alle carte.
+func _posto_tasto(da: int) -> Rect2: var r := super(2 if da == 5 else da); r.position.x -= TastoPotere.MISURA.x + 4; return r
+func _disponi() -> void: super(); for b in mano: b.posto.position.y -= SOPRA; b.disponi()
+
 func _build_ui() -> void:
-	super(); _place(barra_mana, 0, 1, Rect2(686, -236, BarraMana.MISURA.x, BarraMana.MISURA.y)); barra_mana.guardata.connect(_spiega_barra); barra_mana.mouse_exited.connect(_refresh)
-	potere_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _bottone(potere_btn, _posto_tasto(5), _premi_potere, _disegna_potere, _spiega_potere)
+	super(); _place(barra_mana, 1, 1, Rect2(-18 - BarraMana.MISURA.x, -91 - BarraMana.MISURA.y, BarraMana.MISURA.x, BarraMana.MISURA.y)); barra_mana.guardata.connect(_spiega_barra); barra_mana.mouse_exited.connect(_refresh)
+	potere_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _bottone(potere_btn, Rect2(-262 - TastoPotere.MISURA.x, -86, TastoPotere.MISURA.x, TastoPotere.MISURA.y), _premi_potere, func() -> void: pass, _spiega_potere)
+	stato_mano.offset_top -= SOPRA; stato_mano.offset_bottom -= SOPRA
 	for i in Carte.MANO_MASSIMA: var b := Button.new(); scarta_btn.append(b); _bottone(b, Rect2(0, 0, 96, 20), _butta.bind(i), _disegna_scarta.bind(i), _spiega_scarta); b.visible = false
 	ui.move_child(cover, -1)
 
@@ -211,16 +219,7 @@ func _spiega_scarta() -> void: _dice_nota("SCARTA: butta la carta, +%d di mana a
 
 func _spiega_potere() -> void:
 	if _q() < 0: return
-	var v: Dictionary = Mana.ELENCO[_q()]; _dice_nota("%s: %s. %d mana, 1 azione, ne ha %d" % [v.nome.to_upper(), v.dice, v.mana, _bm().cariche[selected]])
-
-
-## Stemma, nome, prezzo e cariche. Spento quando manca qualcosa, ma si puo premere: dice cosa.
-func _disegna_potere() -> void:
-	if _bm() == null or _scelto() == null or not _bm().cariche.has(selected): return
-	var b := potere_btn; var q := Mana.di(_scelto().role); var v: Dictionary = Mana.ELENCO[q]; var c: Color = IconePoteri.COLORI[q]; var si := _my_turn() and _bm().manca(_scelto()) == ""; var n: int = _bm().cariche[selected]; var tinta := Stile.CHIARO if si else Color(0.55, 0.57, 0.60)
-	Stile.fascia(b, Rect2(Vector2.ZERO, b.size), c if si else Color(0.3, 0.32, 0.35), 12.0, Stile.FONDO.lerp(Color(c, 1), 0.30 if mira_potere else (0.18 if b.is_hovered() else 0.08)) if si or b.is_hovered() else Stile.FONDO)
-	b.draw_texture_rect(IconePoteri.di(q), Rect2(5, 10, 34, 34), false, Color(1, 1, 1, 1.0 if si else 0.45)); Stile.centro(b, Stile.TITOLI, v.corto, Vector2(76, 25), 14 if v.corto.length() < 8 else 12, tinta)
-	Stile.scrivi(b, Stile.PIANO, "T", Vector2(48, 44), 12, Color(c, 0.95) if si else tinta, 3); Stile.scrivi(b, Stile.PIANO, "%d MANA" % v.mana, Vector2(61, 44), 12, LUCE if _bm().mana >= v.mana else Stile.POCA, 3); Stile.scrivi(b, Stile.PIANO, "×%d" % n, Vector2(24, 47), 14, Stile.ORO if n > 0 else Stile.POCA, 4)
+	var v: Dictionary = Mana.ELENCO[_q()]; _dice_nota("SUPER MOSSA, %s: %s. %d mana, 1 azione, ne ha %d" % [v.nome.to_upper(), v.dice, v.mana, _bm().cariche[selected]])
 
 
 func _disegna_scarta(i: int) -> void:
@@ -233,7 +232,7 @@ func _refresh() -> void:
 	super()
 	if _bm() == null: return
 	var mio := selected >= 0 and selected < Battle.IN_SQUADRA and battle.get_unit(selected).is_alive() and not cover.visible; var q := Mana.di(_scelto().role) if mio else -1
-	barra_mana.visible = not cover.visible; barra_mana.mostra(_bm().mana if not busy else barra_mana.ora, Mana.ELENCO[q].mana if q >= 0 and _my_turn() else 0, mira_potere); potere_btn.visible = mio; potere_btn.queue_redraw()
+	barra_mana.visible = not cover.visible; barra_mana.mostra(_bm().mana if not busy else barra_mana.ora, Mana.ELENCO[q].mana if q >= 0 and _my_turn() else 0, mira_potere); potere_btn.visible = not cover.visible; potere_btn.mostra(q, _bm().mana if not busy else barra_mana.ora, _bm().cariche.get(selected, 0) if q >= 0 else 0, q >= 0 and _my_turn() and _bm().manca(_scelto()) == "", mira_potere)
 	var butta := mio and _my_turn() and in_uso < 0 and _bm().puo_scartare(_scelto())
 	for i in scarta_btn.size():
 		var b := scarta_btn[i]; b.visible = butta and mano[i].visible
@@ -273,7 +272,7 @@ func _scheda(x: Unit) -> Dictionary:
 
 
 func _regole() -> Array:
-	var r := super(); r.insert(3, ["Ognuno ha il suo potere (T): costa mana, 1 azione e una carica. Il mana è della squadra: parte da zero, sale di %d a round e di %d per ogni carta scartata. Altre cariche nei rifornimenti." % [Mana.A_ROUND, Mana.SCARTO], 17, LUCE]); return r
+	var r := super(); r.insert(3, ["Ognuno ha la sua SUPER MOSSA (T), accanto a FINE TURNO: costa mana, 1 azione e una carica. Il mana è della squadra: parte da zero, sale di %d a round e di %d per ogni carta scartata. Altre cariche nei rifornimenti." % [Mana.A_ROUND, Mana.SCARTO], 17, LUCE]); return r
 
 
 func _chiave_regole() -> String: return "zombie_mana_spiegato"

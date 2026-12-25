@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.90 - 25/12/2026 - Super mossa in prima fila
+
+- **Sopravvivenza zombie**: la **SUPER MOSSA** (T) ora sta fra BENDA e FINE TURNO. Si riempie col mana e si accende quando è pronta.
+- **Mana** più grande e più chiaro, steso proprio lì sopra: si vede quanto ne hai, quanto ne spendi e quanto ne manca.
+- FRUGA, PASSA e gli altri tasti si sono stretti verso destra.
+
 ## v0.89 - 25/12/2026 - Punti strategici in ogni mappa
 
 - **Infermeria**, **armeria** e **vestiario** sempre allo stesso posto, coi simboli anche sulla pianta: Kit, armi lunghe, protezioni. Chi sta fermo resta senza.
