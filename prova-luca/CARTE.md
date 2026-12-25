@@ -131,12 +131,12 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 - 22 armi in sei famiglie, con nomi di animali dei nostri boschi. **Nessuna copia un'arma vera**: forme disegnate da noi, nessun marchio nelle scritte, suoni da registrazioni libere (`docs/CREDITI-AUDIO.md`).
 - Si scelgono in SCEGLI LA SQUADRA: click sull'arma sotto ogni operatore e si apre l'**ARMERIA**. La scelta resta salvata. Chi non sceglie ha l'arma di serie, che vale come prima.
-- Ogni ruolo porta solo alcune armi: le cinque pistole le portano tutti. Ogni arma guadagna qualcosa e paga qualcosa rispetto a quella di serie.
+- Ogni ruolo porta solo alcune armi: le cinque pistole le portano tutti. Cinofilo e Ombra hanno di serie il LEVRIERO, Granatiere e Comandante il MULO. Ogni arma guadagna qualcosa e paga qualcosa rispetto a quella di serie.
 - **Passo**: caselle in più o in meno per ogni movimento. **Mira**: probabilità di colpire. **Riparo**: danno a chi è in copertura.
 - **Silenziata**: chi non ti vede non sente lo sparo, e non riempie la barra dell'allarme.
 - Guardia e reazione salgono o scendono quanto la mira dell'arma. PERFORANTE usa il suo danno pieno.
 - Il computer pesca le sue a caso fra quelle permesse a ogni ruolo, un po' più spesso quella di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
-- Sopravvivenza zombie: tutti con l'arma di serie.
+- Sopravvivenza zombie (dalla v0.75): si parte tutti col GRILLO, che non finisce i colpi. Le altre si trovano frugando: ognuno quelle del suo ruolo, coi colpi contati.
 - Online le armi viaggiano con le squadre: chi crea la stanza usa le sue, chi si unisce per ora ha quelle di serie.
 
 | Arma | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
@@ -147,17 +147,17 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | **Cinghiale** | Pistola | tutti | 5 | = | 60% | 3 | 2 | |
 | **Raganella** | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
 | **Furetto** (di serie) | Mitra | Medico | 6 | = | 75% | 2 | 1 | |
-| **Calabrone** | Mitra | Assalto, Medico, Esploratore | 6 | +1 | 70% | 2 | 1 | |
-| **Locusta** | Mitra | Assalto, Genio | 4 | = | 95% | 2 | 1 | |
-| **Falena** | Mitra | Medico, Esploratore | 6 | = | 70% | 2 | 1 | silenziata |
+| **Calabrone** | Mitra | Assalto, Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | +1 | 70% | 2 | 1 | |
+| **Locusta** | Mitra | Assalto, Genio, Cinofilo, Ombra | 4 | = | 95% | 2 | 1 | |
+| **Falena** | Mitra | Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | = | 70% | 2 | 1 | silenziata |
 | **Mastino** (di serie) | Fucile d'assalto | Assalto | 6 | = | 75% | 2 | 1 | |
-| **Levriero** (di serie) | Fucile d'assalto | Esploratore | 6 | = | 75% | 2 | 1 | |
-| **Mulo** (di serie) | Fucile d'assalto | Genio | 6 | = | 75% | 2 | 1 | |
-| **Volpe** | Fucile d'assalto | Assalto, Esploratore | 5 | = | 85% | 2 | 1 | |
+| **Levriero** (di serie) | Fucile d'assalto | Esploratore, Cinofilo, Ombra | 6 | = | 75% | 2 | 1 | |
+| **Mulo** (di serie) | Fucile d'assalto | Genio, Granatiere, Comandante | 6 | = | 75% | 2 | 1 | |
+| **Volpe** | Fucile d'assalto | Assalto, Esploratore, Cinofilo, Ombra, Comandante | 5 | = | 85% | 2 | 1 | |
 | **Muflone** | Fucile d'assalto | Assalto | 8 | -1 | 65% | 2 | 1 | |
-| **Istrice** | Fucile a pompa | Assalto, Genio | 4 | = | 85% | 3 | 1 | |
-| **Talpa** | Fucile a pompa | Genio | 3 | +1 | 90% | 4 | 2 | |
-| **Bufalo** | Fucile a pompa | Genio, Pesante | 5 | = | 75% | 3 | 1 | |
+| **Istrice** | Fucile a pompa | Assalto, Genio, Granatiere, Comandante | 4 | = | 85% | 3 | 1 | |
+| **Talpa** | Fucile a pompa | Genio, Granatiere | 3 | +1 | 90% | 4 | 2 | |
+| **Bufalo** | Fucile a pompa | Genio, Pesante, Granatiere, Comandante | 5 | = | 75% | 3 | 1 | |
 | **Airone** (di serie) | Fucile di precisione | Cecchino | 10 | = | 75% | 2 | 1 | |
 | **Gheppio** | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
 | **Nibbio** | Fucile di precisione | Cecchino | 10 | -1 | 55% | 3 | 2 | |

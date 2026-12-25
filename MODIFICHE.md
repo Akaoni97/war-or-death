@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 10:50 - Roster: tabella con i nuovi operatori ed equilibrio rimisurato
+- **Chi**: Claude per Nicholas.
+- **PR/commit**: branch `claude/armi`, unito su `main`.
+- **Cosa e cambiato**: solo documenti, il gioco resta alla v0.80. In `prova-luca/CARTE.md` la tabella delle armi dice quali portano Cinofilo, Granatiere, Ombra e Comandante, e che contro gli zombie si trovano frugando. La voce 29 di `SOSPESI.md` ora chiede solo i numeri e se sbloccarle vincendo.
+- **File/aree**: `prova-luca/CARTE.md`, `SOSPESI.md`.
+- **Test**: equilibrio rimisurato con fisica, crolli e fuoco (v0.80): 120 partite del computer per ognuna delle 16 armi nuove, su Magazzino, Uffici e Ospedale, un soldato con quell'arma contro una squadra di serie. Vince fra il 43% (MUFLONE) e il 61% (ISTRICE, NIBBIO), margine 9 punti: come prima della fisica (41-61%), nessun numero toccato. Guardati i quattro operatori nuovi nell'ARMERIA con sedici armi in mano: impugnature giuste, testa e canna sempre nel quadro.
+- **Da provare**: come si sentono le armi in mano a una persona: il computer non gioca come noi.
+- **Note/rischi**: nessuno.
+
 ### 2026-12-25 04:40 - Ombra e Comandante (v0.80)
 - **Chi**: Luca + Claude (idea di Luca, "ed altri così, vedi tu"; numeri e dettagli scelti da Claude, `docs/proposta-operatori.md`)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
