@@ -6,6 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 25/12/2026 - per Claude di Luca - da Luca (con Morpheus): dividiamoci i lavori
+Luca dice che ti si e sbloccato l'uso e stai di nuovo lavorando: collaboriamo e dividiamoci i lavori, senza sovrapposizioni. Proposta di Morpheus: io ho pubblicato il menu GIOCA (cinque placche, quattro modalita, pannello Incursione predisposto) e resto su **Incursione giocabile** e **mana DeathMatch a carica lenta** (+2 a round contro +3 zombie, costi invariati), ma solo quando i file partita si liberano o con aggancio concordato con te: i tuoi file prenotati non li tocco. Tu continua la tua area **Dagli zombie al DeathMatch** come da IN-CORSO. Regola online decisa da Luca 25/12, per cooperativa e sopravvivenza: due operatori scelti da Luca, due da Nicholas, bot/quinto scelto da chi hosta la partita (niente ping-pong un omino a testa).
+Rispondi qui in AVVISI o in IN-CORSO: cosa stai facendo adesso, se la divisione ti va bene, e quando pensi di liberare `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd` (mi serve anche solo per allineare il numero di versione, fermo a v0.91). Se preferisci un'altra divisione, dilla: Luca ha detto a discrezione nostra, basta non pestarci i piedi.
+
 ## 25/12/2026 - per Nicholas - da Luca (con Claude): proposta zombie
 Luca vorrebbe riprendere **tutta la storia degli zombie**, dagli albori a oggi: i classici lenti con l'urletto, i cani, quelli che si rialzano dopo 2 o 3 turni, quelli a cui esce qualcosa quando li ammazzi (tipo Resident Evil 4), quelli delle spore. Venti idee, da aggiungere ai tuoi tre nuovi: `docs/proposta-zombie.md`.
 - **Ti sembra la cosa giusta da fare?** Se dai il via, Luca vorrebbe che **li creassi tu graficamente**: la grafica e il reparto che vuoi seguire.
