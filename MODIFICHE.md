@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 17:20 - ECG fluido e reattivo (v0.91)
+- **Chi**: Nicholas (richiesta) + Kael
+- **PR/commit**: branch `kael/ecg-fluido`
+- **Cosa e cambiato**: solo ECG soldati. Tracciato su striscia separata ridisegnata a ogni fotogramma (placca intera resta a 11 fps, difesi i 60 FPS), fase continua senza scatti. Al colpo BPM schizza (+55), flash rosso placca e stato COLPITO, rientra in ~1,4 s. Morte: linea piatta + beep breve generato. Niente ferita sul corpo ne indicatore direzione (Nicholas: solo ECG)
+- **File/aree**: `prova-luca/interfaccia/stile.gd`, `prova-luca/partita/partita.gd`, `prova-luca/tests/prova_interfaccia.gd`, `prova-luca/VERSIONI.md`
+- **Test**: `prova_interfaccia` OK ERRORI 0 con asserzioni picco/flatline/striscia; CI da verificare in PR
+- **Da provare**: fluidita ECG, picco/flash al colpo, beep a terra, FPS integrata (MANUAL TEST REQUIRED)
+- **Note/rischi**: radio/menu e file zombie Claude non toccati
+
 ### 2026-12-25 16:54 - Canzoni Zombie in rotazione
 - **Chi**: Nicholas (canzoni) + Kael
 - **PR/commit**: PR #118, merge `4dc85a7`
