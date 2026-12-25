@@ -63,6 +63,12 @@ func _init() -> void:
 	assert(menu.squadra.visible and menu._modo_partenza == "zombie", "gli zombie passano dritti alla squadra")
 	menu.squadra.visible = false; menu.squadra.indietro.emit()
 	assert(menu.panel.visible and menu.radio.visible, "indietro torna alla spiegazione degli zombie")
+	# finestre destre tematiche (Nicholas 25/12): ogni voce il suo tema, radio intoccabile
+	for voce in [["deathmatch", menu._show_deathmatch], ["zombie", menu._show_zombie], ["coop", menu._show_coop], ["aiuto", menu._show_help], ["opzioni", menu._show_options], ["crediti", menu._show_credits]]:
+		voce[1].call()
+		await process_frame
+		assert(menu.panel.visible and menu.banda.tema == voce[0], "finestra tematica mancante: " + voce[0])
+		assert(menu.radio.visible and menu.placche.size() == 7, "radio toccata dalla finestra " + voce[0])
 	menu.panel.visible = false
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
