@@ -7,7 +7,7 @@ signal chiuso
 const FOGLIO := Vector2(1080, 596)     # la finestra di un'arma
 const MOSTRA := Rect2(60, 118, 960, 254)
 const SBORDA := 170.0                  # la vampa esce dalla finestra invece di tagliarsi sul bordo
-const DOVE := "Mettila in mano a chi vuoi: in SCEGLI LA SQUADRA clicca l'arma sotto un operatore."
+const DOVE := "Mettila in mano a chi vuoi in SCEGLI LA SQUADRA. Da ora si può trovare anche nelle casse."
 
 var arma := ""                         # quella in mostra adesso; vuoto = una mossa
 var vetrina: VetrinaArma

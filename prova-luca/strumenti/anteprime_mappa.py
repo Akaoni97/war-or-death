@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera interfaccia/anteprime/*.jpg dalle schermate vere delle mappe.
 
+Le schermate delle sei mappe del menu le scatta strumenti/scatta_mappe.gd, gia inquadrate.
+
 Uso: python3 strumenti/anteprime_mappa.py MAGAZZINO.png SUPERMERCATO.png UFFICI.png FAVELA.png TRINCEE.png OSPEDALE.png CITTA.png CITTADINA.png
      python3 strumenti/anteprime_mappa.py --solo supermercato SCHERMATA.png   (rifa solo quella, le altre restano)
 Le anteprime sono JPG 720x402, un file per mappa. Non rimetterle come testo
@@ -13,12 +15,12 @@ from PIL import Image, ImageEnhance
 
 # id, ritaglio in frazioni (x0, y0, x1, y1), luminosita
 MAPPE = [
-    ("magazzino", (0.055, 0.005, 0.985, 0.93), 1.05),
-    ("supermercato", (0.10, 0.0, 1.0, 0.90), 1.10),
-    ("uffici", (0.0, 0.02, 1.0, 1.0), 1.0),
-    ("favela", (0.03, 0.03, 0.97, 0.97), 1.0),
-    ("trincee", (0.03, 0.03, 0.97, 0.97), 1.0),
-    ("ospedale", (0.07, 0.06, 0.93, 0.92), 1.18),
+    ("magazzino", (0.13, 0.10, 0.87, 0.84), 1.05),
+    ("supermercato", (0.13, 0.10, 0.87, 0.84), 1.10),
+    ("uffici", (0.13, 0.10, 0.87, 0.84), 1.0),
+    ("favela", (0.13, 0.10, 0.87, 0.84), 1.0),
+    ("trincee", (0.13, 0.10, 0.87, 0.84), 1.0),
+    ("ospedale", (0.13, 0.10, 0.87, 0.84), 1.15),
     ("citta", (0.135, 0.08, 0.885, 0.84), 1.80),
     ("tavola", (0.06, 0.03, 0.97, 0.80), 1.12),
 ]
