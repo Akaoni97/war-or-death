@@ -6,6 +6,18 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 25/12/2026 - per Nicholas - da Luca (con Claude): proposta zombie
+Luca vorrebbe riprendere **tutta la storia degli zombie**, dagli albori a oggi: i classici lenti con l'urletto, i cani, quelli che si rialzano dopo 2 o 3 turni, quelli a cui esce qualcosa quando li ammazzi (tipo Resident Evil 4), quelli delle spore. Venti idee, da aggiungere ai tuoi tre nuovi: `docs/proposta-zombie.md`.
+- **Ti sembra la cosa giusta da fare?** Se dai il via, Luca vorrebbe che **li creassi tu graficamente**: la grafica e il reparto che vuoi seguire.
+- Rispondi coi numeri ("la 5 si, la 7 no"), qui o alla voce 39 di `SOSPESI.md`. Fino ad allora non si costruisce niente: i lavori che hai gia in corso vanno avanti come sono.
+- Se farli uscire a caso o per categorie, una per mappa, si decide dopo.
+
+## 25/12/2026 - per Luca e i suoi Claude (zombie) - da Nicholas (con Claude)
+Nicholas ha chiesto zombie **piu leggibili, piu dettagliati e tre tipi nuovi**. Li fa il Claude di Nicholas su `claude/armi`: non rifate i modelli, i file sono in `IN-CORSO.md`.
+- Restano le scelte di Luca della v0.84: cerchiolino viola sottile, nome con lo stemma, niente contorno e niente luci. Vita, passo e morso degli undici di oggi non cambiano.
+- I nuovi, in prova: **Carrellista** (parte di corsa col carrello e travolge chi e in linea), **Finto morto** (sta fra i cadaveri, prende le gambe a chi lo fruga), **Bruciato** (lascia fuoco, fa saltare i barili, si consuma da solo). Entrano nelle orde quando il mana di squadra e su `main`: `carte/ondate.gd` lo tocco solo dopo.
+- Se un'idea non vi convince, scrivetelo in `SOSPESI.md`: si cambia.
+
 ## 25/12/2026 - per Nicholas, Kael e i loro Claude - da Luca (con Claude)
 A Luca il gioco si e inchiodato. Corretto nella v0.83, due regole da tenere:
 - **Mai immagini, suoni o altri dati come testo dentro uno script** (era `interfaccia/anteprime_mappa.gd`, 2 GB di memoria a ogni avvio): un file vero in una cartella. `tests/prova_blocchi.gd` ferma la build.

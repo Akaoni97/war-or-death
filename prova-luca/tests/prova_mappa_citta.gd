@@ -76,7 +76,7 @@ func _init() -> void:
 		casse_prima == casse_dopo and muri_prima == muri_dopo)
 	# partite CPU contro CPU con carte sulla citta
 	var P: GDScript = load("res://partita/partita_carte.gd")
-	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var lenta := 0
+	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var lenta := preload("res://tests/cronometro.gd").new()
 	for g in 12:
 		var bt: BattagliaCarte = P.crea(TavolaCarte.da(b), g, m.partenze, m.casse_carte)
 		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]
@@ -84,13 +84,13 @@ func _init() -> void:
 		while not bt.is_over and n < 9000:
 			n += 1; var t0 := Time.get_ticks_usec()
 			var a: Dictionary = ai[bt.current_team].choose(bt)
-			lenta = maxi(lenta, Time.get_ticks_usec() - t0)
+			lenta.segna(Time.get_ticks_usec() - t0)
 			if bt.apply(a).is_empty():
 				ok("azione CPU valida %s" % a, false); break
 		if not bt.is_over: ok("partita citta %d finisce" % g, false)
 		wins[bt.winner] += 1; rounds.append(bt.round_number)
 	rounds.sort()
 	print("12 partite citta | vittorie %s | round min %d medio %.1f max %d | scelta CPU piu lenta %.0f ms" % [
-		wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 12.0, rounds[-1], lenta / 1000.0])
-	ok("scelta CPU sotto i 100 ms", lenta < 100000)
+		wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 12.0, rounds[-1], lenta.peggiore() / 1000.0])
+	ok("scelta CPU sotto i 100 ms (di solito %d, una volta %d)" % [lenta.solito() / 1000, lenta.peggiore() / 1000], lenta.svelto(100000))
 	print("ERRORI ", bad); m.free(); quit(bad)

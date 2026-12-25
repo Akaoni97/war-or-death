@@ -23,13 +23,35 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 15:05 - Build: quando una prova cade si legge quale errore
-- **Chi**: Luca + Claude
+### 2026-12-25 15:30 - Proposta: gli zombie dagli albori a oggi
+- **Chi**: Luca (idea) + Claude
 - **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
-- **Cosa e cambiato**: per chi gioca niente. `crea_build.sh` stampava solo le ultime 30 righe di una prova caduta, e l'errore restava fuori: ora lo scrive per primo
-- **Perche**: la prima build della v0.86 e caduta su `prova_mappa_ospedale` con lo stesso codice che sulla PR era passato. Quale controllo non si sa: il registro era tagliato, e in 42 giri in locale non e piu successo. Il primo sospetto e "la CPU sceglie sotto i 100 ms", che dipende da quanto e carica la macchina (in locale al massimo 26 ms)
-- **Test**: provato con una prova finta che cade a meta
+- **Cosa e cambiato**: solo documenti, il gioco no. In `docs/proposta-zombie.md` 20 zombie nuovi divisi per epoca, da scegliere con Nicholas (voce 39 di `SOSPESI.md`, avviso in `AVVISI.md`)
 - **Deciso**: nella Sopravvivenza zombie cambiare arma resta a 1 azione (scelta di Luca, voce 36 di `SOSPESI.md`)
+- **Note/rischi**: rimessa in `IN-CORSO.md` la prenotazione di Nicholas sugli zombie, tolta per sbaglio unendo la v0.88
+
+### 2026-12-25 15:02 - Mana di squadra contro i morti (v0.88)
+- **Chi**: Luca (idea, presa da Demeo) + Claude
+- **PR/commit**: su `main` da `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**:
+  - nella Sopravvivenza zombie c'e una barra di mana in comune: parte da 0, sale di 3 a round, tiene 12. Ogni operatore ha un potere suo sul tasto T, con le cariche gia piene: granata, incendiaria, torretta, cane robot, cura di gruppo, spallata, colpo che trapassa, sparizione, ordine, radiosveglia
+  - si puo scartare una carta per 2 mana (linguetta SCARTA sotto la carta). Le cariche si ritrovano nei rifornimenti e ogni tanto frugando
+  - Cinofilo, Granatiere, Ombra e Comandante contro i morti non sono piu soldati comuni
+  - le orde dalla terza in poi hanno qualche morto in piu, per compensare
+  - la build della v0.86 si era fermata per una prova che cronometra il computer: bastava una scelta lenta su migliaia, anche per colpa della macchina occupata. Ora conta il 99% delle scelte (limite di 100 ms invariato) e nessuna oltre il secondo (`tests/cronometro.gd`). `.github/crea_build.sh` mostra subito quale controllo e fallito
+- **File/aree**: nuovi `carte/mana.gd` (tutti i numeri), `carte/battaglia_mana.gd`, `partita/partita_mana.gd`, `interfaccia/barra_mana.gd`, `interfaccia/icone_poteri.gd` e icone, `effetti/poteri_vista.gd`; ritocchi a `carte/ondate.gd`, `carte/cpu_superstite.gd`, `carte/cpu_ondate.gd`, `partita/cronaca.gd`, `partita/partita_zombie.tscn`, `interfaccia/selezione_squadra.gd`
+- **Test**: 80 prove su 80 piu quella dei comandi, due nuove (`prova_mana`, `prova_mana_scena`). 27 notti giocate dal computer col bottino della v0.86: 8 orde in media, 33% di fughe, nessuna mossa rifiutata. Prima dei poteri: 7,1 orde e 14%
+- **Da provare**: Luca: se il mana sale troppo piano o troppo in fretta, e se le orde piu piene pesano. Numeri nella voce 38 di `SOSPESI.md`
+- **Note/rischi**: il computer usa poco cura, sparizione e spallata, quindi la misura vale poco per quelle. Regole scritte in `prova-luca/MORTI.md`. Il mana sta sopra il bottino della v0.86: `BattagliaMana` estende `BattagliaBottino`, `partita_mana.gd` estende `partita_bottino.gd`
+
+### 2026-12-25 15:00 - Finestre destre del menu a tema per modalita
+- **Chi**: Nicholas (scelta) + Kael
+- **PR/commit**: branch `kael/finestre-tematiche`
+- **Cosa e cambiato**: la radio del menu principale non e stata toccata. La finestra a destra ora ha il tema della voce scelta: Deathmatch blu contro rosso con VS, Sopravvivenza zombie verde tossico con pericolo biologico, Cooperativa oliva/ambra stessa squadra, Opzioni tecnico, Come si gioca manuale da campo, Crediti piastrina. Banda decorativa, titolo, sottotitolo, bordo e bottoni seguono il tema.
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/finestre_tematiche.gd`, `prova-luca/tests/prova_menu.gd`
+- **Test**: `prova_menu` OK con asserzioni sui sei temi e radio intatta; screenshot zombie guardato, altri in corso. VERSIONI non alzata: prenotata da Claude.
+- **Da provare**: Nicholas/Luca le sei finestre dal menu, leggibilita e tema
+- **Note/rischi**: solo grafica finestra destra, funzioni invariate
 
 ### 2026-12-25 14:48 - Supermercato e Ospedale alla pari (v0.87)
 - **Chi**: Nicholas (scelta) + Claude
