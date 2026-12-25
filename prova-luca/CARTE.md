@@ -137,7 +137,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - **Silenziata**: chi non ti vede non sente lo sparo, e non riempie la barra dell'allarme.
 - Guardia e reazione salgono o scendono quanto la mira dell'arma. PERFORANTE usa il suo danno pieno.
 - Il computer pesca le sue a caso fra quelle permesse a ogni ruolo e **già sbloccate da chi gioca**, un po' più spesso quella di serie: nelle prime partite ha solo armi di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
-- Sopravvivenza zombie (dalla v0.75): si parte tutti col GRILLO, che non finisce i colpi. Le altre si trovano frugando: ognuno quelle del suo ruolo, coi colpi contati.
+- Sopravvivenza zombie (dalla v0.75): si parte tutti col GRILLO, che non finisce i colpi. Le altre stanno nelle casse militari (v0.86): ognuno quelle del suo ruolo, coi colpi contati.
 - Online le armi viaggiano con le squadre: chi crea la stanza usa le sue, chi si unisce per ora ha quelle di serie.
 
 | Arma | Si apre | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
@@ -173,7 +173,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - Due armi a testa al massimo, per tutta la partita: chi ne ha già due trova carte. Chi cade non le lascia nello zaino.
 - Le armi che possono uscire sono le stesse per le due squadre. Online le decide chi crea la stanza.
 - Il nemico che apre una cassa davanti a voi mostra una carta coperta, poi gli si vede l'arma in mano e si legge il nome. Se nessuno lo vede, non si sa niente.
-- I rifornimenti danno sempre carte. La Sopravvivenza zombie resta com'era: lì si fruga.
+- I rifornimenti danno sempre carte. La Sopravvivenza zombie ha regole sue: casse militari, e cambiare arma costa 1 azione.
 - Il computer cambia arma quando l'altra gli dà un tiro migliore.
 
 **Combattimento** (v0.20, scelte di Luca)
@@ -249,11 +249,16 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 - **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA c'e sempre. Le vittorie qui non sbloccano mosse.
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
 - **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il posto suggerisce la roba: colpi nelle casse militari e nei veicoli, bende nelle scrivanie, cure nel cibo. Gli scaffali si frugano stando nella loro casella, il resto da accanto.
+- **Bottino (v0.86, richiesta di Luca; numeri scelti da Claude, in prova: `carte/bottino.gd`, pesi in `Zombie.POSTI`):**
+  - **casse militari**, basse e verdi: 4 a partita in posti sempre diversi, ad almeno 5 passi dalla partenza. Dentro sempre un'arma da fuoco adatta a chi apre, due orde piu avanti del normale; se non c'e niente di meglio di quello che porta, colpi. Sono l'unico posto con armi da fuoco, insieme alla cassa della pausa
+  - **scaffale dei farmaci**, uno per meta mappa, croce verde: 2 bende (40%), disinfettante (27%), stecca (18%), kit medico (15%). Mai vuoto
+  - gli altri: casse di legno e casse del negozio colpi, furgoni e scaffali anche ferri, banchi e frigoriferi cibo che cura, scrivanie carte e bende
+  - **equipaggiamento**: pistola, due armi trovate, un ferro. L'arma trovata non va in mano da sola: **cambiarla costa 1 azione**, col clic sul riquadro ARMI o con N. Scarica, si torna alla pistola gratis. A posti pieni la nuova prende il posto della piu debole che non si ha in mano, e ne tiene i colpi
 - **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5. I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
 - **Morso:** apre una ferita che sanguina, -1 vita a turno, e non smette da sola, salvo che una protezione lo pari. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Il Medico parte con 2 bende.
 - **Ferite (v0.69):** testa: mira -20. Braccia: mira -25 e 1 danno in meno da vicino. Busto: 2 caselle in meno al secondo movimento del turno. Gambe: 1 casella in meno, 2 se rotte, e con la gamba rotta non si scavalca. Il **taglio** guarisce con una benda. Il **morso** fasciato resta sporco: senza disinfettante dopo 4 turni viene la febbre, un'azione in meno. La **frattura** la fa il corridore che travolge (40%) e vuole una stecca. Il Medico che fascia un morso lo disinfetta; il kit guarisce tutto.
 - **Finestre (v0.69):** 14. Coprono come un muretto e ci si vede attraverso. ROMPI (X, 1 azione, rumore a 7 caselle, +1 alla barra), PULISCI (X, 1 azione, muto), SCAVALCA (Z, 1 azione). Con le schegge ci si taglia le braccia 75 volte su 100, coi guanti mai. Un colpo che ci passa le rompe. Da rotte ci entrano e ci mordono i morti; una barricata le chiude.
-- **Armi trovate (v0.69):** piede di porco (danno 3, non si rompe, apre un vetro pulito in una volta), mazza chiodata (3, stordisce, 8 colpi), ascia (5, 6 colpi), al posto del coltello con K. Fucile a pompa (4 entro 3 caselle, 2 a chi sta attaccato al bersaglio, 4 colpi) e mitraglietta silenziata (2 entro 5, muta, 6 colpi): si impugnano con N, gratis.
+- **Armi trovate (v0.69):** piede di porco (danno 3, non si rompe, apre un vetro pulito in una volta), mazza chiodata (3, stordisce, 8 colpi), ascia (5, 6 colpi), al posto del coltello con K. Fucile a pompa (4 entro 3 caselle, 2 a chi sta attaccato al bersaglio, 4 colpi) e mitraglietta silenziata (2 entro 5, muta, 6 colpi): si impugnano con N, gratis fino alla v0.85, 1 azione dalla v0.86.
 - **Protezioni (v0.69):** elmetto, guanti, giacca, stivali. Su quella parte un morso fa 1 danno in meno e non apre ferite; reggono 3 volte. Con gli stivali chi corre non fa rumore.
 - **Infezione:** chi cade per mano dei morti si rialza zombie dopo 2 turni, se il Medico non lo rianima prima.
 - **Vagante:** 3 vita, 2 caselle per azione, morso da 2. **Corridore:** 2 vita, 4 caselle, morso da 1, si sente arrivare. **Urlatore:** 2 vita, non morde: se vede un soldato urla, chiama tutti quelli entro 12 caselle e riempie la barra di 3.
@@ -263,6 +268,8 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
     godot --headless --path . -s res://tests/prova_zombie_scena.gd
     godot --headless --path . -s res://tests/prova_zombie_finestre.gd
     godot --headless --path . -s res://tests/prova_zombie_ferite.gd
+    godot --headless --path . -s res://tests/prova_bottino.gd
+    godot --headless --path . -s res://tests/prova_bottino_scena.gd
 
 ## Grafica
 
@@ -361,4 +368,5 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/avversari.gd`: le cinque squadre avversarie, difficoltà e carattere; `carte/cpu_squadra.gd` come ragionano, `interfaccia/selezione_avversario.gd` la schermata, `interfaccia/schema_tattico.gd` lo schema animato
 - `carte/cpu_carte.gd`: come la CPU usa le carte; `carte/cpu_tattica.gd` il resto
 - `carte/zombie.gd`: numeri della Sopravvivenza zombie; `carte/battaglia_zombie.gd` le regole, `carte/cpu_zombie.gd` come si muovono i morti, `partita/partita_zombie.gd` la schermata, `operatori/pedina_zombie.gd` i pezzi, `interfaccia/riepilogo_zombie.gd` la fine partita. `carte/cpu_superstite.gd` e il giocatore finto delle prove
+- `carte/bottino.gd` e `carte/battaglia_bottino.gd`: casse militari, farmaci ed equipaggiamento nella Sopravvivenza zombie; `partita/partita_bottino.gd` la schermata, `effetti/cassa_militare.gd` la cassa (modello in `strumenti/bottino.py`), `interfaccia/armi_zombie.gd` il riquadro ARMI
 - `carte/finestre.gd`, `ferite.gd`, `arsenale.gd`: numeri di vetri, ferite, armi e protezioni; `carte/tavola_zombie.gd` e `mappe/mappa_supermercato_zombie.gd` dove sono le finestre; `partita/partita_superstiti.gd` comandi e scritte, `interfaccia/zaino_zombie.gd` il riquadro, `effetti/finestre_vista.gd` i vetri, `effetti/gesti_zombie.gd` i movimenti

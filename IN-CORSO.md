@@ -13,7 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Luca (con Claude) | **Bottino con un senso nella Sopravvivenza zombie** (richiesta di Luca): scaffale dei farmaci, casse militari basse con le armi, armi trovate nell'equipaggiamento a sinistra. File nuovi: `carte/bottino.gd`, `carte/battaglia_bottino.gd`, `partita/partita_bottino.gd`, `effetti/cassa_militare.gd`, `interfaccia/armi_zombie.gd`, `strumenti/bottino.py`, `mappe/modelli/p_corsia_farmaci_m.res`, `mappe/modelli/p_cassa_militare_*`, `tests/prova_bottino.gd`, `tests/prova_bottino_scena.gd`. Cambiati: `carte/zombie.gd` (cosa c'è in ogni posto), `carte/battaglia_zombie.gd` (costo del cambio arma), `partita/partita_superstiti.gd`, `interfaccia/zaino_zombie.gd`, `mappe/mappa_supermercato_zombie.gd`, `tests/prova_zombie*.gd`, `tests/prova_ondate*.gd`, `CARTE.md`, `VERSIONI.md`; una riga di `partita/partita_zombie.tscn` | `claude/charming-dirac-g4dx0m` | in corso | È uno strato sopra `BattagliaOndate`: non tocca i file prenotati dal mana. Chi arriva secondo si mette in catena (`extends`) |
+| Claude di Nicholas | **Primo turno corto su Supermercato e Ospedale**, scelta di Nicholas: una sola azione a soldato, per tutte e due le squadre. `carte/inizio.gd`, `carte/battaglia_tattica.gd` (solo inizio turno), `partita/partita_carriera.gd`, `interfaccia/sorteggio.gd`, `online/rete.gd` (solo `PROTOCOLLO`), `tests/prova_mosse.gd`, `CARTE.md` (solo "Mappe pareggiate" e "Cosa dicono le prove"), `VERSIONI.md`; di `carte/carte.gd` solo il numero di versione | `claude/armi` | in corso | La Sopravvivenza zombie non cambia |
 
 ## Decisioni prese
 

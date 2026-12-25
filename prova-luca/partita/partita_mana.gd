@@ -1,4 +1,4 @@
-extends "res://partita/partita_ondate.gd"
+extends "res://partita/partita_bottino.gd"
 ## IL MANA DI SQUADRA nella Sopravvivenza zombie (Luca, 25/12/2026), la schermata: barra, tasto del potere (T), carte da scartare, cane robot.
 ## Regole: BattagliaMana, numeri: Mana. Barra: BarraMana, stemmi: IconePoteri, effetti: PoteriVista.
 

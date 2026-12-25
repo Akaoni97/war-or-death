@@ -2,12 +2,20 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.86 - 25/12/2026 - Mana di squadra contro i morti
+## v0.87 - 25/12/2026 - Mana di squadra contro i morti
 
 - **Sopravvivenza zombie**: una barra di **mana** in comune. Parte da 0, sale di 3 a round, tiene 12. Ogni operatore ha il suo **potere** (tasto **T**), già carico.
 - Granata, incendiaria, torretta, **cane robot**, cura di gruppo, spallata, colpo che trapassa, sparizione, ordine, radiosveglia.
 - **Scarta** una carta: +2 mana. Le cariche si ritrovano nei rifornimenti e, di rado, frugando.
 - Le orde dalla terza in poi hanno qualche morto in più.
+
+## v0.86 - 25/12/2026 - Sopravvivenza zombie: ogni cosa al suo posto
+
+- **Casse militari** basse e verdi sparse per la mappa: si aprono e dentro c'è un'**arma**.
+- Nuovo riquadro **ARMI** a sinistra: pistola, due armi trovate, ferro. Cambiare costa **1 azione** (clic, o N).
+- **Scaffale dei farmaci** con la croce verde: solo roba medica, mai vuoto.
+- Il posto dice cosa c'è: colpi nelle casse di legno, ferri nei furgoni, da mangiare ai banchi.
+- Corretto: un morto lontano poteva fermarsi e l'orda non finiva più.
 
 ## v0.85 - 25/12/2026 - Armi nelle casse
 

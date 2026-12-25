@@ -19,7 +19,7 @@ prova() {
   if timeout 300 "$GODOT" --headless --path prova-luca -s "res://$1" > "$uscita" 2>&1 && ! grep -qE "SCRIPT ERROR|^ERRORE" "$uscita"; then
     echo "OK      $1"
   else
-    echo "FALLITA $1"; tail -30 "$uscita"; return 1
+    echo "FALLITA $1"; grep -E "^ERRORE|SCRIPT ERROR" -A2 "$uscita" | head -30; echo "--- ultime righe"; tail -30 "$uscita"; return 1
   fi
 }
 # prova_comandi vuole una finestra vera: si fa a mano

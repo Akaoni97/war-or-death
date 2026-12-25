@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 14:28 - Mana di squadra contro i morti (v0.86)
+### 2026-12-25 14:28 - Mana di squadra contro i morti (v0.87)
 - **Chi**: Luca (idea, presa da Demeo) + Claude
 - **PR/commit**: su `main` da `claude/amazing-edison-mypmc6`
 - **Cosa e cambiato**:
@@ -33,8 +33,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
   - le orde dalla terza in poi hanno qualche morto in piu, per compensare
 - **File/aree**: nuovi `carte/mana.gd` (tutti i numeri), `carte/battaglia_mana.gd`, `partita/partita_mana.gd`, `interfaccia/barra_mana.gd`, `interfaccia/icone_poteri.gd` e icone, `effetti/poteri_vista.gd`; ritocchi a `carte/ondate.gd`, `carte/cpu_superstite.gd`, `carte/cpu_ondate.gd`, `partita/cronaca.gd`, `partita/partita_zombie.tscn`, `interfaccia/selezione_squadra.gd`
 - **Test**: 77 prove su 77 piu quella dei comandi, due nuove (`prova_mana`, `prova_mana_scena`). 27 notti giocate dal computer: 7,7 orde in media, 26% di fughe, nessuna mossa rifiutata. Prima dei poteri: 7,1 orde e 14%
-- **Da provare**: Luca: se il mana sale troppo piano o troppo in fretta, e se le orde piu piene pesano. Numeri nella voce 36 di `SOSPESI.md`
-- **Note/rischi**: il computer usa poco cura, sparizione e spallata, quindi la misura vale poco per quelle. Regole scritte in `prova-luca/MORTI.md`. Per il lavoro sul bottino: `BattagliaMana` estende `BattagliaOndate` e `partita_mana.gd` estende `partita_ondate.gd`, vanno messi in fila con i vostri
+- **Da provare**: Luca: se il mana sale troppo piano o troppo in fretta, e se le orde piu piene pesano. Numeri nella voce 37 di `SOSPESI.md`
+- **Note/rischi**: il computer usa poco cura, sparizione e spallata, quindi la misura vale poco per quelle. Regole scritte in `prova-luca/MORTI.md`. Il mana sta sopra il bottino della v0.86: `BattagliaMana` estende `BattagliaBottino`, `partita_mana.gd` estende `partita_bottino.gd`
+
+### 2026-12-25 14:20 - Sopravvivenza zombie: ogni cosa al suo posto, e armi nell'equipaggiamento (v0.86)
+- **Chi**: Luca (idea e scelta) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato** (solo Sopravvivenza zombie, il DeathMatch non cambia):
+  - **scaffale dei farmaci** con la croce verde, uno per meta mappa: solo roba medica, mai vuoto
+  - **casse militari** basse e rettangolari, 4 a partita in posti sempre diversi: il coperchio si alza, l'arma esce e gira. E sempre un'arma adatta a chi apre. Le armi da fuoco ormai stanno solo li e nella cassa della pausa
+  - riquadro **ARMI** a sinistra, sopra le ferite: pistola, due armi trovate, ferro. L'arma trovata va li, non in mano: imbracciarla costa **1 azione** (clic, o N). Scarica, si torna alla pistola gratis
+  - ogni posto ha la sua roba: colpi nelle casse di legno, ferri nei furgoni, cibo ai banchi. Da lontano un segno dice dove sono farmaci e armi
+  - i tasti in alto a sinistra stanno in due colonne, per far posto al riquadro
+  - **corretto un difetto gia pubblicato**: un morto in capo alla mappa poteva restare fermo per sempre, e l'orda non finiva
+- **File/aree**: nuovi `carte/{bottino,battaglia_bottino}.gd`, `partita/partita_bottino.gd`, `effetti/cassa_militare.gd`, `interfaccia/armi_zombie.gd`, `strumenti/bottino.py`, `mappe/modelli/p_cassa_militare*`; cambiati `carte/{zombie,cpu_zombie}.gd`, `partita/{partita_zombie,partita_superstiti}.gd`, `partita/partita_zombie.tscn`, `interfaccia/zaino_zombie.gd`, `mappe/mappa_supermercato_zombie.gd`
+- **Test**: 77 prove automatiche OK, due nuove: `prova_bottino` (regole) e `prova_bottino_scena` (cassa che si apre, riquadro, cambio, due orde giocate). 44 notti del computer: 27% vinte, uguale a prima, 7,9 orde in media contro 7,2. Guardati a schermo cassa, riquadro, scaffale e mappa. NOT VERIFIED: la build su Windows e i suoni a orecchio
+- **Da provare**: se 1 azione per cambiare arma e il prezzo giusto; se 4 casse militari bastano; se il riquadro si legge bene
+- **Note/rischi**: numeri scelti da Claude, in prova (voce 36 di `SOSPESI.md`). Per Nicholas: le casse armi di metallo della v0.85 nella mappa zombie tornano legno e frutta, perche li il posto dice cosa contiene; le altre mappe non cambiano. Per chi fa il mana: la catena ora e `BattagliaOndate` -> `BattagliaBottino` e `partita_ondate` -> `partita_bottino`; chi arriva secondo si aggancia in cima
 
 ### 2026-12-25 14:12 - Armi nelle casse, cassa nuova e online che non si blocca (v0.85)
 - **Chi**: Nicholas (idea e scelta) + Claude
