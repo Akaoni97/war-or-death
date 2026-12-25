@@ -8,15 +8,27 @@ var meta := Vector2i(-1, -1)   # dove sta andando: l'ultimo rumore, o l'ultimo c
 var fermo := false             # per questo turno ha finito
 var pausa := 0                 # turni prima di rifare la sua mossa speciale (Bestiario)
 var tasche := {}               # cosa gli si trova addosso di sicuro: {colpi, benda, disinfettante, stecca} del soldato che era
+var carica := Vector2i.ZERO    # il carrellista ha preso la mira da quella parte: al prossimo turno parte
+var stordito := false          # ha sbattuto: il prossimo turno lo perde
+var finge := false             # il finto morto sta fra i cadaveri, ma non e morto
+var smascherato := false       # il finto morto si e scoperto: adesso si vede chi e
+var finito := false            # morto sul serio: non puo piu fingere
+var persona := 0               # chi era da vivo: faccia e vestiti (PedinaMorto.FILE). Non cambia se si spezza o si rialza
 
 
 func _init(unit_id: int, quale: Zombie.Tipo, dove: Vector2i) -> void:
-	super(unit_id, 1, Unit.Role.ASSAULT, dove); tipo = quale; max_hp = Zombie.TIPI[tipo].vita; hp = max_hp; scudo = 0; dardi = 0
+	super(unit_id, 1, Unit.Role.ASSAULT, dove); tipo = quale; max_hp = Zombie.TIPI[tipo].vita; hp = max_hp; scudo = 0; dardi = 0; persona = unit_id
 
 
-func start_turn() -> void: super(); fermo = false; pausa = maxi(0, pausa - 1)
+## Chi lo sopprime gli fa perdere la rincorsa.
+func start_turn() -> void:
+	if soppresso: carica = Vector2i.ZERO
+	super(); fermo = false; pausa = maxi(0, pausa - 1)
+	if stordito: stordito = false; ap = 0
 
 
-func nome() -> String: return "Infetto" if era >= 0 else Zombie.TIPI[tipo].nome
+## Quello che si vede: il finto morto sembra un vagante finche non si scopre.
+func aspetto() -> Zombie.Tipo: return Zombie.Tipo.VAGANTE if tipo == Zombie.Tipo.FINTO and not smascherato else tipo
+func nome() -> String: return "Infetto" if era >= 0 else Zombie.TIPI[aspetto()].nome
 func boss() -> bool: return era < 0 and Zombie.TIPI[tipo].get("boss", false)
-func dice() -> String: return Zombie.TIPI[tipo].dice if era < 0 else "era dei vostri"
+func dice() -> String: return Zombie.TIPI[aspetto()].dice if era < 0 else "era dei vostri"

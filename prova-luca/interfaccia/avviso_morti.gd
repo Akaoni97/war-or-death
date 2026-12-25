@@ -23,7 +23,7 @@ func ricomincia() -> void: _coda.clear(); _dette.clear(); _t = 0.0; _capo = null
 
 
 func visto(z: UnitaZombie) -> void:
-	var chiave := -1 if z.era >= 0 else int(z.tipo)
+	var chiave := -1 if z.era >= 0 else int(z.aspetto())
 	if _dette.has(chiave): return
 	_dette[chiave] = true
 	if chiave >= 0: _coda.append(z)

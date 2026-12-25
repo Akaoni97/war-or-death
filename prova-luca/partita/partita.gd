@@ -51,6 +51,7 @@ var _online_seq_fatta := 0
 var _online_ultima := 0   # l'ultima messa in coda
 var _online_replay := false
 var _online_seq_cpu := -1
+var _online_vecchia := false   # si sta rifacendo da capo: questa scena non risponde piu
 var _online_avviso := Label.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> Battle:
@@ -90,9 +91,12 @@ func start(vs_cpu: bool) -> void:
 	pieces.clear(); squadre = _online_squadre(); armi = _online_armi(); battle = make_battle(map.board, _online_seme(), map.partenze, squadre); _arma_tutti(); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = _online_viewer()
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
-		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); pieces.append(p)
+		var p := _nuova_pedina(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); pieces.append(p)
 	_ag().armi.carica(pieces.map(func(p: Pedina) -> String: return p.voce.suono))
 	busy = false; _autore = -1; _show_side(true); _select_next()
+
+## Il modello di un soldato: chi aggiunge gesti ne mette un altro (partita_vetri.gd).
+func _nuova_pedina() -> Pedina: return Pedina.new()
 
 ## Ognuno con l'arma scelta. Da rifare ogni volta che nasce una battaglia nuova.
 func _arma_tutti() -> void: for u in battle.units: if Battle.posto(u.id) < Battle.IN_SQUADRA: u.armamento = armi[Battle.lato(u.id)][Battle.posto(u.id)]
@@ -237,7 +241,7 @@ func _online_intercetta(a: Dictionary) -> bool:
 		busy = false; _refresh()
 	return true
 ## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
-const ONLINE_AZIONI := ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "end_turn", "passa"]
+const ONLINE_AZIONI := ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "end_turn", "passa"]
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if battle == null or battle.is_over or not _online(): return false
 	var rete := _rete()
@@ -283,7 +287,7 @@ func _online_processa() -> void:
 	_refresh()
 ## Fin qui i due computer hanno fatto le stesse mosse: si confrontano. Quella che fa cominciare il nemico si chiude prima delle sue.
 func _online_fatta(seq: int) -> void:
-	if seq <= _online_seq_fatta or not is_inside_tree(): return
+	if seq <= _online_seq_fatta or not is_inside_tree() or _online_vecchia: return
 	_online_seq_fatta = seq; _rete().registra_hash(seq, _online_hash())
 func _online_esegui_azione(a: Dictionary) -> void:
 	if str(a.get("type", "")) == "end_turn":
@@ -314,11 +318,11 @@ func _online_mostra_avviso(t: String) -> void:
 	_online_avviso.text = t
 	_online_avviso.visible = t != ""
 func _online_snapshot(snap: Dictionary) -> void:
-	if not _online() or snap.is_empty(): return
+	if not _online() or snap.is_empty() or _online_vecchia: return
 	var rete := _rete(); var musica := get_node_or_null("/root/Musica")
 	if int(snap.get("separati", 0)) > rete.rifatta_fino:   # i due computer non sono piu uguali: si rifa la partita da capo fin qui, in un attimo
 		if rete.rifatte >= 3: _online_mostra_avviso("Le due partite non sono piu uguali: conviene ricominciare."); return
-		rete.rifatte += 1; rete.rifatta_fino = rete.ultimo_seq
+		rete.rifatte += 1; rete.rifatta_fino = rete.ultimo_seq; _online_vecchia = true   # le mosse che arrivano prima del cambio di scena le rifa quella nuova: da qui direbbe ancora lo stato sbagliato, e si rifarebbe due volte
 		if musica != null: musica.vai_online()
 		return
 	_online_accoda()
@@ -597,10 +601,16 @@ func _dopo_il_colpo(e: Dictionary, a: Pedina, b: Pedina) -> void:
 func _arriva(_i: int, _n: int, _e: Dictionary) -> void: pass
 func _scoppiato() -> void: pass
 
+const SCRITTA_ALTA := 0.7   # quanto una scritta sta sopra l'altra
+var _scritte_vive: Array[Label3D] = []   # le scritte in volo sulle teste
+
 func _pop(p: Vector3, s: String, c: Color) -> void:
 	if decisivo.attivo: return   # al rallentatore parlano le sue scritte
-	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0); add_child(l)
-	var tw := l.create_tween(); tw.tween_property(l, "position:y", 2.4, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(l.queue_free)
+	var l := Label3D.new(); l.text = s; l.font = Stile.TITOLI; l.font_size = 66; l.pixel_size = 0.006; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.modulate = c; l.outline_size = 16; l.position = p + Vector3(0, 1.7, 0)
+	for q in _scritte_vive:   # due sulla stessa testa si impilano: si devono leggere tutte e due
+		if absf(q.position.x - l.position.x) < 0.5 and absf(q.position.z - l.position.z) < 0.5 and absf(q.position.y - l.position.y) < SCRITTA_ALTA: l.position.y = q.position.y + SCRITTA_ALTA
+	_scritte_vive.append(l); add_child(l)
+	var tw := l.create_tween(); tw.tween_property(l, "position:y", l.position.y + 0.7, 0.9); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(func() -> void: _scritte_vive.erase(l); l.queue_free())
 
 func _finish() -> void:
 	busy = true; _refresh()
@@ -815,7 +825,7 @@ func _draw_title() -> void:
 	if round_max > 0: Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 42) + 6, 62), 17, Stile.GRIGIO, 3)
 	# a chi tocca
 	if d.mio:
-		Stile.scrivi(title, Stile.PIANO, "TOCCA A", Vector2(244, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, "TUO TURNO", Vector2(322, 27), 17, Stile.AMBRA, 3)
+		Stile.scrivi(title, Stile.PIANO, "TUO TURNO", Vector2(244, 26), 16, Stile.KAKI, 3)
 		var chi: String = d.chi if d.chi != "" else "SCEGLI UN OPERATORE"; var corpo := 32
 		while Stile.largo(Stile.TITOLI, chi, corpo) > 216: corpo -= 1
 		Stile.scrivi(title, Stile.TITOLI, chi, Vector2(244, 58), corpo, Stile.AMBRA)

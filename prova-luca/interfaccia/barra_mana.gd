@@ -59,7 +59,7 @@ func _draw() -> void:
 	var g := Vector2(21, size.y / 2); var c := colore(maxi(ora - 1, 0)); var forza := 0.35 + 0.65 * minf(1.0, _vista / 4.0)
 	for i in 4: draw_circle(g, 11.0 + i * 3.5, Color(c, (0.10 + 0.16 * _lampo) * forza), true, -1, true)
 	gemma(self, g, 14.0 + 2.0 * _lampo, c, forza)
-	var t := str(roundi(_vista)); var largo := Stile.largo(Stile.TITOLI, t, 28); Stile.scrivi(self, Stile.TITOLI, t, Vector2(40, 31), 28, Stile.CHIARO.lerp(Color.WHITE, _lampo) if ora > 0 else Color(Stile.CHIARO, 0.55), 5)
+	var t := str(roundi(_vista)); var largo := Stile.largo(Stile.TITOLI, t, 28); Stile.scrivi(self, Stile.TITOLI, t, Vector2(40, 31), 28, Stile.CHIARO.lerp(Color.WHITE, _lampo) if ora > 0 else Stile.KAKI, 3 if ora == 0 else 5)
 	Stile.scrivi(self, Stile.PIANO, "MANA", Vector2(43 + largo, 19), 10, LUCE, 2); Stile.scrivi(self, Stile.PIANO, "/%d" % n, Vector2(43 + largo, 31), 12, Color(Stile.CHIARO, 0.6), 2)
 	# le celle
 	for k in n:

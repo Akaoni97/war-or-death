@@ -63,7 +63,7 @@ Operatori e oggetti sono generati da codice, nessun asset esterno. Servono Pytho
     python props.py
     godot --headless --path .. -s res://strumenti/bin2res.gd -- <percorso assoluto di strumenti/out>
 
-I tre zombie sono in `strumenti/zombie.py`. Le loro voci in `strumenti/suoni_zombie.py`, sintetizzate da zero:
+I morti sono in `strumenti/zombie.py` (le sei persone del Vagante, i Corridori, l'Urlatore) e `strumenti/morti.py` (tutti gli altri): stesso giro, `python morti.py <nome> 1.6` e poi `bin2res.gd`. Le voci di prima in `strumenti/suoni_zombie.py`, sintetizzate da zero:
 
     python suoni_zombie.py ../audio/effetti
 

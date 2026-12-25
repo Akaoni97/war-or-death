@@ -2,7 +2,7 @@ class_name PedinaZombie
 extends Pedina
 ## Un morto sul tavolo: stesse ossa e stesso corpo che cade degli operatori, ma si muove a modo suo.
 ## Tre modelli (strumenti/zombie.py). Chi si rialza infetto tiene il modello e la divisa di quando era vivo, senza arma.
-const MODELLI := {Zombie.Tipo.VAGANTE: "zombie_vagante", Zombie.Tipo.CORRIDORE: "zombie_corridore", Zombie.Tipo.URLATORE: "zombie_urlatore"}
+const MODELLI := {Zombie.Tipo.VAGANTE: "zombie_vagante_commesso", Zombie.Tipo.CORRIDORE: "zombie_corridore", Zombie.Tipo.URLATORE: "zombie_urlatore"}
 const MISURA := {Zombie.Tipo.VAGANTE: 1.03, Zombie.Tipo.CORRIDORE: 0.97, Zombie.Tipo.URLATORE: 1.0}
 ## Secondi per casella e passi per casella. Il corridore corre, gli altri strisciano i piedi.
 const LENTO := {Zombie.Tipo.VAGANTE: 0.40, Zombie.Tipo.CORRIDORE: 0.17, Zombie.Tipo.URLATORE: 0.30}
@@ -13,10 +13,15 @@ var tipo := Zombie.Tipo.VAGANTE
 var infetto := false
 
 
-## Pelle, stracci e occhi accesi. Un materiale per tipo, piu uno per gli infetti (divisa spenta).
+## Pelle, stracci, sangue e occhi (operatori/morto.gdshader). Un materiale per tipo, piu uno per gli infetti: loro tengono la divisa, spenta.
 static func materiale(map: Mappa, occhi: Color, ex_soldato := false) -> ShaderMaterial:
-	var m := map.make_material(occhi, 0.10, true)
-	if ex_soldato: for i in 4: m.set_shader_parameter("camo_" + "abcd"[i], [Color(0.20, 0.215, 0.17), Color(0.13, 0.14, 0.11), Color(0.27, 0.25, 0.19), Color(0.10, 0.045, 0.035)][i])
+	if ex_soldato:
+		var d := map.make_material(occhi, 0.10, true)
+		for i in 4: d.set_shader_parameter("camo_" + "abcd"[i], [Color(0.20, 0.215, 0.17), Color(0.13, 0.14, 0.11), Color(0.27, 0.25, 0.19), Color(0.10, 0.045, 0.035)][i])
+		return d
+	var m := ShaderMaterial.new(); m.shader = load("res://operatori/morto.gdshader"); m.set_shader_parameter("team", occhi)
+	m.set_shader_parameter("fog_map", map.fog_tex); m.set_shader_parameter("fog_on", 1.0); m.set_shader_parameter("map_size", Vector2(map.dimensione))
+	for t in ["stoffa", "carne", "rilievo"]: m.set_shader_parameter(t, load("res://operatori/texture/%s.png" % t))
 	return m
 
 
@@ -146,10 +151,14 @@ func _passo(dt: float) -> void:
 		var c := sin(_colpito * PI) * _colpito * 1.6; p.chs_q = p.chs_q * Scheletro.giro(-20 * c, 18 * c, 8 * c); p.head_q = p.head_q * Scheletro.giro(-16 * c, 10 * c); _colpito = maxf(0, _colpito - dt / 0.38)
 	_vita = move_toward(_vita, 0.0, dt / 0.15)
 	if _vita > 0: _ore += dt; p = _vivi(p)
-	ossa.applica(p)
+	ossa.applica(_aggiusta(p))
 	if _alza: for i in ossa.get_bone_count(): _verso(i, _steso[i], 1.0 - s)
 	if corpo != null: _corpo_fa(dt)
 	if _t >= 1 and not _corre and _corsa == 0 and _colpito == 0 and corpo == null and is_equal_approx(_yaw, _yaw_meta): set_process(false)
+
+
+## L'ultima parola sulla posa, prima che le ossa si muovano: chi ha qualcosa in mano (PedinaRazza).
+func _aggiusta(p: Scheletro.Posa) -> Scheletro.Posa: return p
 
 
 ## Da fermo dondola piano, e ogni tanto uno scatto della testa.

@@ -97,13 +97,13 @@ def noise(p,s):
     return r*2-1
 # ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra,7 luce tattica della squadra,8 cordura con le fettucce MOLLE
 class Sh:
-    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None;s.lista=None   # lista: (V,T) gia pronti, per scritte e scatole a spigolo vivo (cassa_armi.py)
+    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None;s.lista=None;s.sangue=None;s.vivo=.82;s.ombra=.06   # vivo: sotto questo coseno lo spigolo resta vivo; ombra: quanto buio puo diventare in fondo ai buchi; col puo essere una funzione dei punti; sangue: quanto ce n'e, da 0 a 1 (solo operatori/morto.gdshader); lista: (V,T) o (V,T,N) gia pronti, per scritte e scatole a spigolo vivo (cassa_armi.py)
 def ev(sd,p,ch=400000):
     return np.concatenate([sd(p[i:i+ch]) for i in range(0,len(p),ch)]) if len(p) else np.zeros(0,F)
 _SH=None;_Q=1.
 def _mesh(i):
     s=_SH[i]
-    if s.lista is not None: return s.lista
+    if s.lista is not None: return s.lista[:2]
     h=s.h*_Q;lo=s.sd.lo-2.5*h;hi=s.sd.hi+2.5*h
     n=np.ceil((hi-lo)/h).astype(int)+1
     while n.prod()>14e6: h*=1.12;n=np.ceil((hi-lo)/h).astype(int)+1
@@ -116,7 +116,7 @@ def _mesh(i):
 def _attr(a):
     i,V,T=a;s=_SH[i]
     if not len(V): return None
-    e=s.h*.6;g=np.stack([ev(s.sd,V+np.eye(3,dtype=F)[k]*e)-ev(s.sd,V-np.eye(3,dtype=F)[k]*e) for k in range(3)],1);N=g/(ln(g)[:,None]+1e-9)
+    e=s.h*.6;g=np.stack([ev(s.sd,V+np.eye(3,dtype=F)[k]*e)-ev(s.sd,V-np.eye(3,dtype=F)[k]*e) for k in range(3)],1);N=g/(ln(g)[:,None]+1e-9) if s.lista is None or len(s.lista)<3 else np.array(s.lista[2],F)
     e=.006;c=-6*ev(s.sd,V)
     for k in range(3):
         c=c+ev(s.sd,V+np.eye(3,dtype=F)[k]*e)+ev(s.sd,V-np.eye(3,dtype=F)[k]*e)
@@ -128,12 +128,12 @@ def _attr(a):
             k=np.all((q>o.sd.lo-d)&(q<o.sd.hi+d),1)
             if k.any(): m[k]=np.minimum(m[k],ev(o.sd,q[k]))
         occ+=w*np.clip((d-m)/d,0,1);wt+=w
-    ao=np.clip(1-occ/wt*1.05,.06,1)*(1-cav)
+    ao=np.clip(1-occ/wt*1.05,s.ombra,1)*(1-cav)
     t=V[T];fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);fl=(fn*N[T].mean(1)).sum(1).mean()
     if fl>0: T=T[:,::-1]   # Godot: fronte = orario
     # spigoli vivi: dove la faccia non segue la normale si usa quella della faccia
     fu=-np.cross(V[T][:,1]-V[T][:,0],V[T][:,2]-V[T][:,0]);fu/=ln(fu)[:,None]+1e-12
-    bad=(N[T]*fu[:,None]).sum(-1)<.82
+    bad=(N[T]*fu[:,None]).sum(-1)<s.vivo
     if bad.any():
         T=T.copy();f,k=np.nonzero(bad);q=np.concatenate([T[f,k][:,None],np.round(fu[f]*24).astype(int)],1)
         uq,fi,inv=np.unique(q,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();o=T[f,k][fi];T[f,k]=len(V)+inv
@@ -158,9 +158,9 @@ def build(shells,targets,q=1.,name='x',out='out',giunti=None,altri={}):
           vs=[];ix=[];o=0
           for i,a in enumerate(r):
             if a is None or shells[i].va!=va: continue
-            V,N,T,ao,we,bo=a;s=shells[i];n=len(V);c=np.tile(np.array(s.col,F),(n,1))
+            V,N,T,ao,we,bo=a;s=shells[i];n=len(V);c=np.asarray(s.col(V),F) if callable(s.col) else np.tile(np.array(s.col,F),(n,1));ki=np.full((n,1),s.kind,F) if s.sangue is None else (s.kind+.45*np.clip(s.sangue(V),0,1))[:,None].astype(F)
             if va: V=((V-altri[va][1])@altri[va][0]).astype(F);N=(N@altri[va][0]).astype(F)
-            vs.append(np.concatenate([V,N,c,ao[:,None],np.full((n,1),s.rough,F),np.full((n,1),s.metal,F),np.full((n,1),s.kind,F),we[:,None]]+([] if bo is None else [bo]),1).astype(F));ix.append(T+o);o+=n
+            vs.append(np.concatenate([V,N,c,ao[:,None],np.full((n,1),s.rough,F),np.full((n,1),s.metal,F),ki,we[:,None]]+([] if bo is None else [bo]),1).astype(F));ix.append(T+o);o+=n
           v=np.concatenate(vs);t=np.concatenate(ix).astype(np.int32);coda=altri[va][2] if va else giunti
           with open(f'{out}/{va or name}_{tag}.bin','wb') as f:
             np.array([len(v),t.size],np.int32).tofile(f);v.tofile(f);t.tofile(f)

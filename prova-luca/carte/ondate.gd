@@ -10,6 +10,9 @@ const G := Zombie.Tipo.GONFIO
 const O := Zombie.Tipo.VOMITATORE
 const Z := Zombie.Tipo.CORAZZATO
 const B := Zombie.Tipo.BESTIONE
+const F := Zombie.Tipo.FINTO         # sembra un vagante finche non si alza
+const R := Zombie.Tipo.CARRELLISTA
+const X := Zombie.Tipo.BRUCIATO
 
 const QUANTE := 10
 const PAUSA := 1               # round interi senza arrivi dopo ogni orda
@@ -17,14 +20,14 @@ const PAUSA := 1               # round interi senza arrivi dopo ogni orda
 const ORDE: Array[Dictionary] = [
 	{chi = {V: 3}, mandate = 1, lati = 1},
 	{chi = {V: 3, C: 1}, mandate = 1, lati = 1},
-	{chi = {V: 3, C: 2, K: 1}, mandate = 1, lati = 2},
-	{chi = {V: 4, C: 1, U: 1, G: 2}, mandate = 2, lati = 2},
-	{chi = {V: 3, C: 1, K: 1}, mandate = 1, lati = 2, capi = 1},
-	{chi = {V: 4, C: 2, Z: 1, O: 1}, mandate = 1, lati = 2},
-	{chi = {V: 3, C: 3, K: 1, G: 1, B: 1}, mandate = 2, lati = 2},
-	{chi = {V: 4, C: 3, Z: 1, O: 1, U: 1, G: 1}, mandate = 2, lati = 3},
-	{chi = {V: 4, C: 3, K: 2, Z: 1, B: 1}, mandate = 2, lati = 4},
-	{chi = {V: 5, C: 4, O: 1, G: 1}, mandate = 2, lati = 4, capi = 2}]
+	{chi = {V: 2, F: 1, C: 2, K: 1}, mandate = 1, lati = 2},
+	{chi = {V: 3, R: 1, C: 1, U: 1, G: 2}, mandate = 2, lati = 2},
+	{chi = {V: 2, F: 1, C: 1, K: 1}, mandate = 1, lati = 2, capi = 1},
+	{chi = {V: 3, X: 1, C: 2, Z: 1, O: 1}, mandate = 1, lati = 2},
+	{chi = {V: 2, F: 1, R: 1, C: 2, K: 1, G: 1, B: 1}, mandate = 2, lati = 2},
+	{chi = {V: 2, F: 1, X: 1, C: 3, Z: 1, O: 1, U: 1, G: 1}, mandate = 2, lati = 3},
+	{chi = {V: 2, F: 1, R: 1, X: 1, C: 2, K: 2, Z: 1, B: 1}, mandate = 2, lati = 4},
+	{chi = {V: 3, F: 1, R: 1, X: 1, C: 3, O: 1, G: 1}, mandate = 2, lati = 4, capi = 2}]
 
 const INGRESSO := 5            # passi in piu, rispetto all'ingresso piu vicino alla squadra, da cui possono ancora entrare
 const FUGA := [2, 1]           # con l'uscita aperta: quanti ne entrano a ogni round, e quanti di questi sono vaganti (gli altri corrono)

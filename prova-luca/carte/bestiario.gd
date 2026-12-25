@@ -30,6 +30,19 @@ const RIALZA := 6              # fin dove arriva, in caselle
 const RIALZA_QUANTI := 2
 const RIALZA_VITA := 2         # con quanta vita tornano
 const RIALZA_PAUSA := 3
+# --- carrellista: un turno prende la mira, quello dopo parte
+const RINCORSA := 8            # caselle di corsa, al massimo
+const RINCORSA_MINIMA := 2     # piu vicino di cosi non ha lo spazio per partire
+const TRAVOLTO := 2            # danno a chi sta in mezzo, vivo o morto. Vola di lato; se non c'e posto si rompe una gamba
+const STORDITO_MIRA := -15     # dopo lo schianto perde un turno, e chi gli spara ha 15 in piu
+# --- finto morto
+const FINTO_VITA := 2          # con quanta vita si alza
+const FINTO_PRESA := 1         # danno a chi lo fruga, piu il morso alle gambe e il turno finito
+const FINTO_TASCHE := {colpi = 4, benda = 1, disinfettante = 0, stecca = 0}   # addosso a chi lo scopre prima col coltello: la roba di chi c'e cascato
+# --- bruciato
+const CONSUMA := 1             # vita che perde a ogni suo turno
+const SCIA := 2                # turni di squadra che brucia dove passa: tutto il vostro prossimo turno
+const BRUCIATO_A_TERRA := 4    # lo stesso, dove cade
 # --- boss: uno prima, uno dopo, in ordine a caso
 const BOSS: Array[Zombie.Tipo] = [Zombie.Tipo.MACELLAIO, Zombie.Tipo.VEDOVA]
 const BOSS_ROUND: Array[int] = [6, 12]

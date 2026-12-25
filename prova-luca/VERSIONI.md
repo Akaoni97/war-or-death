@@ -2,6 +2,32 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.94 - 25/12/2026 - Morti rifatti, e tre nuovi
+
+- **Zombie** rifatti da capo: più dettagliati e facili da riconoscere. I Vaganti sono sei persone diverse.
+- **Carrellista**: prende la rincorsa e travolge chi ha in linea. Contro un muro resta stordito.
+- **Finto morto**: sta fra i cadaveri. Se lo frugate, vi prende le gambe.
+- **Bruciato**: lascia fuoco dove passa e fa saltare i barili. Si consuma da solo.
+- Più colpi prendono, più sangue hanno addosso.
+- **Fuoco rifatto** in tutto il gioco: molotov, scie, oggetti che bruciano.
+- Le scritte dei danni non si coprono più tra loro.
+
+## v0.93 - 25/12/2026 - La mappa sul tavolo di guerra
+
+- **Intorno alle mappe** non c'è più il nero: sotto c'è una carta topografica militare, appena accennata, che sfuma nel buio. Anche dietro al menu.
+- **Placche dei soldati**: STABILE, FERITO e COLPITO stanno nel loro spazio, prima finivano sul battito e fuori dal bordo.
+- In alto si legge **TUO TURNO** e non più "TOCCA A TUO TURNO".
+- **Mana**: lo zero si legge.
+
+## v0.92 - 25/12/2026 - Dagli zombie al DeathMatch
+
+- **Vetrine**: al Supermercato si vede e si spara attraverso. **X** le rompe, **Z** le scavalca. Occhio alle schegge.
+- **Torretta e Adrenalina**: due carte nuove. Una spara da sola a fine turno, l'altra dà un'azione in più.
+- **Mazza, ascia, piede di porco**: a volte in una cassa, si usano con **K**.
+- **Fucile a pompa**: i pallini prendono anche chi sta attaccato al bersaglio, tuoi compresi.
+
+Vale per DeathMatch, online e cooperativa. La torretta nemica si distrugge sparandole o con uno scoppio, o si spegne da accanto. Numeri in prova: `SOSPESI.md`, voce 41.
+
 ## v0.91 - 25/12/2026 - ECG fluido e reattivo
 
 - **Menu GIOCA**: cinque placche grosse sulla radio. GIOCA apre DeathMatch, Sopravvivenza zombie, Cooperativa e **Incursione** (in preparazione: due stanze, una porta da sfondare).

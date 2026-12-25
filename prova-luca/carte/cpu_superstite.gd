@@ -22,7 +22,8 @@ func choose(battle: Battle) -> Dictionary:
 
 
 func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
-	var kit := u.mano.find(Carte.Id.KIT); var corre := not b.uscita.is_empty()
+	var kit := u.mano.find(Carte.Id.KIT); var corre := not b.uscita.is_empty(); var scansa := _si_scansa(b as BattagliaRazze, u)
+	if not scansa.is_empty(): return scansa
 	for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
 	for x in b.fasciabili(u): return {type = "bandage", unit = u.id, target = x.id}
 	if u.sangue > 0 and kit >= 0 and u.cell in b.bersagli(u, Carte.Id.KIT): return {type = "card", unit = u.id, card = kit, to = u.cell}
@@ -47,7 +48,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for x: UnitaCarte in b.medicabili(u): if x.max_hp - x.hp > 1: return {type = "medica", unit = u.id, target = x.id}
 	if pigro: return {type = "guard", unit = u.id} if u.ap < 2 and b.puo_guardia(u) and not b.visible_enemies(team).is_empty() else {}
 	for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
-	for c in b.frugabili(u): if b.corpi.has(c): return {type = "loot", unit = u.id, to = c}
+	for c in b.frugabili(u): if b.corpi.has(c): return {type = "finish" if _sospetto(b as BattagliaRazze, u, c) else "loot", unit = u.id, to = c}
 	for x in b.living(team): if u.role == Unit.Role.MEDIC and ((x as UnitaCarte).sangue > 0): return _va(b, u, [x.cell] as Array[Vector2i])
 	for x in b.a_terra(team): if u.role == Unit.Role.MEDIC: return _va(b, u, [x.cell] as Array[Vector2i])
 	if u.ap < 2:   # il secondo movimento fa rumore: solo se ha addosso qualcuno
@@ -62,6 +63,21 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for x in vivi: mezzo += Vector2(x.cell) / vivi.size()
 	var uniti := pieni.filter(func(c: Vector2i) -> bool: return Vector2(c).distance_to(mezzo) <= 7.0)   # restano insieme
 	return _va(b, u, uniti if not uniti.is_empty() else pieni) if not pieni.is_empty() else {}
+
+
+## Un carrellista ha preso la mira su di lui: si leva dalla corsia, col passo piu corto.
+func _si_scansa(b: BattagliaRazze, u: UnitaCarte) -> Dictionary:
+	if b == null: return {}
+	var corsie := {}
+	for z: UnitaZombie in b.visible_enemies(team): for c in b.corsia_di(z): corsie[c] = true
+	if not corsie.has(u.cell): return {}
+	var meglio := u.cell; var meno := 1 << 30
+	for c: Vector2i in b.reachable(u): var d := (c - u.cell).length_squared(); if d < meno and not corsie.has(c): meno = d; meglio = c
+	return {} if meglio == u.cell else {type = "move", unit = u.id, to = meglio}
+
+
+## Chi guarda bene vede che respira. Lui se ne accorge una volta su due.
+func _sospetto(b: BattagliaRazze, u: UnitaCarte, c: Vector2i) -> bool: return b != null and b.zombie(b.corpi[c][-1]).finge and b.corpi[c][-1] % 2 == 0 and c in b.finibili(u)
 
 
 ## Torretta e sveglia quando ne vede almeno tre, l'adrenalina quando ha gia finito le azioni buone.

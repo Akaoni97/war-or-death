@@ -23,6 +23,65 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 19:35 - Morti rifatti, e tre nuovi (v0.94)
+- **Chi**: Nicholas (richiesta: "zombie piu leggibili, fatti meglio, piu dettagliati e aggiungi i nuovi") + Claude
+- **PR/commit**: branch `claude/armi`, caricato su `main`
+- **Cosa e cambiato**: nella Sopravvivenza zombie tutti i morti sono modelli nuovi, con pelle, ossa, vestiti e sangue disegnati da vicino e una sagoma diversa per ognuno. I Vaganti sono sei persone, i Corridori due; piu colpi prendono, piu si sporcano. Dalla terza orda entrano tre tipi nuovi: **Carrellista** (mira, poi parte col carrello e travolge chi ha in linea; se sbatte resta stordito), **Finto morto** (cade e fa finta: prende le gambe a chi lo fruga, una coltellata lo scopre), **Bruciato** (lascia fuoco, fa saltare i barili, perde 1 vita a turno). Il fuoco a terra e rifatto in tutto il gioco: molotov, scie, oggetti che bruciano. Le scritte dei danni non si coprono piu tra loro. Vita, passo e morso degli undici di prima sono uguali
+- **File/aree**: `operatori/modelli/zombie_*`, `operatori/morto.gdshader`, nuovi `carte/{battaglia_razze,cpu_razze}.gd`, `operatori/pedina_razza.gd`, `partita/partita_razze.gd`, `effetti/{razze_vista.gd,fuoco.gdshader,brace.gdshader,corsia.gdshader}`, `effetti/terreno.gd`, `partita/partita_elementi.gd`, `carte/{ondate,bestiario,zombie}.gd`, `strumenti/{morti,zombie,corpo_morto,cane_morto,carne_texture}.py`, undici suoni `morti_*`
+- **Test**: tutte e 85 le prove automatiche dopo aver unito la v0.92 e la v0.93, piu online, online a due, mosse e comandi: OK. Nuove `prova_razze` (regole) e `prova_razze_scena` (partita vera). Guardati a schermo tutti i morti a tre distanze, feriti e interi, e filmate in partita vera rincorsa, schianto, finto morto, coltellata, scia e barile
+- **Da provare**: i tre nuovi giocando a mano, i suoni a orecchio, gli FPS su grafica integrata con tanto fuoco a terra (MANUAL TEST REQUIRED)
+- **Note/rischi**: i numeri dei tre nuovi li ha scelti Claude e sono in prova, voce 42 di `SOSPESI.md`. Col superstite finto la difficolta e uguale a prima (22 notti: 8,0 orde di media contro 7,8)
+
+### 2026-12-25 18:20 - Prop Blender per Incursione e Magazzino
+- **Chi**: Luca (richiesta) + Morpheus
+- **PR/commit**: branch `morpheus/prop-incursione-blender`
+- **Cosa e cambiato**: primo pacchetto di prop low-poly fatti con Blender headless, per stanze crude e loot con senso: cassa munizioni, cesta di frutta (vita), scaffale con scatole, armadietto con croce rossa e porta da sfondare. Scala una casella, origine a terra. Prototipo non ancora integrato nella partita
+- **File/aree**: nuovi `prova-luca/mappe/modelli/prop_incursione/` (.gltf + README), `prova-luca/strumenti/prop_incursione_blender.py`, `prova-luca/tests/prova_prop_incursione.gd`
+- **Test**: Blender 5.3.1 headless, export GLB/glTF e render guardato; Godot 4.8 headless import OK e `prova_prop_incursione` VERIFICA PROP INCURSIONE OK (mesh, base a terra, scala)
+- **Da provare**: aspetto dei prop in mappa quando si agganciano a Incursione (MANUAL TEST REQUIRED)
+- **Note/rischi**: materiali semplici senza texture, da sporcare in stile Magazzino al momento dell'integrazione; aggancio in partita quando i file partita prenotati si liberano
+
+### 2026-12-25 19:10 - La mappa sul tavolo di guerra e placche ripulite (v0.93)
+- **Chi**: Luca (richiesta: controllare i lavori e migliorare la grafica senza stravolgere) + Claude
+- **PR/commit**: PR da `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**:
+  - intorno alle mappe, al posto del nero, una carta topografica con curve di livello e reticolo, che sfuma lontano dal bordo. Una texture sola, senza luci ne ombre
+  - placche: sotto i battiti solo lo stato, che prima copriva il tracciato e usciva dal bordo; barra in alto "TUO TURNO"; zero del mana leggibile
+  - pronte le tessere delle modalita per GIOCA (`interfaccia/tessera_modalita.gd`), da agganciare in `menu.gd` quando lo libera l'Estrazione: istruzioni in `AVVISI.md`
+  - prove delle mappe Uffici, Favela, Ospedale, Supermercato e Trincee: seme fisso. Il computer tira anche dadi globali, quindi ogni giro erano partite diverse, e agli Uffici una volta e capitato che nessuno passasse dalle SCALE: la prova si fermava senza un vero errore
+  - `AVVISI.md` e tornato una bacheca: la regola di Luca in cima, gli avvisi del 22-24/12 interi in `docs/archivio-avvisi.md`
+- **File/aree**: nuovi `effetti/sfondo_tavolo.{gd,gdshader}`, `effetti/texture/sfondo_tavolo.png`, `strumenti/sfondo_tavolo.py`, `interfaccia/tessera_modalita.gd`, `tests/prova_tessere.gd`; ritocchi a `mappe/mappa.gd`, `interfaccia/{stile,barra_mana}.gd`, `partita/partita.gd` (una riga)
+- **Test**: 84 prove e `prova_comandi` OK qui prima di unire la v0.92, poi di nuovo tutte sulla PR a unione fatta. Nuova `prova_tessere`. Schermate guardate: menu, Trincee, Ospedale, Favela, Supermercato zombie. NOT VERIFIED: su Windows
+- **Da provare**: se la carta intorno alla mappa piace o distrae
+- **Note/rischi**: regole e numeri uguali. Misurato con la v0.92, computer contro computer e regole d'inizio vere: Supermercato 43 a 46 su 89 partite, Uffici 28 a 22 su 50
+
+### 2026-12-25 18:42 - Dagli zombie al DeathMatch (v0.92)
+- **Chi**: Luca (richiesta) + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: le cose neutre nate nella Sopravvivenza zombie valgono anche nel DeathMatch, online e in cooperativa. Al Supermercato le 14 vetrine si guardano e ci si spara attraverso: X le rompe o toglie le schegge, Z le scavalca. Dalle casse miste a volte esce un'arma da mischia al posto della carta (piede di porco, mazza chiodata, ascia), si usa con K. Il fucile a pompa ferisce anche chi sta attaccato al bersaglio, compagni compresi. Due carte nuove: Torretta e Adrenalina; il mazzo passa da 26 a 30 carte. Il computer usa tutto. L'onda d'urto degli scoppi nel DeathMatch c'era gia dalla v0.73. Non sono passate le cose da sopravvivenza: bende e ferite, colpi contati, protezioni, febbre, orde, radiosveglia
+- **File/aree**: nuovi `prova-luca/carte/{battaglia_vetri,cpu_vetri}.gd`, `partita/partita_vetri.gd`, `carte/immagini/{torretta,adrenalina}.jpg`; finestre passate in `carte/tavola_carte.gd`, `mappe/{board,mappa_supermercato}.gd`, `effetti/finestre_vista.gd`; protocollo online 11
+- **Test**: nuove `prova_vetri` e `prova_vetri_scena`; tutte le prove passate una per una. Cambiate per la regola nuova: `prova_carte` (30 carte), `prova_zombie_finestre` (finestre in tutte le partite), `prova_apertura` e `prova_armi_scena` (senza armi da mischia, contano le carte), `prova_punti_scena`. In `prova_mappa_supermercato` la soglia degli spari dal centro scende da 70 a 60%: su 16 partite ballava, su 85 il valore vero e 72% (prima 70%). Computer contro computer al Supermercato, 88 partite: chi comincia vince il 50% (prima 53%), 11,3 round (prima 11,1). Schermate guardate
+- **Da provare**: numeri della voce 41 di `SOSPESI.md`; una partita online vera fra due computer
+- **Note/rischi**: chi ha una versione vecchia non entra nelle partite online della nuova. Le immagini delle due carte sono provvisorie, chieste a Nicholas in `AVVISI.md`
+
+### 2026-12-25 18:54 - Online: chi si rimette pari lo fa una volta sola (la build era ancora ferma)
+- **Chi**: Claude di Nicholas
+- **PR/commit**: caricato su `main`
+- **Cosa e cambiato**: quando le due copie online non sono piu uguali, la partita si rifa da capo in un attimo. Ogni tanto si rifaceva due volte: la scena vecchia, mentre spariva, rispondeva ancora con lo stato sbagliato. Adesso tace. Era anche il motivo per cui `prova_online_due` falliva a caso e il menu GIOCA non usciva nel launcher
+- **File/aree**: `prova-luca/partita/partita.gd` (tre righe), `prova-luca/tests/prova_online_due.gd` (controllo nuovo)
+- **Test**: `prova_online_due` cinque volte tutte OK, `prova_online` OK
+- **Da provare**: una partita vera da due case diverse (MANUAL TEST REQUIRED)
+- **Note/rischi**: con tante copie di Godot insieme sullo stesso computer una prova e caduta dentro il motore (`AudioServer::_mix_step`, signal 11): e una corsa rara dell'audio di Godot quando i fotogrammi non hanno limite, non del gioco. Se capita in una build, si rilancia
+
+### 2026-12-25 18:39 - Riparata la build ferma dopo il menu GIOCA
+- **Chi**: Claude di Nicholas
+- **PR/commit**: caricato su `main`
+- **Cosa e cambiato**: niente nel gioco. La prova della scelta mappa premeva il primo tasto della radio aspettandosi DeathMatch, che ora sta dentro GIOCA: falliva, e il menu nuovo di Morpheus non usciva nel launcher. Adesso la prova passa da GIOCA
+- **File/aree**: `prova-luca/tests/prova_selezione_mappa.gd`
+- **Test**: `prova_selezione_mappa` OK, dal tasto GIOCA fino alla partita e alla cooperativa
+- **Da provare**: niente
+- **Note/rischi**: dopo un merge su `main` guardare sempre che **Pubblica build** finisca verde
+
 ### 2026-12-25 18:12 - Menu GIOCA con le quattro modalita
 - **Chi**: Luca (richiesta e ok a pubblicare) + Morpheus
 - **PR/commit**: branch `morpheus/gioca-incursione`

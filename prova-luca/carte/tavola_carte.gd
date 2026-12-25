@@ -9,11 +9,12 @@ var corrente: Dictionary[Vector2i, int] = {}   # acqua sotto tensione, come il f
 var spenti: Dictionary[int, bool] = {}     # quadri staccati: posto nella lista `quadri`
 var fisica := false                        # contano i materiali: la accende BattagliaFisica
 var _senza_luce: Dictionary[Vector2i, bool] = {}   # caselle delle zone spente
+var _sguardo := false                      # si cerca una linea di vista: i vetri la lasciano passare
 var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della stessa barricata, come coppie di caselle
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo; t.pioggia = b.pioggia
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo; t.pioggia = b.pioggia; t.finestre = b.finestre.duplicate()
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
 	for k in b.corsie:
 		var o := b.corsie[k]
@@ -23,7 +24,8 @@ static func da(b: Board) -> TavolaCarte:
 
 ## Nel fumo o attraverso il fumo ci si vede solo da vicini.
 func has_line_of_sight(from: Vector2i, to: Vector2i) -> bool:
-	if not super(from, to): return false
+	_sguardo = true; var ok := super(from, to); _sguardo = false
+	if not ok: return false
 	if fumo.is_empty(): return true
 	var d := (to - from).abs()
 	return maxi(d.x, d.y) <= 1 or not _nel_fumo(from, to)
@@ -106,6 +108,7 @@ func togli_barile(c: Vector2i) -> void: barili.erase(c); _crates.erase(c)
 ## Il passaggio stretto tra due caselle vicine, come bordi da sbarrare: porte e strettoie fino a `largo` caselle.
 ## Vuoto se li il terreno e aperto o gia chiuso.
 func varco(a: Vector2i, b: Vector2i, largo: int) -> Array:
+	if finestra(a, b) >= 0: return [[a, b]] if is_walkable(a) and is_walkable(b) and barricata(a, b).is_empty() else []   # le assi inchiodate su una finestra
 	if not is_walkable(a) or not is_walkable(b) or has_wall(a, b): return []
 	var avanti := b - a; var fianco := Vector2i(avanti.y, avanti.x); var out := [[a, b]]
 	for s in [1, -1]:
@@ -128,5 +131,57 @@ func barricata(a: Vector2i, b: Vector2i) -> Array:
 	return barricate.get(_edge(a, b), []) if (a - b).length_squared() == 1 else []
 
 
+## Tolte le assi, se c'era una finestra c'e ancora.
 func libera(bordi: Array) -> void:
-	for b in bordi: var k := _edge(b[0], b[1]); _walls.erase(k); barricate.erase(k)
+	for b in bordi: var k := _edge(b[0], b[1]); barricate.erase(k); if not finestre.has(k): _walls.erase(k)
+
+
+# --- finestre (Finestre): il bordo resta un muro per i passi e per la copertura. Lo sguardo e i colpi ci passano; le mani e gli scoppi solo se e rotta.
+
+func metti_finestra(a: Vector2i, b: Vector2i, stato := Finestre.Stato.INTERA) -> void: add_finestra(a, b, stato)
+
+
+## -1 se tra le due caselle non c'e una finestra.
+func finestra(a: Vector2i, b: Vector2i) -> int: return finestre.get(_edge(a, b), -1) if (a - b).length_squared() == 1 else -1
+
+
+func has_wall(a: Vector2i, b: Vector2i) -> bool:
+	var k := _edge(a, b)
+	if not _walls.has(k): return false
+	return finestre.is_empty() or not _attraverso(k)
+
+
+## Quello che si sta cercando adesso passa da quel vetro?
+func _attraverso(k: Vector3i) -> bool: return (_sguardo or _mani) and finestre.has(k) and not barricate.has(k) and not (_mani and not Finestre.aperta(finestre[k]))
+
+
+## Anche un colpo che va oltre il bersaglio (Traiettoria), e sulle mappe con le quote.
+func _passa(a: Vector2i, b: Vector2i, h: int, den: int) -> bool:
+	if super(a, b, h, den): return true
+	if finestre.is_empty(): return false
+	var k := _edge(a, b); return finestre.has(k) and not barricate.has(k) and not (_mani and not Finestre.aperta(finestre[k])) and h >= maxi(quota(a), quota(b)) * den
+
+
+## I due lati di un bordo.
+static func lati(k: Vector3i) -> Array[Vector2i]: var a := Vector2i(k.x, k.y); return [a, a + (Vector2i.RIGHT if k.z == 0 else Vector2i.DOWN)]
+
+
+## Le finestre che la linea da qui a li attraversa. Per uno spigolo passa dal lato che ne ha meno.
+func finestre_tra(from: Vector2i, to: Vector2i) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []; var delta := (to - from).abs(); var passo := (to - from).sign(); var c := from; var fatti := Vector2i.ZERO
+	while c != to:
+		var lato := (1 + 2 * fatti.x) * delta.y - (1 + 2 * fatti.y) * delta.x
+		var strade := []
+		if lato <= 0: strade.append([c, c + Vector2i(passo.x, 0)])
+		if lato >= 0: strade.append([c, c + Vector2i(0, passo.y)])
+		if lato == 0: for s in strade: s.append(c + passo)
+		var meglio: Array[Vector3i] = []; var trovata := false
+		for s: Array in strade:
+			var vetri: Array[Vector3i] = []; var libera_ := true
+			for i in s.size() - 1:
+				var k := _edge(s[i], s[i + 1])
+				if finestre.has(k): vetri.append(k)
+				elif _walls.has(k): libera_ = false
+			if libera_ and (not trovata or vetri.size() < meglio.size()): meglio = vetri; trovata = true
+		out.append_array(meglio); var n: Vector2i = strade[0][-1]; fatti += (n - c).abs(); c = n
+	return out

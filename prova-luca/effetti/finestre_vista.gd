@@ -1,7 +1,7 @@
 class_name FinestreVista
 extends Node3D
-## Le finestre di MappaSupermercatoZombie: parapetto, montanti, vetro, schegge nel telaio e pezzi che volano e restano a terra.
-## Solo immagini: lo stato lo sa TavolaZombie. `mostra` mette tutto in pari di colpo, `rompi` e `pulisci` lo fanno vedere.
+## Le finestre del Supermercato: parapetto, montanti, vetro, schegge nel telaio e pezzi che volano e restano a terra.
+## Solo immagini: lo stato lo sa TavolaCarte. `mostra` mette tutto in pari di colpo, `rompi` e `pulisci` lo fanno vedere.
 
 const SOGLIA := 0.30           # altezza del parapetto: chi scavalca la usa (PedinaSuperstite, GestiZombie)
 const ALTO := 0.88
@@ -31,9 +31,10 @@ static var _scheggia: ArrayMesh
 static var _brilla: StandardMaterial3D
 
 
-func prepara(m: MappaSupermercatoZombie) -> void:
+func prepara(m: Mappa) -> void:
 	_mappa = m; var ferro := StandardMaterial3D.new(); ferro.albedo_color = Color(0.20, 0.22, 0.23); ferro.metallic = 0.6; ferro.roughness = 0.45
-	for b in m.finestre:
+	for bordo: Vector3i in m.board.finestre:
+		var b := TavolaCarte.lati(bordo)
 		var f := Finestra.new(); var k := chiave(b[0], b[1]); var n := Node3D.new(); add_child(n); f.nodo = n; _di[k] = f
 		n.position = (Mappa.at(b[0]) + Mappa.at(b[1])) / 2; var z := (Mappa.at(b[1]) - Mappa.at(b[0])).normalized(); n.basis = Basis(Vector3.UP.cross(z), Vector3.UP, z)
 		_pezzo(n, Vector3(1.0, SOGLIA, 0.12), Vector3(0, SOGLIA / 2, 0), m.wall_mat); _pezzo(n, Vector3(1.0, 0.03, 0.17), Vector3(0, SOGLIA + 0.012, 0), ferro)
@@ -85,7 +86,7 @@ func stato(a: Vector2i, b: Vector2i) -> int: var f: Finestra = _di.get(chiave(a,
 
 
 ## Tutto in pari con le regole, senza farlo vedere: partita nuova, o cose successe lontano.
-func mostra(t: TavolaZombie) -> void:
+func mostra(t: TavolaCarte) -> void:
 	for k in _di:
 		var f := _di[k]; var s: int = t.finestre.get(k, Finestre.Stato.INTERA)
 		if f.stato == s: continue

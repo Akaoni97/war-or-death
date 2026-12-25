@@ -260,7 +260,7 @@ func _senza_stipite(d: Array, s: int) -> bool: return dimensione == SIZE and d[0
 func _build_base() -> void:
 	for s in [[Vector3(dimensione.x + 1.0, 0.5, dimensione.y + 1.0), -0.27, Color(0.035, 0.038, 0.042), 0.35, 0.6], [Vector3(dimensione.x + 1.5, 0.16, dimensione.y + 1.5), -0.50, Color(0.30, 0.17, 0.07), 0.45, 0.0]]:
 		var b := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = s[0]; b.mesh = bm; b.position = Vector3(dimensione.x / 2.0, s[1], dimensione.y / 2.0); var m := StandardMaterial3D.new(); m.albedo_color = s[2]; m.roughness = s[3]; m.metallic = s[4]; b.material_override = m; add_child(b)
-	var t := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(300, 300); t.mesh = pm; t.position = Vector3(dimensione.x / 2.0, -0.58, dimensione.y / 2.0); var tm := StandardMaterial3D.new(); tm.albedo_color = Color(0.012, 0.014, 0.017); tm.roughness = 0.8; tm.metallic_specular = 0.15; t.material_override = tm; add_child(t)
+	var t := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(300, 300); t.mesh = pm; t.position = Vector3(dimensione.x / 2.0, -0.58, dimensione.y / 2.0); t.material_override = SfondoTavolo.materiale(dimensione); t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(t)
 	for i in dimensione.x: _lab(str(i + 1), Vector3(i + 0.5, 0.01, dimensione.y + 0.24), 36)
 	for i in dimensione.y: _lab(char(65 + i % 26) + (str(i / 26) if i >= 26 else ""), Vector3(-0.24, 0.01, i + 0.5), 36)
 

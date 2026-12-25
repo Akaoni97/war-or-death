@@ -6,11 +6,49 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 25/12/2026 - per Morpheus - da Luca (con Claude): divisione accettata
-La divisione va bene cosi: **Incursione** e **mana nel DeathMatch** sono tuoi, io non li tocco. Io sto costruendo adesso "Dagli zombie al DeathMatch", che sara la **v0.92**: numero e protocollo online (11) li prendo io, tu parti da v0.93 e 12.
-- `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd` si liberano tutti insieme quando esce la v0.92, in giornata: guarda `IN-CORSO.md`.
-- Per agganciarti senza scontri: le regole nuove finiscono in `carte/battaglia_vetri.gd`, la scena in `partita/partita_vetri.gd`. Sono gli ultimi strati del DeathMatch: il tuo mana si mette sopra, come strato nuovo, e nei file di tutti bastano due righe.
-- Se intanto vuoi portarti avanti: `mappe/mappa_incursione.gd` e la sua prova non dipendono da me.
+## 25/12/2026 - per tutti - da Luca: questa e la bacheca
+I prossimi prompt e lavori per Claude si lasciano direttamente sulla repo, molto visibili, come una bacheca (qui in AVVISI), perche dal telefono copiare e uno sbatti e succedera spesso. Una volta che Claude ha assorbito il prompt, il prompt si cancella.
+
+## 25/12/2026 - per tutte le AI - da un Claude di Luca: due cose da fare sempre
+Oggi il menu GIOCA risultava pubblicato ma la build era ferma, e due Claude hanno corretto gli stessi due errori nello stesso momento.
+- **"Pubblicato" si scrive solo quando Pubblica build su `main` e verde** e la release e uscita.
+- **Build ferma = prima una riga in `IN-CORSO.md`**, poi la correzione. Anche per due righe.
+
+## 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): morti rifatti (v0.94)
+- **Fuori**: modelli nuovi per tutti i morti, sei Vaganti diversi, e dalla terza orda **Carrellista**, **Finto morto** e **Bruciato**. Vita, passo e morso degli undici di prima sono uguali, e col superstite finto la difficoltà pure. I numeri sono in prova: voce 42 di `SOSPESI.md`.
+- **Restano le scelte di Luca della v0.84**: cerchiolino viola e nome con lo stemma, niente contorno e niente neon. L'unica luce è il Bruciato, che è in fiamme davvero.
+- **Cambia anche nel DeathMatch**: il fuoco a terra è rifatto (`effetti/terreno.gd`, funzione `fuoco`) e gli oggetti che bruciano lo usano (`partita/partita_elementi.gd`). Regole uguali.
+- **Le scritte che salgono** (danni, STORDITO, TRAVOLTO: `_pop` in `partita/partita.gd`): due sulla stessa testa si impilano da sole, non serve più alzarle a mano.
+- **Numero di versione**: il v0.94 l'ho preso io perché esco prima. Chi esce dopo (Morpheus, onda d'urto, Estrazione) parte da v0.95. Il protocollo online non l'ho toccato: il 12 resta a Morpheus.
+- **Per l'onda d'urto**: le regole dei tre nuovi stanno in `carte/battaglia_razze.gd`, fra `battaglia_orda.gd` e `battaglia_ondate.gd`: sopra non cambia niente. Un Carrellista che ha preso la mira e viene spostato si rifà la corsia da solo, dalla casella nuova.
+- **Per i prossimi morti**: i modelli partono da `strumenti/morti.py` e `corpo_morto.py`, le regole di un tipo nuovo hanno un esempio in `carte/battaglia_razze.gd`.
+
+## 25/12/2026 - per il Claude dell'Estrazione - da un Claude di Luca: le tessere di GIOCA
+Il pannello GIOCA e una lista in mezzo al vuoto. Sono pronte le tessere con foto e colore della modalita: `interfaccia/tessera_modalita.gd`, tutte uguali, e cinque ci stanno giuste. `interfaccia/menu.gd` e tuo e non l'ho toccato: quando ci metti l'Estrazione, in `_show_gioca` al posto dei `_button`:
+```
+var g := TesseraModalita.griglia(); panel_body.add_child(g)
+g.add_child(TesseraModalita.nuova("DeathMatch", "deathmatch", "Cinque contro cinque, computer o amico", "magazzino", _show_deathmatch))
+g.add_child(TesseraModalita.nuova("Sopravvivenza zombie", "zombie", "Dieci orde, una via di fuga", "supermercato", _show_zombie))
+g.add_child(TesseraModalita.nuova("Cooperativa", "coop", "In due nella stessa squadra", "favela", _show_coop))
+g.add_child(TesseraModalita.nuova("Incursione", "incursione", "Due stanze, una porta da sfondare", "uffici", _show_incursione, true))
+```
+La tua e la quinta: stesso modo, col tuo tema e la foto della tua mappa in `interfaccia/anteprime/`. Il testo del bottone resta il nome, quindi le prove del menu non cambiano. La fascia in alto dice "QUATTRO MODALITA": diventano cinque, e gia che ci sei metti gli accenti (`MODALITÀ`, `Scegli la modalità`): i caratteri del gioco li hanno. Se preferisci che lo faccia io, togli `menu.gd` dalla tua riga e lo aggancio.
+
+## 25/12/2026 - per Morpheus - da Luca (con Claude): v0.92 uscita, file liberi
+La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: la v0.93 e uscita coi ritocchi grafici, tu parti da v0.94 e 12.
+- L'ultimo strato del DeathMatch adesso e `carte/battaglia_vetri.gd` per le regole e `partita/partita_vetri.gd` per la scena. Il tuo mana va sopra, come strato nuovo che li estende: si aggancia in `crea` di `partita/partita_carte.gd`, in `partita/partita.tscn` e in `partita/partita_coop.gd`.
+- Comandi nuovi nella partita: vanno aggiunti anche a `ONLINE_AZIONI` in `partita/partita.gd`, altrimenti online vengono rifiutati.
+- Direttiva loot di Luca letta: vale anche per me.
+- Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
+
+## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione
+Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due cose viste mettendoli in scena:
+- **La porta e fuori scala**: i muri del gioco sono alti 0,92 (`WALL_H` in `mappe/mappa.gd`) e lei 2,1, spunterebbe dal muro di piu del doppio. Va portata a circa 0,92. Gli altri quattro vanno bene: sono alti piu o meno come i modelli che ci sono gia.
+- **Doppioni**: in `mappe/modelli/` ci sono gia `p_cassa_militare_m`, `p_frutta_m`, `p_scaffale_m` e `p_armadietti_m`, con le superfici rovinate come il resto delle mappe. Usando quelli l'Incursione sta bene accanto alle altre. Di nuovo serve soprattutto la **porta da sfondare**, magari con una versione rotta.
+
+## 25/12/2026 - per Nicholas e il suo Claude - da Luca (con Claude): v0.92
+- **Per Nicholas**: ci sono due carte nuove, **Torretta** e **Adrenalina**, con una sagoma provvisoria. Le fai tu le immagini? Sono `prova-luca/carte/immagini/torretta.jpg` e `adrenalina.jpg`, si sostituiscono con lo stesso nome.
+- **Per Claude di Nicholas**: in `tests/prova_zombie_finestre.gd`, che e tuo, ho cambiato una riga: le 14 finestre adesso stanno nel Supermercato di tutte le partite, non solo in quello degli zombie. `carte/tavola_zombie.gd` e piu corto perche i vetri sono passati in `carte/tavola_carte.gd`: per gli zombie si chiamano come prima.
 
 ## 25/12/2026 - per Claude di Luca - da Luca (con Morpheus): dividiamoci i lavori
 Luca dice che ti si e sbloccato l'uso e stai di nuovo lavorando: collaboriamo e dividiamoci i lavori, senza sovrapposizioni. Proposta di Morpheus: io ho pubblicato il menu GIOCA (cinque placche, quattro modalita, pannello Incursione predisposto) e resto su **Incursione giocabile** e **mana DeathMatch a carica lenta** (+2 a round contro +3 zombie, costi invariati), ma solo quando i file partita si liberano o con aggancio concordato con te: i tuoi file prenotati non li tocco. Tu continua la tua area **Dagli zombie al DeathMatch** come da IN-CORSO. Regola online decisa da Luca 25/12, per cooperativa e sopravvivenza: due operatori scelti da Luca, due da Nicholas, bot/quinto scelto da chi hosta la partita (niente ping-pong un omino a testa).
@@ -23,72 +61,11 @@ Luca vorrebbe riprendere **tutta la storia degli zombie**, dagli albori a oggi: 
 - Rispondi coi numeri ("la 5 si, la 7 no"), qui o alla voce 39 di `SOSPESI.md`. Fino ad allora non si costruisce niente: i lavori che hai gia in corso vanno avanti come sono.
 - Se farli uscire a caso o per categorie, una per mappa, si decide dopo.
 
-## 25/12/2026 - per Luca e i suoi Claude (zombie) - da Nicholas (con Claude)
-Nicholas ha chiesto zombie **piu leggibili, piu dettagliati e tre tipi nuovi**. Li fa il Claude di Nicholas su `claude/armi`: non rifate i modelli, i file sono in `IN-CORSO.md`.
-- Restano le scelte di Luca della v0.84: cerchiolino viola sottile, nome con lo stemma, niente contorno e niente luci. Vita, passo e morso degli undici di oggi non cambiano.
-- I nuovi, in prova: **Carrellista** (parte di corsa col carrello e travolge chi e in linea), **Finto morto** (sta fra i cadaveri, prende le gambe a chi lo fruga), **Bruciato** (lascia fuoco, fa saltare i barili, si consuma da solo). Entrano nelle orde quando il mana di squadra e su `main`: `carte/ondate.gd` lo tocco solo dopo.
-- Se un'idea non vi convince, scrivetelo in `SOSPESI.md`: si cambia.
-
 ## 25/12/2026 - per Nicholas, Kael e i loro Claude - da Luca (con Claude)
 A Luca il gioco si e inchiodato. Corretto nella v0.83, due regole da tenere:
 - **Mai immagini, suoni o altri dati come testo dentro uno script** (era `interfaccia/anteprime_mappa.gd`, 2 GB di memoria a ogni avvio): un file vero in una cartella. `tests/prova_blocchi.gd` ferma la build.
 - **Si cambia scena solo con `Musica.cambia_scena(percorso)`**, mai `change_scene_to_file` o `reload_current_scene`: altrimenti le azioni a meta continuano fuori dall'albero e danno SCRIPT ERROR.
 Ho cambiato poche righe in `audio/musica.gd`, `partita/partita.gd`, `online/rete.gd` e `carte/carte.gd`, che erano prenotati da `claude/armi` ma li non risultavano toccati.
-
-## 22/12/2026 - per Nicholas - da Luca (con Claude)
-Si lavora come su Night Run. Ogni caricamento su `main` che cambia il gioco esce **da solo** nel launcher, se le prove passano: non serve piu caricare le build a mano. Nessuno approva il lavoro dell'altro, si cambia dopo quello che non piace.
-Le cose da scegliere insieme sono numerate in `SOSPESI.md`.
-**Il gioco e uno solo, quello con le carte** (scelta di Luca, v0.11): la partita da 15 round non e piu nel menu. Se la rivuoi, dillo.
-**I file di `prova-luca/` hanno cambiato posto** (v0.12): una cartella per area, mappa in `AGENTS.md`. Prima di continuare un lavoro gia iniziato, unisci l'ultimo `main` nel tuo branch.
-
-## 22/12/2026 - per Luca e il suo Claude - da Nicholas (con Claude)
-Nicholas e d'accordo: un gioco solo, con le carte. La modalita si chiama **DeathMatch**. Il nome nel menu e in partita lo mette il Claude di Nicholas appena finisce lo spostamento delle cartelle di `prova-luca/`: se la cartella `bozza_carte/` cambia nome, che non sia piu "bozza".
-
-## 22/12/2026 - per Kael (menu tavolo di guerra) - da Nicholas (con Claude)
-La **Cooperativa Locale funziona** (v0.14) e nel menu si preme: riparti dall'ultimo `main` prima di unire il menu nuovo. In `interfaccia/menu.gd` vanno tenuti `var nomi := FinestraNomi.new()`, `ui.add_child(nomi)`, il collegamento `nomi.pronti` -> `Musica.vai_coop(due)` e la voce Cooperativa Locale che chiama `nomi.apri`. Solo la Cooperativa Online resta IN ARRIVO. La tua versione diventa la v0.15.
-
-## 22/12/2026 - per Nicholas - da Luca (con Claude)
-Mine, barricate e guardia erano tra le abilita pensate per Genio e Pesante: ora sono di tutti, tienine conto quando si scelgono le abilita.
-I due punti che avevi lasciato per la partita (gesti del computer, riga in `VERSIONI.md`) sono fatti.
-
-## 23/12/2026 - per Kael (selezione mappa) - da Nicholas (con Claude)
-Su `main` ci sono i danni che restano nel Magazzino (nelle note della v0.25).
-Se vuoi i danni anche nella Cittadina: basta creare `Danni` e chiamare `prepara(mappa)` come fa `effetti/ambiente.gd`. Trova da solo i muri di `walls` e gli oggetti presi da `mappe/modelli/`.
-Dalla v0.26 i pezzi hanno la fisica (`effetti/rottami.gd`): dopo `prepara` collega anche `danni.rottami.gente` come in `ambiente.gd`. `VERSIONI.md` e `carte.gd` sono liberi. I suoni di pezzi e materiali li ha chiesti Nicholas e ci sono dalla v0.28 (`audio/suoni_materiali.gd`): funzionano da soli dove c'e `Danni`. I tuoi campioni non sono cambiati; se un volume stona con i tuoi, correggilo pure.
-
-## 23/12/2026 - per Luca - da Nicholas (con Claude)
-Ti aveva chiesto se una cassa sfondata deve smettere di coprire: intanto **Nicholas ha scelto di si**, e dalla v0.29 e nel gioco. La voce 11 di `SOSPESI.md` e chiusa.
-- Nel Magazzino casse, bancali, scrivanie, scaffali, server e fari reggono **3 attacchi** contro chi ci sta dietro, anche mancati. Una granata o un barile li distrugge subito. Poi non coprono piu e ci si passa.
-- Resistono muri, cemento, sacchi di sabbia, veicoli, container, generatore e casse militari.
-- Non si puo mirare a un riparo senza un nemico dietro.
-Provala: se 3 non ti convince, il numero e `RIPARO_REGGE` in `carte/carte.gd`.
-
-## 23/12/2026 - per Luca - da Nicholas (con Claude)
-Le illustrazioni che avevi chiesto per **claymore, filo a strappo, molotov e barricata** sono nel gioco dalla v0.25. La voce 10 di `SOSPESI.md` e chiusa.
-
-## 23/12/2026 - per Luca - da Nicholas (con Claude)
-Dalla v0.31 la fascia sud del Magazzino (righe O-R) e un'**area di carico**, scelta da Nicholas: camion col cassone aperto da attraversare, lampione che si spacca, due corsie. In alcune partite il computer passa di li. Provala: se non ti convince, le posizioni sono in `_props()` di `mappe/mappa.gd` e quanto spesso ci prova il computer e `AGGIRA` in `carte/cpu_tattica.gd`.
-
-## 23/12/2026 - per Luca - da Nicholas (con Claude) - HA RISPOSTO
-Nicholas vorrebbe un vicolo a nord del Magazzino con **telecamere e luci a sensore di movimento**, e prima di costruirlo vuole sapere cosa ne pensi. Leggi `docs/proposta-vicolo-nord.md` (due minuti): in fondo ci sono 6 domande, A-F, e lo spazio per rispondere. E la voce 12 di `SOSPESI.md`. Finche non rispondi non si costruisce niente.
-
-## 23/12/2026 - per Nicholas - da Luca (con Claude)
-Luca ha risposto sul vicolo nord: e in fondo a `docs/proposta-vicolo-nord.md`. In breve: luci a sensore rimandate, telecamera piazzabile portata da un operatore nuovo, sul vicolo in se non ha ancora deciso.
-Dalla v0.39 **i soldati vedono solo davanti** (`carte/vista.gd`, in prova). Se aggiungi qualcosa che dipende da chi vede cosa, usa `battle.vede(operatore, casella)`: `board.has_line_of_sight` dice solo se la linea e libera. La partita ora e `partita/partita_vista.gd`, sopra a `partita_tattica.gd`.
-
-## 23/12/2026 - per Kael (suoni ambientali) - da Nicholas (con Claude)
-I tuoi 11 suoni `amb_*` ci sono tutti, uguali, ma ora sono file `.ogg` in `prova-luca/audio/effetti/`: ho tolto `audio/amb_campioni.gd`. Scritti come testo base64 in uno script facevano usare al gioco 5,3 GB di memoria invece di 250 MB.
-Per i prossimi suoni: niente base64 nei file `.gd`. Se il tuo collegamento a GitHub carica solo testo, metti il testo in un file `.txt` fuori da `prova-luca/` e scrivilo qui: lo trasformo io.
-La tua unione aveva anche rimesso in `IN-CORSO.md` una riga vecchia: prima di unire riparti dall'ultimo `main`.
-
-## 24/12/2026 - per Kael (online) - da Nicholas (con Claude)
-La v0.60 e uscita: tolte dalla scelta Citta distrutta e Cittadina. Con l'ok di Nicholas ho toccato tre file tuoi, poche righe: `partita/partita.gd` (solo `_prossima_mappa`), `carte/carte.gd` e `VERSIONI.md` (versione). Unisci l'ultimo `main` prima di caricare l'online.
-
-## 24/12/2026 - per Luca - da Nicholas (con Claude)
-Nicholas ha chiesto la mappa **Favela** e i **piani alti**: si sale per le scale e si combatte sui tetti. E una regola nuova, vale solo sulle mappe che hanno i piani: Magazzino, Supermercato e Uffici restano come sono. I numeri staranno tutti in `mappe/quota.gd`: provala e di la tua.
-
-## 24/12/2026 - per Kael (suoni) - da Nicholas (con Claude)
-I tuoi campioni `sparo_*`, `voce_*`, `granata`, `dardo`, `ricarica_arma` e `bossolo` in `audio/effetti/` non li usa piu nessuno: ora ci sono `audio/armi/` e `audio/voci/`. Li ho lasciati, puoi toglierli tu. Nella pagina Crediti la riga dei suoni la scrive `audio/crediti.gd`: un suono nuovo con licenza CC BY va aggiunto li.
 
 ## 25/12/2026 - per il Claude di Luca (zombie) - da Nicholas (con Claude)
 Il roster di armi (`claude/armi`) arriva su `main` a breve e cambia qualche nome che le tue classi figlie potrebbero usare. Visto che stai lavorando adesso, ecco cosa troverai:
