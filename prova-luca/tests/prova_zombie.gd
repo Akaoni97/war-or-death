@@ -48,9 +48,9 @@ func _colpi() -> void:
 func _roba() -> void:
 	var cosa := {}; var N := 400
 	for sd in N:
-		var b := campo(sd, [Vector2i(1, 0)], {Vector2i(1, 2): "ufficio"}); b.apply({type = "search", unit = 0, to = Vector2i(1, 0)}); b.apply({type = "search", unit = 1, to = Vector2i(1, 2)})
-		cosa.militare = cosa.get("militare", 0) + int(b.colpi[0] == Zombie.COLPI + Zombie.COLPI_TROVATI); cosa.ufficio = cosa.get("ufficio", 0) + b.bende[1]
-	ok("nelle casse militari soprattutto colpi (%d%%), nelle scrivanie bende (%d%%)" % [100 * cosa.militare / N, 100 * cosa.ufficio / N], cosa.militare > N / 2 and cosa.ufficio > N / 2)
+		var b := campo(sd, [Vector2i(1, 0)], {Vector2i(1, 2): "farmacia"}); b.apply({type = "search", unit = 0, to = Vector2i(1, 0)}); b.apply({type = "search", unit = 1, to = Vector2i(1, 2)})
+		cosa.militare = cosa.get("militare", 0) + int(b.colpi[0] == Zombie.COLPI + Zombie.COLPI_TROVATI); cosa.farmaci = cosa.get("farmaci", 0) + int(b.bende[1] + b.disinfettanti[1] + b.stecche[1] + (b.units[1] as UnitaCarte).mano.count(Carte.Id.KIT) > 0)
+	ok("nelle casse di legno soprattutto colpi (%d%%), piu del doppio di ogni altra cosa; ai farmaci solo roba medica (%d%%)" % [100 * cosa.militare / N, 100 * cosa.farmaci / N], cosa.militare > N * 2 / 5 and Zombie.POSTI.cassa.pesi.all(func(x: int) -> bool: return x == Zombie.POSTI.cassa.pesi[Zombie.Roba.COLPI] or x * 2 < Zombie.POSTI.cassa.pesi[Zombie.Roba.COLPI]) and cosa.farmaci == N)
 	var b := campo(1, [], {Vector2i(0, 0): "scaffale", Vector2i(1, 2): "ufficio"}); s(b, 0).mano.assign([Carte.Id.PIASTRA, Carte.Id.PIASTRA, Carte.Id.PIASTRA])
 	ok("lo scaffale si fruga stando li, anche con la mano piena", Vector2i(0, 0) in b.casse_vicine(s(b, 0)) and not b.apply({type = "search", unit = 0, to = Vector2i(0, 0)}).is_empty())
 	ok("una volta sola", b.apply({type = "search", unit = 0, to = Vector2i(0, 0)}).is_empty())
@@ -130,7 +130,7 @@ func _notti() -> void:
 	var m := MappaSupermercatoZombie.new(); m.build_rules(); var stesse := []; var vuote := 0; var finite := 0
 	for sd in [3, 3, 8, 21]:
 		var b := BattagliaZombie.crea(m, m.tavola(m.board), sd, Battle.SQUAD); var c := [CpuSuperstite.new(), CpuZombie.new(sd)]; var n := 0; var storia := []
-		for p: Vector2i in Zombie.DOVE[m.nome]: if b.board.is_walkable(p) != (Zombie.DOVE[m.nome][p] == "scaffale"): vuote += 100
+		for p: Vector2i in Zombie.DOVE[m.nome]: if b.board.is_walkable(p) != (Zombie.DOVE[m.nome][p] in ["scaffale", "farmacia"]): vuote += 100
 		while not b.is_over and n < 4000: n += 1; var a: Dictionary = c[b.current_team].choose(b); storia.append(a); vuote += int(b.apply(a).is_empty())
 		finite += int(b.is_over); stesse.append(storia)
 	ok("quattro notti intere finiscono, senza mosse rifiutate", finite == 4 and vuote == 0)

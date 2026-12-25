@@ -52,28 +52,33 @@ const SANGUE := 99             # un morso non smette mai di sanguinare da solo
 const RIALZA := 2              # turni della squadra prima che un caduto si rialzi dalla parte sbagliata
 
 enum Roba { NIENTE, COLPI, BENDA, CURA, CARTA, DISINFETTANTE, STECCA, VESTITO, ARMA }
-## Il posto suggerisce cosa c'e. Pesi: niente, colpi, benda, cura (un kit medico), carta, disinfettante, stecca, equipaggiamento, arma (Arsenale).
+## Il posto dice cosa c'e (Luca, 25/12/2026). Pesi: niente, colpi, benda, cura (un kit medico), carta, disinfettante, stecca, equipaggiamento, arma (Arsenale; con Bottino solo ferri).
+## Farmacia e cassa militare hanno regole loro in Bottino: qui i pesi servono solo a BattagliaZombie.
 const POSTI := {
-	cassa = {nome = "CASSA MILITARE", pesi = [0, 53, 4, 4, 6, 0, 0, 14, 19]},
-	ufficio = {nome = "SCRIVANIA", pesi = [8, 5, 57, 8, 0, 17, 0, 5, 0]},
-	registratore = {nome = "CASSA DEL NEGOZIO", pesi = [16, 17, 25, 0, 6, 5, 5, 9, 17]},
-	scaffale = {nome = "SCAFFALE", pesi = [18, 10, 20, 5, 5, 14, 12, 9, 7]},
-	cibo = {nome = "CIBO", pesi = [20, 0, 15, 45, 0, 12, 3, 5, 0]},
-	veicolo = {nome = "VEICOLO", pesi = [8, 30, 8, 0, 8, 0, 12, 12, 22]},
-	carrelli = {nome = "CARRELLI", pesi = [28, 8, 25, 5, 0, 5, 9, 12, 8]},
+	farmacia = {nome = "FARMACI", pesi = [0, 0, 40, 15, 0, 27, 18, 0, 0]},
+	militare = {nome = "CASSA MILITARE", pesi = [0, 0, 0, 0, 0, 0, 0, 0, 100]},
+	cassa = {nome = "CASSA DI LEGNO", pesi = [8, 46, 0, 0, 12, 0, 0, 20, 14]},
+	ufficio = {nome = "SCRIVANIA", pesi = [14, 12, 24, 4, 26, 8, 0, 12, 0]},
+	registratore = {nome = "CASSA DEL NEGOZIO", pesi = [18, 46, 8, 0, 10, 0, 0, 6, 12]},
+	scaffale = {nome = "SCAFFALE", pesi = [20, 8, 10, 0, 8, 0, 10, 26, 18]},
+	cibo = {nome = "CIBO", pesi = [28, 0, 15, 45, 0, 4, 3, 5, 0]},
+	veicolo = {nome = "VEICOLO", pesi = [8, 34, 8, 0, 8, 0, 8, 12, 22]},
+	carrelli = {nome = "CARRELLI", pesi = [30, 8, 16, 4, 0, 4, 6, 20, 12]},
 	rifornimento = {nome = "RIFORNIMENTI", pesi = [0, 50, 50, 0, 0, 0, 0, 0, 0]},   # la cassa delle orde: cosa c'e lo decide Ondate
-	corpo = {nome = "CADAVERE", pesi = [44, 30, 10, 0, 0, 2, 2, 8, 4]}}
+	corpo = {nome = "CADAVERE", pesi = [46, 32, 10, 0, 0, 2, 2, 8, 0]}}
 ## Carte che contro i morti non servono: qui non si trovano.
 const CARTE_VIA: Array[int] = [Carte.Id.PERFORANTE, Carte.Id.KIT]
 
-## Dove si fruga, mappa per mappa. Gli scaffali stanno sul bordo della casella: si fruga stando li.
+## Dove si fruga, mappa per mappa. Gli scaffali e i farmaci stanno sul bordo della casella: si fruga stando li. Le casse militari le sparge BattagliaBottino.
 const DOVE := {"Supermercato": {
 	Vector2i(5, 0): "ufficio", Vector2i(7, 0): "ufficio", Vector2i(18, 17): "cibo", Vector2i(16, 17): "cibo",
 	Vector2i(5, 6): "registratore", Vector2i(5, 11): "registratore", Vector2i(18, 11): "cibo", Vector2i(18, 6): "cibo",
 	Vector2i(1, 4): "veicolo", Vector2i(1, 14): "veicolo", Vector2i(22, 13): "veicolo", Vector2i(22, 3): "veicolo",
 	Vector2i(2, 12): "carrelli", Vector2i(2, 6): "carrelli",
-	Vector2i(9, 5): "scaffale", Vector2i(9, 9): "scaffale", Vector2i(9, 12): "scaffale", Vector2i(9, 14): "scaffale", Vector2i(11, 8): "scaffale",
-	Vector2i(14, 12): "scaffale", Vector2i(14, 8): "scaffale", Vector2i(14, 5): "scaffale", Vector2i(14, 3): "scaffale", Vector2i(12, 9): "scaffale"}}
+	Vector2i(9, 5): "farmacia", Vector2i(10, 6): "farmacia", Vector2i(14, 12): "farmacia", Vector2i(13, 11): "farmacia",
+	Vector2i(8, 7): "cibo", Vector2i(15, 13): "cibo", Vector2i(15, 2): "cibo",   # i banchi della frutta
+	Vector2i(9, 9): "scaffale", Vector2i(9, 12): "scaffale", Vector2i(9, 14): "scaffale", Vector2i(11, 8): "scaffale",
+	Vector2i(14, 8): "scaffale", Vector2i(14, 5): "scaffale", Vector2i(14, 3): "scaffale", Vector2i(12, 9): "scaffale"}}
 
 
 static func arrivi(giro: int) -> int: return ARRIVI[clampi(giro - 1, 0, ARRIVI.size() - 1)]

@@ -23,6 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 14:20 - Sopravvivenza zombie: ogni cosa al suo posto, e armi nell'equipaggiamento (v0.86)
+- **Chi**: Luca (idea e scelta) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato** (solo Sopravvivenza zombie, il DeathMatch non cambia):
+  - **scaffale dei farmaci** con la croce verde, uno per meta mappa: solo roba medica, mai vuoto
+  - **casse militari** basse e rettangolari, 4 a partita in posti sempre diversi: il coperchio si alza, l'arma esce e gira. E sempre un'arma adatta a chi apre. Le armi da fuoco ormai stanno solo li e nella cassa della pausa
+  - riquadro **ARMI** a sinistra, sopra le ferite: pistola, due armi trovate, ferro. L'arma trovata va li, non in mano: imbracciarla costa **1 azione** (clic, o N). Scarica, si torna alla pistola gratis
+  - ogni posto ha la sua roba: colpi nelle casse di legno, ferri nei furgoni, cibo ai banchi. Da lontano un segno dice dove sono farmaci e armi
+  - i tasti in alto a sinistra stanno in due colonne, per far posto al riquadro
+  - **corretto un difetto gia pubblicato**: un morto in capo alla mappa poteva restare fermo per sempre, e l'orda non finiva
+- **File/aree**: nuovi `carte/{bottino,battaglia_bottino}.gd`, `partita/partita_bottino.gd`, `effetti/cassa_militare.gd`, `interfaccia/armi_zombie.gd`, `strumenti/bottino.py`, `mappe/modelli/p_cassa_militare*`; cambiati `carte/{zombie,cpu_zombie}.gd`, `partita/{partita_zombie,partita_superstiti}.gd`, `partita/partita_zombie.tscn`, `interfaccia/zaino_zombie.gd`, `mappe/mappa_supermercato_zombie.gd`
+- **Test**: 77 prove automatiche OK, due nuove: `prova_bottino` (regole) e `prova_bottino_scena` (cassa che si apre, riquadro, cambio, due orde giocate). 44 notti del computer: 27% vinte, uguale a prima, 7,9 orde in media contro 7,2. Guardati a schermo cassa, riquadro, scaffale e mappa. NOT VERIFIED: la build su Windows e i suoni a orecchio
+- **Da provare**: se 1 azione per cambiare arma e il prezzo giusto; se 4 casse militari bastano; se il riquadro si legge bene
+- **Note/rischi**: numeri scelti da Claude, in prova (voce 36 di `SOSPESI.md`). Per Nicholas: le casse armi di metallo della v0.85 nella mappa zombie tornano legno e frutta, perche li il posto dice cosa contiene; le altre mappe non cambiano. Per chi fa il mana: la catena ora e `BattagliaOndate` -> `BattagliaBottino` e `partita_ondate` -> `partita_bottino`; chi arriva secondo si aggancia in cima
+
 ### 2026-12-25 14:12 - Armi nelle casse, cassa nuova e online che non si blocca (v0.85)
 - **Chi**: Nicholas (idea e scelta) + Claude
 - **PR/commit**: su `main` da `claude/armi`

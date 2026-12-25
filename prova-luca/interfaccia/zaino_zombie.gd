@@ -1,9 +1,9 @@
 class_name ZainoZombie
 extends Control
-## Il riquadro a sinistra della SOPRAVVIVENZA ZOMBIE: dove e ferito il soldato scelto, cosa ha addosso e cosa ha nello zaino.
+## Il riquadro a sinistra della SOPRAVVIVENZA ZOMBIE: dove e ferito il soldato scelto, cosa ha addosso e cosa ha nello zaino. Le armi stanno sopra, in ArmiZombie.
 ## Solo disegno: i dati sono di BattagliaZombie. Si chiude e si riapre con I (partita/partita_superstiti.gd).
 
-const MISURA := Vector2(248, 288)
+const MISURA := Vector2(248, 250)
 const SANO := Color(0.30, 0.36, 0.30)
 const APERTA := Color(0.93, 0.20, 0.14)
 const SPORCA := Color(0.86, 0.72, 0.26)
@@ -47,7 +47,7 @@ func _draw() -> void:
 	Stile.scrivi(self, Stile.TITOLI, Libreria.NOMI[u.role].to_upper(), Vector2(12, 26), 16, Stile.CHIARO, 3)
 	if _b.febbre(u): var t := "FEBBRE"; Stile.scrivi(self, Stile.TITOLI, t, Vector2(MISURA.x - 12 - Stile.largo(Stile.TITOLI, t, 13), 25), 13, SPORCA, 3)
 	_corpo(Vector2(52, 38)); for p in 4: _riga(p, u)
-	draw_line(Vector2(10, 206), Vector2(MISURA.x - 10, 206), Color(Stile.KAKI, 0.35), 1.0); _armi(u)
+	draw_line(Vector2(10, 206), Vector2(MISURA.x - 10, 206), Color(Stile.KAKI, 0.35), 1.0); _zaino()
 
 
 # --- il corpo, visto di fronte. o = in alto al centro, alto 156
@@ -93,21 +93,12 @@ func _riga(parte: int, u: UnitaCarte) -> void:
 	for i in tiene: Stile.tacca(self, Rect2(MISURA.x - 14 - i * 8, y + 2, 6, 9), FERRO)
 
 
-# --- armi e zaino
+# --- zaino
 
-func _armi(u: UnitaCarte) -> void:
-	var l: Dictionary = _b.lame[_id]; var s: Dictionary = _b.fianco[_id]; var usa := not _b.in_uso(u).is_empty()
-	_voce(224, "Coltello" if l.is_empty() else Arsenale.ARMI[l.quale].nome, "" if l.is_empty() or l.dura < 1 else "%d colpi" % l.dura, not l.is_empty(), false)
-	_voce(243, _b.senza_seconda(u) if s.is_empty() else Arsenale.voce(s.quale).nome, "" if s.is_empty() else "%d colpi" % s.colpi, not s.is_empty(), usa)
+func _zaino() -> void:
 	var x := 14.0
 	for r in [["benda", _b.bende], ["disinfettante", _b.disinfettanti], ["stecca", _b.stecche]]:
-		var n: int = r[1].get(_id, 0); var a := 1.0 if n > 0 else 0.28; _icona(r[0], Vector2(x + 10, 269), a); Stile.scrivi(self, Stile.TITOLI, "x%d" % n, Vector2(x + 25, 275), 15, Color(Stile.CHIARO, a), 3); x += 78
-
-
-func _voce(y: float, nome: String, conta: String, vera: bool, in_mano: bool) -> void:
-	if in_mano: draw_rect(Rect2(4, y - 13, MISURA.x - 8, 18), Color(Stile.AMBRA, 0.20))
-	var c := Stile.AMBRA if in_mano else (Stile.CHIARO if vera else Color(Stile.CHIARO, 0.45)); Stile.scrivi(self, Stile.PIANO, nome, Vector2(12, y), 13, c, 3)
-	if conta != "": Stile.scrivi(self, Stile.PIANO, conta, Vector2(MISURA.x - 12 - Stile.largo(Stile.PIANO, conta, 12), y), 12, Color(c, 0.85), 3)
+		var n: int = r[1].get(_id, 0); var a := 1.0 if n > 0 else 0.28; _icona(r[0], Vector2(x + 10, 229), a); Stile.scrivi(self, Stile.TITOLI, "x%d" % n, Vector2(x + 25, 235), 15, Color(Stile.CHIARO, a), 3); x += 78
 
 
 func _icona(cosa: String, p: Vector2, a: float) -> void:

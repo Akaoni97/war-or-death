@@ -252,7 +252,7 @@ func _build_ui() -> void:
 	r = _posto_tasto(3); r.position.y -= 124; _bottone(scavalca_btn, r, _scavalca, _disegna_scavalca, _spiega_scavalca)
 	r = _posto_tasto(4); r.position.y -= 62; _bottone(cambia_btn, r, _cambia_arma, _disegna_cambia, _spiega_cambia)
 	for b in [vetro_btn, scavalca_btn, cambia_btn]: b.visible = false
-	_place(zaino, 0, 1, Rect2(18, -582, ZainoZombie.MISURA.x, ZainoZombie.MISURA.y)); ui.move_child(zaino, 0); ui.move_child(zaino, over.get_index() + 1); ui.move_child(cover, -1)
+	_place(zaino, 0, 1, Rect2(18, -294 - ZainoZombie.MISURA.y, ZainoZombie.MISURA.x, ZainoZombie.MISURA.y)); ui.move_child(zaino, 0); ui.move_child(zaino, over.get_index() + 1); ui.move_child(cover, -1)
 
 
 func _disegna_vetro() -> void: _targa(vetro_btn, "PULISCI" if _vetro().get("type", "") == "clear" else "ROMPI", "X", VETRO, false)
@@ -361,10 +361,9 @@ func _scheda(x: Unit) -> Dictionary:
 
 
 func _draw_help() -> void:
-	super(); var y := 210.0
+	super(); var y := 63.0
 	for r in [["X Z", "vetri: rompi, scavalca"], ["N", "cambia arma"], ["I", "zaino"]]:
-		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
-		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MARCIO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
+		_riga_aiuto(r, y); y += 21
 
 
 ## Le finestre a portata dicono come stanno.
