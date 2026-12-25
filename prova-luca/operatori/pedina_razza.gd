@@ -13,7 +13,7 @@ const ARRETRA := 0.24            # stanno tutti e due un po' indietro: il muso n
 const PRESA := 0.26              # da prende_le_gambe() a quando la mano si chiude
 const FUOCHI := [[Scheletro.CHS, Vector3(0.02, 1.26, -0.13), 1.00], [Scheletro.CHS, Vector3(0.17, 1.40, -0.03), 0.62], [Scheletro.CHS, Vector3(-0.17, 1.36, -0.02), 0.70], [Scheletro.HEAD, Vector3(0.0, 1.69, -0.05), 0.58],
 	[Scheletro.PEL, Vector3(0.05, 0.92, -0.10), 0.66], [Scheletro.AR, Vector3(-0.30, 1.16, 0.0), 0.40], [Scheletro.FL, Vector3(0.32, 1.02, 0.06), 0.36], [Scheletro.SL, Vector3(0.13, 0.50, -0.03), 0.40]]   # osso, dove nel corpo a riposo, quanto grande
-static var _vampa: ShaderMaterial
+static var _vampe: Array[ShaderMaterial] = []
 var umore := Umore.NORMALE
 var carrello: MeshInstance3D
 var finge := false               # sta fra i cadaveri ma respira: chi guarda bene se ne accorge
@@ -215,9 +215,10 @@ static func _presa(k: float, scuoti := 0.0) -> Scheletro.Posa:
 # --- il bruciato
 
 func _accendi() -> void:
-	if _vampa == null: _vampa = ShaderMaterial.new(); _vampa.shader = load("res://effetti/fiamma.gdshader"); _vampa.set_shader_parameter("forza", 0.52)
+	if _vampe.is_empty():
+		for i in FUOCHI.size(): var v := ShaderMaterial.new(); v.shader = load("res://effetti/fuoco.gdshader"); v.set_shader_parameter("fisso", 3.0 + i * 7.3); v.set_shader_parameter("copre", 0.45); v.set_shader_parameter("forza", 0.92); _vampe.append(v)
 	for q in FUOCHI:
-		var b := _osso(q[0]); var f := MeshInstance3D.new(); f.mesh = Effetti._q(); f.material_override = _vampa; f.position = q[1] - ossa.get_bone_rest(q[0]).origin; f.scale = Vector3.ONE * q[2]; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; f.extra_cull_margin = 2.0; b.add_child(f); _fuoco.append(f)
+		var b := _osso(q[0]); var f := MeshInstance3D.new(); f.mesh = Effetti._q(); f.material_override = _vampe[_fuoco.size()]; f.position = q[1] - ossa.get_bone_rest(q[0]).origin; f.scale = Vector3.ONE * q[2]; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; f.extra_cull_margin = 2.0; b.add_child(f); _fuoco.append(f)
 	var petto := _osso(Scheletro.CHS); _luce = OmniLight3D.new(); _luce.light_color = Color(1.0, 0.46, 0.14); _luce.light_energy = 1.0; _luce.omni_range = 2.3; _luce.position = Vector3(0, 0.25, -0.35); petto.add_child(_luce)
 	_faville = CPUParticles3D.new(); var g := QuadMesh.new(); g.size = Vector2.ONE * 0.026; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.50, 0.14); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.vertex_color_use_as_albedo = true; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; g.material = m
 	_faville.mesh = g; _faville.amount = 16; _faville.lifetime = 1.2; _faville.lifetime_randomness = 0.5; _faville.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; _faville.emission_sphere_radius = 0.22; _faville.direction = Vector3.UP; _faville.spread = 25; _faville.gravity = Vector3(0.15, 0.9, 0); _faville.initial_velocity_min = 0.3; _faville.initial_velocity_max = 0.9

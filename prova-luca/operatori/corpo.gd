@@ -76,7 +76,7 @@ var _da_terra := 0.0             # da quanto ha toccato terra
 var _quieto := 0.0
 var _steso := 0.0           # quanto si e disteso, da 0 a 1
 var _s := 1.0
-var _vola := 0.0           # fino a quando puo stare lontano dalla sua casella
+var in_volo := 0.0           # fino a quando puo stare lontano dalla sua casella
 var _c := RandomNumberGenerator.new()
 var _r: PackedFloat32Array       # ingombro di ogni punto adesso: zaino, tasche e visiera sporgono solo da una parte
 var _rip: PackedVector3Array     # a riposo, per sapere com'e fatta una gamba dritta
@@ -149,7 +149,7 @@ func avanza(dt: float) -> PackedVector3Array:
 ## Tutto subito: per i corpi che nessuno ha visto cadere.
 ## Parte da un'altra casella e arriva nella sua volando. off: da dov'e a dov'era; quanto: secondi in aria.
 func arriva_da(off: Vector3, quanto: float) -> void:
-	var v := -off / quanto; _vola = quanto + 0.15
+	var v := -off / quanto; in_volo = quanto + 0.15
 	for i in x.size(): x[i] += off; mira[i] += off; o[i] = o[i] + off - v * PASSO
 
 
@@ -392,7 +392,7 @@ func _urti(ultimo: bool) -> void:
 			if ultimo: var a := 0.34 if i < 7 else 0.20 - 0.08 * _steso; o[i] = Vector3(lerpf(o[i].x, p.x, a), maxf(lerpf(o[i].y, p.y, 0.8), p.y - 0.002), lerpf(o[i].z, p.z, a))
 		if ultimo and morto and i <= PANCIA:
 			var l := Vector2(p.x, p.z)
-			if l.length() > LONTANO and tempo > _vola: var v := Vector3(o[i].x, o[i].y, o[i].z); v.x = lerpf(v.x, p.x, 0.25); v.z = lerpf(v.z, p.z, 0.25); o[i] = v
+			if l.length() > LONTANO and tempo > in_volo: var v := Vector3(o[i].x, o[i].y, o[i].z); v.x = lerpf(v.x, p.x, 0.25); v.z = lerpf(v.z, p.z, 0.25); o[i] = v
 		x[i] = p
 
 
