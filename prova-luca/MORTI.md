@@ -1,10 +1,10 @@
-# I morti della Sopravvivenza zombie (v0.71, rifatti nella v0.92)
+# I morti della Sopravvivenza zombie (v0.71, rifatti nella v0.94)
 
 Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemma accanto al nome, tanta varietà, boss da 6 di vita, cani veloci, qualche mossa speciale.
 
 **Dalla v0.84** (Luca, 25/12/2026) il viola è solo un cerchiolino sottile a terra, più il nome con lo stemma: niente contorno, niente luci. I versi sono registrazioni vere (`docs/CREDITI-AUDIO.md`, in fondo).
 
-**Dalla v0.92** (Nicholas, 25/12/2026) modelli rifatti da capo e tre morti nuovi. Vita, passo e morso degli undici di prima non sono cambiati.
+**Dalla v0.94** (Nicholas, 25/12/2026) modelli rifatti da capo e tre morti nuovi. Vita, passo e morso degli undici di prima non sono cambiati.
 
 | Chi | Vita | Passo | Morso | Cosa fa |
 |---|---|---|---|---|

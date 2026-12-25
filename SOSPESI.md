@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 40
+Ultimo numero usato: 42
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -38,3 +38,4 @@ Ultimo numero usato: 40
 39. [zombie] Venti zombie nuovi, dagli albori a oggi (idea di Luca): la strada è giusta? Quali sì e quali no? I modelli li fa Nicholas? Dopo: farli uscire a caso o per categorie, una per mappa. - `docs/proposta-zombie.md` (Nicholas, poi Luca)
 40. [mappe] Punti strategici (v0.89, idea di Luca), in prova: vanno bene posti e numeri scelti da Claude? Per parte: un'infermeria, un'armeria e un vestiario (Ospedale due infermerie, Trincee due armerie); cassetta +1 vita; pistola d'oro da 3 danni, 85% e passo +1, una a partita, uno dei due nascondigli possibili a caso. Quale sara la prima mappa arida? - `prova-luca/carte/punti.gd`, zombie `carte/bottino.gd` (Luca e Nicholas, dopo averci giocato)
 41. [regole] Dagli zombie al DeathMatch (v0.92, richiesta di Luca), in prova: vanno bene i numeri scelti da Claude? Torretta da 3 colpi al 60%, adrenalina +1 azione, ferri nel 15% delle casse miste, pallini da 1 danno anche ai compagni, 75% di tagliarsi sulle schegge. Le **immagini delle carte Torretta e Adrenalina** sono sagome provvisorie: le fa Nicholas? Al contrario, mettere l'onda d'urto degli scoppi anche nella Sopravvivenza zombie? - tabella in `prova-luca/CARTE.md`, numeri in `carte/carte.gd` e `carte/arsenale.gd` (Luca e Nicholas, dopo averci giocato)
+42. [regole] Tre morti nuovi (v0.94, idea accettata da Nicholas), in prova: vanno bene i numeri scelti da Claude? **Carrellista** 2 danni a chi travolge e un turno stordito se sbatte; **Finto morto** 1 danno, morso alle gambe e turno finito a chi lo fruga; **Bruciato** 5 di vita, ne perde 1 a turno, il fuoco dura tutto il vostro turno dopo. Entrano dalla terza orda al posto di vaganti e corridori: col superstite finto la difficoltà è rimasta uguale. - `prova-luca/carte/bestiario.gd`, `zombie.gd` e `ondate.gd`, tabella in `prova-luca/MORTI.md` (Nicholas e Luca, dopo averci giocato)

@@ -2,6 +2,16 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.94 - 25/12/2026 - Morti rifatti, e tre nuovi
+
+- **Zombie** rifatti da capo: più dettagliati e facili da riconoscere. I Vaganti sono sei persone diverse.
+- **Carrellista**: prende la rincorsa e travolge chi ha in linea. Contro un muro resta stordito.
+- **Finto morto**: sta fra i cadaveri. Se lo frugate, vi prende le gambe.
+- **Bruciato**: lascia fuoco dove passa e fa saltare i barili. Si consuma da solo.
+- Più colpi prendono, più sangue hanno addosso.
+- **Fuoco rifatto** in tutto il gioco: molotov, scie, oggetti che bruciano.
+- Le scritte dei danni non si coprono più tra loro.
+
 ## v0.93 - 25/12/2026 - La mappa sul tavolo di guerra
 
 - **Intorno alle mappe** non c'è più il nero: sotto c'è una carta topografica militare, appena accennata, che sfuma nel buio. Anche dietro al menu.

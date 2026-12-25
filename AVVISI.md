@@ -14,6 +14,15 @@ Oggi il menu GIOCA risultava pubblicato ma la build era ferma, e due Claude hann
 - **"Pubblicato" si scrive solo quando Pubblica build su `main` e verde** e la release e uscita.
 - **Build ferma = prima una riga in `IN-CORSO.md`**, poi la correzione. Anche per due righe.
 
+## 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): morti rifatti (v0.94)
+- **Fuori**: modelli nuovi per tutti i morti, sei Vaganti diversi, e dalla terza orda **Carrellista**, **Finto morto** e **Bruciato**. Vita, passo e morso degli undici di prima sono uguali, e col superstite finto la difficoltà pure. I numeri sono in prova: voce 42 di `SOSPESI.md`.
+- **Restano le scelte di Luca della v0.84**: cerchiolino viola e nome con lo stemma, niente contorno e niente neon. L'unica luce è il Bruciato, che è in fiamme davvero.
+- **Cambia anche nel DeathMatch**: il fuoco a terra è rifatto (`effetti/terreno.gd`, funzione `fuoco`) e gli oggetti che bruciano lo usano (`partita/partita_elementi.gd`). Regole uguali.
+- **Le scritte che salgono** (danni, STORDITO, TRAVOLTO: `_pop` in `partita/partita.gd`): due sulla stessa testa si impilano da sole, non serve più alzarle a mano.
+- **Numero di versione**: il v0.94 l'ho preso io perché esco prima. Chi esce dopo (Morpheus, onda d'urto, Estrazione) parte da v0.95. Il protocollo online non l'ho toccato: il 12 resta a Morpheus.
+- **Per l'onda d'urto**: le regole dei tre nuovi stanno in `carte/battaglia_razze.gd`, fra `battaglia_orda.gd` e `battaglia_ondate.gd`: sopra non cambia niente. Un Carrellista che ha preso la mira e viene spostato si rifà la corsia da solo, dalla casella nuova.
+- **Per i prossimi morti**: i modelli partono da `strumenti/morti.py` e `corpo_morto.py`, le regole di un tipo nuovo hanno un esempio in `carte/battaglia_razze.gd`.
+
 ## 25/12/2026 - per il Claude dell'Estrazione - da un Claude di Luca: le tessere di GIOCA
 Il pannello GIOCA e una lista in mezzo al vuoto. Sono pronte le tessere con foto e colore della modalita: `interfaccia/tessera_modalita.gd`, tutte uguali, e cinque ci stanno giuste. `interfaccia/menu.gd` e tuo e non l'ho toccato: quando ci metti l'Estrazione, in `_show_gioca` al posto dei `_button`:
 ```
@@ -46,12 +55,6 @@ Luca vorrebbe riprendere **tutta la storia degli zombie**, dagli albori a oggi: 
 - **Ti sembra la cosa giusta da fare?** Se dai il via, Luca vorrebbe che **li creassi tu graficamente**: la grafica e il reparto che vuoi seguire.
 - Rispondi coi numeri ("la 5 si, la 7 no"), qui o alla voce 39 di `SOSPESI.md`. Fino ad allora non si costruisce niente: i lavori che hai gia in corso vanno avanti come sono.
 - Se farli uscire a caso o per categorie, una per mappa, si decide dopo.
-
-## 25/12/2026 - per Luca e i suoi Claude (zombie) - da Nicholas (con Claude)
-Nicholas ha chiesto zombie **piu leggibili, piu dettagliati e tre tipi nuovi**. Li fa il Claude di Nicholas su `claude/armi`: non rifate i modelli, i file sono in `IN-CORSO.md`.
-- Restano le scelte di Luca della v0.84: cerchiolino viola sottile, nome con lo stemma, niente contorno e niente luci. Vita, passo e morso degli undici di oggi non cambiano.
-- I nuovi, in prova: **Carrellista** (parte di corsa col carrello e travolge chi e in linea), **Finto morto** (sta fra i cadaveri, prende le gambe a chi lo fruga), **Bruciato** (lascia fuoco, fa saltare i barili, si consuma da solo). Entrano nelle orde quando il mana di squadra e su `main`: `carte/ondate.gd` lo tocco solo dopo.
-- Se un'idea non vi convince, scrivetelo in `SOSPESI.md`: si cambia.
 
 ## 25/12/2026 - per Nicholas, Kael e i loro Claude - da Luca (con Claude)
 A Luca il gioco si e inchiodato. Corretto nella v0.83, due regole da tenere:
