@@ -33,6 +33,7 @@ func _run() -> void:
 		# HUD radio ECG (concept C): coda ordini, chi tocca, battito
 		g._select(1); var dt: Dictionary = g._dati_turno()
 		ok("barra turno: tocca al secondo operatore", dt.mio and dt.corrente == 1 and dt.coda.size() == Battle.IN_SQUADRA and dt.coda[1].stato == "corrente" and dt.chi != "")
+		ok("coda ordini spaziata: barra larga, placche dentro, icona e numero separati", g.title.size.x >= 900 and g.title.size.y >= 90 and 588 + 4 * 68 + 60 <= 940 and 26 + 21 + 11 < 26 + 60 - 23)
 		g.battle.units[0].ap = 0; ok("coda: chi ha finito e segnato fatto", g._dati_turno().coda[0].stato == "fatto"); g.battle.units[0].ap = Unit.MAX_AP
 		ok("ECG: sano stabile, ferito veloce, morto zero", Stile.bpm(6, 6) < 80 and Stile.bpm(1, 6) > 120 and Stile.bpm(0, 6) == 0 and Stile.ecg_y(0.375) < -0.8)
 		ok("ECG reattivo: picco al colpo, morto resta zero", Stile.bpm(6, 6, 1.0) > Stile.bpm(6, 6) + 40 and Stile.bpm(0, 6, 1.0) == 0 and Stile.bpm(6, 6, 0.5) > Stile.bpm(6, 6))

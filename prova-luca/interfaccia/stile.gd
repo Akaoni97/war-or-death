@@ -101,30 +101,53 @@ static func fascia(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := 
 	var qi := PackedVector2Array([r.position + Vector2(3, 3), Vector2(r.end.x - 3, r.position.y + 3), Vector2(r.end.x - t2 - 2, r.end.y - 3), Vector2(r.position.x + t2 + 2, r.end.y - 3), r.position + Vector2(3, 3)])
 	su.draw_polyline(qi, Color(1, 1, 1, 0.10), 1.0, true)
 	su.draw_line(r.position + Vector2(2, 1.5), Vector2(r.end.x - 2, r.position.y + 1.5), Color(1, 0.95, 0.82, 0.30), 1.6, true)
-	# viti agli angoli e ventole ai lati, se c'e spazio senza toccare il testo centrale
+	# Binari laterali e angoli rinforzati: dettaglio esploso, ma solo sul perimetro.
+	# Il centro resta pulito: nomi e lettere tasto non devono mai stare sotto tacche o viti.
+	for lato in ([-1.0, 1.0] if r.size.x >= 150.0 else []):
+		var bx := r.position.x + taglio * 0.55 + 3.0 if lato < 0.0 else r.end.x - taglio * 0.55 - 3.0
+		su.draw_line(Vector2(bx, r.position.y + 6), Vector2(bx - lato * taglio * 0.55, r.end.y - 7), Color(OTTONE, 0.42), 1.4, true)
+		for i in 3:
+			var fy := 0.28 + i * 0.22
+			var p := Vector2(lerpf(bx, bx - lato * taglio * 0.55, fy), lerpf(r.position.y + 6, r.end.y - 7, fy))
+			su.draw_circle(p, 1.7, Color(c, 0.72), true, -1, true)
+			su.draw_circle(p - Vector2(0.5, 0.5), 0.6, Color(1, 1, 1, 0.65), true, -1, true)
+	# striscia hazard discreta in testa, fuori dalla zona testo
+	if r.size.x >= 170.0 and r.size.y >= 42.0:
+		var hx := r.position.x + taglio + 18.0
+		while hx < r.end.x - taglio - 24.0:
+			su.draw_line(Vector2(hx, r.position.y + 5.5), Vector2(hx + 5.0, r.position.y + 2.5), Color(c, 0.34), 2.0, true)
+			hx += 13.0
+	# viti piccole agli angoli estremi; in basso stanno sotto la riga del tasto, ai lati
 	if r.size.y >= 30.0 and r.size.x >= 110.0:
-		var vr := clampf(r.size.y * 0.085, 2.6, 4.6)
-		rivetto(su, r.position + Vector2(taglio * 0.45 + 6, 8), vr, Color.WHITE, 0.6)
-		rivetto(su, Vector2(r.end.x - taglio * 0.45 - 6, r.position.y + 8), vr, Color.WHITE, 2.2)
-		rivetto(su, Vector2(r.position.x + taglio + 7, r.end.y - 8), vr, Color.WHITE, 1.4)
-		rivetto(su, Vector2(r.end.x - taglio - 7, r.end.y - 8), vr, Color.WHITE, 2.9)
-	if ventole_si and r.size.x >= 190.0 and r.size.y >= 40.0:
-		ventole(su, r.position + Vector2(taglio + 14, 9), 4, 6.0, minf(15.0, r.size.y - 22.0), KAKI)
-		ventole(su, Vector2(r.end.x - taglio - 34, r.position.y + 9), 4, 6.0, minf(15.0, r.size.y - 22.0), KAKI)
+		var vr := clampf(r.size.y * 0.065, 2.2, 3.8)
+		rivetto(su, r.position + Vector2(taglio * 0.38 + 5, 7), vr, Color.WHITE, 0.6)
+		rivetto(su, Vector2(r.end.x - taglio * 0.38 - 5, r.position.y + 7), vr, Color.WHITE, 2.2)
+		rivetto(su, Vector2(r.position.x + taglio + 6, r.end.y - 6), vr, Color.WHITE, 1.4)
+		rivetto(su, Vector2(r.end.x - taglio - 6, r.end.y - 6), vr, Color.WHITE, 2.9)
+	if ventole_si and r.size.x >= 240.0 and r.size.y >= 52.0:
+		ventole(su, r.position + Vector2(taglio + 13, 11), 4, 6.0, minf(16.0, r.size.y - 28.0), KAKI)
+		ventole(su, Vector2(r.end.x - taglio - 33, r.position.y + 11), 4, 6.0, minf(16.0, r.size.y - 28.0), KAKI)
 	# LED di stato in alto a sinistra, acceso col colore della placca
-	if r.size.y >= 34.0 and r.size.x >= 130.0:
-		var led := r.position + Vector2(taglio * 0.45 + 17, 8)
-		su.draw_circle(led, 5.2, Color(c, 0.22), true, -1, true)
-		su.draw_circle(led, 2.6, Color(c, 0.95), true, -1, true)
+	if r.size.y >= 42.0 and r.size.x >= 150.0:
+		var led := r.position + Vector2(taglio * 0.38 + 16, 7)
+		su.draw_circle(led, 5.0, Color(c, 0.22), true, -1, true)
+		su.draw_circle(led, 2.5, Color(c, 0.95), true, -1, true)
 		su.draw_circle(led - Vector2(0.8, 0.8), 0.9, Color(1, 1, 1, 0.85), true, -1, true)
-	# riga di colore in basso con bagliore e tacche stencil
-	su.draw_line(Vector2(r.position.x + taglio, r.end.y - 4.5), Vector2(r.end.x - taglio, r.end.y - 4.5), Color(c, 0.28), 5.0, true)
-	su.draw_line(Vector2(r.position.x + taglio, r.end.y - 2.2), Vector2(r.end.x - taglio, r.end.y - 2.2), c, 3.0, true)
-	if r.size.x >= 150.0:
-		var n := int((r.size.x - taglio * 2.0 - 30.0) / 26.0)
-		for i in n:
-			var x := r.position.x + taglio + 15.0 + i * 26.0
-			su.draw_line(Vector2(x, r.end.y - 8.5), Vector2(x, r.end.y - 5.5), Color(c, 0.55), 1.6, true)
+	# riga di colore in basso: segmentata ai lati, libera al centro dove sta la lettera tasto.
+	# Niente tacche sopra il testo (Nicholas 26/12: il 2 e le lettere erano tagliati).
+	var centro_x := (r.position.x + r.end.x) * 0.5
+	var libero := minf(54.0, r.size.x * 0.30)
+	su.draw_line(Vector2(r.position.x + taglio, r.end.y - 3.2), Vector2(centro_x - libero, r.end.y - 3.2), Color(c, 0.30), 4.0, true)
+	su.draw_line(Vector2(centro_x + libero, r.end.y - 3.2), Vector2(r.end.x - taglio, r.end.y - 3.2), Color(c, 0.30), 4.0, true)
+	su.draw_line(Vector2(r.position.x + taglio, r.end.y - 1.8), Vector2(centro_x - libero, r.end.y - 1.8), c, 2.4, true)
+	su.draw_line(Vector2(centro_x + libero, r.end.y - 1.8), Vector2(r.end.x - taglio, r.end.y - 1.8), c, 2.4, true)
+	su.draw_line(Vector2(centro_x - libero + 6, r.end.y - 1.8), Vector2(centro_x + libero - 6, r.end.y - 1.8), Color(c, 0.38), 1.2, true)
+	if r.size.x >= 190.0 and r.size.y >= 64.0:
+		for i in 4:
+			var x1 := r.position.x + taglio + 16.0 + i * 22.0
+			var x2 := r.end.x - taglio - 16.0 - i * 22.0
+			su.draw_line(Vector2(x1, r.end.y - 9.0), Vector2(x1, r.end.y - 6.0), Color(c, 0.55), 1.6, true)
+			su.draw_line(Vector2(x2, r.end.y - 9.0), Vector2(x2, r.end.y - 6.0), Color(c, 0.55), 1.6, true)
 
 
 ## Linea che svanisce da a verso b.
@@ -290,8 +313,17 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	for i in 4:
 		var angolo: Vector2 = [Vector2(14, 17), Vector2(286, 17), Vector2(14, 407), Vector2(286, 407)][i]
 		rivetto(su, angolo * k, 6.0 * k, luce, semi[i])
-	ventole(su, Vector2(258, 196) * k, 5, 6.0 * k, 13.0 * k, Color(KAKI, luce.a))
-	scrivi(su, PIANO, "WD-%s" % str(d.numero), Vector2(16, 207) * k, roundi(13 * k), Color(KAKI, 0.75) * luce, 2)
+	# binari laterali con LED e tacche: dettaglio sul perimetro, mai sopra nome/ECG
+	for lato_x in [5.0, 295.0]:
+		su.draw_line(Vector2(lato_x, 34) * k, Vector2(lato_x, 390) * k, Color(OTTONE, 0.38) * luce, maxf(1.0, 1.6 * k), true)
+		for i in 9:
+			var py := (52 + i * 40) * k
+			su.draw_line(Vector2(lato_x - 3, py / k) * k, Vector2(lato_x + 3, py / k) * k, Color(KAKI, 0.45) * luce, maxf(1.0, 1.4 * k), true)
+			if i % 3 == 0: su.draw_circle(Vector2(lato_x, py / k + 12) * k, 2.4 * k, Color(AMBRA if d.scelto else KAKI, 0.75) * luce, true, -1, true)
+	# hazard in testa sotto la banda squadra
+	for i in 12:
+		var hx := (18 + i * 23) * k
+		su.draw_line(Vector2(hx, 10 * k), Vector2(hx + 8 * k, 6 * k), Color(AMBRA if d.scelto else OTTONE, 0.40) * luce, maxf(1.0, 2.0 * k), true)
 	# ritratto in alto, tagliato sul volto, vetro con scanline e cornice doppia
 	var foto := Rect2(Vector2(12, 14) * k, Vector2(276, 178) * k)
 	su.draw_texture_rect_region(ritratto(d.ruolo, d.squadra), foto, Rect2(0, 42, 304, 196), luce)
@@ -313,7 +345,11 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	# nome e posto su banda incavata con tacche
 	var banda := Rect2(Vector2(10, 196) * k, Vector2(280, 64) * k)
 	su.draw_rect(banda, Color(0.03, 0.04, 0.035, 0.72) * luce); su.draw_rect(banda, Color(OTTONE, 0.38) * luce, false, 1.0)
+	su.draw_rect(banda.grow(-3.0 * k), Color(1, 1, 1, 0.07 * luce.a), false, 1.0)
 	for i in 11: su.draw_line(Vector2(22 + i * 26, 198) * k, Vector2(22 + i * 26, 204) * k, Color(AMBRA if d.scelto else KAKI, 0.5) * luce, 1.4 * k, true)
+	rivetto(su, Vector2(18, 204) * k, 3.4 * k, luce, 0.9); rivetto(su, Vector2(282, 204) * k, 3.4 * k, luce, 2.4)
+	scrivi(su, PIANO, "WD-%s" % str(d.numero), Vector2(16, 256) * k, roundi(11 * k), Color(KAKI, 0.62) * luce, 2)
+	scrivi(su, PIANO, "CH-87.6", Vector2(244, 256) * k, roundi(11 * k), Color(KAKI, 0.62) * luce, 2)
 	var nome: String = d.nome.to_upper(); var corpo := roundi(46 * k)
 	while largo(TITOLI, nome, corpo) > 272 * k: corpo -= 1
 	centro(su, TITOLI, nome, Vector2(150, 232) * k, corpo, CHIARO * luce)
@@ -341,6 +377,9 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	# riga bassa: scudo, azioni LED, carte in mano, su striscia hardware
 	var bassa := Rect2(Vector2(10, 356) * k, Vector2(280, 52) * k)
 	su.draw_rect(bassa, Color(0.03, 0.04, 0.035, 0.66) * luce); su.draw_rect(bassa, Color(OTTONE, 0.38) * luce, false, 1.0)
+	su.draw_rect(bassa.grow(-3.0 * k), Color(1, 1, 1, 0.07 * luce.a), false, 1.0)
+	rivetto(su, Vector2(18, 364) * k, 3.2 * k, luce, 1.1); rivetto(su, Vector2(282, 364) * k, 3.2 * k, luce, 2.7)
+	rivetto(su, Vector2(18, 400) * k, 3.2 * k, luce, 0.4); rivetto(su, Vector2(282, 400) * k, 3.2 * k, luce, 1.9)
 	scrivi(su, PIANO, "AZIONI", Vector2(132, 370) * k, roundi(12 * k), Color(KAKI, 0.85) * luce, 2)
 	scudo(su, Vector2(36, 382) * k, 17 * k, d.scudo, luce)
 	scrivi(su, PIANO, "SCUDO", Vector2(58, 390) * k, roundi(17 * k), Color(KAKI, 0.95) * luce, 3)
