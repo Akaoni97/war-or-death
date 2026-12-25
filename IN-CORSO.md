@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Colpo decisivo**: la camera segue il corpo quando il colpo lo butta indietro. In `prova-luca/`: `effetti/colpo_decisivo.gd`, `tests/prova_finale.gd`. Alla fine `VERSIONI.md` e il numero in `carte/carte.gd` | `claude/armi` | in corso | Lavoro di pochi minuti, nessun altro file |
 | Claude di Luca | **Fisica che conta**, seconda parte: crolli e corsie del Supermercato (`docs/proposta-fisica.md` §3). In `prova-luca/`, nuovi: `carte/crolli.gd`, `tests/prova_crolli.gd`. Toccati: `mappe/board.gd`, `mappe/mappa_supermercato.gd`, `carte/{tavola_carte,battaglia_fisica,cpu_fisica,cpu_tattica}.gd`, `partita/{partita_fisica,partita_tattica}.gd`, `effetti/{danni,ripari,dettagli_supermercato}.gd`, `audio/suoni_materiali.gd`, `online/rete.gd` (solo `PROTOCOLLO`), `tests/prova_fisica_scena.gd`. Alla fine `VERSIONI.md` e il numero in `carte/carte.gd` | `claude/amazing-edison-mypmc6` | in corso | Poi viene la terza parte: fuoco vivo, acqua e corrente |
 
 ## Decisioni prese
