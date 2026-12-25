@@ -35,6 +35,14 @@ Un file nuovo va nella cartella della sua area, immagini e modelli compresi.
 
 **File di tutti**, dove ci si incrocia piu spesso: `partita/partita.gd`, `partita/partita_carte.gd`, `carte/carte.gd`. Si prenotano per poco e si toccano il minimo. Una funzione nuova va in un file suo, con un aggancio di poche righe in quelli di tutti.
 
+## Mappa nuova
+
+Regola di Luca (25/12/2026), per DeathMatch e zombie: ogni mappa ha i suoi **punti strategici**, pensati insieme al disegno, cosi conviene girare invece di aspettare in un angolo.
+- **Fissi**: infermeria, armeria, vestiario. **Sparsi**: qualche benda, e un'arma in un punto con un motivo strano (la pistola d'oro sotto la scrivania del capo).
+- **In proporzione al posto**: un ospedale ha piu bende, un posto militare piu armi, mai pienissimo. Lontani fra loro e alla stessa distanza dalle due squadre.
+- Le prime mappe sono generose; piu avanti ci saranno mappe **aride**, col contagocce, e mappe con difficolta particolari: poche righe, o nessuna.
+- Dove si scrive: `carte/punti.gd` (`DOVE`) per il DeathMatch, `carte/bottino.gd` (`FISSI`) per gli zombie. `tests/prova_punti.gd` controlla che si raggiungano e che siano alla pari: aggiungi la mappa a `mappe()`.
+
 ## Vincoli
 
 - PC con grafica integrata, 60 FPS; HUD leggibile, oggetti riconoscibili e distanziati.

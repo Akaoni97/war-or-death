@@ -24,7 +24,7 @@ func _init() -> void:
 	Libreria.file = "user://prova_armeria.cfg"; Mappa.file = "user://prova_armeria_mappa.cfg"
 	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	# il roster
-	var nomi: Array = Armeria.ARMI.keys(); ok("ventidue armi, sei famiglie: " + ", ".join(nomi), nomi.size() == 22 and range(Armeria.CLASSI.size()).all(func(c: int) -> bool: return nomi.any(func(n: String) -> bool: return Armeria.ARMI[n].classe == c)))
+	var nomi: Array = Armeria.ARMI.keys(); ok("ventitre armi, sei famiglie, una sola nascosta: " + ", ".join(nomi), nomi.size() == 23 and nomi.filter(Armeria.nascosta).map(func(n: Variant) -> String: return str(n)) == [Punti.ORO] and range(Armeria.CLASSI.size()).all(func(c: int) -> bool: return nomi.any(func(n: String) -> bool: return Armeria.ARMI[n].classe == c)))
 	var scritte := " ".join(nomi.map(func(n: String) -> String: return "%s %s" % [Armeria.ARMI[n].nome, Armeria.ARMI[n].dice])).to_upper(); var parole := scritte.replace(".", " ").replace(",", " ").replace(":", " ").split(" ", false)
 	ok("nessun marchio e nessun modello vero nelle scritte", MARCHI.all(func(m: String) -> bool: return not m in parole))
 	for r: int in Armeria.DI_SERIE:

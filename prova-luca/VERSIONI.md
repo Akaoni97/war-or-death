@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.89 - 25/12/2026 - Punti strategici in ogni mappa
+
+- **Infermeria**, **armeria** e **vestiario** sempre allo stesso posto, coi simboli anche sulla pianta: Kit, armi lunghe, protezioni. Chi sta fermo resta senza.
+- **Bende** sparse in giro e una **pistola d'oro nascosta**: la vede solo chi ci passa accanto.
+- Dipende dal posto: Ospedale pieno di bende, Trincee piene di armi.
+- **Zombie**: armeria, armadietti coi giubbotti e la scrivania del capo.
+- Online: aggiornate tutti e due.
+
 ## v0.88 - 25/12/2026 - Mana di squadra contro i morti
 
 - **Sopravvivenza zombie**: una barra di **mana** in comune. Parte da 0, sale di 3 a round, tiene 12. Ogni operatore ha il suo **potere** (tasto **T**), già carico.

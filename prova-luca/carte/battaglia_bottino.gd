@@ -17,7 +17,7 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_p
 
 
 static func crea(m: Mappa, tavola: TavolaCarte, sd: int, ruoli: Array) -> BattagliaBottino:
-	return BattagliaBottino.new(tavola, squadra(m, tavola, ruoli), sd, m.casse_carte, Zombie.DOVE.get(m.nome, {}))
+	return BattagliaBottino.new(tavola, squadra(m, tavola, ruoli), sd, m.casse_carte, Bottino.dove(m))
 
 
 ## I soldati al loro posto, senza la roba di BattagliaZombie.
@@ -32,6 +32,7 @@ static func squadra(m: Mappa, tavola: TavolaCarte, ruoli: Array) -> Array[Unit]:
 func _semina() -> void:
 	var miei: Array[Vector2i] = []; for u in living(0): miei.append(u.cell)
 	var passi := Cpu.distances(board, miei); var buone: Array[Vector2i] = []; var messe: Array[Vector2i] = []
+	for c in posti: if posti[c] == Bottino.MILITARE: messe.append(c)   # l'armeria, sempre li
 	for c: Vector2i in passi: if passi[c] >= Bottino.CASSE_DISTA and _ci_sta(c): buone.append(c)
 	while messe.size() < Bottino.CASSE and not buone.is_empty():
 		var c: Vector2i = buone.pop_at(_rng.randi_range(0, buone.size() - 1))
@@ -63,6 +64,8 @@ func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) 
 	match posto_:
 		Bottino.MILITARE: _arma_da_fuoco(u, pulite + 1 + Bottino.GRADO, to, ev)
 		Bottino.FARMACIA: _farmaco(u, to, ev)
+		Bottino.VESTIARIO: _corazza(u, to, ev)
+		Bottino.CAPO: pistole[u.id] = Punti.ORO; _impugna(u); _trovata(u, Arsenale.dal_roster(Punti.ORO), false, 1, to, ev)
 		_: super(u, posto_, to, ev)
 	_posto = ""
 
@@ -95,7 +98,7 @@ static func grado(a: Dictionary) -> int: return Ondate.DA_ORDA.get(Arsenale.nome
 func _arma_da_fuoco(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) -> void:
 	var sue := armi[u.id]; var via := _da_lasciare(u); var minimo := grado(sue[via]) if via >= 0 else 0
 	var fuoco := Ondate.trovabili(u.role, n, "", false).filter(func(a: String) -> bool: return Ondate.DA_ORDA[a] > minimo and not sue.any(func(x: Dictionary) -> bool: return Arsenale.nome_roster(x.quale) == a))
-	var corte := Ondate.trovabili(u.role, n, pistole[u.id], true)
+	var corte: Array[String] = []; if pistole[u.id] != Punti.ORO: corte = Ondate.trovabili(u.role, n, pistole[u.id], true)   # meglio di quella d'oro non c'e niente
 	if fuoco.is_empty() and corte.is_empty():   # niente di meglio
 		if sue.is_empty(): _prende(u, "colpi", Ondate.COLPI_DOPPIONE, to, ev)
 		else: fianco[u.id].colpi += Ondate.COLPI_DOPPIONE; _trovata(u, fianco[u.id].quale, true, Ondate.COLPI_DOPPIONE, to, ev)
