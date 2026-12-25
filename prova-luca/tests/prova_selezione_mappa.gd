@@ -87,12 +87,19 @@ func _init() -> void:
 	ok("Esc chiude", indietro[0] == 2 and not sel.visible)
 	sel.queue_free()
 	await process_frame
-	# DeathMatch dal menu: placca -> selezione -> carta -> partita su quella mappa
+	# DeathMatch dal menu: GIOCA -> DeathMatch -> selezione -> carta -> partita su quella mappa
 	var menu: Node = load("res://interfaccia/menu.tscn").instantiate()
 	root.add_child(menu)
 	await process_frame
 	await process_frame
 	menu.first_btn.pressed.emit()
+	await process_frame
+	await process_frame
+	var dm: Button
+	for n in menu.find_children("*", "Button", true, false):
+		if n.text == "DeathMatch" and not n.is_queued_for_deletion(): dm = n
+	ok("GIOCA mostra DeathMatch", dm != null and not dm.disabled)
+	dm.pressed.emit()
 	await process_frame
 	await process_frame
 	var vs_cpu: Button
