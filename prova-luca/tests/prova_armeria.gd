@@ -95,7 +95,7 @@ func _init() -> void:
 ## La vetrina dell'ARMERIA: con ogni arma testa e bocca della canna stanno nel quadro, a riposo, mentre ricarica e mentre spara.
 func _quadro() -> void:
 	Libreria.armi = {}; var v := SceltaArma.new(); root.add_child(v); await process_frame; var fuori: Array[String] = []; var peggio := 0.0; var cam := v._cam
-	for r in 6:
+	for r: int in Libreria.ELENCO.map(func(x: Dictionary) -> int: return x.ruolo):
 		v.apri(r); await process_frame; var s := v.soldato
 		for n: String in Armeria.di(r):
 			v._sceglie(n)
