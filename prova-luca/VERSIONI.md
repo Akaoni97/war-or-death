@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.87 - 25/12/2026 - Supermercato e Ospedale alla pari
+
+- In queste due mappe il **primo turno è corto**: una sola azione a soldato, per tutte e due le squadre.
+- Chi comincia ha **una carta in più a testa**. Prima al Supermercato conveniva cominciare e all'Ospedale no: adesso è lo stesso.
+- Online: aggiornate tutti e due.
+
 ## v0.86 - 25/12/2026 - Sopravvivenza zombie: ogni cosa al suo posto
 
 - **Casse militari** basse e verdi sparse per la mappa: si aprono e dentro c'è un'**arma**.

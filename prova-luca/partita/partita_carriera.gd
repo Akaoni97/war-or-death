@@ -22,7 +22,7 @@ func start(vs_cpu: bool) -> void:
 		await _online_replay_registro()
 		return
 	if not Sorteggio.attivo: _si_parte(); return
-	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome))
+	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome), Inizio.nota(map.nome))
 	var primo: int = await sorteggio.deciso
 	if g == game: await _comincia(primo)
 
@@ -35,12 +35,12 @@ func _comincia(primo: int) -> void:
 	var g := game; Inizio.applica(_b(), map.nome, primo); busy = false; selected = -1; _show_side(true)
 	if _online() and not _rete().registro.is_empty():
 		busy = true; _refresh(); return ## rientro: rigioca il registro, niente CPU doppia
-	if primo == viewer: _avvisa("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _si_parte(); _refresh(); return
+	if primo == viewer: _tocca_ora("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _si_parte(); _refresh(); return
 	busy = true; _refresh()
 	if cpu == null:
-		if _online(): _avvisa("Comincia " + _rete().nomi[primo]); _refresh(); return
+		if _online(): _avvisa("Comincia " + _rete().nomi[primo] + Inizio.in_piu(map.nome, 0)); _refresh(); return
 		_menu("TURNO " + TEAM[primo], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
-	_avvisa("Comincia il nemico"); _si_parte(); await _aspetta(1.0)
+	_avvisa("Comincia il nemico" + Inizio.in_piu(map.nome, 0)); _si_parte(); await _aspetta(1.0)
 	if _online() and not _rete().host:
 		_refresh(); return ## CPU dell'host: arrivano le conferme
 	while g == game and not battle.is_over and battle.current_team == cpu.team:
@@ -58,6 +58,15 @@ func _comincia(primo: int) -> void:
 	busy = false
 	if battle.is_over: _finish()
 	else: _select_next(); _refresh()
+
+
+## Il primo turno di chi guarda: dove e corto (Inizio) lo dice subito, se no sembra che manchino delle azioni.
+func _tocca_ora(t: String) -> void: _avvisa(t + (". " + Inizio.nota(map.nome) if _b().primo_turno > 0 else ""))
+
+
+func _play(events: Array[Dictionary]) -> void:
+	var g := game; await super(events)
+	if g == game and _b() != null and _b().primo_turno > 0 and events.any(func(e: Dictionary) -> bool: return e.type == "turn" and e.round == 1 and e.team == viewer): _tocca_ora("Tocca a te")
 
 
 func _finish() -> void:
