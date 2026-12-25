@@ -5,7 +5,8 @@ extends PedinaMorto
 
 enum Umore { NORMALE, MIRA, CORSA, STORDITO }          # del carrellista: lo decidono le regole, qui si vede
 const SUE: Array[Zombie.Tipo] = [Zombie.Tipo.CARRELLISTA, Zombie.Tipo.FINTO, Zombie.Tipo.BRUCIATO]
-const CORSA := 0.085             # secondi per casella, quando e partito
+const CORSA := 0.10              # secondi per casella, quando e partito
+const SCATTO := 0.36             # quanto ci mette a prendere velocita
 const MANIGLIA := Vector3(0.205, 1.035, -0.515)        # dove la stringe, vista dal carrello. Origine a terra, in mezzo
 const DAVANTI := 0.86            # il carrello davanti a lui, in metri del modello
 const ARRETRA := 0.24            # stanno tutti e due un po' indietro: il muso non deve entrare nel muro
@@ -67,7 +68,7 @@ func _in_piedi() -> Scheletro.Posa:
 	if razza != T.CARRELLISTA: return super()
 	var p := Scheletro.Posa.new(); var l := 1.0 if unit_id % 2 == 0 else -1.0
 	match umore:
-		Umore.MIRA:   # basso dietro la maniglia, una gamba indietro: un toro
+		Umore.MIRA, Umore.CORSA:   # basso dietro la maniglia, una gamba indietro: un toro
 			p.pel = Vector3(0, 0.80, -0.20); p.pel_q = Scheletro.giro(20); p.chs_q = Scheletro.giro(50, 0, 3 * l); p.head_q = Scheletro.giro(-14, 0, 8 * l); p.pie = [Vector3(0.15, 0.105, 0.14), Vector3(-0.17, 0.16, -0.62)]; p.pie_q = [Quaternion.IDENTITY, Scheletro.giro(46)]
 		Umore.STORDITO:   # piegato sulla maniglia, le braccia dentro
 			p.pel = Vector3(0.03 * l, 0.88, 0.04); p.pel_q = Scheletro.giro(24, 0, 5 * l); p.chs_q = Scheletro.giro(74, 6 * l, 10 * l); p.head_q = Scheletro.giro(66, 0, 26 * l); p.pie = [Vector3(0.20, 0.105, -0.06), Vector3(-0.22, 0.105, -0.20)]; return _mani(p, Vector3(0.16, 0.72, 0.66), Vector3(-0.14, 0.78, 0.60))
@@ -114,17 +115,23 @@ func _umore_a(u: Umore) -> void:
 
 
 ## Da che parte partira: si abbassa dietro la maniglia e gratta il pavimento.
-func punta(dir: Vector2i) -> void: face(dir); _umore_a(Umore.MIRA); _fai([[_in_piedi(), 0.34, 0.30]])
+func punta(dir: Vector2i) -> void: face(dir); _umore_a(Umore.MIRA); _riposo = "ready"; pose("ready")
 
 
-## Un tratto di rincorsa, tutto d'un fiato. da_fermo: prende velocita.
-func corri(a: Vector2i, da_fermo: bool) -> void:
+## La rincorsa, tutta d'un fiato. fatti: [dopo quante caselle, cosa succede], in ordine. da_fermo: prende velocita.
+func corri(caselle: int, dir: Vector2i, fatti: Array, da_fermo: bool) -> void:
 	if umore != Umore.CORSA: _umore_a(Umore.CORSA)
-	var q := (Vector2(a - cell)).length(); face(a - cell); cell = a; var fine := Mappa.at(a); var da := position
-	if not _vivo() or q == 0.0: position = fine; return
+	face(dir); var da := position; var verso_ := Vector3(dir.x, 0, dir.y); var su := SCATTO if da_fermo else 0.0; var v := 1.0 / CORSA; var spinta := v * su * 0.5
 	if posa != "ready": pose("ready")
-	_corre = true; _attesa = 0.0; _corsa = 1.0; set_process(true); var f0 := _fase; var tw := create_tween(); tw.tween_method(func(t: float) -> void: position = da.lerp(fine, t); _fase = f0 + t * q * 0.5; _balla = 2.2 * sin(t * q * 9.0); _muso = -2.5 - 1.5 * sin(t * q * 7.0); _posa_carrello(), 0.0, 1.0, q * CORSA + (0.16 if da_fermo else 0.0)).set_trans(Tween.TRANS_QUAD if da_fermo else Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN); await tw.finished
-	_attesa = 0.12
+	var dura := sqrt(2.0 * caselle * su / v) if caselle < spinta else (caselle - spinta) * CORSA + su
+	_corre = true; _attesa = 0.0; set_process(true); var f0 := _fase; var stato_ := {i = 0}
+	var tw := create_tween(); tw.tween_method(func(t: float) -> void:
+		var s := float(caselle) if t >= dura else (v * t * t / (2.0 * su) if t < su else spinta + v * (t - su))
+		if hp > 0: position = da + verso_ * s; _fase = f0 + s * 0.36; _balla = 1.8 * sin(s * 7.0); _muso = -2.5 - 1.5 * sin(s * 5.0); _posa_carrello()
+		while stato_.i < fatti.size() and s >= fatti[stato_.i][0]: var f: Callable = fatti[stato_.i][1]; stato_.i += 1; f.call(), 0.0, dura, maxf(dura, 0.02)); await tw.finished
+	while stato_.i < fatti.size(): var f: Callable = fatti[stato_.i][1]; stato_.i += 1; f.call()
+	if caselle > 0: cell += dir * caselle
+	_attesa = 0.14
 
 
 ## Contro qualcosa: la coda del carrello si alza, lui ci vola sopra, poi resta li piegato.
@@ -180,7 +187,8 @@ func respira(dt: float) -> void:
 
 ## Smette di fingere e resta li: l'hanno finito.
 func scoperto() -> void:
-	finge = false; if _fermo.is_empty(): return
+	finge = false; if corpo != null and corpo.morto and _vivo(): corpo.scuoti(1.0); set_process(true)
+	if _fermo.is_empty(): return
 	ossa.set_bone_pose_scale(Scheletro.CHS, Vector3.ONE); ossa.set_bone_pose_rotation(Scheletro.HEAD, _fermo[Scheletro.HEAD].basis.get_rotation_quaternion())
 
 

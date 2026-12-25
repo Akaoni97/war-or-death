@@ -107,10 +107,10 @@ func _punta(z: UnitaZombie, dir: Variant) -> Array[Dictionary]:
 func _parte(z: UnitaZombie) -> Array[Dictionary]:
 	if z == null or not razza(z, Zombie.Tipo.CARRELLISTA) or z.carica == Vector2i.ZERO: return []
 	var dir := z.carica; var ev: Array[Dictionary] = [{type = "charge", unit = z.id, from = z.cell, dir = dir, cells = corsia_di(z), seen_by = _chi_vede(z)}]
-	z.carica = Vector2i.ZERO; z.ap = 0; z.accoltellato = true; z.attorno = false; _gira(z, z.cell + dir)
+	z.carica = Vector2i.ZERO; z.ap = 0; z.accoltellato = true; z.attorno = false; _gira(z, z.cell + dir); var presi: Array[UnitaCarte] = []
 	for i in Bestiario.RINCORSA:
 		var c := z.cell + dir; var contro := _contro(z.cell, c); var x := _chi_sta(c) if contro == "" else null
-		if x != null: _travolge(z, x, dir, ev)
+		if x != null: _travolge(z, x, dir, ev); presi.append(x)
 		if is_over: return ev
 		if contro == "" and _is_occupied(c): contro = "corpo"; _urta(c, z, ev)
 		if contro != "": _sbatte(z, dir, contro, ev); break
@@ -119,8 +119,9 @@ func _parte(z: UnitaZombie) -> Array[Dictionary]:
 		if _passo(z, from, ev): continue
 		if z.is_alive() and not is_over: _sbatte(z, dir, "filo", ev)
 		break
-	if not is_over: ev.append_array(_refresh_sight())
-	return ev
+	if is_over: return ev
+	for x in presi: if x.team == 0 and x.is_alive(): _gira(x, z.cell)   # chi se l'e visto passare addosso lo segue con gli occhi
+	ev.append_array(_refresh_sight()); return ev
 
 
 ## Di lato se c'e posto, se no resta li e l'osso si rompe.
@@ -242,7 +243,7 @@ func _nuova_orda(ev: Array[Dictionary]) -> void:
 		for id: int in corpi.get(c, []).duplicate():
 			var z := zombie(id); var dove := _posto_vicino(c)
 			if not z.finge or living(1).size() >= Zombie.MASSIMI or dove == NESSUNA: continue
-			var n := _si_alza(z, dove); ev.append({type = "gets_up", unit = n.id, da = id, to = dove, seen_by = _chi_vede(n)})
+			var n := _si_alza(z, dove); ev.append({type = "gets_up", unit = n.id, da = id, to = dove, seen_by = [0, 1] if _vede(0, dove) else [1]})
 	ev.append_array(_refresh_sight())
 
 

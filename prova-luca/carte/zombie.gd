@@ -3,7 +3,7 @@ class_name Zombie
 ## I mestieri dei morti (acido, gancio, scoppio...) in bestiario.gd e battaglia_orda.gd.
 ## In DeathMatch vince chi vede prima. Qui campa chi fa meno rumore e sa quando smettere di sparare.
 
-## I primi tre sono della v0.67, gli altri della v0.71 e, gli ultimi tre, della v0.90 (mosse e numeri in Bestiario). I nuovi si aggiungono in fondo.
+## I primi tre sono della v0.67, gli altri della v0.71 e, gli ultimi tre, della v0.91 (mosse e numeri in Bestiario). I nuovi si aggiungono in fondo.
 enum Tipo { VAGANTE, CORRIDORE, URLATORE, CANE, STRISCIANTE, BESTIONE, VOMITATORE, GONFIO, CORAZZATO, MACELLAIO, VEDOVA, CARRELLISTA, FINTO, BRUCIATO }
 ## passo: caselle per azione. morso: danno. baccano: camminando si fa sentire. mira: punti in meno a chi gli spara (sotto zero: in piu, e grosso). boss: uno alla volta.
 const TIPI := {

@@ -1,4 +1,4 @@
-extends "res://partita/partita_orda.gd"
+extends "res://partita/partita_razze.gd"
 ## SOPRAVVIVENZA A ORDE (scelte di Luca, 25/12/2026), la schermata: conto delle orde, pausa, cassa, giubbotti, gadget e uscita.
 ## Regole: BattagliaOndate, numeri: Ondate. In alto a destra: AvvisoOrde. Accanto allo zaino: TascaOndate. Sulla mappa: GadgetVista.
 
@@ -195,7 +195,7 @@ func _regole() -> Array:
 		["Partite tutti con la pistola, che non finisce mai i colpi. Il resto si trova frugando (C): armi sempre migliori ma coi colpi contati (N per cambiare), giubbotti, bende, gadget.", 17, OTTONE],
 		["Il giubbotto assorbe i colpi prima della vita e ferma i morsi al busto. I gadget stanno accanto allo zaino (H e J): radiosveglia, torretta, adrenalina.", 17, CORAZZA],
 		["Ogni sparo riempie il rumore. Pieno: chi manca entra tutto insieme, e in compagnia. Il coltello è muto.", 17, SIRENA],
-		["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Vetrine: si rompono e si puliscono (X), si scavalcano (Z).", 17, MARCIO],
+		["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Guardate bene i cadaveri: qualcuno respira. Vetrine: si rompono e si puliscono (X), si scavalcano (Z).", 17, MARCIO],
 		["Le ferite contano. Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca. Chi cade per un morso si rialza dopo %d turni, e non è più dei vostri." % Zombie.RIALZA, 17, ROSSO]]
 
 

@@ -2,11 +2,12 @@ class_name IconeMorti
 ## Lo stemma di ogni morto, accanto al nome: disegni di strumenti/icone_morti.py, uno per razza, viola; i boss con la corona.
 
 const NOMI := {Zombie.Tipo.VAGANTE: "vagante", Zombie.Tipo.CORRIDORE: "corridore", Zombie.Tipo.URLATORE: "urlatore", Zombie.Tipo.CANE: "cane", Zombie.Tipo.STRISCIANTE: "strisciante", Zombie.Tipo.BESTIONE: "bestione",
-	Zombie.Tipo.VOMITATORE: "vomitatore", Zombie.Tipo.GONFIO: "gonfio", Zombie.Tipo.CORAZZATO: "corazzato", Zombie.Tipo.MACELLAIO: "macellaio", Zombie.Tipo.VEDOVA: "vedova"}
+	Zombie.Tipo.VOMITATORE: "vomitatore", Zombie.Tipo.GONFIO: "gonfio", Zombie.Tipo.CORAZZATO: "corazzato", Zombie.Tipo.MACELLAIO: "macellaio", Zombie.Tipo.VEDOVA: "vedova",
+	Zombie.Tipo.CARRELLISTA: "carrellista", Zombie.Tipo.FINTO: "finto", Zombie.Tipo.BRUCIATO: "bruciato"}
 static var _fatte := {}
 
 
-static func di(z: UnitaZombie) -> Texture2D: return _prendi("infetto" if z.era >= 0 else NOMI[z.tipo])
+static func di(z: UnitaZombie) -> Texture2D: return _prendi("infetto" if z.era >= 0 else NOMI[z.aspetto()])   # chi finge di essere un vagante ne ha anche lo stemma
 static func colore(z: UnitaZombie) -> Color: return Color(0.76, 0.42, 1.0) if z.boss() else Color(0.82, 0.56, 1.0)
 
 

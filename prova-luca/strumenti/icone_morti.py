@@ -73,7 +73,20 @@ def vedova(t):
     t.l(CAPO, 1.8, (24, 39), (23, 50)); t.l(CAPO, 1.8, (40, 39), (41, 48)); t.r(BUIO, 26, 47, 38, 50, 1); corona(t, 32, 18, 14)
 def infetto(t): testa(t, 32, 37, 17, 18); t.p((104, 116, 78), (11, 30), (12, 17), (22, 7), (42, 7), (52, 17), (53, 30)); t.r((74, 84, 56), 9, 26, 55, 32, 2); t.o((140, 152, 104), 25, 15, 5, 2.4); t.occhi(32, 38, 5, (255, 70, 60), .6, 8.5); t.bocca(32, 50, 8, 3.8)
 
+def carrellista(t):   # lui dietro, il carrello davanti che viene addosso
+    testa(t, 41, 20, 15, 16); t.occhi(40, 19, 5, OCCHIO, .8, 7.4); t.bocca(41, 32, 7, 3); t.l(CAPO, 4.4, (28, 32), (59, 30))
+    t.l(FERRO, 3.4, (57, 31), (50, 53), (16, 53)); t.p(BUIO, (3, 33), (53, 33), (47, 50), (13, 50))
+    for y, a, b in ((34, 4, 53), (41.5, 8, 50), (49, 12, 47)): t.l((206, 206, 232), 3, (a, y), (b, y))
+    for k in range(6): t.l((206, 206, 232), 2.6, (5 + 9.4 * k, 34), (13 + 6.6 * k, 49))
+    for x in (18, 44): t.o(BUIO, x, 58, 5); t.o(FERRO, x, 58, 2.4)
+def finto(t):   # un occhio chiuso, l'altro no
+    testa(t, 32, 31, 20, 21); t.l(BUIO, 4.6, (16, 22), (27, 33)); t.l(BUIO, 4.6, (27, 22), (16, 33)); t.o(BUIO, 42, 28, 8.4, 9); t.o((255, 110, 70), 42.4, 28.4, 4.4); t.o((255, 240, 190), 43.4, 27.2, 1.7); naso(t, 32, 37)
+    t.l(BUIO, 3.6, (20, 45), (26, 49), (36, 49), (45, 42)); [t.p(DENTI, (x - 2, 47.4), (x + 2, 47.4), (x, 52)) for x in (26, 32, 38)]; t.l(OMBRA, 1.6, (27, 13), (38, 10)); t.l(OMBRA, 1.6, (30, 9), (32, 14))
+def bruciato(t):   # carbone, brace negli occhi, la testa in fiamme
+    t.p((255, 96, 36), (9, 40), (5, 24), (13, 27), (13, 8), (23, 17), (30, 0), (38, 14), (48, 4), (50, 21), (59, 17), (55, 42)); t.p((255, 196, 72), (15, 38), (14, 26), (20, 29), (22, 16), (29, 22), (33, 10), (39, 23), (46, 16), (46, 30), (51, 28), (49, 40))
+    testa(t, 32, 38, 17, 18, (92, 62, 96), (58, 34, 66)); t.occhi(32, 36, 6, (255, 176, 56), .6, 8.6); t.bocca(33, 51, 9, 4); t.l((255, 130, 48), 1.8, (21, 47), (25, 43), (23, 39)); t.l((255, 130, 48), 1.8, (38, 25), (42, 28), (41, 31)); t.l((255, 130, 48), 1.6, (29, 26), (26, 29))
+
 
 if __name__ == "__main__":
     dove = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "interfaccia", "icone_morti"); os.makedirs(dove, exist_ok=True)
-    for f in (vagante, corridore, urlatore, cane, strisciante, bestione, vomitatore, gonfio, corazzato, macellaio, vedova, infetto): t = Tela(); f(t); t.salva(f.__name__, dove)
+    for f in (vagante, corridore, urlatore, cane, strisciante, bestione, vomitatore, gonfio, corazzato, macellaio, vedova, infetto, carrellista, finto, bruciato): t = Tela(); f(t); t.salva(f.__name__, dove)
