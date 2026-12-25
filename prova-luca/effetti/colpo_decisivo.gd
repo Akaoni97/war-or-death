@@ -36,6 +36,7 @@ var _lontano := 5.2
 var _verso := 1.0
 var _lato := Vector3.ZERO    # chi spara, se si vede: entra nell'inquadratura
 var _posto := Vector3.ZERO
+var _via := Vector3.ZERO     # di quanto il colpo ha spostato il corpo: la camera gli va dietro
 var _testo := {}
 
 
@@ -52,7 +53,7 @@ func _exit_tree() -> void: chiudi()
 ## testo: {titolo, colore, sotto}. spara: null se chi guarda non lo vede.
 func apri(cade: Pedina, spara: Pedina, finale: bool, testo: Dictionary) -> void:
 	chiudi(); attivo = true; ultimo = finale; _chi = cade; _testo = testo; _t = 0.0; _partito = -1.0; _colpo = -1.0; _fine = -1.0; _k = 1.0; _ritorno = RITORNO; _base = Engine.time_scale
-	_posto = Mappa.at(cade.cell); _lato = (spara.position - _posto).limit_length(4.0) if spara != null else Vector3.ZERO
+	_posto = Mappa.at(cade.cell); _via = Vector3.ZERO; _lato = (spara.position - _posto).limit_length(4.0) if spara != null else Vector3.ZERO
 	_inquadra(spara); cam.global_transform = rig.cam.global_transform; cam.fov = rig.cam.fov; cam.make_current()
 	ui.visible = false; vista.visible = true; aperto.emit(true); set_process(true); set_process_input(true); _aggiorna(0.0)
 
@@ -99,16 +100,23 @@ func _aggiorna(dt: float) -> void:
 	# la camera: arriva morbida, poi scivola piano intorno e si avvicina
 	var su := smoothstep(0.0, ENTRATA, _t); su = 1.0 - pow(1.0 - su, 1.6); if _fine >= 0: su *= 1.0 - smoothstep(0.0, _ritorno, _t - _fine)
 	var dopo := maxf(0.0, _t - _colpo) if _colpo >= 0 else 0.0; var vicino := 1.0 - exp(-dopo * 1.1)
-	var c := _posto + Vector3(0, lerpf(0.62, 0.34, smoothstep(0.3, 1.6, dopo)), 0) + _lato * lerpf(0.14, 0.02, vicino)
-	var occhio := _occhio(_ang + _verso * (_t * 2.0 + 12.0 * vicino), _alto - 4.0 * vicino, _lontano * (1.0 - VICINO * vicino)) + _posto
+	if _colpo >= 0: _via = _via.lerp(_spostato(), 1.0 - exp(-dt * 5.0))
+	var c := _posto + _via + Vector3(0, lerpf(0.62, 0.18, smoothstep(0.3, 1.6, dopo)), 0) + _lato * lerpf(0.14, 0.02, vicino)
+	var occhio := _occhio(_ang + _verso * (_t * 2.0 + 12.0 * vicino), _alto - 4.0 * vicino, _lontano * (1.0 - VICINO * vicino)) + _posto + _via * 0.5
 	if dopo > 0.0 and dopo < 0.45: var s := 0.035 * pow(1.0 - dopo / 0.45, 2); occhio += Vector3(randf_range(-s, s), randf_range(-s, s), randf_range(-s, s))
 	# gira intorno a chi cade guardandolo sempre, anche quando deve passargli dietro
 	var centro := rig.position.lerp(c, su); var via := occhio - c; var piano := Vector2(via.x, via.z).length()
 	var o := _occhio(rad_to_deg(lerp_angle(deg_to_rad(rig.yaw), atan2(via.x, via.z), su)), lerpf(rig.pitch, rad_to_deg(atan2(via.y, piano)), su), exp(lerpf(log(rig.dist), log(via.length()), su)))
 	cam.global_transform = Transform3D(Basis.looking_at(-o), centro + o); cam.fov = lerpf(rig.cam.fov, 31.0, su)
 	var m: ShaderMaterial = filtro.material; var mis := scritte.get_viewport_rect().size
-	m.set_shader_parameter("forza", su); m.set_shader_parameter("botta", exp(-dopo * 4.5) * su if _colpo >= 0 else 0.0); m.set_shader_parameter("fuoco", cam.unproject_position(_posto + Vector3(0, 0.55, 0)) / mis); m.set_shader_parameter("aspetto", mis.x / mis.y)
+	m.set_shader_parameter("forza", su); m.set_shader_parameter("botta", exp(-dopo * 4.5) * su if _colpo >= 0 else 0.0); m.set_shader_parameter("fuoco", cam.unproject_position(_posto + _via + Vector3(0, 0.55, 0)) / mis); m.set_shader_parameter("aspetto", mis.x / mis.y)
 	scritte.queue_redraw()
+
+
+## Dove sta il corpo rispetto alla sua casella: fucili grossi e a pompa lo buttano anche un metro indietro.
+func _spostato() -> Vector3:
+	var o := _chi.ossa; var p := o.global_transform * ((o.get_bone_global_pose(Scheletro.PEL).origin + o.get_bone_global_pose(Scheletro.HEAD).origin) / 2.0) - _posto
+	return Vector3(p.x, 0, p.z).limit_length(1.6)
 
 
 func _velocita() -> float:
@@ -128,12 +136,14 @@ func _occhio(ang: float, alto: float, lontano: float) -> Vector3: return Vector3
 func _inquadra(spara: Pedina) -> void:
 	var cose := _ingombri(spara); var meglio := INF; var verso := 1.0 if randf() < 0.5 else -1.0
 	var avanti := rad_to_deg(atan2(_lato.x, _lato.z)) if spara != null else rig.yaw
+	var steso := _posto - _lato.normalized() * 0.9 + Vector3(0, 0.15, 0)   # dove cade: il colpo lo porta via da chi spara
 	var angoli := [142.0, 118.0, 95.0, 60.0, 165.0, 35.0] if spara != null else [25.0, 55.0, 0.0, 90.0, 130.0, 180.0]
 	for i in angoli.size(): for v: float in [verso, -verso]: for alto: float in [22.0, 29.0, 38.0, 50.0]:
 		var costo := i * 0.7 + (alto - 22.0) * 0.11 + (0.1 if v != verso else 0.0); var o := _posto + _occhio(avanti + angoli[i] * v, alto, _lontano); var poi := _posto + _occhio(avanti + angoli[i] * v - v * 18.0, alto - 4.0, _lontano * (1.0 - VICINO))
 		for h: float in [0.12, 0.55, 1.0]: for da: Vector3 in [o, poi]: if _coperto(da, _posto + Vector3(0, h, 0), cose): costo += 5.0
 		for b in cose: if b.grow(0.8).has_point(o) or b.grow(0.8).has_point(poi): costo += 4.0   # niente spalle in primo piano davanti a tutto
 		if spara != null and _coperto(o, spara.position + Vector3(0, 0.8, 0), cose): costo += 1.5
+		if spara != null and _coperto(poi - _lato.normalized() * 0.45, steso, cose): costo += 2.5
 		if costo < meglio: meglio = costo; _ang = avanti + angoli[i] * v; _alto = alto; _verso = -v
 
 

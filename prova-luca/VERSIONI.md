@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.75 - 25/12/2026 - Il colpo decisivo segue il corpo
+
+- **Colpo decisivo**: i colpi grossi buttano indietro anche di un metro. Adesso la camera va dietro al corpo fino a terra: prima usciva dal quadro.
+- **Dalla v0.73**: i colpi mancati proseguono, granate e barili spingono.
+- **Dalla v0.72**: scegli tu l'arma di ogni operatore fra 22, sotto la sua figura in SCEGLI LA SQUADRA.
+
 ## v0.74 - 25/12/2026 - Armeria: si vede tutto
 
 - **Fucili lunghi**: nell'ARMERIA la camera si allarga da sola, così vedi interi il soldato e la canna.
