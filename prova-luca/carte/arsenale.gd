@@ -10,8 +10,8 @@ const ARMI := {
 	Arma.PIEDE: {nome = "Piede di porco", vicino = true, danno = 3, dura = 0, peso = 24, dice = "danno 3, non si rompe. Rompe un vetro e toglie le schegge con un'azione sola"},
 	Arma.MAZZA: {nome = "Mazza chiodata", vicino = true, danno = 3, dura = 8, peso = 24, dice = "danno 3 e lo stordisce: un'azione in meno"},
 	Arma.ASCIA: {nome = "Ascia antincendio", vicino = true, danno = 5, dura = 6, peso = 18, dice = "danno 5: ne resta poco"},
-	Arma.POMPA: {nome = "Fucile a pompa", vicino = false, danno = 4, coperto = 2, gittata = 3, colpi = 4, rosa = 2, peso = 18, dice = "danno 4 entro 3 caselle, e 2 a chi gli sta attaccato. Si sente fino in periferia"},
-	Arma.SILENZIATA: {nome = "Mitraglietta silenziata", vicino = false, danno = 2, coperto = 1, gittata = 5, colpi = 6, rosa = 0, peso = 16, dice = "danno 2 entro 5 caselle, non la sente nessuno"}}
+	Arma.POMPA: {nome = "Fucile a pompa", vicino = false, danno = 4, coperto = 2, gittata = 3, mira = 75, classe = Armeria.Classe.POMPA, colpi = 4, rosa = 2, peso = 18, dice = "danno 4 entro 3 caselle, e 2 a chi gli sta attaccato. Si sente fino in periferia"},
+	Arma.SILENZIATA: {nome = "Mitraglietta silenziata", vicino = false, danno = 2, coperto = 1, gittata = 5, mira = 75, classe = Armeria.Classe.MITRA, colpi = 6, rosa = 0, peso = 16, dice = "danno 2 entro 5 caselle, non la sente nessuno"}}
 
 ## Le stesse da vicino nel DeathMatch (BattagliaVetri): li davanti c'e un operatore, non un morto. IN PROVA (SOSPESI.md 41)
 const IN_PARTITA := {
@@ -45,7 +45,7 @@ static func voce(q: int) -> Dictionary:
 	if not _voci.has(q):
 		var a: Dictionary = Armeria.ARMI[nome_roster(q)]; var pompa: bool = a.classe == Armeria.Classe.POMPA; var d := "danno %d%s, %d caselle" % [a.danno, " (%d dietro un riparo)" % a.coperto if a.coperto != a.danno else "", a.gittata]
 		if pompa: d += ", e %d a chi gli sta attaccato" % ROSA
-		_voci[q] = {quale = q, nome = a.nome.capitalize(), vicino = false, danno = a.danno, coperto = a.coperto, gittata = a.gittata, colpi = COLPI_DI[a.classe], rosa = ROSA if pompa else 0, muta = a.muta, dice = d + (". Non la sente nessuno" if a.muta else "")}
+		_voci[q] = {quale = q, nome = a.nome.capitalize(), vicino = false, danno = a.danno, coperto = a.coperto, gittata = a.gittata, mira = a.mira, classe = a.classe, colpi = COLPI_DI[a.classe], rosa = ROSA if pompa else 0, muta = a.muta, dice = d + (". Non la sente nessuno" if a.muta else "")}
 	return _voci[q]
 
 static func quale_di(a: Dictionary) -> int: return a.get("quale", ARMI.find_key(a) if not a.is_empty() else -1)

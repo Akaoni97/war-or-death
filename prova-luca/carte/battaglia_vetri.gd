@@ -271,7 +271,7 @@ func _disinnesca(id: Variant, to: Variant) -> Array[Dictionary]:
 ## Come tiro_barile: vuoto se non si puo.
 func tiro_torretta(u: UnitaCarte, c: Vector2i) -> Dictionary:
 	if not torrette.has(c) or not _puo(u) or u is UnitaCane or u.has_shot or torrette[c].team == u.team or not _a_tiro(u, c): return {}
-	return {chance = Carte.MIRA_PERCENTO if u.mira else int(u.imbracciata().mira)}
+	return {chance = _mira_cosa(u, c)}
 
 
 func _spara_torretta(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
@@ -319,7 +319,7 @@ func _sparano(squadra: int, ev: Array[Dictionary]) -> void:
 			if (x.cell - c).length_squared() > Carte.TORRETTA_GITTATA ** 2 or _sfugge(squadra, x) or not board.si_distingue(c, x.cell) or not board.has_line_of_sight(c, x.cell): continue
 			if t == null or (x.cell - c).length_squared() < (t.cell - c).length_squared(): t = x
 		if t == null: continue
-		_vetri(c, NONE, t.cell, ev, ev.size()); torrette[c].colpi -= 1; var hit := _rng.randi_range(1, 100) <= Carte.TORRETTA_MIRA
+		_vetri(c, NONE, t.cell, ev, ev.size()); torrette[c].colpi -= 1; var hit := _rng.randi_range(1, 100) <= Tiro.al_volo(board, c, t.cell, Carte.TORRETTA_MIRA, Carte.TORRETTA_GITTATA)
 		var danno := DAMAGE_COVERED if t.giubbotto > 0 or board.is_covered(t.cell, c) else Carte.TORRETTA_DANNO; var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
 		ev.append({type = "turret", to = c, team = squadra, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, colpi = torrette[c].colpi, seen_by = [0, 1]})
 		_rovina(t.cell, c, ev, ev.size())

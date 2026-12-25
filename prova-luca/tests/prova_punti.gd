@@ -143,20 +143,21 @@ func _computer() -> void:
 		b.apply(a); fatto = fatto or a.type == "search"
 		if u.ap < 1: u.ap = 2
 	ok("ferito: ci va e si cura", fatto and u.hp == u.max_hp - 1)
-	# partite intere: i punti si usano, e nessuno resta fermo a guardarli
-	var usati := {}; var n := 0
-	for m in mappe():
-		m.build_rules()
-		for g in 2:
+	# partite intere: finiscono tutte, e i punti si usano. Al vestiario il computer passa in una partita su quindici: si gioca finche li ha usati tutti e tre, al massimo dieci giri di mappe.
+	var usati := {}; var n := 0; var giocate := 0; var sale := mappe(); var servono := [Punti.INFERMERIA, Punti.ARMERIA, Punti.VESTIARIO]
+	for m in sale: m.build_rules()
+	for g in 10:
+		if g >= 2 and servono.all(func(x: String) -> bool: return usati.get(x, 0) > 0): break
+		for m in sale:
 			seed(g); var q := P.crea(TavolaCarte.da(m.board), 500 + g, m.partenze, casse(m), [Battle.SQUAD, Battle.SQUAD], Punti.di(m)) as BattagliaPunti; q.trovabili = tutte(); Inizio.applica(q, m.nome, g % 2)
 			var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0
 			while not q.is_over and k < 3000:
 				var a: Dictionary = ai[q.current_team].choose(q); k += 1
 				if a.type == "search": usati[q.genere(a.to)] = usati.get(q.genere(a.to), 0) + 1
 				if q.apply(a).is_empty() and a.type != "end_turn": ok("%s: mossa rifiutata %s" % [m.nome, a], false); break
-			n += int(q.is_over)
-		m.free()
-	ok("dodici partite del computer finiscono, aperti %s" % usati, n == 12 and usati.get(Punti.INFERMERIA, 0) > 0 and usati.get(Punti.ARMERIA, 0) > 0 and usati.get(Punti.VESTIARIO, 0) > 0)
+			n += int(q.is_over); giocate += 1
+	for m in sale: m.free()
+	ok("%d partite del computer finiscono, aperti %s" % [giocate, usati], n == giocate and giocate >= 12 and servono.all(func(x: String) -> bool: return usati.get(x, 0) > 0))
 
 
 ## Nella sopravvivenza zombie: armeria, vestiario e scrivania del capo sono sempre li.

@@ -43,6 +43,14 @@ Regola di Luca (25/12/2026), per DeathMatch e zombie: ogni mappa ha i suoi **pun
 - Le prime mappe sono generose; piu avanti ci saranno mappe **aride**, col contagocce, e mappe con difficolta particolari: poche righe, o nessuna.
 - Dove si scrive: `carte/punti.gd` (`DOVE`) per il DeathMatch, `carte/bottino.gd` (`FISSI`) per gli zombie. `tests/prova_punti.gd` controlla che si raggiungano e che siano alla pari: aggiungi la mappa a `mappe()`.
 
+## Oggetto nuovo sulla mappa
+
+Regola di Luca (25/12/2026): il **tiro e variabile**, quindi ogni riparo, mobile o arredo nuovo si pensa anche per quanto copre.
+- Gli si da una taglia in `COSE` di `prova-luca/carte/tiro.gd`: `P` piccolo (alto fino a 0,75 o largo meno di mezza casella), `M` medio (fino a 1,1), `G` grande. Un soldato e alto 1,2. Cartone, stoffa e piante vanno anche in `Materiali.MORBIDI`: nascondono e basta.
+- La casella chiusa deve avere il **nome del modello** (`add_crate(casella, "p_nome_m")`); se e terreno, `"terra"`. `tests/prova_tiro.gd` guarda tutte le mappe da sola e si ferma se manca qualcosa.
+- Nel disegno della mappa si alternano le tre taglie: ripari grossi rari e contesi, cassette dove si passa.
+- Chi fa sparare qualcuno in un modo nuovo usa `Tiro.percento`, o `Tiro.al_volo` fuori dal turno: mai la mira nuda.
+
 ## Vincoli
 
 - PC con grafica integrata, 60 FPS; HUD leggibile, oggetti riconoscibili e distanziati.

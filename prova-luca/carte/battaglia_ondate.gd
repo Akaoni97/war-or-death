@@ -313,7 +313,7 @@ func _sparano_le_torrette(ev: Array[Dictionary]) -> void:
 			var t: UnitaZombie = null
 			for z: UnitaZombie in living(1): if (z.cell - c).length_squared() <= Ondate.TORRETTA_GITTATA ** 2 and _libera_linea(c, z.cell) and (t == null or (z.cell - c).length_squared() < (t.cell - c).length_squared()): t = z
 			if t == null: break
-			torrette[c] -= 1; var hit := _rng.randi_range(1, 100) <= clampi(Ondate.TORRETTA_MIRA - _malus(t), 5, 95); var d := t.subisci(Ondate.TORRETTA_DANNO) if hit else {vita = 0, scudo = 0}
+			torrette[c] -= 1; var hit := _rng.randi_range(1, 100) <= clampi(Tiro.al_volo(board, c, t.cell, Ondate.TORRETTA_MIRA, Ondate.TORRETTA_GITTATA) - _malus(t), Tiro.MINIMO, Tiro.MASSIMO); var d := t.subisci(Ondate.TORRETTA_DANNO) if hit else {vita = 0, scudo = 0}
 			ev.append({type = "turret", to = c, target = t.id, hit = hit, damage = d.vita, colpi = torrette[c], seen_by = [0, 1]})
 			if not t.is_alive(): _muoiono([t], ev)
 			if torrette[c] < 1: break

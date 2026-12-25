@@ -59,7 +59,14 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	if unit == null or target == null: return {}
 	_di_fronte = _scudato(target, unit.cell); var fronte := _di_fronte; var p := super(unit, target); _di_fronte = false
 	if p.is_empty(): return p
-	p.chance = clampi(p.chance - _malus(target), 5, 95 if p.chance <= 95 else 100); p.scudato = fronte; return p
+	p.chance = clampi(p.chance - _malus(target), Tiro.MINIMO, Tiro.MASSIMO); p.scudato = fronte; return p
+
+
+func motivi_tiro(u: Unit, t: Unit) -> Array:
+	var out := super(u, t); var m := _malus(t)
+	if m != 0: out.append(["DIFFICILE DA PRENDERE" if m > 0 else "FACILE DA PRENDERE", -m])
+	return out
+func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return clampi(super(u, da, t) - _malus(t), Tiro.MINIMO, Tiro.MASSIMO)
 
 
 func _danno(u: UnitaCarte, pieno: bool) -> int: var d := super(u, pieno); return maxi(1, d - Bestiario.SCUDO) if _di_fronte else d

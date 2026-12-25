@@ -42,7 +42,8 @@ func _regole() -> void:
 		bene = bene and t.size() == 2 and t[1].unit == 0 and t[1].reazione and un(b, 0).reazione == 0
 		risposte += t.size() - 1; segno += int(t.size() == 2 and t[1].hit)
 	ok("chi e preso di mira risponde sempre, una volta", bene and risposte == N)
-	ok("a segno circa %d%% (%d%%)" % [Reazione.PERCENTO, 100 * segno / N], absf(100.0 * segno / N - Reazione.PERCENTO) < 6)
+	var attesi := Reazione.PERCENTO + Tiro.AL_VOLO_VICINO   # i due stanno a 2 caselle (carte/tiro.gd)
+	ok("a segno circa %d%% (%d%%)" % [attesi, 100 * segno / N], absf(100.0 * segno / N - attesi) < 6)
 	bene = true
 	for sd in 30: b = pronto(sd, Reazione.RISPONDI); un(b, 0).hp = 1; ev = b.apply({type = "shoot", unit = 5, target = 0}); bene = bene and (un(b, 0).is_alive() or di(ev, "shot").size() == 1)
 	ok("a terra non risponde", bene)

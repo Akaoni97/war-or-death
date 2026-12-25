@@ -44,7 +44,7 @@ func _seme(colpito: bool, P: Callable) -> int:
 	for sd in 400:
 		var us: Array[Unit] = []
 		for u: UnitaCarte in g.battle.units: var x := UnitaCarte.new(u.id, u.team, u.role, u.cell); x.set("armamento", u.get("armamento")); x.max_hp = 6; x.hp = 6; x.verso = Vector2i.ZERO; us.append(x)
-		us[0].cell = P.call(0); us[5].cell = P.call(3); us[6].cell = P.call(5)
+		us[0].cell = P.call(0); us[5].cell = P.call(3); us[6].cell = P.call(5); us[1].cell = Vector2i(-9, -9)   # il compagno della scena prima era in fila anche lui
 		var b := BattagliaFisica.new(TavolaCarte.da(g.map.board), us, sd, 0, []); b._rng.seed = sd
 		for u: UnitaCarte in us: u.verso = Vector2i.ZERO; u.ap = 2
 		b._refresh_sight(); var ev := b.apply({type = "shoot", unit = 0, target = 5})
