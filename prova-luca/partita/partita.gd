@@ -93,7 +93,7 @@ func start(vs_cpu: bool) -> void:
 	busy = false; _autore = -1; _show_side(true); _select_next()
 
 ## Ognuno con l'arma scelta. Da rifare ogni volta che nasce una battaglia nuova.
-func _arma_tutti() -> void: for u in battle.units: u.armamento = armi[Battle.lato(u.id)][Battle.posto(u.id)]
+func _arma_tutti() -> void: for u in battle.units: if Battle.posto(u.id) < Battle.IN_SQUADRA: u.armamento = armi[Battle.lato(u.id)][Battle.posto(u.id)]
 
 # --- comandi
 

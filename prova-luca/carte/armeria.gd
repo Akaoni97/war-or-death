@@ -9,51 +9,53 @@ class_name Armeria
 enum Classe { PISTOLA, MITRA, ASSALTO, POMPA, PRECISIONE, MITRAGLIATRICE }
 const CLASSI := {Classe.PISTOLA: "PISTOLE", Classe.MITRA: "MITRA", Classe.ASSALTO: "FUCILI D'ASSALTO", Classe.POMPA: "A POMPA", Classe.PRECISIONE: "DI PRECISIONE", Classe.MITRAGLIATRICE: "MITRAGLIATRICI"}
 const CLASSE_DI := {Classe.PISTOLA: "Pistola", Classe.MITRA: "Mitra", Classe.ASSALTO: "Fucile d'assalto", Classe.POMPA: "Fucile a pompa", Classe.PRECISIONE: "Fucile di precisione", Classe.MITRAGLIATRICE: "Mitragliatrice"}
-const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero"}
+const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero", Unit.Role.HANDLER: "levriero", Unit.Role.GRENADIER: "mulo", Unit.Role.DOG: "levriero"}
 const A := Unit.Role.ASSAULT
 const M := Unit.Role.MEDIC
 const P := Unit.Role.HEAVY
 const C := Unit.Role.SNIPER
 const G := Unit.Role.ENGINEER
 const E := Unit.Role.SCOUT
+const K := Unit.Role.HANDLER
+const L := Unit.Role.GRENADIER
 
 ## chi: i ruoli che la possono portare. gittata: caselle. passo: caselle in piu o in meno per ogni movimento. mira: per cento. danno, coperto: vita tolta allo scoperto e dietro un riparo.
 ## muta: non sveglia i nemici lontani. raffica: [colpi, secondi fra l'uno e l'altro], solo scena. grosso: vampa e rinculo. ferita: come colpisce chi la prende (Corpo.MODI, Sangue).
 ## gesto: come si ricarica (operatori/ricarica.gd). lento: quanto ci mette rispetto a quel gesto. suono: i file di audio/armi/.
 const ARMI := {
-	grillo = {nome = "GRILLO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E], gittata = 5, passo = 1, mira = 80, danno = 2, coperto = 1, muta = false,
+	grillo = {nome = "GRILLO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L], gittata = 5, passo = 1, mira = 80, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.15], grosso = 0.75, ferita = "carabina", gesto = "pistola", suono = "grillo", dice = "Leggera e svelta: chi la porta fa più strada."},
-	civetta = {nome = "CIVETTA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E], gittata = 5, passo = 1, mira = 70, danno = 2, coperto = 1, muta = true,
+	civetta = {nome = "CIVETTA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L], gittata = 5, passo = 1, mira = 70, danno = 2, coperto = 1, muta = true,
 		raffica = [2, 0.18], grosso = 0.3, ferita = "carabina", gesto = "pistola", lento = 1.05, suono = "civetta", dice = "Silenziata: da lontano nessuno la sente."},
-	tasso = {nome = "TASSO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E], gittata = 4, passo = 1, mira = 80, danno = 2, coperto = 2, muta = false,
+	tasso = {nome = "TASSO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L], gittata = 4, passo = 1, mira = 80, danno = 2, coperto = 2, muta = false,
 		raffica = [2, 0.24], grosso = 1.1, ferita = "leggera", gesto = "pistola", lento = 1.1, suono = "tasso", dice = "Palla grossa e lenta: i ripari non la fermano."},
-	cinghiale = {nome = "CINGHIALE", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E], gittata = 5, passo = 0, mira = 60, danno = 3, coperto = 2, muta = false,
+	cinghiale = {nome = "CINGHIALE", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L], gittata = 5, passo = 0, mira = 60, danno = 3, coperto = 2, muta = false,
 		raffica = [1, 0.12], grosso = 1.7, ferita = "precisa", gesto = "tamburo", suono = "cinghiale", dice = "Un colpo solo, che fa malissimo. Se va a segno."},
-	raganella = {nome = "RAGANELLA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E], gittata = 4, passo = 1, mira = 90, danno = 2, coperto = 1, muta = false,
+	raganella = {nome = "RAGANELLA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L], gittata = 4, passo = 1, mira = 90, danno = 2, coperto = 1, muta = false,
 		raffica = [7, 0.058], grosso = 0.8, ferita = "leggera", gesto = "pistola", lento = 0.95, suono = "raganella", dice = "Vuota il caricatore in un fiato. Ma da vicino."},
 	furetto = {nome = "FURETTO", classe = Classe.MITRA, chi = [M], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.12], grosso = 1.0, ferita = "carabina", gesto = "medico", suono = "medico", dice = "La carabina del Medico: corta, sincera, fa tutto."},
-	calabrone = {nome = "CALABRONE", classe = Classe.MITRA, chi = [A, M, E], gittata = 6, passo = 1, mira = 70, danno = 2, coperto = 1, muta = false,
+	calabrone = {nome = "CALABRONE", classe = Classe.MITRA, chi = [A, M, E, K], gittata = 6, passo = 1, mira = 70, danno = 2, coperto = 1, muta = false,
 		raffica = [5, 0.095], grosso = 0.9, ferita = "leggera", gesto = "caricatore", suono = "calabrone", dice = "Lamiera e molle: pesa poco e corre con te."},
-	locusta = {nome = "LOCUSTA", classe = Classe.MITRA, chi = [A, G], gittata = 4, passo = 0, mira = 95, danno = 2, coperto = 1, muta = false,
+	locusta = {nome = "LOCUSTA", classe = Classe.MITRA, chi = [A, G, K], gittata = 4, passo = 0, mira = 95, danno = 2, coperto = 1, muta = false,
 		raffica = [8, 0.066], grosso = 1.0, ferita = "pesante", gesto = "caricatore", lento = 1.2, suono = "locusta", dice = "Un tamburo pieno: da vicino è difficile mancarli."},
-	falena = {nome = "FALENA", classe = Classe.MITRA, chi = [M, E], gittata = 6, passo = 0, mira = 70, danno = 2, coperto = 1, muta = true,
+	falena = {nome = "FALENA", classe = Classe.MITRA, chi = [M, E, K], gittata = 6, passo = 0, mira = 70, danno = 2, coperto = 1, muta = true,
 		raffica = [4, 0.08], grosso = 0.3, ferita = "leggera", gesto = "caricatore", lento = 1.05, suono = "falena", dice = "La canna è tutta silenziatore: colpisce e nessuno sente."},
 	mastino = {nome = "MASTINO", classe = Classe.ASSALTO, chi = [A], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [3, 0.09], grosso = 1.0, ferita = "leggera", gesto = "assalto", suono = "assalto", dice = "Il fucile dell'Assalto: non eccelle in niente e non tradisce mai."},
-	levriero = {nome = "LEVRIERO", classe = Classe.ASSALTO, chi = [E], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
+	levriero = {nome = "LEVRIERO", classe = Classe.ASSALTO, chi = [E, K], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.11], grosso = 1.0, ferita = "carabina", gesto = "esploratore", suono = "esploratore", dice = "La carabina dell'Esploratore, magra come lui."},
-	mulo = {nome = "MULO", classe = Classe.ASSALTO, chi = [G], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
+	mulo = {nome = "MULO", classe = Classe.ASSALTO, chi = [G, L], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [3, 0.1], grosso = 1.0, ferita = "leggera", gesto = "genio", suono = "genio", dice = "Lamiera, legno e nastro adesivo: non si rompe mai."},
-	volpe = {nome = "VOLPE", classe = Classe.ASSALTO, chi = [A, E], gittata = 5, passo = 0, mira = 85, danno = 2, coperto = 1, muta = false,
+	volpe = {nome = "VOLPE", classe = Classe.ASSALTO, chi = [A, E, K], gittata = 5, passo = 0, mira = 85, danno = 2, coperto = 1, muta = false,
 		raffica = [3, 0.078], grosso = 1.0, ferita = "leggera", gesto = "caricatore", lento = 1.1, suono = "volpe", dice = "Corto e furbo: il peso sta dietro, la mira sta ferma."},
 	muflone = {nome = "MUFLONE", classe = Classe.ASSALTO, chi = [A], gittata = 8, passo = -1, mira = 65, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.20], grosso = 1.4, ferita = "pesante", gesto = "caricatore", lento = 1.15, suono = "muflone", dice = "Calibro grosso e canna lunga: arriva lontano, ma pesa e scalcia."},
-	istrice = {nome = "ISTRICE", classe = Classe.POMPA, chi = [A, G], gittata = 4, passo = 0, mira = 85, danno = 3, coperto = 1, muta = false,
+	istrice = {nome = "ISTRICE", classe = Classe.POMPA, chi = [A, G, L], gittata = 4, passo = 0, mira = 85, danno = 3, coperto = 1, muta = false,
 		raffica = [1, 0.12], grosso = 1.9, ferita = "rosa", gesto = "pompa", suono = "istrice", dice = "Da vicino li alza da terra. I ripari però la fermano."},
-	talpa = {nome = "TALPA", classe = Classe.POMPA, chi = [G], gittata = 3, passo = 1, mira = 90, danno = 4, coperto = 2, muta = false,
+	talpa = {nome = "TALPA", classe = Classe.POMPA, chi = [G, L], gittata = 3, passo = 1, mira = 90, danno = 4, coperto = 2, muta = false,
 		raffica = [2, 0.05], grosso = 2.1, ferita = "rosa", gesto = "doppietta", suono = "talpa", dice = "Due canne mozze insieme. Bisogna essergli addosso."},
-	bufalo = {nome = "BUFALO", classe = Classe.POMPA, chi = [G, P], gittata = 5, passo = 0, mira = 75, danno = 3, coperto = 1, muta = false,
+	bufalo = {nome = "BUFALO", classe = Classe.POMPA, chi = [G, P, L], gittata = 5, passo = 0, mira = 75, danno = 3, coperto = 1, muta = false,
 		raffica = [2, 0.26], grosso = 1.8, ferita = "rosa", gesto = "caricatore", lento = 1.25, suono = "bufalo", dice = "Un tamburo di cartucce: a mezza distanza spazza via tutto."},
 	airone = {nome = "AIRONE", classe = Classe.PRECISIONE, chi = [C], gittata = 10, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [1, 0.12], grosso = 1.7, ferita = "precisa", gesto = "cecchino", suono = "cecchino", dice = "Il fucile del Cecchino: un colpo, dieci caselle."},

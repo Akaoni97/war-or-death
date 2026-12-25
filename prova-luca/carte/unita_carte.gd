@@ -2,7 +2,7 @@ class_name UnitaCarte
 extends Unit
 ## Operatore con vita diversa per ruolo, scudo ed effetti delle carte.
 
-const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5}
+const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5, Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 4}
 const SCUDO := {Role.HEAVY: 3}
 
 var mano: Array[int] = []      # le sue carte
@@ -20,6 +20,7 @@ var reazione := 0             # si e preparato a essere preso di mira (Reazione)
 var soppresso := false        # al prossimo turno ha un'azione in meno
 var mosse := 0                # movimenti fatti in questo turno
 var arma := 0                 # colpi rimasti dell'arma speciale
+var colpi: Array[int] = [0, 0, 0]   # del lanciagranate, uno per tipo (Lanciagranate): solo il Granatiere
 var verso := Vector2i.ZERO    # da che parte guarda (Vista); ZERO = tutto intorno
 var attorno := false          # si e guardato attorno: vede ovunque finche non si muove o finisce il turno
 var accoltellato := false     # ha gia usato il coltello in questo turno

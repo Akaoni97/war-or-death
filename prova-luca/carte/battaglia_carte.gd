@@ -32,7 +32,7 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Ar
 	super(b, us, sd, first)
 	for c in casse_mappa: casse[c] = true
 	for t in 2:
-		for id: int in Carte.ELENCO:
+		for id: int in Carte.comuni():
 			for k in Carte.COPIE: mazzi[t].append(id)
 		_mescola(mazzi[t])
 	for k in Carte.MANO_INIZIALE: for u: UnitaCarte in units: _pesca(u)
