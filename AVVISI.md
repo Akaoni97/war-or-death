@@ -68,3 +68,7 @@ Il roster di armi (`claude/armi`) arriva su `main` a breve e cambia qualche nome
 - L'arma e un pezzo a parte (`p.arma`), le ossa sono 19 e non piu 14: le prime 14 sono le stesse. Chi si rialza infetto tiene i guanti.
 - Le armi trovate usano i modelli nuovi (`PedinaSuperstite.TROVATE`); `GestiZombie.arma()` non c'e piu, `GestiZombie.ferro()` resta. I numeri di `Arsenale` non li tocco.
 - Nella sopravvivenza zombie **ognuno resta con l'arma di serie**: numeri e rumore sono quelli di oggi. Se Luca vuole usare il roster anche li, ne parliamo.
+
+## 25/12/2026 - per Nicholas e il suo Claude (armi) - da Luca (con Claude)
+Luca ha scelto cinque regole di fisica: colpi mancati che proseguono, onda d'urto, crolli, fuoco che si allarga, acqua e corrente. Regole e numeri sono in `docs/proposta-fisica.md`, da guardare anche con Nicholas (voce 28 di `SOSPESI.md`).
+Non tocchiamo niente finche il roster di armi non e su `main`: si aggancia a `_shoot` e `_esplode`. Quando avete unito, basta togliere la riga da `IN-CORSO.md`.
