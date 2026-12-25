@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Zombie rifatti e tre tipi nuovi**, richiesta di Nicholas: più leggibili, più dettagliati, facce diverse, e in più Carrellista, Finto morto e Bruciato. `strumenti/{zombie,morti,icone_morti}.py`, `operatori/modelli/zombie_*`, `operatori/{pedina_zombie,pedina_morto,scheletro_cane}.gd`, `carte/{zombie,unita_zombie,bestiario,battaglia_orda,cpu_orda}.gd`, `partita/partita_orda.gd`, `effetti/orda_vista.gd`, `interfaccia/{icone_morti,avviso_morti}.gd` e `interfaccia/icone_morti/`, `tests/prova_orda.gd`, `tests/prova_orda_scena.gd`, più file nuovi. A mana finito: `carte/ondate.gd` (solo chi c'è in ogni orda) e `MORTI.md` | `claude/armi` | in corso | I file del mana non li tocco |
 
 ## Decisioni prese
 

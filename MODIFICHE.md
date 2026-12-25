@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 15:30 - Proposta: gli zombie dagli albori a oggi
+- **Chi**: Luca (idea) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: solo documenti, il gioco no. In `docs/proposta-zombie.md` 20 zombie nuovi divisi per epoca, da scegliere con Nicholas (voce 39 di `SOSPESI.md`, avviso in `AVVISI.md`)
+- **Deciso**: nella Sopravvivenza zombie cambiare arma resta a 1 azione (scelta di Luca, voce 36 di `SOSPESI.md`)
+- **Note/rischi**: rimessa in `IN-CORSO.md` la prenotazione di Nicholas sugli zombie, tolta per sbaglio unendo la v0.88
+
 ### 2026-12-25 15:02 - Mana di squadra contro i morti (v0.88)
 - **Chi**: Luca (idea, presa da Demeo) + Claude
 - **PR/commit**: su `main` da `claude/amazing-edison-mypmc6`
