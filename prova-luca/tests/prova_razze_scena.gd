@@ -99,10 +99,17 @@ func _run() -> void:
 	z.start_turn(); z.cell = Vector2i(3, 9); g.pieces[z.id].cell = z.cell; g.pieces[z.id].position = Mappa.at(z.cell); b._refresh_sight(); g._allinea(); ev = await fai({type = "bite", unit = z.id, target = 0}); ok("chi morde si ritrova il pavimento che brucia", "IL PAVIMENTO BRUCIA" in scritte and g.terreno.cose.has(["fuoco", b.units[0].cell]) and uguali())
 	await abbatti(z); await aspetta(60); ok("quando cade si spegne lui, non il pavimento", p._ardore == 0.0 and not p._faville.emitting and g.terreno.cose.has(["fuoco", z.cell]))
 	campo(); z = morto(T.BRUCIATO, Vector2i(8, 9)); g._allinea(); b.current_team = 0; scritte.clear(); ev = b.apply({type = "end_turn"}); g._nuovi(); g.busy = true; await g._play(ev); g.busy = false; ok("si consuma da solo, e si legge perche", "SI CONSUMA" in scritte and "-%d" % Bestiario.CONSUMA in scritte and "FUOCO" not in scritte)
-	# notti intere: i tre nuovi ci sono, e pezzi e regole coincidono sempre
+	# chi entra e viene colpito nella stessa azione, perche la torretta spara subito, perde la vita una volta sola: se no sembra morto e invece morde
+	campo(); var bo := b as BattagliaOndate; var feriti := 0; var caduti := 0; var giusti := true
+	for i in 8:
+		bo.torrette[Vector2i(5, 9)] = 8; ev = []; z = b._nuovo(T.VAGANTE, Vector2i(8, 9)); bo._sparano_le_torrette(ev); ev.append_array(b._refresh_sight()); g._nuovi(ev); g.busy = true; await g._play(ev); g.busy = false
+		giusti = giusti and uguali() and g.pieces[z.id].hp <= z.hp; if not z.is_alive(): caduti += 1; continue
+		feriti += int(z.hp < z.max_hp); z.hp = 0; g.pieces[z.id].hp = 0; g.pieces[z.id].visible = false
+	ok("appena entrato e gia colpito dalla torretta (%d feriti, %d caduti): la vita la perde una volta sola" % [feriti, caduti], giusti and feriti > 0 and caduti > 0)
+	# notti intere: i tre nuovi ci sono, e pezzi e regole coincidono sempre. Le mosse sono contate: cosi e la stessa notte su ogni computer
 	for sd in [5, 12]:
 		seed(sd); g.start(true); g._letto(); b = g.battle; var bot := CpuSuperstite.new(); var mosse := 0; var diversi := 0; var t0 := Time.get_ticks_msec(); Engine.time_scale = 30.0; var visti := {}
-		while not b.is_over and Time.get_ticks_msec() - t0 < 32000:
+		while not b.is_over and mosse < 400 and Time.get_ticks_msec() - t0 < 80000:
 			if g.busy: await process_frame; continue
 			var a := bot.choose(b); mosse += 1
 			if a.type == "end_turn": await g.end_turn()
