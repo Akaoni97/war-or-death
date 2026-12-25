@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 14:28 - Mana di squadra contro i morti (v0.87)
+### 2026-12-25 15:02 - Mana di squadra contro i morti (v0.88)
 - **Chi**: Luca (idea, presa da Demeo) + Claude
 - **PR/commit**: su `main` da `claude/amazing-edison-mypmc6`
 - **Cosa e cambiato**:
@@ -31,10 +31,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
   - si puo scartare una carta per 2 mana (linguetta SCARTA sotto la carta). Le cariche si ritrovano nei rifornimenti e ogni tanto frugando
   - Cinofilo, Granatiere, Ombra e Comandante contro i morti non sono piu soldati comuni
   - le orde dalla terza in poi hanno qualche morto in piu, per compensare
+  - la build della v0.86 si era fermata per una prova che cronometra il computer: bastava una scelta lenta su migliaia, anche per colpa della macchina occupata. Ora conta il 99% delle scelte (limite di 100 ms invariato) e nessuna oltre il secondo (`tests/cronometro.gd`). `.github/crea_build.sh` mostra subito quale controllo e fallito
 - **File/aree**: nuovi `carte/mana.gd` (tutti i numeri), `carte/battaglia_mana.gd`, `partita/partita_mana.gd`, `interfaccia/barra_mana.gd`, `interfaccia/icone_poteri.gd` e icone, `effetti/poteri_vista.gd`; ritocchi a `carte/ondate.gd`, `carte/cpu_superstite.gd`, `carte/cpu_ondate.gd`, `partita/cronaca.gd`, `partita/partita_zombie.tscn`, `interfaccia/selezione_squadra.gd`
-- **Test**: 77 prove su 77 piu quella dei comandi, due nuove (`prova_mana`, `prova_mana_scena`). 27 notti giocate dal computer: 7,7 orde in media, 26% di fughe, nessuna mossa rifiutata. Prima dei poteri: 7,1 orde e 14%
-- **Da provare**: Luca: se il mana sale troppo piano o troppo in fretta, e se le orde piu piene pesano. Numeri nella voce 37 di `SOSPESI.md`
+- **Test**: 80 prove su 80 piu quella dei comandi, due nuove (`prova_mana`, `prova_mana_scena`). 27 notti giocate dal computer col bottino della v0.86: 8 orde in media, 33% di fughe, nessuna mossa rifiutata. Prima dei poteri: 7,1 orde e 14%
+- **Da provare**: Luca: se il mana sale troppo piano o troppo in fretta, e se le orde piu piene pesano. Numeri nella voce 38 di `SOSPESI.md`
 - **Note/rischi**: il computer usa poco cura, sparizione e spallata, quindi la misura vale poco per quelle. Regole scritte in `prova-luca/MORTI.md`. Il mana sta sopra il bottino della v0.86: `BattagliaMana` estende `BattagliaBottino`, `partita_mana.gd` estende `partita_bottino.gd`
+
+### 2026-12-25 14:48 - Supermercato e Ospedale alla pari (v0.87)
+- **Chi**: Nicholas (scelta) + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**:
+  - in queste due mappe il primo turno e corto: una sola azione a soldato, per tutte e due le squadre. Prima al Supermercato rallentava solo chi cominciava, all'Ospedale nessuno
+  - chi comincia ha una carta in piu a testa: col solo turno corto vinceva ancora il 40-42%
+  - si legge nella finestra della radio prima di scegliere, e in alto quando tocca per la prima volta. Chi viene soppresso nel turno corto resta fermo
+- **File/aree**: `carte/inizio.gd`, `carte/battaglia_tattica.gd` (`accorcia`), `partita/partita_carriera.gd`, `interfaccia/sorteggio.gd`, `online/rete.gd` (`PROTOCOLLO` 9), `tests/prova_mosse.gd`, nuova `tests/prova_primo_turno.gd`, `CARTE.md`
+- **Test**: 78 prove automatiche OK e comandi 10 OK. Due copie online giocate anche all'Ospedale. 400 partite del computer per mappa: chi comincia vince il 49% al Supermercato (prima 66%) e il 51% all'Ospedale (prima 39%). Rimisurate le altre quattro, 200 partite l'una: fra 46% e 55%, lasciate come sono
+- **Da provare**: se il primo turno cosi corto diverte; se la carta in piu si sente
+- **Note/rischi**: i numeri vengono dal computer contro se stesso, fra persone possono cambiare. La carta in piu e una scelta di Claude, in prova (voce 37 di `SOSPESI.md`). Online la v0.87 non si collega con quelle di prima. La Sopravvivenza zombie non cambia
 
 ### 2026-12-25 14:20 - Sopravvivenza zombie: ogni cosa al suo posto, e armi nell'equipaggiamento (v0.86)
 - **Chi**: Luca (idea e scelta) + Claude

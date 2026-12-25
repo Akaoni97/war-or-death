@@ -234,7 +234,7 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 ## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
 
 - **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
-- **Mappe pareggiate:** Supermercato, chi comincia ha 1 azione a soldato nel primo turno. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato. Magazzino niente. Numeri in `carte/inizio.gd`.
+- **Mappe pareggiate:** Supermercato e Ospedale (v0.87, scelta di Nicholas), il primo turno è corto: una sola azione a soldato per tutte e due le squadre, e chi comincia ha una carta in più a testa. Si legge prima di scegliere chi comincia e all'inizio del turno. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato. Le altre niente. Numeri in `carte/inizio.gd`.
 - **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Piena, a fine turno arrivano due casse di rifornimento viste da tutti e riparte da zero. Quelle ogni 5 round restano. Numeri in `carte/allarme.gd`.
 - **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
   - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
@@ -293,9 +293,22 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
+v0.87, chi comincia, computer contro computer, con l'inizio vero della partita. Margine: 3 punti con 400 partite, 4 con 200.
+
+| Mappa | Vince chi comincia | Partite |
+|---|---|---|
+| Supermercato | 49% (prima 66%) | 400 |
+| Ospedale | 51% (prima 39%) | 400 |
+| Favela | 55% | 200 |
+| Trincee | 51% | 200 |
+| Magazzino | 47% | 200 |
+| Uffici | 46% | 200 |
+
+Col solo primo turno corto, senza la carta in più, chi comincia restava al 42% al Supermercato e al 40% all'Ospedale.
+
 v0.85, armi nelle casse, computer contro computer, tutte le armi sbloccate, 40 partite per mappa: chi comincia vince il 53%, uguale con e senza; 10,7 round (senza: 11). A partita escono 0,8 armi fra le due squadre, da 0,4 in Trincee e Ospedale a 1,2 al Supermercato: il computer apre in media 3 casse, una persona di più. Se le armi le può trovare **una squadra sola**, quella vince il 54% (240 partite, margine 6 punti): una spinta, non decide.
 
-Nelle stesse prove due mappe non sono pari, e non c'entrano le armi: al Supermercato chi comincia vince il 69% (200 partite), perché la correzione di `carte/inizio.gd` oggi è troppa, e senza correzione scenderebbe al 26%; all'Ospedale vince il 39% (500 partite). Voce 35 di `SOSPESI.md`.
+Nelle stesse prove Supermercato e Ospedale non erano pari, e non c'entravano le armi: sistemate nella v0.87.
 
 v0.73, colpi veri e onda d'urto, computer contro computer, 100 partite per mappa con e senza. La fisica fa il 2,5% dei danni e 0,13 eliminazioni a partita: si nota, non decide. Round in media 10,2 (senza: 10,1).
 

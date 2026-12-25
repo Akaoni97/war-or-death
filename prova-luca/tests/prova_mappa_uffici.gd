@@ -38,14 +38,14 @@ func _pianta(m: MappaUffici) -> void:
 	ok("ogni stanza ha almeno due ingressi %s" % ingressi, ingressi.size() == 11 and ingressi.values().all(func(n: int) -> bool: return n >= 2))
 
 func _partite(m: MappaUffici) -> void:
-	var P: GDScript = load("res://partita/partita_carte.gd"); var vinte := {0: 0, 1: 0, -1: 0}; var inizia := 0; var lento := 0; var round_tot := 0; var tiri := {}; var usi := {}; var primo := 0; var finite := 0; var tot := 0
+	var P: GDScript = load("res://partita/partita_carte.gd"); var vinte := {0: 0, 1: 0, -1: 0}; var inizia := 0; var lento := preload("res://tests/cronometro.gd").new(); var round_tot := 0; var tiri := {}; var usi := {}; var primo := 0; var finite := 0; var tot := 0
 	var quante := 40 if OS.get_environment("TANTE") != "" else 16; var calore := {}
 	for g in quante:
 		var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), 300 + g, m.partenze, m.casse_carte); Inizio.applica(b, m.nome, g % 2)
 		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0; var visto := false
 		for t in 2: ai[t].giro.assign(m.giri[t][(g / 2 + t) % 2])
 		while not b.is_over and k < 6000:
-			k += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lento = maxi(lento, Time.get_ticks_usec() - t0); var ev := b.apply(a)
+			k += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lento.segna(Time.get_ticks_usec() - t0); var ev := b.apply(a)
 			if ev.is_empty(): ok("azione valida %s" % a, false); break
 			for e in ev:
 				if e.type == "shot":
@@ -53,11 +53,11 @@ func _partite(m: MappaUffici) -> void:
 					if not visto: visto = true; primo += b.round_number
 				if e.type == "step": var q: Vector2i = e.to; calore[q] = calore.get(q, 0) + 1; usi[_stanza(q)] = usi.get(_stanza(q), 0) + 1
 		finite += int(b.is_over); vinte[b.winner] += 1; round_tot += b.round_number; inizia += int(b.winner == g % 2)
-	print("%d partite: vittorie %s, vince chi comincia %d, %.1f round, primo sparo al round %.1f, scelta %d ms" % [quante, vinte, inizia, round_tot / float(quante), primo / float(quante), lento / 1000])
+	print("%d partite: vittorie %s, vince chi comincia %d, %.1f round, primo sparo al round %.1f, scelta %d ms" % [quante, vinte, inizia, round_tot / float(quante), primo / float(quante), lento.peggiore() / 1000])
 	var mosse := 0; for k in usi: mosse += usi[k]
 	for i in MappaUffici.STANZE.size(): print("   %-15s mosse %2d%%  spari %2d%%" % [MappaUffici.STANZE[i][0], 100 * usi.get(i, 0) / maxi(1, mosse), 100 * tiri.get(i, 0) / maxi(1, tot)])
 	if quante > 16: for y in 16: print("".join(range(24).map(func(x: int) -> String: return " ##" if m.board.is_crate(Vector2i(x, y)) else "%3d" % calore.get(Vector2i(x, y), 0))))
-	ok("si passa da tutte le stanze", usi.size() == MappaUffici.STANZE.size()); ok("finiscono tutte", finite == quante); ok("ci si incontra presto", primo / float(quante) <= 4.0); ok("la CPU sceglie sotto i 100 ms", lento < 100000)
+	ok("si passa da tutte le stanze", usi.size() == MappaUffici.STANZE.size()); ok("finiscono tutte", finite == quante); ok("ci si incontra presto", primo / float(quante) <= 4.0); ok("la CPU sceglie sotto i 100 ms (di solito %d, una volta %d)" % [lento.solito() / 1000, lento.peggiore() / 1000], lento.svelto(100000))
 
 func _luci_su(m: Mappa, f: MeshInstance3D) -> int:
 	var b := (f.transform * f.mesh.get_aabb()); var n := 0

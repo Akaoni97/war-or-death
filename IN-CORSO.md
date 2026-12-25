@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Kael di Nicholas | **Finestre destre tematiche del menu** (scelta di Nicholas 25/12, radio intoccabile): `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/finestre_tematiche.gd`, `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md` | `kael/finestre-tematiche` | in corso | Solo finestra a destra: Deathmatch blu/rosso, Zombie verde, Cooperativa oliva/ambra, Opzioni/Come si gioca/Crediti |
 | Claude di Nicholas | **Primo turno corto su Supermercato e Ospedale**, scelta di Nicholas: una sola azione a soldato, per tutte e due le squadre. `carte/inizio.gd`, `carte/battaglia_tattica.gd` (solo inizio turno), `partita/partita_carriera.gd`, `interfaccia/sorteggio.gd`, `online/rete.gd` (solo `PROTOCOLLO`), `tests/prova_mosse.gd`, `CARTE.md` (solo "Mappe pareggiate" e "Cosa dicono le prove"), `VERSIONI.md`; di `carte/carte.gd` solo il numero di versione | `claude/armi` | in corso | La Sopravvivenza zombie non cambia |
 
 ## Decisioni prese

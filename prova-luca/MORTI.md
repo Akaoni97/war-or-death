@@ -26,7 +26,7 @@ Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemm
 Dove: vita e passo `carte/zombie.gd`; numeri dei mestieri `carte/bestiario.gd`; regole `carte/battaglia_orda.gd`; come ragionano `carte/cpu_orda.gd`; corpi e pose `operatori/pedina_morto.gd`, `scheletro_cane.gd`; effetti `effetti/orda_vista.gd`; stemmi e schede `interfaccia/icone_morti.gd`, `avviso_morti.gd`; schermata `partita/partita_orda.gd`.
 Si rigenerano con `strumenti/morti.py` (modelli), `icone_morti.py` (stemmi), `suoni_morti.py` (suoni).
 
-## Il mana di squadra (v0.87)
+## Il mana di squadra (v0.88)
 
 Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0**, sale di **3** all'inizio di ogni round vostro e tiene al massimo **12**. Ogni operatore ha un potere suo, sul tasto **T**: costa mana, **un'azione** e una carica. Le cariche ci sono tutte dall'inizio.
 
