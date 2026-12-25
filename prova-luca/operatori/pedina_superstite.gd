@@ -13,7 +13,13 @@ var _ferro: Node3D
 func imbraccia(q: int) -> void:
 	if q == quale: return
 	if quale < 0: _sua = arma.nome
-	quale = q; prendi(TROVATE[q] if q >= 0 else _sua)
+	quale = q; prendi(_sua if q < 0 else TROVATE.get(q, Arsenale.nome_roster(q)))
+
+
+## In mano ha per forza questa: q = quella trovata o -1, sua = la sua.
+func allinea_arma(q: int, sua: String) -> void:
+	_sua = sua; quale = q; var n: String = _sua if q < 0 else TROVATE.get(q, Arsenale.nome_roster(q))
+	if arma.nome != n: prendi(n)
 
 
 func _segui() -> void:
@@ -66,7 +72,7 @@ func _togli_ferro() -> void: if _ferro != null and is_instance_valid(_ferro): _f
 ## Ha trovato un'arma: la alza e la guarda.
 func ammira(q: int) -> void:
 	if not _vivo(): return
-	if not Arsenale.ARMI[q].vicino: imbraccia(q); _fai([[GestiZombie.telaio(ossa, Vector3(0.5, 0.55, 1)), 0.22, 0.45]]); return
+	if not Arsenale.voce(q).vicino: imbraccia(q); _fai([[GestiZombie.telaio(ossa, Vector3(0.5, 0.55, 1)), 0.22, 0.45]]); return
 	_togli_ferro(); _ferro = GestiZombie.ferro(q); add_child(_ferro); _fai([[GestiZombie.dall_alto(ossa, 0.75), 0.24, 0.5]])
 	if _gesto != null: _gesto.finished.connect(_togli_ferro)
 	get_tree().create_timer(1.4).timeout.connect(_togli_ferro)

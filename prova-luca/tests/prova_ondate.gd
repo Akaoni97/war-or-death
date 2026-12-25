@@ -25,7 +25,7 @@ func campo(b: BattagliaOndate, a: Vector2i, c := Vector2i(4, 7)) -> void:
 
 
 func _init() -> void:
-	m.build_rules(); _orde(); _cassa(); _pistola(); _giubbotti(); _gadget(); _fine(); _numeri()
+	m.build_rules(); _orde(); _cassa(); _pistola(); _giubbotti(); _gadget(); _ingorgo(); _fine(); _numeri()
 	print("ERRORI: ", bad); quit(1 if bad else 0)
 
 
@@ -73,18 +73,31 @@ func _cassa() -> void:
 
 
 func _pistola() -> void:
-	var b := nuova(); ok("si parte tutti con la pistola: stessa gittata, scudo zero, colpi senza fine", b.living(0).all(func(u: UnitaCarte) -> bool: return b.gittata(u) == Ondate.PISTOLA.gittata and u.scudo == 0 and b.carica(u) > 50 and b.colpi[u.id] == 0))
+	var b := nuova(); var pist: Dictionary = Armeria.ARMI[Ondate.PISTOLA]
+	ok("si parte tutti con la pistola del roster: stessa gittata, scudo zero, colpi senza fine", b.living(0).all(func(u: UnitaCarte) -> bool: return b.gittata(u) == pist.gittata and u.arma_nome() == Ondate.PISTOLA and u.scudo == 0 and b.carica(u) > 50 and b.colpi[u.id] == 0))
 	campo(b, Vector2i(4, 5), Vector2i(4, 7)); b.units[2].cell = Vector2i(4, 12); var z := morto(b, T.BESTIONE, Vector2i(9, 5)); var u := b.units[0] as UnitaCarte
-	var p := b.tiro_noto(u, z); ok("spara fino a cinque caselle", not p.is_empty() and p.damage == Ondate.PISTOLA.danno or p.get("damage", 0) == Ondate.PISTOLA.coperto); z.cell = Vector2i(10, 5); b._refresh_sight(); ok("e non a sei", b.tiro_noto(u, z).is_empty())
+	var p := b.tiro_noto(u, z); ok("spara fino a cinque caselle", p.get("damage", 0) in [pist.danno, pist.coperto]); z.cell = Vector2i(10, 5); b._refresh_sight(); ok("e non a sei", b.tiro_noto(u, z).is_empty())
 	z.cell = Vector2i(9, 5); b._refresh_sight(); b.apply({type = "shoot", unit = 0, target = z.id}); ok("sparare non consuma niente", b.carica(u) > 50 and u.has_shot)
 	# i colpi vanno all'arma trovata
-	b.fianco[0] = {quale = Arsenale.Arma.SILENZIATA, colpi = 3}; var ev: Array[Dictionary] = []; b._prende(u, "colpi", 4, u.cell, ev); ok("i colpi trovati vanno all'arma trovata", b.fianco[0].colpi == 7 and b.colpi[0] == 0)
+	var ev: Array[Dictionary] = []; var falena := Arsenale.dal_roster("falena"); b.fianco[0] = {quale = falena, colpi = 1}; b.seconda[0] = false; b._prende(u, "colpi", 1, u.cell, ev); ok("i colpi trovati vanno all'arma trovata", b.fianco[0].colpi == 2 and b.colpi[0] == 0)
 	var s := b.units[1] as UnitaCarte; b._prende(s, "colpi", 2, s.cell, ev); ok("se non l'ha, li tiene da parte", b.colpi[1] == 2)
+	# in mano
+	z.hp = 40; b.allarme = 0; u.has_shot = false; u.ap = 2; ev = b.apply({type = "swap", unit = 0}); ok("cambiare arma cambia tutti i numeri", u.arma_nome() == "falena" and b.gittata(u) == 6 and b.carica(u) == 2 and u.ap == 2 and ev[0].quale == falena)
+	ev = b.apply({type = "shoot", unit = 0, target = z.id}); ok("silenziata: spara e la barra non si muove", di(ev, "shot").size() == 1 and di(ev, "shot")[0].quale == falena and b.allarme == 0 and b.carica(u) == 1)
+	u.has_shot = false; u.ap = 2; ev = b.apply({type = "shoot", unit = 0, target = z.id}); ok("scarica: torna la pistola, ma l'arma resta", di(ev, "spenta").size() == 1 and u.arma_nome() == Ondate.PISTOLA and b.fianco[0].colpi == 0 and not b.puo_cambiare(u))
+	b._prende(u, "colpi", 2, u.cell, ev); u.ap = 1; ok("con altri colpi si riprende", b.puo_cambiare(u))
+	# cosa si trova
 	var presto := true
-	for i in 60: b.fianco[1] = {}; b.lame[1] = {}; b.pulite = 0; b._arma(s, s.cell, ev); presto = presto and b.fianco[1].is_empty()
-	ok("alla prima orda si trovano solo armi da vicino", presto); var visti := {}
-	for i in 120: b.fianco[1] = {}; b.lame[1] = {}; b.pulite = 3; b._arma(s, s.cell, ev); if not b.fianco[1].is_empty(): visti[b.fianco[1].quale] = b.fianco[1].colpi
-	ok("piu avanti anche quelle da fuoco", visti.size() == 2 and b.colpi[1] == 0)
+	for i in 60: b.fianco[1] = {}; b.lame[1] = {}; b.pistole[1] = Ondate.PISTOLA; b.pulite = 0; b._arma(s, s.cell, ev); presto = presto and b.fianco[1].is_empty()
+	ok("alla prima orda niente armi da fuoco lunghe", presto); var giuste := true
+	for ruolo: int in Unit.Role.values():
+		var prima := 0; var tutte := {}
+		for n in range(1, 11): for a in Ondate.trovabili(ruolo, n, "", false): giuste = giuste and Armeria.puo(ruolo, a) and Ondate.DA_ORDA[a] <= n; tutte[a] = true; prima = n if prima == 0 else prima
+		giuste = giuste and prima in [2, 3] and tutte.size() == Armeria.di(ruolo).filter(func(a: String) -> bool: return Armeria.ARMI[a].classe != Armeria.Classe.PISTOLA).size()
+	ok("ogni ruolo trova solo le sue, la prima entro la terza orda, e prima o poi tutte", giuste); ok("ogni arma del roster ha la sua orda, tranne quella di partenza", Ondate.DA_ORDA.size() == Armeria.ARMI.size() - 1)
+	b.pulite = 9; b.fianco[1] = {quale = Arsenale.dal_roster("mastino"), colpi = 3}; b.colpi[1] = 0; b.pistole[1] = "cinghiale"; b.lame[1] = {quale = 0, dura = 0}; s.role = Unit.Role.ASSAULT; b._arma(s, s.cell, ev); var ora := Arsenale.nome_roster(b.fianco[1].quale)
+	ok("una migliore prende il posto e tiene i colpi, ed e gia in mano", Ondate.DA_ORDA[ora] > 3 and b.fianco[1].colpi == Arsenale.voce(b.fianco[1].quale).colpi + 3 and s.arma_nome() == ora)
+	b.fianco[1] = {quale = Arsenale.dal_roster("muflone"), colpi = 3}; ev.clear(); b._arma(s, s.cell, ev); ok("quando non c'e di meglio: colpi", b.fianco[1].colpi == 3 + Ondate.COLPI_DOPPIONE and ev[0].vecchia)
 
 
 func _giubbotti() -> void:
@@ -148,3 +161,18 @@ func forza(n: int) -> int:
 	var o := Ondate.orda(n); var tot: int = o.get("capi", 0) * 9
 	for t in o.chi: tot += o.chi[t] * Ondate.peso(t) * (Zombie.TIPI[t].vita + Zombie.TIPI[t].morso)
 	return tot
+
+
+## In fila in un corridoio, ognuno vuole passare dove sta l'altro: qualcuno si deve muovere.
+func _ingorgo() -> void:
+	var b := nuova(9); campo(b, Vector2i(2, 5), Vector2i(11, 13)); for i in range(2, 5): b.units[i].hp = 0
+	b.fase = b.Fase.ORDA; b.ondata = 5; b.in_arrivo.clear(); var fila: Array = []
+	for i in 3: var z := morto(b, T.VAGANTE, Vector2i(3, 11 + i)); z.meta = [Vector2i(11, 13), Vector2i(2, 5), Vector2i(2, 5)][i]; fila.append(z)
+	var cpu := CpuOndate.new(3); var mosso := false
+	for giro in 6:
+		b.current_team = 1; for z in fila: z.start_turn()
+		for k in 20:
+			var a := cpu.choose(b)
+			if a.type == "end_turn": break
+			mosso = true; b.apply(a)
+	ok("un ingorgo si scioglie da solo", mosso and fila.filter(func(z: Unit) -> bool: return z.is_alive() and z.cell.x == 3 and z.cell.y in [11, 12, 13]).size() < 3)

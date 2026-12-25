@@ -30,7 +30,7 @@ func _run() -> void:
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
 	seed(4); g.start(true); ok("la partita usa le regole delle orde", g.battle is BattagliaOndate and g.cpu is CpuOndate); ok("la prima volta si leggono le regole", g.regole.visible); g._letto(); g.start(true); ok("la seconda no", not g.regole.visible)
 	campo(); Engine.time_scale = 12.0; ok("si comincia in pausa, e la barra lo dice", g._testo_turno()[1] == "l'orda entra a fine turno" and g.orde.fase == b.Fase.PAUSA and not g.pronti_btn.visible)
-	ok("la pistola: sopra la scheda e nella nota", b.carica(b.units[0]) == g.SENZA_FINE); g.hover = Vector2i(-1, -1); g._refresh(); ok("la gittata scritta e quella della pistola", ("gittata %d" % Ondate.PISTOLA.gittata) in g.info.text)
+	ok("la pistola: sopra la scheda e nella nota", b.carica(b.units[0]) == g.SENZA_FINE); g.hover = Vector2i(-1, -1); g._refresh(); ok("la gittata scritta e quella della pistola", ("gittata %d" % Armeria.ARMI[Ondate.PISTOLA].gittata) in g.info.text)
 	for i in 10: await process_frame
 	# entra la prima orda: turno vero, col computer
 	await g.end_turn(); ok("fine turno: entra l'orda, contata", b.ondata == 1 and g.orde.restano == b.rimasti() and g.orde._titolo == "ORDA 1" and uguali() and g._testo_turno()[1].begins_with("ne rest"))
@@ -49,11 +49,17 @@ func _run() -> void:
 	# giubbotto
 	campo(); u = b.units[0]; b.pulite = 0; ev = []; b._corazza(u, u.cell, ev); await mostra(ev); ok("giubbotto: scritto, contato e sul pezzo", "GIUBBOTTO LEGGERO" in scritte and uguali() and g.scudi[0] == 2 and g.tasca.visible)
 	ev = []; b._para(u, Ferite.Parte.BUSTO, ev); await mostra(ev); ok("quando regge si legge", "IL GIUBBOTTO REGGE" in scritte)
+	# armi del roster: il pezzo ha in mano quella delle regole, sempre
+	var in_mano := func() -> bool: return b.living(0).all(func(x: Unit) -> bool: return g.pieces[x.id].arma.nome == x.arma_nome())
+	ok("tutti con la pistola in mano", in_mano.call() and g.pieces[2].arma.nome == Ondate.PISTOLA); b.pulite = 4; b.lame[0] = {quale = 0, dura = 0}; ev = []; b._arma(u, u.cell, ev); await mostra(ev)
+	ok("arma trovata: in mano e nella scheda", in_mano.call() and g.orde._arma == Arsenale.nome_roster(ev[0].quale)); b.fianco[0] = {quale = Arsenale.dal_roster("furetto"), colpi = 1}; b.seconda[0] = true; b._impugna(u); u.ap = 2; await fai({type = "swap", unit = 0}); ok("N torna alla pistola", in_mano.call() and u.arma_nome() == b.pistole[0])
+	await fai({type = "swap", unit = 0}); ok("e di nuovo all'altra", in_mano.call() and u.arma_nome() == "furetto"); var bers := morto(T.BESTIONE, Vector2i(8, 5)); bers.hp = 9; g.pieces[bers.id].hp = 9; u.has_shot = false; g._select(0); ev = await fai({type = "shoot", unit = 0, target = bers.id})
+	ok("ultimo colpo: scarica, e torna la pistola", di(ev, "spenta").size() == 1 and "FURETTO SCARICA" in scritte and in_mano.call() and u.arma_nome() == b.pistole[0] and uguali()); bers.hp = 0; g.pieces[bers.id].hp = 0; b._refresh_sight(); g._allinea()
 	# tasca e gadget
 	b.gadget[0] = [Q.TORRETTA, Q.SVEGLIA]; u.ap = 2; g._select(0); g._premi_gadget(0); ok("H aspetta una casella, e la mappa le mostra", g.posa == 0 and g.info.text.begins_with("TORRETTA")); g._premi_gadget(0); ok("premuto di nuovo annulla", g.posa == -1)
 	g._premi_gadget(0); var dove: Vector2i = g._dove()[0]; await g._click(dove); ok("il clic la mette", b.torrette.has(dove) and g.oggetti._torrette.has(dove) and b.gadget[0] == [Q.SVEGLIA] and g.posa == -1)
 	var z := morto(T.BESTIONE, Vector2i(8, 5)); b._rng.seed = 3; ev = []; b._sparano_le_torrette(ev); var n := di(ev, "turret").size(); await mostra(ev); ok("spara, e la vita sul pezzo e quella delle regole", n == Ondate.TORRETTA_RAFFICA and uguali()); ok("la canna guarda il bersaglio", absf(wrapf(g.oggetti._torrette[dove].testa.rotation.y - atan2((Mappa.at(z.cell) - Mappa.at(dove)).x, (Mappa.at(z.cell) - Mappa.at(dove)).z), -PI, PI)) < 0.1)
-	b.torrette[dove] = 1; ev = []; b._sparano_le_torrette(ev); await mostra(ev); print(ev.map(func(e: Dictionary) -> String: return e.type), g.pieces.filter(func(p: Pedina) -> bool: return maxi(p.hp, 0) != b.units[p.unit_id].hp).map(func(p: Pedina) -> Array: return [p.unit_id, p.hp, b.units[p.unit_id].hp]), g.oggetti._torrette); ok("a secco sparisce", di(ev, "turret_out").size() == 1 and g.oggetti._torrette.is_empty() and uguali())
+	z.hp = 9; g.pieces[z.id].hp = 9; b.torrette[dove] = 1; ev = []; b._sparano_le_torrette(ev); await mostra(ev); print(ev.map(func(e: Dictionary) -> String: return e.type), g.pieces.filter(func(p: Pedina) -> bool: return maxi(p.hp, 0) != b.units[p.unit_id].hp).map(func(p: Pedina) -> Array: return [p.unit_id, p.hp, b.units[p.unit_id].hp]), g.oggetti._torrette); ok("a secco sparisce", di(ev, "turret_out").size() == 1 and g.oggetti._torrette.is_empty() and uguali())
 	z.hp = 1; g.pieces[z.id].hp = 1; b.torrette[dove] = 8; b.board.add_crate(dove); g._allinea(); ev = []
 	for i in 6: if z.is_alive(): b._sparano_le_torrette(ev)
 	await mostra(ev); ok("e puo abbattere", not z.is_alive() and di(ev, "eliminated").size() == 1 and uguali())

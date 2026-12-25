@@ -5,6 +5,8 @@ extends Control
 
 const RIQUADRO := Vector2(286, 104)
 const DURA := 2.6
+const SCHEDA_DURA := 4.2
+const OTTONE := Color(0.96, 0.76, 0.34)
 const VIOLA := Color(0.82, 0.56, 1.0)
 const VERDE := Color(0.45, 1.0, 0.60)
 var ondata := 0
@@ -17,13 +19,22 @@ var _t := DURA
 var _titolo := ""
 var _sotto := ""
 var _colore := VIOLA
+var _arma := ""                  # appena trovata
+var _scarti := []
+var _chi := ""
+var _t_arma := 99.0
 
 
 func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE; set_anchors_preset(Control.PRESET_FULL_RECT); texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
-func ricomincia() -> void: _t = DURA; restano = 0; _mostrati = 0.0; queue_redraw()
+func ricomincia() -> void: _t = DURA; _t_arma = 99.0; restano = 0; _mostrati = 0.0; queue_redraw()
 func annuncia(titolo: String, sotto: String, c: Color) -> void: _titolo = titolo; _sotto = sotto; _colore = c; _t = 0.0
+
+
+## La scheda di un'arma del roster appena trovata: com'e fatta e i suoi numeri.
+func trovata(quale: String, ruolo: int) -> void: _arma = quale; _scarti = _righe(quale); _t_arma = 0.0; _chi = Libreria.NOMI[ruolo].to_upper()
+func _righe(q: String) -> Array: var a: Dictionary = Armeria.ARMI[q]; return [["DANNO", str(a.danno)], ["AI RIPARI", str(a.coperto)], ["MIRA", "%d%%" % a.mira], ["CASELLE", str(a.gittata)]]
 
 
 func aggiorna(b: BattagliaOndate) -> void:
@@ -35,11 +46,12 @@ func aggiorna(b: BattagliaOndate) -> void:
 
 func _process(dt: float) -> void:
 	if not visible: return
-	_t += dt; _botto = move_toward(_botto, 0.0, dt * 2.5); _mostrati = move_toward(_mostrati, restano, dt * 12.0); queue_redraw()
+	_t += dt; _t_arma += dt; _botto = move_toward(_botto, 0.0, dt * 2.5); _mostrati = move_toward(_mostrati, restano, dt * 12.0); queue_redraw()
 
 
 func _draw() -> void:
 	_conto()
+	if _t_arma < SCHEDA_DURA: _scheda()
 	if _t < DURA: _scritta()
 
 
@@ -58,6 +70,15 @@ func _conto() -> void:
 		var r := Rect2(p + Vector2(16 + i * l, 78), Vector2(l - 4, 11)); var boss: bool = Ondate.orda(i + 1).has("capi") and i < ondata   # chi non l'ha ancora vista non lo sa
 		Stile.tacca(self, r, VERDE if i < pulite else (Color(VIOLA, batte) if i == ondata - 1 and orda else Color(1, 1, 1, 0.13)))
 		if boss: draw_circle(r.get_center() - Vector2(0, 11), 2.5, PedinaMorto.CAPO, true, -1, true)
+
+
+func _scheda() -> void:
+	var k := smoothstep(0.0, 0.22, _t_arma) * (1.0 - smoothstep(SCHEDA_DURA - 0.3, SCHEDA_DURA, _t_arma)); var m := Vector2(276, 140); var p := Vector2(size.x - (m.x + 14) * k, 354)   # sotto le schede dei mostri, sopra le carte
+	var a: Dictionary = Armeria.ARMI[_arma]
+	Stile.fascia(self, Rect2(p, m), OTTONE, 14.0, Color(0.075, 0.065, 0.045, 0.97)); draw_texture_rect(SceltaArma.immagine(_arma), Rect2(p + Vector2(48, 22), Vector2(180, 63)), false)
+	Stile.scrivi(self, Stile.PIANO, "%s HA TROVATO" % _chi, p + Vector2(16, 21), 12, Stile.KAKI, 3); var c: String = Armeria.CLASSE_DI[a.classe] + (", silenziata" if a.muta else ""); Stile.scrivi(self, Stile.PIANO, c, p + Vector2(m.x - 16 - Stile.largo(Stile.PIANO, c, 12), 21), 12, Stile.KAKI, 3)
+	Stile.scrivi(self, Stile.TITOLI, a.nome, p + Vector2(16, 98), 21, OTTONE, 4); var n: int = Arsenale.COLPI_DI[a.classe]; var t := "colpi senza fine" if n < 1 else "%d colpi" % n; Stile.scrivi(self, Stile.PIANO, t, p + Vector2(m.x - 16 - Stile.largo(Stile.PIANO, t, 14), 96), 14, Stile.CHIARO, 3)
+	for i in 4: var x := p.x + 16 + i * 63; Stile.scrivi(self, Stile.PIANO, _scarti[i][0], Vector2(x, p.y + 112), 10, Stile.KAKI, 3); Stile.scrivi(self, Stile.TITOLI, _scarti[i][1], Vector2(x, p.y + 130), 16, Stile.CHIARO, 3)
 
 
 func _scritta() -> void:

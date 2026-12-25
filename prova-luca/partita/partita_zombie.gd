@@ -559,7 +559,7 @@ func _draw_card(i: int) -> void:
 	if _z() == null or not battle.get_unit(i).is_alive(): return
 	var c := cards[i]; var n: int = _z().carica(battle.get_unit(i)); var b: int = _z().bende[i]; var r := Rect2(0, -27, c.size.x, 23); c.draw_rect(r, Color(0.05, 0.055, 0.045, 0.92)); c.draw_rect(r, Color(OTTONE if n > 0 else ROSSO, 0.65), false, 1.0)
 	if n < 1: Stile.scrivi(c, Stile.TITOLI, "A SECCO", Vector2(7, -10), 13, ROSSO, 3)
-	elif n >= SENZA_FINE: Stile.scrivi(c, Stile.TITOLI, "PISTOLA", Vector2(7, -10), 13, OTTONE, 3)
+	elif n >= SENZA_FINE: var nome: String = battle.get_unit(i).imbracciata().nome; Stile.scrivi(c, Stile.TITOLI, nome, Vector2(7, -10), 13 if nome.length() < 8 else 10, OTTONE, 3)
 	elif n <= 6: for k in n: _colpo(c, Vector2(11 + k * 11, -16))
 	else: _colpo(c, Vector2(11, -16)); Stile.scrivi(c, Stile.TITOLI, "x%d" % n, Vector2(20, -9), 15, OTTONE, 3)
 	if b > 0:

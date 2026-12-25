@@ -21,6 +21,7 @@ func start(vs_cpu: bool) -> void:
 
 
 func _notte(seme: int) -> void: battle = BattagliaOndate.crea(map, map.board, seme, squadre[0]); cpu = CpuOndate.new(seme)
+func _arma_tutti() -> void: pass   # la pistola la mette gia BattagliaOndate
 func _saluto() -> String: return "Dieci orde. Avete un round per sistemarvi"
 
 
@@ -96,13 +97,24 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 		"turret": await _raffica(e)
 		"turret_out": _suona("orde_torretta_giu", Mappa.at(e.to), -2.0); oggetti.via_torretta(e.to); await _aspetta(0.35)
 		"alarm_out": oggetti.via_sveglia(e.to)
+		"spenta":
+			if not e.get("resta", false): await super(e, seen); return
+			var p := pieces[e.unit]; _suona("mat_lamiera", p.position, -8.0); _pop(p.position + Vector3(0, 0.3, 0), "%s SCARICA" % Arsenale.voce(e.quale).nome.to_upper(), ROSSO); (p as PedinaSuperstite).imbraccia(-1); await _aspetta(0.4)
 		"para":
 			if not e.get("giubbotto", false): await super(e, seen); return
 			var p := pieces[e.unit]; _suona("mat_sacco", p.position, 0.0); _pop(p.position + Vector3(0, 0.35, 0), "IL GIUBBOTTO REGGE", CORAZZA); zaino.lampo(e.unit, e.parte); await _aspetta(0.6)
 		_: await super(e, seen)
 
 
+## Quello che ha in mano adesso secondo le regole.
+func _in_mano(p: PedinaSuperstite) -> void: var u := _scelta(p.unit_id); p.allinea_arma(Arsenale.quale_di(_bw().in_uso(u)), _bw().pistole[u.id])
+func _scelta(id: int) -> UnitaCarte: return battle.get_unit(id) as UnitaCarte
+
+
 func _trovato(e: Dictionary, p: Pedina, seen: bool) -> void:
+	if e.cosa == "arma" and e.quale >= Arsenale.ROSTER:
+		if e.vecchia: conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal, 2.0); _pop(p.position, "+%d COLPI" % e.quanti, OTTONE); await _aspetta(0.5); return
+		_ag().armi.carica([Armeria.ARMI[Arsenale.nome_roster(e.quale)].suono]); orde.trovata(Arsenale.nome_roster(e.quale), _scelta(e.unit).role)
 	if e.cosa not in ["giubbotto", "gadget"]: await super(e, p, seen); return
 	var roba: Dictionary = Ondate.GIUBBOTTI[e.quale] if e.cosa == "giubbotto" else Ondate.GADGET[e.quale]; var c: Color = CORAZZA if e.cosa == "giubbotto" else IconeGadget.COLORI[e.quale]
 	conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal, 2.0); effetti.aura(p.position, c); effetti.onda(p.position, c, 1.4, 0.6); _pop(p.position, roba.nome.to_upper(), c); _avvisa("%s: %s" % [roba.nome, roba.dice])
@@ -177,7 +189,7 @@ func _regole() -> Array:
 	return [["DIECI ORDE", 27, MARCIO],
 		["Entrano a ondate contate, sempre più dure. Finita una avete un round per respirare: ognuno riprende %d di vita e cade una cassa di rifornimenti." % Ondate.RESPIRO, 17, Stile.CHIARO],
 		["Respinta la decima si apre l'uscita: basta che ne esca uno, ma chi resta indietro è cena.", 17, VIA],
-		["Partite tutti con la pistola: %d caselle, colpi senza fine, poco danno. Il resto si trova frugando (C): armi, giubbotti, bende, gadget." % Ondate.PISTOLA.gittata, 17, OTTONE],
+		["Partite tutti con la pistola, che non finisce mai i colpi. Il resto si trova frugando (C): armi sempre migliori ma coi colpi contati (N per cambiare), giubbotti, bende, gadget.", 17, OTTONE],
 		["Il giubbotto assorbe i colpi prima della vita e ferma i morsi al busto. I gadget stanno accanto allo zaino (H e J): radiosveglia, torretta, adrenalina.", 17, CORAZZA],
 		["Ogni sparo riempie il rumore. Pieno: chi manca entra tutto insieme, e in compagnia. Il coltello è muto.", 17, SIRENA],
 		["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Vetrine: si rompono e si puliscono (X), si scavalcano (Z).", 17, MARCIO],
@@ -215,7 +227,6 @@ func _refresh() -> void:
 	pronti_btn.visible = _my_turn() and _bw().puo_chiudere() and not cover.visible; pronti_btn.queue_redraw(); orde.aggiorna(_bw())
 	tasca.mostra(_bw(), selected if selected >= 0 and selected < Battle.IN_SQUADRA else -1, posa); tasca.visible = tasca.visible and not cover.visible
 	if not _pronto() or in_uso >= 0 or sopprime or fase != Fase.NIENTE or passa: return
-	var u := _scelto(); info.text = info.text.replace("gittata %d" % Unit.REACH[u.role], "gittata %d" % _bw().gittata(u))
 	if posa >= 0:
 		var m := {}; for c in _dove(): m[c] = 2
 		reach = {}; map.set_marks(m); info.visible = true; info.text = "%s: scegli la casella. Esc annulla" % Ondate.GADGET[_gadget(posa)].nome.to_upper()

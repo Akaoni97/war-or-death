@@ -21,6 +21,7 @@ var giubbotti: Dictionary[int, int] = {}    # soldato -> Ondate.Giubbotto. Quant
 var gadget: Dictionary[int, Array] = {}     # soldato -> Ondate.Gadget
 var sveglie: Dictionary[Vector2i, int] = {} # casella -> turni dei morti che mancano
 var torrette: Dictionary[Vector2i, int] = {}   # casella -> colpi
+var pistole: Dictionary[int, String] = {}    # soldato -> la sua pistola (Armeria)
 var pulite := 0                             # orde respinte
 var _a_mandata := 0
 var _capi_ora := 0
@@ -29,7 +30,7 @@ var _fermi := true                          # chi entra lo decide l'orda, non i 
 
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_posti: Dictionary) -> void:
-	for u in us: if u.team == 0: giubbotti[u.id] = 0; gadget[u.id] = []
+	for u in us: if u.team == 0: giubbotti[u.id] = 0; gadget[u.id] = []; pistole[u.id] = Ondate.PISTOLA; u.armamento = Ondate.PISTOLA
 	super(b, us, sd, casse_mappa, altri_posti)
 	for u: UnitaCarte in living(0): colpi[u.id] = 0; u.scudo = 0
 
@@ -186,30 +187,46 @@ func _prende(u: UnitaCarte, cosa: String, n: int, to: Vector2i, ev: Array[Dictio
 	super(u, cosa, n, to, ev); if cosa == "colpi": _ricarica_trovata(u)
 
 
+## Un'arma del roster che il suo ruolo sa usare: da fuoco (colpi contati) o una pistola migliore della sua. A volte un ferro a due mani.
 func _arma(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
-	var prima := fianco[u.id]; super(u, to, ev); var q: int = fianco[u.id].get("quale", -1)
-	if prima.is_empty() and Ondate.DA_ORDA.get(q, 0) > maxi(1, pulite + 1):   # troppo presto per questa: se ne trova una da vicino
-		var e: Dictionary = ev.back(); fianco[u.id] = {}
-		q = Arsenale.pesca(_rng.randi_range(0, 9999), Arsenale.di(true)); lame[u.id] = {quale = q, dura = Arsenale.ARMI[q].dura}; e.quale = q
-	_ricarica_trovata(u)
+	var ha: String = Arsenale.nome_roster(fianco[u.id].get("quale", 0)); var fuoco := Ondate.trovabili(u.role, pulite + 1, ha, false); var corte := Ondate.trovabili(u.role, pulite + 1, pistole[u.id], true)
+	var scelte := fuoco + fuoco + corte   # una pistola esce la meta delle volte
+	if lame[u.id].is_empty() and (scelte.is_empty() or _rng.randi_range(1, 100) <= Ondate.DA_VICINO):
+		var l := Arsenale.pesca(_rng.randi_range(0, 9999), Arsenale.di(true)); lame[u.id] = {quale = l, dura = Arsenale.ARMI[l].dura}; _trovata(u, l, false, 1, to, ev); return
+	if scelte.is_empty():
+		if ha == "": _prende(u, "colpi", Ondate.COLPI_DOPPIONE, to, ev)
+		else: fianco[u.id].colpi += Ondate.COLPI_DOPPIONE; _trovata(u, fianco[u.id].quale, true, Ondate.COLPI_DOPPIONE, to, ev)
+		return
+	var n := scelte[_rng.randi_range(0, scelte.size() - 1)]; var q := Arsenale.dal_roster(n)
+	if n in corte: pistole[u.id] = n
+	else: fianco[u.id] = {quale = q, colpi = Arsenale.voce(q).colpi + fianco[u.id].get("colpi", 0)}; _ricarica_trovata(u); seconda[u.id] = true
+	_impugna(u); _trovata(u, q, false, 1, to, ev)
 
 
+func _trovata(u: UnitaCarte, q: int, vecchia: bool, n: int, to: Vector2i, ev: Array[Dictionary]) -> void: ev.append({type = "found_item", unit = u.id, cosa = "arma", quale = q, vecchia = vecchia, quanti = n, to = to, seen_by = [0]})
 func _ricarica_trovata(u: UnitaCarte) -> void: if not fianco[u.id].is_empty(): fianco[u.id].colpi += colpi[u.id]; colpi[u.id] = 0
 
 
-# --- la pistola
+# --- in mano: la pistola, che non finisce mai, o l'arma trovata. I numeri sono quelli di Unit.armamento, cioe del roster
 
+func _impugna(u: UnitaCarte) -> void: u.armamento = Arsenale.nome_roster(fianco[u.id].quale) if seconda.get(u.id, false) and not fianco[u.id].is_empty() else pistole[u.id]
 func ha_colpi(_u: UnitaCarte) -> bool: return true
 func carica(u: Unit) -> int: return fianco[u.id].colpi if not in_uso(u).is_empty() else 99
-func gittata(u: Unit) -> int: return Ondate.PISTOLA.gittata if in_uso(u).is_empty() and (u as UnitaCarte).arma < 1 else super(u)
-func _consuma(u: Unit, ev: Array[Dictionary]) -> void: if not in_uso(u).is_empty(): super(u, ev)
-func _con_pistola(u: Unit) -> bool: return u.team == 0 and in_uso(u).is_empty() and (u as UnitaCarte).arma < 1
-func _a_tiro(u: Unit, c: Vector2i) -> bool: return super(u, c) and (not _con_pistola(u) or board.a_gittata(u.cell, c, Ondate.PISTOLA.gittata))
-func _danno(u: UnitaCarte, pieno: bool) -> int: return super(u, pieno) if not _con_pistola(u) else (maxi(1, (Ondate.PISTOLA.danno if pieno else Ondate.PISTOLA.coperto) - (Bestiario.SCUDO if _di_fronte else 0)))
+func senza_seconda(u: UnitaCarte) -> String: return "%s, senza fine" % Armeria.ARMI[pistole[u.id]].nome.capitalize()
+func puo_cambiare(u: UnitaCarte) -> bool: return super(u) and (seconda[u.id] or fianco[u.id].colpi > 0)
 
 
-func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
-	return {} if unit == null or target == null or (_con_pistola(unit) and not board.a_gittata(unit.cell, target.cell, Ondate.PISTOLA.gittata)) else super(unit, target)
+func _cambia(u: UnitaCarte) -> Array[Dictionary]:
+	var ev := super(u)
+	if not ev.is_empty(): _impugna(u)
+	return ev
+
+
+## Scarica: torna alla pistola e tiene l'arma, in attesa di altri colpi.
+func _consuma(u: Unit, ev: Array[Dictionary]) -> void:
+	if in_uso(u).is_empty(): return
+	fianco[u.id].colpi -= 1
+	if fianco[u.id].colpi < 1: seconda[u.id] = false; _impugna(u as UnitaCarte); ev.append({type = "spenta", unit = u.id, quale = fianco[u.id].quale, resta = true, seen_by = [0]})
 
 
 # --- giubbotti

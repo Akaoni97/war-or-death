@@ -32,10 +32,15 @@ const RINFORZI: Array[Zombie.Tipo] = [C, V]   # rumore al massimo: chi manca ent
 const RESPIRO := 1             # vita che ognuno riprende quando un'orda e respinta
 const POCHI := 3               # rimasti in cosi pochi vengono dritti da voi: niente caccia all'ultimo
 
-# --- la pistola: colpi senza fine, ma fa poco
-const PISTOLA := {gittata = 5, danno = 2, coperto = 1}
-## Un'arma che si trova, e da quale orda. Quelle da vicino si trovano sempre.
-const DA_ORDA := {Arsenale.Arma.SILENZIATA: 2, Arsenale.Arma.POMPA: 3}
+# --- armi: quelle del roster di Nicholas (carte/armeria.gd), con i loro numeri. Le pistole non finiscono mai i colpi, le altre si: Arsenale.COLPI_DI
+const PISTOLA := "grillo"      # con cosa si comincia, tutti
+## Da quale orda si trova ognuna. Ognuno trova solo quelle che il suo ruolo sa usare. Una piu tarda prende il posto di una di prima, e tiene i colpi.
+const DA_ORDA := {
+	raganella = 1, civetta = 2, tasso = 3, cinghiale = 4,
+	furetto = 2, calabrone = 2, mulo = 2, falena = 3, levriero = 3, mastino = 3, gheppio = 3, molosso = 3, istrice = 3,
+	volpe = 4, locusta = 4, talpa = 5, airone = 5, muflone = 5, orso = 5, bufalo = 6, nibbio = 7}
+const DA_VICINO := 25          # su cento armi trovate da chi ha solo il coltello, quante sono ferri a due mani
+const COLPI_DOPPIONE := 4      # niente di meglio da trovare: colpi per quella che ha
 
 # --- la cassa della pausa
 const CASSA := "rifornimento"
@@ -69,6 +74,13 @@ const TORRETTA_DANNO := 2
 ## Su cento cose trovate nei mobili e addosso ai morti, quante diventano roba di questa modalita.
 const TROVA_GIUBBOTTO := 6
 const TROVA_GADGET := 10
+
+
+## Cosa puo trovare adesso quel ruolo, meglio di quello che ha. pistole: true o false.
+static func trovabili(ruolo: int, n: int, ha: String, pistole: bool) -> Array[String]:
+	var out: Array[String] = []; var grado: int = DA_ORDA.get(ha, 0)
+	for a: String in DA_ORDA: if Armeria.puo(ruolo, a) and DA_ORDA[a] <= n and DA_ORDA[a] > grado and (Armeria.ARMI[a].classe == Armeria.Classe.PISTOLA) == pistole: out.append(a)
+	return out
 
 
 static func orda(n: int) -> Dictionary: return ORDE[clampi(n, 1, QUANTE) - 1]
