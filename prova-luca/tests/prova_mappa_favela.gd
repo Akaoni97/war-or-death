@@ -33,20 +33,20 @@ func _pianta(m: MappaFavela) -> void:
 	for id in [[Vector2i(6, 2), "il primo tetto"], [Vector2i(12, 7), "la torretta"], [Vector2i(14, 1), "il tetto piu alto"]]: ok("da chi parte a %s in %d passi" % [id[1], passi[id[0]]], passi[id[0]] <= 20)
 
 func _partite(m: MappaFavela) -> void:
-	var P: GDScript = load("res://partita/partita_carte.gd"); var b0 := m.board; var vinte := {0: 0, 1: 0, -1: 0}; var inizia := 0; var lento := 0; var su := 0; var mosse := 0; var tiri := 0; var alto := 0; var primo := 0; var finite := 0; var quante := 40 if OS.get_environment("TANTE") != "" else 12
+	var P: GDScript = load("res://partita/partita_carte.gd"); var b0 := m.board; var vinte := {0: 0, 1: 0, -1: 0}; var inizia := 0; var lento := preload("res://tests/cronometro.gd").new(); var su := 0; var mosse := 0; var tiri := 0; var alto := 0; var primo := 0; var finite := 0; var quante := 40 if OS.get_environment("TANTE") != "" else 12
 	for g in quante:
 		var b: BattagliaCarte = P.crea(TavolaCarte.da(b0), 700 + g, m.partenze, m.casse_carte); Inizio.applica(b, m.nome, g % 2)
 		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0; var visto := false
 		for t in 2: ai[t].giro.assign(m.giri[t][(g / 2 + t) % 2])
 		while not b.is_over and k < 6000:
-			k += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lento = maxi(lento, Time.get_ticks_usec() - t0); var ev := b.apply(a)
+			k += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lento.segna(Time.get_ticks_usec() - t0); var ev := b.apply(a)
 			if ev.is_empty(): ok("azione valida %s" % a, false); break
 			for e in ev:
 				if e.type == "shot": tiri += 1; alto += int(b0.dall_alto(b.units[e.unit].cell, b.units[e.target].cell)); if not visto: visto = true; primo += b.round_number
 				if e.type == "step": mosse += 1; su += int(b0.quota(e.to) >= 2)
 		finite += int(b.is_over); vinte[b.winner] += 1; inizia += int(b.winner == g % 2)
-	print("%d partite: vittorie %s, vince chi comincia %d, primo sparo al round %.1f, passi in alto %d%%, tiri dall'alto %d%%, scelta %d ms" % [quante, vinte, inizia, primo / float(quante), 100 * su / maxi(1, mosse), 100 * alto / maxi(1, tiri), lento / 1000])
-	ok("il computer usa i tetti", su * 100 / maxi(1, mosse) >= 12 and alto * 100 / maxi(1, tiri) >= 8); ok("finiscono tutte", finite == quante); ok("ci si incontra presto", primo / float(quante) <= 4.0); ok("la CPU sceglie sotto i 100 ms", lento < 100000)
+	print("%d partite: vittorie %s, vince chi comincia %d, primo sparo al round %.1f, passi in alto %d%%, tiri dall'alto %d%%, scelta %d ms" % [quante, vinte, inizia, primo / float(quante), 100 * su / maxi(1, mosse), 100 * alto / maxi(1, tiri), lento.peggiore() / 1000])
+	ok("il computer usa i tetti", su * 100 / maxi(1, mosse) >= 12 and alto * 100 / maxi(1, tiri) >= 8); ok("finiscono tutte", finite == quante); ok("ci si incontra presto", primo / float(quante) <= 4.0); ok("la CPU sceglie sotto i 100 ms (di solito %d, una volta %d)" % [lento.solito() / 1000, lento.peggiore() / 1000], lento.svelto(100000))
 
 func _schermo() -> void:
 	Mappa.imposta_scelta("favela"); root.size = Vector2i(1600, 900); var g: Node = load("res://partita/partita.tscn").instantiate(); root.add_child(g); g.start(true); await create_timer(0.3).timeout

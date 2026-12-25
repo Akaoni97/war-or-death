@@ -51,6 +51,11 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 			"lancia":
 				autore = _chi(e.unit); causa = "lancia"
 				if e.tipo == Lanciagranate.Colpo.INCENDIARIO: _molotov.push_front({to = e.to, da = autore})
+			"potere", "cane_morde":   # il mana delle orde (carte/battaglia_mana.gd)
+				autore = _chi(e.unit); causa = "cane" if e.type == "cane_morde" else ("granata" if e.quale == Mana.Potere.GRANATA else "carta")
+				if e.type == "cane_morde": _danno(autore, e.target, e, causa)
+				else: for id: int in e.danni: _danno(autore, id, {damage = e.danni[id][0], absorbed = e.danni[id][1]}, causa)
+				if e.get("quale", -1) == Mana.Potere.INCENDIARIA: _molotov.push_front({to = e.to, da = autore})
 			"barrel": autore = _chi(e.unit); causa = "barile"; _conta(autore, "tiri"); if e.hit: _conta(autore, "segno")
 			"card":
 				autore = _chi(e.unit); causa = "granata" if e.id == Carte.Id.GRANATA else "carta"
