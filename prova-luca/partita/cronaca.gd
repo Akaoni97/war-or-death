@@ -21,6 +21,12 @@ func _init(quanti := Battle.IN_SQUADRA * 2) -> void:
 	for i in 2: giocatori.append(VOCI.duplicate())
 
 
+## I cani non hanno una scheda loro. cinofili: soldato di ogni squadra a cui vanno i morsi.
+var cinofili := [-1, -1]
+func _padrone(cane: int) -> int: return cinofili[Battle.lato(cane)]
+static func _e_cane(id: int) -> bool: return Battle.cani and id >= Battle.IN_SQUADRA * 2
+
+
 func _chi(id: int) -> Dictionary: return {u = id, g = _usato.get(id, -1)}
 
 
@@ -40,6 +46,11 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 				autore = _chi(e.unit); causa = "tiro"; _conta(autore, "tiri")
 				if e.hit: _conta(autore, "segno"); _danno(autore, e.target, e, causa)
 			"knife": autore = _chi(e.unit); causa = "coltello"; _danno(autore, e.target, e, causa)
+			"morso":   # il merito e di chi lo porta
+				autore = _chi(_padrone(e.unit)); causa = "cane"; if e.hit: _danno(autore, e.target, e, causa)
+			"lancia":
+				autore = _chi(e.unit); causa = "lancia"
+				if e.tipo == Lanciagranate.Colpo.INCENDIARIO: _molotov.push_front({to = e.to, da = autore})
 			"barrel": autore = _chi(e.unit); causa = "barile"; _conta(autore, "tiri"); if e.hit: _conta(autore, "segno")
 			"card":
 				autore = _chi(e.unit); causa = "granata" if e.id == Carte.Id.GRANATA else "carta"
@@ -63,7 +74,9 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 
 ## Il fuoco amico si subisce, ma non e un merito.
 func _danno(chi: Dictionary, id: int, e: Dictionary, causa: String) -> void:
-	var n: int = e.damage + e.get("absorbed", 0); soldati[id].subiti += n; _ultimo[id] = {da = chi, causa = causa}
+	var n: int = e.damage + e.get("absorbed", 0)
+	if not _e_cane(id): soldati[id].subiti += n
+	_ultimo[id] = {da = chi, causa = causa}
 	if chi.u >= 0 and Battle.lato(chi.u) != Battle.lato(id): _conta(chi, "danni", n)
 
 
@@ -94,7 +107,7 @@ func primo(voce: String) -> int:
 
 func _primo(valore: Callable) -> int:
 	var i := 0
-	for k in soldati.size(): if valore.call(k) > valore.call(i): i = k
+	for k in soldati.size(): if not _e_cane(k) and valore.call(k) > valore.call(i): i = k
 	return i
 
 

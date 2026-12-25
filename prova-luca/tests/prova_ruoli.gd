@@ -8,7 +8,7 @@ func _init() -> void: _run()
 func _run() -> void:
 	await process_frame
 	var seen := {}; var board := Board.new(Vector2i(8, 6)); board.add_crate(Vector2i(2, 3)); var ps: Array[Pedina] = []
-	for role in Unit.Role.values():
+	for role: Unit.Role in Unit.Role.values().filter(func(r: int) -> bool: return r != Unit.Role.DOG):   # il cane robot ha il suo scheletro: prova_operatori_scena.gd
 		var p := Pedina.new(); root.add_child(p); p.setup(Unit.new(0, 0, role, Vector2i(2, 2)), StandardMaterial3D.new(), Color.BLUE); ps.append(p)
 		var m := p.fig.mesh; ok("modello ripetuto " + m.resource_path, not seen.has(m.resource_path)); seen[m.resource_path] = true
 		ok("versioni leggere " + m.resource_path, RenderingServer.mesh_get_surface(m.get_rid(), 0).get("lods", []).size() >= 3)

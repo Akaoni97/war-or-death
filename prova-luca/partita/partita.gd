@@ -469,7 +469,7 @@ func _momento(id: int) -> int:
 	if _senza < 2 or _caso.randf() > OGNI_TANTO: return 0
 	_senza = 0; return 1
 
-const CAUSE := {barile = "barile esplosivo", granata = "granata", claymore = "claymore", filo = "filo a strappo", fuoco = "molotov", sangue = "emorragia"}
+const CAUSE := {barile = "barile esplosivo", granata = "granata", claymore = "claymore", filo = "filo a strappo", fuoco = "molotov", sangue = "emorragia", lancia = "lanciagranate", cane = "cane robot"}
 
 func _apri_decisivo(id: int, spara: int, momento: int) -> void:
 	var u := battle.get_unit(id); var a := pieces[spara] if spara >= 0 and pieces[spara].visible else null; var giu: String = NAMES[u.role].to_upper() + " A TERRA"
@@ -676,7 +676,7 @@ func _draw_over() -> void:
 	var font := ThemeDB.fallback_font
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
-		var s := rig.cam.unproject_position(p.position + Vector3(0, 1.55, 0)); var u := battle.get_unit(p.unit_id); var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
+		var s := rig.cam.unproject_position(p.position + Vector3(0, p.testa(), 0)); var u := battle.get_unit(p.unit_id); var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
 		var n: String = NAMES[u.role]; var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 		over.draw_rect(Rect2(s.x - 25, s.y - 1, 50, 7), Color(0, 0, 0, 0.75))

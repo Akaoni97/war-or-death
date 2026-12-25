@@ -1,8 +1,8 @@
 extends SceneTree
 ## Ritratti degli operatori per i riquadri di partita: stessi modelli e stesso materiale del gioco, con luci da studio.
 ## Scrive operatori/ritratti/*.jpg. Serve uno schermo, anche finto: godot --path . -s strumenti/ritratti.gd [-- ruolo,ruolo]
-const NOMI := ["assalto", "medico", "pesante", "cecchino", "genio", "esploratore"]
-const GIRO := [30.0, 24.0, 26.0, 32.0, 26.0, 28.0]
+const NOMI := ["assalto", "medico", "pesante", "cecchino", "genio", "esploratore", "cinofilo", "granatiere"]
+const GIRO := [30.0, 24.0, 26.0, 32.0, 26.0, 28.0, 30.0, 26.0]
 const FONDO := "shader_type spatial; render_mode unshaded, fog_disabled; uniform vec3 tinta : source_color; float luce(vec2 u, vec2 c, float r) { return smoothstep(r, r * 0.70, length((u - c) * vec2(0.697, 1.0))); }
 void fragment() { vec3 c = mix(tinta * 0.045 + 0.006, tinta * 0.004 + 0.001, smoothstep(0.1, 0.75, length((UV - vec2(0.55, 0.35)) * vec2(0.9, 1.0)))); c += tinta * (0.12 * luce(UV, vec2(0.86, 0.27), 0.085) + 0.09 * luce(UV, vec2(0.14, 0.13), 0.07) + 0.05 * luce(UV, vec2(0.04, 0.52), 0.10) + 0.04 * luce(UV, vec2(0.72, 0.08), 0.05)); ALBEDO = c; }"
 func _initialize() -> void:

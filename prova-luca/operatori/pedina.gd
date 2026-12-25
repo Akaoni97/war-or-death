@@ -180,6 +180,7 @@ const POMPA := [[0.26, 0], [0.38, 1], [0.44, 1], [0.56, 0]]               # dopo
 
 ## Da dove escono la vampa e i bossoli, nel mondo. da_sola: il bossolo esce a ogni colpo; dalle altre quando il soldato le apre (espelle).
 func bocca() -> Vector3: return arma.bocca()
+func testa() -> float: return 1.55   # a che altezza stanno il nome e la vita
 func espulsione() -> Vector3: return arma.espulsione()
 func da_sola() -> bool: return speciale or voce.gesto not in ["cecchino", "pompa", "doppietta", "tamburo"]
 func a_pallini() -> bool: return voce.classe == Armeria.Classe.POMPA and not speciale

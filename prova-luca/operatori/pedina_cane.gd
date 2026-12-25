@@ -43,6 +43,7 @@ func prendi(_quale: String) -> void: pass
 func ricarica() -> void: pass
 func fruga() -> void: morde()
 func bocca() -> Vector3: return position + Vector3(0, 0.6, 0)
+func testa() -> float: return ALTO + 0.22
 
 
 func step(to: Vector2i, animate: bool) -> void:
