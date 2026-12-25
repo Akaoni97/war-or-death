@@ -29,9 +29,10 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Ar
 	super(b, us, sd, first, casse_mappa)
 	for t in 2:
 		var g := granatiere(t)
-		if g == null: continue
-		g.colpi.fill(Lanciagranate.INIZIO)
-		for k in Lanciagranate.CARTE_NEL_MAZZO: mazzi[t].insert(_caso.randi_range(0, mazzi[t].size()), Carte.Id.COLPO)
+		if g != null: g.colpi.fill(Lanciagranate.INIZIO)
+
+
+func _aggiunte(t: int) -> void: if granatiere(t) != null: for k in Lanciagranate.CARTE_NEL_MAZZO: mazzi[t].append(Carte.Id.COLPO)
 
 
 func _applica(a: Dictionary) -> Array[Dictionary]:
@@ -155,8 +156,9 @@ func _lancia(u: UnitaCarte, to: Variant, tipo: Variant) -> Array[Dictionary]:
 
 func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 	if id == Carte.Id.COLPO:
-		var g := granatiere(u.team) if _puo(u) else null
-		return [u.cell] as Array[Vector2i] if g != null and g.colpi.min() < Lanciagranate.MASSIMO else [] as Array[Vector2i]
+		var solo: Array[Vector2i] = []; var g := granatiere(u.team) if _puo(u) else null
+		if g != null and g.colpi.min() < Lanciagranate.MASSIMO: solo.append(u.cell)
+		return solo
 	var out := super(u, id); var k := cane(u.team) if u != null else null
 	if id == Carte.Id.KIT and k != null and k.is_alive(): out.erase(k.cell)
 	return out

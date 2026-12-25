@@ -34,9 +34,14 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Ar
 	for t in 2:
 		for id: int in Carte.comuni():
 			for k in Carte.COPIE: mazzi[t].append(id)
+		_aggiunte(t)
 		_mescola(mazzi[t])
 	for k in Carte.MANO_INIZIALE: for u: UnitaCarte in units: _pesca(u)
 	_posti = _posti_equi()
+
+
+## Carte in piu per quella squadra, prima di mescolare (BattagliaOperatori).
+func _aggiunte(_t: int) -> void: pass
 
 
 func apply(a: Dictionary) -> Array[Dictionary]:
