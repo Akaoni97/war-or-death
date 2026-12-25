@@ -1,6 +1,6 @@
 # La fisica che conta: cinque regole
 
-Idee scelte da Luca il 25/12/2026, scritte con Claude. **Non c'è ancora niente nel gioco.** Regole e numeri confermati da Luca il 25/12/2026; Nicholas può ancora dire la sua.
+Idee scelte da Luca il 25/12/2026, scritte con Claude. **Nel gioco dalla v0.73: colpi veri e onda d'urto (regole 1 e 2).** Crolli, fuoco, acqua e corrente sono ancora da fare. Regole e numeri confermati da Luca il 25/12/2026; Nicholas può ancora dire la sua.
 Scartate da Luca: ripari da spingere, corpi da trascinare o usare come scudo, turni di un soldato a testa.
 
 ## Perché

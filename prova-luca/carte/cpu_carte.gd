@@ -82,7 +82,7 @@ func _carta(b: BattagliaCarte) -> Dictionary:
 				Carte.Id.GRANATA:
 					var migliore := 0
 					for c in ok:
-						var zona := b.area_granata(c); var punti := 0
+						var zona := b.area_granata(c); var punti := CpuFisica.spinta(b, team, c, Carte.GRANATA_DANNO)
 						for f: UnitaCarte in nemici: if f.cell in zona: punti += 5 if f.hp + f.scudo <= Carte.GRANATA_DANNO else 2
 						for x in b.living(team): if x.cell in zona: punti -= 4
 						if punti > maxi(migliore, 2): migliore = punti; dove = c

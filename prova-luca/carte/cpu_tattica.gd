@@ -115,8 +115,9 @@ func _genio(b: BattagliaTattica) -> Dictionary:
 
 
 ## Quanto vale colpire quelle caselle: nemici in vista meno amici.
-func _punti(b: BattagliaTattica, zona: Array[Vector2i], danno: int) -> int:
-	var p := 0
+## centro: da dove spinge, se e uno scoppio.
+func _punti(b: BattagliaTattica, zona: Array[Vector2i], danno: int, centro := BattagliaTattica.NESSUNA) -> int:
+	var p := CpuFisica.spinta(b, team, centro, danno) if centro != BattagliaTattica.NESSUNA else 0
 	for f: UnitaCarte in b.visible_enemies(team): if f.cell in zona: p += 5 if f.hp + f.scudo <= danno else 2
 	for x in b.living(team): if x.cell in zona: p -= 4
 	return p
@@ -125,7 +126,7 @@ func _punti(b: BattagliaTattica, zona: Array[Vector2i], danno: int) -> int:
 func _barile(b: BattagliaTattica) -> Dictionary:
 	if b.visible_enemies(team).is_empty(): return {}
 	for u: UnitaCarte in b.living(team):
-		for c: Vector2i in b.board.barili: if not b.tiro_barile(u, c).is_empty() and _punti(b, b.area_granata(c), Carte.BARILE_DANNO) >= (4 if _ha_tiro(b, u) else 2): return {type = "barrel", unit = u.id, to = c}
+		for c: Vector2i in b.board.barili: if not b.tiro_barile(u, c).is_empty() and _punti(b, b.area_granata(c), Carte.BARILE_DANNO, c) >= (4 if _ha_tiro(b, u) else 2): return {type = "barrel", unit = u.id, to = c}
 	return {}
 
 

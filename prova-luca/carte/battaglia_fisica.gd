@@ -24,8 +24,8 @@ func posizioni(per := NONE) -> Dictionary:
 # --- colpi veri
 
 ## Lo sparo e finito e non ha ancora risposto nessuno: se ha mancato, il proiettile va avanti.
-func _sparo_sentito(u: Unit, ev: Array[Dictionary]) -> void:
-	super(u, ev)
+func _sparo_sentito(u: Unit, ev: Array[Dictionary], muto := false) -> void:
+	super(u, ev, muto)
 	for i in range(ev.size() - 1, -1, -1):
 		if ev[i].type != "shot": continue
 		if ev[i].unit == u.id and not ev[i].hit and not _nel_riparo(u, units[ev[i].target], ev, i): _prosegue(u, units[ev[i].target], ev)
