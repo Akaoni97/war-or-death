@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.91 - 25/12/2026 - ECG fluido e reattivo
+
+- **ECG dei soldati fluido**: il tracciato sulle placche si ridisegna a ogni fotogramma, niente piu scatti.
+- **Colpito**: il battito schizza in alto, la placca lampeggia rossa e segna COLPITO, poi rientra da solo.
+- **A terra**: linea piatta e un beep breve.
+
 ## v0.90 - 25/12/2026 - Super mossa in prima fila
 
 - **Sopravvivenza zombie**: la **SUPER MOSSA** (T) ora sta fra BENDA e FINE TURNO. Si riempie col mana e si accende quando è pronta.

@@ -92,10 +92,11 @@ static func simbolo_giubbotto(su: CanvasItem, p: Vector2, r: float) -> void:
 
 
 ## Battito mostrato sulla placca: stabile da sano, veloce e rosso da ferito, zero da morto.
-static func bpm(vita: int, vita_max: int) -> int:
+static func bpm(vita: int, vita_max: int, picco := 0.0) -> int:
 	if vita <= 0: return 0
 	var f := clampf(float(vita) / maxf(1.0, float(vita_max)), 0.0, 1.0)
-	return roundi(lerpf(138.0, 68.0, f))
+	# picco 1 appena colpito: il cuore schizza e poi rientra (lo fa calare la partita)
+	return mini(185, roundi(lerpf(138.0, 68.0, f) + clampf(picco, 0.0, 1.0) * 55.0))
 
 
 ## Altezza del tracciato ECG a una fase del battito (0..1): piatto, gobba, picco, piatto.
@@ -112,16 +113,19 @@ static func ecg_y(fase: float) -> float:
 
 
 ## Tracciato ECG animato dentro r: scorre col tempo, morto = linea piatta.
-static func ecg(su: CanvasItem, r: Rect2, vita: int, vita_max: int, seme: float) -> void:
-	su.draw_rect(r, Color(0.02, 0.05, 0.03, 0.92)); su.draw_rect(r, Color(KAKI, 0.35), false, 1.0)
+static func ecg(su: CanvasItem, r: Rect2, vita: int, vita_max: int, seme: float, picco := 0.0) -> void:
+	picco = clampf(picco, 0.0, 1.0)
+	su.draw_rect(r, Color(0.02, 0.05, 0.03, 0.92))
+	if picco > 0.01: su.draw_rect(r, Color(POCA, picco * 0.38))   # flash rosso al colpo
+	su.draw_rect(r, Color(POCA, 0.35 + picco * 0.65) if picco > 0.01 else Color(KAKI, 0.35), false, 1.0 + picco * 2.0)
 	for gx in range(1, 6): su.draw_line(r.position + Vector2(r.size.x * gx / 6.0, 2), r.position + Vector2(r.size.x * gx / 6.0, r.size.y - 2), Color(0.3, 0.8, 0.4, 0.10), 1.0)
-	var b := bpm(vita, vita_max); var col := POCA if vita > 0 and vita <= 2 else (Color(1.0, 0.55, 0.25) if b >= 105 else VITA)
+	var b := bpm(vita, vita_max, picco); var col := POCA if vita > 0 and vita <= 2 else (Color(1.0, 0.55, 0.25) if b >= 105 else VITA)
 	if vita <= 0: col = Color(0.55, 0.30, 0.28)
-	var punti := PackedVector2Array(); var passi := 56; var t := Time.get_ticks_msec() / 1000.0
+	var punti := PackedVector2Array(); var passi := 72; var t := Time.get_ticks_msec() / 1000.0
 	for i in passi + 1:
 		var fx := float(i) / passi
 		var y := 0.0 if vita <= 0 else ecg_y(fx * 2.2 - t * b / 60.0 + seme)
-		punti.append(r.position + Vector2(fx * r.size.x, r.size.y * (0.58 + y * 0.40)))
+		punti.append(r.position + Vector2(fx * r.size.x, r.size.y * (0.58 + y * (0.40 + picco * 0.10))))
 	su.draw_polyline(punti, Color(col, 0.35), 4.0, true); su.draw_polyline(punti, col, 2.0, true)
 
 
@@ -166,6 +170,16 @@ static func scudo(su: CanvasItem, p: Vector2, r: float, valore: int, luce: Color
 	var col := AZIONE.lightened(0.2) * luce if valore > 0 else Color(0.30, 0.34, 0.40) * luce
 	simbolo_ruolo(su, Unit.Role.HEAVY, p, r, col)
 	centro(su, TITOLI, str(valore), p + Vector2(0, r * 0.42), roundi(r * 1.05), Color(0.02, 0.05, 0.10) if valore > 0 else CHIARO * luce, 2)
+
+
+## Tracciato + numero BPM + stato, alle coordinate della placca (BASE 300x424, scala k).
+static func ecg_bpm(su: CanvasItem, k: float, vita: int, vita_max: int, ruolo: int, picco := 0.0, luce := Color.WHITE) -> void:
+	ecg(su, Rect2(Vector2(14, 298) * k, Vector2(196, 52) * k), vita, vita_max, float(ruolo) * 0.37, picco)
+	var b := bpm(vita, vita_max, picco); var vivo := vita > 0
+	var stato := "A TERRA" if not vivo else ("COLPITO" if picco > 0.35 else ("FERITO" if b >= 105 else "STABILE"))
+	var scol := POCA if not vivo or b >= 105 else VITA
+	centro(su, TITOLI, str(b) if vivo else "0", Vector2(248, 326) * k, roundi(30 * k), scol * luce, 3)
+	centro(su, PIANO, "BPM · " + stato, Vector2(248, 346) * k, roundi(15 * k), scol * luce, 3)
 
 
 ## Il riquadro di un operatore, placca radio con ECG (concept C di Nicholas, 24/12): ritratto, numero,
@@ -217,13 +231,10 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 		simbolo_giubbotto(su, Vector2(262, 276) * k, 13 * k)
 	else:
 		centro(su, TITOLI, "%d/%d" % [maxi(d.vita, 0), d.vita_max], Vector2(262, 285) * k, roundi(24 * k), (POCA if vivo and d.vita <= 2 else CHIARO) * luce, 3)
-	# ECG e BPM
-	ecg(su, Rect2(Vector2(14, 298) * k, Vector2(196, 52) * k), d.vita, d.vita_max, float(d.ruolo) * 0.37)
-	var b := bpm(d.vita, d.vita_max)
-	var stato := "A TERRA" if not vivo else ("FERITO" if b >= 105 else "STABILE")
-	var scol := POCA if not vivo or b >= 105 else VITA
-	centro(su, TITOLI, str(b) if vivo else "0", Vector2(248, 326) * k, roundi(30 * k), scol * luce, 3)
-	centro(su, PIANO, "BPM · " + stato, Vector2(248, 346) * k, roundi(15 * k), scol * luce, 3)
+	# ECG e BPM (in partita li disegna la striscia separata a ogni fotogramma: fluido)
+	var picco: float = clampf(float(d.get("ecg_picco", 0.0)), 0.0, 1.0)
+	if picco > 0.01: su.draw_rect(r, Color(POCA, picco * 0.55), false, maxf(2.0, 5.0 * k))   # flash placca al colpo
+	if not d.get("senza_ecg", false): ecg_bpm(su, k, d.vita, d.vita_max, d.ruolo, picco, luce)
 	# riga bassa: scudo, azioni LED, carte in mano
 	scudo(su, Vector2(36, 382) * k, 17 * k, d.scudo, luce)
 	scrivi(su, PIANO, "SCUDO", Vector2(58, 390) * k, roundi(17 * k), Color(KAKI, 0.95) * luce, 3)

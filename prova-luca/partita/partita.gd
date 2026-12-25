@@ -22,6 +22,7 @@ var reach: Dictionary[Vector2i, Vector2i] = {}
 var ui := CanvasLayer.new()
 var over := Control.new()
 var cards: Array[Panel] = []
+var ecg_strips: Array[Control] = []   # striscia ECG sopra ogni placca: ridisegnata a ogni fotogramma
 var title := Control.new()    # barra del turno, disegnata
 var info := Label.new()
 var fps := Label.new()
@@ -661,9 +662,44 @@ func _braccio(da: Vector3) -> void:
 
 var _hud_t := 0.0
 var _ora := 0.0
+var _ecg_vita := {}      # id -> vita vista l'ultimo fotogramma (per accorgersi del colpo)
+var _ecg_picco := {}     # id -> 1 appena colpito, cala da solo: BPM schizza, flash placca
+var _ecg_battle: Battle  # partita nuova = memoria azzerata, niente falsi colpi
+var _ecg_beep: AudioStreamPlayer
+
+## ECG fluido e reattivo: solo la striscia si ridisegna a ogni fotogramma (60 FPS),
+## la placca intera resta a 11. Colpo = picco BPM + flash; morte = linea piatta + beep.
+func _ecg_aggiorna(dt: float) -> void:
+	if battle == null: return
+	if _ecg_battle != battle: _ecg_battle = battle; _ecg_vita.clear(); _ecg_picco.clear()
+	for i in Battle.IN_SQUADRA:
+		var u := battle.get_unit(Battle.numero(viewer, i))
+		var prima: int = _ecg_vita.get(u.id, u.hp)
+		if u.hp < prima:
+			_ecg_picco[u.id] = 1.0; cards[i].queue_redraw()
+			if u.hp <= 0 and prima > 0: _ecg_flatline()
+		_ecg_vita[u.id] = u.hp
+		var picco: float = _ecg_picco.get(u.id, 0.0)
+		if picco > 0.0:
+			picco = maxf(0.0, picco - dt / 1.4); _ecg_picco[u.id] = picco
+			if picco > 0.0: cards[i].queue_redraw()   # il flash cala fluido, solo finche dura
+	if not cover.visible:
+		for striscia in ecg_strips: striscia.queue_redraw()
+
+## Beep breve da linea piatta, generato: nessun file nuovo.
+func _ecg_flatline() -> void:
+	if _ecg_beep == null:
+		_ecg_beep = AudioStreamPlayer.new(); _ecg_beep.volume_db = -20.0; add_child(_ecg_beep)
+		var w := AudioStreamWAV.new(); w.format = AudioStreamWAV.FORMAT_8_BITS; w.mix_rate = 22050
+		var dati := PackedByteArray()
+		for n in int(22050 * 0.7):
+			var t := float(n) / 22050.0; dati.append(128 + int(70.0 * sin(TAU * 920.0 * t) * exp(-t * 4.0)))
+		w.data = dati; _ecg_beep.stream = w
+	_ecg_beep.play()
+
 func _process(_dt: float) -> void:
-	_ora += _dt; _respirano(_dt)
-	# ECG e LED respirano a 11 fotogrammi al secondo: vivi, senza costare i 60 FPS.
+	_ora += _dt; _respirano(_dt); _ecg_aggiorna(_dt)
+	# Barra turno e placche a 11 fotogrammi al secondo; l'ECG sopra va a ogni fotogramma.
 	_hud_t += _dt
 	if _hud_t >= 0.09 and battle != null and not cover.visible:
 		_hud_t = 0.0; title.queue_redraw()
@@ -726,6 +762,9 @@ func _build_ui() -> void:
 		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 8), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
 		p.mouse_entered.connect(func() -> void: _sopra = i; p.queue_redraw()); p.mouse_exited.connect(func() -> void: _sopra = -1; p.queue_redraw())
 		p.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _pick_card(i))
+		var striscia := Control.new(); striscia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		striscia.position = Vector2(0, 290.0 * SCHEDA.x / 300.0); striscia.size = Vector2(SCHEDA.x, 68.0 * SCHEDA.x / 300.0)
+		p.add_child(striscia); ecg_strips.append(striscia); striscia.draw.connect(_draw_ecg.bind(i))
 	cover.color = Color(0.01, 0.015, 0.02, 0.82); cover.set_anchors_preset(Control.PRESET_FULL_RECT); cover.theme = Stile.tema(); impostazioni.theme = cover.theme; impostazioni.z_index = 10;   # sempre sopra al menu
 	ui.add_child(cover); cover_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE); cover_box.grow_horizontal = Control.GROW_DIRECTION_BOTH; cover_box.grow_vertical = Control.GROW_DIRECTION_BOTH; cover_box.add_theme_constant_override("separation", 10); cover.add_child(cover_box)
 	cover.add_child(scelta_squadra); scelta_squadra.pronta.connect(func() -> void: start(true)); cover.add_child(scelta_avversario); scelta_avversario.scelta.connect(func(_id: String) -> void: start(true))
@@ -821,10 +860,18 @@ func _draw_end() -> void:
 
 ## Cosa mostra il riquadro di un operatore. La partita con le carte aggiunge le sue voci.
 func _scheda(u: Unit) -> Dictionary:
-	return {ruolo = u.role, squadra = u.team, numero = Battle.posto(u.id) + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = Battle.posto(u.id) == _sopra, finito = u.is_alive() and battle.current_team == viewer and u.ap <= 0, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
+	return {ecg_picco = float(_ecg_picco.get(u.id, 0.0)), senza_ecg = true, ruolo = u.role, squadra = u.team, numero = Battle.posto(u.id) + 1, nome = NAMES[u.role], vita = u.hp, vita_max = Unit.MAX_HP, scudo = 0, azioni = u.ap if battle.current_team == viewer else 0, scelto = u.id == selected, sopra = Battle.posto(u.id) == _sopra, finito = u.is_alive() and battle.current_team == viewer and u.ap <= 0, nota = "" if u.is_alive() else "ELIMINATO", nota_colore = Stile.POCA, carte = [], carte_max = 0}
 
 func _draw_card(i: int) -> void:
 	if battle != null: Stile.operatore(cards[i], cards[i].size, _scheda(battle.get_unit(Battle.numero(viewer, i))))
+
+## Solo tracciato e BPM, a ogni fotogramma: la fase scorre continua, niente scatti.
+func _draw_ecg(i: int) -> void:
+	if battle == null: return
+	var u := battle.get_unit(Battle.numero(viewer, i)); var k := cards[i].size.x / 300.0
+	ecg_strips[i].draw_set_transform(Vector2(0, -290.0 * k), 0, Vector2(k, k))
+	Stile.ecg_bpm(ecg_strips[i], 1.0, u.hp, Unit.MAX_HP, u.role, float(_ecg_picco.get(u.id, 0.0)))
+	ecg_strips[i].draw_set_transform(Vector2.ZERO)
 
 var _fila: HBoxContainer     # a fine partita i pulsanti stanno in fila sotto il riepilogo
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
@@ -872,7 +919,7 @@ func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
 
 ## A partita finita: il migliore in campo, i premi e le due squadre.
 func _riepilogo() -> void:
-	var r := Riepilogo.new(); var dati := battle.units.map(func(u: Unit) -> Dictionary: var d := _scheda(u); d.merge({azioni = 0, scelto = false, sopra = false, velo = false, nota = "" if u.is_alive() else "A TERRA", nota_colore = Stile.POCA, carte = [], carte_max = 0}, true); return d)
+	var r := Riepilogo.new(); var dati := battle.units.map(func(u: Unit) -> Dictionary: var d := _scheda(u); d.merge({senza_ecg = false, azioni = 0, scelto = false, sopra = false, velo = false, nota = "" if u.is_alive() else "A TERRA", nota_colore = Stile.POCA, carte = [], carte_max = 0}, true); return d)
 	r.prepara(cronaca, battle.winner, dati, _sfidanti(), _colori_sfida()); cover_box.add_child(r)
 
 ## Sotto il riepilogo non si leggono i comandi della partita.
