@@ -49,14 +49,14 @@ func _brucia(u: UnitaCarte, ev: Array[Dictionary]) -> void:
 func _conseguenze(ev: Array[Dictionary]) -> void:
 	super(ev)
 	for z in _da_spargere: if not is_over: _sparge(z, ev)
-	for z in _da_aprire: if not is_over: _esce(z, ev)
+	for z in _da_aprire: if not is_over: _sbuca(z, ev)
 	_da_spargere.clear(); _da_aprire.clear(); _spore_al_fuoco()
 
 
 # --- l'ospite
 
 ## Dal collo esce la cosa: stesso posto, stesso corpo, niente testa. Per questo turno non fa altro.
-func _esce(z: UnitaZombie, ev: Array[Dictionary]) -> void:
+func _sbuca(z: UnitaZombie, ev: Array[Dictionary]) -> void:
 	var c := _posto_vicino(z.cell)
 	if not corpi.has(z.cell) or z.id not in corpi[z.cell] or c == NESSUNA: return
 	_togli_corpo(z); var n := _nuovo(z.tipo, c); n.persona = z.persona; n.tasche = z.tasche; n.verso = z.verso; n.meta = z.meta; _apre_il_collo(n); n.ap = 0; n.fermo = true

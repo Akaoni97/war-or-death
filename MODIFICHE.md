@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 21:36 - Tre morti nuovi: Ospite, Cieco, Sporoso (v0.96)
+- **Chi**: Nicholas (richiesta: "Procedi con ospite, cieco e sporoso", numeri 15, 18 e 19 della proposta di Luca) + Claude
+- **PR/commit**: branch `claude/armi`, caricato su `main`
+- **Cosa e cambiato**: nella Sopravvivenza zombie entrano tre tipi nuovi, con modelli, movimenti, suoni, stemma e scheda. **Ospite** (direttore in camicia col gozzo che pulsa: ucciso, dal collo esce una spina dorsale, si rialza subito e frusta a 2 caselle; col fuoco non esce niente), **Cieco** (funghi al posto degli occhi: non vede, va dove sente rumore, chi sta fermo e zitto non viene morso; il coltello lo prende sempre di sorpresa), **Sporoso** (sacche sulla schiena: cadendo lascia una nube 3x3 per 2 round, li dentro si mira peggio e si tossisce, e la tosse richiama i morti). Arrivano dalla quarta orda al posto di vaganti e corridori
+- **File/aree**: nuovi `carte/{battaglia_infezione,cpu_infezione}.gd`, `operatori/{pedina_infetta,spina}.gd`, `partita/partita_infezione.gd`, `effetti/spore_vista.gd`, sette modelli `operatori/modelli/zombie_*`, sei suoni `morti_*` e tre `tosse_*`; poche righe in `carte/{zombie,bestiario,ondate,unita_zombie,battaglia_ondate,cpu_ondate}.gd`, `operatori/pedina_morto.gd`, `partita/{partita_ondate,partita_zombie}.gd`, `interfaccia/icone_morti.gd`, `strumenti/{morti,icone_morti,suoni_morti}.py`
+- **Test**: tutte le 91 prove automatiche, piu online, online a due, mosse e comandi: OK. Nuove `prova_infezione` (regole) e `prova_infezione_scena` (partita vera, con due notti giocate da sole in cui pezzi e regole coincidono sempre). Col superstite finto la difficolta e uguale a prima (20 notti: 8,7 orde di media e fuga nel 40%; prima, 22 notti: 8,7 e 40%). Filmati in partita vera il collo che si apre, la frustata, il Cieco che passa accanto a chi sta fermo, la nube e la tosse
+- **Da provare**: i tre nuovi giocando a mano, i suoni a orecchio, gli FPS su grafica integrata con una o due nubi (MANUAL TEST REQUIRED)
+- **Note/rischi**: vita, passo e morso sono quelli scritti da Luca; gli altri numeri li ha scelti Claude e sono in prova, voce 43 di `SOSPESI.md`. Un rumore nuovo fatto da un soldato va aggiunto a `FORTE` in `carte/battaglia_infezione.gd`. Protocollo online non toccato
+
 ### 2026-12-25 20:15 - Onda d'urto anche nella Sopravvivenza zombie (v0.95)
 - **Chi**: Luca (richiesta) + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`

@@ -28,7 +28,7 @@ func _run() -> void:
 func comandi() -> void:
 	var r := RegEx.create_from_string("\\btype = \"(\\w+)\""); var mancano := {}; var s: Script = load("res://partita/partita_coop.gd"); var testi: Array[String] = []
 	while s != null: testi.append(s.source_code); s = s.get_base_script()
-	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["zombie", "orda", "ondate", "superstite", "razze"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
+	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["zombie", "orda", "ondate", "superstite", "razze", "infezione"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
 	for t in testi: for m in r.search_all(t): if m.get_string(1) not in load("res://partita/partita.gd").ONLINE_AZIONI: mancano[m.get_string(1)] = true
 	ok("online passano tutti i comandi %s" % str(mancano.keys()), mancano.is_empty() and testi.size() > 20)
 
