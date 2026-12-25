@@ -11,6 +11,13 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 
 Vale anche per la super mossa GRANATA. Chi vola sull'acido si brucia, chi finisce sull'uscita è salvo. Il Gonfio che scoppia fa male ma non spinge.
 
+## v0.93 - 25/12/2026 - La mappa sul tavolo di guerra
+
+- **Intorno alle mappe** non c'è più il nero: sotto c'è una carta topografica militare, appena accennata, che sfuma nel buio. Anche dietro al menu.
+- **Placche dei soldati**: STABILE, FERITO e COLPITO stanno nel loro spazio, prima finivano sul battito e fuori dal bordo.
+- In alto si legge **TUO TURNO** e non più "TOCCA A TUO TURNO".
+- **Mana**: lo zero si legge.
+
 ## v0.92 - 25/12/2026 - Dagli zombie al DeathMatch
 
 - **Vetrine**: al Supermercato si vede e si spara attraverso. **X** le rompe, **Z** le scavalca. Occhio alle schegge.

@@ -172,14 +172,17 @@ static func scudo(su: CanvasItem, p: Vector2, r: float, valore: int, luce: Color
 	centro(su, TITOLI, str(valore), p + Vector2(0, r * 0.42), roundi(r * 1.05), Color(0.02, 0.05, 0.10) if valore > 0 else CHIARO * luce, 2)
 
 
-## Tracciato + numero BPM + stato, alle coordinate della placca (BASE 300x424, scala k).
+## Tracciato, battiti e stato, alle coordinate della placca (BASE 300x424, scala k).
 static func ecg_bpm(su: CanvasItem, k: float, vita: int, vita_max: int, ruolo: int, picco := 0.0, luce := Color.WHITE) -> void:
 	ecg(su, Rect2(Vector2(14, 298) * k, Vector2(196, 52) * k), vita, vita_max, float(ruolo) * 0.37, picco)
 	var b := bpm(vita, vita_max, picco); var vivo := vita > 0
 	var stato := "A TERRA" if not vivo else ("COLPITO" if picco > 0.35 else ("FERITO" if b >= 105 else "STABILE"))
 	var scol := POCA if not vivo or b >= 105 else VITA
 	centro(su, TITOLI, str(b) if vivo else "0", Vector2(248, 326) * k, roundi(30 * k), scol * luce, 3)
-	centro(su, PIANO, "BPM · " + stato, Vector2(248, 346) * k, roundi(15 * k), scol * luce, 3)
+	# solo lo stato: con "BPM" davanti finiva sul tracciato e fuori dal bordo
+	var corpo := roundi(17 * k)
+	while largo(PIANO, stato, corpo) > 74 * k and corpo > 6: corpo -= 1
+	centro(su, PIANO, stato, Vector2(249, 346) * k, corpo, scol * luce, 3)
 
 
 ## Il riquadro di un operatore, placca radio con ECG (concept C di Nicholas, 24/12): ritratto, numero,

@@ -32,6 +32,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: se spingere i morti aiuta troppo, e se si capisce al volo chi vola e chi no
 - **Note/rischi**: bestione e boss fermi e Gonfio che non spinge sono scelte di Claude, voce 41 di `SOSPESI.md`. Online non cambia niente: il protocollo resta 11
 
+### 2026-12-25 19:10 - La mappa sul tavolo di guerra e placche ripulite (v0.93)
+- **Chi**: Luca (richiesta: controllare i lavori e migliorare la grafica senza stravolgere) + Claude
+- **PR/commit**: PR da `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**:
+  - intorno alle mappe, al posto del nero, una carta topografica con curve di livello e reticolo, che sfuma lontano dal bordo. Una texture sola, senza luci ne ombre
+  - placche: sotto i battiti solo lo stato, che prima copriva il tracciato e usciva dal bordo; barra in alto "TUO TURNO"; zero del mana leggibile
+  - pronte le tessere delle modalita per GIOCA (`interfaccia/tessera_modalita.gd`), da agganciare in `menu.gd` quando lo libera l'Estrazione: istruzioni in `AVVISI.md`
+  - prove delle mappe Uffici, Favela, Ospedale, Supermercato e Trincee: seme fisso. Il computer tira anche dadi globali, quindi ogni giro erano partite diverse, e agli Uffici una volta e capitato che nessuno passasse dalle SCALE: la prova si fermava senza un vero errore
+  - `AVVISI.md` e tornato una bacheca: la regola di Luca in cima, gli avvisi del 22-24/12 interi in `docs/archivio-avvisi.md`
+- **File/aree**: nuovi `effetti/sfondo_tavolo.{gd,gdshader}`, `effetti/texture/sfondo_tavolo.png`, `strumenti/sfondo_tavolo.py`, `interfaccia/tessera_modalita.gd`, `tests/prova_tessere.gd`; ritocchi a `mappe/mappa.gd`, `interfaccia/{stile,barra_mana}.gd`, `partita/partita.gd` (una riga)
+- **Test**: 84 prove e `prova_comandi` OK qui prima di unire la v0.92, poi di nuovo tutte sulla PR a unione fatta. Nuova `prova_tessere`. Schermate guardate: menu, Trincee, Ospedale, Favela, Supermercato zombie. NOT VERIFIED: su Windows
+- **Da provare**: se la carta intorno alla mappa piace o distrae
+- **Note/rischi**: regole e numeri uguali. Misurato con la v0.92, computer contro computer e regole d'inizio vere: Supermercato 43 a 46 su 89 partite, Uffici 28 a 22 su 50
+
 ### 2026-12-25 18:42 - Dagli zombie al DeathMatch (v0.92)
 - **Chi**: Luca (richiesta) + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
