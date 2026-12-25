@@ -51,6 +51,7 @@ var _online_seq_fatta := 0
 var _online_ultima := 0   # l'ultima messa in coda
 var _online_replay := false
 var _online_seq_cpu := -1
+var _online_vecchia := false   # si sta rifacendo da capo: questa scena non risponde piu
 var _online_avviso := Label.new()
 
 static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> Battle:
@@ -283,7 +284,7 @@ func _online_processa() -> void:
 	_refresh()
 ## Fin qui i due computer hanno fatto le stesse mosse: si confrontano. Quella che fa cominciare il nemico si chiude prima delle sue.
 func _online_fatta(seq: int) -> void:
-	if seq <= _online_seq_fatta or not is_inside_tree(): return
+	if seq <= _online_seq_fatta or not is_inside_tree() or _online_vecchia: return
 	_online_seq_fatta = seq; _rete().registra_hash(seq, _online_hash())
 func _online_esegui_azione(a: Dictionary) -> void:
 	if str(a.get("type", "")) == "end_turn":
@@ -314,11 +315,11 @@ func _online_mostra_avviso(t: String) -> void:
 	_online_avviso.text = t
 	_online_avviso.visible = t != ""
 func _online_snapshot(snap: Dictionary) -> void:
-	if not _online() or snap.is_empty(): return
+	if not _online() or snap.is_empty() or _online_vecchia: return
 	var rete := _rete(); var musica := get_node_or_null("/root/Musica")
 	if int(snap.get("separati", 0)) > rete.rifatta_fino:   # i due computer non sono piu uguali: si rifa la partita da capo fin qui, in un attimo
 		if rete.rifatte >= 3: _online_mostra_avviso("Le due partite non sono piu uguali: conviene ricominciare."); return
-		rete.rifatte += 1; rete.rifatta_fino = rete.ultimo_seq
+		rete.rifatte += 1; rete.rifatta_fino = rete.ultimo_seq; _online_vecchia = true   # le mosse che arrivano prima del cambio di scena le rifa quella nuova: da qui direbbe ancora lo stato sbagliato, e si rifarebbe due volte
 		if musica != null: musica.vai_online()
 		return
 	_online_accoda()
