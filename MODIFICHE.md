@@ -32,7 +32,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: se la scelta sul barile rallenta; se il fuoco si allarga abbastanza; i suoni nuovi a orecchio; online tra due computer veri.
 - **Note/rischi**: online la v0.77 e la v0.78 non si collegano. Il computer usa la benzina di rado. Un oggetto prende fuoco, o qualcosa si allaga, una partita su quattro. Le righe per COME SI GIOCA mancano finche `interfaccia/menu.gd` e occupato.
 
-### 2026-12-25 03:40 - Crolli e corsie del Supermercato (v0.77)
+### 2026-12-25 03:16 - Crolli e corsie del Supermercato (v0.77)
 - **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`
 - **Cosa e cambiato**: seconda parte della fisica che conta. Scaffali, librerie, armadi, schedari, distributori, server, mattoni, bancarelle, fari e lampioni, quando si rompono, cadono di una casella (il lampione due) lontano da chi ha sparato: 2 danni a chi c'e sotto, che finisce li accanto. Resta un mucchio che ripara e chiude il passo, e regge 3 attacchi; se taglierebbe in due la mappa ci si cammina sopra. Se tocca un'altra cosa alta cade anche quella. Le corsie del Supermercato sono 18 pezzi che si rompono e cadono come il resto. Puntando un nemico o una granata si vedono le caselle dove cade e su chi. Il computer lo usa e lo teme.
