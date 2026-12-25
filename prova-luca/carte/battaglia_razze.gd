@@ -27,6 +27,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"aim": return _punta(_ready_unit(a.get("unit")) as UnitaZombie, a.get("dir"))
 		"charge": return _parte(_ready_unit(a.get("unit")) as UnitaZombie)
 		"finish": return _finisce(_ready_unit(a.get("unit")) as UnitaCarte, a.get("to"))
+		"move": return _si_muove(a)
 	return super(a)
 
 
@@ -47,6 +48,13 @@ func _posto_vicino(c: Vector2i) -> Vector2i:
 
 # --- il carrellista
 
+## Mentre si mette in posizione non perde d'occhio chi ha visto: arrivato, si gira verso di lui.
+func _si_muove(a: Dictionary) -> Array[Dictionary]:
+	var z := get_unit(a.unit) as UnitaZombie if a.get("unit") is int else null; var preda := vede_chi(z) if razza(z, Zombie.Tipo.CARRELLISTA) else null; var ev := super._applica(a)
+	if preda != null and z.is_alive() and board.si_distingue(z.cell, preda.cell) and board.has_line_of_sight(z.cell, preda.cell): _gira(z, preda.cell)
+	return ev
+
+
 ## Cosa lo ferma passando da una casella a quella accanto. "" = niente.
 func _contro(a: Vector2i, b: Vector2i) -> String:
 	if not _tav().barricata(a, b).is_empty(): return "assi"
@@ -65,14 +73,19 @@ func rincorsa(da: Vector2i, dir: Vector2i) -> Array[Vector2i]:
 func corsia_di(z: UnitaZombie) -> Array[Vector2i]: return rincorsa(z.cell, z.carica) if z.is_alive() and z.carica != Vector2i.ZERO else [] as Array[Vector2i]
 
 
-## Il primo che prenderebbe partendo da li, se e un soldato che ha visto e c'e spazio per la rincorsa. Con un altro morto in mezzo lascia stare.
+## Il primo soldato che prenderebbe partendo da li, se lo ha visto e c'e spazio per la rincorsa. Gli altri morti in mezzo non gli importano, a meno che siano grossi.
 func in_fila(z: UnitaZombie, da: Vector2i, dir: Vector2i, preda: Unit = null) -> Unit:
 	var passi := 0
 	for c in rincorsa(da, dir):
 		passi += 1; var x := _chi_sta(c)
 		if x == null or x == z or (x.team == 0 and x != preda and not vede(z, c)): continue
-		return x if x.team == 0 and passi >= Bestiario.RINCORSA_MINIMA else null
+		if x.team == 0: return x if passi >= Bestiario.RINCORSA_MINIMA else null
+		if _grosso(x): return null
 	return null
+
+
+## I grossi non si spostano: fermano il carrello.
+static func _grosso(x: UnitaCarte) -> bool: return x is UnitaZombie and ((x as UnitaZombie).boss() or razza(x, Zombie.Tipo.BESTIONE))
 
 
 ## Da che parte puo prendere la mira adesso: direzione -> chi c'e in fondo.
@@ -110,10 +123,10 @@ func _parte(z: UnitaZombie) -> Array[Dictionary]:
 	return ev
 
 
-## Di lato se c'e posto, se no resta li e l'osso si rompe. I grossi non si spostano: fermano il carrello.
+## Di lato se c'e posto, se no resta li e l'osso si rompe.
 func _travolge(z: UnitaZombie, x: UnitaCarte, dir: Vector2i, ev: Array[Dictionary]) -> void:
 	var da := x.cell; var a := da; var lato := Vector2i(dir.y, dir.x) * (1 if _rng.randi_range(0, 1) == 0 else -1)
-	if not (x is UnitaZombie and ((x as UnitaZombie).boss() or razza(x, Zombie.Tipo.BESTIONE))):
+	if not _grosso(x):
 		for d: Vector2i in [lato, -lato, lato + dir, dir - lato]:
 			if a == da and da + d != z.cell and board.is_walkable(da + d) and not _is_occupied(da + d) and _accanto(da, da + d): a = da + d
 	var d := x.subisci(Bestiario.TRAVOLTO); x.guardia = false; x.cell = a

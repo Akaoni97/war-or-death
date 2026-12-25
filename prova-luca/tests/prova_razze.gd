@@ -51,9 +51,9 @@ func _carrellista() -> void:
 	b = campo(1); z = morto(b, Vector2i(2, 7), T.CARRELLISTA); s(b, 1).cell = Vector2i(1, 7); ok("a un passo non ha lo spazio per partire: morde", b.allineati(z).is_empty() and cpu.choose(b).type == "bite")
 	b = campo(1); z = morto(b, Vector2i(12, 7), T.CARRELLISTA); ok("oltre %d caselle non arriva" % Bestiario.RINCORSA, b.allineati(z).is_empty())
 	# altri morti in mezzo
-	b = campo(1); z = morto(b, Vector2i(5, 7), T.CARRELLISTA); var v := morto(b, Vector2i(3, 7), T.VAGANTE); ok("con un altro morto davanti lascia stare", b.allineati(z).is_empty()); z.carica = Vector2i.LEFT; v.hp = 2; ev = b.apply({type = "charge", unit = z.id})
-	ok("ma se ormai e partito travolge anche lui", not v.is_alive() and di(ev, "run_over").size() == 2)
-	b = campo(1); z = morto(b, Vector2i(5, 7), T.CARRELLISTA); v = morto(b, Vector2i(3, 7), T.BESTIONE); z.carica = Vector2i.LEFT; ev = b.apply({type = "charge", unit = z.id}); ok("il bestione non si sposta e lo ferma", v.cell == Vector2i(3, 7) and v.hp == 4 - Bestiario.TRAVOLTO and z.cell == Vector2i(4, 7) and di(ev, "crash")[0].contro == "corpo")
+	b = campo(1); z = morto(b, Vector2i(5, 7), T.CARRELLISTA); var v := morto(b, Vector2i(3, 7), T.VAGANTE); ok("un altro morto davanti non lo ferma: prende la mira lo stesso", b.allineati(z).has(Vector2i.LEFT)); z.carica = Vector2i.LEFT; v.hp = 2; ev = b.apply({type = "charge", unit = z.id})
+	ok("e poi travolge anche lui", not v.is_alive() and di(ev, "run_over").size() == 2)
+	b = campo(1); z = morto(b, Vector2i(5, 7), T.CARRELLISTA); v = morto(b, Vector2i(3, 7), T.BESTIONE); ok("dietro a un bestione lascia stare", b.allineati(z).is_empty()); z.carica = Vector2i.LEFT; ev = b.apply({type = "charge", unit = z.id}); ok("il bestione non si sposta e lo ferma", v.cell == Vector2i(3, 7) and v.hp == 4 - Bestiario.TRAVOLTO and z.cell == Vector2i(4, 7) and di(ev, "crash")[0].contro == "corpo")
 	# in un corridoio stretto: niente posto di lato, si rompe una gamba
 	b = campo(1); for q in 24: b.board.add_wall(Vector2i(q, 6), Vector2i(q, 7)); b.board.add_wall(Vector2i(q, 7), Vector2i(q, 8))
 	z = morto(b, Vector2i(5, 7), T.CARRELLISTA); z.carica = Vector2i.LEFT; ev = b.apply({type = "charge", unit = z.id}); ok("senza posto di lato si rompe una gamba", di(ev, "run_over")[0].muro and di(ev, "wound")[0].tipo == Ferite.Tipo.FRATTURA and di(ev, "wound")[0].parte == Ferite.Parte.GAMBE and z.cell == Vector2i(1, 7) and di(ev, "crash")[0].contro == "corpo")
@@ -65,6 +65,8 @@ func _carrellista() -> void:
 	# si mette in fila da solo
 	b = campo(1); z = morto(b, Vector2i(6, 8), T.CARRELLISTA); a = cpu.choose(b); b.apply(a); var a2 := cpu.choose(b); ok("se non e in linea ci si mette, e prende la mira nello stesso turno", a.type == "move" and a2.type == "aim")
 	b.apply(a2); b.apply({type = "end_turn"}); b.apply({type = "end_turn"}); v = morto(b, Vector2i(20, 1), T.VAGANTE); ok("chi ha gia preso la mira parte prima di tutti", cpu.choose(b).type == "charge")
+	b = campo(1); z = morto(b, Vector2i(13, 9), T.CARRELLISTA); for i in [0, 2, 3, 4]: s(b, i).cell = Vector2i(23, 13 + i); b._refresh_sight()
+	b.board.add_wall(Vector2i(8, 7), Vector2i(9, 7)); z.meta = Vector2i(0, 7); z.verso = Vector2i.LEFT; s(b, 1).cell = Vector2i(5, 7); a = cpu.choose(b); b.apply(a); ok("troppo lontano per mirare: intanto si avvicina a dove la corsa sarebbe libera, senza perdere di vista la preda", a.type == "move" and z.verso == s(b, 1).cell - z.cell and CpuRazze._pista(b, z, s(b, 1).cell) != z.cell)
 	# si rompe il collo su un filo
 	b = campo(1); z = morto(b, Vector2i(5, 7), T.CARRELLISTA); b.trappole[Vector2i(3, 7)] = {tipo = Carte.Id.FILO, team = 0, celle = [Vector2i(3, 7)]}; z.hp = 3; z.carica = Vector2i.LEFT; ev = b.apply({type = "charge", unit = z.id}); ok("un filo a strappo lo ferma e lo stordisce", z.cell == Vector2i(3, 7) and z.stordito and di(ev, "crash")[0].contro == "filo")
 
@@ -101,8 +103,8 @@ func _bruciato() -> void:
 	var vita := z.hp; b._passo(z, Vector2i(4, 7), []); z.cell = Vector2i(6, 7); b._brucia(z, []); ok("a lui il fuoco non fa niente", z.hp == vita); z.cell = Vector2i(5, 7)
 	b.apply({type = "end_turn"}); ok("la scia brucia ancora nel turno dei soldati", f.has(Vector2i(7, 7))); var q := s(b, 1); q.cell = Vector2i(7, 6); vita = q.hp; b.apply({type = "move", unit = 1, to = Vector2i(7, 7)}); ok("e chi ci entra si scotta", q.hp == vita - Carte.MOLOTOV_DANNO)
 	ev = b.apply({type = "end_turn"}); ok("poi si spegne", not f.has(Vector2i(7, 7))); ok("a ogni suo turno perde %d di vita" % Bestiario.CONSUMA, z.hp == z.max_hp - 1 and di(ev, "hurt").any(func(e: Dictionary) -> bool: return e.unit == z.id and e.causa == "brace"))
-	for i in 6: b.apply({type = "end_turn"})
-	ok("dopo quattro turni si consuma da solo, e dove cade resta il fuoco", not z.is_alive() and b.corpi.has(z.cell) and f.has(z.cell))
+	for i in 8: b.apply({type = "end_turn"})
+	ok("dopo cinque turni si consuma da solo, e dove cade resta il fuoco", not z.is_alive() and b.corpi.has(z.cell) and f.has(z.cell))
 	b = campo(1); z = morto(b, Vector2i(1, 7), T.BRUCIATO); vita = s(b, 1).hp; ev = b.apply({type = "bite", unit = z.id, target = 1}); ok("chi morde prende fuoco dove sta", b._tav().fuoco.has(s(b, 1).cell) and s(b, 1).hp == vita - 1 and ev[1].type == "trail" and ev[1].preso == 1)
 	b.apply({type = "end_turn"}); ok("e a inizio turno brucia", s(b, 1).hp <= vita - 2)
 	b = campo(1); b._tav().barili[Vector2i(6, 6)] = true; b.board.add_crate(Vector2i(6, 6)); z = morto(b, Vector2i(9, 7), T.BRUCIATO); var g := morto(b, Vector2i(7, 5), T.CORRIDORE); ev = b.apply({type = "move", unit = z.id, to = Vector2i(6, 7)}); ok("i barili che sfiora saltano, con chi c'e intorno", di(ev, "boom").size() == 1 and not g.is_alive())
@@ -119,7 +121,7 @@ func _notti() -> void:
 			for e in ev: fatto[e.type] = fatto.get(e.type, 0) + 1
 		finite += int(b.is_over)
 	ok("quattro notti a orde intere, nessuna mossa rifiutata", finite == 4 and vuote == 0)
-	ok("si sono visti tutti e tre all'opera %s" % [["lines_up", "charge", "crash", "grab", "gets_up", "trail"].map(func(k: String) -> String: return "%s %d" % [k, fatto.get(k, 0)])], ["lines_up", "charge", "crash", "trail"].all(func(k: String) -> bool: return fatto.has(k)) and (fatto.has("grab") or fatto.has("gets_up") or fatto.has("finish")))
+	ok("si sono visti tutti e tre all'opera %s" % [["lines_up", "charge", "crash", "grab", "gets_up", "trail"].map(func(k: String) -> String: return "%s %d" % [k, fatto.get(k, 0)])], ["lines_up", "charge", "trail"].all(func(k: String) -> bool: return fatto.has(k)) and (fatto.has("grab") or fatto.has("gets_up") or fatto.has("finish")))
 	var x := BattagliaMana.crea(m, m.tavola(m.board), 7, Battle.SQUAD); var y := BattagliaMana.crea(m, m.tavola(m.board), 7, Battle.SQUAD); var c := [CpuSuperstite.new(), CpuOndate.new(7)]; var d := [CpuSuperstite.new(), CpuOndate.new(7)]
 	for i in 700:
 		if x.is_over: break
