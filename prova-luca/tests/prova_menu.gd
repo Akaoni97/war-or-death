@@ -22,12 +22,12 @@ func _init() -> void:
 	assert(not bozza, "il gioco e uno solo: niente voce BOZZA nel menu")
 	var voci := {}
 	for n in menu.find_children("*", "Button", true, false): voci[n.text.trim_prefix("▸  ")] = n
-	for via in voci: assert(not "GIOCA  " in via and not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
-	assert(voci.has("DeathMatch") and not voci["DeathMatch"].disabled and menu.first_btn == voci["DeathMatch"], "DeathMatch deve essere la prima voce")
-	assert(voci.has("Cooperativa") and not voci["Cooperativa"].disabled, "placca Cooperativa deve aprire il pannello")
+	for via in voci: assert(not "2 GIOCATORI" in via, "voce tolta ancora nel menu: " + via)
+	assert(voci.has("GIOCA") and not voci["GIOCA"].disabled and menu.first_btn == voci["GIOCA"], "GIOCA deve essere la prima voce (Luca 25/12)")
+	assert(not voci.has("DeathMatch") and not voci.has("Cooperativa"), "le modalita stanno dentro GIOCA, non sulle placche")
 	assert(menu.vivo != null and menu.vivo.scene.blu.size() == 3 and menu.vivo.scene.rossi.size() == 3, "menu 3D vivo: tre operatori e tre nemici")
 	assert(menu.vivo.cam != null, "menu 3D vivo: camera")
-	assert(menu.radio is RadioMenu and menu.placche.size() == 7, "menu radio: sette tasti (il resto in prova_radio.gd)")
+	assert(menu.radio is RadioMenu and menu.placche.size() == 5, "menu radio: cinque tasti (il resto in prova_radio.gd)")
 	assert(musica.CANZONE_MENU == "res://audio/Before_the_Iron_Gates.mp3" and musica.TRACK == musica.CANZONE_MENU, "canzone menu Before the Iron Gates")
 	assert(musica.player.stream != null and musica.player.stream.loop, "canzone menu in loop")
 	musica.in_partita()
@@ -56,7 +56,20 @@ func _init() -> void:
 	assert(dm.has("DeathMatch vs CPU") and not dm["DeathMatch vs CPU"].disabled, "DeathMatch vs CPU deve partire")
 	assert(dm.has("DeathMatch Online · CREA STANZA") and not dm["DeathMatch Online · CREA STANZA"].disabled, "DeathMatch Online crea deve partire")
 	assert(dm.has("DeathMatch Online · UNISCITI") and not dm["DeathMatch Online · UNISCITI"].disabled, "DeathMatch Online unisciti deve partire")
-	assert(menu.placche[1].text == "Sopravvivenza zombie", "gli zombie stanno sotto DeathMatch")
+	assert(menu.placche.map(func(b: Button) -> String: return b.text) == ["GIOCA", "Come si gioca", "Opzioni", "Crediti", "Esci"], "cinque placche, GIOCA prima")
+	menu._show_gioca()
+	await process_frame
+	await process_frame
+	var gioca := {}
+	for n in menu.find_children("*", "Button", true, false): if not n.is_queued_for_deletion(): gioca[n.text] = n
+	for modalita in ["DeathMatch", "Sopravvivenza zombie", "Cooperativa", "Incursione"]:
+		assert(gioca.has(modalita) and not gioca[modalita].disabled, "dentro GIOCA manca " + modalita)
+	gioca["Incursione"].pressed.emit()
+	await process_frame
+	assert(menu.panel.visible and menu.banda.tema == "incursione", "Incursione apre il suo pannello")
+	menu.close_btn.pressed.emit()
+	await process_frame
+	assert(menu.panel.visible and menu.banda.tema == "gioca", "INDIETRO da Incursione torna a GIOCA")
 	menu._show_zombie()
 	await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
@@ -64,11 +77,11 @@ func _init() -> void:
 	menu.squadra.visible = false; menu.squadra.indietro.emit()
 	assert(menu.panel.visible and menu.radio.visible, "indietro torna alla spiegazione degli zombie")
 	# finestre destre tematiche (Nicholas 25/12): ogni voce il suo tema, radio intoccabile
-	for voce in [["deathmatch", menu._show_deathmatch], ["zombie", menu._show_zombie], ["coop", menu._show_coop], ["aiuto", menu._show_help], ["opzioni", menu._show_options], ["crediti", menu._show_credits]]:
+	for voce in [["gioca", menu._show_gioca], ["incursione", menu._show_incursione], ["deathmatch", menu._show_deathmatch], ["zombie", menu._show_zombie], ["coop", menu._show_coop], ["aiuto", menu._show_help], ["opzioni", menu._show_options], ["crediti", menu._show_credits]]:
 		voce[1].call()
 		await process_frame
 		assert(menu.panel.visible and menu.banda.tema == voce[0], "finestra tematica mancante: " + voce[0])
-		assert(menu.radio.visible and menu.placche.size() == 7, "radio toccata dalla finestra " + voce[0])
+		assert(menu.radio.visible and menu.placche.size() == 5, "radio toccata dalla finestra " + voce[0])
 	menu.panel.visible = false
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
