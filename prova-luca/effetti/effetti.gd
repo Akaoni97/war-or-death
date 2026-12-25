@@ -68,6 +68,7 @@ func _getto(pos: Vector3, mesh: Mesh, mat: Material, quante: int, vita: float, d
 
 static func _q(s := 1.0) -> QuadMesh: var q := QuadMesh.new(); q.size = Vector2(s, s); return q
 static func _cubo(v: Vector3) -> BoxMesh: var b := BoxMesh.new(); b.size = v; return b
+static func _tubo(v: Vector3) -> CylinderMesh: var c := CylinderMesh.new(); c.top_radius = v.x / 2; c.bottom_radius = v.x / 2; c.height = v.y; c.radial_segments = 8; c.rings = 1; return c
 
 
 func _via(n: Node, dopo: float) -> void: var tw := n.create_tween(); tw.tween_interval(dopo); tw.tween_callback(n.queue_free)
@@ -117,7 +118,7 @@ func bossoli(da: Vector3, dir: Vector3, quanti := 1, grosso := 1.0, cartuccia :=
 		var via := lato * randf_range(0.9, 1.5) + Vector3(0, randf_range(1.3, 1.9), 0) - dir * randf_range(0.0, 0.4) if not piano else lato * randf_range(-0.35, 0.35) - dir * randf_range(0.1, 0.5) + Vector3(0, randf_range(-0.2, 0.3), 0)
 		if danni != null:   # dove c'e la fisica il bossolo cade, rotola e resta
 			danni.rottami.lancia("bossolo", mis, tinta, Transform3D(Basis(lato, dir, lato.cross(dir)).orthonormalized(), da + (Vector3(randf_range(-0.03, 0.03), randf_range(-0.03, 0.03), randf_range(-0.03, 0.03)) if quanti > 1 else Vector3.ZERO)), via, Vector3(randf_range(-20, 20), randf_range(-9, 9), randf_range(-20, 20))); continue
-		var b := _getto(da, _cubo(Vector3(mis.x * 0.9, mis.x * 0.9, mis.y)), _solido(tinta, 0.8), 1, 0.55, via.normalized(), 12, Vector2(0.9, 1.1) * via.length(), Vector2.ONE, 8.0, null); b.lifetime_randomness = 0.0
+		var b := _getto(da, _tubo(mis), _solido(tinta, 0.0 if cartuccia else 0.8), 1, 0.55, via.normalized(), 12, Vector2(0.9, 1.1) * via.length(), Vector2.ONE, 8.0, null); b.lifetime_randomness = 0.0; b.particle_flag_align_y = true
 
 
 ## Il proiettile arriva. cosa: "carne", "scudo" o "terra".

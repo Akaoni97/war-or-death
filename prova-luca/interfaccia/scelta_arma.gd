@@ -10,6 +10,7 @@ const CARTA := Vector2(226, 74)
 const ALTA := 668.0
 const LARGA := 480.0           # la scena e la scheda dei numeri
 const FONDO_CARTA := Color(0.085, 0.10, 0.12)
+const LATO := 0.38             # quanto puo sporgere di fianco la bocca della canna mentre spara
 
 static var _immagini := {}
 
@@ -25,10 +26,12 @@ var _elenco := VBoxContainer.new()
 var _scheda := Control.new()
 var _cornice := SubViewportContainer.new()
 var _vetrina := SubViewport.new()
+var _cam := Camera3D.new()
 var _mat: ShaderMaterial
 var _ora := 0.0
 var _spinta := 0.0             # quanto l'ha girato chi trascina col mouse
 var _spara := false
+var _verso := 0.0              # quanto s'e girato verso chi guarda per sparare
 
 
 static func immagine(quale: String) -> Texture2D:
@@ -74,7 +77,7 @@ func _monta() -> void:
 	e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.66, 0.74, 0.90); e.environment.ambient_light_energy = 0.62; _vetrina.add_child(e)
 	for q: Array in [[Vector3(-38, 12, 0), Color(1.0, 0.95, 0.87), 1.9], [Vector3(-22, 196, 0), Color(0.55, 0.74, 1.0), 2.4], [Vector3(-10, 100, 0), Color(0.75, 0.84, 1.0), 0.6]]:
 		var l := DirectionalLight3D.new(); l.rotation_degrees = q[0]; l.light_color = q[1]; l.light_energy = q[2]; _vetrina.add_child(l)
-	var cam := Camera3D.new(); cam.fov = 18.5; _vetrina.add_child(cam); cam.look_at_from_position(Vector3(0.0, 1.18, 3.55), Vector3(0.0, 0.80, 0)); cam.make_current()
+	_cam.fov = 18.5; _vetrina.add_child(_cam); _cam.look_at_from_position(Vector3(0.0, 1.18, 3.55), Vector3(0.0, 0.80, 0)); _cam.make_current()
 	effetti = Effetti.new(); _vetrina.add_child(effetti)
 	var m := Mappa.new(); _mat = m.make_material(Mappa.BLUE, 0.16); _mat.set_shader_parameter("fog_on", 0.0); m.free()
 
@@ -82,7 +85,7 @@ func _monta() -> void:
 # --- apri, scegli, chiudi
 
 func apri(r: int) -> void:
-	ruolo = r; _guarda = ""; _spara = false; _spinta = 0.0; _ora = 0.0; visible = true; _monta(); _chi.text = "%s  ·  scegli con che arma combatte. Resta sua finché non la cambi" % Libreria.NOMI[r].to_upper()
+	ruolo = r; _guarda = ""; _spara = false; _verso = 0.0; _spinta = 0.0; _ora = 0.0; visible = true; _monta(); _chi.text = "%s  ·  scegli con che arma combatte. Resta sua finché non la cambi" % Libreria.NOMI[r].to_upper()
 	for n in _elenco.get_children(): _elenco.remove_child(n); n.queue_free()
 	carte.clear(); var sue := Armeria.di(r); var prima: int = Armeria.ARMI[sue[0]].classe
 	for c: int in [prima] + Armeria.CLASSI.keys().filter(func(k: int) -> bool: return k != prima):
@@ -129,7 +132,11 @@ func _avanti() -> Vector3: return Vector3(sin(soldato._yaw), 0, cos(soldato._yaw
 
 func _process(dt: float) -> void:
 	if not visible or soldato == null: return
-	_ora += dt; soldato._yaw = deg_to_rad(-58.0 + 24.0 * sin(_ora * 0.45)) + _spinta; soldato._yaw_meta = soldato._yaw; soldato._orienta(); soldato.respira(dt)
+	_ora += dt; _verso = move_toward(_verso, float(_spara), dt * 4.5); var y := deg_to_rad(-58.0 + 24.0 * sin(_ora * 0.45)) + _spinta
+	# quando punta, la canna e la vampa devono restare nel quadro: si gira quanto basta e la camera le va incontro
+	var b := soldato.bocca(); var k := smoothstep(0.0, 1.0, _verso); var lungo := maxf(LATO, Vector2(b.x, b.z).length()); var lato := LATO / lungo; var dentro := asin(clampf(sin(y), -lato, lato))
+	soldato._yaw = lerp_angle(y, PI - dentro if cos(y) < 0.0 else dentro, k); _cam.h_offset = clampf(0.27 * lungo - 0.02, 0.1, 0.25) * k * clampf(sin(soldato._yaw) * 3.0, -1.0, 1.0)
+	soldato._yaw_meta = soldato._yaw; soldato._orienta(); soldato.respira(dt)
 
 
 ## Una raffica nel vuoto: come suona, come rincula, quanta vampa fa.
