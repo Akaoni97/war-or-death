@@ -11,6 +11,8 @@ const ALTA := 668.0
 const LARGA := 480.0           # la scena e la scheda dei numeri
 const FONDO_CARTA := Color(0.085, 0.10, 0.12)
 const LATO := 0.38             # quanto puo sporgere di fianco la bocca della canna mentre spara
+const VISTA := 18.5            # l'inquadratura delle armi corte
+const CORPO := 0.25            # mezzo soldato: testa e petto restano nel quadro insieme a tutta la canna
 
 static var _immagini := {}
 
@@ -32,6 +34,8 @@ var _ora := 0.0
 var _spinta := 0.0             # quanto l'ha girato chi trascina col mouse
 var _spara := false
 var _verso := 0.0              # quanto s'e girato verso chi guarda per sparare
+var _lunga := 0.0              # quanto sporge la canna a riposo: da questo dipende quanto si allarga la camera
+var _largo := 0.0              # quante volte VISTA. 0: appena aperta, si mette subito al suo posto
 
 
 static func immagine(quale: String) -> Texture2D:
@@ -77,7 +81,7 @@ func _monta() -> void:
 	e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.66, 0.74, 0.90); e.environment.ambient_light_energy = 0.62; _vetrina.add_child(e)
 	for q: Array in [[Vector3(-38, 12, 0), Color(1.0, 0.95, 0.87), 1.9], [Vector3(-22, 196, 0), Color(0.55, 0.74, 1.0), 2.4], [Vector3(-10, 100, 0), Color(0.75, 0.84, 1.0), 0.6]]:
 		var l := DirectionalLight3D.new(); l.rotation_degrees = q[0]; l.light_color = q[1]; l.light_energy = q[2]; _vetrina.add_child(l)
-	_cam.fov = 18.5; _vetrina.add_child(_cam); _cam.look_at_from_position(Vector3(0.0, 1.18, 3.55), Vector3(0.0, 0.80, 0)); _cam.make_current()
+	_cam.fov = VISTA; _vetrina.add_child(_cam); _cam.look_at_from_position(Vector3(0.0, 1.18, 3.55), Vector3(0.0, 0.80, 0)); _cam.make_current()
 	effetti = Effetti.new(); _vetrina.add_child(effetti)
 	var m := Mappa.new(); _mat = m.make_material(Mappa.BLUE, 0.16); _mat.set_shader_parameter("fog_on", 0.0); m.free()
 
@@ -85,7 +89,7 @@ func _monta() -> void:
 # --- apri, scegli, chiudi
 
 func apri(r: int) -> void:
-	ruolo = r; _guarda = ""; _spara = false; _verso = 0.0; _spinta = 0.0; _ora = 0.0; visible = true; _monta(); _chi.text = "%s  ·  scegli con che arma combatte. Resta sua finché non la cambi" % Libreria.NOMI[r].to_upper()
+	ruolo = r; _guarda = ""; _spara = false; _verso = 0.0; _spinta = 0.0; _ora = 0.0; _largo = 0.0; visible = true; _monta(); _chi.text = "%s  ·  scegli con che arma combatte. Resta sua finché non la cambi" % Libreria.NOMI[r].to_upper()
 	for n in _elenco.get_children(): _elenco.remove_child(n); n.queue_free()
 	carte.clear(); var sue := Armeria.di(r); var prima: int = Armeria.ARMI[sue[0]].classe
 	for c: int in [prima] + Armeria.CLASSI.keys().filter(func(k: int) -> bool: return k != prima):
@@ -94,7 +98,7 @@ func apri(r: int) -> void:
 		var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 8); g.add_theme_constant_override("v_separation", 6); _elenco.add_child(g)
 		for n: String in quali: carte[n] = _carta(g, n)
 	if soldato != null: soldato.queue_free()
-	soldato = Pedina.new(); _vetrina.add_child(soldato); var u := Unit.new(0, 0, r, Vector2i.ZERO); u.armamento = sua(); soldato.setup(u, _mat, Mappa.BLUE); soldato.position = Vector3.ZERO
+	soldato = Pedina.new(); _vetrina.add_child(soldato); var u := Unit.new(0, 0, r, Vector2i.ZERO); u.armamento = sua(); soldato.setup(u, _mat, Mappa.BLUE); soldato.position = Vector3.ZERO; _misura()
 	soldato.espelle.connect(func(quanti: int) -> void: effetti.bossoli(soldato.espulsione(), _avanti(), quanti, soldato.grosso, soldato.a_pallini(), quanti > 1))
 	set_process(true); _scheda.queue_redraw(); carte[sua()].grab_focus()
 
@@ -111,9 +115,13 @@ func _mostra(n: String) -> void: _guarda = n; _scheda.queue_redraw(); for q: Str
 
 
 func _sceglie(n: String) -> void:
-	Libreria.impugna(ruolo, n); _spara = false; soldato.prendi(n); soldato.pose("ready"); soldato.ricarica()
+	Libreria.impugna(ruolo, n); _spara = false; soldato.prendi(n); _misura(); soldato.pose("ready"); soldato.ricarica()
 	if _ag(): _ag().armi.carica([soldato.suono()]); _ag().armi.ricarica(soldato.suono(), Vector3.INF, Vector3.INF)
 	_mostra(n)
+
+
+## Quanto sporge la canna quando l'arma e a riposo.
+func _misura() -> void: var p := soldato; p.ossa.applica(p._pose.ready); var b := p.bocca(); _lunga = Vector2(b.x, b.z).length(); p.ossa.applica(p._ora)
 
 
 func _chiudi() -> void:
@@ -133,10 +141,14 @@ func _avanti() -> Vector3: return Vector3(sin(soldato._yaw), 0, cos(soldato._yaw
 func _process(dt: float) -> void:
 	if not visible or soldato == null: return
 	_ora += dt; _verso = move_toward(_verso, float(_spara), dt * 4.5); var y := deg_to_rad(-58.0 + 24.0 * sin(_ora * 0.45)) + _spinta
+	var b := soldato.bocca(); var k := smoothstep(0.0, 1.0, _verso); var lungo := maxf(LATO, Vector2(b.x, b.z).length())
+	# le armi lunghe allargano l'inquadratura: lui e tutta la canna ci stanno insieme
+	var t := tan(deg_to_rad(VISTA / 2.0)) * _vetrina.size.x / _vetrina.size.y
+	var serve := maxf(1.0, (CORPO + _lunga) / (_cam.position.z * t * 1.84)); _largo = serve if _largo == 0.0 else lerpf(_largo, serve, 1.0 - exp(-7.0 * dt)); _cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(VISTA / 2.0)) * _largo)); _cam.v_offset = -0.2 * (_largo - 1.0)
 	# quando punta, la canna e la vampa devono restare nel quadro: si gira quanto basta e la camera le va incontro
-	var b := soldato.bocca(); var k := smoothstep(0.0, 1.0, _verso); var lungo := maxf(LATO, Vector2(b.x, b.z).length()); var lato := LATO / lungo; var dentro := asin(clampf(sin(y), -lato, lato))
+	var lato := LATO * _largo / lungo; var dentro := asin(clampf(sin(y), -lato, lato))
 	soldato._yaw = lerp_angle(y, PI - dentro if cos(y) < 0.0 else dentro, k)
-	var mezzo := (_cam.position.z - b.z) * tan(deg_to_rad(_cam.fov / 2.0)) * _vetrina.size.x / _vetrina.size.y * 0.90   # a riposo la camera segue le canne lunghe solo quanto basta
+	var mezzo := (_cam.position.z - b.z) * t * _largo * 0.90   # a riposo la camera segue la canna solo quanto basta
 	_cam.h_offset = lerpf(b.x - clampf(b.x, -mezzo, mezzo), clampf(0.27 * lungo - 0.02, 0.1, 0.25) * clampf(sin(soldato._yaw) * 3.0, -1.0, 1.0), k)
 	soldato._yaw_meta = soldato._yaw; soldato._orienta(); soldato.respira(dt)
 

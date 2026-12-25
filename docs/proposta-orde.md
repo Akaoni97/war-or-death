@@ -1,6 +1,6 @@
 # Sopravvivenza a orde (scelte di Luca, 25/12/2026)
 
-Prende il posto dei 15 round della Sopravvivenza zombie. **Nel gioco dalla v0.74**, con il roster di armi di Nicholas.
+Prende il posto dei 15 round della Sopravvivenza zombie. **Nel gioco dalla v0.75**, con il roster di armi di Nicholas.
 
 ## Deciso da Luca
 - **Dieci orde**, sempre più dure, con un numero contato di morti. Finiti tutti, l'orda è respinta.

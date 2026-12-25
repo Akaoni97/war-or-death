@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 02:55 - Sopravvivenza zombie a orde (v0.74)
+### 2026-12-25 03:10 - Sopravvivenza zombie a orde (v0.75)
 - **Chi**: Claude per Luca ("vorrei che la giocata si svolgesse in orde man mano piu difficili... si inizia tutti con la pistola e poi man mano si trovano armi. Giubbotti anti proiettile. E altri gadget utili").
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
 - **Cosa e cambiato**: al posto dei 15 round ci sono dieci orde contate, un round di pausa tra una e l'altra (scelta di Luca), nessun avviso su cosa arriva, l'uscita dopo la decima. Si parte tutti con la pistola GRILLO del roster di Nicholas, che non finisce mai i colpi. Le altre armi del roster si trovano frugando: ognuno trova solo quelle del suo ruolo, le migliori nelle orde piu avanti, coi colpi contati; scarica, l'arma resta in attesa di altri colpi. Nuovi: giubbotto leggero e pesante, torretta, radiosveglia, adrenalina, cassa della pausa, tasto PRONTI, contatore delle orde. Un boss alla quinta orda, due alla decima. DeathMatch e cooperative non cambiano.
@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: `prova_ondate` e `prova_ondate_scena` nuove; tutte le altre OK. Schermate guardate. Partite finte del computer: 5 vinte su 28, nessuna bloccata.
 - **Da provare**: quanto e dura davvero giocata da una persona, e quanto dura una partita. I suoni dei gadget a orecchio.
 - **Note/rischi**: numeri in prova, voce 30 di `SOSPESI.md`. Le regole a 15 round restano nel codice come base (`partita_orda.gd`), fuori dal menu.
+
+### 2026-12-25 03:05 - ARMERIA: soldato e canna interi anche con le armi lunghe (v0.74)
+- **Chi**: Claude per Nicholas (difetto della v0.72, visto registrando il video).
+- **PR/commit**: branch `claude/armi`, unito su `main`.
+- **Cosa e cambiato**: con NIBBIO e AIRONE la camera della vetrina seguiva la canna e tagliava la faccia del soldato, con ORSO e MOLOSSO quasi. Ora si allarga quanto serve all'arma e li tiene dentro tutti e due, a riposo, in ricarica e mentre sparano. Le armi corte si vedono come prima.
+- **File/aree**: `interfaccia/scelta_arma.gd`, `tests/prova_armeria.gd` (nuovo controllo su tutte le armi di tutti i ruoli).
+- **Test**: tutte le prove automatiche OK. Guardate le foto di NIBBIO, AIRONE, GHEPPIO, ORSO, MUFLONE e CINGHIALE in ricarica, a riposo e allo sparo.
+- **Da provare**: niente di particolare.
+- **Note/rischi**: nessuno.
 
 ### 2026-12-25 02:40 - Colpi veri e onda d'urto (v0.73)
 - **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
@@ -41,7 +50,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: se si capisce subito la linea del colpo; se la spinta si vede bene; se il 50% ai compagni da fastidio.
 - **Note/rischi**: online la v0.72 e la v0.73 non si collegano. In COME SI GIOCA mancano ancora le due voci sulla fisica: `interfaccia/menu.gd` e prenotato dalle orde, arrivano quando si libera. Nella Sopravvivenza zombie la fisica non c'e. Il Supermercato e la mappa piu sbilanciata: vince chi comincia il 43% (senza fisica 48%, margine 10 punti). Mancano crolli, fuoco che si allarga, acqua e corrente.
 
-### 2026-12-25 02:45 - Roster di armi (v0.72)
+### 2026-12-25 02:28 - Roster di armi (v0.72)
 - **Chi**: Claude per Nicholas ("fammi un roster di armi, ma senza problemi di licenze").
 - **PR/commit**: branch `claude/armi`, unito su `main`.
 - **Cosa e cambiato**: 22 armi in sei famiglie (5 pistole, 4 mitra, 5 fucili d'assalto, 3 a pompa, 3 di precisione, 2 mitragliatrici), con nomi di animali dei boschi. Forme disegnate da noi, nessun marchio, nessuna copia di un'arma vera; suoni nuovi tutti CC0. Sotto ogni operatore, in SCEGLI LA SQUADRA, c'e la sua arma: click e si apre l'ARMERIA, con il soldato che la impugna, i numeri a confronto con quella di serie e PROVALA. Cambiano danno, danno ai ripari, mira, gittata e passo; due sono silenziate e non svegliano nessuno. Ognuna ha il suo sparo e i suoi suoni di ricarica; revolver, doppietta e pompa si ricaricano con gesti loro, i fucili a pompa buttano cartucce rosse. L'avversario arriva con armi a caso, e col mouse si legge cosa imbraccia. Chi non sceglie gioca come prima.

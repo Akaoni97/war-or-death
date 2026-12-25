@@ -87,5 +87,29 @@ func _init() -> void:
 		var c0: Dictionary = rete.config; var attiva: bool = rete.attivo; rete.attivo = true; rete.avviata = true; rete.config = {"armi": [["civetta", "volpe", "", "nibbio", "nibbio"], []], "squadre": [Libreria.blu, Battle.SQUAD]}; g.squadre = [Libreria.blu, Battle.SQUAD]; var v: Array = g._online_armi(); rete.config = c0; rete.attivo = attiva; rete.avviata = false
 		ok("online valgono quelle di chi crea la stanza, le vietate tornano di serie: %s" % [v], v == [["civetta", "volpe", "", "", "nibbio"], ["", "", "", "", ""]])
 	g.queue_free(); await process_frame
+	await _quadro()
 	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	print("PROVA ARMERIA: ", "OK" if bad == 0 else "ERRORI %d" % bad); quit(bad)
+
+
+## La vetrina dell'ARMERIA: con ogni arma testa e bocca della canna stanno nel quadro, a riposo, mentre ricarica e mentre spara.
+func _quadro() -> void:
+	Libreria.armi = {}; var v := SceltaArma.new(); root.add_child(v); await process_frame; var fuori: Array[String] = []; var peggio := 0.0; var cam := v._cam
+	for r in 6:
+		v.apri(r); await process_frame; var s := v.soldato
+		for n: String in Armeria.di(r):
+			v._sceglie(n)
+			for i in 90:   # 45 di ricarica, 25 di riposo mentre gira, 20 che punta
+				if i == 45 and s._gesto != null: s._gesto.custom_step(9.0)
+				if i >= 45 and i < 70: v._ora = (i - 45) * 0.56
+				if i == 70: s.pose("aim"); v._spara = true
+				if s._gesto != null and s._gesto.is_valid(): s._gesto.custom_step(1.0 / 24.0)
+				s._passo(1.0 / 24.0)
+				for k in (3 if i >= 45 and i < 70 else 1): v._process(1.0 / 24.0)
+				if i < 8 or (i >= 70 and i < 76): continue   # la camera si sta spostando
+				var testa: Vector3 = s.ossa.global_transform * s.ossa.get_bone_global_pose(Scheletro.HEAD).origin
+				for q: Vector3 in [s.bocca(), testa + Vector3(0.13, 0.1, 0), testa + Vector3(-0.13, 0.1, 0)]:
+					var w: Vector3 = cam.get_camera_transform().affine_inverse() * q; var bordo := absf(w.x) / (-w.z * tan(deg_to_rad(cam.fov / 2.0)) * v._vetrina.size.x / v._vetrina.size.y); peggio = maxf(peggio, bordo)
+					if bordo > 0.98 and not n in fuori: fuori.append(n)
+			v._spara = false; s.pose("ready")
+	ok("ARMERIA: testa e canna sempre nel quadro (al massimo %.2f del bordo) %s" % [peggio, fuori], fuori.is_empty()); v.queue_free(); await process_frame
