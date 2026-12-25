@@ -9,7 +9,9 @@ const VIA := Color(0.35, 1.0, 0.55)          # l'uscita
 const OSSA := Color(0.80, 0.78, 0.70)
 const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit", "escaped", "calma",
 	"smash", "clear", "climb", "swap", "spenta", "wound", "para", "fever", "bandage",   # li mostra partita_superstiti.gd
-	"vomit", "hook", "push", "burst", "crawls", "risen", "boss"]                          # li mostra partita_orda.gd
+	"vomit", "hook", "push", "burst", "crawls", "risen", "boss",                          # li mostra partita_orda.gd
+	"wave", "cleared", "crate", "gadget", "turret", "turret_out", "alarm_out"]            # li mostra partita_ondate.gd
+const SENZA_FINE := 99        # la pistola delle orde non finisce mai i colpi
 const A_PIEDI := ["step", "spotted", "lost", "noise"]      # una mossa fatta solo di questi si vede insieme alle altre
 const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "disinfettante", "una stecca", "qualcosa da mettersi", "un'arma"]
 var fruga_btn := Button.new()  # c'e solo quando serve
@@ -52,7 +54,10 @@ func start(_vs_cpu: bool) -> void:
 	for c in _z().posti:
 		if not segni.has(c): _segna(c); segni[c].scale = Vector3.ONE * 0.5
 		segni[c].visible = true
-	busy = false; selected = -1; _show_side(true); _allinea(); _select_next(); _avvisa("Resistete %d round. Meno fate rumore, meglio è" % Zombie.ROUND_USCITA); _presenta()
+	busy = false; selected = -1; _show_side(true); _allinea(); _select_next(); _avvisa(_saluto()); _presenta()
+
+
+func _saluto() -> String: return "Resistete %d round. Meno fate rumore, meglio è" % Zombie.ROUND_USCITA
 
 
 func _notte(seme: int) -> void: battle = BattagliaZombie.crea(map, map.board, seme, squadre[0]); cpu = CpuZombie.new(seme)   # partita_orda.gd
@@ -315,17 +320,20 @@ func _morso(e: Dictionary) -> void:
 
 func _nuovo(e: Dictionary, seen: bool) -> void:
 	match e.type:
-		"alarm": _rumore = _b().soglia; barra.queue_redraw(); _suona("zombie_orda", Vector3.INF, -6.0); _avvisa("TROPPO RUMORE: a fine turno arriva l'orda"); await _aspetta(0.8)
+		"alarm": _rumore = _b().soglia; barra.queue_redraw(); _suona("zombie_orda", Vector3.INF, -6.0); _avvisa(_dice_rumore()); await _aspetta(0.8)
 		"loot":
 			if not e.has("corpo"): await super(e, seen); return
 			_suona("mat_sacco", Mappa.at(e.to), -2.0); await _aspetta(0.2); await _sparisce(e.corpo)
 		_: await super(e, seen)
 
 
+func _dice_rumore() -> String: return "TROPPO RUMORE: a fine turno arriva l'orda"
+
+
 ## Solo le casse militari hanno il coperchio. Nel resto si rovista.
 func _apri_cassa(e: Dictionary) -> void:
 	var g := game; var dove := Mappa.at(e.to)
-	if e.posto == "cassa":
+	if e.posto in ["cassa", Ondate.CASSA]:
 		await apertura.apri(dove, pieces[e.unit], _modello(e.to), false)
 		if g == game and not _con_carta: apertura.chiudi()
 		return
@@ -430,14 +438,7 @@ func _build_ui() -> void:
 	info.offset_top -= 30; info.offset_bottom -= 30   # sotto ci stanno colpi e bende
 	regole.theme = Stile.tema(); var s := Stile.scatola(Stile.FONDO, MARCIO); s.set_content_margin_all(22); regole.add_theme_stylebox_override("panel", s); regole.visible = false
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); regole.add_child(v)
-	for t in [["COME SI ARRIVA AL MATTINO", 27, MARCIO],
-			["Resistete %d round. Poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA, 17, Stile.CHIARO],
-			["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Cani in coppia, bestioni, uno che vomita acido, uno che scoppia. E due boss, ai round %d e %d." % Bestiario.BOSS_ROUND, 17, MARCIO],
-			["I colpi sono contati: %d a testa. Frugate dappertutto (C): colpi, bende, protezioni e armi." % Zombie.COLPI, 17, OTTONE],
-			["Ogni sparo chiama i morti vicini e riempie l'allarme. Pieno: arriva l'orda. Il coltello è muto.", 17, SIRENA],
-			["Vetrine: si rompono (X), poi si tolgono le schegge col fucile (X), poi si scavalca (Z). Di fretta ci si taglia. E da lì entrano anche loro.", 17, Color(0.62, 0.90, 0.96)],
-			["Le ferite contano: testa e braccia rovinano la mira, busto e gambe il passo. Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca.", 17, ROSSO],
-			["Chi cade per un morso si rialza dopo %d turni, e non è più dei vostri. Il Medico può arrivare prima." % Zombie.RIALZA, 17, Stile.CHIARO]]:
+	for t in _regole():
 		var l := Label.new(); l.text = t[0]; l.add_theme_font_size_override("font_size", t[1]); l.add_theme_color_override("font_color", t[2]); v.add_child(l)
 		if t[1] > 20: l.add_theme_font_override("font", Stile.TITOLI)
 		else: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 640
@@ -445,14 +446,29 @@ func _build_ui() -> void:
 	_place(regole, 0.5, 0, Rect2(-342, 190, 684, 10)); ui.move_child(cover, -1)
 
 
+## Il foglio che si legge la prima volta: testo, corpo, colore.
+func _regole() -> Array:
+	return [["COME SI ARRIVA AL MATTINO", 27, MARCIO],
+			["Resistete %d round. Poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA, 17, Stile.CHIARO],
+			["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Cani in coppia, bestioni, uno che vomita acido, uno che scoppia. E due boss, ai round %d e %d." % Bestiario.BOSS_ROUND, 17, MARCIO],
+			["I colpi sono contati: %d a testa. Frugate dappertutto (C): colpi, bende, protezioni e armi." % Zombie.COLPI, 17, OTTONE],
+			["Ogni sparo chiama i morti vicini e riempie l'allarme. Pieno: arriva l'orda. Il coltello è muto.", 17, SIRENA],
+			["Vetrine: si rompono (X), poi si tolgono le schegge col fucile (X), poi si scavalca (Z). Di fretta ci si taglia. E da lì entrano anche loro.", 17, Color(0.62, 0.90, 0.96)],
+			["Le ferite contano: testa e braccia rovinano la mira, busto e gambe il passo. Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca.", 17, ROSSO],
+			["Chi cade per un morso si rialza dopo %d turni, e non è più dei vostri. Il Medico può arrivare prima." % Zombie.RIALZA, 17, Stile.CHIARO]]
+
+
+func _chiave_regole() -> String: return "zombie_mostri_spiegati"   # chi le ha gia lette non le rivede
+
+
 func _presenta() -> void:
 	var cfg := ConfigFile.new(); cfg.load(file)
-	if not cfg.get_value("partita", "zombie_mostri_spiegati", false): regole.visible = true
+	if not cfg.get_value("partita", _chiave_regole(), false): regole.visible = true
 
 
 func _letto() -> void:
 	regole.visible = false; _ag().ui_click()
-	var cfg := ConfigFile.new(); cfg.load(file); cfg.set_value("partita", "zombie_mostri_spiegati", true); cfg.save(file)
+	var cfg := ConfigFile.new(); cfg.load(file); cfg.set_value("partita", _chiave_regole(), true); cfg.save(file)
 
 
 func _testo_turno() -> Array:
@@ -543,6 +559,7 @@ func _draw_card(i: int) -> void:
 	if _z() == null or not battle.get_unit(i).is_alive(): return
 	var c := cards[i]; var n: int = _z().carica(battle.get_unit(i)); var b: int = _z().bende[i]; var r := Rect2(0, -27, c.size.x, 23); c.draw_rect(r, Color(0.05, 0.055, 0.045, 0.92)); c.draw_rect(r, Color(OTTONE if n > 0 else ROSSO, 0.65), false, 1.0)
 	if n < 1: Stile.scrivi(c, Stile.TITOLI, "A SECCO", Vector2(7, -10), 13, ROSSO, 3)
+	elif n >= SENZA_FINE: Stile.scrivi(c, Stile.TITOLI, "PISTOLA", Vector2(7, -10), 13, OTTONE, 3)
 	elif n <= 6: for k in n: _colpo(c, Vector2(11 + k * 11, -16))
 	else: _colpo(c, Vector2(11, -16)); Stile.scrivi(c, Stile.TITOLI, "x%d" % n, Vector2(20, -9), 15, OTTONE, 3)
 	if b > 0:
@@ -633,12 +650,16 @@ func _finish() -> void:
 	var c := cpu; cpu = null; super(); cpu = c   # senza avversario non conta per le mosse da sbloccare
 
 
+func _dice_modo() -> String: return "Resistete %d round, poi scappate." % Zombie.ROUND_USCITA
+func _dice_fine(salvi_: int) -> String: return "Avete resistito %d round. Serviva arrivare all'uscita." % battle.round_number if salvi_ < 1 else "Fuori dal supermercato al round %d." % battle.round_number
+
+
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	var fine := battle != null and battle.is_over and not resume; regole.visible = false
-	if battle == null: head = "SOPRAVVIVENZA ZOMBIE"; sub = "Resistete %d round, poi scappate." % Zombie.ROUND_USCITA
+	if battle == null: head = "SOPRAVVIVENZA ZOMBIE"; sub = _dice_modo()
 	elif fine:
 		var n := _z().salvi.size(); head = "NESSUNO HA VISTO L'ALBA" if n < 1 else ("SALVI TUTTI E CINQUE" if n == Battle.IN_SQUADRA else ("NE È USCITO UNO SOLO" if n == 1 else "SALVI IN %d SU %d" % [n, Battle.IN_SQUADRA]))
-		sub = "Avete resistito %d round. Serviva arrivare all'uscita." % battle.round_number if n < 1 else "Fuori dal supermercato al round %d." % battle.round_number
+		sub = _dice_fine(n)
 	super(head, sub, resume, swap)
 	var testata := true
 	for n in cover_box.find_children("*", "", true, false):
