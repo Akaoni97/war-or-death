@@ -3,10 +3,12 @@ extends Node3D
 ## Un operatore sul tavolo. Ogni ruolo ha il suo modello (strumenti/ruoli.py), mosso da uno scheletro (scheletro.gd).
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
-const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
+const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot"}
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
+## Il lanciagranate del Granatiere: non e nel roster. Sta sul dorso (modello lancia_dorso) e lo tira fuori per sparare.
+const LANCIA := {nome = "LANCIAGRANATE", classe = Armeria.Classe.POMPA, raffica = [1, 0.12], grosso = 1.9, ferita = "pesante", gesto = "cecchino", suono = "lancia"}
 ## Quando partono i colpi dopo pose("aim"): gli stessi tempi di partita.gd, cosi il rinculo cade sul lampo.
 const MIRA := 0.35
 const SPECIALE := {raffica = [1, 0.12], grosso = 2.4}   # l'arma speciale delle casse: un colpo solo, enorme
@@ -16,6 +18,8 @@ var grosso := 1.0                # vampa e rinculo
 var voce: Dictionary             # la sua arma nel roster (carte/armeria.gd)
 var speciale := false            # questo colpo e dell'arma speciale
 var arma := ArmaInMano.new()
+var _dorso: MeshInstance3D   # il lanciagranate sulla schiena
+var _sua := ""               # l'arma da riprendere dopo
 var unit_id: int
 var ruolo := Unit.Role.ASSAULT
 var cell: Vector2i
@@ -75,7 +79,7 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
-	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome())
+	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome()); if ruolo == Unit.Role.GRENADIER: _appendi(mat)
 	var b := _base; var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; b.mesh = c; b.position.y = 0.025
 	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.33, 0.335, 0.35); bm.roughness = 0.9; bm.metallic_specular = 0.2; b.material_override = bm; add_child(b)
 	var t := TorusMesh.new(); t.inner_radius = 0.365; t.outer_radius = 0.41; t.rings = 32; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.6; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 1.6); add_child(ring)
@@ -121,6 +125,17 @@ func accoltella() -> void:
 ## Un'altra arma del roster in mano.
 func prendi(quale: String) -> void:
 	voce = Armeria.ARMI[quale]; arma.impugna(quale, ossa, voce.classe == Armeria.Classe.PISTOLA); arma.nastro(quale == "orso" and ruolo == Unit.Role.HEAVY); impugna(false); ossa.applica(_ora)
+
+func _appendi(mat: Material) -> void:
+	_dorso = MeshInstance3D.new(); _dorso.mesh = load("res://operatori/modelli/lancia_dorso_m.res"); fig.add_child(_dorso)
+	_dorso.skin = ossa.create_skin_from_rest_transforms(); _dorso.skeleton = _dorso.get_path_to(ossa); _dorso.material_override = mat; _dorso.extra_cull_margin = 1.2
+
+## Il lanciagranate passa dal dorso alle mani, e poi torna l'arma di prima.
+func lanciagranate(si: bool) -> void:
+	if _dorso == null or si != _dorso.visible: return
+	_dorso.visible = not si
+	if not si: prendi(_sua); return
+	_sua = arma.nome; voce = LANCIA; arma.impugna("lancia", ossa); impugna(false); ossa.applica(_ora)
 
 func impugna(la_speciale: bool) -> void: speciale = la_speciale; var v: Dictionary = SPECIALE if speciale else voce; raffica = v.raffica; grosso = v.grosso
 

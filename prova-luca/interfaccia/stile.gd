@@ -18,7 +18,7 @@ const AMBRA := Color(1.0, 0.62, 0.16)
 const OLIVA := Color(0.13, 0.15, 0.10, 0.96)
 const KAKI := Color(0.62, 0.58, 0.42)
 const SQUADRA := [Color(0.40, 0.68, 1.0), Color(1.0, 0.40, 0.28)]
-const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
+const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere"}
 static var _ritratti := {}
 static var PIANO: Font = ThemeDB.fallback_font   # testo corrente
 
@@ -133,6 +133,12 @@ static func simbolo_ruolo(su: CanvasItem, ruolo: int, p: Vector2, r: float, col:
 		Unit.Role.SCOUT:
 			su.draw_arc(p, r, PI * 0.12, PI * 0.88, 20, col, r * 0.2, true); su.draw_arc(p, r, PI * 1.12, PI * 1.88, 20, col, r * 0.2, true)
 			su.draw_circle(p, r * 0.34, col)
+		Unit.Role.HANDLER, Unit.Role.DOG:   # un'impronta
+			su.draw_circle(p + Vector2(0, r * 0.45), r * 0.52, col)
+			for d: Vector2 in [Vector2(-0.88, -0.10), Vector2(-0.36, -0.62), Vector2(0.36, -0.62), Vector2(0.88, -0.10)]: su.draw_circle(p + d * r, r * 0.27, col)
+		Unit.Role.GRENADIER:   # un colpo da quaranta
+			su.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.52, r), p + Vector2(-r * 0.52, r * 0.28), p + Vector2(r * 0.52, r * 0.28), p + Vector2(r * 0.52, r)]), col)
+			su.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 0.52, r * 0.06), p + Vector2(-r * 0.46, -r * 0.45), p + Vector2(-r * 0.2, -r * 0.92), p + Vector2(r * 0.2, -r * 0.92), p + Vector2(r * 0.46, -r * 0.45), p + Vector2(r * 0.52, r * 0.06)]), col)
 		_:
 			su.draw_line(p + Vector2(-r * 1.25, r * 0.55), p + Vector2(r * 1.25, -r * 0.55), col, r * 0.34, true)
 			su.draw_line(p + Vector2(-r * 0.1, r * 0.1), p + Vector2(r * 0.25, r * 0.95), col, r * 0.3, true)
