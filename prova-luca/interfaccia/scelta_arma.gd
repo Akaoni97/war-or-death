@@ -135,7 +135,9 @@ func _process(dt: float) -> void:
 	_ora += dt; _verso = move_toward(_verso, float(_spara), dt * 4.5); var y := deg_to_rad(-58.0 + 24.0 * sin(_ora * 0.45)) + _spinta
 	# quando punta, la canna e la vampa devono restare nel quadro: si gira quanto basta e la camera le va incontro
 	var b := soldato.bocca(); var k := smoothstep(0.0, 1.0, _verso); var lungo := maxf(LATO, Vector2(b.x, b.z).length()); var lato := LATO / lungo; var dentro := asin(clampf(sin(y), -lato, lato))
-	soldato._yaw = lerp_angle(y, PI - dentro if cos(y) < 0.0 else dentro, k); _cam.h_offset = clampf(0.27 * lungo - 0.02, 0.1, 0.25) * k * clampf(sin(soldato._yaw) * 3.0, -1.0, 1.0)
+	soldato._yaw = lerp_angle(y, PI - dentro if cos(y) < 0.0 else dentro, k)
+	var mezzo := (_cam.position.z - b.z) * tan(deg_to_rad(_cam.fov / 2.0)) * _vetrina.size.x / _vetrina.size.y * 0.90   # a riposo la camera segue le canne lunghe solo quanto basta
+	_cam.h_offset = lerpf(b.x - clampf(b.x, -mezzo, mezzo), clampf(0.27 * lungo - 0.02, 0.1, 0.25) * clampf(sin(soldato._yaw) * 3.0, -1.0, 1.0), k)
 	soldato._yaw_meta = soldato._yaw; soldato._orienta(); soldato.respira(dt)
 
 

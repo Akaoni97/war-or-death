@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 28
+Ultimo numero usato: 29
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -26,3 +26,4 @@ Ultimo numero usato: 28
 24. [mappe] Ospedale (v0.68), in prova: vanno bene le scelte di Claude? Partenze nell'atrio e al pronto soccorso, nel tunnel valgono le regole della trincea, dalle vetrate si spara ma non si passa. Da decidere anche la **canzone** di Ospedale e Trincee: per ora suona quella del Magazzino. - pianta in `mappe/mappa_ospedale.gd` (Nicholas e Luca, dopo averci giocato)
 25. [regole] Sopravvivenza zombie, vetri ferite e armi (v0.69), in prova: vanno bene i numeri scelti da Claude? 75% di tagliarsi sulle schegge, febbre dopo 4 turni, armi che si rompono o si scaricano, protezioni che reggono 3 morsi. - `carte/finestre.gd`, `ferite.gd`, `arsenale.gd` (Luca, dopo averci giocato)
 28. [regole] Fisica che conta: Luca ha confermato regole e numeri di `docs/proposta-fisica.md` (25/12), compresi compagni feriti dai colpi mancati e corsie del Supermercato che cadono. Qualcosa non convince Nicholas? - in costruzione, tre versioni (Nicholas)
+29. [regole] Roster di armi (v0.71), in prova: vanno bene i numeri scelti da Claude? 22 armi, cinque pistole per tutti e le altre solo per certi ruoli; il computer pesca le sue a caso; nella Sopravvivenza zombie restano quelle di serie. Da decidere: sbloccarle vincendo o tutte subito, come adesso? Usarle anche contro gli zombie? - tutti i numeri in `carte/armeria.gd`, tabella in `prova-luca/CARTE.md` (Nicholas e Luca, dopo averci giocato)
