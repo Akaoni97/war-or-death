@@ -23,14 +23,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 04:00 - Sopravvivenza zombie a orde (v0.73)
+### 2026-12-25 02:55 - Sopravvivenza zombie a orde (v0.74)
 - **Chi**: Claude per Luca ("vorrei che la giocata si svolgesse in orde man mano piu difficili... si inizia tutti con la pistola e poi man mano si trovano armi. Giubbotti anti proiettile. E altri gadget utili").
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
 - **Cosa e cambiato**: al posto dei 15 round ci sono dieci orde contate, un round di pausa tra una e l'altra (scelta di Luca), nessun avviso su cosa arriva, l'uscita dopo la decima. Si parte tutti con la pistola GRILLO del roster di Nicholas, che non finisce mai i colpi. Le altre armi del roster si trovano frugando: ognuno trova solo quelle del suo ruolo, le migliori nelle orde piu avanti, coi colpi contati; scarica, l'arma resta in attesa di altri colpi. Nuovi: giubbotto leggero e pesante, torretta, radiosveglia, adrenalina, cassa della pausa, tasto PRONTI, contatore delle orde. Un boss alla quinta orda, due alla decima. DeathMatch e cooperative non cambiano.
 - **File/aree**: nuovi `carte/{ondate,battaglia_ondate,cpu_ondate}.gd` (numeri in `ondate.gd`), `partita/partita_ondate.gd`, `effetti/gadget_vista.gd`, `interfaccia/{avviso_orde,tasca_ondate,icone_gadget}.gd`, `strumenti/{gadget,icone_gadget,suoni_gadget}.py`, otto suoni `audio/effetti/orde_*`, tre modelli. Agganci in `carte/{arsenale,battaglia_zombie,cpu_superstite,zombie}.gd`, `partita/{partita_zombie,partita_superstiti}.gd`, `operatori/pedina_superstite.gd`, `interfaccia/{zaino_zombie,menu}.gd`.
-- **Test**: `prova_ondate` e `prova_ondate_scena` nuove; tutte le altre OK. Schermate guardate. Partite finte del computer: 6 vinte su 28, nessuna bloccata.
+- **Test**: `prova_ondate` e `prova_ondate_scena` nuove; tutte le altre OK. Schermate guardate. Partite finte del computer: 5 vinte su 28, nessuna bloccata.
 - **Da provare**: quanto e dura davvero giocata da una persona, e quanto dura una partita. I suoni dei gadget a orecchio.
 - **Note/rischi**: numeri in prova, voce 30 di `SOSPESI.md`. Le regole a 15 round restano nel codice come base (`partita_orda.gd`), fuori dal menu.
+
+### 2026-12-25 02:40 - Colpi veri e onda d'urto (v0.73)
+- **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: prima parte della fisica che conta. Un tiro mancato contro chi e allo scoperto prosegue per 4 caselle: puo prendere un altro soldato (50%, 1 danno, compagni compresi), far saltare un barile, rovinare un riparo, staccare un quadro, e sulla lamiera rimbalza una volta. Granate e barili spingono di una casella chi resta in piedi: contro muri, ripari e altri soldati 1 danno in piu, giu di un piano 2, trappole e fuoco scattano. Puntando un nemico o una granata si vede prima cosa puo succedere, senza svelare chi e nascosto. Scatoloni, divani e fioriere non riparano piu.
+- **File/aree**: nuovi `carte/{battaglia_fisica,traiettoria,urto,materiali,cpu_fisica}.gd`, `partita/partita_fisica.gd`, `effetti/traiettoria_vista.gd`, `tests/prova_fisica.gd` e `prova_fisica_scena.gd`. Agganci di una riga in `partita/{partita_carte,partita_tattica,partita_coop}.gd`, `partita.tscn`, `carte/cpu_{carte,squadra,tattica}.gd`. Le mappe ora dicono alla tavola come si chiama ogni oggetto (`Board.cose`). `PROTOCOLLO` online da 2 a 3.
+- **Test**: tutte le prove automatiche, comprese le due nuove. 1200 partite del computer, 100 per mappa con e senza: chi comincia vince il 52% (prima 55%), 10,2 round, la fisica fa il 2,5% dei danni. Guardate le schermate di linea, colpo vagante, frecce e spinta. NOT VERIFIED: online tra due PC veri, suoni a orecchio.
+- **Da provare**: se si capisce subito la linea del colpo; se la spinta si vede bene; se il 50% ai compagni da fastidio.
+- **Note/rischi**: online la v0.72 e la v0.73 non si collegano. In COME SI GIOCA mancano ancora le due voci sulla fisica: `interfaccia/menu.gd` e prenotato dalle orde, arrivano quando si libera. Nella Sopravvivenza zombie la fisica non c'e. Il Supermercato e la mappa piu sbilanciata: vince chi comincia il 43% (senza fisica 48%, margine 10 punti). Mancano crolli, fuoco che si allarga, acqua e corrente.
 
 ### 2026-12-25 02:45 - Roster di armi (v0.72)
 - **Chi**: Claude per Nicholas ("fammi un roster di armi, ma senza problemi di licenze").

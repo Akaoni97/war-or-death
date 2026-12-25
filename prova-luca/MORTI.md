@@ -16,7 +16,7 @@ Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemm
 | **Macellaio** (boss) | 6 | 2 | 3 | Gancio da 2 a 5 caselle: ti tira accanto. Poi mannaia |
 | **Vedova** (boss) | 6 | 2 | 2 | Rialza due cadaveri non frugati alla volta. Frugateli, o bruciateci i colpi |
 
-- **Dalla v0.73 arrivano a orde** (`docs/proposta-orde.md`): quanti e quali in ogni orda stanno in `carte/ondate.gd`. Quello che segue vale per la modalità a 15 round, che non è più nel menu.
+- **Dalla v0.74 arrivano a orde** (`docs/proposta-orde.md`): quanti e quali in ogni orda stanno in `carte/ondate.gd`. Quello che segue vale per la modalità a 15 round, che non è più nel menu.
 - I boss entrano ai round 6 e 12, uno per volta, in ordine a caso. Addosso hanno sempre un'arma, colpi, benda e disinfettante.
 - Dal primo round ci sono soprattutto vaganti e corridori; gli altri arrivano con le ore. L'orda è mista.
 - Per bilanciare: 5 colpi a testa invece di 4, 4 morti all'inizio invece di 5, meno arrivi. Il superstite finto esce vivo 22 volte su 80.

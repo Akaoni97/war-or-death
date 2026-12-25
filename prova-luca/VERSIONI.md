@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.73 - 25/12/2026 - Zombie: dieci orde
+## v0.74 - 25/12/2026 - Zombie: dieci orde
 
 - **La Sopravvivenza zombie va a orde**: dieci, sempre più dure, con un round di pausa in mezzo. Respinta l'ultima si apre l'uscita.
 - **Partite tutti con la pistola**: colpi senza fine. Le armi vere si trovano frugando, sempre migliori ma coi colpi contati.
@@ -10,6 +10,15 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Gadget** (H e J): la torretta spara da sola, la radiosveglia attira i morti, l'adrenalina dà un'azione in più.
 - A ogni pausa ognuno riprende 1 di vita e cade una **cassa di rifornimenti**. Se siete già pronti, P fa entrare subito l'orda.
 - In alto a destra: che orda è e quanti morti restano.
+
+## v0.73 - 25/12/2026 - Colpi veri e onda d'urto
+
+- **Un colpo mancato non sparisce**: prosegue per 4 caselle. Chi è sulla linea rischia 1 danno, anche i tuoi. Barili, ripari e quadri compresi.
+- **Sulla lamiera rimbalza.**
+- **Granate e barili spingono** di una casella. Contro muri, ripari o altri soldati 1 danno in più, giù dal tetto 2.
+- **Si vede prima**: punta il nemico o la granata.
+- Scatoloni, divani e fioriere non riparano più.
+- Online: aggiornate tutti e due.
 
 ## v0.72 - 25/12/2026 - Ventidue armi
 
