@@ -131,38 +131,39 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 - 22 armi in sei famiglie, con nomi di animali dei nostri boschi. **Nessuna copia un'arma vera**: forme disegnate da noi, nessun marchio nelle scritte, suoni da registrazioni libere (`docs/CREDITI-AUDIO.md`).
 - Si scelgono in SCEGLI LA SQUADRA: click sull'arma sotto ogni operatore e si apre l'**ARMERIA**. La scelta resta salvata. Chi non sceglie ha l'arma di serie, che vale come prima.
+- **Si sbloccano vincendo** (v0.81, scelta di Nicholas; ordine e numero scelti da Claude, in prova): quelle di serie ci sono da subito, le altre 16 si aprono con le vittorie contro il computer, cooperativa compresa. Ogni vittoria apre due cose, contando GUARDIA e REAZIONE: in 9 vittorie si ha tutto. Valgono anche le vittorie già fatte. Quelle chiuse hanno il lucchetto: nell'ARMERIA si guardano e si provano, in partita non ci vanno. L'ordine sta in `interfaccia/carriera.gd`.
 - Ogni ruolo porta solo alcune armi: le cinque pistole le portano tutti. Cinofilo e Ombra hanno di serie il LEVRIERO, Granatiere e Comandante il MULO. Ogni arma guadagna qualcosa e paga qualcosa rispetto a quella di serie.
 - **Passo**: caselle in più o in meno per ogni movimento. **Mira**: probabilità di colpire. **Riparo**: danno a chi è in copertura.
 - **Silenziata**: chi non ti vede non sente lo sparo, e non riempie la barra dell'allarme.
 - Guardia e reazione salgono o scendono quanto la mira dell'arma. PERFORANTE usa il suo danno pieno.
-- Il computer pesca le sue a caso fra quelle permesse a ogni ruolo, un po' più spesso quella di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
+- Il computer pesca le sue a caso fra quelle permesse a ogni ruolo e **già sbloccate da chi gioca**, un po' più spesso quella di serie: nelle prime partite ha solo armi di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
 - Sopravvivenza zombie (dalla v0.75): si parte tutti col GRILLO, che non finisce i colpi. Le altre si trovano frugando: ognuno quelle del suo ruolo, coi colpi contati.
 - Online le armi viaggiano con le squadre: chi crea la stanza usa le sue, chi si unisce per ora ha quelle di serie.
 
-| Arma | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
-|---|---|---|---|---|---|---|---|---|
-| **Grillo** | Pistola | tutti | 5 | +1 | 80% | 2 | 1 | |
-| **Civetta** | Pistola | tutti | 5 | +1 | 70% | 2 | 1 | silenziata |
-| **Tasso** | Pistola | tutti | 4 | +1 | 80% | 2 | 2 | |
-| **Cinghiale** | Pistola | tutti | 5 | = | 60% | 3 | 2 | |
-| **Raganella** | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
-| **Furetto** (di serie) | Mitra | Medico | 6 | = | 75% | 2 | 1 | |
-| **Calabrone** | Mitra | Assalto, Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | +1 | 70% | 2 | 1 | |
-| **Locusta** | Mitra | Assalto, Genio, Cinofilo, Ombra | 4 | = | 95% | 2 | 1 | |
-| **Falena** | Mitra | Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | = | 70% | 2 | 1 | silenziata |
-| **Mastino** (di serie) | Fucile d'assalto | Assalto | 6 | = | 75% | 2 | 1 | |
-| **Levriero** (di serie) | Fucile d'assalto | Esploratore, Cinofilo, Ombra | 6 | = | 75% | 2 | 1 | |
-| **Mulo** (di serie) | Fucile d'assalto | Genio, Granatiere, Comandante | 6 | = | 75% | 2 | 1 | |
-| **Volpe** | Fucile d'assalto | Assalto, Esploratore, Cinofilo, Ombra, Comandante | 5 | = | 85% | 2 | 1 | |
-| **Muflone** | Fucile d'assalto | Assalto | 8 | -1 | 65% | 2 | 1 | |
-| **Istrice** | Fucile a pompa | Assalto, Genio, Granatiere, Comandante | 4 | = | 85% | 3 | 1 | |
-| **Talpa** | Fucile a pompa | Genio, Granatiere | 3 | +1 | 90% | 4 | 2 | |
-| **Bufalo** | Fucile a pompa | Genio, Pesante, Granatiere, Comandante | 5 | = | 75% | 3 | 1 | |
-| **Airone** (di serie) | Fucile di precisione | Cecchino | 10 | = | 75% | 2 | 1 | |
-| **Gheppio** | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
-| **Nibbio** | Fucile di precisione | Cecchino | 10 | -1 | 55% | 3 | 2 | |
-| **Orso** (di serie) | Mitragliatrice | Pesante | 7 | = | 75% | 2 | 1 | |
-| **Molosso** | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
+| Arma | Si apre | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
+|---|---|---|---|---|---|---|---|---|---|
+| **Grillo** | 1ª vittoria | Pistola | tutti | 5 | +1 | 80% | 2 | 1 | |
+| **Civetta** | 8ª vittoria | Pistola | tutti | 5 | +1 | 70% | 2 | 1 | silenziata |
+| **Tasso** | 5ª vittoria | Pistola | tutti | 4 | +1 | 80% | 2 | 2 | |
+| **Cinghiale** | 7ª vittoria | Pistola | tutti | 5 | = | 60% | 3 | 2 | |
+| **Raganella** | 4ª vittoria | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
+| **Furetto** (di serie) | da subito | Mitra | Medico | 6 | = | 75% | 2 | 1 | |
+| **Calabrone** | 2ª vittoria | Mitra | Assalto, Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | +1 | 70% | 2 | 1 | |
+| **Locusta** | 8ª vittoria | Mitra | Assalto, Genio, Cinofilo, Ombra | 4 | = | 95% | 2 | 1 | |
+| **Falena** | 6ª vittoria | Mitra | Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | = | 70% | 2 | 1 | silenziata |
+| **Mastino** (di serie) | da subito | Fucile d'assalto | Assalto | 6 | = | 75% | 2 | 1 | |
+| **Levriero** (di serie) | da subito | Fucile d'assalto | Esploratore, Cinofilo, Ombra | 6 | = | 75% | 2 | 1 | |
+| **Mulo** (di serie) | da subito | Fucile d'assalto | Genio, Granatiere, Comandante | 6 | = | 75% | 2 | 1 | |
+| **Volpe** | 5ª vittoria | Fucile d'assalto | Assalto, Esploratore, Cinofilo, Ombra, Comandante | 5 | = | 85% | 2 | 1 | |
+| **Muflone** | 7ª vittoria | Fucile d'assalto | Assalto | 8 | -1 | 65% | 2 | 1 | |
+| **Istrice** | 3ª vittoria | Fucile a pompa | Assalto, Genio, Granatiere, Comandante | 4 | = | 85% | 3 | 1 | |
+| **Talpa** | 9ª vittoria | Fucile a pompa | Genio, Granatiere | 3 | +1 | 90% | 4 | 2 | |
+| **Bufalo** | 6ª vittoria | Fucile a pompa | Genio, Pesante, Granatiere, Comandante | 5 | = | 75% | 3 | 1 | |
+| **Airone** (di serie) | da subito | Fucile di precisione | Cecchino | 10 | = | 75% | 2 | 1 | |
+| **Gheppio** | 3ª vittoria | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
+| **Nibbio** | 9ª vittoria | Fucile di precisione | Cecchino | 10 | -1 | 55% | 3 | 2 | |
+| **Orso** (di serie) | da subito | Mitragliatrice | Pesante | 7 | = | 75% | 2 | 1 | |
+| **Molosso** | 4ª vittoria | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
 
 **Combattimento** (v0.20, scelte di Luca)
 
@@ -227,7 +228,7 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 - **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
   - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
   - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.
-- **Mosse da sbloccare:** la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE. Conta anche la cooperativa, non le partite in due uno contro l'altro. Il computer usa solo quelle già aperte da chi gioca. Per aggiungerne una basta una riga in `interfaccia/carriera.gd`.
+- **Mosse da sbloccare:** la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE. Conta anche la cooperativa, non le partite in due uno contro l'altro. Il computer usa solo quelle già aperte da chi gioca. Per aggiungerne una basta una riga in `interfaccia/carriera.gd`. Dalla v0.81 con le stesse vittorie si aprono anche le armi (paragrafo Le armi).
 
 ## Sopravvivenza zombie (scelte di Luca, 24/12/2026)
 

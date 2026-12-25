@@ -95,9 +95,9 @@ static func speciale(quale: String, ruolo: int) -> Dictionary:
 		a.merge({nome = "ARMA SPECIALE", gittata = maxi(a.gittata, b.gittata), mira = maxi(a.mira, b.mira), danno = maxi(a.danno, Carte.ARMA_DANNO), coperto = maxi(a.coperto, Carte.ARMA_DANNO_COPERTO), muta = false}, true); _speciali[k] = a
 	return _speciali[k]
 
-## Una a caso, fra quelle permesse: per le squadre del computer. La sua di serie esce piu spesso.
-static func a_caso(ruolo: int, dado: int) -> String:
-	var v := di(ruolo); v.append(DI_SERIE[ruolo]); v.append(DI_SERIE[ruolo]); return v[dado % v.size()]
+## Una a caso, fra quelle permesse: per le squadre del computer. La sua di serie esce piu spesso. senza: quelle che non puo usare ancora (Carriera.chiuse).
+static func a_caso(ruolo: int, dado: int, senza := {}) -> String:
+	var v := di(ruolo).filter(func(n: String) -> bool: return not senza.has(n)); v.append(DI_SERIE[ruolo]); v.append(DI_SERIE[ruolo]); return v[dado % v.size()]
 
 ## In cosa cambia rispetto a quella di serie di chi la porta: [scritta, a favore].
 static func scarti(quale: String, ruolo: int) -> Array:

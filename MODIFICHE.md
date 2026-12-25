@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 11:20 - Armi da sbloccare vincendo (v0.81)
+- **Chi**: Nicholas (scelta) + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**: le armi di serie ci sono da subito, le altre 16 si aprono vincendo contro il computer, anche in cooperativa. Ogni vittoria apre due cose nuove, contando GUARDIA e REAZIONE di Luca: in 9 vittorie si ha tutto, e quelle gia fatte valgono. Dopo la vittoria, finito il riepilogo (prima la finestra lo copriva quasi subito; un click sul riepilogo lo salta), si apre una finestra con l'arma in 3D che gira, i numeri, chi la porta e PROVALA per sentirla sparare. In SCEGLI LA SQUADRA chi puo usare l'arma appena aperta ha il segno ARMA NUOVA. Nell'ARMERIA quelle chiuse hanno il lucchetto e quante vittorie mancano: si guardano e si provano, ma in partita resta quella scelta prima. Il nemico pesca solo fra le armi aperte da chi gioca, come gia faceva con le mosse. La sopravvivenza zombie non cambia.
+- **File/aree**: `interfaccia/carriera.gd` (la scala), `interfaccia/sblocco.gd` e `vetrina_arma.gd` (la finestra), `scelta_arma.gd`, `selezione_squadra.gd`, `stile.gd` (lucchetto), `menu.gd` (aiuto), `operatori/libreria.gd`, `carte/armeria.gd` (`a_caso`), `partita/partita_carriera.gd`, `riepilogo.gd` (`finito()`, e via un avviso in console)
+- **Test**: @@TEST@@
+- **Da provare**: se il ritmo piace, due cose a vittoria; se l'ordine e giusto; se all'inizio il nemico con le sole armi di serie va bene
+- **Note/rischi**: ordine e ritmo li ha scelti Claude, in prova (voce 29 di `SOSPESI.md`). Chi usava un'arma ancora chiusa si ritrova quella di serie. NOT VERIFIED: i suoni a orecchio, la build su Windows, l'online fra due PC
+
 ### 2026-12-25 10:50 - Roster: tabella con i nuovi operatori ed equilibrio rimisurato
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/armi`, unito su `main`.

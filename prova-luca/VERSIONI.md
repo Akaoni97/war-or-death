@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.81 - 25/12/2026 - Armi da sbloccare
+
+- **Ogni vittoria contro il computer apre armi nuove**, anche in cooperativa. In 9 vittorie le hai tutte, e quelle già fatte contano.
+- Nell'**ARMERIA** le armi chiuse hanno il lucchetto: puoi già provarle, in partita no. Se ne usavi una ancora chiusa, torna quella di serie.
+- Il nemico usa solo le armi che hai aperto tu.
+- Contro gli zombie si trovano ancora frugando.
+
 ## v0.80 - 25/12/2026 - Ombra e Comandante
 
 - **Ombra**: con **T** sparisce fino al tuo prossimo turno. La tradiscono un attacco, una ferita, un nemico accanto o il drone. Col **coltello** fa più male di tutti.

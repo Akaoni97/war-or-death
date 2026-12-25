@@ -45,6 +45,14 @@ static func tacca(su: CanvasItem, r: Rect2, c: Color) -> void:
 	var i := r.size.y * 0.33; su.draw_colored_polygon(PackedVector2Array([r.position + Vector2(i, 0), Vector2(r.end.x, r.position.y), r.end - Vector2(i, 0), Vector2(r.position.x, r.end.y)]), c)
 
 
+## Lucchetto: cio che si apre vincendo. p = al centro del corpo, k = 1 e largo dieci pixel.
+static func lucchetto(su: CanvasItem, p: Vector2, k := 1.0, c := ORO, aperto := false) -> void:
+	var g := p - Vector2(0, 4) * k; if aperto: g += Vector2(0, -2.4) * k
+	su.draw_arc(g, 3.6 * k, PI, TAU, 16, c, 1.8 * k, true); su.draw_line(g + Vector2(-3.6, 0) * k, p + Vector2(-3.6, -3) * k, c, 1.8 * k, true)
+	if not aperto: su.draw_line(g + Vector2(3.6, 0) * k, p + Vector2(3.6, -3) * k, c, 1.8 * k, true)
+	su.draw_rect(Rect2(p - Vector2(5, 4) * k, Vector2(10, 8) * k), c); su.draw_circle(p - Vector2(0, 0.6) * k, 1.15 * k, Color(0, 0, 0, 0.75 * c.a), true, -1, true); su.draw_line(p, p + Vector2(0, 2.0) * k, Color(0, 0, 0, 0.75 * c.a), 1.1 * k)
+
+
 ## Fascia scura con gli angoli tagliati e una riga di colore in basso. taglio: quanto sono inclinati i lati.
 static func fascia(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := FONDO) -> void:
 	var q := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x - taglio, r.end.y), Vector2(r.position.x + taglio, r.end.y)])

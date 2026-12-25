@@ -49,6 +49,10 @@ func _process(dt: float) -> void:
 		_suonati += 1
 
 
+## Tutto al suo posto, e il tempo di un'occhiata: da qui si puo aprire altro sopra (sblocco.gd). Un click sul riepilogo ci arriva subito.
+func finito() -> bool: return _t >= 3.8
+
+
 ## Da 0 a 1 in dur secondi, a partire da quando.
 func _su(quando: float, dur := 0.3) -> float: return smoothstep(0.0, 1.0, clampf((_t - quando) / dur, 0.0, 1.0))
 
@@ -70,7 +74,7 @@ func _migliore() -> void:
 	var s: Dictionary = _cr.soldati[_mvp]; var d: Dictionary = _schede[_mvp]; var c: Color = Stile.SQUADRA[d.squadra]; var y0 := 34.0
 	# raggi d'oro lenti dietro la carta
 	var q := _su(0.25, 0.8); var m := Vector2(CARTA.x / 2, y0 + CARTA.y / 2)
-	for i in 14:
+	for i in (14 if q > 0.02 else 0):   # troppo corti non sono nemmeno triangoli
 		var a := i * TAU / 14 + _t * 0.05; var l := 330.0 * q; draw_polygon(PackedVector2Array([m, m + Vector2.from_angle(a - 0.09) * l, m + Vector2.from_angle(a + 0.09) * l]), PackedColorArray([Color(Stile.ORO, 0.26 * q), Color(Stile.ORO, 0), Color(Stile.ORO, 0)]))
 	for p in _polvere:
 		var z := fposmod(p.y - _t * p.v, 1.0); draw_circle(Vector2(-40 + p.x * 380 + sin(_t * 0.6 + p.f) * 10, z * 540), p.r, Color(Stile.ORO, q * 0.55 * sin(z * PI)), true, -1, true)

@@ -111,13 +111,17 @@ func _scena() -> void:
 	# mancato di brutto: decide il computer, da solo
 	g.start(true); await tira(0.5 if S.bersaglio < 0.5 else -0.5); await fino(func() -> bool: return not S.visible); ok("se vince il computer comincia lui", S.vince == 1 and g.battle.current_team == 1)
 	g.start(true); await tasto(KEY_ESCAPE); ok("Esc salta", not S.visible)
-	# due vittorie, due mosse
+	# due vittorie: ognuna apre una mossa e un'arma, una finestra dopo l'altra
 	for giro in 2:
 		g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish()
 		await fino(func() -> bool: return g.sblocco.visible, 10); ok("vittoria %d: si apre la finestra" % (giro + 1), g.sblocco.visible and Carriera.vittorie() == giro + 1); await snap("4_sblocco_%d" % giro)
+		ok("prima il riepilogo intero, poi la mossa", g.sblocco.arma == "" and g.cover_box.get_children().any(func(c: Node) -> bool: return c is Riepilogo and c.finito())); await tasto(KEY_ENTER); ok("poi l'arma: " + g.sblocco.arma, g.sblocco.visible and [g.sblocco.arma] == Carriera.ARMI[giro]); await snap("4_sblocco_%d_arma" % giro)
 		await tasto(KEY_ENTER); ok("si chiude", not g.sblocco.visible and g.sblocco.visibility_layer == 1)
 		ok("sbloccate giuste", Carriera.sbloccate().has("guardia") and Carriera.sbloccate().has("reazione") == (giro == 1))
 	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 1; g._finish(); ok("la sconfitta non conta", Carriera.vittorie() == 2)
+	# chi apre un'altra schermata prima della finestra non se la trova coperta: arriva quando la chiude
+	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); g.scelta_squadra.apri("DEATHMATCH"); await fino(func() -> bool: return g.sblocco.visible, 4)
+	ok("con la scelta squadra aperta la finestra aspetta", not g.sblocco.visible and g.scelta_squadra._nuove.has("istrice")); g.scelta_squadra._indietro(); ok("poi si apre", await fino(func() -> bool: return g.sblocco.visible, 4) and g.sblocco.arma == "istrice"); await tasto(KEY_ENTER); await tasto(KEY_ENTER)
 	# si usano
 	Sorteggio.attivo = false; g.start(true); g._select(0); await process_frame
 	ok("adesso sono aperte", not g.tasti[0].disabled and not g.reagisci.disabled)

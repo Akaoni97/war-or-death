@@ -28,6 +28,7 @@ var _nome := Label.new()
 var _testo := Label.new()
 var _guarda := -1              # ruolo sotto il mouse
 var _con_armi := true          # nella sopravvivenza zombie ognuno ha la sua di serie
+var _nuove := []               # armi appena sbloccate e mai guardate: chi le puo portare ha il segno
 var _scorri := ScrollContainer.new()
 
 
@@ -58,7 +59,7 @@ func _ready() -> void:
 	for x in [[btn_indietro, "INDIETRO", _indietro, 240], [inizia, "INIZIA", _via, 420]]:
 		var b: Button = x[0]; b.text = x[1]; b.custom_minimum_size = Vector2(x[3], 54); b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 22); b.pressed.connect(x[2]); giu.add_child(b)
 		b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), Stile.ORO))
-	add_child(armeria); armeria.chiusa.connect(func() -> void: _mostra(-1); armi[maxi(0, squadra.find(armeria.ruolo))].grab_focus())
+	add_child(armeria); armeria.chiusa.connect(func() -> void: _nuove = Carriera.nuove(); _mostra(-1); armi[maxi(0, squadra.find(armeria.ruolo))].grab_focus())
 
 
 func _riga(v: Node, l: Label, t: String, corpo: int, c: Color, titolo := false) -> void:
@@ -83,7 +84,7 @@ func _casella(su: Node, mis: Vector2, disegna: Callable, premi: Callable, ruolo:
 func apri(modo: String, con_armi := true) -> void:
 	_con_armi = con_armi; for b in armi: b.visible = con_armi
 	_scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, (1 if con_armi else 2) * (PICCOLA.y + 10) + 4)
-	_modo.text = modo; squadra = Libreria.ricorda(); Libreria.ricorda_armi(); visible = true; _mostra(-1); inizia.grab_focus()
+	_modo.text = modo; squadra = Libreria.ricorda(); Libreria.ricorda_armi(); _nuove = Carriera.nuove(); visible = true; _mostra(-1); inizia.grab_focus()
 
 
 func piena() -> bool: return Libreria.valida(squadra)
@@ -173,7 +174,9 @@ func _disegna_arma(i: int) -> void:
 	var a := _arma(squadra[i]); var sopra := b.is_hovered() or b.has_focus()
 	b.draw_rect(r, SceltaArma.FONDO_CARTA.lightened(0.08) if sopra else SceltaArma.FONDO_CARTA); b.draw_rect(Rect2(0, 0, r.size.x, 56), Color(0.35, 0.42, 0.52, 0.13)); b.draw_rect(r, Stile.ORO if sopra else Color(0.34, 0.37, 0.41, 0.9), false, 1.5 if sopra else 1.0)
 	b.draw_texture_rect(SceltaArma.immagine(Armeria.nome_di(Libreria.armi.get(squadra[i], ""), squadra[i])), Rect2(25, -3, 194, 67.9), false)
-	Stile.scrivi(b, Stile.TITOLI, a.nome, Vector2(9, 72), 16, Stile.CHIARO, 4); Stile.scrivi(b, Stile.PIANO, "CAMBIA", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "CAMBIA", 12), 71), 12, Stile.ORO if sopra else Color(Stile.ORO, 0.75), 3)
+	Stile.scrivi(b, Stile.TITOLI, a.nome, Vector2(9, 72), 16, Stile.CHIARO, 4)
+	if _nuove.any(func(n: String) -> bool: return Armeria.puo(squadra[i], n)): var m := Stile.largo(Stile.TITOLI, "ARMA NUOVA", 12); b.draw_rect(Rect2(r.size.x - m - 18, 58, m + 12, 18), Stile.ORO); b.draw_string(Stile.TITOLI, Vector2(r.size.x - m - 12, 71), "ARMA NUOVA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.08, 0.07, 0.04))
+	else: Stile.scrivi(b, Stile.PIANO, "CAMBIA", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "CAMBIA", 12), 71), 12, Stile.ORO if sopra else Color(Stile.ORO, 0.75), 3)
 	var t := "danno %d   mira %d%%   gittata %d" % [a.danno, a.mira, a.gittata] + ("   muta" if a.muta else ""); Stile.scrivi(b, Stile.PIANO, t, Vector2(9, 88), 12, Stile.GRIGIO, 3)
 
 

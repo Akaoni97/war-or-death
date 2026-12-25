@@ -17,6 +17,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 25/12/2026 Nicholas (in chat a Claude), **armi da sbloccare**: le armi del roster si aprono vincendo, non sono tutte libere da subito. Quelle di serie ci sono sempre.
+
 - 25/12/2026 Nicholas (in chat a Claude), **roster di armi senza problemi di licenza**: tante armi diverse, pistole e mitra compresi. Nomi inventati e forme nostre, nessun marchio e nessuna copia di un'arma vera, suoni solo con licenza libera. Vale anche per le armi che si aggiungeranno.
 
 - 25/12/2026 Nicholas (in chat a Claude), **bombole d'ossigeno dell'Ospedale**: restano arredo, non esplodono come i barili.

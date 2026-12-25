@@ -1,5 +1,5 @@
 extends "res://partita/partita_reazione.gd"
-## IL GIOCO: chi comincia lo decide l'intercettazione radio, e le mosse si sbloccano vincendo contro il computer.
+## IL GIOCO: chi comincia lo decide l'intercettazione radio, e le mosse e le armi si sbloccano vincendo contro il computer.
 ## Regole e numeri: carte/inizio.gd, interfaccia/carriera.gd.
 
 var sorteggio := Sorteggio.new()
@@ -64,8 +64,14 @@ func _finish() -> void:
 	if cpu == null or battle.winner != viewer: return
 	var nuove := Carriera.vince()
 	if nuove.is_empty(): return
-	await _aspetta(2.4)   # prima il riepilogo
+	await _aspetta(2.4)
+	while g == game and _guarda_altro(): await get_tree().process_frame
 	if g == game: _ag().suona("equipaggiamento"); sblocco.mostra(nuove)
+
+
+## Prima il riepilogo fino in fondo. E chi ha gia aperto un'altra schermata non se la trova coperta.
+func _guarda_altro() -> bool:
+	return scelta_squadra.visible or scelta_avversario.visible or impostazioni.visible or cover_box.get_children().any(func(c: Node) -> bool: return c is Riepilogo and not c.finito())
 
 
 # --- pulsanti delle mosse ancora chiuse
@@ -103,8 +109,7 @@ func _spiega_chiusa(id: String) -> void:
 
 func _lucchetto(b: Button, nome: String, id: String) -> void:
 	var n := Carriera.mancano(id); var spento := Color(0.5, 0.52, 0.55); Stile.fascia(b, Rect2(Vector2.ZERO, b.size), Color(0.3, 0.32, 0.35), 12.0)
-	Stile.centro(b, Stile.TITOLI, nome, Vector2(b.size.x / 2 + 8, 26), 14, spento); var p := Vector2(b.size.x / 2 - Stile.largo(Stile.TITOLI, nome, 14) / 2 - 5, 22)
-	b.draw_arc(p - Vector2(0, 3), 3.6, PI, TAU, 12, Stile.ORO, 1.8, true); b.draw_rect(Rect2(p - Vector2(5, 3), Vector2(10, 8)), Stile.ORO)
+	Stile.centro(b, Stile.TITOLI, nome, Vector2(b.size.x / 2 + 8, 26), 14, spento); Stile.lucchetto(b, Vector2(b.size.x / 2 - Stile.largo(Stile.TITOLI, nome, 14) / 2 - 5, 23))
 	Stile.centro(b, Stile.PIANO, "%d vittori%s" % [n, "a" if n == 1 else "e"], Vector2(b.size.x / 2, 45), 12, Color(Stile.ORO, 0.9), 3)
 
 

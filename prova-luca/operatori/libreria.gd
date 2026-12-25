@@ -94,19 +94,20 @@ static func a_caso() -> Array:
 ## Le due squadre di una partita nuova.
 static func squadre() -> Array: return [blu, a_caso() if sorteggio else Battle.SQUAD]
 
-## Con che arma arriva ognuno: chi gioca con le sue, l'avversario con quelle che gli capitano. s: come squadre().
+## Con che arma arriva ognuno: chi gioca con le sue, l'avversario con quelle che gli capitano, ma solo fra quelle gia sbloccate da chi gioca. s: come squadre().
 static func armamenti(s: Array) -> Array:
-	return [s[0].map(func(r: int) -> String: return armi.get(r, "")), s[1].map(func(r: int) -> String: return Armeria.a_caso(r, randi()) if sorteggio else "")]
+	var chiuse := Carriera.chiuse()
+	return [s[0].map(func(r: int) -> String: return armi.get(r, "")), s[1].map(func(r: int) -> String: return Armeria.a_caso(r, randi(), chiuse) if sorteggio else "")]
 
 
 static func impugna(ruolo: int, quale: String) -> void:
-	if not Armeria.puo(ruolo, quale): return
+	if not Armeria.puo(ruolo, quale) or not Carriera.aperta(quale): return
 	armi[ruolo] = quale
 	var c := ConfigFile.new(); c.load(file); var v := {}; for r: int in armi: v[NOMI[r]] = armi[r]
 	c.set_value("squadra", "armi", v); c.save(file)
 
 
-## Le armi dell'ultima volta. Quelle che non esistono piu, o che quel ruolo non porta, tornano di serie.
+## Le armi dell'ultima volta. Quelle che non esistono piu, che quel ruolo non porta o che sono ancora da sbloccare tornano di serie.
 static func ricorda_armi() -> void:
-	var c := ConfigFile.new(); c.load(file); var v: Variant = c.get_value("squadra", "armi", {}); armi = {}
-	if v is Dictionary: for r: int in NOMI: if Armeria.puo(r, str(v.get(NOMI[r], ""))): armi[r] = str(v[NOMI[r]])
+	var c := ConfigFile.new(); c.load(file); var v: Variant = c.get_value("squadra", "armi", {}); armi = {}; var chiuse := Carriera.chiuse()
+	if v is Dictionary: for r: int in NOMI: var n := str(v.get(NOMI[r], "")); if Armeria.puo(r, n) and not chiuse.has(n): armi[r] = n
