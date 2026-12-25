@@ -13,9 +13,8 @@ const ALTE := 0.365          # centro e altezza delle carte, in parti di schermo
 const GRANDI := 0.40
 const FORZA := 1.35            # luce dalla cassa
 const ORO := Color(1.0, 0.76, 0.32)
-## Oggetti con un coperchio vero: altezza del taglio, mezzo vano, fondo, colore dell'interno
+## Rifornimenti e casse speciali hanno un coperchio solo: altezza del taglio, mezzo vano, fondo, colore dell'interno. Le casse armi hanno i petali (CassaArmi).
 const COPERCHI := {
-	p_cassa_m = {taglio = 0.785, vano = Vector2(0.335, 0.335), bordo = Vector2(0.376, 0.376), fondo = 0.14, colore = Color(0.30, 0.21, 0.13)},
 	p_militare_m = {taglio = 0.408, vano = Vector2(0.375, 0.258), bordo = Vector2(0.42, 0.30), fondo = 0.09, colore = Color(0.17, 0.19, 0.12)}}
 
 var attiva := false
@@ -25,6 +24,7 @@ var suona := Callable()       # nome, posizione, volume
 var forte := false
 var passate := 0              # carte viste girare (per le prove)
 var coperchi := {}            # nodo della cassa -> {perno, prima: Mesh, aperta: Mesh}
+var armi := {}                # casella -> CassaArmi
 var _carte: Array[CartaVista] = []
 var _dove := Vector3.ZERO
 var _giro := 0                # cambia quando si ricomincia: chi era a meta si ferma
@@ -69,18 +69,23 @@ func apri(pos: Vector3, chi: Pedina, cassa: MeshInstance3D, rifornimento: bool) 
 	var alto := 0.50; var vano := Vector2(0.24, 0.24); var k := _alza(cassa, chi.position)
 	if k.is_empty(): chi.fruga(); suona.call("cassa", pos, 0.0); await _per(0.40, func(q: float) -> void: _buio = q * 0.35)
 	else:
-		alto = k.alto; vano = COPERCHI[k.nome].vano; _ferri = PiedeDiPorco.new(); effetti.add_child(_ferri); _ferri.prepara(chi, cassa, k.nome, k.fronte, k.alto, COPERCHI[k.nome].bordo); coperchi[cassa].ganci = _ferri.ganci; var prima: float = PiedeDiPorco.CEDE[k.nome]; var f := _ferri
+		alto = k.alto; vano = k.vano; _ferri = PiedeDiPorco.new(); effetti.add_child(_ferri); _ferri.prepara(chi, cassa, k.nome, k.fronte, k.alto, k.bordo); var prima: float = PiedeDiPorco.CEDE[k.nome]; var f := _ferri
+		if coperchi.has(cassa): coperchi[cassa].ganci = _ferri.ganci
 		await _per(prima, func(q: float) -> void:
-			var t := q * prima; f.corpo_di(t, _rumore); _buio = minf(q * 1.5, 1.0) * 0.35; k.perno.quaternion = Quaternion(k.asse, k.angolo * f.forzato(t)))
+			var t := q * prima; f.corpo_di(t, _rumore); _buio = minf(q * 1.5, 1.0) * 0.35
+			if k.has("armi"): k.armi.forza(f.forzato(t)))
 	if g != _giro: return
 	rig.look(sotto); _luce = OmniLight3D.new(); _luce.light_color = ORO; _luce.light_energy = 0.0; _luce.omni_range = 2.0; _luce.position = pos + Vector3(0, alto + 0.10, 0); effetti.add_child(_luce); _accendi(pos, alto, vano, cassa)
-	if not k.is_empty() and k.nome == "p_cassa_m": rig.scossa(0.22); _schegge(_ferri.punta, chi.position)
-	effetti.polvere(pos + Vector3(0, alto - 0.1, 0), 0.7); var c0: float = PiedeDiPorco.CEDE[k.nome] if not k.is_empty() else 0.0; var parte: float = PiedeDiPorco.DURATA[k.nome] - c0 + 0.06 if not k.is_empty() else 0.36; var fr := _ferri; var da_qui: float = fr.forzato(c0 - 0.001) if fr != null else 0.0
+	if k.has("armi"): rig.scossa(0.26); _salta_via(pos, chi.position)
+	effetti.polvere(pos + Vector3(0, alto - 0.1, 0), 0.7); var c0: float = PiedeDiPorco.CEDE[k.nome] if not k.is_empty() else 0.0; var parte: float = PiedeDiPorco.DURATA[k.nome] - c0 + 0.06 if not k.is_empty() else 0.36; var fr := _ferri
 	await _per(parte, func(q: float) -> void:
-		_buio = 0.35 + q * 0.65; _raggio = q; _luce_a(FORZA * q)
-		if not k.is_empty(): fr.corpo_di(c0 + q * parte, _rumore); k.perno.quaternion = Quaternion(k.asse, k.angolo * lerpf(da_qui, 1.0, _molla(q))))
+		_buio = 0.35 + q * 0.65; _raggio = q; _luce_a(FORZA * (minf(q * 2.2, 1.0) if k.has("armi") else q))
+		if not k.is_empty(): fr.corpo_di(c0 + q * parte, _rumore)
+		if k.has("armi"): k.armi.scatta(q, k.davanti)
+		elif k.has("perno"): k.perno.quaternion = Quaternion(k.asse, k.angolo * _molla(q)))
 	if g != _giro: return
-	if not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo); _via_i_ferri()
+	if k.has("armi"): k.armi.finisci()
+	if not k.is_empty(): _via_i_ferri()
 
 
 func _rumore(nome: String) -> void: suona.call(nome, _dove, 0.0)
@@ -91,11 +96,11 @@ func _via_i_ferri(subito := false) -> void:
 	_ferri = null
 
 
-## Assicelle che saltano dove il ferro ha fatto leva.
-func _schegge(dove: Vector3, verso_chi: Vector3) -> void:
-	for x in [[Vector3(0.10, 0.012, 0.022), 7, Color(0.52, 0.36, 0.20)], [Vector3(0.045, 0.010, 0.012), 10, Color(0.68, 0.50, 0.30)]]:
-		var m := StandardMaterial3D.new(); m.albedo_color = x[2]; m.roughness = 0.9
-		effetti._getto(dove, Effetti._cubo(x[0]), m, x[1], 0.75, ((verso_chi - dove) * Vector3(1, 0, 1)).normalized() + Vector3(0, 1.6, 0), 42, Vector2(1.2, 2.8), Vector2(0.7, 1.2), 7.0, Effetti._rampa([[0.0, Color.WHITE], [1.0, Color.WHITE]]), Vector2(1, 0.6), 0.10)
+## La serratura cede: scintille, e la ruota vola via e finisce a terra con gli altri rottami.
+func _salta_via(pos: Vector3, chi: Vector3) -> void:
+	var via := ((pos - chi) * Vector3(1, 0, 1)).normalized(); var su := pos + Vector3(0, CassaArmi.COLMO + 0.04, 0); var caldo := Pedina.glow(Color(1.0, 0.66, 0.28), 2.4)
+	effetti._getto(su, Effetti._cubo(Vector3(0.014, 0.014, 0.10)), caldo, 26, 0.55, Vector3.UP + via * 0.35, 62, Vector2(1.8, 4.6), Vector2(0.5, 1.1), 8.0, null, Vector2(1, 0.1))
+	if effetti.danni != null: effetti.danni.rottami.lancia("coperchio", Vector3(0.205, 0.05, 0.205), Color(0.42, 0.44, 0.46), Transform3D(Basis.IDENTITY, su), Vector3(0, 3.1, 0) + via * 0.9 + via.cross(Vector3.UP) * randf_range(-0.8, 0.8), Vector3(randf_range(-9, 9), 3.0, randf_range(-9, 9)))
 
 
 ## Il fascio: un volume che nasce dal vano, girato come la cassa.
@@ -253,21 +258,15 @@ func _acceso(q: float) -> Color: return Color(_colore.r * q, _colore.g * q, _col
 func _alza(n: MeshInstance3D, da: Vector3) -> Dictionary:
 	if n == null or not n.visible or coperchi.has(n) or not n.mesh.resource_path.begins_with("res://mappe/modelli/"): return {}
 	var nome := n.mesh.resource_path.get_file().get_basename()
-	if not COPERCHI.has(nome) or (effetti.danni != null and effetti.danni.casse.has(n) and not effetti.danni.casse[n].scavi.is_empty()): return {}
+	for x: CassaArmi in armi.values(): if x.cassa == n and not x.vuota and not x.in_moto: x.comincia(); return {armi = x, alto = CassaArmi.ORLO, vano = CassaArmi.VANO, bordo = CassaArmi.BORDO, nome = nome, fronte = Vector3.FORWARD, davanti = x.davanti(da)}
+	if not COPERCHI.has(nome): return {}
 	var v: Dictionary = COPERCHI[nome]; var due := _taglia(nome, n.mesh); var q := n.global_transform.affine_inverse() * da
 	# la cerniera sta dal lato opposto a chi apre
 	var lungo_z: bool = absf(q.z) >= absf(q.x); var dietro := Vector3(0, 0, -signf(q.z + 0.001)) if lungo_z else Vector3(-signf(q.x + 0.001), 0, 0)
 	var perno := Node3D.new(); var fulcro: Vector3 = dietro * (v.bordo.y if lungo_z else v.bordo.x) + Vector3(0, v.taglio, 0); perno.position = fulcro; n.add_child(perno)
 	var c := MeshInstance3D.new(); c.mesh = due[1]; c.material_override = n.material_override; c.position = -fulcro; perno.add_child(c)
 	coperchi[n] = {perno = perno, prima = n.mesh, aperta = due[0], ganci = []}; n.mesh = due[0]
-	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio, nome = nome, fronte = -dietro}
-
-
-## Una cassa colpita cambia forma: il suo coperchio non serve piu.
-func controlla() -> void:
-	for n in coperchi.keys():
-		if not is_instance_valid(n): coperchi.erase(n)
-		elif n.mesh != coperchi[n].aperta or not n.visible: _butta(n); coperchi.erase(n)
+	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio, vano = v.vano, bordo = v.bordo, nome = nome, fronte = -dietro}
 
 
 ## Partita nuova: tutte chiuse.
@@ -278,6 +277,12 @@ func richiudi() -> void:
 		if n.mesh == coperchi[n].aperta: n.mesh = coperchi[n].prima
 		_butta(n)
 	coperchi.clear()
+	for x: CassaArmi in armi.values(): x.richiudi()
+
+
+## Le casse armi della mappa, una volta sola: ognuna ha i suoi petali e la sua luce.
+func metti(c: Vector2i, n: MeshInstance3D, b: Board) -> void:
+	if n != null and not armi.has(c) and n.mesh == CassaArmi.CHIUSA: armi[c] = CassaArmi.su(n, c, b)
 
 
 func _butta(n: MeshInstance3D) -> void:

@@ -207,14 +207,14 @@ func _props() -> Array:
 	var l := [
 		["p_furgone_m", [Vector2i(2, 7), Vector2i(2, 8), Vector2i(2, 9)], 180], ["p_containerA_m", _rect(3, 1, 2, 4), 0], ["p_containerB_m", _rect(3, 13, 2, 4), 180],
 		["p_jersey_m", [Vector2i(5, 6)], 90], ["p_jersey_m", [Vector2i(5, 10)], 90], ["p_sacchi_m", [Vector2i(5, 8)], 90], ["p_generatore_m", [Vector2i(1, 12)], 30], ["p_faro_m", [Vector2i(6, 12)], -134], ["p_faro_m", [Vector2i(6, 4)], -57],
-		["p_militare_m", [Vector2i(10, 7)], 90], ["p_scaffale_m", [Vector2i(8, 4), Vector2i(9, 4)], 0], ["p_scaffale_m", [Vector2i(13, 5), Vector2i(14, 5)], 0], ["p_scaffale_m", [Vector2i(13, 3), Vector2i(14, 3)], 180], ["p_scaffale_m", [Vector2i(8, 12), Vector2i(9, 12)], 0],
-		["p_muletto_m", [Vector2i(11, 5)], 155], ["p_cassa_m", [Vector2i(12, 9)], 8], ["p_cassa_m", [Vector2i(13, 9)], -5], ["p_pallet_m", [Vector2i(13, 12)], 5], ["p_pallet_m", [Vector2i(14, 12)], -4], ["p_barile_m", [Vector2i(16, 13)], 0], ["p_barile_m", [Vector2i(16, 3)], 70], ["p_cassa_m", [Vector2i(16, 8)], 4], ["p_militare_m", [Vector2i(12, 12)], 20], ["p_barile_m", [Vector2i(7, 5)], 30],
+		["p_cassa_m", [Vector2i(10, 7)], 94], ["p_scaffale_corto_m", [Vector2i(8, 4)], 0], ["p_cassa_armi_m", [Vector2i(9, 4)], 4], ["p_scaffale_m", [Vector2i(13, 5), Vector2i(14, 5)], 0], ["p_scaffale_corto_m", [Vector2i(13, 3)], 180], ["p_cassa_armi_m", [Vector2i(14, 3)], -3], ["p_scaffale_corto_m", [Vector2i(8, 12)], 0], ["p_cassa_armi_m", [Vector2i(9, 12)], -5],
+		["p_muletto_m", [Vector2i(11, 5)], 155], ["p_cassa_armi_m", [Vector2i(12, 9)], 6], ["p_cassa_m", [Vector2i(13, 9)], -5], ["p_pallet_m", [Vector2i(13, 12)], 5], ["p_cassa_armi_m", [Vector2i(14, 12)], -4], ["p_barile_m", [Vector2i(16, 13)], 0], ["p_barile_m", [Vector2i(16, 3)], 70], ["p_cassa_armi_m", [Vector2i(16, 8)], 4], ["p_cassa_armi_m", [Vector2i(12, 12)], 14], ["p_barile_m", [Vector2i(7, 5)], 30],
 		["p_scrivania_m", [Vector2i(20, 3)], 180], ["p_scrivania_m", [Vector2i(22, 5)], -90], ["p_scrivania_m", [Vector2i(22, 3)], 180], ["p_scrivania_m", [Vector2i(20, 13)], 180], ["p_scrivania_m", [Vector2i(22, 13)], 180], ["p_scrivania_m", [Vector2i(20, 10)], 0], ["p_cassa_m", [Vector2i(22, 10)], 6],
 		["p_server_m", [Vector2i(22, 7)], -90], ["p_server_m", [Vector2i(22, 8)], -90], ["p_server_m", [Vector2i(22, 9)], -90],
-		["p_cassa_m", [Vector2i(9, 1)], 12], ["p_pallet_m", [Vector2i(10, 1)], 0], ["p_sacchi_m", [Vector2i(15, 1)], 0], ["p_jersey_m", [Vector2i(20, 1)], 0], ["p_barile_m", [Vector2i(22, 1)], 50],
+		["p_cassa_armi_m", [Vector2i(9, 1)], 9], ["p_pallet_m", [Vector2i(10, 1)], 0], ["p_sacchi_m", [Vector2i(15, 1)], 0], ["p_jersey_m", [Vector2i(20, 1)], 0], ["p_barile_m", [Vector2i(22, 1)], 50],
 		# area di carico: motrice, cassone, container frigo; la cassa premio sta a meta, dietro il cassone
-		["p_motrice_m", [Vector2i(7, 16), Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_militare_m", [Vector2i(12, 17)], 4],
-		["p_pallet_m", [Vector2i(8, 15)], 12], ["p_jersey_m", [Vector2i(10, 15)], 0], ["p_lampione_m", [Vector2i(13, 14)], 0], ["p_pallet_m", [Vector2i(14, 15)], -7], ["p_cassa_m", [Vector2i(17, 15)], 10], ["p_sacchi_m", [Vector2i(19, 14)], 90],
+		["p_motrice_m", [Vector2i(7, 16), Vector2i(8, 16), Vector2i(9, 16)], -90], ["p_rimorchio_m", RIMORCHIO, 90], ["p_containerC_m", _rect(17, 16, 4, 2), 90], ["p_cassa_armi_m", [Vector2i(12, 17)], 4],
+		["p_cassa_armi_m", [Vector2i(8, 15)], 8], ["p_jersey_m", [Vector2i(10, 15)], 0], ["p_lampione_m", [Vector2i(13, 14)], 0], ["p_pallet_m", [Vector2i(14, 15)], -7], ["p_cassa_m", [Vector2i(17, 15)], 10], ["p_sacchi_m", [Vector2i(19, 14)], 90],
 		["p_cisterna_m", [Vector2i(22, 15)], 14], ["p_cisterna_m", [Vector2i(21, 17)], -100]]
 	var out := []
 	for p in l:

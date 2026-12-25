@@ -46,7 +46,9 @@ func _segna(c: Vector2i) -> void:
 
 
 func start(vs_cpu: bool) -> void:
-	if tavola_pulita == null: tavola_pulita = TavolaCarte.da(map.board)
+	if tavola_pulita == null:
+		tavola_pulita = TavolaCarte.da(map.board)
+		for c in segni: apertura.metti(c, _modello(c), map.board)
 	apertura.richiudi(); in_arrivo = -1
 	map.board = TavolaCarte.da(tavola_pulita); in_uso = -1; in_mostra.visible = false
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
@@ -390,7 +392,6 @@ func _build_ui() -> void:
 	get_viewport().size_changed.connect(_disponi); _disponi()
 	apertura.rig = rig; apertura.effetti = effetti; apertura.suona = func(nome: String, dove: Vector3, db: float) -> void: _ag().suona(nome, dove, rig.goal, db, 0.02)
 	ui.add_child(apertura)
-	if effetti.danni != null: effetti.danni.ceduto.connect(func(_n: String, _d: Vector3, _g: bool) -> void: apertura.controlla.call_deferred())
 	ui.move_child(cover, -1); cover.z_index = 5   # copre anche la carta ingrandita: niente sbirciate
 
 
@@ -425,6 +426,7 @@ func _refresh() -> void:
 		b.scelta = i == in_uso; b.mostra(carte[i], u.role)
 		b.disabled = not _my_turn() or bc.bersagli(u, carte[i]).is_empty()
 	for c in segni: segni[c].material_override = _grigio if bc.vuote_note[viewer].has(c) else _oro
+	if not busy: for c in apertura.armi: apertura.armi[c].mostra(bc.vuote_note[viewer].has(c))   # aperta solo se chi guarda lo sa; quella che si sta aprendo la muove la scena
 	if u == null or not _my_turn(): return
 	var foe := _foe(hover) as UnitaCarte
 	if in_uso >= 0:

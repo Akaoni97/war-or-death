@@ -13,7 +13,7 @@ func _regole(b: Board) -> Array:
 func _run() -> void:
 	await process_frame; Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 4.0
 	var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); g.start(false); await create_timer(0.5).timeout
-	var ef: Effetti = g.effetti; var d: Danni = ef.danni; ok("il magazzino ha i danni", d != null and d.casse.size() == 6 and d._muri.size() == g.map.walls.size())
+	var ef: Effetti = g.effetti; var d: Danni = ef.danni; ok("il magazzino ha i danni", d != null and d.casse.size() == 4 and g.map.board.cose.values().count("p_cassa_m") == 4 and d._muri.size() == g.map.walls.size())
 	var sh: String = (d.casse.keys()[0].material_override as ShaderMaterial).shader.code; ok("il materiale delle casse ha i buchi", "scavo5" in sh and "discard" in sh and sh.count("ALBEDO") == 1)
 	var regole := _regole(g.map.board)
 	# un colpo a vuoto con il muro dietro finisce sul muro, non a terra

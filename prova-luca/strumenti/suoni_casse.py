@@ -1,4 +1,4 @@
-"""Suoni delle casse che si aprono: strati di registrazioni vere del pacchetto "50 RPG sound effects" di Kenney (CC0), gia usato nel gioco.
+"""Suoni delle casse che si aprono (cassa armi di metallo, rifornimenti di plastica): strati di registrazioni vere del pacchetto "50 RPG sound effects" di Kenney (CC0), gia usato nel gioco.
 Uso: python suoni_casse.py CARTELLA_OGG_DEL_PACCHETTO CARTELLA_USCITA   (serve ffmpeg)
 https://opengameart.org/content/50-rpg-sound-effects"""
 import sys, os, subprocess, numpy as np
@@ -26,15 +26,23 @@ def cassa_vuota(x, freq, quanto, coda=.10):
 def stanza(x, quanto=.13, lunga=.5):
     T = np.arange(int(lunga * R)) / R; h = filtra(rg.normal(0, 1, len(T)) * np.exp(-6.9 * T / lunga), 250, 3500); h[: int(.012 * R)] = 0; x = np.r_[x, np.zeros(int(.3 * R))]; w = fftconvolve(x, h)[: len(x)]; return x + quanto * w / (np.abs(w).max() + 1e-9)
 
-LEGNO, PLASTICA = (118, 205, 330, 520), (165, 390, 610, 940)
+METALLO, PLASTICA = (142, 317, 611, 1043), (165, 390, 610, 940)
+def lamiera(x, quanto, coda=.22):
+    """Una piastra d'acciaio tesa: risonanze storte, niente note."""
+    T = np.arange(int(.5 * R)) / R; h = sum(np.sin(2 * np.pi * f * T + i) * np.exp(-6.9 * T / (coda * (212 / f) ** .4)) * k for i, (f, k) in enumerate(((212, 1), (473, .9), (791, .7), (1334, .6), (2017, .45), (3120, .25)))); w = fftconvolve(np.r_[x, np.zeros(int(.4 * R))], h); w = w[: len(x) + int(.4 * R)]
+    return np.r_[x, np.zeros(int(.4 * R))] * (1 - quanto) + quanto * w / (np.abs(w).max() + 1e-9)
+def soffio(dur, forza_a=.012, coda=.5):
+    """La guarnizione che sfiata."""
+    T = np.arange(int(dur * R)) / R; return filtra(rg.normal(0, 1, len(T)), 2200, 9500) * np.minimum(T / forza_a, 1) * np.exp(-6.9 * T / coda) * .35
 S = {
-    # il ferro che entra tra le assi: colpo secco nel legno, un filo di metallo
-    "ferro": (-7, lambda: stanza(cassa_vuota(somma(.35, (0, reg("chop", .92), 1), (.004, reg("metalClick", .80, 900), .28), (0, reg("bookPlace3", .75, None, 900), .5)), LEGNO, .35), .10)),
-    # leva: l'asse geme, i chiodi cominciano a uscire
-    "leva_1": (-7, lambda: stanza(somma(.75, (0, reg("creak1", .80), 1), (.02, reg("doorOpen_1", .62, 90, 1500, .6), .30)), .12)),
-    "leva_2": (-7, lambda: stanza(somma(.80, (0, reg("creak3", .70), 1), (.16, reg("creak2", 1.18, None, None, .5), .55), (.02, reg("doorOpen_1", .70, 90, 1800, .6), .35)), .12)),
-    # cede: schianto di assi, chiodi che saltano, il coperchio che batte
-    "schianto": (-4, lambda: stanza(cassa_vuota(np.tanh(1.5 * somma(1.0, (0, reg("chop", .72), 1), (0, reg("doorClose_1", .86), .75), (.028, reg("chop", 1.15), .65), (.062, reg("chop", .95, 500), .45), (.02, reg("creak3", 1.7), .22), (.30, reg("bookPlace2", .62, None, 1400), .55), (.44, reg("bookPlace1", .70, None, 1600), .25))), LEGNO, .40), .18, .6)),
+    # la cassa armi. il ferro che si infila sotto la serratura: metallo contro metallo, corto
+    "ferro": (-7, lambda: stanza(cassa_vuota(somma(.40, (0, reg("metalClick", .62), .9), (.004, reg("metalPot3", .92, 500, None, .16), .55), (.022, reg("knifeSlice", .62, 900, 6000, .2), .40)), METALLO, .30), .10)),
+    # leva: l'acciaio che si tende e geme
+    "leva_1": (-7, lambda: stanza(lamiera(somma(.70, (0, reg("creak1", 1.12, 180), 1), (.03, reg("drawKnife2", .42, 250, 3200, .5), .35)), .55), .12)),
+    "leva_2": (-6, lambda: stanza(lamiera(somma(.80, (0, reg("creak3", .92, 150), 1), (.17, reg("creak2", 1.32, 200, None, .5), .60), (.02, reg("drawKnife3", .36, 200, 2600, .6), .40), (.20, reg("metalClick", .95, 600), .35), (.255, reg("metalClick", .82, 600), .45)), .60), .12)),
+    # cede: la serratura salta, la guarnizione sfiata, i quattro petali battono uno dopo l'altro
+    "schianto": (-3, lambda: stanza(cassa_vuota(np.tanh(1.7 * somma(1.15, (0, reg("metalPot1", .52, None, None, .62), 1), (.002, reg("metalPot3", .70, 700, None, .45), .60), (0, reg("chop", .52, None, 900), .65), (.006, reg("metalLatch", .66, 300), .75), (.030, reg("metalClick", .74, 500), .5), (.066, reg("metalClick", 1.05, 700), .35), (.012, soffio(.7), 1),
+        *[(q, reg("doorClose_%d" % (1 + i), 1.12 + .07 * i, 90, 2600, .22), k) for i, (q, k) in enumerate(((.20, .55), (.255, .45), (.29, .5), (.365, .7)))], *[(q + .006, reg("metalPot2", .70 + .06 * i, 300, 3800, .20), k) for i, (q, k) in enumerate(((.20, .28), (.255, .22), (.29, .25), (.365, .36)))])), METALLO, .35, .14), .15)),
     # ganci: scatto a molla di plastica dura con dentro il perno di metallo
     "gancio_1": (-3, lambda: stanza(forte(.30, (0, reg("metalLatch", 1.35, 700, None, .12), .8), (0, reg("bookPlace3", 1.9, 500), .8), (.055, reg("bookPlace1", 2.3, 800), .45)), .07, .3)),
     "gancio_2": (-3, lambda: stanza(forte(.30, (0, reg("metalLatch", 1.22, 700, None, .12), .8), (0, reg("bookPlace2", 1.8, 500), .8), (.060, reg("bookPlace3", 2.1, 800), .45)), .07, .3)),
