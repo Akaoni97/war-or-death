@@ -23,13 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 18:38 - Il menu GIOCA arriva nel launcher: prova della mappa corretta
-- **Chi**: Luca (controllo dei lavori) + Claude
-- **PR/commit**: PR da `claude/amazing-edison-mypmc6`
-- **Cosa e cambiato**: la build di `903b42c` (menu GIOCA) si era fermata su `prova_selezione_mappa`, quindi nel launcher c'era ancora il menu vecchio. La prova cercava DeathMatch sulla prima placca della radio: ora passa da GIOCA, come chi gioca. Il gioco non cambia
+### 2026-12-25 18:39 - Riparata la build ferma dopo il menu GIOCA
+- **Chi**: Claude di Nicholas
+- **PR/commit**: caricato su `main`
+- **Cosa e cambiato**: niente nel gioco. La prova della scelta mappa premeva il primo tasto della radio aspettandosi DeathMatch, che ora sta dentro GIOCA: falliva, e il menu nuovo di Morpheus non usciva nel launcher. Adesso la prova passa da GIOCA
 - **File/aree**: `prova-luca/tests/prova_selezione_mappa.gd`
-- **Test**: prove del menu, della radio, delle impostazioni, della carriera e della mappa OK in locale; tutte le altre nella build della PR
-- **Note/rischi**: dopo un merge su `main` conviene aspettare **Pubblica build** verde prima di scrivere "pubblicato"
+- **Test**: `prova_selezione_mappa` OK, dal tasto GIOCA fino alla partita e alla cooperativa
+- **Da provare**: niente
+- **Note/rischi**: dopo un merge su `main` guardare sempre che **Pubblica build** finisca verde
 
 ### 2026-12-25 18:12 - Menu GIOCA con le quattro modalita
 - **Chi**: Luca (richiesta e ok a pubblicare) + Morpheus

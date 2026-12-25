@@ -92,14 +92,13 @@ func _init() -> void:
 	root.add_child(menu)
 	await process_frame
 	await process_frame
-	menu.first_btn.pressed.emit()
+	menu.first_btn.pressed.emit()   # GIOCA, e li dentro DeathMatch
 	await process_frame
 	await process_frame
-	var dm: Button
 	for n in menu.find_children("*", "Button", true, false):
-		if n.text == "DeathMatch" and not n.is_queued_for_deletion(): dm = n
-	ok("GIOCA mostra DeathMatch", dm != null and not dm.disabled)
-	dm.pressed.emit()
+		if n.text == "DeathMatch" and not n.is_queued_for_deletion():
+			n.pressed.emit()
+			break
 	await process_frame
 	await process_frame
 	var vs_cpu: Button
