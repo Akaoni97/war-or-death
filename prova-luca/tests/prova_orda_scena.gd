@@ -38,8 +38,8 @@ func _run() -> void:
 	var libere: Array = Cpu.distances(b.board, [Vector2i(8, 6)] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c)); var viola := true; var stemmi := {}
 	for t: T in T.values():
 		var z := morto(t, libere[t]); var p := g.pieces[z.id] as PedinaMorto; stemmi[IconeMorti.di(z)] = true
-		viola = viola and p != null and p.razza == t and p.fig.mesh != null and p.colore().b > 0.7 and p.colore().r > p.colore().g and p.alone != null and p.fig.material_overlay != null
-	ok("undici razze, ognuna col suo corpo, tutte segnate di viola", viola and T.size() == 11); var inf := b._nuovo(T.VAGANTE, libere[12]); inf.era = 2; stemmi[IconeMorti.di(inf)] = true
+		viola = viola and p != null and p.razza == t and p.fig.mesh != null and p.colore().b > 0.7 and p.colore().r > p.colore().g and p.fig.material_overlay == null and p.ring.material_override.albedo_color.get_luminance() < 0.4 and p.ring.get_child_count() == 0
+	ok("undici razze, ognuna col suo corpo, tutte col cerchiolino viola e senza neon", viola and T.size() == 11); var inf := b._nuovo(T.VAGANTE, libere[12]); inf.era = 2; stemmi[IconeMorti.di(inf)] = true
 	ok("ognuna col suo stemma, e uno per chi era dei nostri", stemmi.size() == 12 and not stemmi.has(null)); g._nuovi()
 	ok("chi era dei nostri tiene la sua divisa", g.pieces[-1].infetto and g.pieces[-1].ruolo == 2)
 	ok("il cane sta a quattro zampe", g.pieces.any(func(p: Pedina) -> bool: return p is PedinaMorto and p.razza == T.CANE and p.ossa is ScheletroCane))

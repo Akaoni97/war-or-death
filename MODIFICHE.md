@@ -23,6 +23,18 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 13:37 - Zombie senza neon e versi nuovi (v0.83)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR da `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato** (richiesta di Luca, solo grafica e suoni: regole e numeri uguali):
+  - gli zombie non hanno piu il contorno acceso, la luce per terra e la pedana: resta un cerchiolino viola sottile. Nome e stemma restano. I boss passano dal rosa al viola, riconoscibili da corona e barra della vita
+  - il supermercato della Sopravvivenza ha colori piu spenti e luce fredda, con sangue secco, strisciate e sporco sul pavimento. In DeathMatch la mappa e uguale a prima
+  - i versi sintetizzati sono sostituiti da registrazioni vere: lamenti, rantoli, ringhio quando si accorgono di qualcuno, piedi trascinati a ogni passo, morsi, pasto, cadute, orda. Le razze grosse hanno una voce bassa
+- **File/aree**: `operatori/pedina_morto.gd`, `effetti/orda_vista.gd`, `effetti/notte_zombie.gd` e `effetti/versi_morti.gd` (nuovi), `partita/partita_{zombie,orda,ondate}.gd`, `interfaccia/icone_morti*`, `strumenti/icone_morti.py` (tre colori dei boss), `audio/effetti/morto_*` (nuovi)
+- **Test**: 71 prove del gioco OK, con `prova_versi_zombie` nuova e `prova_orda_scena` che ora controlla che il neon non ci sia; schermate guardate. Non provato: i suoni a orecchio
+- **Da provare**: i versi a orecchio, volumi compresi: qui l'audio non si sente
+- **Note/rischi**: la musica della modalita non e stata toccata, la chiede Luca a Nicholas. I modelli degli zombie si rifaranno piu avanti. Le fonti sono CC0; se Nicholas vuole nominarle anche nel gioco, vanno in `audio/crediti.gd` (occupato, non toccato)
+
 ### 2026-12-25 12:05 - Build di nuovo verde con l'online acceso, e due ritocchi (v0.82)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: su `main` da `claude/armi`

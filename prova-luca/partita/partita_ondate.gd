@@ -90,7 +90,7 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			if g != game: return
 			effetti.polvere(d, 1.4); effetti.onda(d + Vector3(0, 0.05, 0), OTTONE, 2.2, 0.8); rig.scossa(0.35); await _aspetta(0.7)
 		"horde":
-			_suona("zombie_orda", Vector3.INF, 2.0); rig.scossa(0.6); _avvisa("TROPPO RUMORE: entrano tutti, e non sono soli")
+			_suona("orda", Vector3.INF, 2.0); rig.scossa(0.6); _avvisa("TROPPO RUMORE: entrano tutti, e non sono soli")
 			if e.cell != BattagliaTattica.NESSUNA: effetti.onda(Mappa.at(e.cell), ROSSO, 3.0, 1.0)
 			orde.aggiorna(_bw()); await _aspetta(1.2)
 		"gadget": await _usa_gadget(e)

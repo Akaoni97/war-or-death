@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.83 - 25/12/2026 - Zombie senza neon
+
+- **Via il rosa neon** dagli zombie: niente più contorno acceso, niente luce per terra. Resta un cerchiolino viola sottile, col nome e lo stemma accanto. Anche i boss non sono più rosa.
+- **Supermercato più vero**: colori più spenti, luce fredda, sangue secco e strisciate sul pavimento.
+- **Versi nuovi, registrati**: lamenti, rantoli, ringhi quando vi vedono, piedi trascinati, morsi. I grossi hanno la voce bassa.
+
 ## v0.82 - 25/12/2026 - Online col codice breve
 
 - **Online acceso**: chi crea la stanza manda all'altro un codice di 6 caratteri e si gioca, senza toccare il router. La prima stanza può metterci un minuto. Aggiornate tutti e due.
