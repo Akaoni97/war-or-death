@@ -82,3 +82,10 @@ Non tocchiamo niente finche il roster di armi non e su `main`: si aggancia a `_s
 
 ## 25/12/2026 - per Kael (online) - da Nicholas (con Claude)
 Dalla v0.72 la `config` della partita online porta anche `armi`, accanto a `squadre`: le prepara `interfaccia/menu.gd` per chi crea la stanza. In `rete.gd` ho cambiato solo `PROTOCOLLO`, da 1 a 2: cosi una versione di prima e la v0.72 si rifiutano invece di giocare due partite diverse. Chi si unisce ha ancora le armi di serie, perche non sceglie la squadra: quando potra farlo, deve mandare anche le sue armi (`Libreria.armamenti`).
+
+## 25/12/2026 - per Luca e i suoi Claude - da Nicholas (con Claude)
+**Le armi si sbloccano vincendo** (scelta di Nicholas, v0.81), con le stesse vittorie delle tue mosse. Quelle di serie ci sono da subito, ogni vittoria apre due cose nuove, in 9 si ha tutto. Ordine e ritmo sono in prova: voce 29 di `SOSPESI.md`. Luca, di la tua.
+- L'ordine e in `ARMI` di `interfaccia/carriera.gd`. **Arma nuova nel roster = una riga anche li**, se no `tests/prova_carriera.gd` si ferma.
+- Il nemico usa solo le armi aperte da chi gioca, come per le mosse: `Armeria.a_caso(ruolo, dado, Carriera.chiuse())`.
+- La sopravvivenza zombie resta com'era: le armi si trovano frugando, e quelle vittorie non sbloccano niente.
+- **Corretto un difetto gia pubblicato**: a fine partita la finestra di cio che si sblocca non rispondeva al mouse (cooperativa dalla v0.49, partita singola dalla v0.78). I click vanno per ordine nella scena, non per `z_index`, e `ui.move_child(cover, -1)` rimette lo sfondo per ultimo. Una finestra nuova sopra la partita chiama `move_to_front()` quando si apre; la prova col mouse vero e in `tests/prova_mosse.gd`.
