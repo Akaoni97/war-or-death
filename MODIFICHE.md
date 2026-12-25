@@ -23,6 +23,18 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 13:40 - Il gioco non si blocca piu: memoria e cambi di scena (v0.83)
+- **Chi**: Luca (segnalazione: gioco e Godot inchiodati all'avvio) + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**:
+  - **memoria**: `interfaccia/anteprime_mappa.gd` teneva le foto delle mappe come testo (650 KB) e Godot ci spendeva 2 GB a ogni avvio. Ora sono JPG in `interfaccia/anteprime/`. Picco all'avvio: gioco pubblicato da 1321 a 370 MB, lanciato dal progetto da 2,3 GB a meno di 0,5, editor da 2,9 a 1 GB
+  - **cambi di scena**: entrando o uscendo da una partita le azioni a meta continuavano fuori dall'albero e davano SCRIPT ERROR. Lanciando il gioco da Godot il debugger si ferma li e la finestra non risponde piu. Ora la scena vecchia si butta subito: `Musica.cambia_scena(percorso)`
+  - **online**: chiudere il gioco appena aperta la stanza aspettava il router per 9 secondi, ora meno di 3; chiudere e riaprire la stanza di fretta non avvia piu due ricerche insieme
+- **File/aree**: `interfaccia/anteprime_mappa.gd` e `interfaccia/anteprime/`, `audio/musica.gd`, `partita/partita.gd` (`_cambia_mappa`), `online/rete.gd` (`_avvia_upnp`, `_lavoro_upnp`), `strumenti/anteprime_mappa.py`, `tests/prova_blocchi.gd` (nuova)
+- **Test**: 71 prove automatiche OK. La prova nuova prima dava 2575 MB e 147 errori, ora 290 MB e nessuno. Altre 21 partite su tutte le mappe, contro il computer, in cooperativa e zombie, lasciate a meta: nessun errore, nessun blocco, fotogramma peggiore 76 ms senza grafica
+- **Da provare**: Luca sul suo PC, da dove si era bloccato
+- **Note/rischi**: il blocco di Luca non e stato visto sul suo PC, solo riprodotte due cause che lo spiegano. NOT VERIFIED: Windows e scheda video vera
+
 ### 2026-12-25 12:05 - Build di nuovo verde con l'online acceso, e due ritocchi (v0.82)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: su `main` da `claude/armi`

@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.83 - 25/12/2026 - Basta blocchi
+
+- **Memoria**: aprire il gioco ne chiedeva oltre 1 GB, e più di 2 lanciandolo da Godot. Un PC con poca RAM si inchiodava. Ora ne usa molta meno.
+- **Cambio scena**: entrare o uscire da una partita a metà azione poteva bloccare la finestra a chi lancia il gioco da Godot.
+- **Online**: chiudere il gioco appena aperta la stanza ora è più rapido.
+
 ## v0.82 - 25/12/2026 - Online col codice breve
 
 - **Online acceso**: chi crea la stanza manda all'altro un codice di 6 caratteri e si gioca, senza toccare il router. La prima stanza può metterci un minuto. Aggiornate tutti e due.
