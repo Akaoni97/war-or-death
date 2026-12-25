@@ -15,6 +15,8 @@ var rompibili: Dictionary[Vector2i, Dictionary] = {}
 var cose: Dictionary[Vector2i, String] = {}
 ## Corsie: muri fatti di scaffali che si possono buttare giu, bordo -> {bordi: coppie di caselle, celle, nome, colpi}. Su piu bordi e sempre la stessa. Per tutto il resto sono muri.
 var corsie: Dictionary[Vector3i, Dictionary] = {}
+## Caselle dove piove: li niente prende fuoco. Vuoto = al coperto, o non piove.
+var pioggia: Dictionary[Vector2i, bool] = {}
 ## Quadri elettrici della mappa (vedi Quadri). Vuoto = luci fisse.
 var quadri: Array = []
 ## Chiave: cella in alto/sinistra del bordo, piu asse (0 = lato destro, 1 = lato basso).

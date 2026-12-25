@@ -57,7 +57,7 @@ func _run() -> void:
 	await tasto(KEY_B); await calm(); ok("B: ferita chiusa", a.sangue == 0)
 	# barile e barricata
 	b = await scena({1: Vector2i(7, 7), 2: Vector2i(9, 6), 6: Vector2i(8, 6), 3: Vector2i(5, 7)}, 2, Vector3(7, 0, 6)); a = b.units[2]; var barile := Vector2i(7, 5); ok("barile vicino", b.board.barili.has(barile)); await move(cell(barile)); ok("anteprima: " + g.info.text, "BARILE" in g.info.text); await snap("6_barile")
-	for k in 12: if b.board.barili.has(barile): a.ap = 2; a.has_shot = false; g._select(2); await click(cell(barile)); await calm()
+	for k in 12: if b.board.barili.has(barile): a.ap = 2; a.has_shot = false; g._select(2); await click(cell(barile)); await click(g.scelte[0].get_global_rect().get_center() if g._aperta() else cell(barile)); await calm()   # si sceglie FAI SALTARE
 	ok("barile esploso, modello via", not b.board.barili.has(barile) and not g.map.barili_vista[barile].visible and uguali()); await snap("7_dopo_il_barile"); g.start(true); ok("nuova partita: barile al suo posto, terreno pulito", g.map.barili_vista[barile].visible and g.terreno.cose.is_empty())
 	var da := Vector2i(-1, -1); var a2 := da; var tav := g.map.board as TavolaCarte
 	for y in 18: for x in 24: for d in Board.DIRS: if da.x < 0 and absi(x - 9) < 5 and not tav.varco(Vector2i(x, y), Vector2i(x, y) + d, 2).is_empty() and tav.varco(Vector2i(x, y), Vector2i(x, y) + d, 2).size() == 2: da = Vector2i(x, y); a2 = da + d
