@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 11:18 - Relay online acceso su Render
+- **Chi**: Nicholas + Kael (deploy Render fatto da Nicholas, gratis).
+- **PR/commit**: branch `kael/relay-render`.
+- **Cosa e cambiato**: il relay e acceso davvero: `RELAY_URL` punta a `wss://war-or-death.onrender.com`. Chi crea la stanza online riceve un codice breve di 6 caratteri da passare all'altro; entrambi si collegano in uscita al relay, niente port forwarding, niente porte sul router, CGNAT non blocca. Resta anche la strada diretta ENet: chi incolla il codice completo la prova per 4 secondi e passa da solo al relay se non entra. Nota Render gratis: dopo un po' di inattivita il relay dorme e la prima stanza puo metterci circa un minuto a svegliarlo.
+- **File/aree**: `prova-luca/online/rete.gd` (solo `RELAY_URL` e commento), `MODIFICHE.md`.
+- **Test**: health Render verificato live (`ok`, servizio `war-or-death-relay`); prove relay/online in locale prima del merge.
+- **Da provare**: Nicholas e Luca da due case: crea stanza, codice 6 caratteri, entra, pronti, avvia, in cooperativa e in DeathMatch; anche rientro dopo chiusura.
+- **Note/rischi**: prima stanza lenta se Render dorme; prova da due case MANUAL TEST REQUIRED.
+
 ### 2026-12-25 10:50 - Roster: tabella con i nuovi operatori ed equilibrio rimisurato
 - **Chi**: Claude per Nicholas.
 - **PR/commit**: branch `claude/armi`, unito su `main`.

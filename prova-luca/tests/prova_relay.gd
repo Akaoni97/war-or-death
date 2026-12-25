@@ -24,8 +24,8 @@ func _aspetta(condizione: Callable, secondi := 8.0) -> bool:
 
 func _init() -> void:
 	await process_frame
-	_check(ReteWar.RELAY_URL == "", "RELAY_URL deve restare vuoto finche Nicholas sceglie hosting")
-	_check(not ReteWar.new().relay_configurato(), "relay attivo senza URL")
+	_check(ReteWar.RELAY_URL == "wss://war-or-death.onrender.com", "RELAY_URL deve puntare al relay Render di Nicholas")
+	_check(ReteWar.new().relay_configurato(), "relay Render non risulta configurato")
 
 	var server_path := ProjectSettings.globalize_path("res://../relay/server.mjs")
 	OS.set_environment("PORT", "18788")

@@ -25,11 +25,9 @@ signal desync(seq: int)
 const PORTA := 27815
 const PROTOCOLLO := 7   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80)
 const ALFABETO := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-## Relay stanze: vuoto = disattivato. Dopo il deploy (Render gratis,
-## istruzioni in relay/README.md) diventa es.
-## "wss://war-or-death-relay.onrender.com" e il codice stanza passa a
-## 6 caratteri senza port forwarding.
-const RELAY_URL := ""
+## Relay stanze attivo su Render (deploy Nicholas 25/12/2026, gratis):
+## codice stanza 6 caratteri, niente port forwarding. Vuoto = disattivato.
+const RELAY_URL := "wss://war-or-death.onrender.com"
 const RELAY_FALLBACK_S := 4.0 ## ENet diretto prima, relay automatico dopo
 const RELAY_PEZZO := 40000 ## buste relay max 64 KB: i messaggi lunghi si spezzano
 
