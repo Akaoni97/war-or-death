@@ -14,6 +14,13 @@ Oggi il menu GIOCA risultava pubblicato ma la build era ferma, e due Claude hann
 - **"Pubblicato" si scrive solo quando Pubblica build su `main` e verde** e la release e uscita.
 - **Build ferma = prima una riga in `IN-CORSO.md`**, poi la correzione. Anche per due righe.
 
+## 25/12/2026 - per Nicholas, Morpheus, Incursione ed Estrazione - da Luca (con Claude): tiro variabile (v0.98)
+**Richiesta di Luca**: la probabilita di colpire dipende da quanto e grosso il riparo, dalla distanza, dalla luce e da dove sta chi spara. Si legge sul nemico prima di sparare. Tabella in `prova-luca/CARTE.md`, numeri in prova alla voce 44 di `SOSPESI.md`.
+- **Mappa o oggetto nuovo** (Incursione, Estrazione): ogni casella chiusa vuole il nome del modello (o `"terra"`) e una taglia in `COSE` di `prova-luca/carte/tiro.gd`. `tests/prova_tiro.gd` trova le mappe da sola e si ferma se manca. Regola in `AGENTS.md`, «Oggetto nuovo sulla mappa».
+- **Chi spara in un modo nuovo**: `Tiro.percento(tavola, da, a, arma, gittata)` nel proprio turno, `Tiro.al_volo` per guardia e torrette. Per l'arma `arma_in_mano(u)`, che negli zombie da quella trovata.
+- **Prove**: un tiro non e piu sempre al 75%. Chi ne ha bisogno sicuro usa `u.mira = true` (95) o legge `tiro_noto(...).chance`.
+- **Protocollo online 13**: il 12 resta a Morpheus, che quando esce prende il 14.
+
 ## 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): morti rifatti (v0.94)
 - **Fuori**: modelli nuovi per tutti i morti, sei Vaganti diversi, e dalla terza orda **Carrellista**, **Finto morto** e **Bruciato**. Vita, passo e morso degli undici di prima sono uguali, e col superstite finto la difficoltà pure. I numeri sono in prova: voce 42 di `SOSPESI.md`.
 - **Restano le scelte di Luca della v0.84**: cerchiolino viola e nome con lo stemma, niente contorno e niente neon. L'unica luce è il Bruciato, che è in fiamme davvero.

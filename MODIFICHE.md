@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 23:21 - Tiro variabile: riparo, distanza e luce decidono quanto si prende (v0.98)
+- **Chi**: Luca + Claude (chat meccaniche)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa cambia**: prima ogni colpo aveva la mira fissa dell'arma. Adesso conta quanto e grosso il riparo del bersaglio (cassetta 70%, riparo medio 55, grande 40, scoperto 90 con l'arma di serie), chi spara appoggiato a un riparo prende +10, a due passi si e al 90-95% e al limite della gittata fra 50 e 65%. Contano buio, fumo e altezza. Vale in DeathMatch, cooperativa e zombie, per guardia, reazione, torrette, barili e computer.
+- **Sullo schermo**: la percentuale su ogni nemico a tiro, i motivi col mouse sopra, e su una casella quanto lo prendi da li e quanto ti prende lui.
+- **File**: nuovi `prova-luca/carte/tiro.gd`, `interfaccia/percento_tiro.gd`, `tests/prova_tiro.gd`, `tests/prova_tiro_scena.gd`. Ritoccati quelli prenotati, piu `carte/arsenale.gd` (le armi trovate negli zombie ora usano la loro mira, prima quella dell'altra arma) e `mappe/mappa_ospedale.gd` e `mappa_trincee.gd` (il terreno ha un nome).
+- **Per il futuro** (Luca): ogni oggetto nuovo sulle mappe ha la sua taglia. Regola in `AGENTS.md`, e una prova si ferma se manca.
+- **Da decidere**: voce 44 di `SOSPESI.md`. Protocollo online 13: si gioca solo fra due copie aggiornate.
+
 ### 2026-12-25 22:57 - Le immagini vere di Torretta e Adrenalina (v0.97)
 - **Chi**: Nicholas (richiesta: "torretta e adrenalina falle pure!"), chieste da Luca nella v0.92 + Claude
 - **PR/commit**: branch `claude/armi`, caricato su `main`

@@ -329,6 +329,7 @@ func _capito() -> void:
 
 func _build_ui() -> void:
 	super()
+	over.draw.connect(PercentoTiro.disegna.bind(self))   # dopo tutto il resto: si legge sempre
 	for i in 3:
 		var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.pressed.connect(_tasto.bind(i)); b.draw.connect(_disegna_tasto.bind(i)); b.mouse_entered.connect(_spiega_tasto.bind(i)); b.mouse_exited.connect(_refresh)
 		for k in ["normal", "hover", "pressed", "disabled", "focus"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
@@ -360,7 +361,7 @@ func _disegna_tasto(i: int) -> void:
 
 func _spiega_tasto(i: int) -> void:
 	_ag().ui_hover(); info.visible = true
-	info.text = ["GUARDIA: 1 azione, al posto del tiro. Spari al primo nemico che ti entra in vista e a tiro (%d%%)" % (_scelto().mano_ferma(Carte.GUARDIA_PERCENTO) if _scelto() != null else Carte.GUARDIA_PERCENTO), "SOPPRIMI: 1 azione, al posto del tiro. Niente danni, il bersaglio avrà 1 azione in meno", "BENDA: 1 azione, chiude la ferita aperta"][i]
+	info.text = ["GUARDIA: 1 azione, al posto del tiro. Spari al primo nemico che ti entra in vista e a tiro (%d%%, meno se è al riparo)" % (_scelto().mano_ferma(Carte.GUARDIA_PERCENTO) if _scelto() != null else Carte.GUARDIA_PERCENTO), "SOPPRIMI: 1 azione, al posto del tiro. Niente danni, il bersaglio avrà 1 azione in meno", "BENDA: 1 azione, chiude la ferita aperta"][i]
 
 
 func _refresh() -> void:

@@ -5,6 +5,8 @@ extends CpuTelecamera
 
 const PAZIENZA := 12           # round senza vedere nessuno prima che chi difende si faccia avanti
 const AIUTA := 7               # con il nemico piu lontano di cosi, chi difende lascia il posto e va dove si combatte
+const TANTO := 1.0              # danno pieno alla mira di serie: di peggio non si cerca
+const VEDETTA := [0.05, 0.1, 0.4, 0.5, 0.6]   # quanto vale tenere d'occhio la strada da dietro un riparo, per taglia (Tiro.Riparo)
 const FRETTA := 0.2             # quanto pesa in piu ogni passo dal nemico per chi va addosso
 const POSTO_RAGGIO := 4        # quanto lontano dal centro della difesa puo stare un posto
 
@@ -106,8 +108,8 @@ func _conta_rischio(b: BattagliaTattica, nemici: Array[Unit]) -> void:
 		for p in da:
 			for y in range(-fr, fr + 1): for x in range(-fr, fr + 1):
 				var c := p + Vector2i(x, y)
-				if c == p or not b.board.a_gittata(p, c, sua.gittata) or suo.get(c, 0) >= sua.danno or not b.board.is_walkable(c) or not b.board.has_line_of_sight(p, c): continue
-				suo[c] = maxi(suo.get(c, 0), sua.coperto if b.board.is_covered(c, p) else sua.danno)
+				if c == p or not b.board.a_gittata(p, c, sua.gittata) or suo.get(c, 0.0) >= sua.danno * TANTO or not b.board.is_walkable(c) or not b.board.has_line_of_sight(p, c): continue
+				suo[c] = maxf(suo.get(c, 0.0), (sua.coperto if b.board.is_covered(c, p) else sua.danno) * Tiro.percento(b.board, p, c, sua, sua.gittata) / float(Battle.HIT_CHANCE))
 		for c in suo: _rischio[c] = _rischio.get(c, 0) + suo[c]
 
 
@@ -119,7 +121,7 @@ func _piazza_difesa(b: BattagliaTattica) -> void:
 	for c: Vector2i in passi:
 		if passi[c] > POSTO_RAGGIO: continue
 		var v: float = -0.35 * passi[c]
-		for s: Vector2i in davanti: if s != c and b.board.has_line_of_sight(c, s): v += 0.5 if b.board.is_covered(c, s) else 0.05
+		for s: Vector2i in davanti: if s != c and b.board.has_line_of_sight(c, s): v += VEDETTA[Tiro.riparo(b.board, c, s)]
 		voti[c] = v
 	for u in b.living(team):
 		var meglio := -INF; var dove := perno[0]
@@ -189,7 +191,7 @@ func _mestiere(b: BattagliaTattica, u: UnitaCarte, c: Vector2i, foes: Array[Unit
 	for f in foes:
 		if not b.board.a_gittata(c, f.cell, u.gittata()): continue
 		if not u.has_shot and b.board.has_line_of_sight(c, f.cell):
-			semplice = maxf(semplice, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, mia.mira)); var p := _tiro(b, u, f)
+			semplice = maxf(semplice, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, Tiro.percento(b.board, c, f.cell, mia, u.gittata()))); var p := _tiro(b, u, f)
 			if not p.is_empty(): vero = maxf(vero, _shot(p.damage, f, p.chance))
 		if not u.accoltellato and b._accanto(c, f.cell): vero = maxf(vero, _shot(Coltello.pieno(u, f), f) * 100.0 / Battle.HIT_CHANCE)
 	u.cell = qui; return (vero - semplice) * 0.9

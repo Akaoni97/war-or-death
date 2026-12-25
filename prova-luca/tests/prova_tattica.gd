@@ -64,7 +64,7 @@ func _guardia() -> void:
 		if sd == 0: ok("guardia: 1 azione e niente tiro", un(b, 1).ap == 1 and un(b, 1).has_shot and un(b, 1).guardia)
 		passa(b); var ev := muovi(b, 6, Vector2i(9, 5)); spari += di(ev, "shot").size(); colpi += di(ev, "shot").filter(func(e: Dictionary) -> bool: return e.hit).size()
 		if sd == 0: ok("spara una volta sola", not un(b, 1).guardia and di(muovi(b, 6, Vector2i(9, 6)), "shot").is_empty())
-	ok("spara al primo che spunta, sempre: %d su 200" % spari, spari == 200); ok("colpisce circa la meta: %d" % colpi, colpi in range(75, 126))
+	ok("spara al primo che spunta, sempre: %d su 200" % spari, spari == 200); ok("a due passi colpisce circa il %d%%: %d su 200" % [Carte.GUARDIA_PERCENTO + Tiro.AL_VOLO_VICINO, colpi], absi(colpi - 2 * (Carte.GUARDIA_PERCENTO + Tiro.AL_VOLO_VICINO)) <= 25)
 	var b := campo({1: Vector2i(5, 5), 6: Vector2i(8, 5)}); b.apply({type = "guard", unit = 1}); passa(b); ok("chi era gia sotto tiro non la fa scattare", di(muovi(b, 6, Vector2i(9, 5)), "shot").is_empty()); passa(b); ok("finisce al proprio turno", not un(b, 1).guardia and not un(b, 1).has_shot)
 	b = campo({1: Vector2i(5, 5)}); un(b, 1).has_shot = true; ok("dopo aver sparato non si fa la guardia", b.apply({type = "guard", unit = 1}).is_empty())
 
@@ -156,9 +156,9 @@ func _computer() -> void:
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		giri += b.round_number
 	print("16 partite, round medi %.1f\n%s" % [giri / 16.0, usi]); ok("stati sempre sensati", peggio == 0)
-	# in una trappola il computer finisce circa una volta ogni 13 partite: si gioca finche succede
+	# in una trappola il computer finisce circa una volta ogni 25 partite (misurato con la v0.98): si gioca finche succede
 	var altre := 0
-	while not usi.has("evento trap") and altre < 64:
+	while not usi.has("evento trap") and altre < 160:
 		var b: BattagliaTattica = P.crea(TavolaCarte.da(m.board), 600 + altre); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; altre += 1; var k := 0
 		while not b.is_over and k < 6000 and not usi.has("evento trap"):
 			k += 1; for ev in b.apply(ai[b.current_team].choose(b)): if ev.type == "trap": usi["evento trap"] = 1

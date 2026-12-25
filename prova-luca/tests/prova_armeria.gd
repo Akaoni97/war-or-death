@@ -19,6 +19,11 @@ func duello(ruolo: int, arma: String, lontano: int, riparo := false) -> Battagli
 	b.units[0].armamento = arma; b.units[0].ap = 2; b.units[0].has_shot = false; b._visible[0][5] = true; return b
 
 
+## Il tiro all'ultima casella della gittata, dove tutte le armi finiscono fra 50 e 65 (carte/tiro.gd). Dietro una cassetta la distanza pesa meta.
+func in_fondo(mira: int, cassetta := false) -> int:
+	var cala := mira + 15 - clampi(mira - 15, 50, 65); return mira - 5 - snappedi(roundi(cala * 0.5), 5) if cassetta else mira + 15 - cala
+
+
 func _init() -> void:
 	await process_frame
 	Libreria.file = "user://prova_armeria.cfg"; Mappa.file = "user://prova_armeria_mappa.cfg"
@@ -50,7 +55,7 @@ func _init() -> void:
 		var b := duello(r, n, a.gittata); var u: UnitaCarte = b.units[0]; var t: Unit = b.units[5]; var p := b.preview_shot(u, t)
 		var q := duello(r, n, a.gittata, true); var p2 := q.preview_shot(q.units[0], q.units[5])
 		var l := duello(r, n, a.gittata + 1)
-		ok("%s: %d%%, danno %d, dietro un riparo %d, fino a %d caselle" % [n, a.mira, a.danno, a.coperto, a.gittata], p.get("chance") == a.mira and p.get("damage") == a.danno and p2.get("chance") == a.mira and p2.get("damage") == a.coperto and l.preview_shot(l.units[0], l.units[5]).is_empty() and u.passo() == maxi(1, Unit.MOVE[r] + a.passo))
+		ok("%s: %d%%, danno %d, dietro un riparo %d, fino a %d caselle" % [n, a.mira, a.danno, a.coperto, a.gittata], p.get("chance") == in_fondo(a.mira) and p.get("damage") == a.danno and p2.get("chance") == in_fondo(a.mira, true) and p2.get("damage") == a.coperto and l.preview_shot(l.units[0], l.units[5]).is_empty() and u.passo() == maxi(1, Unit.MOVE[r] + a.passo))
 		u.cell = Vector2i(14, 12); u.ap = 1; ok("%s: %d caselle a movimento" % [n, u.passo()], b.reachable(u).keys().map(func(x: Vector2i) -> int: return absi(x.x - 14) + absi(x.y - 12)).max() == u.passo())
 		var e := duello(r, n, a.gittata); var ev: Array[Dictionary] = e.apply({type = "shoot", unit = 0, target = 5}); var spari := ev.filter(func(x: Dictionary) -> bool: return x.type == "shot")
 		ok("%s: %s" % [n, "non la sente nessuno" if a.muta else "fa rumore"], spari.size() == 1 and e.allarme == (0 if a.muta else Allarme.SPARO))
@@ -60,8 +65,8 @@ func _init() -> void:
 	for w: Array in [["mastino", R.ASSAULT, 6, 75, 3, 2], ["talpa", R.ENGINEER, 6, 90, 4, 2], ["civetta", R.SNIPER, 10, 75, 3, 2], ["nibbio", R.SNIPER, 10, 75, 3, 2], ["locusta", R.ASSAULT, 6, 95, 3, 2]]:
 		var d := duello(w[1], w[0], w[2]); var du: UnitaCarte = d.units[0]; du.arma = 1; var dp := d.preview_shot(du, d.units[5]); var dr := duello(w[1], w[0], w[2], true); (dr.units[0] as UnitaCarte).arma = 1; var rp := dr.preview_shot(dr.units[0], dr.units[5])
 		d.apply({type = "shoot", unit = 0, target = 5})
-		ok("arma speciale con %s sulle spalle: %d%%, danno %d e %d, %d caselle, si sente; poi torna la sua" % [w[0], w[3], w[4], w[5], w[2]], dp.get("chance") == w[3] and dp.get("damage") == w[4] and rp.get("damage") == w[5] and d.allarme == Allarme.SPARO and du.arma == 0 and du.imbracciata() == Armeria.ARMI[w[0]])
-	for n: String in nomi: var z := duello(Armeria.ARMI[n].chi[0], n, 2); if z.bersagli(z.units[0], Carte.Id.MIRA).is_empty() != (Armeria.ARMI[n].mira >= Carte.MIRA_PERCENTO): ok("MIRA STABILE si gioca solo se serve: " + n, false)
+		ok("arma speciale con %s sulle spalle: %d%%, danno %d e %d, %d caselle, si sente; poi torna la sua" % [w[0], w[3], w[4], w[5], w[2]], dp.get("chance") == in_fondo(w[3]) and dp.get("damage") == w[4] and rp.get("damage") == w[5] and d.allarme == Allarme.SPARO and du.arma == 0 and du.imbracciata() == Armeria.ARMI[w[0]])
+	for n: String in nomi: var z := duello(Armeria.ARMI[n].chi[0], n, 2); if z.bersagli(z.units[0], Carte.Id.MIRA).is_empty(): ok("MIRA STABILE serve con ogni arma, da quando il riparo toglie mira: " + n, false)
 	# il computer gioca con qualunque arma
 	var m2 := Mappa.new(); m2.build_rules(); var finite := 0
 	for k in 4:

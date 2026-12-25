@@ -104,13 +104,20 @@ func in_uso(u: Unit) -> Dictionary: return Arsenale.voce(fianco[u.id].quale) if 
 func senza_seconda(_u: UnitaCarte) -> String: return "Nessuna seconda arma"   # scritto nello zaino
 func carica(u: Unit) -> int: return fianco[u.id].colpi if not in_uso(u).is_empty() else colpi.get(u.id, 0)
 func gittata(u: Unit) -> int: var a := in_uso(u); return a.gittata if not a.is_empty() else u.gittata()
+func arma_in_mano(u: Unit) -> Dictionary: var a := in_uso(u); return u.imbracciata() if a.is_empty() else a
 
 
 func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	if unit == null or not ha_colpi(unit as UnitaCarte): return {}
 	var p := super(unit, target); var a := in_uso(unit)
 	if p.is_empty() or (not a.is_empty() and not board.a_gittata(unit.cell, target.cell, a.gittata)): return {}
-	p.chance = maxi(5, p.chance - meno_mira(unit)); return p
+	p.chance = maxi(Tiro.MINIMO, p.chance - meno_mira(unit)); return p
+
+
+func motivi_tiro(u: Unit, t: Unit) -> Array:
+	var out := super(u, t); if meno_mira(u) > 0: out.append(["MANO CHE TREMA", -meno_mira(u)])
+	return out
+func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return maxi(Tiro.MINIMO, super(u, da, t) - meno_mira(u))
 
 
 func _danno(u: UnitaCarte, pieno: bool) -> int: var a := in_uso(u); return super(u, pieno) if a.is_empty() else (a.danno if pieno else a.coperto)

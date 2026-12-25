@@ -317,8 +317,13 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	var u := unit as UnitaCarte
 	var riparo := board.is_covered(target.cell, u.cell) and not u.perforante
 	p.incrociato = riparo and _incrociato(u, target as UnitaCarte)
+	if p.incrociato and not u.mira: p.chance = Tiro.percento(board, u.cell, target.cell, arma_in_mano(u), gittata(u), true)   # preso ai fianchi, il riparo non lo copre
 	p.pieno = not riparo or p.incrociato; p.spalle = Passante.alle_spalle(self, u, target) > 0
 	p.damage = _danno(u, p.pieno) + Passante.alle_spalle(self, u, target); return p
+
+
+func motivi_tiro(u: Unit, t: Unit) -> Array:
+	return super(u, t) if (u as UnitaCarte).mira or not tiro_noto(u, t).get("incrociato", false) else Tiro.motivi(board, u.cell, t.cell, arma_in_mano(u), gittata(u), true)
 
 
 ## Il nemico dietro che questo tiro trapasserebbe, se chi spara lo vede. Per l'anteprima e per la CPU.
@@ -376,7 +381,7 @@ func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], perc
 	var pieno := not board.is_covered(t.cell, g.cell); var x := Passante.secondo(self, g, t) if pieno and t.giubbotto < 1 else null
 	var danno := _danno(g, pieno) + Passante.alle_spalle(self, g, t); var spalle := Passante.alle_spalle(self, g, t) > 0; g.arma = maxi(0, g.arma - 1)
 	if t.giubbotto > 0: danno = DAMAGE_COVERED
-	var hit := _rng.randi_range(1, 100) <= g.mano_ferma(percento); var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
+	var hit := _rng.randi_range(1, 100) <= Tiro.al_volo(board, g.cell, t.cell, g.mano_ferma(percento), gittata(g)); var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
 	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, spalle = spalle, seen_by = [0, 1]}); ev[-1][modo] = true; ev[-1].muto = muto
 	var dopo := ev.size()
 	if t.is_alive(): _ferisce(t, danno, ev, dopo)
@@ -430,7 +435,11 @@ func _cede(o: Dictionary, da: Vector2i, giu: bool) -> Dictionary:
 ## Come preview_shot, per un barile.
 func tiro_barile(u: UnitaCarte, c: Vector2i) -> Dictionary:
 	if not _puo(u) or u.has_shot or not board.barili.has(c) or not _a_tiro(u, c): return {}
-	return {chance = Carte.MIRA_PERCENTO if u.mira else int(u.imbracciata().mira), damage = Carte.BARILE_DANNO}
+	return {chance = _mira_cosa(u, c), damage = Carte.BARILE_DANNO}
+
+
+## Quanto prende una cosa ferma: barili, benzina, telecamere, torrette.
+func _mira_cosa(u: UnitaCarte, c: Vector2i) -> int: return maxi(Tiro.cosa(board, u, c), Carte.MIRA_PERCENTO if u.mira else 0)
 
 
 func _spara_barile(u: UnitaCarte, to: Variant) -> Array[Dictionary]:

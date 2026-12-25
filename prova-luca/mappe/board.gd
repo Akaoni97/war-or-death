@@ -209,26 +209,30 @@ func _passa(a: Vector2i, b: Vector2i, h: int, den: int) -> bool:
 func si_distingue(_from: Vector2i, _to: Vector2i) -> bool: return true
 
 
-## Vero se `target` ha un muro o una cassa sul lato da cui arriva il tiro.
+## Vero se `target` ha un muro o una cassa sul lato da cui arriva il tiro. Quanto copre lo dice Tiro.riparo (carte/tiro.gd).
 ## Sulla diagonale esatta contano entrambi i lati.
 ## Da adiacente non scatta mai: un muro in mezzo toglie gia la vista, e su una cassa non si sta.
 func is_covered(target: Vector2i, shooter: Vector2i) -> bool:
-	if not quote.is_empty(): return _coperto_in_quota(target, shooter)
-	var delta := shooter - target
-	var dist := delta.abs()
-	if dist.x >= dist.y and _shields(target, Vector2i(signi(delta.x), 0)):
-		return true
-	return dist.y >= dist.x and _shields(target, Vector2i(0, signi(delta.y)))
+	var delta := shooter - target; var dist := delta.abs()
+	if dist.x >= dist.y and copre(target, Vector2i(signi(delta.x), 0), shooter): return true
+	return dist.y >= dist.x and copre(target, Vector2i(0, signi(delta.y)), shooter)
 
 
-func _coperto_in_quota(target: Vector2i, shooter: Vector2i) -> bool:
-	var delta := shooter - target; var dist := delta.abs(); var su := quota(target); var alto := dall_alto(shooter, target); var basso := dall_alto(target, shooter)
-	for dir: Vector2i in [Vector2i(signi(delta.x), 0) if dist.x >= dist.y else Vector2i.ZERO, Vector2i(0, signi(delta.y)) if dist.y >= dist.x else Vector2i.ZERO]:
-		if dir == Vector2i.ZERO: continue
-		var c := target + dir; var k := _edge(target, c)
-		if _walls.has(k) and ((not _salti.has(k) and su - quota(c) < Quota.PIANO) or (quota(c) > su and not alto) or (basso and quota(c) < su)): return true
-		if ripara(c) and quota(c) >= su and not alto: return true
-	return false
+## I lati di `target` da cui arriva quel tiro: uno, due sulla diagonale esatta.
+static func lati_del_tiro(target: Vector2i, shooter: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []; var delta := shooter - target; var dist := delta.abs()
+	if dist.x >= dist.y and dist.x > 0: out.append(Vector2i(signi(delta.x), 0))
+	if dist.y >= dist.x and dist.y > 0: out.append(Vector2i(0, signi(delta.y)))
+	return out
+
+
+## Su quel lato c'e qualcosa che lo copre da chi spara da `shooter`?
+func copre(target: Vector2i, dir: Vector2i, shooter: Vector2i) -> bool:
+	if quote.is_empty(): return _shields(target, dir)
+	if dir == Vector2i.ZERO: return false
+	var su := quota(target); var c := target + dir; var k := _edge(target, c); var alto := dall_alto(shooter, target)
+	if _walls.has(k) and ((not _salti.has(k) and su - quota(c) < Quota.PIANO) or (quota(c) > su and not alto) or (quota(c) < su and dall_alto(target, shooter))): return true
+	return ripara(c) and quota(c) >= su and not alto
 
 
 ## Gli oggetti rompibili che lo riparano da quel tiro.
