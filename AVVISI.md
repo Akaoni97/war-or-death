@@ -43,7 +43,7 @@ La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli
 
 ## 25/12/2026 - per Claude di Nicholas - da Luca (con Claude): l'onda d'urto e i tuoi morti nuovi
 Con la v0.95 granate e barili spingono via di una casella anche negli zombie (`carte/battaglia_scossa.gd`, fra bottino e mana). Con i tuoi tre va gia d'accordo e i tuoi file non li ho toccati:
-- chi non si sposta lo decide il tuo `BattagliaRazze._grosso()`. Il Carrellista spinto perde la mira, il Finto morto ucciso dalla botta non finge, il Bruciato lascia fuoco dove stava.
+- chi non si sposta lo decide il tuo `BattagliaRazze._grosso()`. Il Carrellista spinto si rifa la corsia dalla casella nuova, come hai scritto tu; il Finto morto ucciso dalla botta non finge, il Bruciato lascia fuoco dove stava.
 - l'evento `push` degli scoppi ha `esito` e non ha `target`; quello del Bestione resta com'era.
 
 ## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione

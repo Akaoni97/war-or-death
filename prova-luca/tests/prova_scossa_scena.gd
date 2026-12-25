@@ -55,5 +55,5 @@ func _run() -> void:
 	b.units[0].mano = [Carte.Id.GRANATA] as Array[int]; g._refresh(); g._scegli_carta(0); g.hover = c; g._refresh(); ok("la freccia dice che sbatte", g.spinte.size() == 1 and g.spinte[0].esito.danno == Urto.CONTRO); await g._click(c); ok("sbatte sul cane: resta li, e lo si legge", z.cell == via[0] and uguali() and "UNO ADDOSSO ALL'ALTRO" in scritte)
 	# il carrellista che aveva preso la mira
 	campo(); z = morto(T.CARRELLISTA, via[0]); z.carica = Vector2i(-1, 0); g._allinea(); var p := g.pieces[z.id] as PedinaRazza; ok("il carrellista prende la mira", p.umore == PedinaRazza.Umore.MIRA)
-	b.units[0].mano = [Carte.Id.GRANATA] as Array[int]; g._refresh(); g._scegli_carta(0); await g._click(c); ok("spinto via la perde, anche a vederlo", z.cell != via[0] and p.umore == PedinaRazza.Umore.NORMALE and uguali())
+	b.units[0].mano = [Carte.Id.GRANATA] as Array[int]; g._refresh(); g._scegli_carta(0); await g._click(c); ok("spinto via la tiene, dalla casella nuova", z.cell != via[0] and p.cell == z.cell and p.umore == PedinaRazza.Umore.MIRA and g._br().corsia_di(z) == b.rincorsa(z.cell, z.carica) and uguali())
 	print("ERRORI: ", bad); quit(1 if bad else 0)

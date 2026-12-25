@@ -9,7 +9,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Bestione e boss** non si spostano: ci si sbatte contro.
 - Prima di lanciare, una freccia mostra dove finisce chi vedi.
 
-Vale anche per la super mossa GRANATA. Il **Carrellista** spinto via perde la mira. Chi vola sull'acido si brucia, chi finisce sull'uscita è salvo. Il Gonfio che scoppia fa male ma non spinge.
+Vale anche per la super mossa GRANATA. Il **Carrellista** spinto via tiene la mira e parte da dove è finito. Chi vola sull'acido si brucia, chi finisce sull'uscita è salvo. Il Gonfio che scoppia fa male ma non spinge.
 
 ## v0.94 - 25/12/2026 - Morti rifatti, e tre nuovi
 

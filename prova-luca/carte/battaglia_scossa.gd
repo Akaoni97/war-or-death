@@ -1,7 +1,7 @@
 class_name BattagliaScossa
 extends BattagliaBottino
 ## L'ONDA D'URTO nella Sopravvivenza zombie (Luca, 25/12/2026): granate e barili spingono di una casella chi resta in piedi, vivi e morti.
-## Le regole e i numeri sono quelli del DeathMatch (Urto). In piu: i grossi non si spostano (BattagliaRazze._grosso), il cane robot conta come uno in mezzo, il carrellista spostato perde la mira.
+## Le regole e i numeri sono quelli del DeathMatch (Urto). In piu: i grossi non si spostano (BattagliaRazze._grosso), il cane robot conta come uno in mezzo. Il carrellista che ha preso la mira riparte dalla casella nuova.
 ## Lo scoppio del gonfio non passa di qui (BattagliaOrda._fa_bum): fa male ma non spinge.
 ## Evento: push {unit, from, to, esito, contro}, come in BattagliaFisica. Il push del bestione ha `target` e non ha `esito`.
 ## hurt porta `urto` = l'esito della spinta.
@@ -39,8 +39,7 @@ func _sbalza(x: UnitaCarte, centro: Vector2i, ev: Array[Dictionary]) -> void:
 	var da := x.cell; var vola: bool = p.esito in ["libero", "cade"]; var visto := _chi_vede(x)
 	ev.append({type = "push", unit = x.id, from = da, to = p.to if vola else da, esito = p.esito, contro = p.get("contro", NONE), seen_by = visto})
 	if vola:
-		x.cell = p.to; x.guardia = false; x.reazione = 0; x.attorno = false; if x is UnitaZombie: (x as UnitaZombie).carica = Vector2i.ZERO
-		var vista := _refresh_sight()
+		x.cell = p.to; x.guardia = false; x.reazione = 0; x.attorno = false; var vista := _refresh_sight()
 		for t in _chi_vede(x): if t not in visto: visto.append(t)
 		ev.append_array(vista)
 	if p.danno > 0: _contuso(x, p.danno, p.esito, ev)

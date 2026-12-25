@@ -50,11 +50,11 @@ func _grossi() -> void:
 		ok("%s %s" % [z.nome(), "resta dov'e" if fermo else "vola"], fermo == (z.boss() or t == T.BESTIONE) and (z.cell == EST) == fermo and spinta(ev, z).is_empty() == fermo and z.hp < 30)
 
 
-## I tre di Nicholas: il carrellista perde la mira solo se si sposta, il finto morto sbattuto non finge, il bruciato lascia fuoco dove stava.
+## I tre di Nicholas: il carrellista si rifa la corsia dalla casella nuova, il finto morto sbattuto non finge, il bruciato lascia fuoco dove stava.
 func _nuovi() -> void:
 	var muro := func(t: TavolaZombie) -> void: t.add_wall(EST, Vector2i(12, 9))
-	var b := campo(); var z := morto(b, T.CARRELLISTA, EST); z.carica = Vector2i(-1, 0); bum(b); ok("il carrellista spinto perde la mira", z.cell == Vector2i(12, 9) and z.carica == Vector2i.ZERO and b.corsia_di(z).is_empty())
-	b = campo(muro); z = morto(b, T.CARRELLISTA, EST); z.carica = Vector2i(-1, 0); bum(b); ok("se il muro lo tiene li, no", z.cell == EST and z.carica == Vector2i(-1, 0))
+	var b := campo(); var z := morto(b, T.CARRELLISTA, EST); z.carica = Vector2i(-1, 0); bum(b); ok("il carrellista spinto tiene la mira e riparte dalla casella nuova", z.cell == Vector2i(12, 9) and z.carica == Vector2i(-1, 0) and b.corsia_di(z).size() > 0 and b.corsia_di(z)[0] == EST)
+	b = campo(muro); z = morto(b, T.CARRELLISTA, EST); z.carica = Vector2i(-1, 0); bum(b); ok("se il muro lo tiene li non cambia niente", z.cell == EST and z.carica == Vector2i(-1, 0))
 	b = campo(muro); z = morto(b, T.FINTO, EST, Carte.GRANATA_DANNO + Urto.CONTRO); bum(b); ok("il finto morto ucciso dalla botta non finge", not z.is_alive() and not z.finge and z.finito)
 	b = campo(muro); z = morto(b, T.FINTO, EST); bum(b); ok("se resta vivo potra fingere ancora", z.is_alive() and not z.finito)
 	b = campo(); z = morto(b, T.BRUCIATO, EST); var ev := bum(b); ok("il bruciato lascia fuoco dove stava", b._tav().fuoco.has(EST) and di(ev, "trail").size() == 1 and z.cell == Vector2i(12, 9))
