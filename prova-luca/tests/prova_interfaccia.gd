@@ -35,6 +35,8 @@ func _run() -> void:
 		ok("barra turno: tocca al secondo operatore", dt.mio and dt.corrente == 1 and dt.coda.size() == Battle.IN_SQUADRA and dt.coda[1].stato == "corrente" and dt.chi != "")
 		g.battle.units[0].ap = 0; ok("coda: chi ha finito e segnato fatto", g._dati_turno().coda[0].stato == "fatto"); g.battle.units[0].ap = Unit.MAX_AP
 		ok("ECG: sano stabile, ferito veloce, morto zero", Stile.bpm(6, 6) < 80 and Stile.bpm(1, 6) > 120 and Stile.bpm(0, 6) == 0 and Stile.ecg_y(0.375) < -0.8)
+		ok("ECG reattivo: picco al colpo, morto resta zero", Stile.bpm(6, 6, 1.0) > Stile.bpm(6, 6) + 40 and Stile.bpm(0, 6, 1.0) == 0 and Stile.bpm(6, 6, 0.5) > Stile.bpm(6, 6))
+		ok("ECG fluido: striscia separata su ogni placca", g.ecg_strips.size() == Battle.IN_SQUADRA and g.ecg_strips.all(func(c: Control) -> bool: return c.get_parent() in g.cards))
 		ok("placca: esaurito segnato", g._scheda(g.battle.units[1]).finito == false)
 		ok("round massimi giusti", g.round_max == (BattagliaCarte.ROUND_MASSIMI if carte else Battle.MAX_ROUNDS))
 		ok("FINE TURNO non pulsa finche ci sono azioni", not g._finito())
