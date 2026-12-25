@@ -38,6 +38,7 @@ var impostazioni := Impostazioni.new()
 var decisivo := ColpoDecisivo.new()
 var cronaca := Cronaca.new()
 var squadre: Array = []         # ruoli delle due squadre, posto per posto (Libreria)
+var armi: Array = []            # e con quale arma ognuno, stesso ordine (carte/armeria.gd)
 var scelta_squadra := SelezioneSquadra.new()
 var scelta_avversario := SelezioneAvversario.new()
 var sangue := Sangue.new()
@@ -84,11 +85,15 @@ func start(vs_cpu: bool) -> void:
 	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
 	game += 1; _botta.clear(); _momenti.clear(); _in_caduta.clear(); effetti.pulisci(); sangue.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
-	pieces.clear(); squadre = _online_squadre(); battle = make_battle(map.board, _online_seme(), map.partenze, squadre); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = _online_viewer()
+	pieces.clear(); squadre = _online_squadre(); armi = _online_armi(); battle = make_battle(map.board, _online_seme(), map.partenze, squadre); _arma_tutti(); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = _online_viewer()
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
-		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); pieces.append(p)
+		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); pieces.append(p)
+	_ag().armi.carica(pieces.map(func(p: Pedina) -> String: return p.voce.suono))
 	busy = false; _autore = -1; _show_side(true); _select_next()
+
+## Ognuno con l'arma scelta. Da rifare ogni volta che nasce una battaglia nuova.
+func _arma_tutti() -> void: for u in battle.units: u.armamento = armi[Battle.lato(u.id)][Battle.posto(u.id)]
 
 # --- comandi
 
@@ -209,6 +214,11 @@ func _online_squadre() -> Array:
 			out.append(ruoli)
 		if out.size() == 2: return out
 	return Libreria.squadre()
+## Online le armi le decide chi crea la stanza, insieme alle squadre: devono essere le stesse sui due computer.
+func _online_armi() -> Array:
+	if not _online(): return Libreria.armamenti(squadre)
+	var v: Array = _online_config().get("armi", []); if v.size() != 2: v = [[], []]
+	return range(2).map(func(t: int) -> Array: return range(squadre[t].size()).map(func(i: int) -> String: return str(v[t][i]) if i < v[t].size() and Armeria.puo(squadre[t][i], str(v[t][i])) else ""))
 func _online_tocca_a_me() -> bool: return true ## coop lo restringe
 func _online_collega() -> void:
 	var rete := _rete()
@@ -278,7 +288,7 @@ func _online_hash() -> int:
 	var pezzi: Array[String] = [str(battle.current_team), str(battle.round_number), str(battle.winner)]
 	for u in battle.units:
 		var x := u as UnitaCarte
-		pezzi.append("%d:%d:%d,%d:%d:%d:%d:%s:%d:%d:%d:%d:%d" % [u.id, u.team, u.cell.x, u.cell.y, u.hp, u.ap, int(u.has_shot), ",".join(PackedStringArray(x.mano.map(func(c: int) -> String: return str(c)))) if x != null else "", x.scudo if x != null else 0, x.dardi if x != null else 0, x.sangue if x != null else 0, x.a_terra if x != null else 0, x.arma if x != null else 0])
+		pezzi.append("%d:%d:%d,%d:%d:%d:%d:%s:%d:%d:%d:%d:%d:%s" % [u.id, u.team, u.cell.x, u.cell.y, u.hp, u.ap, int(u.has_shot), ",".join(PackedStringArray(x.mano.map(func(c: int) -> String: return str(c)))) if x != null else "", x.scudo if x != null else 0, x.dardi if x != null else 0, x.sangue if x != null else 0, x.a_terra if x != null else 0, x.arma if x != null else 0, u.armamento])
 	return ("|".join(pezzi)).hash()
 func _online_connessione(connesso: bool) -> void:
 	if not _online(): return
@@ -424,14 +434,21 @@ func _commenta(id: int) -> void:
 	elif _autore >= 0 and Battle.lato(_autore) == viewer and _parla("giu", _autore): _parla("bravo", _vicino(pieces[_autore].position, viewer, _autore))
 
 ## Dopo ogni attacco si cambia il caricatore. Solo scena: i colpi non si contano e nessuno aspetta.
-func _ricarica(id: int, arma: String) -> void:
+func _ricarica(id: int) -> void:
 	var p := pieces[id]; if not p.visible or p.hp <= 0: return
-	var mio := Battle.lato(id) == viewer; _ag().armi.ricarica(arma, p.position, rig.goal, mio); p.ricarica(arma)
+	var mio := Battle.lato(id) == viewer; _ag().armi.ricarica(p.suono(), p.position, rig.goal, mio); p.ricarica()
 	if mio: _parla("ricarica", id)
 
 ## Ha sparato con l'arma speciale? Lo sa partita_tattica.gd.
 func _speciale(_id: int) -> bool: return false
-func _voce_arma(e: Dictionary, ruolo: int, a: Pedina, si_vede: bool, n: int) -> void: _ag().sparo(ruolo, a.position, rig.goal, si_vede, n, a.raffica[1], e.speciale)   # un'arma con un altra voce: partita_superstiti.gd
+
+## La vampa esce dalla bocca vera dell'arma e il bossolo dalla sua finestra. Restituisce da dove parte il proiettile.
+func _lampo(a: Pedina, dir: Vector3) -> Vector3:
+	var b := a.bocca(); effetti.sparo(b, dir, a.grosso, a.espulsione() if a.da_sola() else Vector3.INF, a.a_pallini()); return b
+
+## Le armi che si aprono a mano: revolver, doppietta, otturatore, pompa.
+func _bossoli(quanti: int, p: Pedina) -> void:
+	if p.visible: effetti.bossoli(p.espulsione(), Vector3(sin(p.fig.rotation.y), 0, cos(p.fig.rotation.y)), quanti, p.grosso, p.a_pallini(), quanti > 1)
 
 
 # --- il colpo decisivo (effetti/colpo_decisivo.gd)
@@ -468,15 +485,12 @@ func _chi_vede(id: int) -> int: return 1 << viewer | 1 << (Battle.lato(id))
 ## Emorragia aperta: solo dove le regole ce l'hanno.
 func _perde(_id: int) -> bool: return false
 
-## Con che cosa viene colpito: ogni arma si sente e uccide a modo suo (operatori/corpo.gd).
-static func _arma(ruolo: int) -> String: return {Unit.Role.SNIPER: "precisa", Unit.Role.HEAVY: "pesante", Unit.Role.ASSAULT: "leggera"}.get(ruolo, "carabina")
-
-var _botta := {}             # soldato -> [arma, verso]: l'ultima cosa che l'ha colpito
+var _botta := {}             # soldato -> [arma, verso]: l'ultima cosa che l'ha colpito. Ogni arma si sente e uccide a modo suo (operatori/corpo.gd)
 
 func _ferito(e: Dictionary, i: int, n: int) -> void:
 	var a := pieces[e.unit]; var b := pieces[e.target]
 	if not e.hit or not b.visible: return
-	var arma := _arma(battle.get_unit(e.unit).role) if not e.get("speciale", false) else "pesante"; var dir := ((b.position - a.position) * Vector3(1, 0, 1)).normalized() if a.visible else Vector3.ZERO   # chi spara dal buio non lascia una direzione
+	var arma := a.ferita(); var dir := ((b.position - a.position) * Vector3(1, 0, 1)).normalized() if a.visible else Vector3.ZERO   # chi spara dal buio non lascia una direzione
 	_colpito_da(e.target, arma, dir, e.damage)
 	if e.damage <= 0: return
 	sangue.colpo(b.position + Vector3(0, 0.85, 0), dir, arma, 1.0 / n, e.damage / 3.0, i == n - 1, _chi_vede(e.target)); sangue.ferite[e.target] = 1.0
@@ -523,27 +537,26 @@ func _arrivato(i: int, n: int, e: Dictionary) -> void:
 	if decisivo.attivo and i == n - 1: decisivo.colpo(); _ag().suona("impatto_operatore", pieces[e.target].position, rig.goal, -3.0); fine = true
 	_ferito(e, i, n)
 	if i == n - 1 and not e.hit: _ag().armi.passa(pieces[e.target].position, rig.goal, Battle.lato(e.target) == viewer)
-	if fine: _botta[e.target] = _botta.get(e.target, [_arma(battle.get_unit(e.unit).role), Vector3.ZERO]); _abbatti(e.target)
+	if fine: _botta[e.target] = _botta.get(e.target, [pieces[e.unit].ferita(), Vector3.ZERO]); _abbatti(e.target)
 	_arriva(i, n, e)
 
 func _shot(e: Dictionary) -> void:
-	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game; var ruolo := battle.get_unit(e.unit).role
+	var a := pieces[e.unit]; var b := pieces[e.target]; var d := b.cell - a.cell; var from_seen := a.visible; var g := game
 	var mortale: bool = e.hit and b.hp > 0 and b.hp - e.damage <= 0; e = e.duplicate(); e.mortale = mortale; e.speciale = _speciale(e.unit); a.impugna(e.speciale)   # deciso qui: se il PC rallenta il proiettile arriva quando la vita e gia stata tolta
 	var m := _momento(e.target) if mortale else 0
 	if mortale: _momenti[e.target] = 0   # deciso adesso, non si tira due volte
 	if m > 0: _apri_decisivo(e.target, e.unit, m); a.face(d); await get_tree().create_timer(0.35).timeout; if g != game: return
 	a.face(d); a.pose("aim_m"); rig.look((a.position + b.position) / 2 if from_seen else b.position); if from_seen: _ag().armi.imbraccia(a.position, rig.goal)
 	await get_tree().create_timer(0.35).timeout
-	var dir := (b.position - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else (0.5 if randf() < 0.5 else -0.5))
+	var dir := (b.position - a.position).normalized(); var side := dir.cross(Vector3.UP) * (0.0 if e.hit else (0.5 if randf() < 0.5 else -0.5))
 	var t := b.position + Vector3(0, 0.85, 0) + side
 	if not e.hit: t += dir * 0.9; t.y = 0.05   # i colpi a vuoto alzano polvere dietro il bersaglio
 	var cosa := "terra" if not e.hit else ("scudo" if e.get("absorbed", 0) > 0 else "carne"); var n: int = a.raffica[0]; var via := _ora
-	_voce_arma(e, ruolo, a, from_seen, n)   # la raffica e un suono solo
+	_ag().spara(a.suono(), a.position, rig.goal, from_seen, n, a.raffica[1])   # la raffica e un suono solo
 	for i in n:
-		if from_seen: effetti.sparo(bocca, dir, a.grosso)
-		rig.scossa(0.12 * a.grosso)
-		var q := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(0.03, 0.03, 0.7) * a.grosso; q.mesh = bm; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); var j := Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09))
-		q.look_at_from_position(bocca if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0), t + j); var tw := q.create_tween(); tw.tween_property(q, "position", t + j, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(t + j, dir, cosa)); tw.tween_callback(_arrivato.bind(i, n, e))
+		var bocca := _lampo(a, dir) if from_seen else t - dir * 2.0 + Vector3(0, 0.0 if e.hit else 0.9, 0); rig.scossa(0.12 * a.grosso)
+		_proiettile(bocca, t + Vector3(randf_range(-0.09, 0.09), randf_range(-0.1, 0.1) if e.hit else 0.0, randf_range(-0.09, 0.09)), dir, cosa, a.grosso, _arrivato.bind(i, n, e))
+		if a.a_pallini(): for k in PALLINI: _proiettile(bocca, b.position + dir * randf_range(0.7, 1.9) + dir.cross(Vector3.UP) * randf_range(-0.62, 0.62) + Vector3(0, 0.05, 0), dir, "terra", 0.6)   # gli altri gli passano intorno e finiscono dietro
 		if i == n - 1: decisivo.parte()
 		await get_tree().create_timer(maxf(0.001, via + (i + 1) * a.raffica[1] - _ora)).timeout   # contati dal primo colpo: i lampi restano sul suono
 		if g != game: return   # hanno ricominciato a meta raffica
@@ -557,7 +570,13 @@ func _shot(e: Dictionary) -> void:
 	await get_tree().create_timer(0.6).timeout
 	if g != game: return
 	a.rest(map.board); a.face(d)
-	if not e.get("ancora", false): _ricarica(e.unit, SuoniArmi.SPECIALE if e.speciale else SuoniArmi.NOMI[ruolo])
+	if not e.get("ancora", false): _ricarica(e.unit)
+
+const PALLINI := 4
+func _proiettile(da: Vector3, a: Vector3, dir: Vector3, cosa: String, grosso: float, arriva := Callable()) -> void:
+	var q := MeshInstance3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.03, 0.03, 0.7) * grosso; q.mesh = m; q.material_override = Pedina.glow(Color(1, 0.7, 0.3), 3.0); add_child(q); q.look_at_from_position(da, a)
+	var tw := q.create_tween(); tw.tween_property(q, "position", a, 0.08); tw.tween_callback(q.queue_free); tw.tween_callback(effetti.impatto.bind(a, dir, cosa))
+	if arriva.is_valid(): tw.tween_callback(arriva)
 
 ## Uno dei due dice la sua: chi e stato preso, chi ha sbagliato, chi si e sentito fischiare i colpi intorno.
 func _dopo_il_colpo(e: Dictionary, a: Pedina, b: Pedina) -> void:
@@ -605,7 +624,7 @@ func _refresh() -> void:
 			reach = battle.reachable(u); reach.erase(u.cell)
 			for c in reach: marks[c] = 1
 		for f in battle.visible_enemies(viewer): if not battle.preview_shot(u, f).is_empty(): marks[f.cell] = 4
-		text = "%s: movimento %d, gittata %d" % [NAMES[u.role], Unit.MOVE[u.role], Unit.REACH[u.role]]
+		text = "%s: movimento %d, gittata %d" % [NAMES[u.role], u.passo(), u.gittata()]
 		var foe := _foe(hover)
 		if foe != null:
 			var pv := battle.preview_shot(u, foe)
@@ -671,7 +690,7 @@ func _draw_over() -> void:
 		# Da li chi potrei colpire dopo?
 		if a.ap >= 2 and not a.has_shot:
 			for f in battle.visible_enemies(viewer):
-				if (f.cell - hover).length_squared() <= Unit.REACH[a.role] ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
+				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
 	var foe := _foe(hover)
 	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
 
@@ -825,7 +844,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		if not _online():
 			_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca"), start.bind(true))
 			_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
-			if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper())); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
+			if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper(), not battle is BattagliaZombie)); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
 		_button("Impostazioni", impostazioni.apri); _button("Menu" if fine else "Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:

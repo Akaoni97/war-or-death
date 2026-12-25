@@ -36,7 +36,7 @@ func choose(battle: Battle) -> Dictionary:
 		if not u.has_shot:
 			for f in foes:
 				var pv := _tiro(battle, u, f)
-				if not pv.is_empty() and _shot(pv.damage, f) + 0.4 > best_score: best_score = _shot(pv.damage, f) + 0.4; best = {type = "shoot", unit = u.id, target = f.id}
+				if not pv.is_empty() and _shot(pv.damage, f, pv.chance) + 0.4 > best_score: best_score = _shot(pv.damage, f, pv.chance) + 0.4; best = {type = "shoot", unit = u.id, target = f.id}
 		var here := _value(battle, u, u.cell, foes, walk, u.ap)
 		for c: Vector2i in battle.reachable(u):
 			if c == u.cell: continue
@@ -46,22 +46,22 @@ func choose(battle: Battle) -> Dictionary:
 
 ## A quanti passi dal nemico smette di avvicinarsi. Non e la gittata: con le armi lunghe si fermerebbe dietro un muro ad aspettare.
 ## Se non vede nessuno va fino in fondo a cercare.
-func _fermo(u: Unit, foes: Array[Unit]) -> float: return minf(Unit.REACH[u.role] - 1.0, FERMO if not foes.is_empty() else FERMO_CIECO)
+func _fermo(u: Unit, foes: Array[Unit]) -> float: return minf(u.gittata() - 1.0, FERMO if not foes.is_empty() else FERMO_CIECO)
 
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
-	var reach: int = Unit.REACH[u.role]
+	var reach := u.gittata(); var mia := u.imbracciata()
 	var v := -maxf(float(walk.get(c, 60)), _fermo(u, foes)) * 0.2; var shot := 0.0
 	for f in foes:
-		var sees := b.board.has_line_of_sight(c, f.cell); var fr: int = Unit.REACH[f.role]
-		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(1 if b.board.is_covered(f.cell, c) else 2, f))
-		if sees and b.board.a_gittata(f.cell, c, fr): v -= 0.3 if b.board.is_covered(c, f.cell) else 0.65
+		var sees := b.board.has_line_of_sight(c, f.cell); var sua := f.imbracciata()
+		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, mia.mira))
+		if sees and b.board.a_gittata(f.cell, c, sua.gittata): v -= 0.3 * sua.coperto if b.board.is_covered(c, f.cell) else 0.325 * sua.danno
 	return v + shot * 0.9
 
 ## Il tiro come lo conosce il computer: le regole con segreti lo cambiano (vedi CpuCarte).
 func _tiro(battle: Battle, u: Unit, f: Unit) -> Dictionary: return battle.preview_shot(u, f)
 
-func _shot(damage: int, f: Unit) -> float:
-	return Battle.HIT_CHANCE / 100.0 * (damage + (3.0 if damage >= f.hp else 0.0)) + (Unit.MAX_HP - f.hp) * 0.15
+func _shot(damage: int, f: Unit, mira := Battle.HIT_CHANCE) -> float:
+	return mira / 100.0 * (damage + (3.0 if damage >= f.hp else 0.0)) + (Unit.MAX_HP - f.hp) * 0.15
 
 func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary: return distances(battle.board, goals)
 

@@ -2,30 +2,21 @@ class_name PedinaSuperstite
 extends Pedina
 ## Un operatore nella SOPRAVVIVENZA ZOMBIE: gli stessi modelli e gesti, piu finestre, ferri a due mani e l'arma trovata al posto della sua (GestiZombie).
 
-const RAFFICHE := {Arsenale.Arma.POMPA: [1, 0.12], Arsenale.Arma.SILENZIATA: [3, 0.075]}
-const VAMPE := {Arsenale.Arma.POMPA: 1.9, Arsenale.Arma.SILENZIATA: 0.35}
-const SPARITA := Vector3.ONE * 0.02     # l'arma del modello e cucita addosso: mentre usa l'altra si ritira nel calcio
+## Le armi trovate hanno forma, gesti e voce di quelle del roster (carte/armeria.gd). I numeri restano quelli di Arsenale.
+const TROVATE := {Arsenale.Arma.POMPA: "istrice", Arsenale.Arma.SILENZIATA: "falena"}
 
 var quale := -1                         # arma trovata in mano, o -1
-var _nuova: Node3D
+var _sua := ""                          # quella con cui e entrato
 var _ferro: Node3D
 
 
 func imbraccia(q: int) -> void:
 	if q == quale: return
-	if _nuova != null: _nuova.queue_free(); _nuova = null
-	quale = q; ossa.set_bone_pose_scale(Scheletro.ARMA, SPARITA if q >= 0 else Vector3.ONE)
-	if q >= 0: _nuova = GestiZombie.arma(q); ossa.add_child(_nuova); _segui()
-	impugna(false)
-
-
-func impugna(speciale: bool) -> void:
-	super(speciale)
-	if not speciale and quale >= 0: raffica = RAFFICHE[quale]; grosso = VAMPE[quale]
+	if quale < 0: _sua = arma.nome
+	quale = q; prendi(TROVATE[q] if q >= 0 else _sua)
 
 
 func _segui() -> void:
-	if _nuova != null: _nuova.transform = Transform3D(Basis(ossa.get_bone_pose_rotation(Scheletro.ARMA)) * Basis(ossa.g[Scheletro.J_GX], ossa.g[Scheletro.J_GY], ossa.g[Scheletro.J_GZ]).orthonormalized(), ossa.get_bone_pose_position(Scheletro.ARMA))
 	if _ferro == null or not is_instance_valid(_ferro): return
 	var m := ossa.palmi(); var su := (m[1] - m[0]).normalized(); var avanti := Vector3(sin(_yaw), 0, cos(_yaw)); avanti = (avanti - su * avanti.dot(su)).normalized()
 	_ferro.global_transform = Transform3D(Basis(su.cross(avanti), su, avanti).scaled(Vector3.ONE * _size * 1.15), m[0] - su * 0.05)
@@ -34,12 +25,6 @@ func _segui() -> void:
 func _passo(dt: float) -> void: super(dt); _segui()
 func respira(dt: float) -> void: super(dt); _segui()
 func metti(p: Scheletro.Posa) -> void: super(p); _segui()
-
-
-## Il corpo che cade misura l'arma dalle ossa: per quel momento torna intera.
-func _nasce(ostacoli: Array[AABB]) -> void: _intera(true); super(ostacoli); _intera(false)
-func _corpo_fa(dt: float) -> void: _intera(true); super(dt); _intera(false)
-func _intera(si: bool) -> void: if quale >= 0: ossa.set_bone_pose_scale(Scheletro.ARMA, Vector3.ONE if si else SPARITA)
 
 
 # --- gesti

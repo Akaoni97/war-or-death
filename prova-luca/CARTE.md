@@ -9,7 +9,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Limite | 15 round | 30 round |
 | Vita | 4 per tutti | Medico 7, Pesante 7, Assalto 6, Genio 6, Cecchino 5 |
 | Scudo | no | Pesante 3. Si consuma prima della vita e non ricresce |
-| Gittata (v0.65) | la stessa del gioco | Cecchino 10, Pesante 7, tutti gli altri 6 caselle in linea d'aria. Numeri in `operatori/unit.gd` |
+| Gittata (v0.65) | la stessa del gioco | la dà l'arma (v0.72). Con quella di serie: Cecchino 10, Pesante 7, tutti gli altri 6 caselle in linea d'aria |
 | Carte | no | ogni operatore ha la sua mano, si trovano nelle casse |
 | Medico | come gli altri | 3 dardi curativi, rianima i compagni |
 
@@ -104,27 +104,64 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 **L'Esploratore e la telecamera** (v0.40, scelta di Luca, in prova)
 
-- Dalla v0.41 si sceglie dalla libreria, come gli altri. Vita 5, movimento 4, gittata 6. Porta una telecamera, una sola.
+- Dalla v0.41 si sceglie dalla libreria, come gli altri. Vita 5, movimento 4, gittata 6 con l'arma di serie. Porta una telecamera, una sola.
 - **TELECAMERA** (T, 1 azione): si sceglie una casella libera accanto, poi da che parte guarda (otto versi). Vede un cono di 90 gradi fino a 8 caselle; muri e fumo la fermano.
 - È come un omino fermo che guarda: apre la nebbia e mostra chi passa. Non spara e non fa scattare la guardia. Per sparare a chi vede lei, un soldato deve avere la sua linea libera e la gittata.
 - Resta accesa anche se l'Esploratore cade. Non blocca il passaggio.
 - L'Esploratore accanto la riprende con 1 azione e la può rimettere altrove.
-- Il nemico la vede solo se qualcuno la guarda. La distrugge con un tiro (75%, al posto del tiro del turno) o con granate e barili, anche propri. Distrutta è persa per tutta la partita.
+- Il nemico la vede solo se qualcuno la guarda. La distrugge con un tiro (con la mira della sua arma, al posto del tiro del turno) o con granate e barili, anche propri. Distrutta è persa per tutta la partita.
 - Numeri in `carte/telecamera.gd`. Per togliere soldato e telecamera: via la sua riga da `operatori/libreria.gd`.
+
+**Le armi** (v0.72, richiesta di Nicholas; numeri scelti da Claude, in prova)
+
+- 22 armi in sei famiglie, con nomi di animali dei nostri boschi. **Nessuna copia un'arma vera**: forme disegnate da noi, nessun marchio nelle scritte, suoni da registrazioni libere (`docs/CREDITI-AUDIO.md`).
+- Si scelgono in SCEGLI LA SQUADRA: click sull'arma sotto ogni operatore e si apre l'**ARMERIA**. La scelta resta salvata. Chi non sceglie ha l'arma di serie, che vale come prima.
+- Ogni ruolo porta solo alcune armi: le cinque pistole le portano tutti. Ogni arma guadagna qualcosa e paga qualcosa rispetto a quella di serie.
+- **Passo**: caselle in più o in meno per ogni movimento. **Mira**: probabilità di colpire. **Riparo**: danno a chi è in copertura.
+- **Silenziata**: chi non ti vede non sente lo sparo, e non riempie la barra dell'allarme.
+- Guardia e reazione salgono o scendono quanto la mira dell'arma. PERFORANTE usa il suo danno pieno.
+- Il computer pesca le sue a caso fra quelle permesse a ogni ruolo, un po' più spesso quella di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
+- Sopravvivenza zombie: tutti con l'arma di serie.
+- Online le armi viaggiano con le squadre: chi crea la stanza usa le sue, chi si unisce per ora ha quelle di serie.
+
+| Arma | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
+|---|---|---|---|---|---|---|---|---|
+| **Grillo** | Pistola | tutti | 5 | +1 | 80% | 2 | 1 | |
+| **Civetta** | Pistola | tutti | 5 | +1 | 70% | 2 | 1 | silenziata |
+| **Tasso** | Pistola | tutti | 4 | +1 | 80% | 2 | 2 | |
+| **Cinghiale** | Pistola | tutti | 5 | = | 60% | 3 | 2 | |
+| **Raganella** | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
+| **Furetto** (di serie) | Mitra | Medico | 6 | = | 75% | 2 | 1 | |
+| **Calabrone** | Mitra | Assalto, Medico, Esploratore | 6 | +1 | 70% | 2 | 1 | |
+| **Locusta** | Mitra | Assalto, Genio | 4 | = | 95% | 2 | 1 | |
+| **Falena** | Mitra | Medico, Esploratore | 6 | = | 70% | 2 | 1 | silenziata |
+| **Mastino** (di serie) | Fucile d'assalto | Assalto | 6 | = | 75% | 2 | 1 | |
+| **Levriero** (di serie) | Fucile d'assalto | Esploratore | 6 | = | 75% | 2 | 1 | |
+| **Mulo** (di serie) | Fucile d'assalto | Genio | 6 | = | 75% | 2 | 1 | |
+| **Volpe** | Fucile d'assalto | Assalto, Esploratore | 5 | = | 85% | 2 | 1 | |
+| **Muflone** | Fucile d'assalto | Assalto | 8 | -1 | 65% | 2 | 1 | |
+| **Istrice** | Fucile a pompa | Assalto, Genio | 4 | = | 85% | 3 | 1 | |
+| **Talpa** | Fucile a pompa | Genio | 3 | +1 | 90% | 4 | 2 | |
+| **Bufalo** | Fucile a pompa | Genio, Pesante | 5 | = | 75% | 3 | 1 | |
+| **Airone** (di serie) | Fucile di precisione | Cecchino | 10 | = | 75% | 2 | 1 | |
+| **Gheppio** | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
+| **Nibbio** | Fucile di precisione | Cecchino | 10 | -1 | 55% | 3 | 2 | |
+| **Orso** (di serie) | Mitragliatrice | Pesante | 7 | = | 75% | 2 | 1 | |
+| **Molosso** | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
 
 **Combattimento** (v0.20, scelte di Luca)
 
 | | Come funziona |
 |---|---|
 | Trappole | la squadra nemica non le vede. Le scopre chi **finisce** il movimento lì accanto: chi passa di corsa no. Chi ci passa sopra si ferma lì. I compagni non le fanno scattare. Disinnescarle: 1 azione da accanto, 0 per il Genio |
-| Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che gli **entra** davanti, in vista e a tiro, al 50%. Chi era già sotto tiro non la fa scattare |
+| Guardia (G) | 1 azione, al posto del tiro. Nel turno nemico spara al primo che gli **entra** davanti, in vista e a tiro, al 50% (di più o di meno se l'arma prende meglio o peggio di quella di serie). Chi era già sotto tiro non la fa scattare |
 | Soppressione (R) | 1 azione, al posto del tiro, nessun danno: il bersaglio comincia il suo turno con 1 azione in meno. Una volta per bersaglio. Il Pesante ne prende 2 vicini |
 | Ripari che si distruggono | nel Magazzino e nel Supermercato casse, bancali, scrivanie, scaffali, server, fari, lampioni e banchi della frutta (corsie, casse con il nastro, frigoriferi e carrelli no): 3 attacchi contro chi ci sta dietro (anche mancati, anche guardia e soppressione), o subito con granata e barile. Poi non coprono e ci si passa. La carta della cassa resta tra i rottami |
 | Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura. Vale anche se il primo ha mancato |
 | Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
-| Barili | si colpiscono al 75%: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
+| Barili | si colpiscono con la mira dell'arma: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
 | Rumore | chi si muove 2 volte nello stesso turno si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |
-| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se chi la porta cade, resta a terra con i colpi rimasti |
+| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se la tua arma ha un numero migliore vale quello: raccoglierla non fa mai perdere niente (v0.72). Se chi la porta cade, resta a terra con i colpi rimasti |
 
 **Medico**
 
@@ -135,7 +172,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 | Carta | Effetto |
 |---|---|
-| Mira stabile | il prossimo tiro passa dal 75% al 95% |
+| Mira stabile | il prossimo tiro passa al 95%, con qualunque arma. Con la Locusta, che ci arriva da sola, non si può giocare |
 | Perforante | il prossimo tiro ignora coperture e giubbotto |
 | Granata | 2 danni in 3x3, amici compresi. Lancio 5 caselle, i muri riparano |
 | Fumogeno | blocca la vista in 3x3 per 2 round, **4 se lo lancia il Genio**; da vicino ci si vede. Lancio 5 caselle |
@@ -204,6 +241,27 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
+v0.72, roster di armi, computer contro computer, 60-70 partite per misura (margine 12 punti): una squadra di serie contro la stessa squadra con **un soldato** che cambia arma. Quante ne vince chi l'ha cambiata:
+
+| Arma | In mano a | Vince |
+|---|---|---|
+| Grillo | Assalto, tre mappe | 52% |
+| Tasso, Raganella | Assalto, Magazzino | 61, 58% |
+| Cinghiale | Assalto, Magazzino | 51% |
+| Calabrone | Assalto, Medico, Esploratore | 50, 45, 41% |
+| Locusta | Assalto su due mappe, Genio | 45, 55% |
+| Falena | Medico | 52% |
+| Volpe | Assalto, due mappe | 45% |
+| Muflone | Assalto, tre mappe | 52% |
+| Istrice | Assalto, Genio | 43, 50% |
+| Talpa | Genio, tre mappe | 48% |
+| Bufalo | Genio, Pesante | 53, 55% |
+| Gheppio | Cecchino, quattro mappe | 53% |
+| Nibbio | Cecchino, quattro mappe | 47% |
+| Molosso | Pesante | 53% |
+
+Tutta la squadra con la stessa pistola perde quasi sempre (Cinghiale e Tasso 23%, Raganella 31%, Civetta 38%); col Grillo è alla pari (55%). Con armi a caso da tutte e due le parti: 230 partite finite su 230, 115 a 115, round come prima (da 9 a 12). Il computer non sfrutta il silenzio né gli angoli stretti: in mano a una persona le armi corte e quelle silenziate valgono un po' di più di così.
+
 v0.65, gittate allungate, computer contro computer, 100 partite per mappa. Vince chi comincia: Favela 45%, Magazzino 56%, Supermercato 56%, Trincee 47%, Uffici 42%, con margine di 10 punti. Round per partita da 9 a 11, come prima. Si spara in media da 4-5 caselle invece che da 3. Nemici in linea libera ma fuori gittata: Favela da 42 a 15%, Supermercato da 47 a 16%, Uffici da 69 a 53%, Magazzino da 67 a 47%, Trincee da 77 a 65%.
 
 v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120 partite per mappa. Quante ne vince chi comincia, con tutte le mosse aperte: Magazzino 48%, Supermercato 51% (era 36%), Città distrutta 47% (era 60%), tutti con un margine di 9-10 punti. Cittadina 52% su 80 partite, margine 11 (era 62% su 40). L'allarme suona 1,5 volte a partita. Il computer usa la reazione circa una volta a partita, ma gli scatta di rado.
@@ -219,6 +277,7 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 
 - `carte/carte.gd`: versione, carte, casse, medico, testi, numeri. le prime righe hanno mano, casse e rifornimenti
 - `carte/carta_vista.gd`: disegno della carta
+- `carte/armeria.gd`: il roster, **tutti i numeri delle armi** e chi le porta; `interfaccia/scelta_arma.gd` la schermata ARMERIA, `operatori/arma.gd` l'arma in mano, `operatori/ricarica.gd` i gesti di ricarica. Modelli in `strumenti/armi.py`, immagini in `strumenti/icone_armi.gd`, suoni in `strumenti/suoni_armi.py`
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione

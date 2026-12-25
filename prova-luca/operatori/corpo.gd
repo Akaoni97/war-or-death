@@ -41,10 +41,11 @@ const MODI := {
 	pesante = {busto = Vector2(0.06, 0.30), gambe = Vector2(0.10, 0.30), spinta = Vector3(2.4, 1.6, 0.5), su = 0.3, torce = 3.4, passo = 0.10, tira = 7.5, molla = Vector2(0.0, 0.22), piega = 0.0},
 	leggera = {busto = Vector2(0.12, 0.44), gambe = Vector2(0.20, 0.42), spinta = Vector3(1.9, 1.2, 0.3), su = 0.1, torce = 2.2, passo = 0.24, tira = 6.0, molla = Vector2(0.12, 0.45), piega = 0.0},
 	carabina = {busto = Vector2(0.30, 0.70), gambe = Vector2(0.0, 0.14), spinta = Vector3(0.35, 0.3, 0.0), su = 0.0, torce = 0.8, passo = 0.0, molla = Vector2(0.55, 0.30), piega = 1.5},
+	rosa = {busto = Vector2(0.0, 0.03), gambe = Vector2(0.0, 0.06), spinta = Vector3(4.3, 4.6, 2.4), su = 1.75, torce = 1.0, passo = 0.0, molla = Vector2(0.03, 0.08), piega = 0.0},   # i pallini: lo prendono tutto insieme e lo portano via
 	scoppio = {busto = Vector2(0.0, 0.02), gambe = Vector2(0.0, 0.02), spinta = Vector3(2.9, 2.9, 2.6), su = 3.5, torce = 4.5, passo = 0.0, molla = Vector2(0.0, 0.03), piega = 0.0},
 	sfinito = {busto = Vector2(0.40, 0.85), gambe = Vector2(0.0, 0.34), spinta = Vector3.ZERO, su = 0.0, torce = 0.5, passo = 0.0, molla = Vector2(0.35, 0.60), piega = 0.7}}
 ## Chi resta vivo: spinta di ogni proiettile, quanto si allentano i muscoli, dopo quanto si riprende.
-const ACCUSA := {precisa = [3.4, 0.05, 0.85], pesante = [1.5, 0.30, 0.60], leggera = [1.7, 0.35, 0.50], carabina = [1.4, 0.45, 0.45], scoppio = [3.0, 0.08, 0.90], sfinito = [0.8, 0.5, 0.4]}
+const ACCUSA := {precisa = [3.4, 0.05, 0.85], pesante = [1.5, 0.30, 0.60], leggera = [1.7, 0.35, 0.50], carabina = [1.4, 0.45, 0.45], rosa = [3.3, 0.06, 0.90], scoppio = [3.0, 0.08, 0.90], sfinito = [0.8, 0.5, 0.4]}
 
 var x: PackedVector3Array
 var o: PackedVector3Array        # dov'erano al passo prima: la velocita sta qui

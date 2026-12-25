@@ -159,7 +159,7 @@ func _arma(b: BattagliaTattica) -> Dictionary:
 	if b.arma_cella == BattagliaTattica.NESSUNA: return {}
 	var meta: Array[Vector2i] = [b.arma_cella]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null
 	for u: UnitaCarte in b.living(team): if passi.get(u.cell, LONTANO) <= 14 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
-	if chi == null or chi.ap < 1 or (_ha_tiro(b, chi) and passi[chi.cell] > Unit.MOVE[chi.role]): return {}
+	if chi == null or chi.ap < 1 or (_ha_tiro(b, chi) and passi[chi.cell] > chi.passo()): return {}
 	var dove := chi.cell
 	for v: Vector2i in b.reachable(chi): if not _fuoco(b, v) and passi.get(v, LONTANO) < passi[dove]: dove = v
 	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}
@@ -224,5 +224,5 @@ func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 		if b.visible_enemies(team).is_empty() and b.puo_guardarsi(u) and not b.living(team).any(func(x: UnitaCarte) -> bool: return x.attorno and (x.cell - u.cell).length_squared() <= 16): return {type = "look", unit = u.id}
 		var pronto := Reazione.consiglio(b, u)
 		if pronto != Reazione.NIENTE: return {type = "react", unit = u.id, modo = pronto}
-		if b.puo_guardia(u) and not u.guardia and _vicino(b, u.cell) <= Unit.REACH[u.role] + 4: return {type = "guard", unit = u.id}
+		if b.puo_guardia(u) and not u.guardia and _vicino(b, u.cell) <= u.gittata() + 4: return {type = "guard", unit = u.id}
 	return {}

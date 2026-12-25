@@ -31,6 +31,10 @@ func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> vo
 	max_hp = VITA[unit_role]; hp = max_hp; scudo = SCUDO.get(unit_role, 0); dardi = Carte.DARDI if unit_role == Role.MEDIC else 0
 
 
+## Finche ha colpi dell'arma speciale spara con quella.
+func imbracciata() -> Dictionary: return _arma if arma < 1 else Armeria.speciale(armamento, role)
+
+
 func start_turn() -> void:
 	super(); if soppresso: ap -= 1
 	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false

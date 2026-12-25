@@ -68,6 +68,7 @@ func _getto(pos: Vector3, mesh: Mesh, mat: Material, quante: int, vita: float, d
 
 static func _q(s := 1.0) -> QuadMesh: var q := QuadMesh.new(); q.size = Vector2(s, s); return q
 static func _cubo(v: Vector3) -> BoxMesh: var b := BoxMesh.new(); b.size = v; return b
+static func _tubo(v: Vector3) -> CylinderMesh: var c := CylinderMesh.new(); c.top_radius = v.x / 2; c.bottom_radius = v.x / 2; c.height = v.y; c.radial_segments = 8; c.rings = 1; return c
 
 
 func _via(n: Node, dopo: float) -> void: var tw := n.create_tween(); tw.tween_interval(dopo); tw.tween_callback(n.queue_free)
@@ -97,16 +98,27 @@ func polvere(pos: Vector3, forza := 1.0) -> void:
 
 # --- armi
 
-## Vampa alla bocca, un filo di fumo e un bossolo. grosso: 1 fucile, di piu per le armi pesanti.
-func sparo(bocca: Vector3, dir: Vector3, grosso := 1.0) -> void:
+## Vampa alla bocca e un filo di fumo. grosso: 1 fucile, di piu per le armi pesanti, molto meno per quelle silenziate.
+## da: da dove esce il bossolo; ZERO = non si sa, poco dietro la bocca; INF = quest'arma non lo butta fuori da sola (bossoli()).
+func sparo(bocca: Vector3, dir: Vector3, grosso := 1.0, da := Vector3.ZERO, cartuccia := false) -> void:
 	_canna = {bocca = bocca, dir = dir, grosso = grosso, ora = Time.get_ticks_msec()}
 	_guizzo(bocca, LAMPO, Color(1, 0.74, 0.36), 2.8, 0.6 * grosso, 1.15 * grosso, 0.07); _guizzo(bocca + dir * 0.22 * grosso, LAMPO, Color(1, 0.6, 0.25), 2.2, 0.35 * grosso, 0.7 * grosso, 0.06)
 	_luce(bocca, Color(1, 0.72, 0.38), 5.0 * grosso, 3.2 + grosso, 0.08)
-	_getto(bocca, _q(), _quadro(FUMO, false), 3, 0.7, dir, 14, Vector2(0.5, 1.4), Vector2(0.25, 0.45) * grosso, -0.4, _rampa([[0.0, Color(0.6, 0.62, 0.66, 0.35)], [1.0, Color(0.5, 0.52, 0.58, 0)]]), Vector2(0.4, 1), 0.0, 1.5)
-	var lato := dir.cross(Vector3.UP).normalized()
-	if danni != null:   # dove c'e la fisica il bossolo cade, rotola e resta
-		danni.rottami.lancia("bossolo", Vector3(0.022, 0.058, 0.022) * (0.8 + 0.3 * grosso), Color(0.86, 0.62, 0.22), Transform3D(Basis(lato, dir, lato.cross(dir)).orthonormalized(), bocca - dir * 0.42 + lato * 0.06), lato * randf_range(0.9, 1.5) + Vector3(0, randf_range(1.3, 1.9), 0) - dir * randf_range(0.0, 0.4), Vector3(randf_range(-20, 20), randf_range(-9, 9), randf_range(-20, 20))); return
-	var b := _getto(bocca - dir * 0.42, _cubo(Vector3(0.02, 0.02, 0.055) * (0.8 + 0.3 * grosso)), _solido(Color(0.86, 0.62, 0.22), 0.8), 1, 0.55, (lato + Vector3.UP * 1.1).normalized(), 12, Vector2(1.7, 2.3), Vector2.ONE, 8.0, null); b.lifetime_randomness = 0.0
+	_getto(bocca, _q(), _quadro(FUMO, false), 3, 0.7, dir, 14, Vector2(0.5, 1.4), Vector2(0.25, 0.45) * maxf(0.6, grosso), -0.4, _rampa([[0.0, Color(0.6, 0.62, 0.66, 0.35)], [1.0, Color(0.5, 0.52, 0.58, 0)]]), Vector2(0.4, 1), 0.0, 1.5)
+	if da.is_finite(): bossoli(da if da != Vector3.ZERO else bocca - dir * 0.42 + dir.cross(Vector3.UP).normalized() * 0.06, dir, 1, grosso, cartuccia)
+
+
+const OTTONE := Color(0.86, 0.62, 0.22)
+const PLASTICA := Color(0.62, 0.07, 0.05)
+
+## Bossoli d'ottone, o cartucce rosse dei fucili a pompa. piano: cadono dal tamburo o dalle canne aperte, nessuna molla li lancia.
+func bossoli(da: Vector3, dir: Vector3, quanti := 1, grosso := 1.0, cartuccia := false, piano := false) -> void:
+	var lato := dir.cross(Vector3.UP).normalized(); var tinta := PLASTICA if cartuccia else OTTONE; var mis := Vector3(0.032, 0.088, 0.032) if cartuccia else Vector3(0.022, 0.058, 0.022) * (0.8 + 0.3 * clampf(grosso, 0.5, 2.0))
+	for i in quanti:
+		var via := lato * randf_range(0.9, 1.5) + Vector3(0, randf_range(1.3, 1.9), 0) - dir * randf_range(0.0, 0.4) if not piano else lato * randf_range(-0.35, 0.35) - dir * randf_range(0.1, 0.5) + Vector3(0, randf_range(-0.2, 0.3), 0)
+		if danni != null:   # dove c'e la fisica il bossolo cade, rotola e resta
+			danni.rottami.lancia("bossolo", mis, tinta, Transform3D(Basis(lato, dir, lato.cross(dir)).orthonormalized(), da + (Vector3(randf_range(-0.03, 0.03), randf_range(-0.03, 0.03), randf_range(-0.03, 0.03)) if quanti > 1 else Vector3.ZERO)), via, Vector3(randf_range(-20, 20), randf_range(-9, 9), randf_range(-20, 20))); continue
+		var b := _getto(da, _tubo(mis), _solido(tinta, 0.0 if cartuccia else 0.8), 1, 0.55, via.normalized(), 12, Vector2(0.9, 1.1) * via.length(), Vector2.ONE, 8.0, null); b.lifetime_randomness = 0.0; b.particle_flag_align_y = true
 
 
 ## Il proiettile arriva. cosa: "carne", "scudo" o "terra".

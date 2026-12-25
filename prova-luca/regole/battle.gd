@@ -19,6 +19,7 @@ extends RefCounted
 ##   over        {winner}           winner = NONE in caso di pareggio
 
 const NONE := -1
+## Quello che vale con un'arma di serie. Ogni arma ha i suoi (carte/armeria.gd).
 const HIT_CHANCE := 75
 const DAMAGE := 2
 const DAMAGE_COVERED := 1
@@ -116,7 +117,7 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	for other in living(unit.team) + visible_enemies(unit.team):
 		if other != unit:
 			blocked[other.cell] = true
-	return board.reachable(unit.cell, Unit.MOVE[unit.role], blocked)
+	return board.reachable(unit.cell, unit.passo(), blocked)
 
 
 ## Anteprima esatta del tiro: {chance, damage}, vuota se il tiro non e possibile.
@@ -125,12 +126,12 @@ func preview_shot(unit: Unit, target: Unit) -> Dictionary:
 		return {}
 	if not _visible[unit.team].has(target.id):
 		return {}
-	if not board.a_gittata(unit.cell, target.cell, Unit.REACH[unit.role]):
+	if not board.a_gittata(unit.cell, target.cell, unit.gittata()):
 		return {}
 	if not board.has_line_of_sight(unit.cell, target.cell):
 		return {}
-	var covered := board.is_covered(target.cell, unit.cell)
-	return {chance = HIT_CHANCE, damage = DAMAGE_COVERED if covered else DAMAGE}
+	var arma := unit.imbracciata()
+	return {chance = arma.mira, damage = arma.coperto if board.is_covered(target.cell, unit.cell) else arma.danno}
 
 
 func total_hp(team: int) -> int:

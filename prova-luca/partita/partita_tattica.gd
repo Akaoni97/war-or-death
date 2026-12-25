@@ -275,14 +275,14 @@ func _arriva_arma(e: Dictionary) -> void:
 
 
 func _colpo_al_barile(e: Dictionary) -> void:
-	var a := pieces[e.unit]; var d := Mappa.at(e.to) + Vector3(0, 0.5, 0); var dir := (d - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0)
+	var a := pieces[e.unit]; var d := Mappa.at(e.to) + Vector3(0, 0.5, 0); var dir := (d - a.position).normalized()
 	a.impugna(false); a.face(Vector2i(e.to) - a.cell); a.pose("aim"); rig.look((a.position + d) / 2 if a.visible else d); if a.visible: _ag().armi.imbraccia(a.position, rig.goal)
 	await _aspetta(0.35)
-	_ag().sparo(battle.get_unit(e.unit).role, a.position, rig.goal, a.visible)
-	if a.visible: effetti.sparo(bocca, dir, a.grosso)
+	_ag().spara(a.suono(), a.position, rig.goal, a.visible)
+	if a.visible: _lampo(a, dir)
 	effetti.impatto(d if e.hit else d + Vector3(0.6, -0.4, 0.4), dir, "terra"); await _aspetta(0.2)
 	if not e.hit: _pop(d, "MANCATO", Color(0.85, 0.88, 0.9)); await _aspetta(0.4)
-	a.rest(map.board); _ricarica(e.unit, SuoniArmi.NOMI[a.ruolo])
+	a.rest(map.board); _ricarica(e.unit)
 
 
 # --- l'arma speciale ha la sua voce e il suo lampo: chi l'ha appena usata ha un colpo in meno di prima
@@ -359,7 +359,7 @@ func _disegna_tasto(i: int) -> void:
 
 func _spiega_tasto(i: int) -> void:
 	_ag().ui_hover(); info.visible = true
-	info.text = ["GUARDIA: 1 azione, al posto del tiro. Spari al primo nemico che ti entra in vista e a tiro (%d%%)" % Carte.GUARDIA_PERCENTO, "SOPPRIMI: 1 azione, al posto del tiro. Niente danni, il bersaglio avrà 1 azione in meno", "BENDA: 1 azione, chiude la ferita aperta"][i]
+	info.text = ["GUARDIA: 1 azione, al posto del tiro. Spari al primo nemico che ti entra in vista e a tiro (%d%%)" % (_scelto().mano_ferma(Carte.GUARDIA_PERCENTO) if _scelto() != null else Carte.GUARDIA_PERCENTO), "SOPPRIMI: 1 azione, al posto del tiro. Niente danni, il bersaglio avrà 1 azione in meno", "BENDA: 1 azione, chiude la ferita aperta"][i]
 
 
 func _refresh() -> void:

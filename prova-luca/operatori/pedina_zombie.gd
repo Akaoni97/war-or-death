@@ -25,10 +25,10 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	if infetto: ruolo = z.era as Unit.Role
 	_size = SCALE * (SIZE.get(ruolo, 1.0) if infetto else MISURA[tipo])
 	fig.mesh = load("res://operatori/modelli/%s_m.res" % (FILES[ruolo] if infetto else MODELLI[tipo])); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
-	if infetto: ossa.set_bone_pose_scale(Scheletro.ARMA, Vector3.ONE * 0.001)   # l'arma l'ha lasciata a terra
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
 	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
+	if infetto: fig.add_child(arma); arma.material_override = mat; arma.impugna("mani", ossa, true)   # l'arma l'ha lasciata a terra: restano i guanti
 	_pose = {ready = fermo_in_piedi(tipo, unit_id), aim = afferra(0.0), kneel = _a_terra()}; _ora = _pose.ready; _a = _ora; _da = _ora; ossa.applica(_ora)
 	var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; _base.mesh = c; _base.position.y = 0.025
 	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.17, 0.155, 0.15); bm.roughness = 0.95; bm.metallic_specular = 0.1; _base.material_override = bm; add_child(_base)
@@ -38,6 +38,7 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 
 func rest(_board: Board) -> void: _riposo = "ready"; pose("ready")
 func impugna(_speciale: bool) -> void: pass
+func prendi(_quale: String) -> void: pass
 func fruga() -> void: morde()
 
 
@@ -45,7 +46,7 @@ func fruga() -> void: morde()
 func rialzati(da: Pedina) -> void:
 	if da != null and da.corpo != null:
 		corpo = da.corpo; posa = "morto"; _yaw = da._yaw; _yaw_meta = da._yaw; _orienta()
-		for i in 14:
+		for i in ossa.get_bone_count():
 			ossa.set_bone_pose_position(i, da.ossa.get_bone_pose_position(i)); ossa.set_bone_pose_rotation(i, da.ossa.get_bone_pose_rotation(i))
 	_riposo = "ready"; ring.visible = true; pose("ready")
 
@@ -146,7 +147,7 @@ func _passo(dt: float) -> void:
 	_vita = move_toward(_vita, 0.0, dt / 0.15)
 	if _vita > 0: _ore += dt; p = _vivi(p)
 	ossa.applica(p)
-	if _alza: for i in 14: _verso(i, _steso[i], 1.0 - s)
+	if _alza: for i in ossa.get_bone_count(): _verso(i, _steso[i], 1.0 - s)
 	if corpo != null: _corpo_fa(dt)
 	if _t >= 1 and not _corre and _corsa == 0 and _colpito == 0 and corpo == null and is_equal_approx(_yaw, _yaw_meta): set_process(false)
 

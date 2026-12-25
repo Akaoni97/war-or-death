@@ -97,7 +97,7 @@ def noise(p,s):
     return r*2-1
 # ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra,7 luce tattica della squadra,8 cordura con le fettucce MOLLE
 class Sh:
-    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None
+    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None
 def ev(sd,p,ch=400000):
     return np.concatenate([sd(p[i:i+ch]) for i in range(0,len(p),ch)]) if len(p) else np.zeros(0,F)
 _SH=None;_Q=1.
@@ -139,7 +139,8 @@ def _attr(a):
     if s.bone is None: return V,N,T.astype(np.int32),ao,wear,None
     from ossa import quattro
     return V,N,T.astype(np.int32),ao,wear,np.concatenate(quattro(s.bone,V),1)
-def build(shells,targets,q=1.,name='x',out='out',giunti=None):
+def build(shells,targets,q=1.,name='x',out='out',giunti=None,altri={}):
+    "altri: {file: (R,t,punti)}. I pezzi con va=file finiscono li dentro, riportati nel sistema R,t; le ombre restano quelle di tutto l'insieme"
     global _SH,_Q;_SH=shells;_Q=q
     with Pool(4) as P: raw=P.map(_mesh,range(len(shells)),chunksize=1)
     tot=sum(len(r[1])*s.imp for r,s in zip(raw,shells));res={}
@@ -151,14 +152,16 @@ def build(shells,targets,q=1.,name='x',out='out',giunti=None):
                 V,T=fs.simplify(V,T,target_count=w,agg=4)
             jobs.append((i,V.astype(F),T))
         with Pool(4) as P: r=P.map(_attr,jobs,chunksize=1)
-        vs=[];ix=[];o=0
-        for i,a in enumerate(r):
-            if a is None: continue
+        for va in [None]+list(altri):
+          vs=[];ix=[];o=0
+          for i,a in enumerate(r):
+            if a is None or shells[i].va!=va: continue
             V,N,T,ao,we,bo=a;s=shells[i];n=len(V);c=np.tile(np.array(s.col,F),(n,1))
+            if va: V=((V-altri[va][1])@altri[va][0]).astype(F);N=(N@altri[va][0]).astype(F)
             vs.append(np.concatenate([V,N,c,ao[:,None],np.full((n,1),s.rough,F),np.full((n,1),s.metal,F),np.full((n,1),s.kind,F),we[:,None]]+([] if bo is None else [bo]),1).astype(F));ix.append(T+o);o+=n
-        v=np.concatenate(vs);t=np.concatenate(ix).astype(np.int32)
-        with open(f'{out}/{name}_{tag}.bin','wb') as f:
+          v=np.concatenate(vs);t=np.concatenate(ix).astype(np.int32);coda=altri[va][2] if va else giunti
+          with open(f'{out}/{va or name}_{tag}.bin','wb') as f:
             np.array([len(v),t.size],np.int32).tofile(f);v.tofile(f);t.tofile(f)
-            if giunti is not None: giunti.astype(F).tofile(f)   # con le ossa: 22 numeri per vertice e i giunti in coda
-        res[tag]=len(t)
+            if coda is not None: coda.astype(F).tofile(f)   # con le ossa: 22 numeri per vertice e i giunti in coda
+          res[tag if va is None else va]=len(t)
     print(name,'gusci',len(shells),'grezzo',sum(len(r[1]) for r in raw),res,flush=True)

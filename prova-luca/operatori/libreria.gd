@@ -26,6 +26,7 @@ const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Rol
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
 static var sorteggio := false                      # avversario a caso: lo accende la schermata
+static var armi := {}                              # ruolo -> arma scelta da chi gioca (carte/armeria.gd). Chi non c'e ha quella di serie
 
 
 static func voce(ruolo: int) -> Dictionary:
@@ -33,10 +34,10 @@ static func voce(ruolo: int) -> Dictionary:
 	return {}
 
 
-## Quanto si scosta dal soldato comune (l'Assalto), letto dai numeri veri: [scritta, a favore].
+## Quanto si scosta dal soldato comune (l'Assalto), letto dai numeri veri: [scritta, a favore]. La gittata e dell'arma (Armeria).
 static func scarti(r: int) -> Array:
 	var b := Unit.Role.ASSAULT; var out := []
-	for q in [["Mobilità", Unit.MOVE[r] - Unit.MOVE[b]], ["Gittata", Unit.REACH[r] - Unit.REACH[b]], ["Vita", UnitaCarte.VITA[r] - UnitaCarte.VITA[b]], ["Scudo", UnitaCarte.SCUDO.get(r, 0) - UnitaCarte.SCUDO.get(b, 0)]]:
+	for q in [["Mobilità", Unit.MOVE[r] - Unit.MOVE[b]], ["Vita", UnitaCarte.VITA[r] - UnitaCarte.VITA[b]], ["Scudo", UnitaCarte.SCUDO.get(r, 0) - UnitaCarte.SCUDO.get(b, 0)]]:
 		if q[1] != 0: out.append(["%s %+d" % q, q[1] > 0])
 	return out
 
@@ -79,3 +80,20 @@ static func a_caso() -> Array:
 
 ## Le due squadre di una partita nuova.
 static func squadre() -> Array: return [blu, a_caso() if sorteggio else Battle.SQUAD]
+
+## Con che arma arriva ognuno: chi gioca con le sue, l'avversario con quelle che gli capitano. s: come squadre().
+static func armamenti(s: Array) -> Array:
+	return [s[0].map(func(r: int) -> String: return armi.get(r, "")), s[1].map(func(r: int) -> String: return Armeria.a_caso(r, randi()) if sorteggio else "")]
+
+
+static func impugna(ruolo: int, quale: String) -> void:
+	if not Armeria.puo(ruolo, quale): return
+	armi[ruolo] = quale
+	var c := ConfigFile.new(); c.load(file); var v := {}; for r: int in armi: v[NOMI[r]] = armi[r]
+	c.set_value("squadra", "armi", v); c.save(file)
+
+
+## Le armi dell'ultima volta. Quelle che non esistono piu, o che quel ruolo non porta, tornano di serie.
+static func ricorda_armi() -> void:
+	var c := ConfigFile.new(); c.load(file); var v: Variant = c.get_value("squadra", "armi", {}); armi = {}
+	if v is Dictionary: for r: int in NOMI: if Armeria.puo(r, str(v.get(NOMI[r], ""))): armi[r] = str(v[NOMI[r]])

@@ -89,7 +89,7 @@ func _spiega_reagisci() -> void:
 
 
 func _spiega_modo(m: int) -> void:
-	_ag().ui_hover(); info.visible = true; info.text = MODI[m][2] % Reazione.PERCENTO if m == Reazione.RISPONDI else MODI[m][2]
+	_ag().ui_hover(); info.visible = true; info.text = MODI[m][2] % (_scelto().mano_ferma(Reazione.PERCENTO) if _scelto() != null else Reazione.PERCENTO) if m == Reazione.RISPONDI else MODI[m][2]
 
 
 func _refresh() -> void:

@@ -205,7 +205,7 @@ func _show_zombie() -> void:
 	_open_panel("SOPRAVVIVENZA ZOMBIE")
 	_body_text("Supermercato di notte. Resistete %d round, poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA)
 	_body_text("Avete %d colpi a testa. Il resto si trova frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no." % Zombie.COLPI)
-	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; squadra.apri("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte"))
+	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; squadra.apri("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
 
 
 func _show_coop() -> void:
@@ -230,25 +230,27 @@ func _avvia_online() -> void:
 	if rete == null: return
 	var rng := RandomNumberGenerator.new(); rng.randomize()
 	var squadre_online: Array = [Libreria.blu.duplicate(), Battle.SQUAD.duplicate()]
+	var armi_online := [Libreria.armamenti(squadre_online)[0], []]   # chi si unisce non sceglie ancora la squadra: ha le armi di serie
 	if rete.modo == "coop":
-		squadre_online = Libreria.squadre()
+		squadre_online = Libreria.squadre(); armi_online = Libreria.armamenti(squadre_online)
 	var sbloccate: Array = []
 	for id in Carriera.sbloccate(): sbloccate.append(id)
 	rete.avvia_partita({
 		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
-		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online,
+		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online,
 		"sbloccate": sbloccate, "versione": Carte.VERSIONE,
 	})
 
 func _show_help() -> void:
 	_open_panel("COME SI GIOCA")
-	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno, 75%% di colpire)." % Battle.IN_SQUADRA)
-	_body_text("Le coperture dimezzano il danno. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
+	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
+	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
+	_body_text("Le coperture riducono il danno: di quanto, dipende dall'arma. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
 	_body_text("VISTA: un soldato vede solo davanti, nella direzione in cui ha camminato, piu chi gli e addosso. Il ventaglio a terra mostra dove guarda. GUARDATI ATTORNO (V, 1 azione) gli fa vedere tutto intorno finche resta li. Se ti sparano dal buio, un ? segna da dove.")
-	_body_text("TELECAMERA (T, 1 azione, solo l'Esploratore): si mette nella casella accanto e si sceglie da che parte guarda. Vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, e non spara. Ne ha una sola: da accanto la riprende con 1 azione, se il nemico la distrugge e persa. Si distrugge con un tiro (75%) o con un'esplosione.")
+	_body_text("TELECAMERA (T, 1 azione, solo l'Esploratore): si mette nella casella accanto e si sceglie da che parte guarda. Vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, e non spara. Ne ha una sola: da accanto la riprende con 1 azione, se il nemico la distrugge e persa. Si distrugge con un tiro o con un'esplosione.")
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse segnate in giallo; ogni %d round arrivano rifornimenti." % [Carte.MANO_MASSIMA, Carte.RIFORNIMENTO_OGNI])
 	_body_text("TRAPPOLE: claymore (%d danni) e filo a strappo (%d) fermano chi ci passa. Quelle nemiche le scopri solo finendo il movimento li accanto: chi corre non le vede. Disinnescarle costa 1 azione, al Genio niente." % [Carte.CLAYMORE_DANNO, Carte.FILO_DANNO])
-	_body_text("AL POSTO DEL TIRO: GUARDIA (G) spara al primo nemico che gli spunta davanti nel turno avversario, al %d%%. SOPPRIMI (R) non fa danni ma toglie 1 azione al bersaglio; il Pesante ne prende due vicini." % Carte.GUARDIA_PERCENTO)
+	_body_text("AL POSTO DEL TIRO: GUARDIA (G) spara al primo nemico che gli spunta davanti nel turno avversario, al %d%% (di più o di meno secondo l'arma). SOPPRIMI (R) non fa danni ma toglie 1 azione al bersaglio; il Pesante ne prende due vicini." % Carte.GUARDIA_PERCENTO)
 	_body_text("FUOCO INCROCIATO: se due compagni sparano allo stesso nemico da lati opposti, il secondo ignora la copertura.")
 	_body_text("FERITE: un colpo pieno puo far sanguinare: -1 vita a turno per %d turni. Si chiude con BENDA (B, 1 azione), un kit o un dardo." % Carte.SANGUE_TURNI)
 	_body_text("BARILI: sparaci e scoppiano, %d danni in 3x3. FUOCO: brucia chi ci entra o ci resta. BARRICATE: chiudono un passaggio; %d azioni o un'esplosione per buttarle giu." % [Carte.BARILE_DANNO, Carte.SFONDA_COSTO])

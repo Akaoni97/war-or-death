@@ -7,7 +7,6 @@ const FERRO := Color(0.80, 0.84, 0.90)
 const PUS := Color(0.86, 0.80, 0.30)         # febbre e infezione
 const COSE := {colpi = ["COLPI", OTTONE], benda = ["BENDA", VERDE], disinfettante = ["DISINFETTANTE", VETRO], stecca = ["STECCA", OSSA]}
 const CON := {benda = "BENDA", disinfettante = "DISINFETTA", stecca = "STECCA"}
-const VOCI_ARMI := {Arsenale.Arma.POMPA: "pompa", Arsenale.Arma.SILENZIATA: "silenziata"}
 const DOVE := ["ALLA TESTA", "ALLE BRACCIA", "AL BUSTO", "ALLE GAMBE"]
 const PARATE := ["L'ELMETTO HA RETTO", "I GUANTI HANNO RETTO", "LA GIACCA HA RETTO", "GLI STIVALI HANNO RETTO"]
 const CEDUTO := ["ELMETTO ANDATO", "GUANTI ANDATI", "GIACCA ANDATA", "STIVALI ANDATI"]
@@ -110,7 +109,7 @@ func _gesto(a: Dictionary) -> void: if a.type not in ["smash", "clear", "climb",
 
 # --- eventi
 
-func _soldato_nuovo() -> Pedina: return PedinaSuperstite.new()
+func _soldato_nuovo() -> Pedina: var p := PedinaSuperstite.new(); p.espelle.connect(_bossoli.bind(p)); return p
 
 
 ## Il vetro rotto da un colpo cade quando il colpo parte, non prima.
@@ -231,22 +230,15 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 	if g == game: a.rest(map.board); a.face(d)
 
 
-## L'arma trovata ha la sua voce, e il suo modo di ricaricarsi.
-func _voce_arma(e: Dictionary, ruolo: int, a: Pedina, si_vede: bool, n: int) -> void:
-	if e.get("quale", -1) < 0: super(e, ruolo, a, si_vede, n); return
-	_ag().armi.sparo(VOCI_ARMI[e.quale], a.position, rig.goal, si_vede, n, a.raffica[1])
-
-
+## L'arma trovata ha la sua voce, e il suo modo di ricaricarsi (PedinaSuperstite.imbraccia).
 func _shot(e: Dictionary) -> void:
 	if pieces[e.unit] is PedinaSuperstite: pieces[e.unit].imbraccia(e.get("quale", -1))
 	await super(e)
 
 
-func _ricarica(id: int, arma: String) -> void:
+func _ricarica(id: int) -> void:
 	var p := pieces[id] as PedinaSuperstite
-	if p == null or p.quale < 0 or arma == SuoniArmi.SPECIALE: super(id, arma); return
-	if not p.visible or p.hp <= 0 or _z().carica(battle.get_unit(id)) < 1: return
-	_ag().armi.suona("ricarica_" + VOCI_ARMI[p.quale], p.position, rig.goal, -6.0); p.ricarica("cecchino" if p.quale == Arsenale.Arma.POMPA else "medico")
+	if p == null or p.quale < 0 or p.speciale or _z().carica(battle.get_unit(id)) > 0: super(id)   # finita quella trovata, la butta
 
 
 func _causa(e: Dictionary) -> String: return "PALLINI -%d" % e.damage if e.get("causa") == "pallini" else super(e)
@@ -347,7 +339,7 @@ func _refresh() -> void:
 	elif f.get("type", "") == "bandage": info.text = _dice_cura(_z().rimedi(u, battle.get_unit(f.target))[0], f.target)
 	elif _foe(hover) == null and _mine(hover) < 0 and "   COLPI " in info.text:
 		info.text = info.text.get_slice("   COLPI ", 0) + _acciacchi(u)
-		if not _z().in_uso(u).is_empty(): info.text = info.text.replace("gittata %d" % Unit.REACH[u.role], "gittata %d" % _z().gittata(u))
+		if not _z().in_uso(u).is_empty(): info.text = info.text.replace("gittata %d" % u.gittata(), "gittata %d" % _z().gittata(u))
 
 
 func _altri_segni(u: UnitaCarte, segni_mappa: Dictionary) -> void:

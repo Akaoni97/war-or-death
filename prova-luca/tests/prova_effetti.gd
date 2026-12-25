@@ -13,7 +13,7 @@ func _run() -> void:
 	b.units[1].cell = Vector2i(9, 8); b.units[2].cell = Vector2i(9, 6); b.units[6].cell = Vector2i(11, 7); b._refresh_sight()
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell)
 	g._show_side(true)
-	for r in 5: ok("raffica %d: da 1 a 6 colpi, meno di un secondo" % r, Pedina.RAFFICA[r][0] in range(1, 7) and Pedina.RAFFICA[r][0] * Pedina.RAFFICA[r][1] < 1.0)
+	for n: String in Armeria.ARMI: var r: Array = Armeria.ARMI[n].raffica; ok("raffica %s: da 1 a 8 colpi, meno di un secondo" % n, r[0] in range(1, 9) and r[0] * r[1] < 1.0)
 	for caso in [[true, 0], [true, 1], [false, 0]]:
 		var hp: int = g.pieces[6].hp; await g._shot({type = "shot", unit = 1, target = 6, hit = caso[0], damage = 1 if caso[0] else 0, absorbed = caso[1], seen_by = [0, 1]})
 		ok("sparo, colpito %s, scudo %d" % caso, g.pieces[6].hp == hp - (1 if caso[0] else 0))
