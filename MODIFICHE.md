@@ -30,11 +30,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
   - intorno alle mappe, al posto del nero, una carta topografica con curve di livello e reticolo, che sfuma lontano dal bordo. Una texture sola, senza luci ne ombre
   - placche: sotto i battiti solo lo stato, che prima copriva il tracciato e usciva dal bordo; barra in alto "TUO TURNO"; zero del mana leggibile
   - pronte le tessere delle modalita per GIOCA (`interfaccia/tessera_modalita.gd`), da agganciare in `menu.gd` quando lo libera l'Estrazione: istruzioni in `AVVISI.md`
+  - prove delle mappe Uffici, Favela, Ospedale, Supermercato e Trincee: seme fisso. Il computer tira anche dadi globali, quindi ogni giro erano partite diverse, e agli Uffici una volta e capitato che nessuno passasse dalle SCALE: la prova si fermava senza un vero errore
   - `AVVISI.md` e tornato una bacheca: la regola di Luca in cima, gli avvisi del 22-24/12 interi in `docs/archivio-avvisi.md`
 - **File/aree**: nuovi `effetti/sfondo_tavolo.{gd,gdshader}`, `effetti/texture/sfondo_tavolo.png`, `strumenti/sfondo_tavolo.py`, `interfaccia/tessera_modalita.gd`, `tests/prova_tessere.gd`; ritocchi a `mappe/mappa.gd`, `interfaccia/{stile,barra_mana}.gd`, `partita/partita.gd` (una riga)
 - **Test**: 84 prove e `prova_comandi` OK qui prima di unire la v0.92, poi di nuovo tutte sulla PR a unione fatta. Nuova `prova_tessere`. Schermate guardate: menu, Trincee, Ospedale, Favela, Supermercato zombie. NOT VERIFIED: su Windows
 - **Da provare**: se la carta intorno alla mappa piace o distrae
-- **Note/rischi**: regole e numeri uguali
+- **Note/rischi**: regole e numeri uguali. Misurato con la v0.92, computer contro computer e regole d'inizio vere: Supermercato 43 a 46 su 89 partite, Uffici 28 a 22 su 50
 
 ### 2026-12-25 18:42 - Dagli zombie al DeathMatch (v0.92)
 - **Chi**: Luca (richiesta) + Claude
