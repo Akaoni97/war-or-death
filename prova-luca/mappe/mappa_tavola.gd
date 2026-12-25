@@ -213,7 +213,7 @@ func _props() -> Array:
 	var out := []
 	for p in l:
 		var centro := Vector3.ZERO
-		for q: Vector2i in p[1]: board.add_crate(q); centro += at(q)
+		for q: Vector2i in p[1]: board.add_crate(q, p[0]); centro += at(q)
 		out.append([p[0], centro / p[1].size(), p[2]])
 	return out
 

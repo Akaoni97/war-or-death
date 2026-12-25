@@ -5,12 +5,13 @@ extends Board
 var fumo: Dictionary[Vector2i, int] = {}   # casella -> turni di squadra rimasti
 var fuoco: Dictionary[Vector2i, int] = {}  # come il fumo
 var spenti: Dictionary[int, bool] = {}     # quadri staccati: posto nella lista `quadri`
+var fisica := false                        # contano i materiali: la accende BattagliaFisica
 var _senza_luce: Dictionary[Vector2i, bool] = {}   # caselle delle zone spente
 var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della stessa barricata, come coppie di caselle
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate()
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
 	return t
 
@@ -72,6 +73,10 @@ func si_distingue(from: Vector2i, to: Vector2i) -> bool:
 
 
 # --- barili e barricate
+
+## Cartone, stoffa e piante non fermano niente.
+func ripara(cell: Vector2i) -> bool: return super(cell) and not (fisica and Materiali.morbido(cose.get(cell, "")))
+
 
 ## Un riparo distrutto: si passa, e non copre piu.
 func abbatti(o: Dictionary) -> void: for c: Vector2i in o.celle: rompibili.erase(c); _crates.erase(c)

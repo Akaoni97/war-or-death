@@ -60,7 +60,7 @@ func _colonna(x: int, y0: int, come: String) -> void:   # tra la colonna x e la 
 
 
 func _layout() -> void:
-	board.quote.clear(); board.ponti.clear(); board.muri_su.clear(); fessure.clear(); alti.clear()
+	board.suolo = TERRA; board.quote.clear(); board.ponti.clear(); board.muri_su.clear(); fessure.clear(); alti.clear()
 	for y in PIANTA.size(): for x in dimensione.x:
 		var s: String = PIANTA[y][x]
 		for c: Vector2i in [Vector2i(x, y), _specchio(Vector2i(x, y))]:
@@ -104,7 +104,7 @@ func _props() -> Array:
 		for lato in 2:
 			var celle: Array = p[1] if lato == 0 else p[1].map(_specchio); var n: String = p[0] if lato == 0 else p[3]; var centro := Vector3.ZERO; var o := {celle = celle, nome = n, colpi = 0}
 			for q: Vector2i in celle:
-				board.add_crate(q); centro += Vector3(q.x + 0.5, (TERRA if q in alti else board.quota(q)) * Quota.MEZZO, q.y + 0.5)
+				board.add_crate(q, n); centro += Vector3(q.x + 0.5, (TERRA if q in alti else board.quota(q)) * Quota.MEZZO, q.y + 0.5)
 				if Ripari.PEZZO.has(n): board.rompibili[q] = o
 			out.append([n, centro / celle.size(), p[2] if lato == 0 else p[4], celle])
 	for c in alti: board.add_crate(c)
