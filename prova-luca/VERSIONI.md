@@ -4,10 +4,11 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 
 ## v0.81 - 25/12/2026 - Armi da sbloccare
 
-- **Ogni vittoria contro il computer apre armi nuove**, anche in cooperativa. In 9 vittorie le hai tutte, e quelle già fatte contano.
-- Nell'**ARMERIA** le armi chiuse hanno il lucchetto: puoi già provarle, in partita no. Se ne usavi una ancora chiusa, torna quella di serie.
+- **Ogni vittoria contro il computer apre armi nuove**, anche in cooperativa. In 9 le hai tutte, e quelle già fatte contano.
+- Nell'**ARMERIA** quelle chiuse hanno il lucchetto: puoi provarle, in partita no. Se ne usavi una, torna quella di serie.
 - Il nemico usa solo le armi che hai aperto tu.
-- Contro gli zombie si trovano ancora frugando.
+- La finestra a fine partita ora risponde al **mouse**.
+- Contro gli zombie si trovano frugando.
 
 ## v0.80 - 25/12/2026 - Ombra e Comandante
 

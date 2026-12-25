@@ -90,7 +90,7 @@ func _monta() -> void:
 	for q: Array in [[Vector3(-38, 12, 0), Color(1.0, 0.95, 0.87), 1.9], [Vector3(-22, 196, 0), Color(0.55, 0.74, 1.0), 2.4], [Vector3(-10, 100, 0), Color(0.75, 0.84, 1.0), 0.6]]:
 		var l := DirectionalLight3D.new(); l.rotation_degrees = q[0]; l.light_color = q[1]; l.light_energy = q[2]; _vetrina.add_child(l)
 	_cam.fov = VISTA; _vetrina.add_child(_cam); _cam.look_at_from_position(Vector3(0.0, 1.18, 3.55), Vector3(0.0, 0.80, 0)); _cam.make_current()
-	effetti = Effetti.new(); _vetrina.add_child(effetti)
+	effetti = EffettiVetrina.new(); _vetrina.add_child(effetti)
 	var m := Mappa.new(); _mat = m.make_material(Mappa.BLUE, 0.16); _mat.set_shader_parameter("fog_on", 0.0); m.free()
 
 

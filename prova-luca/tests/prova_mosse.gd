@@ -79,6 +79,13 @@ func _regole() -> void:
 
 func tasto(k: Key) -> void:
 	for giu in [true, false]: var e := InputEventKey.new(); e.keycode = k; e.pressed = giu; root.push_input(e, true); await process_frame
+## Un click vero in mezzo al pulsante con quella scritta: se qualcosa gli sta davanti non si preme, come a chi gioca.
+func click(t: String) -> void:
+	for b: Button in g.sblocco.find_children("*", "Button", true, false):
+		if b.text != t or not b.is_visible_in_tree(): continue
+		var m := InputEventMouseMotion.new(); m.position = b.get_global_rect().get_center(); m.global_position = m.position; root.push_input(m, true); await process_frame
+		for giu in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = giu; e.position = m.position; e.global_position = m.position; root.push_input(e, true); await process_frame
+		return
 func snap(n: String) -> void:
 	if out == "": return
 	for i in 25: await process_frame
@@ -121,7 +128,10 @@ func _scena() -> void:
 	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 1; g._finish(); ok("la sconfitta non conta", Carriera.vittorie() == 2)
 	# chi apre un'altra schermata prima della finestra non se la trova coperta: arriva quando la chiude
 	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); g.scelta_squadra.apri("DEATHMATCH"); await fino(func() -> bool: return g.sblocco.visible, 4)
-	ok("con la scelta squadra aperta la finestra aspetta", not g.sblocco.visible and g.scelta_squadra._nuove.has("istrice")); g.scelta_squadra._indietro(); ok("poi si apre", await fino(func() -> bool: return g.sblocco.visible, 4) and g.sblocco.arma == "istrice"); await tasto(KEY_ENTER); await tasto(KEY_ENTER)
+	ok("con la scelta squadra aperta la finestra aspetta", not g.sblocco.visible and g.scelta_squadra._nuove.has("istrice")); g.scelta_squadra._indietro(); ok("poi si apre", await fino(func() -> bool: return g.sblocco.visible, 4) and g.sblocco.arma == "istrice")
+	for i in 30: await process_frame   # la finestra finisce di comparire
+	await click("PROVALA"); ok("col mouse: PROVALA spara", g.sblocco.vetrina.occupata()); await click("RICEVUTO"); ok("col mouse: RICEVUTO passa alla seconda", g.sblocco.visible and g.sblocco.arma == "gheppio"); await click("RICEVUTO"); ok("col mouse: RICEVUTO chiude", not g.sblocco.visible)
+	while g.sblocco.visible: await tasto(KEY_ENTER)
 	# si usano
 	Sorteggio.attivo = false; g.start(true); g._select(0); await process_frame
 	ok("adesso sono aperte", not g.tasti[0].disabled and not g.reagisci.disabled)
@@ -156,6 +166,9 @@ func _scena() -> void:
 	g = load("res://partita/partita_coop.tscn").instantiate(); root.add_child(g); await process_frame; S = g.sorteggio
 	g.start(true); await tira(0.0); await fino(func() -> bool: return S.fase == Sorteggio.Fase.SCEGLI); S._scegli(1)
 	ok("cooperativa: dopo il nemico tocca al primo giocatore", await fino(func() -> bool: return g._my_turn() or g.battle.is_over) and g.tocca == 0 and g.battle.round_number == 1)
+	g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); ok("cooperativa: la vittoria apre le armi", await fino(func() -> bool: return g.sblocco.visible, 10) and g.sblocco.arma == Carriera.ARMI[3][0])
+	for i in 30: await process_frame
+	await click("RICEVUTO"); await click("RICEVUTO"); ok("cooperativa: si chiude col mouse", not g.sblocco.visible)
 	g.queue_free(); await process_frame; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file))
 
 

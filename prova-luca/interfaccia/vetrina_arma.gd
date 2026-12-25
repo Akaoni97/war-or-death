@@ -8,6 +8,7 @@ const VISTA := 16.0
 const CAMPO := 1.28                    # metri inquadrati in larghezza: le armi corte s'ingrandiscono, cosi vampa e fumo restano in proporzione
 const GIRO := 0.42                     # quanto dondola, in radianti
 const ARRIVO := 1.15                   # secondi per arrivare girando
+const VAMPA := 0.42                    # qui l'arma e piu vicina che nell'ARMERIA
 
 var nome := ""
 var _scena := SubViewport.new()
@@ -15,7 +16,7 @@ var _perno := Node3D.new()             # l'arma gira intorno al suo centro
 var _ossa := Skeleton3D.new()
 var _arma := MeshInstance3D.new()
 var _cam := Camera3D.new()
-var _effetti: Effetti
+var _effetti: EffettiVetrina
 var _centro := Vector3.ZERO
 var _punti := PackedVector3Array()
 var _grande := 1.0
@@ -32,7 +33,7 @@ func _ready() -> void:
 	# chiave dall'alto e da davanti, luce fredda da dietro: il ferro nero stacca dal fondo scuro
 	for q: Array in [[Vector3(-0.9, 1.5, 0.7), Color(1.0, 0.93, 0.83), 2.0], [Vector3(0.5, 1.2, -0.7), Color(0.55, 0.76, 1.0), 3.4], [Vector3(-0.6, -0.8, -0.3), Color(0.70, 0.80, 1.0), 0.5]]:
 		var l := DirectionalLight3D.new(); _scena.add_child(l); l.look_at_from_position(q[0], Vector3.ZERO); l.light_color = q[1]; l.light_energy = q[2]
-	_cam.fov = VISTA; _scena.add_child(_cam); _cam.make_current(); _effetti = Effetti.new(); _scena.add_child(_effetti)
+	_cam.fov = VISTA; _scena.add_child(_cam); _cam.make_current(); _effetti = EffettiVetrina.new(); _effetti.misura = VAMPA; _scena.add_child(_effetti)
 	var m := Mappa.new(); var mat := m.make_material(Mappa.BLUE, 0.16); mat.set_shader_parameter("fog_on", 0.0); mat.set_shader_parameter("ossa", 1.0); m.free()
 	_scena.add_child(_perno); _perno.add_child(_ossa); var pelle := Skin.new()
 	for i in 19: _ossa.add_bone("o%d" % i); pelle.add_bind(i, Transform3D.IDENTITY)

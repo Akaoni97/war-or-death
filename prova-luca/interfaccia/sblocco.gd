@@ -6,6 +6,7 @@ extends ColorRect
 signal chiuso
 const FOGLIO := Vector2(1080, 596)     # la finestra di un'arma
 const MOSTRA := Rect2(60, 118, 960, 254)
+const SBORDA := 170.0                  # la vampa esce dalla finestra invece di tagliarsi sul bordo
 const RIQUADRO := Vector2(196, 78)
 const DOVE := "Mettila in mano a chi vuoi: in SCEGLI LA SQUADRA clicca l'arma sotto un operatore."
 const NUMERI := ["DANNO", "AI RIPARI", "MIRA", "GITTATA", "MOVIMENTO"]
@@ -38,6 +39,7 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## cose: quello che restituisce Carriera.vince().
 func mostra(cose: Array[Dictionary]) -> void:
 	_coda = cose.duplicate(); _quante = _coda.size(); visibility_layer = 1   # a fine partita la scena nasconde il resto dell'interfaccia
+	move_to_front()   # i click vanno per ordine nella scena e non per z_index: senza questo li prende lo sfondo di fine partita
 	if not _coda.is_empty(): _apri(_coda.pop_front())
 
 
@@ -84,7 +86,7 @@ func _bottone(su: Control, t: String, premi: Callable, largo: float) -> Button:
 func _arma_nuova() -> void:
 	_poi = Carriera.prossime() if _coda.is_empty() else []; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); _box.add_child(v)
 	_foglio = Control.new(); _foglio.custom_minimum_size = FOGLIO; _foglio.draw.connect(_disegna); v.add_child(_foglio)
-	vetrina = VetrinaArma.new(); _foglio.add_child(vetrina); vetrina.size = Vector2(FOGLIO.x, MOSTRA.get_center().y * 2); vetrina.mostra(arma, MOSTRA.size)
+	vetrina = VetrinaArma.new(); _foglio.add_child(vetrina); vetrina.position.x = -SBORDA; vetrina.size = Vector2(FOGLIO.x + SBORDA * 2, MOSTRA.get_center().y * 2); vetrina.mostra(arma, MOSTRA.size)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 16); v.add_child(h)
 	prova = _bottone(h, "PROVALA", _fuoco, 220); _bottone(h, "RICEVUTO", _avanti, 320)
 
