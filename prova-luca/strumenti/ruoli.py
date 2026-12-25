@@ -8,13 +8,15 @@ WHITE=(.60,.61,.60);GREEN=(.05,.52,.20);YEL=(.95,.68,.06);ORA=(.95,.38,.05);STRA
 VESTE={'assalto':((.27,.28,.29),(.32,.33,.34),(.37,.38,.385)),'medico':((.43,.44,.435),(.50,.51,.50),(.36,.37,.37)),'pesante':((.15,.155,.16),(.20,.205,.21),(.25,.255,.26)),
     'cecchino':((.27,.30,.19),(.32,.345,.22),(.36,.38,.26)),'genio':((.40,.325,.195),(.46,.375,.23),(.35,.29,.18)),
     'esploratore':((.36,.335,.27),(.41,.385,.31),(.45,.42,.345)),
-    'cinofilo':((.285,.195,.145),(.345,.245,.18),(.42,.33,.24)),'granatiere':((.205,.20,.165),(.25,.24,.195),(.33,.31,.25))}
+    'cinofilo':((.285,.195,.145),(.345,.245,.18),(.42,.33,.24)),'granatiere':((.205,.20,.165),(.25,.24,.195),(.33,.31,.25)),
+    'ombra':((.115,.125,.150),(.150,.160,.190),(.21,.22,.26)),'comandante':((.255,.275,.215),(.31,.33,.26),(.45,.42,.31))}
 # calcio, impugnatura e paramano: un'arma tutta nera di lontano sparisce
-MOBILIO={'assalto':(.42,.355,.245),'medico':(.36,.37,.375),'pesante':(.20,.205,.21),'cecchino':(.36,.355,.22),'genio':(.29,.30,.20),'esploratore':(.42,.37,.27),'cinofilo':(.42,.37,.27),'granatiere':(.29,.30,.20)}
+MOBILIO={'assalto':(.42,.355,.245),'medico':(.36,.37,.375),'pesante':(.20,.205,.21),'cecchino':(.36,.355,.22),'genio':(.29,.30,.20),'esploratore':(.42,.37,.27),'cinofilo':(.42,.37,.27),'granatiere':(.29,.30,.20),'ombra':(.15,.16,.185),'comandante':(.30,.21,.13)}
 # pelle (solo il taglio degli occhi), passamontagna
 VOLTI={'assalto':((.60,.42,.32),(.13,.133,.14),True),'medico':((.60,.42,.32),(.27,.28,.285),True),'pesante':((.60,.42,.32),(.1,.1,.1),True),
     'cecchino':((.30,.30,.19),(.20,.215,.15),True),'genio':((.60,.42,.32),(.14,.14,.13),True),'esploratore':((.44,.28,.19),(.40,.35,.25),True),
-    'cinofilo':((.60,.42,.32),(.115,.075,.05),False),'granatiere':((.60,.42,.32),(.15,.145,.125),True)}
+    'cinofilo':((.60,.42,.32),(.115,.075,.05),False),'granatiere':((.60,.42,.32),(.15,.145,.125),True),
+    'ombra':((.60,.42,.32),(.075,.080,.095),True),'comandante':((.60,.42,.32),(.42,.41,.39),False)}
 
 def croce(c,h,w,t,R=None):
     "croce verde del pronto soccorso (la croce rossa e un emblema protetto)"
@@ -48,7 +50,7 @@ def carabina(base):
     "piu corta, senza silenziatore ne ingranditore: rompifiamma a feritoie"
     s=[x for i,x in enumerate(base) if i not in (10,16,17)]
     s.append(Sh(cut(cyl((0,.010,.690),(0,.010,.752),.0155,.003),cyl((0,.010,.74),(0,.010,.77),.007),*[box((sx*.0155,.010,.722),(.006,.0035,.016),.002) for sx in(1,-1)],box((0,.0255,.722),(.0035,.006,.016),.002)),BLK,.5,.4,0,.0017,.9,1.6));return s
-ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
+ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'ombra':carabina,'comandante':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
 # le tre armi che nascono addosso al soldato, e i loro punti: bocca, espulsione, caricatore, manetta (x negativa = la tira la destra), quanto arretra l'otturatore, attacco della cinghia
 DI_SERIE={'assalto':'mastino','pesante':'orso','cecchino':'airone'}
 PUNTI={'assalto':[(0,.010,.815),(-.018,.014,.31),(0,-.115,.355),(.018,.000,.300),(0,0,-.055),(.018,0,.20)],
@@ -262,3 +264,67 @@ def lancia_dorso(s,T):
     d=R_[:,2];o=A(0,.02,-.292)-d*.35
     def a(sd,c=GUN,r=.45,m=.40,k=0,h=.0024,w=.9,imp=1.5): x=Sh(T(xf(sd,R_,o)),c,r,m,k,h,w,imp);x.bone=CHS;x.va='lancia_dorso';s.append(x)
     lanciagranate(a)
+
+# --- Ombra (v0.80): cappuccio a punta, visore a fessura, mantellina strappata e due lame incrociate. Niente zaino: e il piu stretto di tutti
+NOTTE=(.105,.115,.145);LAMA=(.42,.44,.47)
+def cappuccio_ombra(ad,H,face):
+    "cappuccio liscio, a punta dietro, e una maschera con la fessura accesa"
+    he=U(ell((0,.045,-.020),(.128,.134,.146)),cone((0,.110,-.060),(0,.150,-.190),.085,.018),ell((0,-.080,-.040),(.142,.105,.122)),k=.045)
+    cav=U(ell((0,.006,.040),(.090,.098,.150)),ell((0,-.065,.080),(.082,.095,.130)),k=.03);becco=U(cap((-.070,.112,.088),(0,.128,.122),.0105),cap((.070,.112,.088),(0,.128,.122),.0105),k=.02)
+    ad(H(disp(cut(U(he,becco,k=.022),cav),lambda p:.0034*np.sin(p[...,1]*46+4*noise(p,7.))+.0014*noise(p,34.),.008)),NOTTE,.93,0,2,.0032,.25,2.6)
+    orlo=S(lambda p:ln(np.stack([U(he,becco,k=.022)(p),cav(p)],-1))-.0052,A(-.16,-.17,-.06),A(.16,.16,.17));ad(H(orlo),(.19,.20,.235),.9,0,2,.0028,.2)
+    m=cut(inter(grow(face,.0125),S(lambda p:np.maximum(p[...,1]-.052,.004-p[...,2]),A(-1,-1,-1),A(1,1,1))),grow(face,.004),box((0,.020,.105),(.062,.0085,.060),.003),*[box((sg*x,-.050-.010*i,.10),(.012,.0022,.05),.001,rot(0,0,-sg*22)) for sg in(1,-1) for x in(.026,) for i in range(3)])
+    ad(H(m),(.125,.130,.145),.42,.25,0,.0021,1.,1.8);ad(H(inter(grow(face,.0085),box((0,.020,.09),(.064,.0100,.060),.003))),SQ,.25,0,7,.0019,0,1.6)
+def lame_ombra(ad,B,T):
+    "due lame ricurve in croce sulla schiena, i manici sopra le spalle"
+    ad(B(U(box((0,.02,-.012),(.085,.125,.012),.010),box((0,-.105,-.014),(.060,.016,.014),.005),k=.006)),(.10,.105,.115),.7,.1,0,.0030,.7)
+    for sg in(1,-1):
+        z=-.034-.016*(sg<0);a_=A(-sg*.135,-.185,z);b_=A(sg*.118,.215,z);u=norm(b_-a_);x=norm(np.cross(A(0,0,1),u));R=np.stack([x,u,A(0,0,1)],1);c=(a_+b_)/2
+        fo=S(lambda p:np.maximum(np.maximum(np.abs(p[...,0]-.55*(p[...,1]+.02)**2)-.021*np.clip(1.2-np.abs(p[...,1])/.27,.25,1),np.abs(p[...,1])-.235),np.abs(p[...,2])-.0085),A(-.06,-.24,-.01),A(.10,.24,.01))
+        ad(B(xf(fo,R,c)),(.075,.078,.085),.6,.1,0,.0028,.8,1.4);ad(B(xf(U(*[box((.55*(y+.02)**2,y,0),(.024,.007,.0105),.002) for y in(-.12,.06,.20)]),R,c)),(.24,.25,.28),.4,.6,0,.0024,.8)
+        ad(B(cap(b_+u*.012,b_+u*.125,.0125)),(.16,.13,.11),.9,0,2,.0024,.4,1.5);ad(B(U(box(b_+u*.004,(.030,.0065,.012),.003,R),ell(b_+u*.132,(.015,.013,.015)))),LAMA,.3,.85,0,.0022,.8,1.5);ad(B(tor(b_+u*.106,u,.0125,.0045)),SQ,.3,0,7,.0020,0)
+    for sx in(1,-1): ad(T(strap([(sx*.088,-.02,.158),(sx*.090,.135,.150),(sx*.100,.212,.075),(sx*.100,.232,.0),(sx*.092,.200,-.095)],[A(0,.1,1),A(0,.5,1),A(0,1,.5),A(0,1,-.3)],.026,.012)),(.19,.20,.235),.85,0,2,.0030,.2)
+def mantellina(ad,chs):
+    "corta e a brandelli: copre le spalle e scende dietro in due code"
+    y1=chs[1]+.240;c=A(chs[0],0,chs[2]-.005)
+    def f(p):
+        t=np.clip((y1-p[...,1])/.42,0,1);rx=.118+.145*np.sqrt(np.clip(t*2.6,0,1))+.02*t;rz=.100+.090*np.sqrt(np.clip(t*3,0,1))+.045*t
+        x=(p[...,0]-c[0])/rx;z=(p[...,2]-c[2])/rz;r=np.sqrt(x*x+z*z)+1e-6;an=np.arctan2(p[...,0]-c[0],-(p[...,2]-c[2]))
+        d=np.abs(r-1+.035*np.sin(an*9+t*3)*t)*np.minimum(rx,rz)*.9-.0062;lim=2.35-1.35*np.clip(t*1.7,0,1);e=(np.abs(an)-lim)*.18
+        hem=y1-.40+.16*np.exp(-(an/.16)**2)+.060*np.abs(np.sin(an*4.6+.6))+.018*np.sin(an*19.);return np.maximum(np.maximum(d,e),np.maximum(hem-p[...,1],p[...,1]-y1))*.8
+    ad(disp(S(f,A(c[0]-.32,y1-.46,c[2]-.28),A(c[0]+.32,y1+.01,c[2]+.26)),lambda p:.0022*noise(p,26.),.006),NOTTE,.95,0,2,.0042,.2,1.5)
+def cosciali_ombra(ad,hipL,kL):
+    "tre pugnali da lancio sulla coscia sinistra"
+    ad.osso=TL;u=norm(kL-hipL);x=norm(A(1,0,.25)-u*np.dot(u,A(1,0,.25)));Rz=np.stack([np.cross(-u,x),-u,x],1);c=hipL+u*.150+x*.100
+    ad(box(c,(.046,.060,.006),.005,Rz),(.10,.105,.115),.85,0,2,.0028,.3);ad(U(*[box(c+x*.010+Rz[:,0]*q-u*.004,(.0085,.050,.0035),.002,Rz) for q in(-.028,0,.028)]),LAMA,.3,.85,0,.0022,.9,1.4)
+    ad(U(*[tor(c+x*.010+Rz[:,0]*q-u*.066,x,.0085,.0028) for q in(-.028,0,.028)]),LAMA,.3,.85,0,.0018,.6,1.4)
+
+# --- Comandante (v0.80): basco di traverso, baffi, sigaro, spalline, binocolo e la radio col gagliardetto
+VINO=(.36,.060,.075)
+def basco(ad,H,face,pelo):
+    "basco che cade a destra, fregio, basette e baffi; sigaro all'angolo della bocca"
+    fa=inter(ell((0,.050,-.010),(.104,.108,.116)),box((0,.072,-.010),(.2,.017,.2),.004,rot(4)));ca=U(xf(ell((0,0,0),(.128,.040,.134)),rot(6,0,20),(-.022,.112,-.016)),ell((-.098,.072,-.010),(.040,.040,.074)),ell((0,.095,-.010),(.098,.045,.110)),k=.035)
+    ad(H(disp(cut(ca,ell((0,.030,-.012),(.095,.098,.104))),lambda p:.0024*noise(p,20.)+.0008*noise(p,90.),.005)),VINO,.97,0,2,.0030,.15,2.2);ad(H(cut(grow(fa,.002),ell((0,.030,-.012),(.097,.104,.107)))),(.085,.08,.08),.8,0,2,.0026,.3)
+    ad(H(xf(U(box((0,0,0),(.0165,.019,.004),.003),box((0,.004,.004),(.0045,.022,.003),.001),*[box((sg*.011,.006,.003),(.012,.0035,.003),.001,rot(0,0,sg*25)) for sg in(1,-1)]),rot(-16,24,0),(.044,.106,.100))),(.80,.60,.20),.3,.9,0,.0018,.9,2.5)
+    cap_=inter(disp(grow(face,.0085),lambda p:.0030*noise(p,95.),.008),S(lambda p:np.maximum(np.maximum(p[...,2]-.030+.35*np.maximum(0,.03-p[...,1]),-.050-p[...,1]),p[...,1]-.075),A(-.11,-.06,-.12),A(.11,.08,.06)))
+    ad(H(cap_),pelo,.95,0,4,.0024,.1,1.6);ad(H(U(*[cone((sg*.006,-.030,.108),(sg*.040,-.042,.088),.0095,.0050) for sg in(1,-1)],*[cap((sg*.018,.053,.090),(sg*.050,.058,.074),.0058) for sg in(1,-1)])),pelo,.95,0,4,.0022,.1,1.6)
+    a_=A(.020,-.055,.094);d=norm(A(.42,-.10,1));ad(H(cap(a_,a_+d*.062,.0068)),(.24,.13,.07),.9,0,2,.0020,.3);ad(H(ell(a_+d*.066,(.0066,.0066,.0055))),(1.,.36,.06),.4,0,5,.0018)
+    ad(H(U(cap((-.094,.050,.000),(-.112,.004,.010),.0042),ell((-.098,.006,-.010),(.020,.034,.028)))),BLK,.6,.2,0,.0024,.7);ad(H(chain([(-.110,-.012,.008),(-.098,-.045,.052),(-.058,-.066,.100),(-.034,-.064,.112)],.0034)),BLK,.6,0,0,.002)
+def zaino_comandante(ad,B,T):
+    "la radio da campo: manopole, cornetta, antenna alta col gagliardetto della squadra"
+    ad(B(U(box((0,-.005,-.062),(.120,.150,.056),.010),box((0,.150,-.062),(.112,.012,.050),.005),k=.003)),(.235,.255,.185),.6,.2,0,.0034,.9,1.3);ad(B(U(*[box((x,-.005,-.064),(.008,.158,.060),.003) for x in(-.080,.080)])),(.42,.36,.24),.9,0,2,.0032,.2)
+    ad(B(box((0,.070,-.119),(.066,.050,.005),.003)),(.10,.105,.10),.5,.2,0,.0028,.7);ad(B(U(*[cyl((x,.085,-.120),(x,.085,-.136),.0125,.003) for x in(-.040,-.008)])),BLK,.4,.4,0,.0024,.8);ad(B(box((.038,.084,-.1245),(.020,.014,.0015),.001)),(.95,.62,.15),.15,0,5,.0018)
+    ad(B(U(*[box((0,-.045-.016*i,-.119),(.056,.0040,.004),.001) for i in range(4)])),BLK,.7,.1,0,.0024,.5);ad(B(box((0,.047,-.125),(.050,.005,.003),.001)),SQ,.3,0,7,.0020,0)
+    ad(B(U(cap((.142,.095,-.050),(.142,-.030,-.050),.0125),ell((.142,.108,-.060),(.021,.020,.026)),ell((.142,-.044,-.060),(.021,.020,.026)),k=.010)),BLK,.6,.1,0,.0026,.6);ad(B(tor((.128,-.092,-.050),(1,0,0),.034,.0050)),BLK,.8,0,0,.0026,.3)
+    ad(B(U(cyl((-.088,.155,-.060),(-.088,.205,-.060),.0125,.003),cone((-.088,.200,-.060),(-.100,.720,-.105),.0062,.0034),ell((-.100,.724,-.105),(.0075,.0075,.0075)))),BLK,.5,.3,0,.0028,.5)
+    ban=S(lambda p:np.maximum(np.maximum(np.abs(p[...,2]+.018*np.sin(p[...,0]*34))-.0042,np.abs(p[...,1])-.060*(1-np.clip(p[...,0]/.235,0,1)*.86)),np.maximum(-p[...,0],p[...,0]-.225)),A(0,-.062,-.026),A(.226,.062,.026))
+    ad(B(xf(ban,rot(0,90),(-.099,.640,-.106))),SQ,.95,0,6,.0034,.15,2.)
+def petto_comandante(ad,T,shL,eL,shR,eR):
+    "binocolo appeso al collo, cinghia di cuoio di traverso, spalline con le stelle"
+    z=.222;ad(T(U(*[U(cone((sx*.034,.060,z),(sx*.036,-.022,z+.004),.0190,.0275),cyl((sx*.034,.058,z),(sx*.034,.072,z),.0205,.003)) for sx in(1,-1)],box((0,.030,z),(.026,.022,.012),.005),cyl((0,.012,z),(0,.052,z),.008),k=.004)),(.13,.135,.13),.6,.1,0,.0026,.8,1.8)
+    ad(T(U(*[cyl((sx*.036,-.0225,z+.004),(sx*.036,-.0245,z+.004),.0225,.0005) for sx in(1,-1)])),(.15,.42,.50),.08,.2,5,.0018)
+    for sx in(1,-1): ad(T(chain([(sx*.040,.062,z),(sx*.062,.130,.186),(sx*.078,.205,.092),(sx*.070,.235,.010)],.0052)),(.30,.19,.10),.8,0,2,.0024,.3)
+    a,b=A(.120,.195,.110),A(-.150,-.110,.165);ad(T(strap([a+A(-.005,.030,-.09),a,a*.5+b*.5+A(0,0,.050),b],[A(0,1,.2),A(.2,.6,1),A(0,.1,1),A(-.3,0,1)],.034,.008)),(.33,.20,.10),.75,0,2,.0030,.4)
+    for a_,e_,sg in((shL,eL,1),(shR,eR,-1)):
+        q=a_+A(-sg*.050,.080,-.004);ad.osso=CHS;R=rot(0,0,-sg*16);ad(box(q,(.056,.0065,.026),.004,R),(.30,.32,.25),.85,0,2,.0028,.3);ad(U(*[box(q+R@A(sg*x,.0085,0),(.0085,.0030,.0085),.001,R@rot(0,45)) for x in(-.022,.006,.032)]),(.82,.62,.20),.3,.9,0,.0018,.9,2.)
+    ad.osso=CHS

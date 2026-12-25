@@ -30,6 +30,13 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 - **Cassa speciale**: dal round 3, una sola, in un punto alla pari per le due squadre; la successiva 5 round dopo che qualcuno l'ha aperta. Con 1 azione ricarica tutta la squadra: un colpo per tipo al Granatiere, i dardi al Medico, la telecamera persa all'Esploratore, il cane al Cinofilo (vita piena, o subito uno nuovo).
 - Nella Sopravvivenza zombie il cane e il lanciagranate non ci sono ancora.
 
+**Ombra e Comandante** (v0.80, in prova, numeri scelti da Claude: `carte/ombra.gd`, `carte/comando.gd`)
+
+- **Ombra**: vita 5, passo 4. **SPARISCI**, 1 azione: soldati e telecamere nemiche non la vedono fino all'inizio del suo prossimo turno, e quindi non le possono sparare, nemmeno di guardia. Si scopre subito se attacca (tiro, soppressione, coltello, granata, molotov) o se si ferisce. Chi le sta accanto la vede finche resta li, cane compreso; il drone la trova. Non puo sparire se in quel turno ha gia attaccato o se ha accanto un nemico in vista. Mentre e nascosta fa scattare trappole e rumore come tutti.
+- **Coltello dell'Ombra**: 3 danni, 4 di sorpresa. Per gli altri sono 2 e 3.
+- **Comandante**: vita 6, passo 3. **ORDINE**, 1 azione, una volta per turno: un compagno entro 3 caselle, anche dietro un muro, ha un'azione in piu in quel turno, quindi puo arrivare a tre. Vale anche per chi ha gia finito. Il tiro resta uno per turno. Non vale per il cane.
+- Nella Sopravvivenza zombie non sparisce e non da ordini nessuno; il coltello dell'Ombra resta quello.
+
 **Piani alti** (v0.62, scelta di Nicholas, in prova; Favela, Trincee e Ospedale, numeri in `mappe/quota.gd`)
 
 - **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
@@ -280,6 +287,8 @@ v0.73, colpi veri e onda d'urto, computer contro computer, 100 partite per mappa
 | Tutte | 52% ±4 | 55% ±4 |
 
 Per ogni mappa il margine è di 10 punti. A partita: 7,5 colpi mancati, 0,66 soldati presi da un colpo vagante, 0,14 rimbalzi, 0,9 danni da spinta. Compagni feriti dai propri: 1 ogni 100 partite, il computer non si mette sulla linea; tra persone può succedere di più.
+
+v0.80, stesso confronto (40 partite, margine 15 punti): con l'Ombra al posto dell'Assalto 23 vinte, col Comandante 24, con tutti e due al posto di Assalto e Genio 27.
 
 v0.79, computer contro computer, 40 partite tra Magazzino e Cittadina a parti alterne (margine 15 punti): una squadra con Cinofilo e Granatiere ne vince 25 contro la vecchia squadra di serie. Prima del fuoco vivo erano 23 su 40; provati uno alla volta, Granatiere 24 su 40, Cinofilo 17 su 40. Il cane di solito dura poco: il nemico gli spara volentieri, e sono colpi in meno sugli altri.
 

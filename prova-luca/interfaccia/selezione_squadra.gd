@@ -7,6 +7,8 @@ extends ColorRect
 signal pronta
 signal indietro
 
+## Quello che contro i morti non sanno ancora fare.
+const SOLO_SQUADRE := {Unit.Role.HANDLER: "il cane resta a casa", Unit.Role.GRENADIER: "niente lanciagranate", Unit.Role.SHADOW: "non sparisce, ma il coltello fa male lo stesso", Unit.Role.COMMANDER: "non dà ordini"}
 const COLONNE := 10
 const CASELLE := 20            # la griglia mostra almeno questi posti: quelli vuoti aspettano operatori nuovi
 const GRANDE := Vector2(138, 195)     # l'immagine di chi e in squadra
@@ -132,7 +134,7 @@ func _mostra(ruolo: int) -> void:
 	if ruolo >= 0:
 		var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0); var a := _arma(ruolo)
 		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo] + a.passo, a.gittata]; _testo.text = Libreria.voce(ruolo).fa
-		if not _con_armi and ruolo in [Unit.Role.HANDLER, Unit.Role.GRENADIER]: _testo.text = "Contro i morti per ora combatte come un soldato comune: %s." % ("il cane resta a casa" if ruolo == Unit.Role.HANDLER else "niente lanciagranate")
+		if not _con_armi and SOLO_SQUADRE.has(ruolo): _testo.text = "Contro i morti per ora combatte come un soldato comune: %s." % SOLO_SQUADRE[ruolo]
 	else:
 		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Click sull'arma per cambiarla." if _con_armi else "")
 	for b in posti + griglia + armi: b.queue_redraw()

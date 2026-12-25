@@ -53,7 +53,7 @@ func comincia(t: int) -> void:
 func apply(a: Dictionary) -> Array[Dictionary]:
 	var ev := _applica(a)
 	Allarme.ascolta(self, ev)
-	if ev.is_empty() or is_over or a.get("type") in ["move", "look", "react", "end_turn"]: return ev
+	if ev.is_empty() or is_over or a.get("type") in ["move", "look", "react", "ordine", "end_turn"]: return ev
 	# chi fa qualcosa si gira verso quello che fa
 	var u := get_unit(a.unit) as UnitaCarte; var t: Variant = a.get("to"); var chi: Variant = a.get("target")
 	if chi is int: t = units[chi].cell
@@ -276,7 +276,7 @@ func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	if u.is_alive() and _tav().fuoco.has(u.cell) and not _tav().fuoco.has(from): _brucia(u, ev)
 	if not u.is_alive(): _muoiono([u], ev); return false
 	for g: UnitaCarte in living(1 - u.team):
-		if g.guardia and _sorveglia(g, u.cell) and not _sorveglia(g, from):
+		if g.guardia and _sorveglia(g, u.cell) and not _sorveglia(g, from) and not _sfugge(g.team, u):
 			_colpo_di_guardia(g, u, ev)
 			if not u.is_alive(): return false
 	return avanti

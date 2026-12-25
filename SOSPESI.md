@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 32
+Ultimo numero usato: 33
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -30,4 +30,5 @@ Ultimo numero usato: 32
 29. [regole] Roster di armi (v0.72), in prova: vanno bene i numeri scelti da Claude? 22 armi, cinque pistole per tutti e le altre solo per certi ruoli; il computer pesca le sue a caso; nella Sopravvivenza zombie restano quelle di serie. Da decidere: sbloccarle vincendo o tutte subito, come adesso? Usarle anche contro gli zombie? - tutti i numeri in `carte/armeria.gd`, tabella in `prova-luca/CARTE.md` (Nicholas e Luca, dopo averci giocato)
 30. [regole] Sopravvivenza a orde (v0.75), in prova: vanno bene i numeri scelti da Claude? Dieci orde da 3 a 11 morti, 1 di vita ripresa a ogni pausa, pistola senza fine, armi trovate da 5 a 10 colpi, giubbotti da 2 e 4 punti, torretta da 8 colpi, due gadget a testa. Tutti in `prova-luca/carte/ondate.gd`.
 31. [operatori] Cinofilo, Granatiere e cassa speciale (v0.79), in prova: vanno bene i numeri scelti da Claude? Cane con 4 di vita, passo 5, morso 75% da 2 danni, un altro dopo 3 round; lanciagranate a gittata 7, un colpo per tipo all'inizio e al massimo 3; cassa dal round 3, poi ogni 5. E il cane va bene che faccia da solo, o si vuole comandare? - (Luca, dopo averci giocato)
-32. [operatori] Cane e lanciagranate anche nella Sopravvivenza zombie? Oggi li i due nuovi combattono come soldati comuni. - (Luca)
+32. [operatori] Cane, lanciagranate, sparizione e ordini anche nella Sopravvivenza zombie? Oggi li i quattro nuovi combattono come soldati comuni. - (Luca)
+33. [operatori] Ombra e Comandante: vanno bene i numeri? Sparire costa 1 azione e dura fino al suo turno dopo, coltello +1; l'ordine da 1 azione entro 3 caselle, una volta per turno. - in prova dalla v0.80, `carte/ombra.gd` e `carte/comando.gd` (Luca)

@@ -62,7 +62,7 @@ func _disegna_taglio() -> void:
 	Stile.centro(taglio, Stile.TITOLI, "COLTELLO", Vector2(taglio.size.x / 2, 28), 16, Stile.CHIARO); Stile.centro(taglio, Stile.PIANO, "K", Vector2(taglio.size.x / 2, 45), 12, LAMA, 3)
 
 
-func _dice(x: UnitaCarte) -> String: return "COLTELLATA A %s: danno %d%s, non sbaglia, %d azione" % [NAMES[x.role].to_upper(), Coltello.DANNO + (Coltello.SORPRESA if Coltello.di_sorpresa(_scelto(), x) else 0), ", DI SORPRESA" if Coltello.di_sorpresa(_scelto(), x) else "", Coltello.COSTO]
+func _dice(x: UnitaCarte) -> String: return "COLTELLATA A %s: danno %d%s, non sbaglia, %d azione" % [NAMES[x.role].to_upper(), Coltello.pieno(_scelto(), x), ", DI SORPRESA" if Coltello.di_sorpresa(_scelto(), x) else "", Coltello.COSTO]
 
 
 func _spiega_taglio() -> void:
@@ -75,4 +75,4 @@ func _refresh() -> void:
 	var x := _a_tiro_di_lama(); taglio.visible = x != null and not cover.visible; taglio.queue_redraw()
 	if x == null or in_uso >= 0 or sopprime or fase != Fase.NIENTE or x.cell != hover: return
 	if battle.preview_shot(_scelto(), x).is_empty(): info.visible = true; info.text = _dice(x)
-	else: info.text += "   oppure COLTELLO (K): %d" % (Coltello.DANNO + (Coltello.SORPRESA if Coltello.di_sorpresa(_scelto(), x) else 0))
+	else: info.text += "   oppure COLTELLO (K): %d" % Coltello.pieno(_scelto(), x)

@@ -26,6 +26,13 @@ func _run() -> void:
 	g._select(2); g.end_turn(); g._select(3); g.end_turn(); ok("quinto soldato al primo giocatore, il computer aspetta", g.tocca == 0 and g.battle.current_team == 0 and g.liberi().size() == 1)
 	g.end_turn(); ok("dopo il quinto tocca al computer", g.battle.current_team == 1 and g.busy); await calmo()
 	ok("round 2: comincia l'altro, tutti liberi", g.battle.round_number == 2 and g.tocca == 1 and g.fatti.is_empty() and g.liberi().size() == g.battle.living(0).size())
+	# l'ordine del Comandante rimette in gioco chi aveva gia agito
+	var solita := Libreria.blu.duplicate(); Libreria.blu = [Unit.Role.COMMANDER, Unit.Role.MEDIC, Unit.Role.HEAVY, Unit.Role.SNIPER, Unit.Role.SCOUT]; g.start(true); while g.busy: await process_frame
+	if g.battle.current_team == 0:
+		g._select(1); g.end_turn(); while g.busy: await process_frame
+		g.battle.units[1].cell = g.battle.units[0].cell + Vector2i(0, 1); g.battle.units[1].ap = 0; var usato: bool = g.fatti.has(1); g._select(0); await g._act({type = "ordine", unit = 0, target = 1})
+		ok("chi ha agito e riceve l'ordine torna nel giro", usato and not g.fatti.has(1) and g.battle.units[1].ap == 1 and g.liberi().any(func(u: Unit) -> bool: return u.id == 1))
+	Libreria.blu = solita
 	g._menu("PAUSA", "", true); var testi: Array = g.cover_box.get_children().filter(func(c: Node) -> bool: return c is Button and not c.is_queued_for_deletion()).map(func(c: Button) -> String: return c.text); ok("pausa: ricomincia la cooperativa", "Ricomincia Cooperativa" in testi); g.cover.visible = false
 	# partite intere con mosse a caso: i turni devono sempre alternarsi
 	for k in 2:

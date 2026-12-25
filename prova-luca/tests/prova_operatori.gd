@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_operatori.gd
-## Operatori nuovi: Cinofilo col cane robot, Granatiere, carta COLPO SPECIALE, cassa speciale, computer.
+## Operatori nuovi: Cinofilo col cane robot, Granatiere, Ombra, Comandante, carta COLPO SPECIALE, cassa speciale, computer.
 var bad := 0
 const DX := Vector2i.RIGHT
 const SX := Vector2i.LEFT
@@ -9,6 +9,7 @@ const G := 1      # Granatiere blu
 const CK := 10    # cane blu
 const CR := 11    # cane rosso
 const CON := [Unit.Role.HANDLER, Unit.Role.GRENADIER, Unit.Role.MEDIC, Unit.Role.ASSAULT, Unit.Role.SCOUT]
+const ALTRI := [Unit.Role.SHADOW, Unit.Role.COMMANDER, Unit.Role.MEDIC, Unit.Role.ASSAULT, Unit.Role.SCOUT]
 const VECCHI := [Unit.Role.ASSAULT, Unit.Role.MEDIC, Unit.Role.HEAVY, Unit.Role.SNIPER, Unit.Role.ENGINEER]
 const P := preload("res://partita/partita_carte.gd")
 
@@ -17,11 +18,11 @@ func ok(n: String, v: bool) -> void:
 	if not v: bad += 1
 
 ## Campo aperto; chi non serve sta chiuso oltre il muro, ognuno dalla sua parte.
-func campo(posti: Dictionary, sd := 7, versi := {}) -> BattagliaOperatori:
+func campo(posti: Dictionary, sd := 7, versi := {}, chi := CON) -> BattagliaOperatori:
 	var tav := TavolaCarte.new(Vector2i(30, 24)); var us: Array[Unit] = []
 	for x in 30: tav.add_wall(Vector2i(x, 11), Vector2i(x, 12))
 	for y in range(12, 24): tav.add_wall(Vector2i(14, y), Vector2i(15, y))
-	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, id / 5, CON[id % 5], posti.get(id, Vector2i(2 + id % 5 * 2 + id / 5 * 16, 20))))
+	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, id / 5, chi[id % 5], posti.get(id, Vector2i(2 + id % 5 * 2 + id / 5 * 16, 20))))
 	for u: UnitaCarte in us: u.verso = versi.get(u.id, DX if u.team == 0 else SX)
 	var b := BattagliaOperatori.new(tav, us, sd, 0, [])
 	for u: UnitaCarte in b.units: u.mano.clear()
@@ -36,7 +37,7 @@ func passa(b: Battle) -> Array[Dictionary]: return b.apply({type = "end_turn"})
 func cane(b: Battle, to: Vector2i, chi := K) -> Array[Dictionary]: return b.apply({type = "cane", unit = chi, to = to})
 func spara(b: Battle, to: Vector2i, tipo: int, chi := G) -> Array[Dictionary]: return b.apply({type = "lancia", unit = chi, to = to, tipo = tipo})
 
-func _init() -> void: _numeri(); _mette(); _morde(); _fine(); _lancia(); _carta(); _cassa(); _computer(); print("ERRORI ", bad); quit(bad)
+func _init() -> void: _numeri(); _mette(); _morde(); _fine(); _lancia(); _carta(); _cassa(); _ombra(); _comando(); _computer(CON); _computer(ALTRI); print("ERRORI ", bad); quit(bad)
 
 func _numeri() -> void:
 	var b := campo({}); var c := b.cane(0)
@@ -119,11 +120,50 @@ func _cassa() -> void:
 	ok("chi la apre ricarica tutti", uno(ev, "ricarica").get("chi", []).size() == 4 and Array(un(b, G).colpi) == [2, 2, 2] and un(b, 2).dardi == Carte.DARDI and not b.perse[0] and b.cane_dal[0] == b.round_number)
 	ok("vuota, e un'altra dopo %d round" % Lanciagranate.CASSA_OGNI, x == b.NESSUNA and dove in b.speciali_vuote and b.speciale_round == b.round_number + Lanciagranate.CASSA_OGNI and Array(un(b, 6).colpi) == [1, 1, 1])
 
+func via(b: Battle) -> Array[Dictionary]: return b.apply({type = "sparisce", unit = 0})
+func ordine(b: Battle, a: int, chi := 1) -> Array[Dictionary]: return b.apply({type = "ordine", unit = chi, target = a})
+func vista(b: Battle, id := 0) -> bool: return b.visible_enemies(1 - Battle.lato(id)).any(func(x: Unit) -> bool: return x.id == id)
+
+## 0 e l'Ombra, 1 il Comandante. 8 l'Assalto rosso.
+func _ombra() -> void:
+	var b := campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); var u := un(b, 0)
+	ok("in vista, e solo lei sparisce", vista(b) and b.apply({type = "sparisce", unit = 1}).is_empty()); var ev := via(b)
+	ok("sparisce: 1 azione, il nemico la perde", ev[0].type == "sparisce" and ev[0].seen_by == [0, 1] and u.ap == 1 and u.nascosto and not vista(b) and uno(ev, "lost").get("unit") == 0)
+	ok("non due volte", via(b).is_empty()); passa(b); ok("nel turno del nemico non si vede e non le si spara", not vista(b) and b.apply({type = "shoot", unit = 8, target = 0}).is_empty())
+	b.apply({type = "look", unit = 8}); ok("nemmeno guardandosi attorno", not vista(b)); ev = passa(b)
+	ok("al suo turno si rivede", not u.nascosto and vista(b) and uno(ev, "riappare").perche == "turno" and tipi(ev).count("riappare") == 1)
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); ok("si muove senza farsi vedere", not b.apply({type = "move", unit = 0, to = Vector2i(6, 6)}).is_empty() and not vista(b))
+	var visti := []
+	for nascosta in [false, true]:
+		b = campo({0: Vector2i(8, 9), 8: Vector2i(9, 5)}, 7, {}, ALTRI); un(b, 8).guardia = true
+		if nascosta: via(b)
+		ev = b.apply({type = "move", unit = 0, to = Vector2i(7, 7)}); visti.append(uno(ev, "shot").get("unit", -1))
+	ok("la guardia le spara solo se la vede %s" % [visti], visti == [8, -1])
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(7, 5)}, 7, {}, ALTRI); via(b); b.apply({type = "move", unit = 0, to = Vector2i(6, 5)}); ok("accanto la vedono, ma resta nascosta agli altri", vista(b) and un(b, 0).nascosto)
+	b = campo({0: Vector2i(6, 5), 8: Vector2i(7, 5)}, 7, {}, ALTRI); ok("con un nemico accanto non sparisce", via(b).is_empty())
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); ev = b.apply({type = "shoot", unit = 0, target = 8}); ok("se spara si scopre", not un(b, 0).nascosto and uno(ev, "riappare").perche == "attacco" and vista(b))
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); b.apply({type = "shoot", unit = 0, target = 8}); ok("chi ha gia attaccato non sparisce", via(b).is_empty() and un(b, 0).ap == 1)
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); passa(b); un(b, 8).mano.append(Carte.Id.GRANATA); ev = b.apply({type = "card", unit = 8, card = 0, to = Vector2i(6, 5)})
+	ok("una granata alla cieca la scopre", un(b, 0).hp < 5 and not un(b, 0).nascosto and uno(ev, "riappare").perche == "ferita")
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); b._droni[1].append(Vector2i(5, 6)); b._refresh_sight(); ok("il drone la trova", vista(b))
+	b = campo({0: Vector2i(5, 5), 8: Vector2i(9, 5)}, 7, {}, ALTRI); via(b); b.camere[1] = {cella = Vector2i(7, 7), verso = Vector2i(-1, -1)}; b._refresh_sight(); ok("la telecamera no", b.camera_vede(1, Vector2i(5, 5)) and not vista(b))
+	b = campo({0: Vector2i(6, 5), 3: Vector2i(8, 5), 8: Vector2i(7, 5)}, 7, {8: DX}, ALTRI); var hp := un(b, 8).hp; b.apply({type = "knife", unit = 0, target = 8}); var suo := hp - un(b, 8).hp
+	b = campo({0: Vector2i(6, 5), 3: Vector2i(8, 5), 8: Vector2i(7, 5)}, 7, {8: SX}, ALTRI); hp = un(b, 8).hp; b.apply({type = "knife", unit = 0, target = 8})
+	ok("coltello: 3, alle spalle 4 (%d)" % suo, suo == Coltello.DANNO + Ombra.LAMA + Coltello.SORPRESA and hp - un(b, 8).hp == Coltello.DANNO + Ombra.LAMA and Coltello.pieno(un(b, 3), un(b, 8)) == Coltello.DANNO + Coltello.SORPRESA)
+
+func _comando() -> void:
+	var b := campo({1: Vector2i(5, 5), 3: Vector2i(7, 5), 4: Vector2i(5, 9), 8: Vector2i(10, 5)}, 7, {}, ALTRI); var u := un(b, 1); var x := un(b, 3)
+	ok("solo vicini, solo compagni, non a se stesso", b.comandabili(u) == ([x] as Array[Unit]) and ordine(b, 1).is_empty() and ordine(b, 4).is_empty() and ordine(b, 8).is_empty() and ordine(b, 1, 3).is_empty())
+	var verso := u.verso; u.verso = Vector2i(0, 1); var ev := ordine(b, 3); ok("un'azione in piu a lui, una in meno al Comandante", ev[0].type == "ordine" and x.ap == 3 and u.ap == 1); ok("e non si gira", u.verso == Vector2i(0, 1)); u.verso = verso
+	ok("una volta per turno", ordine(b, 3).is_empty()); b.apply({type = "shoot", unit = 3, target = 8}); ok("ma spara una volta sola", x.ap == 2 and b.apply({type = "shoot", unit = 3, target = 8}).is_empty())
+	passa(b); ok("le azioni avanzate non restano", un(b, 3).ap <= 2 or b.current_team == 1); passa(b); ok("il turno dopo si ricomincia", x.ap == 2 and not u.comandato and not ordine(b, 3).is_empty())
+	x.ap = 0; b = campo({1: Vector2i(5, 5), 3: Vector2i(7, 5)}, 7, {}, ALTRI); un(b, 3).ap = 0; ordine(b, 3); ok("anche a chi ha finito", un(b, 3).ap == 1)
+
 ## Partite intere fra computer: devono finire, usare tutto, e restare pari.
-func _computer() -> void:
+func _computer(chi: Array) -> void:
 	var usi := {}; var vince := [0, 0]; var rotti := 0; var lungo := 0
 	for sd in 8:
-		seed(sd); var m := Mappa.new(); m.build_rules(); var b := P.crea(TavolaCarte.da(m.board), sd, m.partenze, m.casse_carte if not m.casse_carte.is_empty() else Carte.CASSE, [CON, CON]) as BattagliaOperatori; m.free()
+		seed(sd); var m := Mappa.new(); m.build_rules(); var b := P.crea(TavolaCarte.da(m.board), sd, m.partenze, m.casse_carte if not m.casse_carte.is_empty() else Carte.CASSE, [chi, chi]) as BattagliaOperatori; m.free()
 		var c := [P.crea_cpu(0), P.crea_cpu(1)]; var giri := 0
 		while not b.is_over and giri < 4000:
 			giri += 1; var t := b.current_team; var a: Dictionary = c[t].choose(b); var ev := b.apply(a)
@@ -132,4 +172,5 @@ func _computer() -> void:
 		if b.is_over: vince[maxi(b.winner, 0)] += 1; lungo += b.round_number
 	print(usi, " vince ", vince, " round medi ", lungo / 8.0)
 	ok("nessuna mossa rifiutata e tutte finite", rotti == 0 and vince[0] + vince[1] == 8)
+	if chi == ALTRI: ok("il computer sparisce, si scopre e da ordini", usi.has("sparisce") and usi.has("riappare") and usi.has("ordine")); return
 	ok("il computer usa cane, lanciagranate, carta e cassa", usi.has("cane") and usi.has("morso") and usi.has("lancia") and usi.has("colpo") and usi.has("ricarica"))

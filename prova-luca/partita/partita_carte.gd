@@ -524,8 +524,9 @@ func _draw_over() -> void:
 func _quadratini(u: Unit, nome: Vector2) -> void:
 	if u.team != viewer or battle.current_team != viewer or battle.is_over: return
 	var n: int = _scheda(u).azioni
-	for i in Unit.MAX_AP:
-		var r := Rect2(nome + Vector2(-5 - (Unit.MAX_AP - i) * 9, -8), Vector2(7, 7))
+	var quanti := maxi(Unit.MAX_AP, n)
+	for i in quanti:
+		var r := Rect2(nome + Vector2(-5 - (quanti - i) * 9, -8), Vector2(7, 7))
 		over.draw_rect(r.grow(1), Color(0, 0, 0, 0.8)); over.draw_rect(r, Stile.AZIONE if i < n else Color(0.17, 0.21, 0.27))
 
 

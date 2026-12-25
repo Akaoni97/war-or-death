@@ -12,4 +12,8 @@ const SORPRESA := 1            # in piu se il bersaglio e girato dall'altra part
 static func di_sorpresa(u: UnitaCarte, t: UnitaCarte) -> bool: return Vista.ATTIVA and not t.attorno and not Vista.cono(t.cell, t.verso, u.cell)
 
 
-static func danno(u: UnitaCarte, t: UnitaCarte) -> int: return Battle.DAMAGE_COVERED if t.giubbotto > 0 else DANNO + (SORPRESA if di_sorpresa(u, t) else 0)
+## Quello che fa se niente lo ferma.
+static func pieno(u: UnitaCarte, t: UnitaCarte) -> int: return DANNO + (SORPRESA if di_sorpresa(u, t) else 0) + (Ombra.LAMA if u.role == Unit.Role.SHADOW else 0)
+
+
+static func danno(u: UnitaCarte, t: UnitaCarte) -> int: return Battle.DAMAGE_COVERED if t.giubbotto > 0 else pieno(u, t)

@@ -3,10 +3,12 @@ extends Node3D
 ## Un operatore sul tavolo. Ogni ruolo ha il suo modello (strumenti/ruoli.py), mosso da uno scheletro (scheletro.gd).
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
-const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot"}
+const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante"}
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
+const COMANDO := [Vector3(0.24, 1.52, 0.16), Vector3(0.20, 1.44, 0.56)]   # dove va la mano sinistra
+var _sotto: Material = null    # il materiale vero, mentre e sparita
 ## Il lanciagranate del Granatiere: non e nel roster. Sta sul dorso (modello lancia_dorso) e lo tira fuori per sparare.
 const LANCIA := {nome = "LANCIAGRANATE", classe = Armeria.Classe.POMPA, raffica = [1, 0.12], grosso = 1.9, ferita = "pesante", gesto = "cecchino", suono = "lancia"}
 ## Quando partono i colpi dopo pose("aim"): gli stessi tempi di partita.gd, cosi il rinculo cade sul lampo.
@@ -129,6 +131,17 @@ func prendi(quale: String) -> void:
 func _appendi(mat: Material) -> void:
 	_dorso = MeshInstance3D.new(); _dorso.mesh = load("res://operatori/modelli/lancia_dorso_m.res"); fig.add_child(_dorso)
 	_dorso.skin = ossa.create_skin_from_rest_transforms(); _dorso.skeleton = _dorso.get_path_to(ossa); _dorso.material_override = mat; _dorso.extra_cull_margin = 1.2
+
+## L'Ombra sparita: del soldato resta il contorno (ombra.gdshader). Il suo materiale torna com'era.
+func velo(si: bool, squadra: Color) -> void:
+	if si == (_sotto != null): return
+	if si:
+		var v := ShaderMaterial.new(); v.shader = load("res://operatori/ombra.gdshader"); v.set_shader_parameter("team", squadra); _sotto = fig.material_override; fig.material_override = v; arma.material_override = v
+	else: fig.material_override = _sotto; arma.material_override = _sotto; _sotto = null
+	fig.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if si else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; arma.cast_shadow = fig.cast_shadow
+
+## Un braccio avanti: "tocca a te".
+func comanda() -> void: _fai([[ossa.cambio(_pose[_riposo], COMANDO[0]), 0.22, 0.10], [ossa.cambio(_pose[_riposo], COMANDO[1]), 0.16, 0.34]])
 
 ## Il lanciagranate passa dal dorso alle mani, e poi torna l'arma di prima.
 func lanciagranate(si: bool) -> void:
