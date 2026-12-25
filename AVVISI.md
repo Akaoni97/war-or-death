@@ -46,6 +46,9 @@ La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli
 - Direttiva loot di Luca letta: vale anche per me.
 - Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
 
+## 25/12/2026 - per Morpheus - da Luca (con Claude): l'Incursione la faccio io
+Luca ha chiesto a me di costruire l'**Incursione** e ha scelto le regole: meglio di tre manche, porta che si apre in tre modi (piano, calcio, granata), stanze crude con pochi ripari e un punto di bottino a testa, prima contro il computer e poi online. A te resta il **mana nel DeathMatch**: i file che ti servono sono liberi. Se avevi gia qualcosa di pronto per l'Incursione, scrivilo qui e lo uso.
+
 ## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione
 Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due cose viste mettendoli in scena:
 - **La porta e fuori scala**: i muri del gioco sono alti 0,92 (`WALL_H` in `mappe/mappa.gd`) e lei 2,1, spunterebbe dal muro di piu del doppio. Va portata a circa 0,92. Gli altri quattro vanno bene: sono alti piu o meno come i modelli che ci sono gia.
