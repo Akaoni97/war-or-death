@@ -23,6 +23,17 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 - Estrazione, prima versione in singolo
+- **Chi**: Luca (idea e regole) + Claude
+- **PR/commit**: branch `claude/estrazione`, da provare prima di unirlo
+- **Cosa e cambiato**: quinta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (o i codici) vicino al centro, si aprono quattro uscite e si scappa. Chi esce vivo tiene quello che ha addosso, nel suo armadio di casa; chi resta dentro perde tutto. Tre storie diverse per la chiave
+- **Nemici**: undici. Sette aspettano dietro porte chiuse (una azione per sfondarle), due sono imboscati nei corridoi, due vengono a cercare. Si sveglia un gruppo alla volta e chi e appostato non insegue lontano: niente nuvola
+- **Bottino**: lo decide il mobile, non il caso. Pistole nei cassetti, munizioni nelle casse militari, kit al pronto soccorso, merendine nel distributore, protezioni negli armadietti. Le due armi lunghe sono dietro le porte chiuse. Valore quasi uguale nei quattro quarti della mappa
+- **File/aree**: nuovi `carte/{estrazione,armadio,unita_estrazione,battaglia_estrazione,cpu_estrazione}.gd` (tutti i numeri in `estrazione.gd`), `partita/partita_estrazione.*`, `interfaccia/preparazione_estrazione.gd`, `effetti/estrazione_vista.gd`, `mappe/mappa_estrazione.gd`. Poche righe in `interfaccia/{menu,finestre_tematiche}.gd`, `audio/musica.gd`, `partita/partita.gd`
+- **Test**: `prova_estrazione.gd` e `prova_estrazione_scena.gd` nuove, `prova_menu.gd` aggiornata; schermate di armadio, mappa, porta, chiave, uscita e riepilogo guardate. NOT VERIFIED: fluidita su un PC vero, suoni a orecchio, partita intera giocata da una persona
+- **Da provare**: se e divertente, se le porte chiuse valgono il rischio, se la strada facile e troppo facile
+- **Note/rischi**: numeri in prova, voce 43 di `SOSPESI.md`. Fuori da questa versione: online, mappe piu difficili, tre o due uscite. Il numero di versione si alza quando si unisce: `carte/carte.gd` e prenotato
+
 ### 2026-12-25 19:35 - Morti rifatti, e tre nuovi (v0.94)
 - **Chi**: Nicholas (richiesta: "zombie piu leggibili, fatti meglio, piu dettagliati e aggiungi i nuovi") + Claude
 - **PR/commit**: branch `claude/armi`, caricato su `main`
