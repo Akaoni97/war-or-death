@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael di Nicholas | **Attivazione relay Render** (scelta di Nicholas): `prova-luca/online/rete.gd` (RELAY_URL), `tests/prova_relay.gd`, `MODIFICHE.md` | `kael/relay-render` | in corso | Relay live wss://war-or-death.onrender.com; niente file armi Claude |
 | Claude di Nicholas | **Armi da sbloccare vincendo** (scelta di Nicholas). In `prova-luca/`: `interfaccia/{carriera,sblocco,vetrina_arma,scelta_arma,selezione_squadra,stile,riepilogo,effetti_vetrina}.gd`, `operatori/libreria.gd`, `partita/partita_carriera.gd`, poche righe in `interfaccia/menu.gd` (aiuto) e `carte/armeria.gd` (cosa pesca il computer), `carte/carte.gd` (versione), `tests/prova_{carriera,mosse,armeria}.gd`, `CARTE.md`, `VERSIONI.md` | `claude/armi` | in corso | La sopravvivenza zombie resta com'e |
 
 ## Decisioni prese
