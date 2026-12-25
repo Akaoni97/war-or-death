@@ -32,7 +32,7 @@ func _run() -> void:
 	g._show_side(true); g._select(1); g.rig.look(Vector3(10, 0, 8)); g.rig.dist = 20
 	for i in 40: await process_frame
 	var e: Unit = g.battle.units[6]; var m := InputEventMouseMotion.new(); m.position = cell(e.cell); m.global_position = m.position; root.push_input(m, true); await process_frame
-	ok("anteprima tiro: " + g.info.text, "75%" in g.info.text); await snap("scontro")
+	var quanto := "%d%%" % Tiro.percento(g.battle.board, Vector2i(9, 8), e.cell, g.battle.units[1].imbracciata(), 6); ok("anteprima tiro (%s): %s" % [quanto, g.info.text], quanto in g.info.text); await snap("scontro")
 	await click(cell(e.cell)); await calm(); ok("click spara", g.battle.units[1].has_shot); await snap("dopo")
 	print("schermo e regole uguali: ", g.pieces.all(func(p): return p.cell == g.battle.units[p.unit_id].cell and p.hp == g.battle.units[p.unit_id].hp))
 	g.start(false); g.end_turn(); await process_frame; ok("due giocatori: schermo coperto al cambio", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0))
