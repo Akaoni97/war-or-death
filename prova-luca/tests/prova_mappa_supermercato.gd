@@ -40,7 +40,7 @@ func _partite(m: MappaSupermercato) -> void:
 				if not visto: visto = true; primo += b.round_number
 		finite += int(b.is_over); vinte[b.winner] += 1; round_tot += b.round_number
 	print("16 partite: vittorie %s, %.1f round, primo sparo al round %.1f, %d%% degli spari dal centro, scelta %d ms" % [vinte, round_tot / 16.0, primo / 16.0, 100 * centro / tiri, lento.peggiore() / 1000])
-	ok("finiscono tutte", finite == 16); ok("ci si incontra presto", primo / 16.0 <= 4.0); ok("e al centro", centro > tiri * 0.7); ok("la CPU sceglie sotto i 100 ms (di solito %d, una volta %d)" % [lento.solito() / 1000, lento.peggiore() / 1000], lento.svelto(100000))
+	ok("finiscono tutte", finite == 16); ok("ci si incontra presto", primo / 16.0 <= 4.0); ok("e al centro", centro > tiri * 0.6); ok("la CPU sceglie sotto i 100 ms (di solito %d, una volta %d)" % [lento.solito() / 1000, lento.peggiore() / 1000], lento.svelto(100000))
 
 func _schermo() -> void:
 	Mappa.imposta_scelta("supermercato"); var g: Node = load("res://partita/partita.tscn").instantiate(); root.add_child(g); g.start(true); await create_timer(0.3).timeout

@@ -14,7 +14,7 @@ func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
 func dadi(b: BattagliaArmi, esce: bool) -> void:
 	for s in 999: b._dado.seed = s; var v := b._dado.randi_range(1, 100) <= BattagliaArmi.TROVA; b._dado.seed = s; if v == esce: return
 func pronti(c: Vector2i, i: int, quali: Array, esce := true) -> BattagliaArmi:
-	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; var u: UnitaCarte = b.units[i]; (b as BattagliaPunti).punti = {}; b.trovabili.assign(quali); dadi(b, esce); u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(i); return b
+	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; var u: UnitaCarte = b.units[i]; (b as BattagliaPunti).punti = {}; (b as BattagliaVetri).ferri = 0; b.trovabili.assign(quali); dadi(b, esce); u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(i); return b
 func addosso(i: int) -> String: return g.pieces[i].addosso.nome if g.pieces[i].addosso != null else ""
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0; await process_frame

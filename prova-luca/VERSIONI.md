@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.92 - 25/12/2026 - Dagli zombie al DeathMatch
+
+- **Vetrine**: al Supermercato si vede e si spara attraverso. **X** le rompe, **Z** le scavalca. Occhio alle schegge.
+- **Torretta e Adrenalina**: due carte nuove. Una spara da sola a fine turno, l'altra dà un'azione in più.
+- **Mazza, ascia, piede di porco**: a volte in una cassa, si usano con **K**.
+- **Fucile a pompa**: i pallini prendono anche chi sta attaccato al bersaglio, tuoi compresi.
+
+Vale per DeathMatch, online e cooperativa. La torretta nemica si distrugge sparandole o con uno scoppio, o si spegne da accanto. Numeri in prova: `SOSPESI.md`, voce 41.
+
 ## v0.91 - 25/12/2026 - ECG fluido e reattivo
 
 - **Menu GIOCA**: cinque placche grosse sulla radio. GIOCA apre DeathMatch, Sopravvivenza zombie, Cooperativa e **Incursione** (in preparazione: due stanze, una porta da sfondare).

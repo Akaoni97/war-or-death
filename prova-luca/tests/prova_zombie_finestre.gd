@@ -68,5 +68,5 @@ func _run() -> void:
 	var m := MappaSupermercatoZombie.new(); m.build_rules(); var tz := m.tavola(m.board); var male := 0
 	for f in m.finestre: male += int(not tz.is_walkable(f[0]) or not tz.is_walkable(f[1]) or tz.finestra(f[0], f[1]) != Finestre.Stato.INTERA or m.walls.has(f) or m.walls.has([f[1], f[0]]))
 	ok("%d finestre nel Supermercato, tutte con posto da una parte e dall'altra" % m.finestre.size(), m.finestre.size() == 14 and male == 0)
-	var sm := MappaSupermercato.new(); sm.build_rules(); ok("le altre partite sul Supermercato hanno i muri di sempre", sm.walls.size() == m.walls.size() + 14 and sm.board._walls.size() == tz._walls.size()); m.free(); sm.free()
+	var sm := MappaSupermercato.new(); sm.build_rules(); ok("le altre partite sul Supermercato hanno le stesse finestre (v0.92)", sm.walls.size() == m.walls.size() and sm.board.finestre.size() == 14 and sm.board._walls.size() == tz._walls.size()); m.free(); sm.free()
 	print("--- %d errori" % bad); quit(1 if bad else 0)

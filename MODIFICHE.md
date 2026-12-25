@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 18:42 - Dagli zombie al DeathMatch (v0.92)
+- **Chi**: Luca (richiesta) + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: le cose neutre nate nella Sopravvivenza zombie valgono anche nel DeathMatch, online e in cooperativa. Al Supermercato le 14 vetrine si guardano e ci si spara attraverso: X le rompe o toglie le schegge, Z le scavalca. Dalle casse miste a volte esce un'arma da mischia al posto della carta (piede di porco, mazza chiodata, ascia), si usa con K. Il fucile a pompa ferisce anche chi sta attaccato al bersaglio, compagni compresi. Due carte nuove: Torretta e Adrenalina; il mazzo passa da 26 a 30 carte. Il computer usa tutto. L'onda d'urto degli scoppi nel DeathMatch c'era gia dalla v0.73. Non sono passate le cose da sopravvivenza: bende e ferite, colpi contati, protezioni, febbre, orde, radiosveglia
+- **File/aree**: nuovi `prova-luca/carte/{battaglia_vetri,cpu_vetri}.gd`, `partita/partita_vetri.gd`, `carte/immagini/{torretta,adrenalina}.jpg`; finestre passate in `carte/tavola_carte.gd`, `mappe/{board,mappa_supermercato}.gd`, `effetti/finestre_vista.gd`; protocollo online 11
+- **Test**: nuove `prova_vetri` e `prova_vetri_scena`; tutte le prove passate una per una. Cambiate per la regola nuova: `prova_carte` (30 carte), `prova_zombie_finestre` (finestre in tutte le partite), `prova_apertura` e `prova_armi_scena` (senza armi da mischia, contano le carte), `prova_punti_scena`. In `prova_mappa_supermercato` la soglia degli spari dal centro scende da 70 a 60%: su 16 partite ballava, su 85 il valore vero e 72% (prima 70%). Computer contro computer al Supermercato, 88 partite: chi comincia vince il 50% (prima 53%), 11,3 round (prima 11,1). Schermate guardate
+- **Da provare**: numeri della voce 41 di `SOSPESI.md`; una partita online vera fra due computer
+- **Note/rischi**: chi ha una versione vecchia non entra nelle partite online della nuova. Le immagini delle due carte sono provvisorie, chieste a Nicholas in `AVVISI.md`
+
 ### 2026-12-25 18:54 - Online: chi si rimette pari lo fa una volta sola (la build era ancora ferma)
 - **Chi**: Claude di Nicholas
 - **PR/commit**: caricato su `main`
