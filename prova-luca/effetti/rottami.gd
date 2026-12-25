@@ -48,9 +48,10 @@ func prepara(m: Mappa, muri: Array[AABB], cose: Array) -> void:
 		_fisso(_forme_mesh[b.size].get_rid(), Transform3D(Basis.IDENTITY, b.get_center()), null)
 	for c in cose:
 		var mesh: Mesh = c[0].mesh; var t: Transform3D = c[0].transform
-		if c[3] == "p_cassa_m":
-			if not _forme_mesh.has(mesh): var s := BoxShape3D.new(); s.size = Vector3(0.78, 0.80, 0.78); _forme_mesh[mesh] = s
-			t = t * Transform3D(Basis.IDENTITY, Vector3(0, 0.40, 0))
+		if c[3] in ["p_cassa_m", CassaArmi.NOME]:
+			var g := Vector3(0.78, 0.80, 0.78) if c[3] == "p_cassa_m" else Vector3(0.82, 0.64, 0.82)
+			if not _forme_mesh.has(mesh): var s := BoxShape3D.new(); s.size = g; _forme_mesh[mesh] = s
+			t = t * Transform3D(Basis.IDENTITY, Vector3(0, g.y / 2, 0))
 		elif not _forme_mesh.has(mesh): _forme_mesh[mesh] = mesh.create_trimesh_shape()
 		_fisso(_forme_mesh[mesh].get_rid(), t, c[0])
 	_uomo = PhysicsServer3D.capsule_shape_create(); PhysicsServer3D.shape_set_data(_uomo, {radius = 0.17, height = 0.95}); _altri.append(_uomo); pulisci()

@@ -55,13 +55,13 @@ func _layout() -> void:
 func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte
 	var l := [
-		["p_scrivania_m", [Vector2i(6, 1)], 90, "p_scrivania_m", -90], ["p_schedario_m", [Vector2i(4, 3)], 180, "p_libreria_m", 0], ["p_cassa_m", [Vector2i(7, 3)], 5, "p_cassa_m", -6],
-		["p_cassa_m", [Vector2i(8, 0)], -4, "p_cassa_m", 7], ["p_schedario_m", [Vector2i(9, 0)], 0, "p_fotocopiatrice_m", 180], ["p_schedario_m", [Vector2i(9, 2)], 0, "p_tavolo_m", 180], ["p_libreria_m", [Vector2i(10, 2)], 0, "p_tavolo_m", 0],
-		["p_sacchi_m", [Vector2i(7, 5)], 90, "p_sacchi_m", 90], ["p_ribaltata_m", [Vector2i(7, 6)], 84, "p_ribaltata_m", -97], ["p_cassa_m", [Vector2i(11, 4)], 8, "p_cassa_m", -4],
+		["p_scrivania_m", [Vector2i(6, 1)], 90, "p_scrivania_m", -90], ["p_schedario_m", [Vector2i(4, 3)], 180, "p_libreria_m", 0], ["p_cassa_armi_m", [Vector2i(7, 3)], 5, "p_cassa_armi_m", -6],
+		["p_cassa_armi_m", [Vector2i(8, 0)], -4, "p_cassa_armi_m", 7], ["p_schedario_m", [Vector2i(9, 0)], 0, "p_fotocopiatrice_m", 180], ["p_schedario_m", [Vector2i(9, 2)], 0, "p_tavolo_m", 180], ["p_libreria_m", [Vector2i(10, 2)], 0, "p_tavolo_m", 0],
+		["p_sacchi_m", [Vector2i(7, 5)], 90, "p_sacchi_m", 90], ["p_ribaltata_m", [Vector2i(7, 6)], 84, "p_ribaltata_m", -97], ["p_cassa_armi_m", [Vector2i(11, 4)], 8, "p_cassa_armi_m", -4],
 		["p_banconeA_m", [Vector2i(7, 11)], -90, "p_cubicolo_m", 90], ["p_bancone_m", [Vector2i(7, 12)], 0, "p_cubicolo_m", 90], ["p_banconeA_m", [Vector2i(7, 13)], 0, "p_cubicolo_m", 90],
 		["p_pilastro_m", [Vector2i(5, 9)], 0, "p_pilastro_m", 90], ["p_vaso_m", [Vector2i(9, 9)], 0, "p_cubicolo_m", 180], ["p_vaso_m", [Vector2i(5, 14)], 90, "p_cubicolo_m", 0], ["p_pilastro_m", [Vector2i(10, 13)], 180, "p_pilastro_m", 0],
-		["p_divano_m", [Vector2i(10, 11)], -90, "p_cubicolo_m", -90], ["p_militare_m", [Vector2i(8, 15)], 0, "p_militare_m", 180],
-		["p_scale_m", [Vector2i(0, 14), Vector2i(0, 15)], 0, "p_ups_m", 0], ["p_scatoloni_m", [Vector2i(1, 15)], 180, "p_server_m", 0], ["p_scatoloni_m", [Vector2i(2, 15)], 100, "p_server_m", 0], ["p_cassa_m", [Vector2i(3, 15)], 6, "p_cassa_m", 3],
+		["p_divano_m", [Vector2i(10, 11)], -90, "p_cubicolo_m", -90], ["p_cassa_armi_m", [Vector2i(8, 15)], -5, "p_cassa_armi_m", 6],
+		["p_scale_m", [Vector2i(0, 14), Vector2i(0, 15)], 0, "p_ups_m", 0], ["p_scatoloni_m", [Vector2i(1, 15)], 180, "p_server_m", 0], ["p_cassa_m", [Vector2i(2, 15)], 4, "p_server_m", 0], ["p_cassa_armi_m", [Vector2i(3, 15)], 6, "p_cassa_armi_m", 3],
 		["p_sacchi_m", [Vector2i(3, 7)], 90, "p_sacchi_m", 90], ["p_macerie_m", [Vector2i(3, 3)], 0, "p_macerie_m", 130], ["p_distributore_m", [Vector2i(0, 11)], 90, "p_distributore_m", -90]]
 	var out := []
 	for p in l:

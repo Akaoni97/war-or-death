@@ -1,7 +1,8 @@
 class_name AperturaCassa
 extends Control
 ## Aprire una cassa: la vista si avvicina, il coperchio si alza, le carte girano sempre piu piano, l'ultima si volta e vola in mano. Un clic salta.
-## Solo spettacolo: la carta l'hanno gia decisa le regole (evento "drew"). Le altre che passano sono a caso, con dadi loro.
+## Se dentro c'e un'arma, dalla carta esce lei: in 3D al centro, con i suoi numeri, e poi va da chi l'ha trovata (gira_arma).
+## Solo spettacolo: carta e arma le hanno gia decise le regole (eventi "drew" e "arma_trovata"). Le altre che passano sono a caso, con dadi loro.
 ## Chi guarda aprire il nemico vede la cassa e una carta coperta: `gira` si chiama solo per la propria squadra.
 
 const VICINO := 9.5          # distanza della vista durante l'apertura
@@ -9,13 +10,17 @@ const CARTE := 7              # quante se ne vedono girare insieme
 const GIRI := {false: 15, true: 21}          # carte che passano; true = rifornimento
 const GIRA := {false: 1.10, true: 1.80}      # secondi
 const RESTA := {false: 0.50, true: 0.80}     # la carta scoperta, prima di andare in mano
+const RESTA_ARMA := 2.0       # l'arma al centro: il tempo di leggerne i numeri
+const ARMI_IN_GIRO := 0.33    # quante di quelle che passano sono armi, se chi apre puo trovarne: come nelle regole
+const POSA := Vector2(860, 230)     # quanto spazio ha l'arma al centro
+const VETRINA := Vector2(1240, 480) # con intorno il posto per girare
+const NOTA := Color(0.80, 0.83, 0.88)
 const ALTE := 0.365          # centro e altezza delle carte, in parti di schermo
 const GRANDI := 0.40
 const FORZA := 1.35            # luce dalla cassa
 const ORO := Color(1.0, 0.76, 0.32)
-## Oggetti con un coperchio vero: altezza del taglio, mezzo vano, fondo, colore dell'interno
+## Rifornimenti e casse speciali hanno un coperchio solo: altezza del taglio, mezzo vano, fondo, colore dell'interno. Le casse armi hanno i petali (CassaArmi).
 const COPERCHI := {
-	p_cassa_m = {taglio = 0.785, vano = Vector2(0.335, 0.335), bordo = Vector2(0.376, 0.376), fondo = 0.14, colore = Color(0.30, 0.21, 0.13)},
 	p_militare_m = {taglio = 0.408, vano = Vector2(0.375, 0.258), bordo = Vector2(0.42, 0.30), fondo = 0.09, colore = Color(0.17, 0.19, 0.12)}}
 
 var attiva := false
@@ -25,6 +30,7 @@ var suona := Callable()       # nome, posizione, volume
 var forte := false
 var passate := 0              # carte viste girare (per le prove)
 var coperchi := {}            # nodo della cassa -> {perno, prima: Mesh, aperta: Mesh}
+var armi := {}                # casella -> CassaArmi
 var _carte: Array[CartaVista] = []
 var _dove := Vector3.ZERO
 var _giro := 0                # cambia quando si ricomincia: chi era a meta si ferma
@@ -40,7 +46,11 @@ var _raggio := 0.0
 var _lampo := 0.0
 var _colore := ORO
 var _titolo := ""
+var _vetrina: VetrinaArma     # l'arma in 3D: c'e solo mentre si apre la cassa che la contiene
+var _arma := {}               # quella che si sta mostrando: quale, contro, ruolo, nota
+var _mostrata := 0.0          # da quanti secondi
 var _luci := Control.new()    # raggi dietro alla carta scoperta: si sommano a cio che c'e dietro
+var _scritte := Control.new() # nome e numeri dell'arma trovata: davanti ai raggi
 static var _tagliate := {}
 
 
@@ -49,6 +59,7 @@ func _ready() -> void:
 	var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _luci.material = add; _luci.mouse_filter = MOUSE_FILTER_IGNORE; _luci.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _luci.draw.connect(_disegna_luci); add_child(_luci)
 	for i in CARTE:
 		var c := CartaVista.new(); c.mouse_filter = MOUSE_FILTER_IGNORE; c.visible = false; add_child(c); _carte.append(c)
+	_scritte.mouse_filter = MOUSE_FILTER_IGNORE; _scritte.z_index = 5; _scritte.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _scritte.draw.connect(_presenta); add_child(_scritte)
 	for id: int in CartaVista.ASPETTO: ResourceLoader.load_threaded_request("res://carte/immagini/%s.jpg" % CartaVista.ASPETTO[id][0])   # pronte prima: a meta partita sarebbe uno scatto
 
 
@@ -69,18 +80,23 @@ func apri(pos: Vector3, chi: Pedina, cassa: MeshInstance3D, rifornimento: bool) 
 	var alto := 0.50; var vano := Vector2(0.24, 0.24); var k := _alza(cassa, chi.position)
 	if k.is_empty(): chi.fruga(); suona.call("cassa", pos, 0.0); await _per(0.40, func(q: float) -> void: _buio = q * 0.35)
 	else:
-		alto = k.alto; vano = COPERCHI[k.nome].vano; _ferri = PiedeDiPorco.new(); effetti.add_child(_ferri); _ferri.prepara(chi, cassa, k.nome, k.fronte, k.alto, COPERCHI[k.nome].bordo); coperchi[cassa].ganci = _ferri.ganci; var prima: float = PiedeDiPorco.CEDE[k.nome]; var f := _ferri
+		alto = k.alto; vano = k.vano; _ferri = PiedeDiPorco.new(); effetti.add_child(_ferri); _ferri.prepara(chi, cassa, k.nome, k.fronte, k.alto, k.bordo); var prima: float = PiedeDiPorco.CEDE[k.nome]; var f := _ferri
+		if coperchi.has(cassa): coperchi[cassa].ganci = _ferri.ganci
 		await _per(prima, func(q: float) -> void:
-			var t := q * prima; f.corpo_di(t, _rumore); _buio = minf(q * 1.5, 1.0) * 0.35; k.perno.quaternion = Quaternion(k.asse, k.angolo * f.forzato(t)))
+			var t := q * prima; f.corpo_di(t, _rumore); _buio = minf(q * 1.5, 1.0) * 0.35
+			if k.has("armi"): k.armi.forza(f.forzato(t)))
 	if g != _giro: return
 	rig.look(sotto); _luce = OmniLight3D.new(); _luce.light_color = ORO; _luce.light_energy = 0.0; _luce.omni_range = 2.0; _luce.position = pos + Vector3(0, alto + 0.10, 0); effetti.add_child(_luce); _accendi(pos, alto, vano, cassa)
-	if not k.is_empty() and k.nome == "p_cassa_m": rig.scossa(0.22); _schegge(_ferri.punta, chi.position)
-	effetti.polvere(pos + Vector3(0, alto - 0.1, 0), 0.7); var c0: float = PiedeDiPorco.CEDE[k.nome] if not k.is_empty() else 0.0; var parte: float = PiedeDiPorco.DURATA[k.nome] - c0 + 0.06 if not k.is_empty() else 0.36; var fr := _ferri; var da_qui: float = fr.forzato(c0 - 0.001) if fr != null else 0.0
+	if k.has("armi"): rig.scossa(0.26); _salta_via(pos, chi.position)
+	effetti.polvere(pos + Vector3(0, alto - 0.1, 0), 0.7); var c0: float = PiedeDiPorco.CEDE[k.nome] if not k.is_empty() else 0.0; var parte: float = PiedeDiPorco.DURATA[k.nome] - c0 + 0.06 if not k.is_empty() else 0.36; var fr := _ferri
 	await _per(parte, func(q: float) -> void:
-		_buio = 0.35 + q * 0.65; _raggio = q; _luce_a(FORZA * q)
-		if not k.is_empty(): fr.corpo_di(c0 + q * parte, _rumore); k.perno.quaternion = Quaternion(k.asse, k.angolo * lerpf(da_qui, 1.0, _molla(q))))
+		_buio = 0.35 + q * 0.65; _raggio = q; _luce_a(FORZA * (minf(q * 2.2, 1.0) if k.has("armi") else q))
+		if not k.is_empty(): fr.corpo_di(c0 + q * parte, _rumore)
+		if k.has("armi"): k.armi.scatta(q, k.davanti)
+		elif k.has("perno"): k.perno.quaternion = Quaternion(k.asse, k.angolo * _molla(q)))
 	if g != _giro: return
-	if not k.is_empty(): k.perno.quaternion = Quaternion(k.asse, k.angolo); _via_i_ferri()
+	if k.has("armi"): k.armi.finisci()
+	if not k.is_empty(): _via_i_ferri()
 
 
 func _rumore(nome: String) -> void: suona.call(nome, _dove, 0.0)
@@ -91,11 +107,11 @@ func _via_i_ferri(subito := false) -> void:
 	_ferri = null
 
 
-## Assicelle che saltano dove il ferro ha fatto leva.
-func _schegge(dove: Vector3, verso_chi: Vector3) -> void:
-	for x in [[Vector3(0.10, 0.012, 0.022), 7, Color(0.52, 0.36, 0.20)], [Vector3(0.045, 0.010, 0.012), 10, Color(0.68, 0.50, 0.30)]]:
-		var m := StandardMaterial3D.new(); m.albedo_color = x[2]; m.roughness = 0.9
-		effetti._getto(dove, Effetti._cubo(x[0]), m, x[1], 0.75, ((verso_chi - dove) * Vector3(1, 0, 1)).normalized() + Vector3(0, 1.6, 0), 42, Vector2(1.2, 2.8), Vector2(0.7, 1.2), 7.0, Effetti._rampa([[0.0, Color.WHITE], [1.0, Color.WHITE]]), Vector2(1, 0.6), 0.10)
+## La serratura cede: scintille, e la ruota vola via e finisce a terra con gli altri rottami.
+func _salta_via(pos: Vector3, chi: Vector3) -> void:
+	var via := ((pos - chi) * Vector3(1, 0, 1)).normalized(); var su := pos + Vector3(0, CassaArmi.COLMO + 0.04, 0); var caldo := Pedina.glow(Color(1.0, 0.66, 0.28), 2.4)
+	effetti._getto(su, Effetti._cubo(Vector3(0.014, 0.014, 0.10)), caldo, 26, 0.55, Vector3.UP + via * 0.35, 62, Vector2(1.8, 4.6), Vector2(0.5, 1.1), 8.0, null, Vector2(1, 0.1))
+	if effetti.danni != null: effetti.danni.rottami.lancia("coperchio", Vector3(0.205, 0.05, 0.205), Color(0.42, 0.44, 0.46), Transform3D(Basis.IDENTITY, su), Vector3(0, 3.1, 0) + via * 0.9 + via.cross(Vector3.UP) * randf_range(-0.8, 0.8), Vector3(randf_range(-9, 9), 3.0, randf_range(-9, 9)))
 
 
 ## Il fascio: un volume che nasce dal vano, girato come la cassa.
@@ -110,40 +126,84 @@ func _accendi(pos: Vector3, alto: float, vano: Vector2, cassa: MeshInstance3D) -
 
 
 ## Seconda parte, solo per chi trova la carta: girano, si fermano, si scopre, va in mano (arrivo: rettangolo sullo schermo).
-func gira(id: int, ruolo: int, possibili: Array, arrivo: Rect2) -> void:
+## armi: quelle che poteva trovare al posto della carta. Passano anche loro.
+func gira(id: int, ruolo: int, possibili: Array, arrivo: Rect2, armi: Array = []) -> void:
 	if not attiva: return
-	var g := _giro; var n: int = GIRI[forte]; var fila: Array[int] = []; var prima := -1; var ultimo := -1; passate = 0
-	for i in n + 4:
-		var x: int = possibili.pick_random()
-		while x == prima and possibili.size() > 1: x = possibili.pick_random()
-		fila.append(x); prima = x
-	fila[n] = -1; _misura()
-	var stato := [ultimo, 0.0]
-	await _per(GIRA[forte], func(q: float) -> void:
-		var u := n * (1.0 - pow(1.0 - q, 2.6)); _disponi(u, fila, 1.0 - smoothstep(0.0, 0.12, q)); var ora := Time.get_ticks_msec() / 1000.0
-		if int(u + 0.5) != stato[0]:
-			stato[0] = int(u + 0.5); passate = stato[0]
-			if ora - stato[1] > 0.055: stato[1] = ora; suona.call("mat_carta_gira", Vector3.INF, lerpf(-9.0, -3.0, q)))
+	var g := _giro; var c := await _girano(possibili, armi, 0.16 if not forte else 0.34)
 	if g != _giro: return
-	# ferma, coperta: un respiro, poi si volta
-	_disponi(n, fila, 0.0); passate = n; var c := _carte[n % CARTE]; var centro := c.position; var tinta := CartaVista.colore(id)
-	await _per(0.16 if not forte else 0.34, func(q: float) -> void: c.scale = Vector2.ONE * (1.0 + 0.05 * q); _lato(1.0 - q * 0.6))
+	var centro := c.position; await _scopre(c, id, ruolo, "TROVATA")
 	if g != _giro: return
-	suona.call("mat_carta_forte" if forte else "mat_carta_scopre", Vector3.INF, 0.0); _colore = tinta; _titolo = "TROVATA"
-	_luce_a(FORZA)
-	var voltata := [false]
-	await _volta(0.30, func(q: float) -> void:
-		if q >= 0.4 and not voltata[0]: voltata[0] = true; c.mostra(id, ruolo)
-		var x := 1.0 - q / 0.4 if q < 0.4 else sin((q - 0.4) / 0.6 * PI / 2); c.scale = Vector2(maxf(0.02, x), 1.0) * (1.05 + 0.10 * sin(q * PI)); _lampo = smoothstep(0.3, 1.0, q); _lato(0.4 * (1.0 - q)))
-	if g != _giro: return
-	c.mostra(id, ruolo); _lampo = 1.0; _salta = false; effetti.aura(_dove, tinta)
 	await _per(RESTA[forte], func(q: float) -> void: c.scale = Vector2.ONE * lerpf(1.05, 1.08, q); _lato(0.0))
 	if g != _giro: return
 	# in mano
 	suona.call("carta", Vector3.INF, 0.0); _torna(); var fine := arrivo.get_center() - c.size / 2; var piccola := arrivo.size.x / c.size.x
 	await _volta(0.32, func(q: float) -> void:
-		var e := q * q * (3.0 - 2.0 * q); c.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 60.0); c.scale = Vector2.ONE * lerpf(1.08, piccola, e); _buio = 1.0 - e; _raggio = 1.0 - e; _lampo = 1.0 - e; _luce_a(FORZA * (1.0 - e)))
+		var e := q * q * (3.0 - 2.0 * q); c.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 60.0); c.scale = Vector2.ONE * lerpf(1.08, piccola, e); _spegne(e))
 	if g == _giro: chiudi()
+
+
+## Si prepara mentre la cassa si apre: se nascesse quando la carta si volta si vedrebbe uno scatto.
+func prepara(quale: String) -> void:
+	if is_instance_valid(_vetrina): _vetrina.queue_free()
+	_vetrina = VetrinaArma.new(); _vetrina.z_index = 4; add_child(_vetrina); _vetrina.size = VETRINA; _vetrina.pivot_offset = VETRINA / 2; _vetrina.modulate.a = 0.0; _vetrina.mostra(quale, POSA); var v := _vetrina
+	for i in 4: await get_tree().process_frame
+	if is_instance_valid(v) and _arma.is_empty(): v.visible = false
+
+
+## Nella cassa c'era un'arma: la carta si volta, lei ne esce, si fa guardare e va da chi l'ha trovata.
+## d: quale, ruolo, contro (l'arma con cui si confronta), nota (la riga in fondo), chi (la Pedina), possibili e armi (cosa passa), esce (quando si scopre), presa (quando gli arriva in mano).
+func gira_arma(d: Dictionary) -> void:
+	if not attiva: return
+	var g := _giro; var c := await _girano(d.possibili, d.armi, 0.44)
+	if g != _giro: return
+	d.esce.call(); await _scopre(c, CartaVista.di_arma(d.quale), d.ruolo, "ARMA TROVATA")
+	if g != _giro: return
+	await _per(0.30, func(q: float) -> void: c.scale = Vector2.ONE * lerpf(1.05, 1.08, q); _lato(0.0))
+	if g != _giro: return
+	# la carta si allarga e svanisce, l'arma cresce girando
+	if not is_instance_valid(_vetrina): prepara(d.quale)
+	_arma = d; _mostrata = 0.0; _salta = false; var v := _vetrina; var centro := Vector2(size.x / 2, size.y * ALTE + 16); v.mostra(d.quale, POSA); v.position = centro - VETRINA / 2; v.visible = true
+	await _volta(0.36, func(q: float) -> void: var e := 1.0 - pow(1.0 - q, 3.0); c.scale = Vector2.ONE * lerpf(1.08, 1.45, e); c.modulate.a = 1.0 - smoothstep(0.0, 0.7, q); v.modulate.a = smoothstep(0.05, 0.6, q); v.scale = Vector2.ONE * lerpf(0.42, 1.0, e))
+	if g != _giro: return
+	c.visible = false; await _per(RESTA_ARMA, func(_q: float) -> void: pass)
+	if g != _giro: return
+	_torna()
+	await _volta(0.42, func(q: float) -> void:
+		var e := q * q * (3.0 - 2.0 * q); var fine := rig.cam.unproject_position(d.chi.position + Vector3(0, 0.72, 0))
+		v.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 54.0) - VETRINA / 2; v.scale = Vector2.ONE * lerpf(1.0, 0.11, e); v.modulate.a = 1.0 - smoothstep(0.82, 1.0, q); _spegne(e))
+	if g == _giro: chiudi(); d.presa.call()
+
+
+## Passano sempre piu piano e si fermano su una coperta: quella. respiro: quanto si aspetta prima di voltarla.
+func _girano(possibili: Array, armi: Array, respiro: float) -> CartaVista:
+	var g := _giro; var n: int = GIRI[forte]; var fila: Array[int] = []; var prima := -1; passate = 0
+	for i in n + 4:
+		var da: Array = armi if not armi.is_empty() and randf() < ARMI_IN_GIRO else possibili; var x: int = da.pick_random()
+		while x == prima and da.size() > 1: x = da.pick_random()
+		fila.append(x); prima = x
+	fila[n] = -1; _misura(); var stato := [-1, 0.0]; var c := _carte[n % CARTE]
+	await _per(GIRA[forte], func(q: float) -> void:
+		var u := n * (1.0 - pow(1.0 - q, 2.6)); _disponi(u, fila, 1.0 - smoothstep(0.0, 0.12, q)); var ora := Time.get_ticks_msec() / 1000.0
+		if int(u + 0.5) != stato[0]:
+			stato[0] = int(u + 0.5); passate = stato[0]
+			if ora - stato[1] > 0.055: stato[1] = ora; suona.call("mat_carta_gira", Vector3.INF, lerpf(-9.0, -3.0, q)))
+	if g != _giro: return c
+	# ferma, coperta: un respiro, poi si volta
+	_disponi(n, fila, 0.0); passate = n
+	await _per(respiro, func(q: float) -> void: c.scale = Vector2.ONE * (1.0 + 0.05 * q); _lato(1.0 - q * 0.6))
+	return c
+
+
+func _scopre(c: CartaVista, id: int, ruolo: int, titolo: String) -> void:
+	var g := _giro; var tinta := CartaVista.colore(id); suona.call("mat_carta_forte" if forte or id >= CartaVista.ARMA else "mat_carta_scopre", Vector3.INF, 0.0); _colore = tinta; _titolo = titolo; _luce_a(FORZA); var voltata := [false]
+	await _volta(0.30, func(q: float) -> void:
+		if q >= 0.4 and not voltata[0]: voltata[0] = true; c.mostra(id, ruolo)
+		var x := 1.0 - q / 0.4 if q < 0.4 else sin((q - 0.4) / 0.6 * PI / 2); c.scale = Vector2(maxf(0.02, x), 1.0) * (1.05 + 0.10 * sin(q * PI)); _lampo = smoothstep(0.3, 1.0, q); _lato(0.4 * (1.0 - q)))
+	if g == _giro: c.mostra(id, ruolo); _lampo = 1.0; _salta = false; effetti.aura(_dove, tinta)
+
+
+## La scena torna chiara mentre quello che si e trovato va al suo posto.
+func _spegne(e: float) -> void: _buio = 1.0 - e; _raggio = 1.0 - e; _lampo = 1.0 - e; _luce_a(FORZA * (1.0 - e))
 
 
 ## Il nemico ha preso qualcosa: si vede solo il retro di una carta che va verso di lui.
@@ -163,7 +223,8 @@ func chiudi() -> void:
 	attiva = false; _torna(0.25); visible = false; set_process_input(false); _buio = 0.0; _raggio = 0.0; _lampo = 0.0
 	if is_instance_valid(_luce): _luce.queue_free()
 	if is_instance_valid(_fascio): _fascio.queue_free()
-	_via_i_ferri(true)
+	if is_instance_valid(_vetrina): _vetrina.queue_free()
+	_arma = {}; _vetrina = null; _via_i_ferri(true)
 
 
 func _torna(tempo := 0.45) -> void:
@@ -183,12 +244,12 @@ func _volta(durata: float, f: Callable, saltabile := false) -> void:
 	while t < durata:
 		f.call(t / durata); _ridisegna(); await get_tree().process_frame
 		if g != _giro: return
-		t += get_process_delta_time()
+		t += get_process_delta_time(); _mostrata += get_process_delta_time()
 		if saltabile and _salta: break
 	f.call(1.0); _ridisegna()
 
 
-func _ridisegna() -> void: queue_redraw(); _luci.queue_redraw()
+func _ridisegna() -> void: queue_redraw(); _luci.queue_redraw(); _scritte.queue_redraw()
 
 
 static func _molla(q: float) -> float: var x := q - 1.0; return 1.0 + 2.4 * x * x * x + 1.4 * x * x
@@ -233,6 +294,16 @@ func _draw() -> void:
 	if _raggio > 0.9: Stile.centro(self, Stile.PIANO, "CLIC: SALTA", Vector2(m.x + h * 1.12, m.y - h * 0.5 - 24), 13, Color(Stile.GRIGIO, 0.8), 3)
 
 
+## Nome e numeri intorno all'arma. Se ne vanno con la luce.
+func _presenta() -> void:
+	if _arma.is_empty(): return
+	var a: Dictionary = Armeria.ARMI[_arma.quale]; var c := _scritte; var m := Vector2(size.x / 2, size.y * ALTE); var su := func(q: float) -> float: return smoothstep(0.0, 1.0, clampf((_mostrata - q) / 0.28, 0.0, 1.0)) * _raggio
+	Stile.centro(c, Stile.TITOLI, a.nome, Vector2(m.x, m.y - 138), 54, Color(Stile.CHIARO, su.call(0.0)), 10)
+	Stile.centro(c, Stile.PIANO, Armeria.CLASSE_DI[a.classe] + ("  ·  silenziata" if a.muta else ""), Vector2(m.x, m.y - 111), 18, Color(CartaVista.ACCIAIO.lightened(0.3), su.call(0.10)), 8)
+	NumeriArma.disegna(c, m.x, m.y + 146, _arma.quale, _arma.contro, _arma.ruolo, func(q: float) -> float: return su.call(0.22 + q), 0.80)
+	Stile.centro(c, Stile.PIANO, _arma.nota, Vector2(m.x, m.y + 240), 17, Color(NOTA, su.call(0.75)), 8)
+
+
 func _disegna_luci() -> void:
 	if _buio <= 0.0: return
 	var m := Vector2(size.x / 2, size.y * ALTE); var h := size.y * GRANDI
@@ -253,21 +324,15 @@ func _acceso(q: float) -> Color: return Color(_colore.r * q, _colore.g * q, _col
 func _alza(n: MeshInstance3D, da: Vector3) -> Dictionary:
 	if n == null or not n.visible or coperchi.has(n) or not n.mesh.resource_path.begins_with("res://mappe/modelli/"): return {}
 	var nome := n.mesh.resource_path.get_file().get_basename()
-	if not COPERCHI.has(nome) or (effetti.danni != null and effetti.danni.casse.has(n) and not effetti.danni.casse[n].scavi.is_empty()): return {}
+	for x: CassaArmi in armi.values(): if x.cassa == n and not x.vuota and not x.in_moto: x.comincia(); return {armi = x, alto = CassaArmi.ORLO, vano = CassaArmi.VANO, bordo = CassaArmi.BORDO, nome = nome, fronte = Vector3.FORWARD, davanti = x.davanti(da)}
+	if not COPERCHI.has(nome): return {}
 	var v: Dictionary = COPERCHI[nome]; var due := _taglia(nome, n.mesh); var q := n.global_transform.affine_inverse() * da
 	# la cerniera sta dal lato opposto a chi apre
 	var lungo_z: bool = absf(q.z) >= absf(q.x); var dietro := Vector3(0, 0, -signf(q.z + 0.001)) if lungo_z else Vector3(-signf(q.x + 0.001), 0, 0)
 	var perno := Node3D.new(); var fulcro: Vector3 = dietro * (v.bordo.y if lungo_z else v.bordo.x) + Vector3(0, v.taglio, 0); perno.position = fulcro; n.add_child(perno)
 	var c := MeshInstance3D.new(); c.mesh = due[1]; c.material_override = n.material_override; c.position = -fulcro; perno.add_child(c)
 	coperchi[n] = {perno = perno, prima = n.mesh, aperta = due[0], ganci = []}; n.mesh = due[0]
-	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio, nome = nome, fronte = -dietro}
-
-
-## Una cassa colpita cambia forma: il suo coperchio non serve piu.
-func controlla() -> void:
-	for n in coperchi.keys():
-		if not is_instance_valid(n): coperchi.erase(n)
-		elif n.mesh != coperchi[n].aperta or not n.visible: _butta(n); coperchi.erase(n)
+	return {perno = perno, asse = Vector3.UP.cross(dietro), angolo = deg_to_rad(112.0), alto = v.taglio, vano = v.vano, bordo = v.bordo, nome = nome, fronte = -dietro}
 
 
 ## Partita nuova: tutte chiuse.
@@ -278,6 +343,12 @@ func richiudi() -> void:
 		if n.mesh == coperchi[n].aperta: n.mesh = coperchi[n].prima
 		_butta(n)
 	coperchi.clear()
+	for x: CassaArmi in armi.values(): x.richiudi()
+
+
+## Le casse armi della mappa, una volta sola: ognuna ha i suoi petali e la sua luce.
+func metti(c: Vector2i, n: MeshInstance3D, b: Board) -> void:
+	if n != null and not armi.has(c) and n.mesh == CassaArmi.CHIUSA: armi[c] = CassaArmi.su(n, c, b)
 
 
 func _butta(n: MeshInstance3D) -> void:

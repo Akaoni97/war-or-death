@@ -14,7 +14,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | Medico | come gli altri | 3 dardi curativi, rianima i compagni |
 
 - **Una mano per operatore:** 1 carta a testa all'inizio, massimo 3. Le usa solo lui. A turno non si pesca. Chi cade le lascia nello zaino.
-- **Casse:** 10 oggetti già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta. La carta va a chi apre. Ogni cassa vale una volta sola e poi resta vuota. L'avversario scopre che è vuota solo quando la vede.
+- **Casse armi** (v0.85, scelta di Nicholas): contenitori di metallo già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta, a volte un'arma (più sotto, «Armi nelle casse»). La carta va a chi apre. Le **casse di legno** non si aprono: sono solo riparo, e si rompono. Ogni cassa vale una volta sola e poi resta vuota. L'avversario scopre che è vuota solo quando la vede.
 - **Cassone del camion** (Magazzino, riga Q, 12-16): si attraversa da una testa all'altra. Le sponde fermano vista e colpi come un muro; dalle teste chi è dentro si vede e non ha riparo. Non si rompe.
 - **Rifornimenti:** ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
 - **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
@@ -165,6 +165,17 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 | **Orso** (di serie) | da subito | Mitragliatrice | Pesante | 7 | = | 75% | 2 | 1 | |
 | **Molosso** | 4ª vittoria | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
 
+**Armi nelle casse** (v0.85, idea di Nicholas; numeri scelti da Claude, in prova: `carte/battaglia_armi.gd`)
+
+- Una cassa armi su tre dà un'arma al posto della carta. Escono **solo quelle già sbloccate** vincendo, e sempre una che quel ruolo può portare e non ha in mano. Chi non ha ancora sbloccato niente trova solo carte.
+- Chi la trova la impugna subito e la sua gli resta **addosso**: le lunghe sulla schiena, le corte nella fondina. Si vede sul soldato, anche sul nemico.
+- **N** scambia le due armi: gratis, una volta a turno, anche a zero azioni e anche dopo aver sparato (il tiro resta uno). Non con l'ARMA SPECIALE in mano: un'arma trovata in quel momento va addosso.
+- Due armi a testa al massimo, per tutta la partita: chi ne ha già due trova carte. Chi cade non le lascia nello zaino.
+- Le armi che possono uscire sono le stesse per le due squadre. Online le decide chi crea la stanza.
+- Il nemico che apre una cassa davanti a voi mostra una carta coperta, poi gli si vede l'arma in mano e si legge il nome. Se nessuno lo vede, non si sa niente.
+- I rifornimenti danno sempre carte. La Sopravvivenza zombie resta com'era: lì si fruga.
+- Il computer cambia arma quando l'altra gli dà un tiro migliore.
+
 **Combattimento** (v0.20, scelte di Luca)
 
 | | Come funziona |
@@ -270,10 +281,14 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Da decidere
 
-- Armi nelle casse di rifornimento: quali, con che gittata e danno.
+- Armi anche nei rifornimenti? Dalla v0.85 escono dalle casse armi, i rifornimenti danno ancora solo carte.
 - I numeri qui sopra, dopo averla provata insieme.
 
 ## Cosa dicono le prove
+
+v0.85, armi nelle casse, computer contro computer, tutte le armi sbloccate, 40 partite per mappa: chi comincia vince il 53%, uguale con e senza; 10,7 round (senza: 11). A partita escono 0,8 armi fra le due squadre, da 0,4 in Trincee e Ospedale a 1,2 al Supermercato: il computer apre in media 3 casse, una persona di più. Se le armi le può trovare **una squadra sola**, quella vince il 54% (240 partite, margine 6 punti): una spinta, non decide.
+
+Nelle stesse prove due mappe non sono pari, e non c'entrano le armi: al Supermercato chi comincia vince il 69% (200 partite), perché la correzione di `carte/inizio.gd` oggi è troppa, e senza correzione scenderebbe al 26%; all'Ospedale vince il 39% (500 partite). Voce 35 di `SOSPESI.md`.
 
 v0.73, colpi veri e onda d'urto, computer contro computer, 100 partite per mappa con e senza. La fisica fa il 2,5% dei danni e 0,13 eliminazioni a partita: si nota, non decide. Round in media 10,2 (senza: 10,1).
 
@@ -330,6 +345,7 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/carte.gd`: versione, carte, casse, medico, testi, numeri. le prime righe hanno mano, casse e rifornimenti
 - `carte/carta_vista.gd`: disegno della carta
 - `carte/armeria.gd`: il roster, **tutti i numeri delle armi** e chi le porta; `interfaccia/scelta_arma.gd` la schermata ARMERIA, `operatori/arma.gd` l'arma in mano, `operatori/ricarica.gd` i gesti di ricarica. Modelli in `strumenti/armi.py`, immagini in `strumenti/icone_armi.gd`, suoni in `strumenti/suoni_armi.py`
+- `carte/battaglia_armi.gd`: le armi nelle casse, quante volte escono e il cambio arma; `carte/cpu_armi.gd` il computer, `partita/partita_armi.gd` scena, targa e tasto N, `operatori/arma_addosso.gd` l'arma sulla schiena o nella fondina, `effetti/apertura_cassa.gd` e `effetti/cassa_armi.gd` la cassa che si apre
 - `carte/traiettoria.gd`, `carte/urto.gd`, `carte/materiali.gd`: **i numeri della fisica**; `carte/battaglia_fisica.gd` le regole, `carte/cpu_fisica.gd` il computer, `partita/partita_fisica.gd` scena e anteprime, `effetti/traiettoria_vista.gd` la scia
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole

@@ -234,6 +234,11 @@ static func affondo(k: float) -> Posa:
 	p.pel = Vector3(0, lerpf(0.88, 0.82, k), lerpf(-0.04, 0.17, k)); p.pel_q = giro(lerpf(0, 8, k), lerpf(16, -12, k)); p.chs_q = giro(lerpf(2, 22, k), lerpf(30, -30, k)); p.head_q = giro(lerpf(0, -8, k), 0)
 	p.mano = Vector3(lerpf(0.36, 0.06, k), lerpf(0.26, 0.28, k), lerpf(0.02, 0.62, k)); return p
 
+## Abbassa l'arma verso la gamba e con la sinistra cerca quella che ha addosso.
+func ripone(b: Posa) -> Posa:
+	var p := Posa.mix(b, b, 0.0); p.arma = b.arma + Vector3(-0.05, -0.15, -0.03); p.arma_q = b.arma_q * giro(38, 26, 0); p.chs_q = b.chs_q * giro(4, 20, 0); p.head_q = b.head_q * giro(10, 16, 0)
+	p.libera = 1.0; p.mano = Vector3(0.16, 0.46, -0.16); return p
+
 ## Mentre ricarica, partendo dalla posa b. dove: il punto dell'arma da stringere (x a sinistra, y in alto, z verso la bocca), INF = la tasca sul petto, null = la mano resta sull'arma.
 ## destra: lavora la mano destra. gira: gradi in piu dell'arma, per chi la rovescia o la spezza.
 func cambio(b: Posa, dove: Variant, destra := false, gira := Vector3.ZERO) -> Posa:

@@ -68,5 +68,5 @@ func _schermo() -> void:
 	p.steso(bordi); var fuori := 0; for q in p.corpo.x: var w: Vector3 = p.position + q; fuori += int(w.y < 1.15 or w.x < 4.9 or w.z < 0.9)
 	ok("steso resta sul tetto", fuori == 0)
 	ok("il pavimento sotto un punto", is_equal_approx(g.map.suolo(Vector3(6.5, 1.3, 1.5)), 1.2) and g.map.suolo(Vector3(6.5, 0.4, 1.5)) == 0.0 and g.map.suolo(Vector3(2, 1.5, 7)) == 0.0)
-	d.rovina([Vector2i(11, 4), Vector2i(12, 4)], 3, Vector3(12, 0, 8)); ok("il banco del mercato crolla", d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == "p_bancarella_m" and r.stadio == 3 and r.resti.visible)); d.rovina([Vector2i(7, 3)], 3, Vector3(7, 1.2, 8)); ok("anche il serbatoio sul tetto", d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == "p_serbatoio_m" and r.stadio == 3))
+	d.rovina([Vector2i(11, 4), Vector2i(12, 4)], 3, Vector3(12, 0, 8)); ok("il banco del mercato crolla", d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == "p_bancarella_m" and r.stadio == 3 and r.resti.visible)); d.rovina([Vector2i(13, 7)], 3, Vector3(13, 1.2, 11)); ok("anche il serbatoio dell'acqua", d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == "p_serbatoio_m" and r.stadio == 3))
 	g.free()

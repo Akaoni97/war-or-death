@@ -53,7 +53,7 @@ func _schermo() -> void:
 	var d: Danni = g.effetti.danni; var celle := {}; for c in b.rompibili: celle[b.rompibili[c].celle[0]] = true
 	ok("ogni riparo rompibile ha il suo modello, corsie comprese (%d)" % d.ripari.size(), d.ripari.size() == celle.size() + 18)
 	ok("ognuno ha il suo nome e il suo suono", b.rompibili.values().all(func(x: Dictionary) -> bool: return g.RIPARI.has(x.nome) and SuoniMateriali.CEDE.has(x.nome)))
-	var o := d.ostacolo(Vector3(8.5, 0.6, 7.5), Vector3(8.5, 0.6, 9.8)); ok("i colpi si fermano sulla corsia", not o.is_empty() and o.nome.begins_with("p_corsia") and absf(o.pos.z - 9.0) < 0.3)
+	var o := d.ostacolo(Vector3(9.5, 0.6, 7.5), Vector3(9.5, 0.6, 9.8)); ok("i colpi si fermano sulla corsia", not o.is_empty() and o.nome.begins_with("p_corsia") and absf(o.pos.z - 9.0) < 0.3)
 	var frutta: MeshInstance3D; for n in d.ripari: if d.ripari[n].nome == "p_frutta_m": frutta = n
 	var intera: AABB = frutta.mesh.get_aabb(); d.rovina([Vector2i(floori(frutta.position.x), floori(frutta.position.z))], 3, frutta.position + Vector3(2, 0, 0)); ok("il banco della frutta crolla", d.ripari[frutta].stadio == 3 and d.ripari[frutta].resti.visible and d.ripari[frutta].resti.mesh.get_aabb().size.y < intera.size.y * 0.35)
 	a._tra = 0.01; await create_timer(1.0).timeout; ok("il neon cede", a.guasti == 1); Ambiente.attiva = false; a.aggiorna(); ok("si spegne dalle impostazioni e il neon resta acceso", not a.visible and is_equal_approx(a._neon.light_energy, a._forza)); Ambiente.attiva = true; a.aggiorna()

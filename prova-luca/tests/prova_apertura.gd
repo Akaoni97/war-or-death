@@ -1,5 +1,5 @@
 extends SceneTree
-## Aprire una cassa: la carta che si scopre e quella delle regole, in mano arriva alla fine, un clic salta, il nemico non svela niente, tutto torna com'era.
+## Aprire una cassa armi: dove stanno, la carta che si scopre e quella delle regole, in mano arriva alla fine, un clic salta, il nemico non svela niente, tutto torna com'era.
 var g: Node; var bad := 0
 func ok(n: String, v: bool) -> void:
 	print("OK      " if v else "ERRORE  ", n)
@@ -11,12 +11,15 @@ func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
 	u.ap = 2; g.pieces[u.id].cell = u.cell; g.pieces[u.id].position = Mappa.at(u.cell)
 ## Rifa la partita con l'operatore 1 accanto alla cassa.
 func pronti(c: Vector2i) -> BattagliaCarte:
-	g.start(false); g.rig.dist = 20.0; var b: BattagliaCarte = g.battle; var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
+	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; b.trovabili.clear(); var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0
+	for f in ["mappa", "mappa_supermercato", "mappa_uffici", "mappa_favela", "mappa_trincee", "mappa_ospedale"]:
+		var q: Mappa = load("res://mappe/%s.gd" % f).new(); q.build_rules(); var posti: Array = q.casse_carte if not q.casse_carte.is_empty() else Carte.CASSE; var cose := q.board.cose.values()
+		ok(f + ": si aprono solo le casse armi, e tutte", posti.all(func(x: Vector2i) -> bool: return q.board.cose[x] == CassaArmi.NOME) and cose.count(CassaArmi.NOME) == posti.size()); ok("   non si rompono; %d casse di legno fanno da riparo" % cose.count("p_cassa_m"), not Ripari.PEZZO.has(CassaArmi.NOME) and cose.has("p_cassa_m")); q.free()
 	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame
 	var a: AperturaCassa = g.apertura; var c := Vector2i(12, 9); var b := pronti(c); var u: UnitaCarte = b.units[1]; var cassa: MeshInstance3D = g._modello(c); var intera := cassa.mesh
-	ok("la cassa della mappa si trova", cassa != null and intera.resource_path.contains("p_cassa_m"))
+	ok("la cassa della mappa si trova", cassa != null and intera == CassaArmi.CHIUSA and a.armi.size() == 10); var ca: CassaArmi = a.armi[c]; ok("piena: chiusa, con la luce accesa", not ca.vuota and ca._anello.visible)
 	var prima_suona := a.suona; var sentiti: Array[String] = []; a.suona = func(n: String, d: Vector3, db: float) -> void: sentiti.append(n); prima_suona.call(n, d, db)
 	var ferro := false; var spiata := false; var girate := {}; g._act({type = "search", unit = 1, to = c})
 	while g.busy:
@@ -27,15 +30,15 @@ func _run() -> void:
 		await process_frame
 	ok("la carta non compare in mano prima del tempo", not spiata); ok("ne girano tante e diverse", a.passate == AperturaCassa.GIRI[false] and girate.size() > 6)
 	ok("la carta scoperta e quella delle regole", a._carte[AperturaCassa.GIRI[false] % AperturaCassa.CARTE].id == u.mano[1]); ok("alla fine e in mano", in_mano() == 2)
-	ok("la cassa di legno si forza col piede di porco", ferro and sentiti.slice(0, 4) == (["mat_cassa_ferro", "mat_cassa_leva_1", "mat_cassa_leva_2", "mat_cassa_schianto"] as Array[String]))
-	ok("coperchio aperto e vano vuoto", a.coperchi.has(cassa) and cassa.mesh != intera and absf(a.coperchi[cassa].perno.quaternion.get_angle() - deg_to_rad(112)) < 0.01)
+	ok("la serratura si forza col piede di porco", ferro and sentiti.slice(0, 4) == (["mat_cassa_ferro", "mat_cassa_leva_1", "mat_cassa_leva_2", "mat_cassa_schianto"] as Array[String]))
+	ok("resta aperta e spenta, in un modello solo", ca.vuota and not ca.in_moto and cassa.mesh == ca._fusa() and not ca._anello.visible and ca._petali.is_empty()); ok("contro il muro il petalo resta in piedi", ca.gradi == ([112.0, 84.0, 84.0, 112.0] as Array[float]))
 	await create_timer(1.5).timeout; ok("la vista torna dov'era", absf(g.rig.dist - 20.0) < 0.01 and not a.visible and not a.is_processing_input())
 	ok("chi ha aperto torna al suo posto, senza ferri e senza luce", g.pieces[1].position.is_equal_approx(Mappa.at(u.cell)) and g.pieces[1].posa != "gesto" and not is_instance_valid(a._ferri) and not is_instance_valid(a._fascio))
-	# rotta da un colpo: il coperchio sparisce
-	g.effetti.danni._forma(cassa, Ripari.mesh("p_cassa_m", intera, 1)); a.controlla(); ok("cassa rotta: niente coperchio per aria", a.coperchi.is_empty())
+	# aperta dal nemico senza che lo si veda: resta chiusa finche non lo si scopre
+	var altra := Vector2i(16, 8); b.casse[altra] = false; g._refresh(); ok("svuotata di nascosto: sembra ancora piena", not a.armi[altra].vuota); b.vuote_note[0][altra] = true; g._refresh(); ok("quando la si vede, e aperta", a.armi[altra].vuota)
 	# partita nuova: tutto chiuso, anche a meta scena
-	b = pronti(c); g._act({type = "search", unit = 1, to = c}); await create_timer(1.2).timeout; ok("a meta scena il coperchio e su", a.attiva and a.coperchi.size() == 1)
-	b = pronti(c); await process_frame; ok("ricominciando torna chiusa", not a.attiva and a.coperchi.is_empty() and cassa.mesh == intera and in_mano() == 1 and not g.busy)
+	b = pronti(c); g._act({type = "search", unit = 1, to = c}); await create_timer(1.2).timeout; ok("a meta scena i petali si muovono", a.attiva and (ca.in_moto or ca.vuota))
+	b = pronti(c); await process_frame; ok("ricominciando tornano tutte chiuse", not a.attiva and a.armi.values().all(func(x: CassaArmi) -> bool: return not x.vuota and not x.in_moto and x.cassa.mesh == intera and x._anello.visible) and in_mano() == 1 and not g.busy)
 	# un clic salta
 	var t0 := Time.get_ticks_msec(); g._act({type = "search", unit = 1, to = c}); var clic := InputEventMouseButton.new(); clic.button_index = MOUSE_BUTTON_LEFT; clic.pressed = true
 	await create_timer(0.3).timeout; root.push_input(clic, true)
@@ -55,5 +58,5 @@ func _run() -> void:
 	while not finito[0]:
 		for x in a._carte: if a.attiva and x.visible: retro = true; scoperta = scoperta or x.id >= 0
 		await process_frame
-	ok("il nemico apre: si vede una carta coperta, mai quale", retro and not scoperta and not a.attiva and a.coperchi.size() == 1)
+	ok("il nemico apre: si vede una carta coperta, mai quale", retro and not scoperta and not a.attiva and ca.vuota)
 	print("ERRORI %d" % bad); quit(bad)

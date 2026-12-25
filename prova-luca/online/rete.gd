@@ -23,7 +23,7 @@ signal snapshot_ricevuto(snapshot: Dictionary)
 signal desync(seq: int)
 
 const PORTA := 27815
-const PROTOCOLLO := 7   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80)
+const PROTOCOLLO := 8   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80). 8: le armi nelle casse (v0.83)
 const ALFABETO := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 ## Relay stanze attivo su Render (deploy Nicholas 25/12/2026, gratis):
 ## codice stanza 6 caratteri, niente port forwarding. Vuoto = disattivato.
@@ -47,6 +47,8 @@ var relay_url := RELAY_URL ## le prove lo puntano a un relay locale
 var trasporto := "" ## client: strada in uso ("enet"/"relay"); host: entrambe aperte
 var ultimo_seq := 0
 var registro: Array = [] ## [{seq, giocatore, azione}]
+var rifatte := 0 ## quante volte questo computer ha rigiocato tutto perche si era separato da chi ospita
+var rifatta_fino := 0
 var valida: Callable ## partita: func(azione, giocatore) -> bool, solo host
 var ultimo_stato := "Radio spenta"
 var ultimo_snapshot: Dictionary = {}
@@ -421,8 +423,7 @@ func _rpc_benvenuto(dati: Dictionary) -> void:
 	connessione_cambiata.emit(true)
 	stanza_aggiornata.emit()
 	if avviata:
-		ultimo_snapshot = (dati.get("snapshot", {}) as Dictionary).duplicate(true)
-		snapshot_ricevuto.emit(ultimo_snapshot.duplicate(true))
+		_prendi_snapshot(dati.get("snapshot", {}))
 
 
 @rpc("any_peer", "reliable")
@@ -455,7 +456,7 @@ func _rpc_avvia(config_partita: Dictionary) -> void:
 		nomi = [str(nn[0]), str(nn[1])]
 	avviata = true
 	registro.clear()
-	ultimo_seq = 0
+	ultimo_seq = 0; rifatte = 0; rifatta_fino = 0
 	_stato("Partita online in partenza.")
 	partita_da_avviare.emit(config.duplicate(true))
 	stanza_aggiornata.emit()
@@ -492,7 +493,7 @@ func _rpc_hash(seq: int, hash_stato: int, da := "enet") -> void:
 		return
 	if _hash_host.has(seq) and int(_hash_host[seq]) != hash_stato:
 		desync.emit(seq)
-		_manda_a_client("snapshot", [snapshot()])
+		_manda_a_client("snapshot", [snapshot().merged({"separati": seq})])
 
 
 @rpc("any_peer", "reliable")
@@ -503,7 +504,14 @@ func _rpc_chiedi_snapshot(da := "enet") -> void:
 
 @rpc("authority", "reliable")
 func _rpc_snapshot(snap: Dictionary) -> void:
+	_prendi_snapshot(snap)
+
+
+## Chi si e unito riparte da quello che sa chi ospita: il registro e uno solo, senza buchi.
+func _prendi_snapshot(snap: Dictionary) -> void:
 	ultimo_snapshot = snap.duplicate(true)
+	if int(snap.get("seq", 0)) > ultimo_seq:
+		ultimo_seq = int(snap.seq); registro = (snap.get("registro", []) as Array).duplicate(true)
 	snapshot_ricevuto.emit(snap.duplicate(true))
 
 

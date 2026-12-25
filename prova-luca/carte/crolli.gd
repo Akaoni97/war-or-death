@@ -7,7 +7,7 @@ class_name Crolli
 const CADE := true             # falso = regola spenta: si sbriciolano sul posto come prima
 const DANNO := 2               # a chi c'e sotto. Lo scudo assorbe, il giubbotto no
 ## Quante caselle prendono oltre la base.
-const LUNGHE := {p_scaffale_m = 1, p_libreria_m = 1, p_armadio_m = 1, p_farmaci_m = 1, p_schedario_m = 1, p_distributore_m = 1, p_server_m = 1, p_mattoni_m = 1, p_bancarella_m = 1,
+const LUNGHE := {p_scaffale_m = 1, p_scaffale_corto_m = 1, p_libreria_m = 1, p_armadio_m = 1, p_farmaci_m = 1, p_schedario_m = 1, p_distributore_m = 1, p_server_m = 1, p_mattoni_m = 1, p_bancarella_m = 1,
 	p_faro_m = 1, p_lampione_m = 2, p_corsiaA_m = 1, p_corsiaB_m = 1, p_corsiaC_m = 1}
 
 

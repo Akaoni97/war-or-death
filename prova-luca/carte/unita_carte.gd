@@ -27,6 +27,8 @@ var accoltellato := false     # ha gia usato il coltello in questo turno
 var nascosto := false         # sparito: il nemico non lo vede (Ombra)
 var comandato := false        # ha gia dato il suo ordine in questo turno (Comando)
 var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
+var altra := ""               # l'arma sulla schiena, trovata in una cassa o lasciata per quella (BattagliaArmi); vuoto = ne ha una sola
+var scambiato := false        # ha gia cambiato arma in questo turno
 
 
 func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> void:
@@ -40,7 +42,7 @@ func imbracciata() -> Dictionary: return _arma if arma < 1 else Armeria.speciale
 
 func start_turn() -> void:
 	super(); if soppresso: ap -= 1
-	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false
+	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false; scambiato = false
 
 
 ## Lo scudo si consuma per primo e non ricresce. Restituisce {vita, scudo} persi.

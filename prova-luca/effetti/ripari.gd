@@ -3,7 +3,7 @@ extends RefCounted
 ## Come sono fatti i ripari quando si rompono: lo stesso modello, smontato nei suoi pezzi e rimontato rotto (stadio 1 e 2) o crollato a terra (3).
 ## Solo forme: quando succede lo decide BattagliaTattica, chi lo mostra e Danni.
 
-const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra", p_frutta_m = "asse",
+const PEZZO := {p_cassa_m = "asse", p_pallet_m = "sacco", p_scrivania_m = "asse", p_server_m = "piastra", p_scaffale_m = "scatola", p_scaffale_corto_m = "scatola", p_faro_m = "piastra", p_lampione_m = "piastra", p_frutta_m = "asse",
 	p_cubicolo_m = "asse", p_ribaltata_m = "asse", p_bancone_m = "asse", p_banconeA_m = "asse", p_tavolo_m = "asse", p_libreria_m = "asse", p_divano_m = "asse", p_vaso_m = "scheggia", p_schedario_m = "piastra", p_fotocopiatrice_m = "piastra", p_distributore_m = "piastra", p_scatoloni_m = "scatola",
 	p_bancarella_m = "asse", p_serbatoio_m = "piastra", p_mattoni_m = "asse", p_frigo_rotto_m = "piastra", p_moto_m = "piastra", p_munizioni_m = "asse", p_carretto_m = "asse",
 	p_letto_m = "piastra", p_letto_giu_m = "piastra", p_barella_m = "piastra", p_operatorio_m = "piastra", p_armadio_m = "scheggia", p_monitor_m = "piastra", p_farmaci_m = "scatola", p_banco_farmacia_m = "asse", p_accettazione_m = "asse", p_sedie_m = "piastra",
@@ -233,13 +233,13 @@ static func _posto(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: Ra
 			var cosa := posmod(roundi((c.y - 0.12) / 0.122) * 3, 10)
 			if stadio == 2 and cosa % 2 == 0: return null
 			return storto * _gira(Vector3(c.x + 0.2 * signf(caso.x), c.y, 0.28), Vector3.BACK, 0.22 * signf(caso.x), Vector3(0, -0.01, 0.11)) if cosa in [3, 6, 9, 1] else storto
-		"p_scaffale_m":
+		"p_scaffale_m", "p_scaffale_corto_m":
 			var ripiano := 0 if c.y < 0.6 else (1 if c.y < 1.1 else 2); var merce := b.size.x < 0.6 and b.size.y > 0.2 and b.size.y < 0.6; var montante := b.size.y > 1.4
 			if stadio == 3:
 				if montante: return _steso(b, Vector2(c.x * 0.45, 0.10 + 0.12 * (i % 3) - 0.2), 0.25 * caso.x + (0.12 if i % 2 == 0 else -0.2) + PI / 2 * float(b.size.min_axis_index() == 0) * 0.0, 0.05)
 				if merce: return Transform3D(Basis(Vector3.UP, giro * 0.2) * Basis.from_scale(Vector3(1, 0.22, 1)), Vector3(c.x * 0.95, 0.055 + 0.03, caso.y * 0.1) - Basis(Vector3.UP, giro * 0.2) * Basis.from_scale(Vector3(1, 0.22, 1)) * c) if ripiano == 0 and i % 2 == 0 and b.size.x > 0.2 else null
 				if b.size.z > 0.5: return _steso(b, Vector2(0.03, 0.05), 0.07, 0.02) if ripiano == 0 else null
-				return _steso(b, Vector2(0.05 * caso.x, 0.36 * caso.y), 0.28 * caso.x, 0.045) if b.size.x > 1.0 else null
+				return _steso(b, Vector2(0.05 * caso.x, 0.36 * caso.y), 0.28 * caso.x, 0.045) if b.size.x > 0.8 else null
 			if merce:
 				if ripiano == 2 and (stadio == 2 or c.x > 0.0): return null
 				if ripiano == 1 and stadio == 2 and c.x < 0.1: return null

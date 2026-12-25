@@ -63,10 +63,10 @@ func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte
 	var l := [
 		["p_banco_m", [Vector2i(5, 6), Vector2i(6, 6)], 0, "p_frigo_m", 0], ["p_banco_m", [Vector2i(5, 11), Vector2i(6, 11)], 0, "p_frigo_m", 0],
-		["p_cassa_m", [Vector2i(8, 4)], 6, "p_frutta_m", 180], ["p_pallet_m", [Vector2i(10, 4)], -5, "p_pallet_m", 8], ["p_frutta_m", [Vector2i(8, 7)], 0, "p_cassa_m", -7],
-		["p_cassa_m", [Vector2i(11, 10)], 5, "p_cassa_m", -4], ["p_pallet_m", [Vector2i(10, 10)], 3, "p_pallet_m", -6],
-		["p_cassa_m", [Vector2i(5, 14)], -8, "p_frutta_m", 0], ["p_pallet_m", [Vector2i(5, 16)], 4, "p_frutta_m", 90], ["p_cassa_m", [Vector2i(8, 15)], 10, "p_frutta_m", 0], ["p_barile_m", [Vector2i(11, 16)], 0, "p_barile_m", 70],
-		["p_scrivania_m", [Vector2i(5, 0)], 0, "p_pallet_m", 5], ["p_cassa_m", [Vector2i(9, 1)], 4, "p_cassa_m", -6], ["p_scrivania_m", [Vector2i(7, 0)], 0, "p_pallet_m", -3],
+		["p_cassa_armi_m", [Vector2i(8, 4)], 6, "p_cassa_armi_m", -5], ["p_cassa_m", [Vector2i(10, 4)], -5, "p_frutta_m", 180], ["p_cassa_armi_m", [Vector2i(8, 7)], -4, "p_cassa_armi_m", 7],
+		["p_cassa_armi_m", [Vector2i(11, 10)], 5, "p_cassa_armi_m", -4], ["p_cassa_m", [Vector2i(10, 10)], 3, "p_frutta_m", 0],
+		["p_cassa_m", [Vector2i(5, 14)], -8, "p_frutta_m", 0], ["p_pallet_m", [Vector2i(5, 16)], 4, "p_frutta_m", 90], ["p_cassa_armi_m", [Vector2i(8, 15)], 8, "p_cassa_armi_m", -6], ["p_barile_m", [Vector2i(11, 16)], 0, "p_barile_m", 70],
+		["p_scrivania_m", [Vector2i(5, 0)], 0, "p_pallet_m", 5], ["p_cassa_armi_m", [Vector2i(9, 1)], 4, "p_cassa_armi_m", -6], ["p_scrivania_m", [Vector2i(7, 0)], 0, "p_pallet_m", -3],
 		["p_furgone_m", [Vector2i(1, 3), Vector2i(1, 4), Vector2i(1, 5)], 0, "p_motrice_m", 180], ["p_furgone_m", [Vector2i(1, 13), Vector2i(1, 14), Vector2i(1, 15)], 180, "p_furgone_m", 0],
 		["p_carrelli_m", [Vector2i(2, 12)], 90, "p_sacchi_m", 90], ["p_carrelli_m", [Vector2i(2, 6)], 90, "p_jersey_m", 90], ["p_lampione_m", [Vector2i(2, 1)], 90, "p_lampione_m", -90]]
 	var out := []
