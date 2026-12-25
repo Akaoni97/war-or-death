@@ -75,6 +75,8 @@ func _refresh() -> void:
 		return
 	if _azione(hover).get("type", "") == "barrel": _conta_spinte(b, hover, Carte.BARILE_DANNO); return
 	var foe := _foe(hover) as UnitaCarte
+	if foe != null and not b.board.is_covered(foe.cell, u.cell):   # cartone e stoffa prendono i colpi ma non riparano
+		for x in ["SARÀ DISTRUTTO", "REGGE"]: info.text = info.text.replace("IL RIPARO " + x, "LÌ DIETRO NON È RIPARATO")
 	if foe == null or not _azione(hover).is_empty() or Traiettoria.OLTRE < 1 or b.tiro_noto(u, foe).is_empty() or b.board.is_covered(foe.cell, u.cell): return
 	oltre = Traiettoria.segui(b.board, u.cell, foe.cell); oltre.y = Mappa.at(foe.cell).y + PETTO; oltre.presi = []; var chi := b.posizioni(viewer)
 	var resta := 100.0; var gia := []   # chi sta piu avanti lo prende solo se passano tutti quelli prima
@@ -83,6 +85,9 @@ func _refresh() -> void:
 		gia.append(chi[p.cella]); oltre.presi.append([chi[p.cella], roundi(resta * Traiettoria.PERCENTO / 100.0)]); resta *= 1.0 - Traiettoria.PERCENTO / 100.0
 	var se := _se_manca(b)
 	if se != "": info.text += "   SE MANCA: " + se
+
+
+func _riparo(o: Dictionary) -> String: return "%s: nasconde ma non ripara" % RIPARI[o.nome] if Materiali.morbido(o.nome) else super(o)
 
 
 func _se_manca(b: BattagliaFisica) -> String:

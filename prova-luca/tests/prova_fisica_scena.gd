@@ -81,6 +81,10 @@ func _run() -> void:
 	# chi non si vede non viene svelato
 	await metti({0: P.call(0), 5: P.call(3), 6: P.call(5)}); (g.battle as BattagliaFisica)._visible[0].erase(6); g.pieces[6].visible = false; await guarda(P.call(3))
 	ok("l'anteprima non svela chi e nascosto", g.oltre.get("presi") == [])
+	# dietro al divano: la scritta non dice che ripara
+	await metti({0: P.call(0), 5: P.call(3)}); var t: TavolaCarte = g.battle.board; t.add_crate(P.call(2), "p_divano_m"); t.rompibili[P.call(2)] = {celle = [P.call(2)], nome = "p_divano_m", colpi = 0}; g.battle._visible[0][5] = true; await guarda(P.call(3))
+	ok("divano: non ripara, e lo dice", ("NON È RIPARATO" in g.info.text or "Lui non lo vede" in g.info.text) and not "IL RIPARO" in g.info.text and "non ripara" in g._riparo(t.rompibili[P.call(2)])); print("        ", g.info.text)
+	t._crates.erase(P.call(2)); t.rompibili.erase(P.call(2)); t.cose.erase(P.call(2))
 	print("TUTTO OK" if bad == 0 else "ERRORI: %d" % bad); quit(bad)
 
 
