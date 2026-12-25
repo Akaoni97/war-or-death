@@ -30,7 +30,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Sullo schermo**: la percentuale su ogni nemico a tiro, i motivi col mouse sopra, e su una casella quanto lo prendi da li e quanto ti prende lui.
 - **File**: nuovi `prova-luca/carte/tiro.gd`, `interfaccia/percento_tiro.gd`, `tests/prova_tiro.gd`, `tests/prova_tiro_scena.gd`. Ritoccati quelli prenotati, piu `carte/arsenale.gd` (le armi trovate negli zombie ora usano la loro mira, prima quella dell'altra arma) e `mappe/mappa_ospedale.gd` e `mappa_trincee.gd` (il terreno ha un nome).
 - **Per il futuro** (Luca): ogni oggetto nuovo sulle mappe ha la sua taglia. Regola in `AGENTS.md`, e una prova si ferma se manca.
-- **Provato**: suite completa; partite simulate prima e dopo, computer contro computer. I colpi a segno passano dal 75 all'80-84%, contro chi e al riparo scendono dal 75 a circa il 60; la durata non cambia. All'Ospedale chi comincia vince un po' meno di prima (dal 32 al 25%). Nella Sopravvivenza zombie il computer vince 18 notti su 64, prima 13 su 74.
+- **Provato**: suite completa; partite simulate prima e dopo, computer contro computer. I colpi a segno passano dal 75 all'80-84%, contro chi e al riparo scendono dal 75 a circa il 60; la durata non cambia. Chi comincia vince un po' meno all'Ospedale (dal 32 al 25%) e un po' di piu alle Trincee (dal 70 al 76%, su 395 partite: era gia alto). Nella Sopravvivenza zombie il computer vince 18 notti su 64, prima 13 su 74.
 - **Da decidere**: voce 44 di `SOSPESI.md`. Protocollo online 13: si gioca solo fra due copie aggiornate.
 
 ### 2026-12-25 22:57 - Le immagini vere di Torretta e Adrenalina (v0.97)
