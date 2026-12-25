@@ -122,11 +122,12 @@ func barricata(bordi: Array) -> Node3D:
 func fuoco(c: Vector2i, alto := 0.0) -> Node3D:
 	var n := Node3D.new(); n.position = Mappa.at(c)
 	if not _mat.has("fuoco"):
-		for q in [["fuoco", preload("res://effetti/fuoco.gdshader"), 0], ["rogo", preload("res://effetti/fuoco.gdshader"), 2], ["brace", preload("res://effetti/brace.gdshader"), 0]]: var m := ShaderMaterial.new(); m.shader = q[1]; m.render_priority = q[2]; _mat[q[0]] = m   # il rogo davanti al fumo, senno non si vede
+		for q in [["fuoco", preload("res://effetti/fuoco.gdshader"), 0], ["rogo", preload("res://effetti/fuoco.gdshader"), 2], ["brace", preload("res://effetti/brace.gdshader"), 0]]: var m := ShaderMaterial.new(); m.shader = q[1]; m.render_priority = q[2]; _mat[q[0]] = m
+		_mat["rogo"].set_shader_parameter("avanti", 0.45); _mat["rogo"].set_shader_parameter("copre", 0.62)   # davanti al fumo e all'oggetto, senno non si vede
 	var r := RandomNumberGenerator.new(); r.seed = c.x * 7919 + c.y * 104729 + 13; var piani := 1 if alto <= 0.0 else 2
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = Effetti._q(); mm.instance_count = FILE_DI_FUOCO.size() * piani
 	for i in mm.instance_count:
-		var f: Array = FILE_DI_FUOCO[i % FILE_DI_FUOCO.size()]; var su := alto * 0.55 * (i / FILE_DI_FUOCO.size())
+		var f: Array = FILE_DI_FUOCO[i % FILE_DI_FUOCO.size()]; var su := alto * 0.62 * (i / FILE_DI_FUOCO.size())
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(f[1] * r.randf_range(0.9, 1.1), f[2] * r.randf_range(0.85, 1.2), 1)), Vector3(f[0].x + r.randf_range(-0.06, 0.06), 0.03 + su, f[0].y + r.randf_range(-0.06, 0.06))))
 	mm.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 1.6 + alto, 2)); var fiamme := MultiMeshInstance3D.new(); fiamme.multimesh = mm; fiamme.material_override = _mat["fuoco" if alto <= 0.0 else "rogo"]; fiamme.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(fiamme)
 	var pm := PlaneMesh.new(); pm.size = Vector2(1.6, 1.6); var brace := _pezzo(n, pm, _mat["brace"], Vector3(0, 0.035, 0), Vector3.ZERO, false)

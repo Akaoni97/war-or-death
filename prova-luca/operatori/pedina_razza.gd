@@ -214,6 +214,10 @@ static func _presa(k: float, scuoti := 0.0) -> Scheletro.Posa:
 
 # --- il bruciato
 
+## Ormai e carbone: ai colpi si sporca poco.
+func _si_macchia(quanto: float) -> void: super(quanto * (0.4 if razza == T.BRUCIATO else 1.0))
+
+
 func _accendi() -> void:
 	if _vampe.is_empty():
 		for i in FUOCHI.size(): var v := ShaderMaterial.new(); v.shader = load("res://effetti/fuoco.gdshader"); v.set_shader_parameter("fisso", 3.0 + i * 7.3); v.set_shader_parameter("copre", 0.45); v.set_shader_parameter("forza", 0.92); _vampe.append(v)

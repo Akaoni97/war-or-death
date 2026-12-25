@@ -5,6 +5,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 uniform float forza = 1.0;
 uniform float copre = 0.80;   // quanto nasconde quello che ha dietro: addosso a qualcuno meno
 uniform float fisso = -1.0;   // chi si muove tiene il suo disegno; il fuoco a terra lo prende dal posto
+uniform float avanti = 0.0;   // metri verso chi guarda: cosi avvolge un oggetto invece di restarci dentro
 varying float largo;   // metri lungo la fila
 varying float seme;
 float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -13,7 +14,7 @@ void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz; seme = fisso >= 0.0 ? fisso : fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 437.5453) * 41.0;
 	vec3 lato = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z)); vec3 su = normalize(vec3(0.0, 1.0, 0.0) + INV_VIEW_MATRIX[1].xyz);
 	largo = VERTEX.x * length(MODEL_MATRIX[0].xyz);
-	VERTEX = (VIEW_MATRIX * vec4(o + lato * largo + su * (VERTEX.y + 0.5) * length(MODEL_MATRIX[1].xyz), 1.0)).xyz;
+	VERTEX = (VIEW_MATRIX * vec4(o + lato * largo + su * (VERTEX.y + 0.5) * length(MODEL_MATRIX[1].xyz), 1.0)).xyz; VERTEX *= 1.0 - avanti / max(length(VERTEX), 1.0);
 }
 void fragment() {
 	float y = 1.0 - UV.y; float t = TIME * 0.85 + seme; float x = largo * 5.6 + seme; float q = UV.x * 2.0 - 1.0; float lati = 1.0 - smoothstep(0.35, 1.0, abs(q));
