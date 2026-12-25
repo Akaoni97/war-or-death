@@ -104,6 +104,14 @@ def cinghiale():
     a(U(box((0,.0585,.560),(.0068,.0032,.046),.001),cut(box((0,.0625,.672),(.0024,.0080,.014),.001),oltre((0,.066,.664),(0,.80,-.60)))),BLK);a(ell((0,.0655,.6655),(.0020,.0020,.0016)),(.95,.25,.08),.2,0,5,h=.0007);a(U(chain([(0,.044,.412),(0,.062,.396),(0,.068,.402)],.0052)),BRUNITO,.4,.6);ponticello(A_,-.008,.424,.054,.032,.0036)
     a(cut(U(cone((0,-.004,.412),(0,-.060,.392),.0165,.0170),cone((0,-.060,.392),(0,-.108,.372),.0165,.0215),ell((0,-.108,.370),(.0190,.0150,.0265)),k=.010),*[box((sx*.0195,-.030-.0082*i,.400-.003*i),(.0030,.0013,.018),.0005,rot(30)) for i in range(8) for sx in(1,-1)]),AVORIO,.45,0,w=.35);viti(A_,.0166,[(-.052,.396)],.0040)
     _mani_pistola(A_,-.004,-.002,.0195);A_.punti=dict(bocca=(0,.040,.692),espelle=(-.03,.030,.45),carica=(.030,.010,.470),manetta=(.030,.012,.470),arretra=0.,tracolla=(0,-.010,.400));return A_
+def gazza():
+    "la pistola d'oro nascosta nelle mappe: lastra dorata con le righe incise, guance d'avorio col rubino, canna che sporge. Non si sceglie: si trova"
+    ORO=(.93,.66,.17);ORO2=(.70,.44,.09);NERO=(.045,.045,.05);RUBINO=(.72,.03,.05)
+    A_=Arma();a=A_.a;_carrello(A_,.360,.580,.034,.0168,.0196,ORO,.014,.004,.95,.20);a(cut(cyl((0,.034,.570),(0,.034,.618),.0098,.0015),cyl((0,.034,.60),(0,.034,.63),.0058)),ORO2,.22,.95)
+    A_.o=SCORRE;a(U(*[box((sx*.0165,.034+sy*.0098,.505),(.0011,.0011,.058),.0004) for sx in(1,-1) for sy in(1,-1)],*[tor((sx*.0168,.034,.462+.0215*i),(1,0,0),.0062,.0010) for sx in(1,-1) for i in range(5)]),NERO,.5,.3,h=.0010);A_.o=ARMA
+    a(box((0,.004,.468),(.0144,.0122,.102),.004),ORO2,.26,.95,w=.8);ponticello(A_,-.005,.424,.052,.033,.0038);b=_fusto(A_,ORO2,l=.106,w=.0136,d=.0248,righe=False,base=ORO)
+    R=rot(17);m=np.asarray((0,-.057,.390),F);a(U(*[box(m+R@np.asarray((sx*.0148,0,-.001),F),(.0040,.039,.0192),.0038,R) for sx in(1,-1)]),AVORIO,.35,0,w=.2);a(U(*[ell(tuple(m+R@np.asarray((sx*.0190,.010,-.001),F)),(.0022,.0062,.0062)) for sx in(1,-1)]),RUBINO,.12,.1,5,h=.0010)
+    a(U(chain([(0,.030,.356),(0,.047,.343),(0,.053,.347)],.0050),box((0,.004,.366),(.010,.008,.012),.004)),ORO,.25,.95);mirini(A_,.372,.566,.0532,.010,(.95,.12,.10),o=SCORRE);_mani_pistola(A_,-.002,0,.0195);A_.punti=dict(bocca=(0,.034,.620),espelle=(-.018,.044,.480),carica=tuple(b),manetta=(0,.054,.392),arretra=-.055,tracolla=(0,-.010,.400));return A_
 def raganella():
     "pistola mitragliatrice: scatola verde, caricatore lungo nell'impugnatura, calcio di filo, manico davanti"
     A_=Arma();a=A_.a;a(cut(box((0,.030,.455),(.0170,.0235,.112),.006),box((-.017,.038,.462),(.004,.009,.026),.002),*[box((sx*.017,.028,.360+.0075*i),(.0016,.014,.0018),.0005) for i in range(4) for sx in(1,-1)]),(.17,.175,.18),.5,.35);a(box((-.0148,.038,.462),(.002,.008,.025),.001),(.40,.40,.38),.25,.95)
@@ -251,9 +259,9 @@ def mani():
 def lancia():
     "il lanciagranate del Granatiere: non e nel roster, lo tira fuori lui (operatori/pedina.gd)"
     A_=Arma();lanciagranate(A_.a);A_.punti=dict(bocca=(0,.0265,.662),espelle=(-.05,-.012,.345),carica=(0,-.012,.352),manetta=(0,.0265,.55),arretra=0.,tracolla=(0,.0,.12));return A_
-TUTTE=dict(lancia=lancia,grillo=grillo,civetta=civetta,tasso=tasso,cinghiale=cinghiale,raganella=raganella,furetto=furetto,calabrone=calabrone,locusta=locusta,falena=falena,mulo=mulo,levriero=levriero,volpe=volpe,muflone=muflone,
+TUTTE=dict(lancia=lancia,grillo=grillo,civetta=civetta,tasso=tasso,cinghiale=cinghiale,gazza=gazza,raganella=raganella,furetto=furetto,calabrone=calabrone,locusta=locusta,falena=falena,mulo=mulo,levriero=levriero,volpe=volpe,muflone=muflone,
     istrice=istrice,talpa=talpa,bufalo=bufalo,gheppio=gheppio,nibbio=nibbio,molosso=molosso,mani=mani)
-TRIANGOLI=dict(lancia=9000,mani=600,grillo=6000,civetta=6000,tasso=6400,cinghiale=6400,raganella=7000)
+TRIANGOLI=dict(lancia=9000,mani=600,grillo=6000,civetta=6000,tasso=6400,cinghiale=6400,gazza=7000,raganella=7000)
 # la posa di riposo di man.py: serve a sapere dove comincia l'avambraccio
 _chs=A(0,1.27,.01);_st=_chs+A(-.125,.115,.115);_G=basis(norm((.40,-.36,.84)),norm((-.12,1,0)));_shL,_shR=_chs+A(.185,.155,0),_chs+A(-.185,.155,-.01)
 def polso(w,sp,giu):

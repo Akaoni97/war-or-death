@@ -516,7 +516,7 @@ func _indizio(posto_: String) -> String:
 
 func _dice_posto(c: Vector2i) -> String:
 	if not _z().posti.has(c) or not _z().casse[c]: return "FRUGA IL CADAVERE: 1 azione, %s" % _indizio("corpo") if _z().corpi.has(c) else "PRENDI UNA CARTA DALLO ZAINO: 1 azione"
-	var p: String = _z().posti[c]; return "FRUGA %s: 1 azione, %s" % [Zombie.POSTI[p].nome, _indizio(p)]
+	var p: String = _z().posti[c]; return "FRUGA %s: 1 azione, %s" % [Bottino.nome(p), _indizio(p)]
 
 
 func _refresh() -> void:
@@ -546,7 +546,7 @@ func _refresh() -> void:
 	elif hover in _z().uscita: info.text = "USCITA: chi ci arriva è salvo"
 	elif _z().posti.has(hover):
 		var p: String = _z().posti[hover]
-		info.text = "%s: già frugato" % Zombie.POSTI[p].nome if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Zombie.POSTI[p].nome, _indizio(p), "Mettiti qui per frugare" if _z()._scaffale(hover) else "Vai accanto per frugare"]
+		info.text = "%s: già frugato" % Bottino.nome(p) if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Bottino.nome(p), _indizio(p), "Mettiti qui per frugare" if _z()._scaffale(hover) else "Vai accanto per frugare"]
 	elif _z().corpi.has(hover) and _z().corpi[hover].any(func(id: int) -> bool: return _visti.has(id)): info.text = "Cadavere: vai accanto per frugarlo"
 	elif _mine(hover) < 0: info.text += "   COLPI %d   BENDE %d" % [_z().carica(u), _z().bende.get(u.id, 0)]
 	for id: int in _noti: if _noti[id].cella == hover and not pieces[id].visible and pieces[id].hp > 0: info.text = info.text.replace(NAMES[battle.get_unit(id).role].to_upper(), _nome(battle.get_unit(id)).to_upper())
@@ -620,7 +620,7 @@ func _draw_over() -> void:
 	for c in _z().posti:
 		if _z().vuote_note[viewer].has(c): continue
 		var vicino := c == hover or (u != null and maxi(absi(c.x - u.cell.x), absi(c.y - u.cell.y)) <= 2); var cassa: bool = _z().posti[c] == "cassa"; var s := _su(Mappa.at(c) + Vector3(0, 0.9 if cassa else 0.7, 0))
-		if cassa or vicino: _scritta(Zombie.POSTI[_z().posti[c]].nome if vicino else "CASSA", s, OTTONE, 12)
+		if cassa or vicino: _scritta(Bottino.nome(_z().posti[c]) if vicino else "CASSA", s, OTTONE, 12)
 		else: _segno_posto(_z().posti[c], s)
 	for c in _z().corpi:
 		var n: int = _z().corpi[c].filter(func(id: int) -> bool: return _visti.has(id)).size()

@@ -23,6 +23,25 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 16:45 - Super mossa in prima fila e mana piu grande (v0.90)
+- **Chi**: Luca (richiesta) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: nella Sopravvivenza zombie il potere si chiama SUPER MOSSA e sta fra BENDA e FINE TURNO: si riempie col mana e si accende quando e pronto. Il mana e una barra larga sopra quei due tasti, con gemma e numero, la graffa su quello che si spende e in rosso quello che manca. La mano di carte e salita di poco, gli altri tasti si sono stretti verso destra. Regole e numeri uguali
+- **File/aree**: `interfaccia/{barra_mana,tasto_potere}.gd`, `partita/partita_mana.gd`
+- **Test**: `prova_mana_scena.gd` controlla ordine dei tasti e che niente si sovrapponga a mano piena; schermate guardate
+- **Da provare**: se la barra si legge bene mentre si gioca
+- **Note/rischi**: nessuno
+
+### 2026-12-25 16:10 - Punti strategici in ogni mappa (v0.89)
+- **Chi**: Luca (idea) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: in tutte e sei le mappe alcune casse danno sempre lo stesso genere di roba: INFERMERIA (Kit), ARMERIA (arma lunga sbloccata), VESTIARIO (Giubbotto o Piastra). Sparse: cassette del PRONTO SOCCORSO (+1 vita, ferma il sangue) e un nascondiglio a partita con la GAZZA, pistola d'oro nuova che non sta nell'ARMERIA del menu. In proporzione al posto: Ospedale piu infermerie e bende, Trincee piu armerie. Nella Sopravvivenza zombie due casse militari, due armadietti coi giubbotti e la scrivania del capo stanno sempre li
+- **Regola per le mappe nuove** (Luca): i punti strategici si pensano insieme al disegno. Come si fa: `AGENTS.md`, sezione "Mappa nuova"
+- **File/aree**: `carte/{punti,battaglia_punti,cpu_punti,bottino}.gd`, `partita/{partita_punti,partita_bottino}.gd`, `effetti/punti_vista.gd`, `interfaccia/pianta_mappa.gd`, modelli `p_armadietti_m`, `p_pronto_soccorso_m`, `a_gazza_m`. Online: protocollo 10
+- **Test**: `prova_punti.gd` e `prova_punti_scena.gd` nuovi; schermate di tutte le mappe; computer contro computer con e senza punti, gli stessi equilibri su 398 coppie di partite; notti zombie dei bot 6,8 orde contro 6,4. NOT VERIFIED: suoni della GAZZA a orecchio, build Windows a mano
+- **Da provare**: se i punti fanno girare davvero, e se la pistola d'oro e troppo forte
+- **Note/rischi**: numeri in prova, voce 40 di `SOSPESI.md`
+
 ### 2026-12-25 15:30 - Proposta: gli zombie dagli albori a oggi
 - **Chi**: Luca (idea) + Claude
 - **PR/commit**: PR da `claude/charming-dirac-g4dx0m`

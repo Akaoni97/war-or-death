@@ -25,10 +25,10 @@ var _oro := Pedina.glow(Color(1, 0.72, 0.2), 1.5)
 var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 
 
-static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> BattagliaTattica:
+static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE, schiere: Array = [Battle.SQUAD, Battle.SQUAD], punti := {}) -> BattagliaTattica:
 	var us: Array[Unit] = []
 	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), schiere[Battle.lato(id)][Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
-	Vista.schiera(us); return BattagliaArmi.new(tavola, us, sd, 0, casse_mappa)
+	Vista.schiera(us); return BattagliaPunti.new(tavola, us, sd, 0, casse_mappa, punti)
 
 
 static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTelecamera.new(t, make_cpu(t, pattuglia).patrol)
@@ -54,7 +54,7 @@ func start(vs_cpu: bool) -> void:
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
-	busy = true; battle = crea(map.board, _online_seme(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); _arma_tutti(); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto()) if vs_cpu else null; scudi.clear()
+	busy = true; battle = crea(map.board, _online_seme(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre, Punti.di(map)); _arma_tutti(); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto()) if vs_cpu else null; scudi.clear()
 	if cpu != null and Ambiente.adatta(map): cpu.giro.assign(Mappa.GIRO[1])
 	elif cpu != null and not map.giri.is_empty(): cpu.giro.assign(map.giri[1].pick_random())
 	if cpu != null: Avversari.equipaggia(battle, 1, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto())
@@ -496,7 +496,7 @@ func _draw_over() -> void:
 		if effetti.fumo.has(c): over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.10))
 	if apertura.attiva: return
 	for c in (battle as BattagliaCarte).casse:
-		var vuota: bool = battle.vuote_note[viewer].has(c); _scritta("VUOTA" if vuota else ("RIFORNIMENTO" if battle.rifornimenti.has(c) else "CASSA"), rig.cam.unproject_position(Mappa.at(c) + Vector3(0, 1.0, 0)), Color(0.55, 0.57, 0.6) if vuota else Color(1, 0.8, 0.35), 12)
+		_cartello(c, battle.vuote_note[viewer].has(c))
 	for t in 2: for x: UnitaCarte in battle.a_terra(t):
 		if pieces[x.id].hp <= 0: _scritta("%s A TERRA: %d" % [NAMES[x.role].to_upper(), mini(x.a_terra, Carte.A_TERRA_TURNI)], rig.cam.unproject_position(Mappa.at(x.cell) + Vector3(0, 0.6, 0)), Color(1, 0.45, 0.35), 13)
 	for p in pieces:
@@ -521,6 +521,10 @@ func _draw_over() -> void:
 				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
 	var foe := _foe(hover)
 	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
+
+
+## La scritta sopra una cassa. Quelle di un genere solo hanno il loro simbolo (partita_punti.gd).
+func _cartello(c: Vector2i, vuota: bool) -> void: _scritta("VUOTA" if vuota else ("RIFORNIMENTO" if battle.rifornimenti.has(c) else "CASSA"), rig.cam.unproject_position(Mappa.at(c) + Vector3(0, 1.0, 0)), Color(0.55, 0.57, 0.6) if vuota else Color(1, 0.8, 0.35), 12)
 
 
 ## Azioni rimaste accanto al nome, solo per la propria squadra e nel proprio turno: acceso = da spendere, spento = usata.

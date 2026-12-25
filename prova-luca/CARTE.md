@@ -2,6 +2,23 @@
 
 Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch** (Nicholas) e nel menu e la prima voce. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
 
+## Punti strategici (v0.89, in prova)
+
+Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa ha i suoi, in proporzione al luogo.
+
+| Punto | Cosa dà | Colore |
+|---|---|---|
+| **Infermeria** | sempre un Kit medico | verde |
+| **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi non può portarne altre trova una carta d'attacco | arancione |
+| **Vestiario** | sempre un Giubbotto o una Piastra | azzurro |
+| **Pronto soccorso** | cassetta sopra un mobile: +1 vita e ferma il sangue. Solo a chi serve | verde |
+| **Nascondiglio** | la GAZZA, pistola d'oro. Uno a partita, fra due posti possibili | oro, solo quando ci si passa accanto |
+
+- Aprire costa 1 azione, da accanto, una volta sola. Li usa anche il computer, che del nascondiglio non sa niente finché non ci passa.
+- Le altre casse armi restano miste, come prima. I simboli sono anche sulla pianta, nella scelta della mappa. Il nascondiglio no.
+- **Sopravvivenza zombie**: due casse militari, due armadietti coi giubbotti e la scrivania del capo ogni notte allo stesso posto; le altre due casse militari cambiano. L'infermeria sono gli scaffali dei farmaci.
+- File: `carte/punti.gd` (dove e numeri), `carte/battaglia_punti.gd`, `carte/cpu_punti.gd`, `partita/partita_punti.gd`, `effetti/punti_vista.gd`; zombie in `carte/bottino.gd` (`FISSI`).
+
 ## Regole
 
 | | Partita base | Gioco |

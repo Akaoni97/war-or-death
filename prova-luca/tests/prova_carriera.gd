@@ -27,7 +27,7 @@ func _init() -> void:
 	Carriera.file = "user://prova_carriera_armi.cfg"; Libreria.file = "user://prova_carriera_opzioni.cfg"; for f: String in [Carriera.file, Libreria.file]: via(f)
 	var serie: Array = Armeria.DI_SERIE.values(); var scala: Array = Carriera.ARMI.reduce(func(t: Array, x: Array) -> Array: return t + x, [])
 	# la scala
-	ok("ogni arma non di serie si apre una volta sola: %d in %d vittorie" % [scala.size(), Carriera.ARMI.size()], Armeria.ARMI.keys().all(func(n: String) -> bool: return scala.count(n) == (0 if n in serie else 1)) and scala.all(func(n: String) -> bool: return Armeria.ARMI.has(n)))
+	ok("ogni arma non di serie si apre una volta sola: %d in %d vittorie" % [scala.size(), Carriera.ARMI.size()], Armeria.ARMI.keys().all(func(n: String) -> bool: return scala.count(n) == (0 if n in serie or Armeria.nascosta(n) else 1)) and scala.all(func(n: String) -> bool: return Armeria.ARMI.has(n)))
 	ok("ogni vittoria apre due cose, mosse comprese", range(Carriera.ARMI.size()).all(func(i: int) -> bool: return Carriera.ARMI[i].size() + Carriera.MOSSE.filter(func(m: Dictionary) -> bool: return m.vittorie == i + 1).size() == 2))
 	ok("con le prime quattro vittorie ogni operatore ha almeno due armi nuove", Libreria.ELENCO.all(func(v: Dictionary) -> bool: return Carriera.ARMI.slice(0, 4).reduce(func(t: Array, x: Array) -> Array: return t + x, []).filter(func(n: String) -> bool: return Armeria.puo(v.ruolo, n)).size() >= 2))
 	ok("nelle altre prove tutto e aperto", not Carriera.attiva and Carriera.chiuse().is_empty() and Carriera.aperta("talpa") and Carriera.prossime().is_empty())
