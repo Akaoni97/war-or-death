@@ -5,11 +5,13 @@ extends "res://partita/partita_superstiti.gd"
 const TOSSICO := Color(0.62, 1.0, 0.30)
 const CAPO := PedinaMorto.CAPO
 const PARTI_VIA := ["ELMETTO SCIOLTO", "GUANTI SCIOLTI", "GIACCA SCIOLTA", "STIVALI SCIOLTI"]
+const NOMI_CAUSA := {"acido": "ACIDO", "scoppio": "SCOPPIO", "pallini": "PALLINI"}
 const LAMENTI := {Zombie.Tipo.CANE: "morti_cane_1", Zombie.Tipo.VEDOVA: "morti_vedova"}
 var orda := OrdaVista.new()
 var avviso := AvvisoMorti.new()
 var _aspetta_scoppio := false      # un gonfio si sta gonfiando: il resto aspetta
 var _richiama := false             # la vedova ha appena alzato le braccia
+var _cause: Array[Dictionary] = [] # i danni di questi eventi che hanno un nome loro
 var _razze: Array = []             # i modelli restano caricati
 
 
@@ -50,8 +52,19 @@ func _play(events: Array[Dictionary]) -> void:
 	var g := game
 	if _aspetta_scoppio: _aspetta_scoppio = false; await _aspetta(0.8)
 	if g != game: return
+	_cause = events.filter(func(e: Dictionary) -> bool: return e.type == "hurt" and e.has("causa"))
 	await super(events)
 	if g == game and _bo() != null: orda.mostra_acido(_bo().acido); _presenta_razze()
+
+
+## Le altre modalita chiamano FUOCO ogni danno che non e sangue: qui si dice cosa e stato davvero.
+func _pop(p: Vector3, s: String, c: Color) -> void:
+	if s == "FUOCO":
+		for i in _cause.size():
+			if not (pieces[_cause[i].unit].position + Vector3(0, 0.35, 0)).is_equal_approx(p): continue
+			s = NOMI_CAUSA.get(_cause[i].causa, s); _cause.remove_at(i); break
+		if s == "ACIDO": c = TOSSICO
+	super(p, s, c)
 
 
 func _dei_morti(e: Dictionary, seen: bool) -> void:

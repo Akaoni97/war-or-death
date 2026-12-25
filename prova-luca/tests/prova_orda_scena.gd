@@ -1,6 +1,6 @@
 extends SceneTree
 ## I mostri della SOPRAVVIVENZA ZOMBIE nella scena vera: corpi, stemmi, mestieri, boss. Alla fine di ogni azione pezzi e regole devono coincidere.
-var g: Node; var b: BattagliaOrda; var bad := 0
+var g: Node; var b: BattagliaOrda; var bad := 0; var scritte: Array[String] = []
 const T := Zombie.Tipo
 func _init() -> void: _run()
 func ok(n: String, v: bool) -> void:
@@ -16,7 +16,7 @@ func pronti(z: UnitaZombie) -> void: b._refresh_sight(); g._allinea(); b.current
 
 ## Come nel turno dei morti: gesto, regole, eventi.
 func fai(a: Dictionary) -> Array[Dictionary]:
-	var ev: Array[Dictionary] = g._applica(a); g.busy = true; g._gesto(a); await g._play(ev); g.busy = false; return ev
+	scritte.clear(); var ev: Array[Dictionary] = g._applica(a); g.busy = true; g._gesto(a); await g._play(ev); g.busy = false; return ev
 
 
 ## Cinque soldati nei posti di sempre, nessun morto.
@@ -31,6 +31,7 @@ func _run() -> void:
 	await process_frame; Mappa.file = "user://prova_mappa_orda.cfg"; Impostazioni.percorso = "user://prova_impostazioni_orda.cfg"
 	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_orda_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame
+	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
 	campo(); Engine.time_scale = 12.0
 	ok("la partita usa le regole dell'orda", g.battle is BattagliaOrda and g.cpu is CpuOrda)
 	# corpi e stemmi
@@ -47,6 +48,7 @@ func _run() -> void:
 	# vomito
 	campo(); var z := morto(T.VOMITATORE, Vector2i(8, 5)); pronti(z); b.vesti[0] = {2: 2}; var ev := await fai({type = "vomit", unit = z.id, target = 0})
 	ok("vomito: toglie vita, scioglie la giacca, e l'acido a terra e quello delle regole", ev[0].type == "vomit" and b.vesti[0].is_empty() and uguali() and not b.acido.is_empty() and g.orda._pozze.keys().all(func(c: Vector2i) -> bool: return b.acido.has(c)) and g.orda._pozze.size() == b.acido.size())
+	ok("sul danno si legge ACIDO, non FUOCO", "ACIDO" in scritte and "FUOCO" not in scritte)
 	ok("l'acido dice acido, lo scoppio scoppio", g._causa({causa = "acido", damage = 1, absorbed = 0}) == "ACIDO -1" and g._causa({causa = "scoppio", damage = 1, absorbed = 1}) == "SCOPPIO -2" and g._causa({causa = "sangue", damage = 1, absorbed = 0}) == "EMORRAGIA -1")
 	b.acido.clear(); g.busy = true; await g._play([] as Array[Dictionary]); g.busy = false; ok("e quando finisce sparisce", g.orda._pozze.is_empty())
 	# gancio
@@ -58,6 +60,7 @@ func _run() -> void:
 	# scoppio
 	campo(); b.units[0].cell = Vector2i(6, 5); g.pieces[0].cell = Vector2i(6, 5); g.pieces[0].position = Mappa.at(Vector2i(6, 5)); z = morto(T.GONFIO, Vector2i(7, 5)); var vicino := morto(T.CORRIDORE, Vector2i(8, 5)); pronti(z); ev = await fai({type = "burst", unit = z.id})
 	ok("il gonfio scoppia: di lui non resta niente, e chi era attorno paga", ev.any(func(e: Dictionary) -> bool: return e.type == "burst") and not g.pieces[z.id].visible and not b.corpi.has(z.cell) and not vicino.is_alive() and uguali())
+	ok("e SCOPPIO, non FUOCO", "SCOPPIO" in scritte and "FUOCO" not in scritte)
 	# vedova, su un vagante e un cane abbattuti
 	campo(); var x := morto(T.VAGANTE, Vector2i(7, 4)); var y := morto(T.CANE, Vector2i(8, 6)); z = morto(T.VEDOVA, Vector2i(9, 5)); pronti(z); ev = []; x.hp = 0; y.hp = 0; b._da_spezzare.clear(); b._muoiono([x, y], ev); b._da_spezzare.clear(); g.busy = true; await g._play(ev)
 	var c: PedinaMorto = g.pieces[y.id]; for i in 20: await process_frame
