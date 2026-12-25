@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **ARMERIA**: con le armi lunghe la faccia del soldato usciva dal quadro. In `prova-luca/`: `interfaccia/scelta_arma.gd`, `tests/prova_armeria.gd`. Alla fine `VERSIONI.md` e il numero in `carte/carte.gd` | `claude/armi` | in corso | Lavoro di pochi minuti, nessun altro file |
 
 ## Decisioni prese
 
