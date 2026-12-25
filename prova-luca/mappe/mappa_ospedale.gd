@@ -65,6 +65,7 @@ func _layout() -> void:
 		var s: String = PIANTA[y][x]
 		for c: Vector2i in [Vector2i(x, y), _specchio(Vector2i(x, y))]:
 			board.quote[c] = ALTI.get(s, int(s))
+			if all_aperto(Vector3(x + 0.5, 0, y + 0.5)): board.pioggia[c] = true
 			if ALTI.has(s): alti.append(c)
 	for x in dimensione.x: _due(Vector2i(x, -1), Vector2i(x, 0))
 	for y in dimensione.y / 2: _due(Vector2i(-1, y), Vector2i(0, y)); _due(Vector2i(dimensione.x - 1, y), Vector2i(dimensione.x, y))

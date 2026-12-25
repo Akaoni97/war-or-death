@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.78 - 25/12/2026 - Fuoco, benzina, acqua e corrente
+
+- **Barili**: cliccando scegli **FAI SALTARE** o **BUCALO**. Bucato lascia una scia di benzina da accendere quando vuoi.
+- **Il fuoco si allarga** a casse, scrivanie e scatoloni: fanno fumo e finiscono in cenere.
+- **Acqua**: frigoriferi, distributori e serbatoi colpiti allagano il pavimento.
+- **Corrente**: rompi qualcosa di elettrico accanto all'acqua e chi c'è dentro prende la scossa.
+
 ## v0.77 - 25/12/2026 - Crolli
 
 - **Le cose alte cadono**: scaffali, librerie, armadi, server, fari e lampioni si ribaltano lontano da chi spara. Chi ci si nasconde dietro prende 2 danni.

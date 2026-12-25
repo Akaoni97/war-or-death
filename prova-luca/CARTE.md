@@ -188,7 +188,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 ## Fisica che conta (v0.73, scelte di Luca, 25/12/2026)
 
-Regole complete e cosa manca: `docs/proposta-fisica.md`. Due parti su tre. Nella Sopravvivenza zombie non c'è.
+Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopravvivenza zombie non c'è.
 
 - **Colpi veri:** un tiro mancato contro chi è allo scoperto prosegue per 4 caselle, anche di guardia o in reazione. Ogni soldato sulla linea lo prende al 50%, 1 danno, compagni compresi; il primo colpito lo ferma. Barili: scoppiano. Ripari che si rompono: contano un attacco dei 3. Quadri elettrici: si staccano. Muri, cemento, sacchi e terra lo fermano.
 - **Rimbalzo:** su container, veicoli, server, frigoriferi e generatore rimbalza una volta sola, ad angolo uguale, per altre 3 caselle.
@@ -198,7 +198,11 @@ Regole complete e cosa manca: `docs/proposta-fisica.md`. Due parti su tre. Nella
 - **Domino:** se tocca un'altra cosa alta, cade anche quella dalla stessa parte, tranne quelle lunghe prese di testa.
 - **Corsie del Supermercato:** ora sono 18 pezzi da due caselle che si rompono come gli altri ripari e cadono. Tra una e l'altra ci sono 3 caselle: con la caduta di 1 non si toccano mai.
 - **Si vede prima:** puntando un nemico si disegna la linea oltre di lui con chi rischia; con una granata o un barile, le frecce. Contano solo i nemici in vista.
-- **Il computer** cerca la spinta contro il muro ed evita di spingere i suoi. Finisce a colpi un riparo che sta per cadere su un nemico, mette in conto i crolli quando lancia, e non si ferma dietro a qualcosa che sta per cadergli addosso.
+- **Fuoco vivo (v0.78):** a ogni fine round legno, cartone e stoffa accanto alle fiamme prendono fuoco al 50%, al massimo due passaggi dalle prime. Bruciano 2 round, fanno fumo sulla loro casella, tolgono 1 a chi comincia il turno attaccato e poi spariscono. Acqua, muri, cemento, terra e lamiera fermano le fiamme. Nel cortile dell'Ospedale piove: niente prende fuoco e la molotov dura 1 round. L'elenco di cosa brucia è in `carte/incendio.gd`.
+- **Benzina:** cliccando un barile si sceglie FAI SALTARE, come prima, o BUCALO: stesso tiro, il barile resta e cola una scia di 4 caselle verso chi ha sparato. La accendono tutta insieme uno sparo (stessa mira del barile), una molotov, uno scoppio o una fiamma accanto: 1 danno a chi ci sta sopra, 1 round di fuoco, poi salta il barile. Cliccando una casella di benzina si sceglie se accenderla, andarci o sparare a chi c'è sopra. Un barile schiacciato da un crollo perde benzina da solo.
+- **Acqua:** frigoriferi, distributori e serbatoi, al primo colpo o scoppio, bagnano le 5 caselle più vicine, una volta sola. L'acqua resta tutta la partita, non sale di piano, spegne le fiamme e lava la benzina.
+- **Corrente:** server, frigoriferi, distributori, respiratori e lampioni, distrutti accanto a una pozza, la mettono sotto tensione per 2 round. Chi c'è dentro, ci entra o ci comincia il turno prende 1 danno e al turno dopo ha 1 azione in meno, una volta per turno. Non si somma alla soppressione. Il quadro staccato toglie la corrente nella sua zona. Numeri in `carte/corrente.gd`.
+- **Il computer** cerca la spinta contro il muro ed evita di spingere i suoi. Finisce a colpi un riparo che sta per cadere su un nemico, mette in conto i crolli quando lancia, e non si ferma dietro a qualcosa che sta per cadergli addosso, sull'acqua sotto tensione o accanto a quello che brucia. Accende la benzina con un nemico sopra, e buca un barile se un compagno può accenderla.
 
 ## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
 

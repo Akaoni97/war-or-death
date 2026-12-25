@@ -25,7 +25,7 @@ static func casella(b: BattagliaTattica, u: UnitaCarte, t: UnitaCarte) -> Vector
 	var qui := t.cell; var meglio := qui; var meno: int = b.tiro_noto(u, t).get("damage", 0)
 	for d in Board.DIRS:
 		var c := qui + d
-		if not b.board.is_walkable(c) or b.board.has_wall(qui, c) or b._is_occupied(c) or b.trappole.has(c) or b._tav().fuoco.has(c) or c == b.arma_cella: continue
+		if not b.board.is_walkable(c) or b.board.has_wall(qui, c) or b._is_occupied(c) or b.trappole.has(c) or b._tav().fuoco.has(c) or b._tav().corrente.has(c) or c == b.arma_cella: continue
 		t.cell = c; var p := b.tiro_noto(u, t)
 		if not p.is_empty() and p.damage < meno: meno = p.damage; meglio = c
 		t.cell = qui

@@ -63,12 +63,13 @@ func _passi(battle: Battle, goals: Array[Vector2i]) -> Dictionary:
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
 	var v := super(b, u, c, foes, walk, ap_left)
 	if CpuFisica.in_bilico(b, c, foes): v -= 1.5
+	v -= CpuFisica.scomodo(b, c, foes)
 	if _fuoco(b as BattagliaTattica, c): v -= 2.0 if (u as UnitaCarte).hp > 1 else 6.0
 	return v
 
 
-## Il fuoco lo conosce solo se qualcuno dei suoi lo vede.
-func _fuoco(b: BattagliaTattica, c: Vector2i) -> bool: return (b.board as TavolaCarte).fuoco.has(c) and b._vede(team, c)
+## Il fuoco lo conosce solo se qualcuno dei suoi lo vede. L'acqua sotto tensione la vedono tutti.
+func _fuoco(b: BattagliaTattica, c: Vector2i) -> bool: var t := b.board as TavolaCarte; return t.corrente.has(c) or (t.fuoco.has(c) and b._vede(team, c))
 
 
 func _vicino(b: BattagliaTattica, c: Vector2i) -> int:
@@ -131,7 +132,7 @@ func _barile(b: BattagliaTattica) -> Dictionary:
 	if b.visible_enemies(team).is_empty(): return {}
 	for u: UnitaCarte in b.living(team):
 		for c: Vector2i in b.board.barili: if not b.tiro_barile(u, c).is_empty() and _punti(b, b.area_granata(c), Carte.BARILE_DANNO, c) >= (4 if _ha_tiro(b, u) else 2): return {type = "barrel", unit = u.id, to = c}
-	return {}
+	return CpuFisica.benzina(b, team, _punti, _ha_tiro)
 
 
 func _carta_tattica(b: BattagliaTattica) -> Dictionary:

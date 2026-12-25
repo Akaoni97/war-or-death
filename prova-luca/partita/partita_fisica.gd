@@ -1,4 +1,4 @@
-extends "res://partita/partita_carriera.gd"
+extends "res://partita/partita_elementi.gd"
 ## IL GIOCO, con la fisica che conta: colpi mancati che proseguono, soldati spinti dagli scoppi, cose alte che cadono addosso. Regole: carte/battaglia_fisica.gd.
 ## Prima di sparare o lanciare si vede cosa puo succedere, contando solo i nemici che si vedono.
 
@@ -94,7 +94,11 @@ func _refresh() -> void:
 	if in_uso >= 0:
 		if in_uso < u.mano.size() and u.mano[in_uso] == Carte.Id.GRANATA and hover in _bersagli(): _conta_scoppio(b, hover, Carte.GRANATA_DANNO)
 		return
-	if _azione(hover).get("type", "") == "barrel": _conta_scoppio(b, hover, Carte.BARILE_DANNO); return
+	var a := _azione(hover)
+	if a.get("type", "") == "barrel":
+		var k := b.scia_di(hover) if a.has("come") else hover   # la benzina accesa finisce al suo barile
+		if b.board.barili.has(k): _conta_scoppio(b, k, Carte.BARILE_DANNO)
+		return
 	var foe := _foe(hover) as UnitaCarte
 	if foe != null and not b.board.is_covered(foe.cell, u.cell):   # cartone e stoffa prendono i colpi ma non riparano
 		for x in ["SARÀ DISTRUTTO", "REGGE"]: info.text = info.text.replace("IL RIPARO " + x, "LÌ DIETRO NON È RIPARATO")

@@ -49,6 +49,8 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 			"hurt":
 				match e.get("causa", ""):
 					"fuoco": _danno(_molotov[0].da if not _molotov.is_empty() else NESSUNO, e.unit, e, "fuoco")
+					"vampata": _danno(autore, e.unit, e, "barile")
+					"scossa": _danno(autore, e.unit, e, "scossa")
 					"sangue": _danno(_feritore.get(e.unit, NESSUNO), e.unit, e, "sangue")
 					_: _danno(autore, e.unit, e, causa)
 			"bleed": _feritore[e.unit] = autore

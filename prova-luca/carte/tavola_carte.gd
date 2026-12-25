@@ -4,6 +4,8 @@ extends Board
 
 var fumo: Dictionary[Vector2i, int] = {}   # casella -> turni di squadra rimasti
 var fuoco: Dictionary[Vector2i, int] = {}  # come il fumo
+var acqua: Dictionary[Vector2i, bool] = {}     # pozze: restano tutta la partita
+var corrente: Dictionary[Vector2i, int] = {}   # acqua sotto tensione, come il fumo
 var spenti: Dictionary[int, bool] = {}     # quadri staccati: posto nella lista `quadri`
 var fisica := false                        # contano i materiali: la accende BattagliaFisica
 var _senza_luce: Dictionary[Vector2i, bool] = {}   # caselle delle zone spente
@@ -11,7 +13,7 @@ var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della
 
 
 static func da(b: Board) -> TavolaCarte:
-	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo
+	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo; t.pioggia = b.pioggia
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
 	for k in b.corsie:
 		var o := b.corsie[k]
@@ -45,7 +47,7 @@ func _nel_fumo(from: Vector2i, to: Vector2i) -> bool:
 
 
 func passa_turno() -> void:
-	for area: Dictionary in [fumo, fuoco]:
+	for area: Dictionary in [fumo, fuoco, corrente]:
 		for c: Vector2i in area.keys():
 			area[c] -= 1
 			if area[c] <= 0: area.erase(c)
