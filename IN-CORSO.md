@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Kael di Nicholas | **Finestre destre tematiche del menu** (scelta di Nicholas 25/12, radio intoccabile): `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/finestre_tematiche.gd`, `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md` | `kael/finestre-tematiche` | in corso | Solo finestra a destra: Deathmatch blu/rosso, Zombie verde, Cooperativa oliva/ambra, Opzioni/Come si gioca/Crediti |
 
 ## Decisioni prese
 
