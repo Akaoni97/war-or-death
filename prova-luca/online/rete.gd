@@ -5,9 +5,13 @@ extends Node
 ## partita), numera l'azione, la registra e la conferma a entrambi: solo allora
 ## le due partite la applicano, con lo stesso seme RNG. Snapshot = config +
 ## registro azioni confermate, per riconnessione e controllo hash.
-## Senza relay: il codice invito contiene IP pubblico/LAN, porta e PIN stanza.
-## UPnP prova ad aprire la porta sul router dell'host; CGNAT/firewall possono
-## ancora bloccare: in quel caso serve port-forward UDP o un relay futuro.
+## Codice diretto: IP pubblico/LAN, porta e PIN; UPnP prova ad aprire la
+## porta sul router dell'host, ma CGNAT/firewall possono bloccare.
+## Relay (server in relay/): codice breve di 6 caratteri, entrambi in
+## uscita via wss, niente port forwarding. Con RELAY_URL valorizzato
+## l'host apre entrambe le strade; il codice copiato le contiene tutte e
+## due e chi entra prova ENet diretto per 4 s, poi passa da solo al
+## relay. Con RELAY_URL vuoto il relay e disattivato e resta il diretto.
 
 signal stato(testo: String)
 signal stanza_aggiornata
@@ -21,6 +25,13 @@ signal desync(seq: int)
 const PORTA := 27815
 const PROTOCOLLO := 1
 const ALFABETO := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+## Relay stanze: vuoto = disattivato. Dopo il deploy (Render gratis,
+## istruzioni in relay/README.md) diventa es.
+## "wss://war-or-death-relay.onrender.com" e il codice stanza passa a
+## 6 caratteri senza port forwarding.
+const RELAY_URL := ""
+const RELAY_FALLBACK_S := 4.0 ## ENet diretto prima, relay automatico dopo
+const RELAY_PEZZO := 40000 ## buste relay max 64 KB: i messaggi lunghi si spezzano
 
 var attivo := false
 var host := false
@@ -30,7 +41,12 @@ var modo := "" ## "coop" oppure "deathmatch"
 var giocatore := -1 ## 0 host, 1 client; in coop sono i due compagni, in DeathMatch le squadre
 var nomi: Array[String] = ["", ""]
 var config: Dictionary = {}
-var codice_invito := ""
+var codice_invito := "" ## da mostrare: 6 caratteri relay, o diretto se relay spento
+var codice_diretto := "" ## XXXX-XXXX-XXXX (IP/porta/PIN), strada ENet
+var codice_relay := "" ## 6 caratteri, strada relay
+var codice_copia := "" ## da copiare: relay+diretto insieme, fallback automatico
+var relay_url := RELAY_URL ## le prove lo puntano a un relay locale
+var trasporto := "" ## client: strada in uso ("enet"/"relay"); host: entrambe aperte
 var ultimo_seq := 0
 var registro: Array = [] ## [{seq, giocatore, azione}]
 var valida: Callable ## partita: func(azione, giocatore) -> bool, solo host
@@ -53,6 +69,14 @@ var _timer_riconnessione: Timer
 var _hash_host := {}
 var _chiusura_voluta := false
 var _thread_upnp: Thread
+var _relay: RelayClient
+var _trasporto_remoto := "" ## host: strada da cui e entrato l'ospite
+var _relay_compagno := false ## ospite presente nella stanza relay
+var _nome_locale := ""
+var _codice_relay_da_usare := "" ## client: codice 6 per fallback/rientro
+var _timer_fallback: Timer
+var _pezzi: Dictionary = {} ## id -> {totale, parti} messaggi relay spezzati
+var _pezzo_seq := 0
 
 
 func _ready() -> void:
@@ -67,6 +91,10 @@ func _ready() -> void:
 	_timer_riconnessione.one_shot = true
 	_timer_riconnessione.timeout.connect(_riprova_connessione)
 	add_child(_timer_riconnessione)
+	_timer_fallback = Timer.new()
+	_timer_fallback.one_shot = true
+	_timer_fallback.timeout.connect(_fallback_relay)
+	add_child(_timer_fallback)
 
 
 
@@ -96,7 +124,8 @@ func crea_stanza(nuovo_modo: String, nome: String, config_base: Dictionary = {},
 	avviata = false
 	connesso = false
 	giocatore = 0
-	nomi = [nome.strip_edges() if nome.strip_edges() != "" else "Host", ""]
+	_nome_locale = nome.strip_edges() if nome.strip_edges() != "" else "Host"
+	nomi = [_nome_locale, ""]
 	config = config_base.duplicate(true)
 	registro.clear()
 	ultimo_seq = 0
@@ -119,34 +148,78 @@ func crea_stanza(nuovo_modo: String, nome: String, config_base: Dictionary = {},
 		attivo = false
 		return err
 	multiplayer.multiplayer_peer = _peer
-	codice_invito = codifica_codice(_ip, _porta, _pin)
-	_stato("Stanza aperta. Manda il codice invito al compagno.")
+	codice_diretto = codifica_codice(_ip, _porta, _pin)
+	codice_relay = ""
+	codice_invito = codice_diretto
+	codice_copia = codice_diretto
+	trasporto = ""
+	if relay_configurato():
+		_stato("Stanza aperta. Chiamo il relay per il codice breve...")
+		_relay_nuovo()
+		_relay.crea_stanza(_nome_locale, modo)
+	else:
+		_stato("Stanza aperta. Manda il codice invito al compagno.")
 	if ip_pubblico == "" and porta == PORTA:
 		_avvia_upnp()
 	stanza_aggiornata.emit()
 	return OK
 
 
+func relay_configurato() -> bool:
+	return relay_url.strip_edges() != ""
+
+
+## Codice accettato: 6 caratteri (solo relay), XXXX-XXXX-XXXX (solo
+## diretto) o relay+diretto insieme (copiato dalla stanza: prova ENet
+## diretto per RELAY_FALLBACK_S, poi passa da solo al relay).
 func unisci(codice: String, nome: String) -> Error:
-	var dati := decodifica_codice(codice)
-	if dati.is_empty():
+	var pulito := codice.strip_edges().to_upper().replace("-", "").replace(" ", "")
+	var solo_relay := ""
+	var dati: Dictionary = {}
+	if pulito.length() == 6:
+		solo_relay = pulito
+	elif pulito.length() == 12:
+		dati = decodifica_codice(pulito)
+	elif pulito.length() == 18:
+		solo_relay = pulito.substr(0, 6)
+		dati = decodifica_codice(pulito.substr(6, 12))
+	if solo_relay == "" and dati.is_empty():
 		_stato("Codice invito non valido.")
 		return ERR_INVALID_DATA
+	if solo_relay != "" and dati.is_empty() and not relay_configurato():
+		_stato("Codice relay: il relay non e ancora attivo in questa build. Serve il codice diretto.")
+		return ERR_UNAVAILABLE
 	chiudi()
 	host = false
 	attivo = true
 	avviata = false
 	connesso = false
 	giocatore = 1
-	nomi = ["", nome.strip_edges() if nome.strip_edges() != "" else "Ospite"]
-	_ip = dati.ip
-	_porta = dati.porta
-	_pin = dati.pin
+	_nome_locale = nome.strip_edges() if nome.strip_edges() != "" else "Ospite"
+	nomi = ["", _nome_locale]
+	codice_relay = solo_relay
+	_codice_relay_da_usare = solo_relay if relay_configurato() else ""
 	codice_invito = codice.strip_edges().to_upper()
+	codice_copia = codice_invito
 	if _token == "":
 		_token = _nuovo_token()
 	_riconnessioni = 0
-	return _connetti_client()
+	if not dati.is_empty():
+		_ip = dati.ip
+		_porta = dati.porta
+		_pin = dati.pin
+		codice_diretto = codifica_codice(_ip, _porta, _pin)
+		trasporto = "enet"
+		var err := _connetti_client()
+		if err == OK and _codice_relay_da_usare != "":
+			_timer_fallback.start(RELAY_FALLBACK_S)
+			_stato("Chiamo la stanza diretta... se non risponde passo al relay (codice %s)." % _codice_relay_da_usare)
+		return err
+	trasporto = "relay"
+	_relay_nuovo()
+	_stato("Chiamo il relay, stanza %s..." % solo_relay)
+	_relay.unisciti(solo_relay, _nome_locale)
+	return OK
 
 
 func _connetti_client() -> Error:
@@ -169,6 +242,12 @@ func chiudi() -> void:
 	_chiusura_voluta = true
 	if _timer_riconnessione != null:
 		_timer_riconnessione.stop()
+	if _timer_fallback != null:
+		_timer_fallback.stop()
+	if _relay != null:
+		_relay.chiudi()
+		_relay.queue_free()
+		_relay = null
 	if _upnp_attivo and _upnp != null:
 		_upnp.delete_port_mapping(_porta, "UDP")
 		_upnp_attivo = false
@@ -182,6 +261,11 @@ func chiudi() -> void:
 	avviata = false
 	_peer_remoto = 0
 	_pronti = [false, false]
+	_trasporto_remoto = ""
+	_relay_compagno = false
+	_codice_relay_da_usare = ""
+	trasporto = ""
+	_pezzi.clear()
 	_chiusura_voluta = false
 
 
@@ -192,7 +276,7 @@ func imposta_pronto(pronto: bool) -> void:
 	if host:
 		_invia_stanza()
 	elif connesso:
-		_rpc_pronto.rpc_id(1, pronto)
+		_manda_a_host("pronto", [pronto])
 	stanza_aggiornata.emit()
 
 
@@ -216,7 +300,7 @@ func avvia_partita(config_definitiva: Dictionary) -> bool:
 	registro.clear()
 	ultimo_seq = 0
 	_hash_host.clear()
-	_rpc_avvia.rpc(config)
+	_manda_a_client("avvia", [config])
 	_stato("Partita online in partenza.")
 	partita_da_avviare.emit(config.duplicate(true))
 	stanza_aggiornata.emit()
@@ -232,7 +316,7 @@ func invia_intento(azione: Dictionary) -> bool:
 	if not connesso:
 		rifiuto.emit("Non connesso: azione non trasmessa.")
 		return false
-	_rpc_intento.rpc_id(1, azione)
+	_manda_a_host("intento", [azione])
 	return true
 
 
@@ -247,7 +331,7 @@ func registra_hash(seq: int, hash_stato: int) -> void:
 	if host:
 		_hash_host[seq] = hash_stato
 	elif connesso:
-		_rpc_hash.rpc_id(1, seq, hash_stato)
+		_manda_a_host("hash", [seq, hash_stato])
 
 
 func snapshot() -> Dictionary:
@@ -267,15 +351,15 @@ func _processa_intento(chi: int, azione: Dictionary) -> bool:
 		return false
 	if valida.is_valid() and not bool(valida.call(azione.duplicate(true), chi)):
 		if chi == 1 and _peer_remoto > 0:
-			_rpc_rifiuto.rpc_id(_peer_remoto, "Azione rifiutata dall'host: non e il tuo turno o non e valida.")
+			_manda_a_client("rifiuto", ["Azione rifiutata dall'host: non e il tuo turno o non e valida."])
 		elif chi == 0:
 			rifiuto.emit("Azione non valida.")
 		return false
 	ultimo_seq += 1
 	var voce := {"seq": ultimo_seq, "giocatore": chi, "azione": azione.duplicate(true)}
 	registro.append(voce)
-	if _peer_remoto > 0:
-		_rpc_conferma.rpc_id(_peer_remoto, ultimo_seq, chi, azione)
+	if _remoto_presente():
+		_manda_a_client("conferma", [ultimo_seq, chi, azione])
 	conferma.emit(ultimo_seq, chi, azione.duplicate(true))
 	return true
 
@@ -283,34 +367,41 @@ func _processa_intento(chi: int, azione: Dictionary) -> bool:
 # --- RPC: nomi e percorsi identici sulle due macchine (autoload ReteOnline) ---
 
 @rpc("any_peer", "reliable")
-func _rpc_hello(nome: String, token: String, pin: int, protocollo: int) -> void:
+func _rpc_hello(nome: String, token: String, pin: int, protocollo: int, da := "enet") -> void:
 	if not host:
 		return
-	var sender := multiplayer.get_remote_sender_id()
-	if protocollo != PROTOCOLLO or pin != _pin:
-		_rpc_rifiuto.rpc_id(sender, "Codice stanza o versione del gioco non compatibili.")
-		multiplayer.disconnect_peer(sender)
+	var sender := multiplayer.get_remote_sender_id() if da == "enet" else 0
+	# Sul relay il codice di 6 caratteri fa da PIN; sul diretto vale il PIN.
+	if protocollo != PROTOCOLLO or (da == "enet" and pin != _pin):
+		_rifiuta_hello(sender, da, "Codice stanza o versione del gioco non compatibili.")
 		return
-	if _peer_remoto > 0 and _peer_remoto != sender and token != _token_client:
-		_rpc_rifiuto.rpc_id(sender, "Stanza piena: siete gia in due.")
-		multiplayer.disconnect_peer(sender)
+	if connesso and token != _token_client:
+		_rifiuta_hello(sender, da, "Stanza piena: siete gia in due.")
 		return
 	if _token_client != "" and token != _token_client:
-		_rpc_rifiuto.rpc_id(sender, "Questa stanza aspetta il giocatore disconnesso.")
-		multiplayer.disconnect_peer(sender)
+		_rifiuta_hello(sender, da, "Questa stanza aspetta il giocatore disconnesso.")
 		return
+	_trasporto_remoto = da
 	_peer_remoto = sender
 	_token_client = token
 	nomi[1] = nome.strip_edges() if nome.strip_edges() != "" else "Ospite"
 	connesso = true
 	_riconnessioni = 0
-	_rpc_benvenuto.rpc_id(sender, {
+	_manda_a_client("benvenuto", [{
 		"modo": modo, "nomi": nomi.duplicate(), "config": config.duplicate(true),
 		"avviata": avviata, "pronti": _pronti.duplicate(), "snapshot": snapshot(),
-	})
-	_stato("%s e entrato nella stanza." % nomi[1])
+	}])
+	_stato("%s e entrato nella stanza%s." % [nomi[1], " via relay" if da == "relay" else ""])
 	connessione_cambiata.emit(true)
 	stanza_aggiornata.emit()
+
+
+func _rifiuta_hello(sender: int, da: String, motivo: String) -> void:
+	if da == "relay":
+		_invia_relay("rifiuto", [motivo])
+	elif sender > 0:
+		_rpc_rifiuto.rpc_id(sender, motivo)
+		multiplayer.disconnect_peer(sender)
 
 
 @rpc("authority", "reliable")
@@ -326,6 +417,8 @@ func _rpc_benvenuto(dati: Dictionary) -> void:
 		_pronti = [bool(pp[0]), bool(pp[1])]
 	connesso = true
 	_riconnessioni = 0
+	if _timer_fallback != null:
+		_timer_fallback.stop()
 	_stato("Dentro la stanza di %s." % nomi[0])
 	connessione_cambiata.emit(true)
 	stanza_aggiornata.emit()
@@ -335,8 +428,8 @@ func _rpc_benvenuto(dati: Dictionary) -> void:
 
 
 @rpc("any_peer", "reliable")
-func _rpc_pronto(pronto: bool) -> void:
-	if not host or multiplayer.get_remote_sender_id() != _peer_remoto:
+func _rpc_pronto(pronto: bool, da := "enet") -> void:
+	if not host or not _mittente_ok(da):
 		return
 	_pronti[1] = pronto
 	_invia_stanza()
@@ -371,8 +464,8 @@ func _rpc_avvia(config_partita: Dictionary) -> void:
 
 
 @rpc("any_peer", "reliable")
-func _rpc_intento(azione: Dictionary) -> void:
-	if not host or multiplayer.get_remote_sender_id() != _peer_remoto:
+func _rpc_intento(azione: Dictionary, da := "enet") -> void:
+	if not host or not _mittente_ok(da):
 		return
 	_processa_intento(1, azione)
 
@@ -382,7 +475,7 @@ func _rpc_conferma(seq: int, chi: int, azione: Dictionary) -> void:
 	if seq <= ultimo_seq:
 		return
 	if seq != ultimo_seq + 1:
-		_rpc_chiedi_snapshot.rpc_id(1)
+		_manda_a_host("chiedi_snapshot", [])
 		return
 	ultimo_seq = seq
 	registro.append({"seq": seq, "giocatore": chi, "azione": azione.duplicate(true)})
@@ -396,18 +489,18 @@ func _rpc_rifiuto(motivo: String) -> void:
 
 
 @rpc("any_peer", "reliable")
-func _rpc_hash(seq: int, hash_stato: int) -> void:
-	if not host or multiplayer.get_remote_sender_id() != _peer_remoto:
+func _rpc_hash(seq: int, hash_stato: int, da := "enet") -> void:
+	if not host or not _mittente_ok(da):
 		return
 	if _hash_host.has(seq) and int(_hash_host[seq]) != hash_stato:
 		desync.emit(seq)
-		_rpc_snapshot.rpc_id(_peer_remoto, snapshot())
+		_manda_a_client("snapshot", [snapshot()])
 
 
 @rpc("any_peer", "reliable")
-func _rpc_chiedi_snapshot() -> void:
-	if host and multiplayer.get_remote_sender_id() == _peer_remoto:
-		_rpc_snapshot.rpc_id(_peer_remoto, snapshot())
+func _rpc_chiedi_snapshot(da := "enet") -> void:
+	if host and _mittente_ok(da):
+		_manda_a_client("snapshot", [snapshot()])
 
 
 @rpc("authority", "reliable")
@@ -417,8 +510,224 @@ func _rpc_snapshot(snap: Dictionary) -> void:
 
 
 func _invia_stanza() -> void:
-	if host and _peer_remoto > 0:
-		_rpc_stanza.rpc_id(_peer_remoto, {"modo": modo, "nomi": nomi.duplicate(), "pronti": _pronti.duplicate()})
+	if host and _remoto_presente():
+		_manda_a_client("stanza", [{"modo": modo, "nomi": nomi.duplicate(), "pronti": _pronti.duplicate()}])
+
+
+func _remoto_presente() -> bool:
+	return _peer_remoto > 0 or (_trasporto_remoto == "relay" and _relay_compagno)
+
+
+func _mittente_ok(da: String) -> bool:
+	if da == "relay":
+		return _trasporto_remoto == "relay" and _relay_compagno
+	return _peer_remoto > 0 and multiplayer.get_remote_sender_id() == _peer_remoto
+
+
+# --- trasporto: stessi messaggi su ENet diretto e su relay ---
+
+func _manda_a_host(nome: String, args: Array) -> void:
+	if trasporto == "relay":
+		_invia_relay(nome, args)
+		return
+	match nome:
+		"hello": _rpc_hello.rpc_id(1, args[0], args[1], args[2], args[3])
+		"pronto": _rpc_pronto.rpc_id(1, args[0])
+		"intento": _rpc_intento.rpc_id(1, args[0])
+		"hash": _rpc_hash.rpc_id(1, args[0], args[1])
+		"chiedi_snapshot": _rpc_chiedi_snapshot.rpc_id(1)
+
+
+func _manda_a_client(nome: String, args: Array) -> void:
+	if _trasporto_remoto == "relay":
+		_invia_relay(nome, args)
+		return
+	if _peer_remoto <= 0:
+		return
+	match nome:
+		"benvenuto": _rpc_benvenuto.rpc_id(_peer_remoto, args[0])
+		"stanza": _rpc_stanza.rpc_id(_peer_remoto, args[0])
+		"avvia": _rpc_avvia.rpc_id(_peer_remoto, args[0])
+		"conferma": _rpc_conferma.rpc_id(_peer_remoto, args[0], args[1], args[2])
+		"rifiuto": _rpc_rifiuto.rpc_id(_peer_remoto, args[0])
+		"snapshot": _rpc_snapshot.rpc_id(_peer_remoto, args[0])
+
+
+func _invia_relay(nome: String, args: Array) -> void:
+	if _relay == null:
+		return
+	var testo := var_to_str({"rpc": nome, "args": args})
+	if testo.length() <= RELAY_PEZZO:
+		_relay.invia(testo)
+		return
+	_pezzo_seq += 1
+	var id := "%d-%d" % [giocatore, _pezzo_seq]
+	var totale := int(ceil(float(testo.length()) / float(RELAY_PEZZO)))
+	for i in totale:
+		_relay.invia(var_to_str({"pezzo": id, "i": i, "n": totale,
+			"dati": testo.substr(i * RELAY_PEZZO, RELAY_PEZZO)}))
+
+
+func _ricevi_relay(da_ruolo: String, dati: String) -> void:
+	# Il relay marca il ruolo mittente: l'ospite parla solo all'host e viceversa.
+	if host and da_ruolo != "guest":
+		return
+	if not host and da_ruolo != "host":
+		return
+	var v: Variant = str_to_var(dati)
+	if typeof(v) != TYPE_DICTIONARY:
+		return
+	var m: Dictionary = v
+	if m.has("pezzo"):
+		var id := str(m.pezzo)
+		if not _pezzi.has(id):
+			_pezzi[id] = {"n": int(m.n), "parti": {}}
+		_pezzi[id].parti[int(m.i)] = str(m.dati)
+		if _pezzi[id].parti.size() < int(_pezzi[id].n):
+			return
+		var intero := ""
+		for i in int(_pezzi[id].n):
+			intero += str(_pezzi[id].parti.get(i, ""))
+		_pezzi.erase(id)
+		_ricevi_relay(da_ruolo, intero)
+		return
+	var args: Array = m.get("args", [])
+	match str(m.get("rpc", "")):
+		"hello": _rpc_hello(args[0], args[1], args[2], args[3], "relay")
+		"pronto": _rpc_pronto(args[0], "relay")
+		"intento": _rpc_intento(args[0], "relay")
+		"hash": _rpc_hash(args[0], args[1], "relay")
+		"chiedi_snapshot": _rpc_chiedi_snapshot("relay")
+		"benvenuto": _rpc_benvenuto(args[0])
+		"stanza": _rpc_stanza(args[0])
+		"avvia": _rpc_avvia(args[0])
+		"conferma": _rpc_conferma(args[0], args[1], args[2])
+		"rifiuto": _rpc_rifiuto(args[0])
+		"snapshot": _rpc_snapshot(args[0])
+
+
+func _relay_nuovo() -> void:
+	if _relay != null:
+		_relay.chiudi()
+		_relay.queue_free()
+	_relay = RelayClient.new()
+	_relay.url = relay_url
+	_relay.stanza_creata.connect(_relay_stanza_creata)
+	_relay.entrato.connect(_relay_entrato)
+	_relay.rientrato.connect(_relay_rientrato)
+	_relay.compagno.connect(_relay_compagno_evento)
+	_relay.messaggio.connect(_ricevi_relay)
+	_relay.errore.connect(_relay_errore)
+	add_child(_relay)
+
+
+func _aggiorna_codice_copia() -> void:
+	if codice_relay != "" and codice_diretto != "":
+		codice_copia = codice_relay + "-" + codice_diretto
+	elif codice_relay != "":
+		codice_copia = codice_relay
+	else:
+		codice_copia = codice_diretto
+
+
+func _relay_stanza_creata(codice: String) -> void:
+	if not attivo or not host:
+		return
+	codice_relay = codice
+	codice_invito = codice
+	_aggiorna_codice_copia()
+	_stato("Stanza relay aperta: codice %s, niente port forwarding. COPIA include anche la strada diretta di riserva." % codice)
+	stanza_aggiornata.emit()
+
+
+func _relay_entrato(_codice: String, _nome_host: String, nuovo_modo: String) -> void:
+	if not attivo or host:
+		return
+	modo = nuovo_modo
+	trasporto = "relay"
+	_stato("Relay raggiunto: entro nella stanza...")
+	_manda_a_host("hello", [_nome_locale, _token, 0, PROTOCOLLO])
+
+
+func _relay_rientrato(_ruolo: String, compagno_connesso: bool, nuovo_modo: String) -> void:
+	if not attivo:
+		return
+	modo = nuovo_modo
+	if host:
+		_relay_compagno = compagno_connesso
+		codice_relay = _relay.codice
+		codice_invito = codice_relay
+		_aggiorna_codice_copia()
+		_stato("Relay ricollegato, stanza %s." % codice_relay)
+		stanza_aggiornata.emit()
+	else:
+		trasporto = "relay"
+		_manda_a_host("hello", [_nome_locale, _token, 0, PROTOCOLLO])
+
+
+func _relay_compagno_evento(ruolo: String, nome: String, connesso_evento: bool) -> void:
+	if not attivo:
+		return
+	if host and ruolo == "guest":
+		_relay_compagno = connesso_evento
+		if connesso_evento:
+			_stato("Qualcuno sta entrando dal relay...")
+		elif _trasporto_remoto == "relay" and connesso:
+			connesso = false
+			_pronti[1] = false
+			_stato("%s si e disconnesso. Partita in pausa: puo rientrare con lo stesso codice." % nomi[1])
+			connessione_cambiata.emit(false)
+		stanza_aggiornata.emit()
+	elif not host and ruolo == "host" and not connesso_evento and trasporto == "relay" and connesso:
+		connesso = false
+		_stato("Host disconnesso dal relay. Partita in pausa, aspetto il rientro...")
+		connessione_cambiata.emit(false)
+		stanza_aggiornata.emit()
+
+
+func _relay_errore(codice_errore: String, testo: String) -> void:
+	if not attivo or _chiusura_voluta:
+		return
+	if codice_errore == "caduta":
+		if host:
+			_relay_compagno = false
+			if _trasporto_remoto == "relay" and connesso:
+				connesso = false
+				_stato("Relay caduto: partita in pausa, riprovo a ricollegarmi...")
+				connessione_cambiata.emit(false)
+			else:
+				_stato("Relay caduto: resta la strada diretta, riprovo a ricollegare il relay...")
+			_timer_riconnessione.start(3.0)
+		elif trasporto == "relay":
+			connesso = false
+			_stato("Relay caduto: riprovo a rientrare...")
+			connessione_cambiata.emit(false)
+			_programma_riconnessione()
+		stanza_aggiornata.emit()
+		return
+	if host and codice_relay == "":
+		_stato("Relay non raggiungibile (%s): resta il codice diretto %s." % [testo, codice_diretto])
+	else:
+		_stato(testo)
+		if not host:
+			connessione_cambiata.emit(false)
+	stanza_aggiornata.emit()
+
+
+func _fallback_relay() -> void:
+	if host or not attivo or connesso or _codice_relay_da_usare == "" or not relay_configurato():
+		return
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
+	_peer = null
+	trasporto = "relay"
+	_stato("Diretto senza risposta: passo al relay, stanza %s..." % _codice_relay_da_usare)
+	if _relay != null and _relay.codice == _codice_relay_da_usare and _relay.ha_token():
+		_relay.rientra() # stesso posto e token: niente stanza piena
+		return
+	_relay_nuovo()
+	_relay.unisciti(_codice_relay_da_usare, _nome_locale)
 
 
 # --- eventi ENet ---
@@ -429,7 +738,7 @@ func _peer_connesso(_id: int) -> void:
 
 
 func _peer_disconnesso(id: int) -> void:
-	if host and id == _peer_remoto:
+	if host and id == _peer_remoto and _trasporto_remoto == "enet":
 		_peer_remoto = 0
 		connesso = false
 		_pronti[1] = false
@@ -439,11 +748,18 @@ func _peer_disconnesso(id: int) -> void:
 
 
 func _connesso_al_server() -> void:
+	trasporto = "enet"
 	_rpc_hello.rpc_id(1, nomi[1], _token, _pin, PROTOCOLLO)
 
 
 func _connessione_fallita() -> void:
 	connesso = false
+	if _codice_relay_da_usare != "" and relay_configurato() and trasporto == "enet":
+		_stato("Diretto senza risposta: passo al relay...")
+		connessione_cambiata.emit(false)
+		_timer_fallback.stop()
+		_fallback_relay()
+		return
 	_stato("Nessuna risposta dall'host. Controlla codice, firewall e porta UDP %d." % _porta)
 	connessione_cambiata.emit(false)
 	_programma_riconnessione()
@@ -468,8 +784,20 @@ func _programma_riconnessione() -> void:
 
 
 func _riprova_connessione() -> void:
-	if host or not attivo or connesso:
+	if not attivo:
 		return
+	if host:
+		# Solo per ricollegare il relay caduto: la stanza ENet resta aperta.
+		if relay_configurato() and _relay != null:
+			_relay.rientra()
+		return
+	if connesso:
+		return
+	# Alterna relay e diretto finche uno dei due rientra.
+	if _codice_relay_da_usare != "" and relay_configurato() and (codice_diretto == "" or _riconnessioni % 2 == 1):
+		_fallback_relay()
+		return
+	trasporto = "enet"
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	_connetti_client()
@@ -563,8 +891,13 @@ func _upnp_fatto(upnp: UPNP, esterno: String, mappata: bool) -> void:
 	_upnp_attivo = mappata
 	if esterno != "" and esterno.count(".") == 3:
 		_ip = esterno
-		codice_invito = codifica_codice(_ip, _porta, _pin)
-	if mappata:
+		codice_diretto = codifica_codice(_ip, _porta, _pin)
+		if codice_relay == "":
+			codice_invito = codice_diretto
+		_aggiorna_codice_copia()
+	if codice_relay != "":
+		_stato("Stanza relay aperta: codice %s, niente port forwarding.%s" % [codice_relay, " Diretto UPnP ok di riserva." if mappata else ""])
+	elif mappata:
 		_stato("Stanza aperta su internet (UPnP ok). Manda il codice invito.")
 	else:
 		_stato("Stanza aperta, UPnP non riuscito: se il compagno non entra, apri UDP %d sul router." % _porta)
@@ -575,5 +908,5 @@ func _upnp_fallito() -> void:
 	if _thread_upnp != null:
 		_thread_upnp.wait_to_finish()
 		_thread_upnp = null
-	if attivo and host:
+	if attivo and host and codice_relay == "":
 		_stato("Stanza aperta in rete locale. UPnP non trovato: da un'altra casa serve port-forward UDP %d o relay." % _porta)
