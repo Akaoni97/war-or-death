@@ -546,7 +546,7 @@ func _refresh() -> void:
 	elif hover in _z().uscita: info.text = "USCITA: chi ci arriva è salvo"
 	elif _z().posti.has(hover):
 		var p: String = _z().posti[hover]
-		info.text = "%s: già frugato" % Zombie.POSTI[p].nome if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Zombie.POSTI[p].nome, _indizio(p), "Mettiti qui per frugare" if p == "scaffale" else "Vai accanto per frugare"]
+		info.text = "%s: già frugato" % Zombie.POSTI[p].nome if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Zombie.POSTI[p].nome, _indizio(p), "Mettiti qui per frugare" if _z()._scaffale(hover) else "Vai accanto per frugare"]
 	elif _z().corpi.has(hover) and _z().corpi[hover].any(func(id: int) -> bool: return _visti.has(id)): info.text = "Cadavere: vai accanto per frugarlo"
 	elif _mine(hover) < 0: info.text += "   COLPI %d   BENDE %d" % [_z().carica(u), _z().bende.get(u.id, 0)]
 	for id: int in _noti: if _noti[id].cella == hover and not pieces[id].visible and pieces[id].hp > 0: info.text = info.text.replace(NAMES[battle.get_unit(id).role].to_upper(), _nome(battle.get_unit(id)).to_upper())
@@ -587,10 +587,16 @@ static func _colpo(su: CanvasItem, p: Vector2) -> void:
 
 
 func _draw_help() -> void:
-	super(); var y := 147.0
+	super(); var y := 0.0
 	for r in [["C", "fruga"], ["F", "passa colpi"], ["K", "coltello"]]:
-		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
-		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MARCIO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
+		_riga_aiuto(r, y); y += 21
+
+
+## I tasti di questa modalita, in una seconda colonna: sotto la prima c'e l'equipaggiamento.
+func _riga_aiuto(r: Array, y: float) -> void:
+	const X := 176.0
+	var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(X, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(X, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
+	help.draw_string(Stile.PIANO, Vector2(X + 6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MARCIO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(X + w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4)
 
 
 # --- scritte sulla mappa
@@ -615,7 +621,7 @@ func _draw_over() -> void:
 		if _z().vuote_note[viewer].has(c): continue
 		var vicino := c == hover or (u != null and maxi(absi(c.x - u.cell.x), absi(c.y - u.cell.y)) <= 2); var cassa: bool = _z().posti[c] == "cassa"; var s := _su(Mappa.at(c) + Vector3(0, 0.9 if cassa else 0.7, 0))
 		if cassa or vicino: _scritta(Zombie.POSTI[_z().posti[c]].nome if vicino else "CASSA", s, OTTONE, 12)
-		else: _rombo(s, Color(OTTONE, 0.8))
+		else: _segno_posto(_z().posti[c], s)
 	for c in _z().corpi:
 		var n: int = _z().corpi[c].filter(func(id: int) -> bool: return _visti.has(id)).size()
 		if n < 1: continue
@@ -636,6 +642,8 @@ func _draw_over() -> void:
 
 
 func _su(p: Vector3) -> Vector2: return rig.cam.unproject_position(p)
+## Un posto lontano, ancora da frugare.
+func _segno_posto(_tipo: String, s: Vector2) -> void: _rombo(s, Color(OTTONE, 0.8))
 func _rombo(s: Vector2, c: Color) -> void: over.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -6), s + Vector2(5, 0), s + Vector2(0, 6), s + Vector2(-5, 0)]), Color(0, 0, 0, 0.7)); over.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -4), s + Vector2(3.4, 0), s + Vector2(0, 4), s + Vector2(-3.4, 0)]), c)
 
 

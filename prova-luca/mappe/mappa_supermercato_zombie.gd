@@ -18,3 +18,19 @@ func _layout() -> void:
 
 ## La tavola di una partita nuova, con i vetri interi.
 func tavola(pulita: Board) -> TavolaZombie: return TavolaZombie.nuova(pulita, finestre)
+
+
+# --- il reparto farmaci (Luca, 25/12/2026): due pezzi di corsia, uno lo specchio dell'altro, sono lo scaffale con la croce verde
+
+const FARMACI := "p_farmaci_m"
+const REPARTO := Vector2i(9, 5)      # la prima casella del pezzo; l'altro e lo specchio. Dove si fruga: Zombie.DOVE
+
+
+func pezzi() -> Array:
+	var out := super()
+	for p in out: if p[0][0][0] in [REPARTO, _specchio(REPARTO)]: p[1] = FARMACI
+	return out
+
+
+## Il modello dell'Ospedale e lungo da nord a sud, le corsie da ovest a est.
+func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D: return super(mesh, pos, rot + (90.0 if mesh == FARMACI else 0.0), mat, s)

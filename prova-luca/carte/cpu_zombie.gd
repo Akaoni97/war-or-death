@@ -46,7 +46,7 @@ func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 		var mete: Array[Vector2i] = []
 		for k in tav.barricate: for bordo in tav.barricate[k]: mete.append(bordo[0]); mete.append(bordo[1])
 		passi = distances(b.board, mete); qui = passi.get(z.cell, 999)
-	var meglio := z.cell; var meno := qui * 10
+	var meglio := z.cell; var meno := 1 << 30   # basta un passo piu vicino, anche se la meta e in capo alla mappa: altrimenti resta fermo per sempre
 	for c: Vector2i in b.reachable(z):
 		var v: int = passi.get(c, 999) * 10 + (c - z.meta).length_squared() / 40
 		if v < meno and passi.get(c, 999) < qui: meno = v; meglio = c
