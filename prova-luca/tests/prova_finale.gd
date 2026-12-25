@@ -46,6 +46,14 @@ func _run() -> void:
 	campo(8, 1, false); g.pieces[8].visible = false; g._senza = 9; while g._caso.randf() > 0.3: pass
 	for s in 99: g._caso.seed = s; if g._caso.randf() < 0.3: g._caso.seed = s; break
 	await g._play(tiro(8, 1)); ok("spara dal buio: ne nome ne direzione", visti.size() == 1 and visti[0][1] == "" and visti[0][2] == Vector3.ZERO and normale())
+	# le armi grosse buttano il corpo indietro: la camera lo segue e non finisce sotto la scritta
+	for arma in ["nibbio", "talpa", "orso", "mastino"]:
+		campo(1, 8, true); g.pieces[1].prendi(arma); colpisci(1, 8); var dove := Vector2.ZERO; var lontano := 0.0; var t := 0; var d: ColpoDecisivo = g.decisivo
+		while not d.attivo and t < 5000: t += 1; await process_frame
+		while d.attivo and d._fine < 0: dove = d.cam.unproject_position(d._posto + d._spostato() + Vector3(0, 0.15, 0)) / d.scritte.get_viewport_rect().size; lontano = d._spostato().length(); await process_frame
+		ok("%s: corpo a %.2f dalla casella, sullo schermo a %.2f, %.2f" % [arma, lontano, dove.x, dove.y], dove.x > 0.3 and dove.x < 0.7 and dove.y > 0.3 and dove.y < 0.68)
+		while not g.cover.visible: await process_frame
+	g.pieces[1].prendi("mastino")
 	# saltare
 	for quando in ["prima", "dopo"]:
 		campo(1, 8, true); colpisci(1, 8); var t := 0

@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.76 - 25/12/2026 - Il colpo decisivo segue il corpo
+
+- **Colpo decisivo**: i colpi grossi buttano indietro anche di un metro. Ora la camera segue il corpo fino a terra: prima usciva dal quadro.
+- **Dalla v0.75**: zombie a dieci orde, con gadget e giubbotti.
+- **Dalla v0.73**: i colpi mancati proseguono, granate e barili spingono.
+- **Dalla v0.72**: 22 armi, si scelgono sotto ogni operatore in SCEGLI LA SQUADRA.
+
 ## v0.75 - 25/12/2026 - Zombie: dieci orde
 
 - **La Sopravvivenza zombie va a orde**: dieci, sempre più dure, con un round di pausa in mezzo. Respinta l'ultima si apre l'uscita.

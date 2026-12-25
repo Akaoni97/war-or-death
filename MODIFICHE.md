@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 03:15 - Il colpo decisivo segue il corpo (v0.76)
+- **Chi**: Claude per Nicholas (difetto visto registrando il video delle armi).
+- **PR/commit**: branch `claude/armi`, unito su `main`.
+- **Cosa e cambiato**: da quando i corpi cadono con la fisica, un colpo grosso li butta indietro anche di 1,2 metri. La camera del colpo decisivo restava sulla casella: con NIBBIO e TALPA il corpo usciva dallo schermo, col MASTINO finiva sul bordo. Ora la camera lo segue con dolcezza e lo tiene al centro, sopra la scritta. Scegliendo da dove guardare controlla anche che il punto in cui cade non sia coperto.
+- **File/aree**: `effetti/colpo_decisivo.gd`, `tests/prova_finale.gd` (nuovo controllo con quattro armi). Vale anche per la Sopravvivenza zombie, che usa la stessa camera.
+- **Test**: tutte le prove automatiche OK. Corpo sullo schermo a 0,54 e 0,52 con tutte e quattro le armi (prima a 1,11 e 0,74 col NIBBIO). Guardato il filmato.
+- **Da provare**: se in partita si legge bene chi cade, anche vicino ai muri.
+- **Note/rischi**: nessuno.
+
 ### 2026-12-25 03:10 - Sopravvivenza zombie a orde (v0.75)
 - **Chi**: Claude per Luca ("vorrei che la giocata si svolgesse in orde man mano piu difficili... si inizia tutti con la pistola e poi man mano si trovano armi. Giubbotti anti proiettile. E altri gadget utili").
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.
