@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Documenti del roster**: tabella delle armi con i quattro operatori nuovi. Solo `prova-luca/CARTE.md` (paragrafo Le armi) e la voce 29 di `SOSPESI.md` | `claude/armi` | in corso | Pochi minuti, il gioco non cambia |
 
 ## Decisioni prese
 
