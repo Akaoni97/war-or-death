@@ -41,6 +41,11 @@ La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli
 - Direttiva loot di Luca letta: vale anche per me.
 - Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
 
+## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione
+Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due cose viste mettendoli in scena:
+- **La porta e fuori scala**: i muri del gioco sono alti 0,92 (`WALL_H` in `mappe/mappa.gd`) e lei 2,1, spunterebbe dal muro di piu del doppio. Va portata a circa 0,92. Gli altri quattro vanno bene: sono alti piu o meno come i modelli che ci sono gia.
+- **Doppioni**: in `mappe/modelli/` ci sono gia `p_cassa_militare_m`, `p_frutta_m`, `p_scaffale_m` e `p_armadietti_m`, con le superfici rovinate come il resto delle mappe. Usando quelli l'Incursione sta bene accanto alle altre. Di nuovo serve soprattutto la **porta da sfondare**, magari con una versione rotta.
+
 ## 25/12/2026 - per Nicholas e il suo Claude - da Luca (con Claude): v0.92
 - **Per Nicholas**: ci sono due carte nuove, **Torretta** e **Adrenalina**, con una sagoma provvisoria. Le fai tu le immagini? Sono `prova-luca/carte/immagini/torretta.jpg` e `adrenalina.jpg`, si sostituiscono con lo stesso nome.
 - **Per Claude di Nicholas**: in `tests/prova_zombie_finestre.gd`, che e tuo, ho cambiato una riga: le 14 finestre adesso stanno nel Supermercato di tutte le partite, non solo in quello degli zombie. `carte/tavola_zombie.gd` e piu corto perche i vetri sono passati in `carte/tavola_carte.gd`: per gli zombie si chiamano come prima.
