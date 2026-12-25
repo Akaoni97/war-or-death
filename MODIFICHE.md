@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 18:12 - Menu GIOCA con le quattro modalita
+- **Chi**: Luca (richiesta e ok a pubblicare) + Morpheus
+- **PR/commit**: branch `morpheus/gioca-incursione`
+- **Cosa e cambiato**: la radiolina ha cinque placche a grandezza piena: GIOCA, Come si gioca, Opzioni, Crediti, Esci. GIOCA apre quattro tastini grossi uguali: DeathMatch, Sopravvivenza zombie, Cooperativa e Incursione. Incursione e il pannello predisposto: quattro operatori, due stanze crude senza arredamento, una porta da sfondare in mezzo, fumogeno e granate a ogni operatore, tasto in preparazione. INDIETRO dai pannelli modalita torna a GIOCA. Ribalta la decisione 22/12 sul tasto GIOCA (scelta di Luca 25/12: con piu modalita la radio non deve diventare lunga un chilometro)
+- **File/aree**: `prova-luca/interfaccia/{menu,radio_menu,finestre_tematiche}.gd`, `prova-luca/tests/{prova_menu,prova_radio}.gd`
+- **Test**: Godot 4.8 headless, `prova_menu` VERIFICA MENU OK e `prova_radio` VERIFICA RADIO OK prima del merge; screenshot menu e pannello Incursione guardati
+- **Da provare**: placche e pannello GIOCA nel launcher, INDIETRO dalle modalita (MANUAL TEST REQUIRED)
+- **Note/rischi**: Incursione giocabile e mana DeathMatch a carica lenta restano in attesa: toccano file partita prenotati da Claude di Luca. Versione non alzata oltre v0.91 perche il numero sta in `carte/carte.gd`, prenotato: si allinea al prossimo lavoro libero su quel file
+
 ### 2026-12-25 17:20 - ECG fluido e reattivo (v0.91)
 - **Chi**: Nicholas (richiesta) + Kael
 - **PR/commit**: branch `kael/ecg-fluido`

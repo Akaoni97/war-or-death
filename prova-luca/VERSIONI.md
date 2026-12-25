@@ -4,6 +4,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 
 ## v0.91 - 25/12/2026 - ECG fluido e reattivo
 
+- **Menu GIOCA**: cinque placche grosse sulla radio. GIOCA apre DeathMatch, Sopravvivenza zombie, Cooperativa e **Incursione** (in preparazione: due stanze, una porta da sfondare).
 - **ECG dei soldati fluido**: il tracciato sulle placche si ridisegna a ogni fotogramma, niente piu scatti.
 - **Colpito**: il battito schizza in alto, la placca lampeggia rossa e segna COLPITO, poi rientra da solo.
 - **A terra**: linea piatta e un beep breve.

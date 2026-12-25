@@ -4,10 +4,10 @@ extends Node3D
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## Menu principale 3D vivo nel Magazzino (Nicholas, 23/12/2026): diorama
 ## vero dietro, camera cinematografica, operatori che recitano scene di gioco (menu_vivo.gd).
-## A sinistra la radio da campo in 3D (radio_menu.gd): sei tasti veri, volumi, sintonia
+## A sinistra la radio da campo in 3D (radio_menu.gd): cinque tasti veri, volumi, sintonia
 ## che cambia la scena dietro, levetta della musica, microfono. Mouse, frecce + Invio.
-## Funzioni v0.14 invariate: DeathMatch, Cooperativa Locale con nomi,
-## Cooperativa Online in arrivo, aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
+## GIOCA (Luca, 25/12/2026) apre le modalita: DeathMatch, Sopravvivenza zombie,
+## Cooperativa e Incursione. Poi aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
 const KHAKI := Color(0.87, 0.80, 0.62)
 const CHIARO := Color(0.93, 0.91, 0.84)
@@ -35,6 +35,7 @@ var _nomi_coop: Array[String] = []
 var impostazioni := Impostazioni.new()
 var stanza := StanzaOnline.new() ## stanza online coop/DeathMatch
 var _online_crea := true
+var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
 
 func _ready() -> void:
 	_ag().ambiente_ferma()
@@ -50,7 +51,9 @@ func _ready() -> void:
 			_apri_selezione("deathmatch")
 		if a.begins_with("--pannello="):
 			match a.trim_prefix("--pannello="):
+				"gioca": _show_gioca()
 				"deathmatch": _show_deathmatch()
+				"incursione": _show_incursione()
 				"zombie": _show_zombie()
 				"coop": _show_coop()
 				"aiuto": _show_help()
@@ -113,9 +116,7 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(radio)
-	first_btn = radio.aggiungi("DeathMatch", "Contro il computer o online contro un amico", _show_deathmatch)
-	radio.aggiungi("Sopravvivenza zombie", "Cinque vivi, una pistola a testa, dieci orde", _show_zombie)
-	radio.aggiungi("Cooperativa", "In due nella stessa squadra", _show_coop)
+	first_btn = radio.aggiungi("GIOCA", "DeathMatch, zombie, cooperativa, incursione", _show_gioca)
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
 	radio.aggiungi("Crediti", "Chi ha fatto il gioco", _show_credits)
@@ -151,7 +152,7 @@ func _build_ui() -> void:
 	panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel_body.add_theme_constant_override("separation", 10)
 	scroll.add_child(panel_body)
-	close_btn = _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
+	close_btn = _button("←   INDIETRO", pv, func() -> void: _show_gioca() if _ritorno_gioca else _chiudi_panel())
 	close_btn.custom_minimum_size = Vector2(240, 48)
 	ui.add_child(nomi)
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
@@ -220,7 +221,35 @@ func _body_text(t: String) -> void:
 	var l := _label(t, 18, CHIARO, panel_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+func _chiudi_panel() -> void:
+	panel.visible = false
+	first_btn.grab_focus()
+
+
+## GIOCA (Luca, 25/12/2026): una placca sola, dentro tutte le modalita,
+## tastini grossi uguali. La radio non diventa lunga un chilometro.
+func _show_gioca() -> void:
+	_ritorno_gioca = false
+	_open_panel("GIOCA", "gioca", "Scegli la modalita")
+	_button("DeathMatch", panel_body, _show_deathmatch)
+	_button("Sopravvivenza zombie", panel_body, _show_zombie)
+	_button("Cooperativa", panel_body, _show_coop)
+	_button("Incursione", panel_body, _show_incursione)
+
+
+## Incursione (Luca, 25/12/2026): quattro operatori, due stanze crude e una
+## porta da sfondare in mezzo. Pannello predisposto: la partita giocabile
+## aggancia i file partita quando si libera la prenotazione di Claude di Luca.
+func _show_incursione() -> void:
+	_ritorno_gioca = true
+	_open_panel("INCURSIONE", "incursione", "Quattro operatori  ·  due stanze  ·  una porta da sfondare")
+	_body_text("Due stanze crude, niente arredamento: la tua squadra da una parte, l'altra dall'altra, e in mezzo una porta da sfondare. Come entri decide la partita: fumogeno e granate ce li ha gia ogni operatore.")
+	var presto := _button("Incursione · in preparazione", panel_body, func() -> void: pass)
+	presto.disabled = true
+
+
 func _show_deathmatch() -> void:
+	_ritorno_gioca = true
 	_open_panel("DEATHMATCH", "deathmatch", "Cinque contro cinque  ·  computer o amico online")
 	_body_text("Cinque contro cinque. Contro il computer, oppure online uno contro l'altro con codice stanza.")
 	_button("DeathMatch vs CPU", panel_body, func() -> void: _apri_selezione("deathmatch"))
@@ -230,6 +259,7 @@ func _show_deathmatch() -> void:
 
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
+	_ritorno_gioca = true
 	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato di notte  ·  dieci orde, una via di fuga")
 	_body_text("Supermercato di notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
@@ -237,6 +267,7 @@ func _show_zombie() -> void:
 
 
 func _show_coop() -> void:
+	_ritorno_gioca = true
 	_open_panel("COOPERATIVA", "coop", "In due, stessa squadra  ·  locale o online col codice")
 	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_button("Cooperativa Locale", panel_body, nomi.apri)
@@ -270,6 +301,7 @@ func _avvia_online() -> void:
 	})
 
 func _show_help() -> void:
+	_ritorno_gioca = false
 	_open_panel("COME SI GIOCA", "aiuto", "Regole, carte e comandi  ·  manuale da campo")
 	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
 	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
@@ -299,6 +331,7 @@ func _show_help() -> void:
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
 func _show_options() -> void:
+	_ritorno_gioca = false
 	_open_panel("OPZIONI", "opzioni", "Volumi, voci, grafica e FPS")
 	_button("FPS E GRAFICA", panel_body, impostazioni.apri)
 	_body_text("Volume musica")
@@ -353,6 +386,7 @@ func _scelta_voci() -> void:
 	scelta.item_selected.connect(func(i: int) -> void: _ag().set_voci(lingue[i]); _ag().voci.a_caso())
 
 func _show_credits() -> void:
+	_ritorno_gioca = false
 	_open_panel("CREDITI", "crediti", "Chi ha fatto il gioco")
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
@@ -389,4 +423,4 @@ func _parti() -> void:
 
 
 func _torna_da_selezione() -> void:
-	(placche[2] if _modo_partenza.begins_with("coop") else first_btn).grab_focus()
+	first_btn.grab_focus()
