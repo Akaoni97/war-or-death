@@ -11,6 +11,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - Più colpi prendono, più sangue hanno addosso.
 - **Fuoco rifatto** in tutto il gioco: molotov, scie, oggetti che bruciano.
 - Le scritte dei danni non si coprono più tra loro.
+- **Corretto**: un morto appena entrato e preso subito dalla torretta sembrava caduto, invece era ancora vivo e mordeva.
 
 ## v0.93 - 25/12/2026 - La mappa sul tavolo di guerra
 

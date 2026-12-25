@@ -67,9 +67,11 @@ func _notte(seme: int) -> void: battle = BattagliaZombie.crea(map, map.board, se
 
 
 ## Le regole hanno messo in campo altri morti: qui nascono i loro pezzi, nascosti finche qualcuno non li vede.
-func _nuovi() -> void:
+## Chi entra puo essere gia stato colpito nella stessa azione (la torretta spara subito): nasce con la vita di prima, e la perde quando si vede il colpo.
+func _nuovi(ev: Array[Dictionary] = []) -> void:
 	for i in range(pieces.size(), battle.units.size()):
 		var u := _z().zombie(i); var p := _pezzo(u); p.hp = u.hp; p.visible = false; pieces.append(p); scudi.append(0)
+		for e in ev: if e.has("damage") and (e.get("target", -1) == i or (e.type == "hurt" and e.unit == i)): p.hp += e.damage
 
 
 func _pezzo(u: UnitaZombie) -> PedinaZombie:
@@ -80,7 +82,7 @@ func _pezzo(u: UnitaZombie) -> PedinaZombie:
 
 func _applica(a: Dictionary) -> Array[Dictionary]:
 	while cronaca.soldati.size() < battle.units.size() + 24: cronaca.soldati.append(Cronaca.VOCI.duplicate())
-	var ev := super(a); _nuovi()
+	var ev := super(a); _nuovi(ev)
 	for e in ev:
 		if e.type == "horde": conti.orde += 1
 		elif e.type in ["search", "loot"]: conti.frugati += 1
