@@ -28,9 +28,19 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
 - **Cosa e cambiato**: granate, super mossa GRANATA e barili spingono via di una casella chi resta in piedi, morti e compagni, con regole e numeri del DeathMatch. Bestione e boss non si spostano. Prima di lanciare una freccia mostra dove finisce chi si vede, e la prima volta il gioco lo spiega.
 - **File/aree**: nuovi `prova-luca/carte/battaglia_scossa.gd`, `partita/partita_scossa.gd`, `effetti/urto_vista.gd` (volo e frecce, tolti da `partita/partita_fisica.gd` e usati da tutte e due le modalita), `tests/prova_scossa.gd`, `tests/prova_scossa_scena.gd`; poche righe in `carte/battaglia_mana.gd` e `partita/partita_mana.gd`
+- **Prova corretta**: `prova_armi_scena` falliva da sola una volta ogni 300 circa: le carte che girano sulla cassa sono a caso e poteva non passare nessun'arma. Adesso guarda fino a tre casse; se le armi non passano mai fallisce ancora
 - **Test**: tutta la serie di prove; schermate di freccia e volo guardate; 26 partite del computer con e senza, poche per dire se la notte diventa piu facile
 - **Da provare**: se spingere i morti aiuta troppo, e se si capisce al volo chi vola e chi no
 - **Note/rischi**: bestione e boss fermi e Gonfio che non spinge sono scelte di Claude, voce 41 di `SOSPESI.md`. Online non cambia niente: il protocollo resta 11
+
+### 2026-12-25 18:20 - Prop Blender per Incursione e Magazzino
+- **Chi**: Luca (richiesta) + Morpheus
+- **PR/commit**: branch `morpheus/prop-incursione-blender`
+- **Cosa e cambiato**: primo pacchetto di prop low-poly fatti con Blender headless, per stanze crude e loot con senso: cassa munizioni, cesta di frutta (vita), scaffale con scatole, armadietto con croce rossa e porta da sfondare. Scala una casella, origine a terra. Prototipo non ancora integrato nella partita
+- **File/aree**: nuovi `prova-luca/mappe/modelli/prop_incursione/` (.gltf + README), `prova-luca/strumenti/prop_incursione_blender.py`, `prova-luca/tests/prova_prop_incursione.gd`
+- **Test**: Blender 5.3.1 headless, export GLB/glTF e render guardato; Godot 4.8 headless import OK e `prova_prop_incursione` VERIFICA PROP INCURSIONE OK (mesh, base a terra, scala)
+- **Da provare**: aspetto dei prop in mappa quando si agganciano a Incursione (MANUAL TEST REQUIRED)
+- **Note/rischi**: materiali semplici senza texture, da sporcare in stile Magazzino al momento dell'integrazione; aggancio in partita quando i file partita prenotati si liberano
 
 ### 2026-12-25 19:10 - La mappa sul tavolo di guerra e placche ripulite (v0.93)
 - **Chi**: Luca (richiesta: controllare i lavori e migliorare la grafica senza stravolgere) + Claude
