@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 11:33 - Armi da sbloccare vincendo (v0.81)
+- **Chi**: Nicholas (scelta) + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**: le armi di serie ci sono da subito, le altre 16 si aprono vincendo contro il computer, anche in cooperativa. Ogni vittoria apre due cose nuove, contando GUARDIA e REAZIONE di Luca: in 9 vittorie si ha tutto, e quelle gia fatte valgono. Dopo la vittoria, finito il riepilogo (prima la finestra lo copriva quasi subito; un click sul riepilogo lo salta), si apre una finestra con l'arma in 3D che gira, i numeri, chi la porta e PROVALA per sentirla sparare. In SCEGLI LA SQUADRA chi puo usare l'arma appena aperta ha il segno ARMA NUOVA. Nell'ARMERIA quelle chiuse hanno il lucchetto e quante vittorie mancano: si guardano e si provano, ma in partita resta quella scelta prima. Il nemico pesca solo fra le armi aperte da chi gioca, come gia faceva con le mosse. La sopravvivenza zombie non cambia. **Corretto**: a fine partita la finestra di cio che si sblocca non rispondeva al mouse (in cooperativa dalla v0.49, in partita singola dalla v0.78; solo i tasti), perche lo sfondo di fine partita veniva rimesso per ultimo nella scena e prendeva lui i click. **Corretto**: la vampa dello sparo nell'ARMERIA usciva bianca e tagliata, ora e di fuoco come in partita.
+- **File/aree**: `interfaccia/carriera.gd` (la scala), `interfaccia/sblocco.gd` e `vetrina_arma.gd` (la finestra), `effetti_vetrina.gd` e `vampa_vetrina.gdshader` (la vampa nelle vetrine), `scelta_arma.gd`, `selezione_squadra.gd`, `stile.gd` (lucchetto), `menu.gd` (aiuto), `operatori/libreria.gd`, `carte/armeria.gd` (`a_caso`), `partita/partita_carriera.gd`, `riepilogo.gd` (`finito()`, e via un avviso in console)
+- **Test**: 70 prove automatiche OK, piu `prova_comandi` (10 OK). Nuova `tests/prova_carriera.gd`: la scala, i lucchetti, cosa pesca il computer, la finestra. `prova_mosse` adesso preme PROVALA e RICEVUTO con un click vero, anche in cooperativa: senza la correzione si ferma. Guardati a schermo, con un mouse che si muove davvero: fine partita con le due finestre, ARMERIA con tre vittorie, SCEGLI LA SQUADRA, COME SI GIOCA
+- **Da provare**: se il ritmo piace, due cose a vittoria; se l'ordine e giusto; se all'inizio il nemico con le sole armi di serie va bene
+- **Note/rischi**: ordine e ritmo li ha scelti Claude, in prova (voce 29 di `SOSPESI.md`). Chi usava un'arma ancora chiusa si ritrova quella di serie. NOT VERIFIED: i suoni a orecchio, la build su Windows, l'online fra due PC
+
 ### 2026-12-25 11:18 - Relay online acceso su Render
 - **Chi**: Nicholas + Kael (deploy Render fatto da Nicholas, gratis).
 - **PR/commit**: branch `kael/relay-render`.
