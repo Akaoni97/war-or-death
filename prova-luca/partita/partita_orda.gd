@@ -31,7 +31,7 @@ func _notte(seme: int) -> void: battle = BattagliaOrda.crea(map, map.board, seme
 func _pezzo(u: UnitaZombie) -> PedinaZombie:
 	var infetto := u.era >= 0; var chiave := 99 if infetto else int(u.tipo)
 	if not _materiali.has(chiave): _materiali[chiave] = PedinaZombie.materiale(map, Color(0.55, 0.05, 0.30) if infetto else PedinaMorto.sguardo(u.tipo), infetto)
-	var p := PedinaMorto.new(); add_child(p); p.setup(u, _materiali[chiave], PedinaMorto.VIOLA); return p
+	var p: PedinaMorto = PedinaRazza.new() if u.tipo in PedinaRazza.SUE and not infetto else PedinaMorto.new(); add_child(p); p.setup(u, _materiali[chiave], PedinaMorto.VIOLA); return p
 
 
 # --- eventi
