@@ -38,11 +38,11 @@ func _run() -> void:
 	for z in b.living(1): z.hp = 0; g.pieces[z.id].hp = 0; g.pieces[z.id].visible = false
 	b.in_arrivo.clear(); b.units[1].hp = 2; g.pieces[1].hp = 2; var ev: Array[Dictionary] = []; b._refresh_sight(); b._respinta(ev); await mostra(ev)
 	ok("orda respinta: la vita torna anche sui pezzi", b.units[1].hp == 2 + Ondate.RESPIRO and uguali() and g.orde._titolo == "ORDA RESPINTA" and g.orde.pulite == 1)
-	var c: Vector2i = di(ev, "crate")[0].cell; ok("la cassa e caduta dove dicono le regole", g.rifornite.has(c) and absf(g.rifornite[c].position.y) < 0.1 and g._modello(c) == g.rifornite[c]); ok("si puo chiudere la pausa", g.pronti_btn.visible)
+	var c: Vector2i = di(ev, "crate")[0].cell; ok("la cassa e caduta dove dicono le regole", g.rifornite.has(c) and absf(g.rifornite[c].position.y) < 0.1 and g._modello(c) == g.rifornite[c]); ok("col bengala, che si vede anche al buio", g.oggetti._fari.has(c)); ok("si puo chiudere la pausa", g.pronti_btn.visible)
 	# aprirla
 	var u := b.units[0] as UnitaCarte; for d in Board.DIRS: if b.board.is_walkable(c + d) and not b.board.has_wall(c, c + d) and not b._is_occupied(c + d): u.cell = c + d; break
 	g.pieces[0].cell = u.cell; g.pieces[0].position = Mappa.at(u.cell); u.ap = 2; b._refresh_sight(); g._select(0); g.hover = c; g._refresh(); ok("sopra la cassa si legge cos'e", g.info.text.begins_with("APRI I RIFORNIMENTI"))
-	ev = await fai({type = "search", unit = 0, to = c}); ok("aperta: colpi e il resto", di(ev, "found_item").size() >= 2 and uguali() and not b.casse[c])
+	ev = await fai({type = "search", unit = 0, to = c}); ok("aperta: colpi e il resto", di(ev, "found_item").size() >= 2 and uguali() and not b.casse[c] and not g.oggetti._fari.has(c))
 	g._pronti(); for i in 4: await process_frame
 	while g.busy and not b.is_over: await process_frame
 	ok("PRONTI: l'orda dopo entra subito", b.ondata == 2 and uguali())

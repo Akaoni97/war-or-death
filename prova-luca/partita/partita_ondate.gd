@@ -86,7 +86,7 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 		"crate":
 			var d := Mappa.at(e.cell); rig.look(d); await _aspetta(0.35)
 			if g != game: return
-			_suona("orde_cassa", d, 2.0); _arrivi(); await _aspetta(0.5)
+			_suona("orde_cassa", d, 2.0); _arrivi(); oggetti.faro(e.cell); await _aspetta(0.5)
 			if g != game: return
 			effetti.polvere(d, 1.4); effetti.onda(d + Vector3(0, 0.05, 0), OTTONE, 2.2, 0.8); rig.scossa(0.35); await _aspetta(0.7)
 		"horde":
@@ -147,6 +147,9 @@ func _raffica(e: Dictionary) -> void:
 	t.hp -= e.damage; await _aspetta(0.35)
 
 
+func _casse_piene() -> Array: return _bw().posti.keys().filter(func(c: Vector2i) -> bool: return _bw().posti[c] == Ondate.CASSA and _bw().casse.get(c, false) and rifornite.has(c))
+
+
 ## La cassa della pausa cade dall'alto, come i rifornimenti del DeathMatch.
 func _arrivi() -> void:
 	super()
@@ -159,7 +162,7 @@ func _arrivi() -> void:
 
 func _allinea() -> void:
 	super()
-	if _bw() != null: orde.aggiorna(_bw()); oggetti.allinea(_bw().torrette.keys(), _bw().sveglie.keys())
+	if _bw() != null: orde.aggiorna(_bw()); oggetti.allinea(_bw().torrette.keys(), _bw().sveglie.keys(), _casse_piene())
 
 
 # --- interfaccia
@@ -237,6 +240,7 @@ func _refresh() -> void:
 func _draw_over() -> void:
 	super()
 	if _bw() == null or cover.visible or decisivo.attivo or apertura.attiva: return
+	for c in _casse_piene(): _scritta("RIFORNIMENTI", _su(Mappa.at(c) + Vector3(0, 1.0, 0)), OTTONE, 15)   # anche al buio
 	for c in _bw().torrette: _scritta("TORRETTA  %d" % _bw().torrette[c], _su(Mappa.at(c) + Vector3(0, 1.25, 0)), IconeGadget.COLORI[Ondate.Gadget.TORRETTA], 13)
 	for c in _bw().sveglie: _scritta("RADIOSVEGLIA", _su(Mappa.at(c) + Vector3(0, 0.85, 0)), IconeGadget.COLORI[Ondate.Gadget.SVEGLIA], 13)
 

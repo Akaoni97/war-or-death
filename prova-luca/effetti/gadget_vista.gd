@@ -5,17 +5,20 @@ extends Node3D
 const ALTA := 0.545              # dove sta il perno della testa
 const GRANDE := 1.08
 const BOCCA := Vector3(0, 0.115, 0.48)
+const OTTONE := Color(1.0, 0.72, 0.26)
 const ROSSA := Color(1.0, 0.22, 0.12)
 var materiale: Material
 var _torrette := {}              # casella -> {nodo, testa}
 var _sveglie := {}               # casella -> nodo
+var _fari := {}                  # casella -> nodo
 var _tempo := 0.0
 
 
 func pulisci() -> void:
 	for c in _torrette: _torrette[c].nodo.queue_free()
 	for c in _sveglie: _sveglie[c].queue_free()
-	_torrette.clear(); _sveglie.clear()
+	for c in _fari: _fari[c].queue_free()
+	_torrette.clear(); _sveglie.clear(); _fari.clear()
 
 
 func _pezzo(nome: String, su: Node3D) -> MeshInstance3D: var x := MeshInstance3D.new(); x.mesh = load("res://mappe/modelli/p_%s_m.res" % nome); x.material_override = materiale; su.add_child(x); return x
@@ -79,8 +82,21 @@ func via_sveglia(c: Vector2i) -> void:
 	var n: Node3D = _sveglie[c]; _sveglie.erase(c); var tw := n.create_tween(); tw.tween_interval(0.2); tw.tween_property(n, "scale", Vector3.ONE * 0.01, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); tw.tween_callback(n.queue_free)
 
 
+## Il bengala sulla cassa della pausa: si vede anche dove la squadra non guarda. Resta finche non la aprono.
+func faro(c: Vector2i) -> void:
+	if _fari.has(c): return
+	var n := _nodo(c); _fari[c] = n; _cerchio(n, OTTONE, 0.72); var g := Gradient.new(); g.colors = PackedColorArray([Color(OTTONE, 0.0), Color(OTTONE, 0.34)])
+	var t := GradientTexture2D.new(); t.gradient = g; t.fill_from = Vector2(0, 0); t.fill_to = Vector2(0, 1); t.width = 4; t.height = 64
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.albedo_texture = t
+	var f := CylinderMesh.new(); f.top_radius = 0.30; f.bottom_radius = 0.16; f.height = 2.6; f.cap_top = false; f.cap_bottom = false; f.radial_segments = 24; m.uv1_scale = Vector3(1, 2, 1)   # il fianco del cilindro usa mezza immagine
+	var x := MeshInstance3D.new(); x.mesh = f; x.material_override = m; x.position.y = 2.1; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(x)
+	var l := OmniLight3D.new(); l.light_color = OTTONE; l.light_energy = 1.6; l.omni_range = 3.0; l.position.y = 1.4; n.add_child(l)
+
+
 ## Quello che c'e adesso secondo le regole, senza animazioni.
-func allinea(torrette: Array, sveglie: Array) -> void:
+func allinea(torrette: Array, sveglie: Array, casse: Array) -> void:
+	for c in _fari.keys(): if c not in casse: _fari[c].queue_free(); _fari.erase(c)
+	for c: Vector2i in casse: faro(c)
 	for c in _torrette.keys(): if c not in torrette: via_torretta(c)
 	for c in _sveglie.keys(): if c not in sveglie: via_sveglia(c)
 	for c: Vector2i in torrette: torretta(c, Vector2i(0, 1), true)
