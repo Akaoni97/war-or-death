@@ -13,6 +13,9 @@ var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della
 static func da(b: Board) -> TavolaCarte:
 	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
+	for k in b.corsie:
+		var o := b.corsie[k]
+		if k == t._edge(o.bordi[0][0], o.bordi[0][1]): var mia := o.duplicate(); for q: Array in o.bordi: t.corsie[t._edge(q[0], q[1])] = mia
 	return t
 
 
@@ -78,8 +81,21 @@ func si_distingue(from: Vector2i, to: Vector2i) -> bool:
 func ripara(cell: Vector2i) -> bool: return super(cell) and not (fisica and Materiali.morbido(cose.get(cell, "")))
 
 
+## Le corsie si rompono solo dove conta la fisica.
+func ripari(target: Vector2i, shooter: Vector2i) -> Array[Dictionary]:
+	var out := super(target, shooter)
+	if not fisica or corsie.is_empty(): return out
+	var delta := shooter - target; var dist := delta.abs()
+	for d: Vector2i in [Vector2i(signi(delta.x), 0) if dist.x >= dist.y else Vector2i.ZERO, Vector2i(0, signi(delta.y)) if dist.y >= dist.x else Vector2i.ZERO]:
+		if d == Vector2i.ZERO: continue
+		var o := corsia(target, target + d); if not o.is_empty() and o not in out: out.append(o)
+	return out
+
+
 ## Un riparo distrutto: si passa, e non copre piu.
-func abbatti(o: Dictionary) -> void: for c: Vector2i in o.celle: rompibili.erase(c); _crates.erase(c)
+func abbatti(o: Dictionary) -> void:
+	if o.has("bordi"): for b: Array in o.bordi: var k := _edge(b[0], b[1]); corsie.erase(k); _walls.erase(k)
+	else: for c: Vector2i in o.celle: rompibili.erase(c); _crates.erase(c)
 
 
 func togli_barile(c: Vector2i) -> void: barili.erase(c); _crates.erase(c)

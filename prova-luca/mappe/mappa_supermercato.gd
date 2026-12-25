@@ -2,7 +2,7 @@ class_name MappaSupermercato
 extends Mappa
 ## Supermercato 24x18 (Luca, 23/12/2026): grande e centrato come il Magazzino, con le corsie al posto dei muri.
 ## L'edificio prende tutta l'altezza della mappa: non c'e strada per girarci intorno, le squadre si incontrano dentro.
-## Le corsie sono muri sottili sui bordi: coprono, tolgono la vista, non occupano caselle e non si rompono.
+## Le corsie sono muri sottili sui bordi: coprono, tolgono la vista e non occupano caselle. Dalla v0.75, dove contano i crolli, si buttano giu a pezzi di due caselle (scelta di Luca, 25/12/2026).
 ## Bilanciamento: girata di 180 gradi la pianta e uguale (_specchio). Cambiano solo gli oggetti: casse e carrelli a ovest, banchi e scarico a est.
 
 ## Corsie di meta mappa: [prima casella, verso, quante]. La corsia sta sul bordo sotto (orizzontale) o a destra (verticale).
@@ -35,14 +35,19 @@ func corsie() -> Array:
 	return out
 
 
+## Le corsie a pezzi da due caselle: [i due bordi, modello].
+func pezzi() -> Array:
+	var out := []
+	for g in corsie(): for i in range(0, g.size(), 2): out.append([[g[i], g[i + 1]], "p_corsia%s_m" % "ABC"[out.size() % 3]])
+	return out
+
+
 ## Le corsie sono modelli da due caselle, appoggiati sui bordi.
 func build_view() -> void:
 	super()
 	var n := 0
-	for g in corsie():
-		for i in range(0, g.size(), 2):
-			var p := (at(g[i][0]) + at(g[i][1]) + at(g[i + 1][0]) + at(g[i + 1][1])) / 4
-			put("p_corsia%s_m" % "ABC"[n % 3], p, (0 if g[0][0].x == g[0][1].x else 90) + 180 * (n % 2), mats[0]); n += 1
+	for k in pezzi():
+		var g: Array = k[0]; put(k[1], (at(g[0][0]) + at(g[0][1]) + at(g[1][0]) + at(g[1][1])) / 4, (0 if g[0][0].x == g[0][1].x else 90) + 180 * (n % 2), mats[0]); n += 1
 
 
 func _layout() -> void:
@@ -50,7 +55,7 @@ func _layout() -> void:
 	for x in range(4, 20): _wall(Vector2i(x, -1), Vector2i(x, 0)); _wall(Vector2i(x, 17), Vector2i(x, 18))
 	for x in range(4, 10): _due(Vector2i(x, 2), Vector2i(x, 3), x == 6)   # ufficio in alto, cella frigo in basso
 	for y in 3: _due(Vector2i(9, y), Vector2i(10, y), y == 1)
-	for g in corsie(): for b in g: board.add_wall(b[0], b[1])   # a disegnarle e il modello
+	for p in pezzi(): board.add_corsia(p[0], p[1])   # a disegnarle e il modello
 
 
 ## A ovest casse e carrelli, a est frigoriferi e scarico: cambia il modello, non quanto regge. O si rompono tutti e due (Ripari.PEZZO) o nessuno.

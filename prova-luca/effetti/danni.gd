@@ -6,6 +6,7 @@ extends Node3D
 
 signal colpito(cosa: String, dove: Vector3)   # un proiettile e arrivato: muro, legno, metallo, sacco, terra
 signal ceduto(nome: String, dove: Vector3, giu: bool)   # un riparo si e rotto; giu = crollato
+signal caduto(nome: String, dove: Vector3)     # una cosa alta ha toccato terra
 signal intero()                               # partita nuova
 signal franato(dove: Vector3)                 # pezzi di muro venuti giu
 signal tremato(dove: Vector3)                 # oggetti di metallo scossi da uno scoppio
@@ -25,6 +26,7 @@ const SCAVI := 6              # buchi veri per cassa
 const GRAFFIO := 0.14         # i colpi di striscio non aprono buchi piu grandi di cosi: quelli veri vogliono dire "rotta"
 const LONTANO := 8.0          # quanto prosegue un colpo a vuoto
 const SCOPPIO := 2.6
+const CADUTA := 0.42          # quanto ci mette una cosa alta ad andare giu
 
 var mappa: Mappa
 var fori := 0
@@ -38,6 +40,7 @@ var _cose: Array = []         # [nodo, TriangleMesh, scatola nel mondo, nome]
 var _fori: MultiMesh
 var _dondola := {}            # oggetto colpito -> oscillazione in corso
 var _su := []                 # foro -> oggetto su cui sta
+var _cadono := {}             # nodo -> animazione della caduta
 var _scoppiati := {}          # barili gia saltati
 var _caso := RandomNumberGenerator.new()
 
@@ -101,6 +104,9 @@ func pulisci() -> void:
 	for n in _dondola: n.transform = _dondola[n].fermo
 	fori = 0; _dondola.clear(); _scoppiati.clear(); set_process(false); _fori.visible_instance_count = 0; rottami.pulisci()
 	_su.fill(null)
+	for n in _cadono: _cadono[n].kill()
+	_cadono.clear()
+	for n in ripari: if ripari[n].has("casa"): var c: Dictionary = ripari[n]; c.base = c.casa[0]; c.centro = c.casa[1]; c.resti.transform = c.casa[0]; c.erase("casa")
 	for n in ripari: ripari[n].stadio = 0; ripari[n].resti.visible = false; n.visible = true; n.transform = ripari[n].base; _forma(n, ripari[n].intera)
 	intero.emit()
 	for n in casse: casse[n].erase("giro"); casse[n].scavi = []; casse[n].sfondata = false; casse[n].posa = casse[n].base; n.transform = casse[n].base; _aggiorna_cassa(n)
@@ -216,12 +222,50 @@ func rovina(celle: Array, stadio: int, da: Vector3) -> void:
 		if c.centro.distance_to(qui) > 0.2 or c.stadio >= stadio: continue
 		var via := Vector3(qui.x - da.x, 0, qui.z - da.z).normalized() if da.distance_to(qui) > 0.1 else Vector3.RIGHT
 		_butta(n, c, stadio, via)
-		for i in FORI: if _su[i] == n: _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))   # la superficie si e mossa: i fori resterebbero in aria
+		_stacca_fori(n)
+		if _cadono.has(n): _cadono[n].kill(); _cadono.erase(n); c.resti.visible = true
 		c.stadio = stadio; _dondola.erase(n)
 		if stadio >= 3: n.visible = false; c.resti.visible = true; rottami.cambia(n, null)
 		elif casse.has(n): _sfonda(n, stadio, via)
 		else: n.transform = c.base; _forma(n, Ripari.mesh(c.nome, c.intera, stadio)); _scuoti(n, via, 0.9)
 		ceduto.emit(c.nome, qui, stadio >= 3); return
+
+
+## Cade tutta intera. nuove: le caselle dove finisce; a_piedi: si sfascia a terra e ci si cammina sopra. Dopo e un riparo come gli altri, sdraiato.
+func cade(celle: Array, nuove: Array, verso: Vector2i, a_piedi: bool, da: Vector3) -> void:
+	var qui := Vector3.ZERO; for c in celle: qui += Mappa.at(c) / celle.size()
+	for n: MeshInstance3D in ripari:
+		var c: Dictionary = ripari[n]
+		if c.centro.distance_to(qui) > 0.2 or c.stadio >= 3 or c.has("casa"): continue
+		_stacca_fori(n); _dondola.erase(n); if casse.has(n): return
+		var asse := Vector3(verso.y, 0, -verso.x); var via := Vector3(verso.x, 0, verso.y); var da_qui: Transform3D = c.base
+		var mesh := Ripari.mesh(c.nome, c.intera, 1); var giu := _sdraiata(c.base, mesh.get_aabb(), nuove, asse)
+		c.casa = [c.base, c.centro]; c.base = giu; c.centro = Vector3.ZERO; for q in nuove: c.centro += Mappa.at(q) / nuove.size()
+		c.stadio = 3 if a_piedi else 0; n.transform = giu; _forma(n, mesh); if a_piedi: rottami.cambia(n, null)
+		c.resti.transform = Transform3D(da_qui.basis, c.centro); c.resti.visible = false; n.transform = da_qui
+		ceduto.emit(c.nome, qui, true)
+		var perno := qui + via * (0.5 * absf((da_qui.basis * c.intera.get_aabb().size).dot(via))); var tw := create_tween(); _cadono[n] = tw
+		tw.tween_method(func(t: float) -> void:
+			var b := Basis(asse, t * PI / 2); var ruota := Transform3D(b, perno - b * perno) * da_qui; var fine := Transform3D(Basis(asse, PI / 2), Vector3.ZERO) * da_qui
+			n.transform = Transform3D(ruota.basis * (fine.basis.inverse() * giu.basis if t > 0.98 else Basis.IDENTITY), ruota.origin.lerp(giu.origin, t * t)), 0.0, 1.0, CADUTA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func() -> void:
+			_cadono.erase(n); n.transform = giu; c.resti.visible = true; caduto.emit(c.nome, c.centro)
+			_butta(n, c.merged({stadio = 1}, true), 2, via)
+			if a_piedi: n.visible = false
+			else: _scuoti(n, via, 0.5))
+		return
+
+
+## Com'e quando e a terra: girata su un fianco, al centro del mucchio, stretta se lo spazio e meno di quanto e lunga.
+func _sdraiata(base: Transform3D, forma: AABB, nuove: Array, asse: Vector3) -> Transform3D:
+	var posto := AABB(Mappa.at(nuove[0]), Vector3.ZERO); for q in nuove: posto = posto.expand(Mappa.at(q))
+	posto = posto.grow(0.5); var b := Basis(asse, PI / 2) * base.basis; var g := Transform3D(b, Vector3.ZERO) * forma
+	var stretta := Vector3(minf(1.0, posto.size.x / g.size.x), 1.0, minf(1.0, posto.size.z / g.size.z)); b = Basis.from_scale(stretta) * b; g = Transform3D(b, Vector3.ZERO) * forma
+	var o := posto.get_center() - g.get_center(); o.y = Mappa.at(nuove[0]).y - g.position.y + 0.02; return Transform3D(b, o)
+
+
+func _stacca_fori(n: MeshInstance3D) -> void:   # la superficie si e mossa: i fori resterebbero in aria
+	for i in FORI: if _su[i] == n: _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 
 
 func _forma(n: MeshInstance3D, m: Mesh) -> void:
@@ -254,7 +298,7 @@ func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void
 			for k in 9 * tante:
 				var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); var vetro: bool = k % 3 == 0 or c.nome == "p_armadio_m" and k % 3 == 1; var s := _caso.randf_range(0.8, 1.2)
 				rottami.lancia("coccio" if vetro else "scatola", Vector3(0.07, 0.008, 0.06) * s if vetro else Vector3(0.10, 0.055, 0.065) * s, Color(0.50, 0.60, 0.60) if vetro else [Color(0.60, 0.60, 0.56), Color(0.12, 0.36, 0.22), Color(0.14, 0.27, 0.46), Color(0.52, 0.13, 0.10)][_caso.randi() % 4], Transform3D(Basis(Vector3.UP, g), su + d * 0.28 + Vector3(0, _caso.randf_range(-0.2, 0.4), 0)), d * _caso.randf_range(0.6, 1.8) + Vector3(0, _caso.randf_range(0.2, 1.4), 0), Vector3(_caso.randf_range(-8, 8), _caso.randf_range(-5, 5), _caso.randf_range(-8, 8)))
-		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m", "p_schedario_m", "p_fotocopiatrice_m", "p_distributore_m", "p_serbatoio_m", "p_frigo_rotto_m", "p_moto_m", "p_barella_m", "p_operatorio_m", "p_monitor_m", "p_sedie_m":
+		"p_server_m", "p_faro_m", "p_scaffale_m", "p_lampione_m", "p_schedario_m", "p_fotocopiatrice_m", "p_distributore_m", "p_serbatoio_m", "p_frigo_rotto_m", "p_moto_m", "p_barella_m", "p_operatorio_m", "p_monitor_m", "p_sedie_m", "p_corsiaA_m", "p_corsiaB_m", "p_corsiaC_m":
 			for k in 3 * tante: var g := _caso.randf() * TAU; var d := Vector3(cos(g), 0, sin(g)); rottami.lancia("lamiera", Vector3(_caso.randf_range(0.10, 0.22), 0.03, _caso.randf_range(0.12, 0.26)), Color(0.23, 0.25, 0.29) if c.nome != "p_faro_m" else Color(0.7, 0.48, 0.1), Transform3D(Basis(Vector3.UP, g), su + d * 0.25), d * _caso.randf_range(0.8, 2.2) + Vector3(0, _caso.randf_range(0.8, 2.0), 0), Vector3(_caso.randf_range(-9, 9), _caso.randf_range(-6, 6), _caso.randf_range(-9, 9)))
 
 

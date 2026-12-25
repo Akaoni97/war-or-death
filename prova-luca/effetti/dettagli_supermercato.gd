@@ -66,6 +66,19 @@ func _quadro(cosa: String, centro: Vector3, x: Vector3, giu: Vector3, n: Vector3
 var _vp := PackedVector3Array(); var _vn := PackedVector3Array(); var _vuv := PackedVector2Array(); var _vuv2 := PackedVector2Array(); var _vc := PackedColorArray(); var _vi := PackedInt32Array()
 var pezzi_vissuti := 0
 
+## Le scatole fatte dal vertice `da` in poi diventano figlie della corsia che sta in quel punto: si muovono e spariscono con lei.
+func _attacca(m: Mappa, dove: Vector2, da: int) -> void:
+	for n in m.get_children():
+		if not (n is MeshInstance3D and n.mesh != null and "p_corsia" in n.mesh.resource_path and Vector2(n.position.x, n.position.z).distance_to(dove) < 0.1): continue
+		var via: Transform3D = n.transform.affine_inverse(); var v := PackedVector3Array(); var nn := PackedVector3Array(); var ix := PackedInt32Array()
+		for i in range(da, _vp.size()): v.append(via * _vp[i]); nn.append(via.basis * _vn[i])
+		for i in range(0, v.size(), 4): ix.append_array([i, i + 1, i + 2, i, i + 2, i + 3])
+		var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = nn; a[Mesh.ARRAY_TEX_UV] = _vuv.slice(da); a[Mesh.ARRAY_TEX_UV2] = _vuv2.slice(da); a[Mesh.ARRAY_COLOR] = _vc.slice(da); a[Mesh.ARRAY_INDEX] = ix
+		var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var f := MeshInstance3D.new(); f.mesh = am; f.cast_shadow = SHADOW_CASTING_SETTING_OFF
+		if not m.mats.is_empty(): f.material_override = m.mats[0]
+		n.add_child(f); _vp.resize(da); _vn.resize(da); _vuv.resize(da); _vuv2.resize(da); _vc.resize(da); _vi.resize(da / 4 * 6); return
+
+
 func _vissuto(m: Mappa) -> void:
 	var metallo := Color(0.42, 0.45, 0.47); var scuro := Color(0.20, 0.22, 0.23); var carta := Color(0.72, 0.68, 0.58)
 	var giallo := Color(0.78, 0.62, 0.22); var rosso := Color(0.48, 0.16, 0.13); var blu := Color(0.16, 0.28, 0.46); var verde := Color(0.18, 0.38, 0.24)
@@ -73,12 +86,15 @@ func _vissuto(m: Mappa) -> void:
 	var corsie := [[9.0, 6.0, 4.0], [9.0, 9.0, 4.0], [9.0, 12.0, 4.0], [9.0, 15.0, 4.0], [15.0, 3.0, 4.0], [15.0, 6.0, 4.0], [15.0, 9.0, 4.0], [15.0, 12.0, 4.0]]
 	for i in corsie.size():
 		var c: Array = corsie[i]; var tinta: Color = [rosso, blu, verde, giallo][i % 4]
-		_scatola(Vector3(c[0], 1.175, c[1]), Vector3(c[2], 0.030, 0.22), 0, Color(0.34, 0.36, 0.37), 0.55, 0.35, 0.55)  # cappello consumato sopra il rosso/blu plastico
-		for lato in [-1.0, 1.0]:
-			for k in int(c[2] * 2.0):
-				var x: float = c[0] - c[2] / 2.0 + 0.25 + k * 0.5
-				_scatola(Vector3(x, 0.50, c[1] + lato * 0.205), Vector3(0.44, 0.055, 0.025), 0, carta if k % 3 else giallo, 0.85, 0.0, 0.35)
-				_scatola(Vector3(x, 0.88, c[1] + lato * 0.205), Vector3(0.44, 0.055, 0.025), 0, giallo if k % 4 == 0 else carta, 0.85, 0.0, 0.45)
+		for meta: int in 2:   # ogni pezzo da due caselle si porta dietro i suoi: quando la corsia cade vanno giu con lei
+			var cx: float = c[0] - 1.0 + meta * 2.0; var da := _vp.size()
+			_scatola(Vector3(cx, 1.175, c[1]), Vector3(2.0, 0.030, 0.22), 0, Color(0.34, 0.36, 0.37), 0.55, 0.35, 0.55)  # cappello consumato sopra il rosso/blu plastico
+			for lato in [-1.0, 1.0]:
+				for j in 4:
+					var k := meta * 4 + j; var x: float = cx - 0.75 + j * 0.5
+					_scatola(Vector3(x, 0.50, c[1] + lato * 0.205), Vector3(0.44, 0.055, 0.025), 0, carta if k % 3 else giallo, 0.85, 0.0, 0.35)
+					_scatola(Vector3(x, 0.88, c[1] + lato * 0.205), Vector3(0.44, 0.055, 0.025), 0, giallo if k % 4 == 0 else carta, 0.85, 0.0, 0.45)
+			_attacca(m, Vector2(cx, c[1]), da)
 		for fine in [-1.0, 1.0]:
 			var x: float = c[0] + fine * (c[2] / 2.0 + 0.03)
 			_scatola(Vector3(x, 1.52, c[1]), Vector3(0.06, 0.34, 0.72), 0, tinta, 0.62, 0.15, 0.4)
@@ -87,12 +103,13 @@ func _vissuto(m: Mappa) -> void:
 			_scatola(Vector3(x, 1.92, c[1] + 0.30), Vector3(0.025, 0.36, 0.025), 0, metallo, 0.45, 0.7, 0.3)
 		_neon(Vector3(c[0], 2.22, c[1]), c[2] * 0.58, 0)
 	for c in [[12.0, 8.0], [12.0, 10.0]]:
+		var da := _vp.size()
 		_scatola(Vector3(c[0], 1.175, c[1]), Vector3(0.22, 0.030, 2.0), 0, Color(0.34, 0.36, 0.37), 0.55, 0.35, 0.55)
 		for lato in [-1.0, 1.0]:
 			for k in 4:
 				var z: float = c[1] - 0.75 + k * 0.5
 				_scatola(Vector3(c[0] + lato * 0.205, 0.68, z), Vector3(0.025, 0.055, 0.44), 0, carta if k % 2 else giallo, 0.85, 0.0, 0.4)
-		_neon(Vector3(c[0], 2.18, c[1]), 1.5, 90)
+		_attacca(m, Vector2(c[0], c[1]), da); _neon(Vector3(c[0], 2.18, c[1]), 1.5, 90)
 	for z in [3.2, 9.0, 14.8]: _neon(Vector3(12, 2.28, z), 3.2, 90)  # navata calda
 	# Prodotti caduti e confezioni aperte ai piedi delle corsie: piccoli, spaziati, colori spenti.
 	var tinte := [Color(0.52, 0.30, 0.18), Color(0.30, 0.42, 0.34), Color(0.34, 0.38, 0.52), Color(0.62, 0.54, 0.36), Color(0.48, 0.22, 0.20)]

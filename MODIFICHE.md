@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 03:40 - Crolli e corsie del Supermercato (v0.77)
+- **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: seconda parte della fisica che conta. Scaffali, librerie, armadi, schedari, distributori, server, mattoni, bancarelle, fari e lampioni, quando si rompono, cadono di una casella (il lampione due) lontano da chi ha sparato: 2 danni a chi c'e sotto, che finisce li accanto. Resta un mucchio che ripara e chiude il passo, e regge 3 attacchi; se taglierebbe in due la mappa ci si cammina sopra. Se tocca un'altra cosa alta cade anche quella. Le corsie del Supermercato sono 18 pezzi che si rompono e cadono come il resto. Puntando un nemico o una granata si vedono le caselle dove cade e su chi. Il computer lo usa e lo teme.
+- **File/aree**: nuovi `carte/crolli.gd`, `tests/prova_crolli.gd`, `tests/prova_crolli_scena.gd`. Toccati `carte/{battaglia_fisica,tavola_carte,cpu_fisica,cpu_tattica}.gd`, `mappe/{board,mappa_supermercato}.gd` (`Board.corsie`), `partita/{partita_fisica,partita_tattica}.gd`, `effetti/{danni,ripari,dettagli_supermercato}.gd`, `audio/suoni_materiali.gd`. `PROTOCOLLO` online da 3 a 4.
+- **Test**: tutte le prove automatiche, comprese le due nuove. 600 partite del computer, 100 per mappa: chi comincia vince il 52%, 10,3 round, la fisica fa il 2,7% dei danni. Guardate le schermate di anteprima, caduta e mucchio al Supermercato e negli Uffici. NOT VERIFIED: online tra due PC veri, suoni a orecchio.
+- **Da provare**: se 2 danni sono giusti; se il mucchio che chiude il passo aiuta o da fastidio.
+- **Note/rischi**: online la v0.76 e la v0.77 non si collegano. Il computer fa cadere qualcosa addosso a qualcuno una volta ogni 12 partite circa: una persona che lo cerca di piu. Le corsie tra loro non fanno domino, sono a 3 caselle (voce 28 di `SOSPESI.md`). Al Supermercato chi comincia vince il 44% (margine 10 punti). Mancano fuoco che si allarga, acqua e corrente.
+
 ### 2026-12-25 03:15 - Il colpo decisivo segue il corpo (v0.76)
 - **Chi**: Claude per Nicholas (difetto visto registrando il video delle armi).
 - **PR/commit**: branch `claude/armi`, unito su `main`.

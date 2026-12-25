@@ -1,6 +1,6 @@
 # La fisica che conta: cinque regole
 
-Idee scelte da Luca il 25/12/2026, scritte con Claude. **Nel gioco dalla v0.73: colpi veri e onda d'urto (regole 1 e 2).** Crolli, fuoco, acqua e corrente sono ancora da fare. Regole e numeri confermati da Luca il 25/12/2026; Nicholas può ancora dire la sua.
+Idee scelte da Luca il 25/12/2026, scritte con Claude. **Nel gioco: colpi veri e onda d'urto (regole 1 e 2, v0.73), crolli (regola 3, v0.77).** Fuoco, acqua e corrente sono ancora da fare. Regole e numeri confermati da Luca il 25/12/2026; Nicholas può ancora dire la sua.
 Scartate da Luca: ripari da spingere, corpi da trascinare o usare come scudo, turni di un soldato a testa.
 
 ## Perché
@@ -84,8 +84,8 @@ Da evitare: morti a caso, partite che si allungano, dieci numeri da ricordare.
 
 Si comincia quando il roster di armi di Nicholas è su `main`: tocca gli stessi file del tiro. Tre versioni, ognuna provata e pubblicata da sola:
 
-1. **Colpi veri e onda d'urto**
-2. **Crolli e corsie del Supermercato**
+1. **Colpi veri e onda d'urto**: fatta, v0.73
+2. **Crolli e corsie del Supermercato**: fatta, v0.77
 3. **Fuoco vivo, acqua e corrente**
 
 - File nuovi: `carte/materiali.gd`, `traiettoria.gd`, `urto.gd`, `crolli.gd`, `incendio.gd`, `corrente.gd`, `partita/partita_fisica.gd` per le anteprime, `tests/prova_fisica.gd`.
