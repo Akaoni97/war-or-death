@@ -197,7 +197,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 	var ev := battle.apply(a); cronaca.segna(a, ev); return ev
 
 # --- online: host autoritativo, conferme in coda, hash e snapshot ---
-func _rete() -> Node: return get_node_or_null("/root/ReteOnline")
+func _rete() -> Node: return get_node_or_null("/root/ReteOnline") if is_inside_tree() else null
 func _online() -> bool:
 	var rete := _rete(); return rete != null and rete.attivo and rete.avviata
 func _online_config() -> Dictionary:
@@ -225,10 +225,10 @@ func _online_collega() -> void:
 	var rete := _rete()
 	if rete == null: return
 	rete.valida = _online_valida
-	if not rete.conferma.is_connected(_online_conferma): rete.conferma.connect(_online_conferma)
-	if not rete.connessione_cambiata.is_connected(_online_connessione): rete.connessione_cambiata.connect(_online_connessione)
-	if not rete.snapshot_ricevuto.is_connected(_online_snapshot): rete.snapshot_ricevuto.connect(_online_snapshot)
-	if not rete.rifiuto.is_connected(_online_rifiuto): rete.rifiuto.connect(_online_rifiuto)
+	for filo: Array in [[rete.conferma, _online_conferma], [rete.connessione_cambiata, _online_connessione], [rete.snapshot_ricevuto, _online_snapshot], [rete.rifiuto, _online_rifiuto]]:
+		var da: Signal = filo[0]; var a: Callable = filo[1]
+		if not da.is_connected(a): da.connect(a); tree_exiting.connect(func() -> void: da.disconnect(a), CONNECT_ONE_SHOT)
+## Cambiando scena la vecchia vive ancora fino a fine fotogramma: per questo si stacca. Quello che arriva intanto lo legge dal registro la scena nuova.
 func _online_intercetta(a: Dictionary) -> bool:
 	if not _online() or _online_esegui or _online_replay: return false
 	busy = true; _refresh()
@@ -275,13 +275,14 @@ func _online_processa() -> void:
 		_online_esegui = false
 		_online_fatta(int(voce.seq)); cambiata = voce.azione.type == "scambia"
 	_online_in_corso = false
+	if not is_inside_tree(): return
 	if battle != null and not battle.is_over and _rete().connesso:
 		busy = false; var u := battle.get_unit(selected)
 		if _my_turn() and not cambiata and (u == null or not u.is_alive() or u.ap < 1): _select_next()   # chi ha ancora azioni resta scelto
 	_refresh()
 ## Fin qui i due computer hanno fatto le stesse mosse: si confrontano. Quella che fa cominciare il nemico si chiude prima delle sue.
 func _online_fatta(seq: int) -> void:
-	if seq <= _online_seq_fatta: return
+	if seq <= _online_seq_fatta or not is_inside_tree(): return
 	_online_seq_fatta = seq; _rete().registra_hash(seq, _online_hash())
 func _online_esegui_azione(a: Dictionary) -> void:
 	if str(a.get("type", "")) == "end_turn":
