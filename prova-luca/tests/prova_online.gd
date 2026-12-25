@@ -139,7 +139,7 @@ func _init() -> void:
 		await process_frame
 		rete.modo = "deathmatch"; rete.host = false; rete.giocatore = 1
 		rete.config = {"modo": "deathmatch", "mappa": "magazzino", "seme": 888, "primo": 0, "squadre": [Battle.SQUAD, Battle.SQUAD], "avversario": "swat", "sbloccate": []}
-		if musica != null: musica.pending = 1
+		if musica != null: musica.pending = 0
 		var dm: Node = load("res://partita/partita.tscn").instantiate()
 		root.add_child(dm)
 		await create_timer(0.5).timeout

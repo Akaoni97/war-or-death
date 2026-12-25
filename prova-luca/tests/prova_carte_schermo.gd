@@ -33,7 +33,7 @@ func _run() -> void:
 	g._select(1); await click(ctr(g.mano[0])); await click(cell(Vector2i(10, 6))); await calm(); ok("fumogeno lanciato", (b.board as TavolaCarte).fumo.size() == 9 and uguali()); g.rig.look(Vector3(10, 0, 8)); for i in 60: await process_frame
 	await snap("fumo")
 	# casse e medico: cassa, dardo, rianimazione
-	g.start(true); b = g.battle; b.units[0].cell = Vector2i(9, 9); b.units[1].cell = Vector2i(11, 9); b.units[2].cell = Vector2i(9, 6); b.units[2].hp = 2; b.units[3].cell = Vector2i(10, 9); b.units[3].hp = 0; b.units[3].scudo = 0; b.units[3].a_terra = 2; b._refresh_sight()
+	g.start(true); b = g.battle; b.trovabili.clear(); b.units[0].cell = Vector2i(9, 9); b.units[1].cell = Vector2i(11, 9); b.units[2].cell = Vector2i(9, 6); b.units[2].hp = 2; b.units[3].cell = Vector2i(10, 9); b.units[3].hp = 0; b.units[3].scudo = 0; b.units[3].a_terra = 2; b._refresh_sight()
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell); p.hp = b.units[p.unit_id].hp; p.rest(g.map.board)
 	g.scudi[3] = 0; g._show_side(true); g._select(0); g.rig.look(Vector3(10.5, 0, 8)); g.rig.dist = 20; for i in 60: await process_frame
 	ok("il corpo resta a terra", g.pieces[3].visible and uguali()); await move(cell(b.units[2].cell)); ok("anteprima: " + g.info.text, "DARDO" in g.info.text); await snap("medico")

@@ -206,7 +206,7 @@ func end_turn() -> void:
 ## CPU coop online: l'host la trasmette come intento confermato e aspetta
 ## che la coda locale l'abbia eseguita, poi sceglie la prossima.
 func _online_cpu(a: Dictionary) -> void:
-	_online_seq_cpu = _rete().ultimo_seq + 1
+	_online_fatta(_rete().ultimo_seq); _online_seq_cpu = _rete().ultimo_seq + 1
 	if not _rete().invia_intento_cpu(a):
 		_online_seq_cpu = -1; return
 	var voce: Dictionary = {}
@@ -218,8 +218,7 @@ func _online_cpu(a: Dictionary) -> void:
 		_online_esegui = true
 		await _online_esegui_azione(voce.azione)
 		_online_esegui = era
-		_online_seq_fatta = int(voce.seq)
-		_rete().registra_hash(_online_seq_fatta, _online_hash())
+		_online_fatta(int(voce.seq))
 	_online_seq_cpu = -1
 	_online_processa()
 

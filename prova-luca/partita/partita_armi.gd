@@ -37,12 +37,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 
 
-## Non costa azioni: chi le ha finite resta scelto.
+## Non costa azioni: chi le ha finite resta scelto (_act in partita.gd).
 func _cambia_arma() -> void:
 	if not _puo_cambiare(): return
-	_annulla(); in_uso = -1; sopprime = false; _scelta_aperta = false; var chi := selected; var g := game
-	await _act({type = "scambia", unit = chi})
-	if g == game and _my_turn() and selected != chi and battle.get_unit(chi).is_alive(): selected = chi; _refresh()
+	_annulla(); in_uso = -1; sopprime = false; _scelta_aperta = false; await _act({type = "scambia", unit = selected})
 
 
 # --- cosa si vede

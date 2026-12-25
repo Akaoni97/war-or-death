@@ -90,9 +90,9 @@ func _luce(q: float) -> void: _bagliore.visible = q > 0.01; _bagliore.material_o
 
 
 func _via() -> void:
+	if _petali.is_empty(): return
 	for p in _petali: p.get_parent().queue_free()
-	_petali.clear(); _anello.position.y = COLMO + 0.026
-	for n: Node in [_ruota, _bagliore]: if is_instance_valid(n): n.queue_free()
+	_petali.clear(); _ruota.queue_free(); _bagliore.queue_free(); _anello.position.y = COLMO + 0.026
 
 
 ## Il petalo verso chi la apre.

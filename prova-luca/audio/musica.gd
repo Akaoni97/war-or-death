@@ -188,7 +188,7 @@ func vai_online() -> void:
 	if rete == null: return
 	nomi = rete.nomi.duplicate()
 	if rete.config.has("mappa"): Mappa.imposta_scelta(str(rete.config.mappa))
-	pending = 1
+	pending = 1 if rete.modo == "coop" else 0   # in DeathMatch di la c'e una persona, non il computer
 	get_tree().change_scene_to_file("res://partita/partita_coop.tscn" if rete.modo == "coop" else "res://partita/partita.tscn")
 
 

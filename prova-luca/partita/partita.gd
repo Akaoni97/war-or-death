@@ -47,6 +47,7 @@ var _online_coda: Array = []
 var _online_in_corso := false
 var _online_esegui := false
 var _online_seq_fatta := 0
+var _online_ultima := 0   # l'ultima messa in coda
 var _online_replay := false
 var _online_seq_cpu := -1
 var _online_avviso := Label.new()
@@ -188,7 +189,7 @@ func _act(a: Dictionary) -> void:
 	if g != game: return
 	busy = false
 	if battle.is_over: _finish()
-	elif battle.get_unit(selected) != null and battle.get_unit(selected).ap < 1 and battle.current_team == viewer: _select_next()
+	elif a.get("type") != "scambia" and battle.get_unit(selected) != null and battle.get_unit(selected).ap < 1 and battle.current_team == viewer: _select_next()
 	_refresh()
 
 ## Ogni comando passa di qui: le regole rispondono, la cronaca segna.
@@ -234,11 +235,13 @@ func _online_intercetta(a: Dictionary) -> bool:
 	if not _rete().invia_intento(a):
 		busy = false; _refresh()
 	return true
+## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
+const ONLINE_AZIONI := ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "end_turn", "passa"]
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if battle == null or battle.is_over or not _online(): return false
 	var rete := _rete()
 	var tipo := str(a.get("type", ""))
-	if tipo not in ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "end_turn", "passa"]: return false
+	if tipo not in ONLINE_AZIONI: return false
 	if a.has("to") and not a.to is Vector2i: return false
 	if a.has("verso") and not a.verso is Vector2i: return false
 	if a.has("target") and (not a.target is int or a.target < 0 or a.target >= battle.units.size()): return false
@@ -246,21 +249,23 @@ func _online_valida(a: Dictionary, chi: int) -> bool:
 	if rete.modo == "coop":
 		if chi == 2: return battle.current_team == 1 and (tipo == "end_turn" or _online_unita_ok(a, 1))
 		if battle.current_team != 0 or chi != _online_tocca(): return false
-		return tipo == "passa" or _online_unita_ok(a, 0)
+		return _online_unita_ok(a, 0)
 	if chi < 0 or chi > 1 or battle.current_team != chi: return false
 	return tipo == "end_turn" or _online_unita_ok(a, chi)
 func _online_tocca() -> int: return 0 ## coop lo restringe
 func _online_unita_ok(a: Dictionary, team: int) -> bool:
 	if not a.has("unit") or not a.unit is int: return false
 	var u := battle.get_unit(a.unit)
-	return u != null and u.team == team and u.is_alive() and u.ap > 0
-func _online_conferma(seq: int, chi: int, azione: Dictionary) -> void:
-	if seq <= _online_seq_fatta: return
-	_online_coda.append({"seq": seq, "giocatore": chi, "azione": azione.duplicate(true)})
+	return u != null and u.team == team and u.is_alive() and (u.ap > 0 or a.type == "scambia")   # cambiare arma non costa azioni
+func _online_conferma(_seq: int, _chi: int, _azione: Dictionary) -> void: _online_accoda()
+## Dal registro, in ordine e senza buchi.
+func _online_accoda() -> void:
+	for voce in _rete().registro:
+		if int(voce.seq) > _online_ultima: _online_ultima = int(voce.seq); _online_coda.append(voce.duplicate(true))
 	_online_processa()
 func _online_processa() -> void:
 	if _online_in_corso: return
-	_online_in_corso = true
+	_online_in_corso = true; var cambiata := false
 	while not _online_coda.is_empty():
 		if int(_online_coda[0].seq) == _online_seq_cpu: break ## la esegue _online_cpu, dentro il turno CPU
 		var voce: Dictionary = _online_coda.pop_front()
@@ -268,21 +273,24 @@ func _online_processa() -> void:
 		busy = true; _online_esegui = true
 		await _online_esegui_azione(voce.azione)
 		_online_esegui = false
-		_online_seq_fatta = int(voce.seq)
-		_rete().registra_hash(_online_seq_fatta, _online_hash())
+		_online_fatta(int(voce.seq)); cambiata = voce.azione.type == "scambia"
 	_online_in_corso = false
 	if battle != null and not battle.is_over and _rete().connesso:
-		busy = false
-		if _my_turn(): _select_next()
+		busy = false; var u := battle.get_unit(selected)
+		if _my_turn() and not cambiata and (u == null or not u.is_alive() or u.ap < 1): _select_next()   # chi ha ancora azioni resta scelto
 	_refresh()
+## Fin qui i due computer hanno fatto le stesse mosse: si confrontano. Quella che fa cominciare il nemico si chiude prima delle sue.
+func _online_fatta(seq: int) -> void:
+	if seq <= _online_seq_fatta: return
+	_online_seq_fatta = seq; _rete().registra_hash(seq, _online_hash())
 func _online_esegui_azione(a: Dictionary) -> void:
 	if str(a.get("type", "")) == "end_turn":
 		await end_turn()
 	elif str(a.get("type", "")) == "passa":
-		await _online_passa()
+		await _online_passa(a)
 	else:
 		await _act(a)
-func _online_passa() -> void: pass ## coop lo esegue
+func _online_passa(_a: Dictionary) -> void: pass ## coop lo esegue
 func _online_hash() -> int:
 	if battle == null: return 0
 	var pezzi: Array[String] = [str(battle.current_team), str(battle.round_number), str(battle.winner)]
@@ -290,6 +298,7 @@ func _online_hash() -> int:
 		var x := u as UnitaCarte
 		pezzi.append("%d:%d:%d,%d:%d:%d:%d:%s:%d:%d:%d:%d:%d:%s" % [u.id, u.team, u.cell.x, u.cell.y, u.hp, u.ap, int(u.has_shot), ",".join(PackedStringArray(x.mano.map(func(c: int) -> String: return str(c)))) if x != null else "", x.scudo if x != null else 0, x.dardi if x != null else 0, x.sangue if x != null else 0, x.a_terra if x != null else 0, x.arma if x != null else 0, u.armamento])
 		if x != null and x.role == Unit.Role.GRENADIER: pezzi.append(str(x.colpi))
+		if x != null and x.altra != "": pezzi.append(x.altra + str(x.scambiato))
 		if x != null and (x.nascosto or x.comandato): pezzi.append("%d%d" % [int(x.nascosto), int(x.comandato)])
 	return ("|".join(pezzi)).hash()
 func _online_connessione(connesso: bool) -> void:
@@ -304,39 +313,32 @@ func _online_mostra_avviso(t: String) -> void:
 	_online_avviso.visible = t != ""
 func _online_snapshot(snap: Dictionary) -> void:
 	if not _online() or snap.is_empty(): return
-	var seq := int(snap.get("seq", 0))
-	if seq < _online_seq_fatta:
-		# Desync: si riparte dalla config e si rigioca il registro host.
-		var musica := get_node_or_null("/root/Musica")
+	var rete := _rete(); var musica := get_node_or_null("/root/Musica")
+	if int(snap.get("separati", 0)) > rete.rifatta_fino:   # i due computer non sono piu uguali: si rifa la partita da capo fin qui, in un attimo
+		if rete.rifatte >= 3: _online_mostra_avviso("Le due partite non sono piu uguali: conviene ricominciare."); return
+		rete.rifatte += 1; rete.rifatta_fino = rete.ultimo_seq
 		if musica != null: musica.vai_online()
 		return
-	for voce in snap.get("registro", []):
-		if int(voce.seq) > _online_seq_fatta:
-			_online_conferma(int(voce.seq), int(voce.giocatore), voce.azione)
+	_online_accoda()
+## Chi rientra, o chi ha caricato la mappa quando gli altri avevano gia mosso: le mosse fatte finora, senza guardarle.
 func _online_replay_registro() -> void:
-	var rete := _rete()
-	if rete == null or rete.ultimo_snapshot.is_empty(): return
-	var snap: Dictionary = rete.ultimo_snapshot
-	if int(snap.get("seq", 0)) <= _online_seq_fatta: return
+	var rifare: Array = _rete().registro.filter(func(v: Dictionary) -> bool: return int(v.seq) > _online_ultima)
+	if rifare.is_empty(): return
 	_online_replay = true; busy = true
-	for voce in snap.get("registro", []):
-		if int(voce.seq) <= _online_seq_fatta: continue
+	for voce in rifare:
 		var a: Dictionary = voce.azione
 		if str(a.get("type", "")) == "passa":
-			await _online_passa_rapido()
-		elif str(a.get("type", "")) == "end_turn":
-			_applica(a)
+			_online_passa_rapido(a)
 		else:
-			_applica(a)
-			_online_dopo_replay_azione(a)
-		_online_seq_fatta = int(voce.seq)
-	_online_replay = false
+			_online_rigioca(a)
+		_online_seq_fatta = int(voce.seq); _online_ultima = _online_seq_fatta
+	_online_replay = false; _rete().registra_hash(_online_seq_fatta, _online_hash())
 	_online_sincronizza_pedine()
 	busy = false; selected = -1; _show_side(true)
 	if _my_turn(): _select_next()
 	_refresh()
-func _online_passa_rapido() -> void: pass ## coop lo esegue
-func _online_dopo_replay_azione(_a: Dictionary) -> void: pass
+func _online_passa_rapido(_a: Dictionary) -> void: pass ## coop lo esegue
+func _online_rigioca(a: Dictionary) -> void: _applica(a)
 func _online_sincronizza_pedine() -> void:
 	for u in battle.units:
 		var p := pieces[u.id]

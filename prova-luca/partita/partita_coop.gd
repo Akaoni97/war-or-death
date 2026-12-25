@@ -34,21 +34,24 @@ func _online_tocca() -> int: return tocca
 func _online_tocca_a_me() -> bool:
 	var rete := _rete()
 	return rete == null or not rete.attivo or tocca == rete.giocatore
-func _online_passa() -> void: await _passa()
-func _online_passa_rapido() -> void:
-	fatti[in_campo if in_campo >= 0 else selected] = tocca
-	in_campo = -1; selected = -1; in_uso = -1
-	if not liberi().is_empty():
-		tocca = 1 - tocca; return
-	tocca = battle.round_number % 2; fatti.clear()
-	_applica({type = "end_turn"})
-func _online_dopo_replay_azione(a: Dictionary) -> void:
-	if a.has("unit"): in_campo = int(a.unit)
+## Uno alla volta: chi e gia in campo finisce, chi ha gia agito aspetta il round dopo.
+func _online_unita_ok(a: Dictionary, team: int) -> bool: return super(a, team) and (team != viewer or not fatti.has(a.unit) and in_campo in [-1, a.unit])
+func _online_passa(a: Dictionary) -> void: await _passa(a.unit)
+func _online_passa_rapido(a: Dictionary) -> void: if _fatto(a.unit): _applica({type = "end_turn"})
+## Rientro: le stesse mosse di _act, senza guardarle.
+func _online_rigioca(a: Dictionary) -> void:
+	var u := battle.get_unit(a.get("unit", -1)) as UnitaCarte
+	if u == null or u.team != viewer: super(a); return
+	var prima := [u.ap, u.mano.size()]; var era := in_campo; in_campo = u.id; super(a)
+	if not u.is_alive() or u.ap < 1: _online_passa_rapido(a)
+	elif prima == [u.ap, u.mano.size()]: in_campo = era
+## Anche di chi tocca devono saperlo tutti e due allo stesso modo.
+func _online_hash() -> int: return [super(), tocca, in_campo, fatti].hash()
 
 
 func _comincia(primo: int) -> void:
 	var g := game; await super(primo)
-	if g == game and not battle.is_over: _tocca_a()
+	if g == game and not battle.is_over and battle.current_team == viewer: _tocca_a()
 
 
 # --- a ruota
@@ -72,29 +75,38 @@ func _select_next() -> void:
 
 func _act(a: Dictionary) -> void:
 	var g := game; var u := battle.get_unit(a.unit) as UnitaCarte; var prima := [u.ap, u.mano.size()]; var era := in_campo
+	if u.team != viewer or _online() and not _online_esegui: await super(a); return   # online: le mosse del computer, e la mia finche non e confermata, non muovono il giro
 	in_campo = u.id; await super(a)
 	if g != game or battle.is_over: return
-	if not u.is_alive() or u.ap < 1: await _passa()
+	if not u.is_alive() or u.ap < 1: await _passa(u.id)
 	elif prima == [u.ap, u.mano.size()]: in_campo = era   # azione non valida: niente e cominciato
 
 
 ## PASSA (o Spazio): il soldato scelto ha finito, anche con azioni avanzate.
 func end_turn() -> void:
+	if _online_esegui and battle.current_team != viewer:   # online: ha finito il computer
+		var g := game; await super()
+		if g == game and not battle.is_over and not _rete().host: _tocca_a()
+		return
 	if not _my_turn(): return
 	if selected < 0 and in_campo < 0: _select_next(); return
 	_ag().suona("fine_turno")
 	if _online() and not _online_esegui and not _online_replay:
-		busy = true; _rete().invia_intento({type = "passa"}); return
-	await _passa()
+		busy = true; _rete().invia_intento({type = "passa", unit = in_campo if in_campo >= 0 else selected}); return   # l'altro computer non sa chi ho scelto io
+	await _passa(in_campo if in_campo >= 0 else selected)
 
 
-func _passa() -> void:
-	fatti[in_campo if in_campo >= 0 else selected] = tocca
-	in_campo = -1; selected = -1; in_uso = -1
-	if not liberi().is_empty(): tocca = 1 - tocca; _tocca_a(); _select_next(); _refresh(); return
-	var g := game; tocca = battle.round_number % 2; fatti.clear()
-	await super.end_turn()
-	if g == game and not battle.is_over: _tocca_a()
+func _passa(chi: int) -> void:
+	if not _fatto(chi): _tocca_a(); _select_next(); _refresh(); return
+	var g := game; await super.end_turn()
+	if g == game and not battle.is_over and battle.current_team == viewer: _tocca_a()
+
+
+## Vero = hanno agito tutti, tocca al computer.
+func _fatto(chi: int) -> bool:
+	fatti[chi] = tocca; in_campo = -1; selected = -1; in_uso = -1
+	if not liberi().is_empty(): tocca = 1 - tocca; return false
+	tocca = battle.round_number % 2; fatti.clear(); return true
 
 
 ## La cronaca segna anche quale dei due ha giocato: alla fine c'e la sfida.

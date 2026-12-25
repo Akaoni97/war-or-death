@@ -33,7 +33,7 @@ func _parti() -> Array: return ["LA TUA SQUADRA" if cpu != null else "SQUADRA BL
 
 func _comincia(primo: int) -> void:
 	var g := game; Inizio.applica(_b(), map.nome, primo); busy = false; selected = -1; _show_side(true)
-	if _online() and int(_rete().ultimo_snapshot.get("seq", 0)) > 0:
+	if _online() and not _rete().registro.is_empty():
 		busy = true; _refresh(); return ## rientro: rigioca il registro, niente CPU doppia
 	if primo == viewer: _avvisa("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _si_parte(); _refresh(); return
 	busy = true; _refresh()

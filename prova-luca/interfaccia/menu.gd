@@ -238,7 +238,7 @@ func _avvia_online() -> void:
 	rete.avvia_partita({
 		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
 		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online,
-		"sbloccate": sbloccate, "versione": Carte.VERSIONE,
+		"sbloccate": sbloccate, "trovabili": Carriera.trovabili(), "versione": Carte.VERSIONE,
 	})
 
 func _show_help() -> void:

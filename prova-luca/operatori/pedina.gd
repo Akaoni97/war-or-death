@@ -123,7 +123,7 @@ func lancia() -> void: _fai([[Scheletro.lancio(0), 0.24, 0.05], [Scheletro.lanci
 const AFFONDO := 0.30    # da accoltella() a quando la lama arriva
 func accoltella() -> void:
 	_fai([[Scheletro.affondo(0), 0.18, 0.03], [Scheletro.affondo(1), 0.09, 0.14], [Scheletro.affondo(0), 0.16, 0.0]])
-	var l := ossa.lama(); _gesto.finished.connect(l.queue_free); get_tree().create_timer(1.5).timeout.connect(func() -> void: if is_instance_valid(l): l.queue_free())
+	var l := ossa.lama(); _gesto.finished.connect(l.queue_free); l.create_tween().tween_callback(l.queue_free).set_delay(1.5)
 
 ## Un'altra arma del roster in mano.
 func prendi(quale: String) -> void:
