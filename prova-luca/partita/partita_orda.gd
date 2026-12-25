@@ -6,7 +6,7 @@ const TOSSICO := Color(0.62, 1.0, 0.30)
 const CAPO := PedinaMorto.CAPO
 const PARTI_VIA := ["ELMETTO SCIOLTO", "GUANTI SCIOLTI", "GIACCA SCIOLTA", "STIVALI SCIOLTI"]
 const NOMI_CAUSA := {"acido": "ACIDO", "scoppio": "SCOPPIO", "pallini": "PALLINI"}
-const LAMENTI := {Zombie.Tipo.CANE: "morti_cane_1", Zombie.Tipo.VEDOVA: "morti_vedova"}
+const LAMENTI := {Zombie.Tipo.CANE: "morti_cane_1", Zombie.Tipo.VEDOVA: "morti_vedova", Zombie.Tipo.BESTIONE: "grosso", Zombie.Tipo.GONFIO: "grosso", Zombie.Tipo.CORAZZATO: "grosso", Zombie.Tipo.MACELLAIO: "grosso"}
 var orda := OrdaVista.new()
 var avviso := AvvisoMorti.new()
 var _aspetta_scoppio := false      # un gonfio si sta gonfiando: il resto aspetta
@@ -76,7 +76,7 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 		"crawls": await _striscia(e, seen)
 		"risen": await _risorge(e)
 		"boss":
-			var z := _z().zombie(e.unit); avviso.entra(z); _suona("morti_capo", Vector3.INF, 3.0); rig.scossa(0.7); rig.look(Mappa.at(z.cell)); effetti.onda(Mappa.at(z.cell) + Vector3(0, 0.1, 0), CAPO, 3.6, 1.2); await _aspetta(2.6)
+			var z := _z().zombie(e.unit); avviso.entra(z); _suona("morti_capo", Vector3.INF, 3.0); rig.scossa(0.7); rig.look(Mappa.at(z.cell)); effetti.onda(Mappa.at(z.cell) + Vector3(0, 0.1, 0), PedinaMorto.ANELLO, 3.6, 1.2); await _aspetta(2.6)
 		_: await super(e, seen)
 
 
@@ -107,7 +107,7 @@ func _gancio(e: Dictionary) -> void:
 	_suona("morti_gancio", z.position, 2.0); var x := orda.catena(); var dir := (t.position - z.position).normalized(); var su := Vector3(0, 0.95, 0); var mano := z.position + dir * 0.45 + su; var da := t.position; var a := Mappa.at(e.to)
 	var tw := create_tween(); tw.tween_method(func(k: float) -> void: if is_instance_valid(x): orda.tendi(x, mano, mano.lerp(da + su, k), 0.12 * (1.0 - k)), 0.0, 1.0, 0.16); await tw.finished
 	if g != game: return
-	rig.scossa(0.4); sangue.colpo(t.position + su, dir, "leggera", 1.0, 0.4, true, _chi_vede(e.target)); _suona("zombie_morso", t.position, 0.0); _prende(e, dir); _pop(t.position + Vector3(0, 0.4, 0), "AGGANCIATO", CAPO); await _aspetta(0.22)
+	rig.scossa(0.4); sangue.colpo(t.position + su, dir, "leggera", 1.0, 0.4, true, _chi_vede(e.target)); _suona("morso", t.position, 0.0); _prende(e, dir); _pop(t.position + Vector3(0, 0.4, 0), "AGGANCIATO", CAPO); await _aspetta(0.22)
 	if g != game: return
 	t.cell = e.to; t.face(z.cell - e.to); tw = create_tween(); tw.tween_method(func(k: float) -> void:
 		t.position = da.lerp(a, k) + Vector3(0, 0.16 * sin(k * PI), 0)
@@ -136,7 +136,7 @@ func _bum(e: Dictionary) -> void:
 func _striscia(e: Dictionary, seen: bool) -> void:
 	var p := pieces[e.unit]; var z := pieces[e.nuovo] as PedinaMorto; _visti.erase(e.unit); z.position = Mappa.at(e.to); p.visible = false; z.visible = seen
 	if not seen: return
-	z.rialzati(p); orda.schizzo(z.position + Vector3(0, 0.3, 0)); _suona("taglio", z.position, 0.0); _suona("zombie_lamento", z.position, 0.0); _pop(z.position, "STRISCIA ANCORA", PedinaMorto.VIOLA); await _aspetta(0.7)
+	z.rialzati(p); orda.schizzo(z.position + Vector3(0, 0.3, 0)); _suona("taglio", z.position, 0.0); _suona("ringhio", z.position, 0.0); _pop(z.position, "STRISCIA ANCORA", PedinaMorto.VIOLA); await _aspetta(0.7)
 
 
 func _risorge(e: Dictionary) -> void:
@@ -145,11 +145,11 @@ func _risorge(e: Dictionary) -> void:
 	if g != game: return
 	var p := pieces[e.da]; var z := pieces[e.nuovo] as PedinaMorto; _visti.erase(e.da); z.position = Mappa.at(e.to); orda.richiamo(pieces[e.unit].position + Vector3(0, 1.2, 0), z.position); await _aspetta(0.45)
 	if g != game: return
-	p.visible = false; z.visible = true; z.rialzati(p); _suona("zombie_lamento", z.position, 1.0); _pop(z.position, "RICHIAMATO", CAPO); await _aspetta(0.5)
+	p.visible = false; z.visible = true; z.rialzati(p); _suona("ringhio", z.position, 1.0); _pop(z.position, "RICHIAMATO", CAPO); await _aspetta(0.5)
 
 
-func _voce_morso(e: Dictionary) -> String: return {pugno = "morti_pugno", mannaia = "morti_mannaia"}.get(e.get("modo", ""), "morti_cane_2" if _z().zombie(e.unit).tipo == Zombie.Tipo.CANE and _z().zombie(e.unit).era < 0 else "zombie_morso")
-func _lamento_di(p: Pedina) -> String: return LAMENTI.get((p as PedinaMorto).razza, "zombie_lamento") if not (p as PedinaMorto).infetto else "zombie_lamento"
+func _voce_morso(e: Dictionary) -> String: return {pugno = "morti_pugno", mannaia = "morti_mannaia"}.get(e.get("modo", ""), "morti_cane_2" if _z().zombie(e.unit).tipo == Zombie.Tipo.CANE and _z().zombie(e.unit).era < 0 else "morso")
+func _lamento_di(p: Pedina) -> String: return LAMENTI.get((p as PedinaMorto).razza, "lamento") if not (p as PedinaMorto).infetto else "lamento"
 
 
 func _causa(e: Dictionary) -> String:

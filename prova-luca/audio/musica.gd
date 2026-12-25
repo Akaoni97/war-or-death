@@ -170,18 +170,28 @@ func _save() -> void:
 	cfg.set_value("video", "schermo_intero", schermo_intero())
 	cfg.save(CFG)
 
+## Tutti i cambi di scena passano di qui. La vecchia si butta subito e intera: change_scene_to_file da solo la stacca
+## e la cancella piu tardi, e in mezzo un'azione a meta (await) riprendeva fuori dall'albero e dava SCRIPT ERROR.
+## Con il gioco lanciato da Godot il debugger si fermava li e la finestra restava bloccata.
+func cambia_scena(percorso: String) -> void: _cambia.call_deferred(percorso)
+
+func _cambia(percorso: String) -> void:
+	var vecchia := get_tree().current_scene
+	if vecchia != null: vecchia.free()
+	get_tree().change_scene_to_file(percorso)
+
 func vai_partita(vs_cpu: bool) -> void:
 	pending = 1 if vs_cpu else 0
-	get_tree().change_scene_to_file("res://partita/partita.tscn")
+	cambia_scena("res://partita/partita.tscn")
 
 func vai_coop(due: Array[String]) -> void:
 	nomi = due
 	pending = 1
-	get_tree().change_scene_to_file("res://partita/partita_coop.tscn")
+	cambia_scena("res://partita/partita_coop.tscn")
 
 func vai_zombie() -> void:
 	pending = 1
-	get_tree().change_scene_to_file("res://partita/partita_zombie.tscn")
+	cambia_scena("res://partita/partita_zombie.tscn")
 
 func vai_online() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
@@ -189,7 +199,7 @@ func vai_online() -> void:
 	nomi = rete.nomi.duplicate()
 	if rete.config.has("mappa"): Mappa.imposta_scelta(str(rete.config.mappa))
 	pending = 1 if rete.modo == "coop" else 0   # in DeathMatch di la c'e una persona, non il computer
-	get_tree().change_scene_to_file("res://partita/partita_coop.tscn" if rete.modo == "coop" else "res://partita/partita.tscn")
+	cambia_scena("res://partita/partita_coop.tscn" if rete.modo == "coop" else "res://partita/partita.tscn")
 
 
 func torna_menu() -> void:
@@ -197,4 +207,4 @@ func torna_menu() -> void:
 	if rete != null: rete.chiudi()
 	pending = -1
 	in_menu()
-	get_tree().change_scene_to_file("res://interfaccia/menu.tscn")
+	cambia_scena("res://interfaccia/menu.tscn")

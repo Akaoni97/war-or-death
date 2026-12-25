@@ -40,3 +40,4 @@ Un file nuovo va nella cartella della sua area, immagini e modelli compresi.
 - PC con grafica integrata, 60 FPS; HUD leggibile, oggetti riconoscibili e distanziati.
 - Asset esterni solo con ok di Nicholas o Luca e licenza verificata.
 - Testi, commenti e commit in italiano.
+- Niente immagini o suoni come testo dentro gli script: Godot ci spende gigabyte di memoria. Si cambia scena solo con `Musica.cambia_scena(...)`.

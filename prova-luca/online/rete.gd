@@ -870,13 +870,14 @@ func _nuovo_token() -> String:
 # --- UPnP: prova ad aprire la porta UDP sul router dell'host ---
 
 func _avvia_upnp() -> void:
+	if _thread_upnp != null: return   # stanza chiusa e riaperta di fretta: la ricerca gia partita vale anche per questa, la porta e la stessa
 	_thread_upnp = Thread.new()
 	_thread_upnp.start(_lavoro_upnp)
 
 
 func _lavoro_upnp() -> void:
 	var upnp := UPNP.new()
-	var esito := upnp.discover(2500)
+	var esito := upnp.discover(1000)   # cerca quattro volte: con 2500 chi chiudeva il gioco subito aspettava 9 secondi
 	if esito != UPNP.UPNP_RESULT_SUCCESS or upnp.get_gateway() == null or not upnp.get_gateway().is_valid_gateway():
 		call_deferred("_upnp_fallito")
 		return

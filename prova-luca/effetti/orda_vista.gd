@@ -1,34 +1,11 @@
 class_name OrdaVista
 extends Node3D
-## Quello che i morti nuovi lasciano in giro: il viola che li segna, l'acido, il getto, lo scoppio, la catena. Le regole stanno in BattagliaOrda.
+## Quello che i morti nuovi lasciano in giro: l'acido, il getto, lo scoppio, la catena. Le regole stanno in BattagliaOrda.
 
 const ACIDO := Color(0.48, 0.95, 0.16)
+const TERRA := Color(0.16, 0.13, 0.11)
 var _pozze := {}             # casella -> pozza
 var _bave: Array[Node] = []
-
-
-# --- il segno viola
-
-static var _bordi := {}
-## Un filo di luce sul bordo del corpo, sopra il materiale vero: si stacca dal pavimento anche nel buio.
-static func contorno(c: Color, forza: float) -> ShaderMaterial:
-	var k := "%s%.2f" % [c.to_html(), forza]
-	if not _bordi.has(k):
-		var s := Shader.new(); s.code = "shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled; uniform vec3 tinta; uniform float forza;
-void fragment() { float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.4); ALBEDO = tinta * (f * forza + 0.035); }"
-		var m := ShaderMaterial.new(); m.shader = s; m.set_shader_parameter("tinta", Vector3(c.r, c.g, c.b)); m.set_shader_parameter("forza", forza); _bordi[k] = m
-	return _bordi[k]
-
-
-## La luce per terra attorno alla pedana.
-static func alone(c: Color, raggio: float) -> MeshInstance3D:
-	var k := "a" + c.to_html()
-	if not _bordi.has(k):
-		var s := Shader.new(); s.code = "shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled; uniform vec3 tinta;
-void fragment() { float d = length(UV - 0.5) * 2.0; float a = smoothstep(1.0, 0.30, d); ALBEDO = tinta * a * a * (0.30 + 0.07 * sin(TIME * 2.6)); }"
-		var m := ShaderMaterial.new(); m.shader = s; m.set_shader_parameter("tinta", Vector3(c.r, c.g, c.b)); _bordi[k] = m
-	var q := QuadMesh.new(); q.size = Vector2.ONE * raggio * 2.0; q.orientation = PlaneMesh.FACE_Y
-	var x := MeshInstance3D.new(); x.mesh = q; x.material_override = _bordi[k]; x.position.y = -0.02; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return x
 
 
 # --- acido
@@ -102,10 +79,10 @@ func scoppio(pos: Vector3) -> void:
 func schizzo(pos: Vector3, forza := 1.0) -> void: _via(_spruzzo(pos, Vector3.UP, Color(0.20, 0.008, 0.015), 0.0, int(50 * forza), 0.6, Vector2(0.8, 3.0), 80.0, 0.06, true), 1.2)
 
 
-## La luce viola che sale da un cadavere richiamato.
+## Il cadavere richiamato si tira su: polvere e terra che gli cadono di dosso, un filo che gli corre incontro sul pavimento.
 func richiamo(da: Vector3, a: Vector3) -> void:
-	_lampo(a + Vector3(0, 0.4, 0), PedinaMorto.CAPO, 4.0, 2.8, 1.4); _via(_spruzzo(a + Vector3(0, 0.1, 0), Vector3.UP, PedinaMorto.CAPO, 2.2, 40, 0.9, Vector2(1.4, 3.4), 28.0, 0.05, true), 1.4)
-	var p := _spruzzo(da, (a - da).normalized(), PedinaMorto.CAPO, 2.4, 30, 0.45, Vector2(0.2, 0.9), 50.0, 0.055); p.gravity = Vector3.ZERO; var tw := p.create_tween(); tw.tween_property(p, "global_position", a + Vector3(0, 0.3, 0), 0.55); tw.tween_property(p, "emitting", false, 0.0); _via(p, 1.4)
+	_via(_spruzzo(a + Vector3(0, 0.1, 0), Vector3.UP, TERRA, 0.0, 60, 0.9, Vector2(0.8, 2.6), 45.0, 0.05, true), 1.4)
+	var p := _spruzzo(da + Vector3(0, 0.08, 0), Vector3.UP, TERRA, 0.0, 44, 0.45, Vector2(0.3, 1.1), 60.0, 0.045); var tw := p.create_tween(); tw.tween_property(p, "global_position", a + Vector3(0, 0.08, 0), 0.55); tw.tween_property(p, "emitting", false, 0.0); _via(p, 1.4)
 
 
 # --- la catena del macellaio
@@ -114,7 +91,7 @@ const MAGLIE := 34
 ## Un filo di maglie tra due punti. Si sposta con tendi(); chi la chiede la libera.
 func catena() -> MultiMeshInstance3D:
 	var t := TorusMesh.new(); t.inner_radius = 0.022; t.outer_radius = 0.045; t.rings = 10; t.ring_segments = 5; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = t; mm.instance_count = MAGLIE
-	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.36, 0.33, 0.34); m.metallic = 0.85; m.roughness = 0.38; m.emission_enabled = true; m.emission = Color(0.10, 0.02, 0.07); var x := MultiMeshInstance3D.new(); x.multimesh = mm; x.material_override = m; add_child(x)
+	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.36, 0.33, 0.34); m.metallic = 0.85; m.roughness = 0.38; m.emission_enabled = true; m.emission = Color(0.03, 0.03, 0.03); var x := MultiMeshInstance3D.new(); x.multimesh = mm; x.material_override = m; add_child(x)
 	var g := MeshInstance3D.new(); var u := TorusMesh.new(); u.inner_radius = 0.07; u.outer_radius = 0.115; u.rings = 14; u.ring_segments = 6; g.mesh = u; g.material_override = m; x.add_child(g); _bave.append(x); return x
 
 

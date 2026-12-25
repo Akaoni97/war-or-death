@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 25/12/2026 - per Nicholas, Kael e i loro Claude - da Luca (con Claude)
+A Luca il gioco si e inchiodato. Corretto nella v0.83, due regole da tenere:
+- **Mai immagini, suoni o altri dati come testo dentro uno script** (era `interfaccia/anteprime_mappa.gd`, 2 GB di memoria a ogni avvio): un file vero in una cartella. `tests/prova_blocchi.gd` ferma la build.
+- **Si cambia scena solo con `Musica.cambia_scena(percorso)`**, mai `change_scene_to_file` o `reload_current_scene`: altrimenti le azioni a meta continuano fuori dall'albero e danno SCRIPT ERROR.
+Ho cambiato poche righe in `audio/musica.gd`, `partita/partita.gd`, `online/rete.gd` e `carte/carte.gd`, che erano prenotati da `claude/armi` ma li non risultavano toccati.
+
 ## 22/12/2026 - per Nicholas - da Luca (con Claude)
 Si lavora come su Night Run. Ogni caricamento su `main` che cambia il gioco esce **da solo** nel launcher, se le prove passano: non serve piu caricare le build a mano. Nessuno approva il lavoro dell'altro, si cambia dopo quello che non piace.
 Le cose da scegliere insieme sono numerate in `SOSPESI.md`.
@@ -91,9 +97,8 @@ Dalla v0.72 la `config` della partita online porta anche `armi`, accanto a `squa
 - **Corretto un difetto gia pubblicato**: a fine partita la finestra di cio che si sblocca non rispondeva al mouse (cooperativa dalla v0.49, partita singola dalla v0.78). I click vanno per ordine nella scena, non per `z_index`, e `ui.move_child(cover, -1)` rimette lo sfondo per ultimo. Una finestra nuova sopra la partita chiama `move_to_front()` quando si apre; la prova col mouse vero e in `tests/prova_mosse.gd`.
 
 ## 25/12/2026 - per Luca, Kael e i loro Claude - da Nicholas (con Claude)
-**Dalla v0.83 le armi sbloccate si trovano anche nelle casse** (idea di Nicholas), e si apre un contenitore nuovo di metallo, la cassa armi. La cassa di legno resta solo riparo. Numeri in prova: voce 34 di `SOSPESI.md`.
+**Dalla v0.85 le armi sbloccate si trovano anche nelle casse** (idea di Nicholas), e si apre un contenitore nuovo di metallo, la cassa armi. La cassa di legno resta solo riparo. Numeri in prova: voce 34 di `SOSPESI.md`.
 - Mappa nuova o ritoccata: sulle caselle da aprire va `p_cassa_armi_m`; `p_cassa_m` e un riparo che si rompe e non si apre.
-- **Online: corretti difetti gia pubblicati**, trovati facendo giocare due copie vere del gioco. In DeathMatch si fermava tutto a fine primo turno (partiva un computer al posto dell'altra persona), in cooperativa al primo round, e i comandi di Cinofilo, Granatiere, Ombra e Comandante venivano rifiutati, come i colpi alla telecamera. Se due computer finiscono diversi, adesso si rimettono pari da soli. `PROTOCOLLO` in `online/rete.gd` e 8: la v0.82 e la v0.83 non si collegano.
+- **Online: corretti difetti gia pubblicati**, trovati facendo giocare due copie vere del gioco. In DeathMatch si fermava tutto a fine primo turno (partiva un computer al posto dell'altra persona), in cooperativa al primo round, e i comandi di Cinofilo, Granatiere, Ombra e Comandante venivano rifiutati, come i colpi alla telecamera. Se due computer finiscono diversi, adesso si rimettono pari da soli. `PROTOCOLLO` in `online/rete.gd` e 8: la v0.85 non si collega con quelle di prima.
 - **Comando nuovo per un operatore = va aggiunto anche a `ONLINE_AZIONI` in `partita/partita.gd`**: `tests/prova_online_due.gd` si ferma se manca. Quella prova dura mezzo minuto e gioca 60 mosse per modalita.
 - Per chi lavora agli zombie: `_rombo` in `partita_zombie.gd` ogni tanto scrive in console "Invalid polygon data" (visto una volta in `prova_ondate_scena`), quando il punto cade quasi sul piano della camera. A schermo non si vede niente. Il file e vostro, non l'ho toccato.
-- Nelle immagini della scelta mappa si vedono ancora le vecchie casse di legno. `interfaccia/anteprime_mappa.gd` adesso e occupato: le rifa chi passa di li dopo.

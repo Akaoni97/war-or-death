@@ -1,11 +1,12 @@
 class_name PedinaMorto
 extends PedinaZombie
-## I morti della v0.71 sul tavolo: undici razze, ognuna col suo corpo e il suo modo di muoversi, tutti segnati di viola.
+## I morti della v0.71 sul tavolo: undici razze, ognuna col suo corpo e il suo modo di muoversi, tutti col cerchiolino viola.
 ## Per chi c'e sopra (PedinaZombie) "tipo" resta l'andatura piu simile; quella vera e "razza". Modelli: strumenti/morti.py. Gli infetti sono quelli di prima.
 
 const T := Zombie.Tipo
 const VIOLA := Color(0.74, 0.36, 1.0)        # il colore dei morti: nessun operatore ce l'ha
-const CAPO := Color(1.0, 0.24, 0.78)         # i boss
+const ANELLO := Color(0.44, 0.20, 0.68)      # il cerchiolino a terra: spento, non fa luce
+const CAPO := Color(0.66, 0.26, 0.92)         # i boss
 const FILE := {T.VAGANTE: "vagante", T.CORRIDORE: "corridore", T.URLATORE: "urlatore", T.CANE: "cane", T.STRISCIANTE: "vagante", T.BESTIONE: "bestione", T.VOMITATORE: "vomitatore", T.GONFIO: "gonfio", T.CORAZZATO: "corazzato", T.MACELLAIO: "macellaio", T.VEDOVA: "vedova"}
 const ANDATURE := {T.CORRIDORE: T.CORRIDORE, T.CANE: T.CORRIDORE, T.URLATORE: T.URLATORE, T.VEDOVA: T.URLATORE}
 const GRANDE := {T.VAGANTE: 1.03, T.CORRIDORE: 0.97, T.URLATORE: 1.0, T.CANE: 1.06, T.STRISCIANTE: 1.0, T.BESTIONE: 1.24, T.VOMITATORE: 1.02, T.GONFIO: 1.10, T.CORAZZATO: 1.05, T.MACELLAIO: 1.30, T.VEDOVA: 1.16}
@@ -17,7 +18,6 @@ const VOMITO := 0.44     # da vomita() a quando esce
 const GANCIO := 0.34     # da aggancia() a quando la catena parte
 const EVOCA := 0.95      # da evoca() a quando i corpi si muovono
 var razza := Zombie.Tipo.VAGANTE
-var alone: MeshInstance3D
 
 
 static func sguardo(r: Zombie.Tipo) -> Color: return SGUARDI.get(r, Color(0.90, 0.55, 1.0))
@@ -40,15 +40,13 @@ func setup(u: Unit, mat: Material, _col: Color) -> void:
 		elif razza == T.STRISCIANTE: _pose.kneel = _pose.ready; _taglia_in_due()
 		_ora = _pose.ready; _a = _ora; _da = _ora; ossa.applica(_ora)
 		face([Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)][unit_id % 4]); _yaw = _yaw_meta; _orienta(); set_process(false)
-	_segna(col, z.boss())
+	_segna(z.boss())
 
 
-## Il viola: pedana scura, anello acceso, luce per terra e un filo di luce sul bordo del corpo.
-func _segna(col: Color, capo: bool) -> void:
-	var r := 0.43 if capo else 0.375; var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r + 0.03; c.height = 0.05; c.radial_segments = 32; _base.mesh = c; _base.position.y = 0.025
-	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(col.r * 0.20, col.g * 0.13, col.b * 0.24); bm.roughness = 0.9; bm.emission_enabled = true; bm.emission = Color(col.r * 0.16, col.g * 0.08, col.b * 0.20); _base.material_override = bm
-	var t := TorusMesh.new(); t.inner_radius = r; t.outer_radius = r + (0.065 if capo else 0.05); t.rings = 36; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.035; ring.scale.y = 0.7; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 0.9)
-	alone = OrdaVista.alone(col, 1.15 if capo else 0.85); ring.add_child(alone); fig.material_overlay = OrdaVista.contorno(col, 1.25 if capo else 0.95)
+## Chi e un morto lo dicono il cerchiolino viola e lo stemma sul nome. Niente pedana e niente luci: i piedi stanno sul pavimento (Luca, 25/12/2026).
+func _segna(capo: bool) -> void:
+	_base.mesh = null; fig.position.y = 0.012; var r := 0.40 if capo else 0.32
+	var t := TorusMesh.new(); t.inner_radius = r; t.outer_radius = r + (0.035 if capo else 0.024); t.rings = 36; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.5; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(ANELLO, 1.0)
 
 
 ## Gli restano il busto e quello che si trascina dietro.
