@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 33
+Ultimo numero usato: 35
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -33,4 +33,4 @@ Ultimo numero usato: 33
 32. [operatori] Cane, lanciagranate, sparizione e ordini anche nella Sopravvivenza zombie? Oggi li i quattro nuovi combattono come soldati comuni. - (Luca)
 33. [operatori] Ombra e Comandante: vanno bene i numeri? Sparire costa 1 azione e dura fino al suo turno dopo, coltello +1; l'ordine da 1 azione entro 3 caselle, una volta per turno. - in prova dalla v0.80, `carte/ombra.gd` e `carte/comando.gd` (Luca)
 34. [regole] Armi nelle casse (v0.85, idea di Nicholas), in prova: vanno bene i numeri scelti da Claude? Una cassa armi su tre dà un'arma sbloccata, due armi a testa al massimo, N le scambia gratis una volta a turno, le trova anche il nemico. - `prova-luca/carte/battaglia_armi.gd` (Nicholas e Luca, dopo averci giocato)
-35. [mappe] Chi comincia, due mappe da pareggiare (misurate il 25/12 col computer): al Supermercato vince il 69% delle volte, perché la correzione della v0.49 (una sola azione a testa nel primo turno) oggi è troppa, e senza scenderebbe al 26%; all'Ospedale vince il 39%. Le altre quattro vanno bene. Le pareggiamo? - `prova-luca/carte/inizio.gd` (Nicholas e Luca)
+35. [mappe] Chi comincia, due mappe da pareggiare (computer contro computer, 25/12): al Supermercato vince il 66% delle volte (200 partite), all'Ospedale il 39%. Le altre quattro vanno bene. Proposta pronta: su queste due il primo turno è corto per tutte e due le squadre, una sola azione a soldato. Provata: Supermercato 46% (200 partite), Ospedale 44% (100). Al Supermercato oggi parte piano solo chi comincia. La mettiamo? - `prova-luca/carte/inizio.gd` (Nicholas e Luca)
