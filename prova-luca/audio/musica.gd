@@ -5,6 +5,9 @@ extends Node
 ## Magazzino "Before the First Shell Falls"; Favela "Siege of the Hilltop";
 ## Uffici "Unattended Terminal"; Supermercato "Lights Off at Aisle Nine".
 ## Trincee e Ospedale non hanno ancora una canzone assegnata: fallback Magazzino.
+## Sopravvivenza Zombie (Nicholas, 25/12/2026): due canzoni sue che girano
+## alternate, "Under the Weight of Concrete" e "Cold Steel Corridors", con
+## fade incrociato a fine brano invece del loop sulla stessa.
 const CANZONE_MENU := "res://audio/Before_the_Iron_Gates.mp3"
 const TRACK := CANZONE_MENU
 const CANZONE_MAGAZZINO := "res://audio/Before_the_First_Shell_Falls.mp3"
@@ -20,6 +23,11 @@ const TITOLI_MAPPA := {
 	"uffici": "Unattended Terminal",
 	"supermercato": "Lights Off at Aisle Nine",
 }
+const CANZONI_ZOMBIE := [
+	"res://audio/Under_the_Weight_of_Concrete.mp3",
+	"res://audio/Cold_Steel_Corridors.mp3",
+]
+const TITOLI_ZOMBIE := ["Under the Weight of Concrete", "Cold Steel Corridors"]
 const GAIN_MENU := -6.0 ## rispetto al volume scelto nelle opzioni
 const GAIN_PARTITA := -14.0 ## bassa: sopra devono stare spari, passi e voci
 const CFG := "user://opzioni.cfg"
@@ -30,6 +38,8 @@ var muto := false
 var pending := -1 ## -1 nessuna, 1 vs CPU, 0 due giocatori (dal menu alla partita)
 var nomi: Array[String] = [] ## i due giocatori della cooperativa
 var mappa_corrente := ""
+var modalita_zombie := false ## la prossima partita e Sopravvivenza Zombie
+var _zombie_indice := 0 ## quale delle due canzoni Zombie sta girando
 var canzone_partita_corrente := ""
 var _gain := -40.0 ## guadagno menu in dB sopra il volume scelto
 var _gain_partita := -40.0 ## guadagno canzone mappa attiva
@@ -61,16 +71,17 @@ func _ready() -> void:
 	for p in [player, player_partita, _player_partita_alt]:
 		p.bus = "Musica"
 		add_child(p)
+		p.finished.connect(_canzone_finita.bind(p))
 	_apply()
 	if player.stream: player.play()
 	in_menu(2.5) ## fade-in dolce all'avvio
 
-func _carica_loop(path: String) -> AudioStream:
+func _carica_loop(path: String, loop := true) -> AudioStream:
 	if not ResourceLoader.exists(path):
 		push_warning("Musica: file non ancora in repo: " + path)
 		return null
 	var stream: AudioStream = load(path).duplicate()
-	if stream is AudioStreamMP3: stream.loop = true
+	if stream is AudioStreamMP3: stream.loop = loop
 	return stream
 
 func _apply() -> void:
@@ -102,6 +113,7 @@ func _fade_partita_alt(to_db: float, seconds: float) -> Tween:
 ## Menu, scelte pre-partita e fine partita: Iron Gates piena rispetto al
 ## volume scelto, canzone mappa sfuma via. Il menu riprende da dov'era.
 func in_menu(seconds := 1.2) -> void:
+	modalita_zombie = false
 	if player.stream and not player.playing: player.play()
 	player.stream_paused = false
 	_fade_menu(GAIN_MENU, seconds)
@@ -117,6 +129,9 @@ func in_menu(seconds := 1.2) -> void:
 func in_partita(seconds := 1.5) -> void:
 	mappa_corrente = Mappa.scelta()
 	var path := canzone_per_mappa(mappa_corrente)
+	if modalita_zombie:
+		## Zombie: le due canzoni di Nicholas girano alternate, non la mappa.
+		path = str(CANZONI_ZOMBIE[_zombie_indice % CANZONI_ZOMBIE.size()])
 	if not ResourceLoader.exists(path): path = CANZONE_MAGAZZINO ## mp3 non ancora caricati
 	var t := _fade_menu(-40.0, seconds)
 	t.tween_callback(func() -> void: player.stream_paused = true)
@@ -137,13 +152,20 @@ func in_partita(seconds := 1.5) -> void:
 	if _tween_partita: _tween_partita.kill()
 	if _tween_partita_alt: _tween_partita_alt.kill()
 	canzone_partita_corrente = path
-	player_partita.stream = _carica_loop(path)
+	player_partita.stream = _carica_loop(path, not modalita_zombie)
 	player_partita.stream_paused = false
 	_apply()
 	if player_partita.stream: player_partita.play()
 	_fade_partita(GAIN_PARTITA, seconds)
 	var alt := _player_partita_alt
 	_fade_partita_alt(-40.0, seconds).tween_callback(func() -> void: alt.stream_paused = true)
+
+## Fine brano Zombie: entra l'altra canzone col fade incrociato, in rotazione.
+## Le canzoni mappa e menu hanno loop=true e non arrivano mai qui.
+func _canzone_finita(p: AudioStreamPlayer) -> void:
+	if not modalita_zombie or p != player_partita: return
+	_zombie_indice = (_zombie_indice + 1) % CANZONI_ZOMBIE.size()
+	in_partita(2.5)
 
 func set_volume(v: float) -> void:
 	volume = clampf(v, 0.0, 1.0)
@@ -181,19 +203,23 @@ func _cambia(percorso: String) -> void:
 	get_tree().change_scene_to_file(percorso)
 
 func vai_partita(vs_cpu: bool) -> void:
+	modalita_zombie = false
 	pending = 1 if vs_cpu else 0
 	cambia_scena("res://partita/partita.tscn")
 
 func vai_coop(due: Array[String]) -> void:
+	modalita_zombie = false
 	nomi = due
 	pending = 1
 	cambia_scena("res://partita/partita_coop.tscn")
 
 func vai_zombie() -> void:
+	modalita_zombie = true
 	pending = 1
 	cambia_scena("res://partita/partita_zombie.tscn")
 
 func vai_online() -> void:
+	modalita_zombie = false
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete == null: return
 	nomi = rete.nomi.duplicate()

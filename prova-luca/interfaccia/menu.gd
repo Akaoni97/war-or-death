@@ -355,7 +355,7 @@ func _show_credits() -> void:
 	_open_panel("CREDITI", "crediti", "Chi ha fatto il gioco")
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
-	_body_text("Musica menu: “Before the Iron Gates”\nCanzone di Nicholas.")
+	_body_text("Musica menu: “Before the Iron Gates”\nSopravvivenza Zombie: “Under the Weight of Concrete” e “Cold Steel Corridors”, in rotazione.\nCanzoni di Nicholas.")
 	for t in CreditiAudio.testi(): _body_text(t)
 	_body_text("Fatto con Godot. Obiettivo: Steam.")
 
