@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Colpo decisivo**: la camera segue il corpo quando il colpo lo butta indietro. In `prova-luca/`: `effetti/colpo_decisivo.gd`, `tests/prova_finale.gd`. Alla fine `VERSIONI.md` e il numero in `carte/carte.gd` | `claude/armi` | in corso | Lavoro di pochi minuti, nessun altro file |
 
 ## Decisioni prese
 
