@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 00:39 - Relay online senza port forwarding, pronto da accendere (v0.70)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: branch `kael/online-relay` (release automatica da main se le prove passano)
+- **Cosa e cambiato**: online pronto senza toccare il router. Server relay nuovo in `relay/` (Node zero dipendenze, Dockerfile, Render/Fly): codice stanza di 6 caratteri, entrambi collegati in uscita via wss, host autoritativo invariato (ospite intenti, host valida e conferma), ruolo mittente marcato dal relay, token rientro hashato, rate limit, stanze scadute pulite. Nel gioco `prova-luca/online/relay_client.gd` + doppio trasporto in `rete.gd`: con relay attivo l'host apre ENet e relay, mostra il codice di 6 caratteri e COPIA copia relay+diretto insieme; chi incolla prova ENet diretto 4 secondi poi passa da solo al relay, chi detta solo i 6 caratteri va dritto al relay. Rientro automatico con token e snapshot (messaggi lunghi spezzati sotto i 64 KB del relay). Stanza UI aggiornata (codice 6, nota relay). **`RELAY_URL` resta vuoto**: relay disattivato e online diretto identico a prima finche Nicholas sceglie l'hosting (Render gratis consigliato, passi in `relay/README.md`); nessuna iscrizione/spesa fatta.
+- **File/aree**: nuovi `relay/server.mjs`, `relay/prova_relay.mjs`, `relay/Dockerfile`, `relay/render.yaml`, `relay/fly.toml`, `relay/README.md`, `prova-luca/online/relay_client.gd`, `prova-luca/tests/prova_relay.gd`; modifiche `prova-luca/online/rete.gd`, `stanza.gd`, versione v0.70 in `VERSIONI.md`/`carte/carte.gd`.
+- **Test**: `node relay/prova_relay.mjs` 14/14 OK; Godot `prova_relay` OK (server locale vero, due istanze, codice 6, fallback diretto morto->relay, pronti/avvia/intenti, snapshot 90 KB spezzato e ricomposto, caduta+rientro token, solo codice 6); `prova_online` OK invariata.
+- **Da provare**: MANUAL TEST REQUIRED dopo deploy: Nicholas crea account Render, deploy `relay/`, si valorizza `RELAY_URL`, poi prova Nicholas/Luca da due case (codice 6, fallback, rientro). Risveglio Render Free ~1 min alla prima stanza.
+- **Note/rischi**: senza deploy il relay non e live e non va promesso come attivo. Lockstep come prima: non e anti-cheat da memoria.
+
 ### 2026-12-24 22:45 - Zombie: vetri, ferite e armi trovate (v0.69)
 - **Chi**: Claude per Luca (mano libera sui dettagli, idea sua).
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`, unito su `main`.

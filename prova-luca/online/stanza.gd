@@ -69,12 +69,13 @@ func _ready() -> void:
 	_codice_mio.editable = false
 	_codice_mio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_copia = _bottone("COPIA", fila_codice, func() -> void:
-		DisplayServer.clipboard_set(_codice_mio.text)
-		_stato.text = "Codice copiato: mandalo al compagno.")
+		var da_copiare: String = rete.codice_copia if rete != null and rete.codice_copia != "" else _codice_mio.text
+		DisplayServer.clipboard_set(da_copiare)
+		_stato.text = "Codice copiato: mandalo al compagno. Il gioco prova diretto, poi relay da solo." if rete != null and rete.codice_relay != "" else "Codice copiato: mandalo al compagno.")
 	_btn_copia.custom_minimum_size.x = 120
 	_btn_copia.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_etichetta_ricevuto = _label("CODICE RICEVUTO", 14, KHAKI, v)
-	_codice = _campo(v, "XXXX-XXXX-XXXX")
+	_codice = _campo(v, "XXXXXX (relay) o codice copiato")
 	_giocatori = _label("In attesa...", 19, CHIARO, v)
 	_stato = _label("", 16, KHAKI, v)
 	_stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -85,7 +86,8 @@ func _ready() -> void:
 	_btn_pronto = _bottone("PRONTO", fila2, _pronto)
 	_btn_avvia = _bottone("AVVIA PARTITA ▸", fila2, func() -> void: avvia_richiesta.emit())
 	_bottone("← CHIUDI", v, _chiudi)
-	_label("Da case diverse l'host prova UPnP. Se il router/CGNAT blocca UDP %d, serve port-forward o relay futuro." % ReteWar.PORTA, 13, Color(KHAKI, 0.75), v).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var nota := "Relay attivo: codice di 6 caratteri, niente port forwarding. COPIA include anche la strada diretta: il gioco la prova 4 secondi, poi passa al relay da solo." if ReteWar.RELAY_URL != "" else "Relay pronto ma non ancora attivo (manca l'hosting): per ora codice diretto con UPnP, o port-forward UDP %d se il router/CGNAT blocca." % ReteWar.PORTA
+	_label(nota, 13, Color(KHAKI, 0.75), v).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if rete != null:
 		rete.stato.connect(func(_t: String) -> void: _aggiorna())
 		rete.stanza_aggiornata.connect(_aggiorna)
@@ -150,6 +152,7 @@ func _aggiorna() -> void:
 		_btn_avvia.disabled = true
 		return
 	_codice_mio.text = rete.codice_invito
+	_etichetta_mio.text = "CODICE RELAY DA MANDARE (6 CARATTERI)" if rete.codice_relay != "" else "CODICE DA MANDARE AL COMPAGNO"
 	var a: String = rete.nomi[0] if rete.nomi[0] != "" else "in attesa"
 	var b: String = rete.nomi[1] if rete.nomi[1] != "" else "in attesa"
 	_giocatori.text = "1  %s  %s\n2  %s  %s" % [a, "● PRONTO" if rete.pronto_giocatore(0) else "○", b, "● PRONTO" if rete.pronto_giocatore(1) else "○"]

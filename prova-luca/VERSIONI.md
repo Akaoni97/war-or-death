@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.70 - 25/12/2026 - Relay online pronto
+
+- **Online senza port forwarding**: server relay nel repo e client collegato.
+- **Codice stanza di 6 caratteri** quando il relay sara attivo; COPIA include la strada diretta e il gioco prova ENet 4 secondi, poi passa al relay da solo.
+- **Per accenderlo** manca solo l'hosting scelto da Nicholas (Render gratis consigliato, istruzioni in `relay/README.md`): finche `RELAY_URL` e vuoto resta l'online diretto di prima.
+
 ## v0.69 - 24/12/2026 - Zombie: vetri, ferite e armi trovate
 
 - **Vetrine**: si rompono (X), si tolgono le schegge col fucile (X), si scavalca (Z). Di fretta ti tagli le braccia. E da lì entrano anche loro.

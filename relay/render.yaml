@@ -1,0 +1,11 @@
+# Esempio Render (Blueprint): web service Docker, piano free o starter.
+services:
+  - type: web
+    name: war-or-death-relay
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
