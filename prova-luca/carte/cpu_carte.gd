@@ -56,9 +56,9 @@ func _rifornimento(b: BattagliaCarte) -> Dictionary:
 func _tiro(b: Battle, u: Unit, f: Unit) -> Dictionary: return (b as BattagliaCarte).tiro_noto(u, f)
 
 
-func _shot(danno: int, f: Unit) -> float:
+func _shot(danno: int, f: Unit, mira := Battle.HIT_CHANCE) -> float:
 	var x := f as UnitaCarte
-	return Battle.HIT_CHANCE / 100.0 * (danno + (3.0 if danno >= x.hp + x.scudo else 0.0)) + (x.max_hp - x.hp) * 0.15
+	return mira / 100.0 * (danno + (3.0 if danno >= x.hp + x.scudo else 0.0)) + (x.max_hp - x.hp) * 0.15
 
 
 func _carta(b: BattagliaCarte) -> Dictionary:
@@ -73,7 +73,7 @@ func _carta(b: BattagliaCarte) -> Dictionary:
 			var dove := Vector2i(-1, -1)
 			match id:
 				Carte.Id.MIRA: if u.ap >= 2 and not tiri.is_empty(): dove = u.cell
-				Carte.Id.PERFORANTE: if u.ap >= 2 and not tiri.is_empty() and tiri.all(func(p: Dictionary) -> bool: return p.damage == 1): dove = u.cell
+				Carte.Id.PERFORANTE: if u.ap >= 2 and not tiri.is_empty() and tiri.all(func(p: Dictionary) -> bool: return p.damage < u.imbracciata().danno): dove = u.cell
 				Carte.Id.SCATTO: if nemici.is_empty() and u.ap >= 2: dove = u.cell
 				Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: if minacciato and u.has_shot: dove = u.cell
 				Carte.Id.KIT: for x: UnitaCarte in b.living(team): if x.cell in ok and x.max_hp - x.hp >= Carte.KIT_VITA: dove = x.cell

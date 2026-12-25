@@ -1,7 +1,7 @@
 class_name SelezioneSquadra
 extends ColorRect
 ## Prima della partita: in alto la squadra, sotto la libreria degli operatori (Luca, 23/12/2026).
-## Sotto ogni operatore scelto: in cosa e esperto e un riquadro con le sue specialita.
+## Sotto ogni operatore scelto: in cosa e esperto, un riquadro con le sue specialita e la sua arma. Click sull'arma = ARMERIA (scelta_arma.gd).
 ## Click su un operatore = entra nel primo posto libero; click su chi e gia in squadra = esce. Si parte a squadra piena.
 
 signal pronta
@@ -12,16 +12,21 @@ const CASELLE := 20            # la griglia mostra almeno questi posti: quelli v
 const GRANDE := Vector2(138, 195)     # l'immagine di chi e in squadra
 const POSTO := Vector2(244, 334)      # immagine, didascalia e riquadro
 const PICCOLA := Vector2(94, 133)
+const ARMA := Vector2(244, 94)        # la striscia con l'arma
 
 var squadra: Array = []        # per posto: ruolo, o -1 se vuoto
 var posti: Array[Button] = []
 var griglia: Array[Button] = []
+var armi: Array[Button] = []   # sotto ogni posto, l'arma di chi c'e
+var armeria := SceltaArma.new()
 var inizia := Button.new()
 var btn_indietro := Button.new()
 var _modo := Label.new()
 var _nome := Label.new()
 var _testo := Label.new()
 var _guarda := -1              # ruolo sotto il mouse
+var _con_armi := true          # nella sopravvivenza zombie ognuno ha la sua di serie
+var _scorri := ScrollContainer.new()
 
 
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
@@ -37,10 +42,11 @@ func _ready() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); centro.add_child(v)
 	_riga(v, Label.new(), "SCEGLI LA SQUADRA", 34, Stile.ORO, true); _riga(v, _modo, "", 17, Stile.GRIGIO)
 	var su := HBoxContainer.new(); su.alignment = BoxContainer.ALIGNMENT_CENTER; su.add_theme_constant_override("separation", 14); v.add_child(su)
-	for i in Battle.IN_SQUADRA: posti.append(_casella(su, POSTO, _disegna_posto.bind(i), _togli.bind(i), func() -> int: return squadra[i] if i < squadra.size() else -1))
+	for i in Battle.IN_SQUADRA:
+		var chi := func() -> int: return squadra[i] if i < squadra.size() else -1
+		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 6); su.add_child(col); posti.append(_casella(col, POSTO, _disegna_posto.bind(i), _togli.bind(i), chi)); armi.append(_casella(col, ARMA, _disegna_arma.bind(i), _apri_armi.bind(i), chi))
 	_riga(v, _nome, "", 20, Stile.CHIARO, true); _riga(v, _testo, "", 17, Stile.GRIGIO)
-	var scorri := ScrollContainer.new(); scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scorri.follow_focus = true; scorri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(scorri)
-	scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, 2 * (PICCOLA.y + 10) + 4)
+	var scorri := _scorri; scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scorri.follow_focus = true; scorri.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(scorri)
 	var g := GridContainer.new(); g.columns = COLONNE; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); scorri.add_child(g)
 	for i in maxi(CASELLE, ceili(Libreria.ELENCO.size() / float(COLONNE)) * COLONNE):
 		var pieno := i < Libreria.ELENCO.size(); var b := _casella(g, PICCOLA, _disegna_libreria.bind(i), _scegli.bind(i), func() -> int: return Libreria.ELENCO[i].ruolo if pieno else -1)
@@ -50,6 +56,7 @@ func _ready() -> void:
 	for x in [[btn_indietro, "INDIETRO", _indietro, 240], [inizia, "INIZIA", _via, 420]]:
 		var b: Button = x[0]; b.text = x[1]; b.custom_minimum_size = Vector2(x[3], 54); b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 22); b.pressed.connect(x[2]); giu.add_child(b)
 		b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), Stile.ORO))
+	add_child(armeria); armeria.chiusa.connect(func() -> void: _mostra(-1); armi[maxi(0, squadra.find(armeria.ruolo))].grab_focus())
 
 
 func _riga(v: Node, l: Label, t: String, corpo: int, c: Color, titolo := false) -> void:
@@ -70,8 +77,11 @@ func _casella(su: Node, mis: Vector2, disegna: Callable, premi: Callable, ruolo:
 
 # --- scelta
 
-func apri(modo: String) -> void:
-	_modo.text = modo; squadra = Libreria.ricorda(); visible = true; _mostra(-1); inizia.grab_focus()
+## con_armi: false dove il roster non si usa. La libreria allora mostra due file, altrimenti una e il resto scorre.
+func apri(modo: String, con_armi := true) -> void:
+	_con_armi = con_armi; for b in armi: b.visible = con_armi
+	_scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, (1 if con_armi else 2) * (PICCOLA.y + 10) + 4)
+	_modo.text = modo; squadra = Libreria.ricorda(); Libreria.ricorda_armi(); visible = true; _mostra(-1); inizia.grab_focus()
 
 
 func piena() -> bool: return Libreria.valida(squadra)
@@ -94,6 +104,12 @@ func _togli(posto: int) -> void:
 	_mostra(-1)
 
 
+func _apri_armi(posto: int) -> void:
+	if posto >= squadra.size() or squadra[posto] < 0: return
+	if _ag(): _ag().ui_click()
+	armeria.apri(squadra[posto])
+
+
 func _via() -> void:
 	if not piena(): return
 	if _ag(): _ag().ui_click()
@@ -106,7 +122,7 @@ func _indietro() -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if visible and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE: _indietro(); get_viewport().set_input_as_handled()
+	if visible and not armeria.visible and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE: _indietro(); get_viewport().set_input_as_handled()
 
 
 # --- disegno
@@ -114,11 +130,14 @@ func _input(ev: InputEvent) -> void:
 func _mostra(ruolo: int) -> void:
 	_guarda = ruolo; var mancano := squadra.count(-1); inizia.disabled = not piena(); _testo.add_theme_color_override("font_color", Stile.GRIGIO)
 	if ruolo >= 0:
-		var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0)
-		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo], Unit.REACH[ruolo]]; _testo.text = Libreria.voce(ruolo).fa
+		var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0); var a := _arma(ruolo)
+		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo] + a.passo, a.gittata]; _testo.text = Libreria.voce(ruolo).fa
 	else:
-		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo."
-	for b in posti + griglia: b.queue_redraw()
+		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Click sull'arma per cambiarla." if _con_armi else "")
+	for b in posti + griglia + armi: b.queue_redraw()
+
+
+func _arma(ruolo: int) -> Dictionary: return Armeria.arma(Libreria.armi.get(ruolo, "") if _con_armi else "", ruolo)
 
 
 func _dati(ruolo: int, b: Button, numero: String) -> Dictionary:
@@ -142,6 +161,17 @@ func _disegna_posto(i: int) -> void:
 		var testo := "    ".join(riga.map(func(v: Array) -> String: return v[0])); var px := x - Stile.largo(Stile.PIANO, testo, 14) / 2
 		for v in riga: Stile.scrivi(b, Stile.PIANO, v[0], Vector2(px, y), 14, Stile.CHIARO if v[1] == null else (Stile.VITA if v[1] else Stile.POCA)); px += Stile.largo(Stile.PIANO, v[0] + "    ", 14)
 		y += 22
+
+
+## La sua arma: com'e fatta, come si chiama, i numeri che contano.
+func _disegna_arma(i: int) -> void:
+	var b := armi[i]; var r := Rect2(Vector2.ZERO, b.size)
+	if i >= squadra.size() or squadra[i] < 0: b.draw_rect(r, Color(Stile.FONDO, 0.5)); b.draw_rect(r, Color(0.42, 0.45, 0.48, 0.25), false, 1.0); return
+	var a := _arma(squadra[i]); var sopra := b.is_hovered() or b.has_focus()
+	b.draw_rect(r, SceltaArma.FONDO_CARTA.lightened(0.08) if sopra else SceltaArma.FONDO_CARTA); b.draw_rect(Rect2(0, 0, r.size.x, 56), Color(0.35, 0.42, 0.52, 0.13)); b.draw_rect(r, Stile.ORO if sopra else Color(0.34, 0.37, 0.41, 0.9), false, 1.5 if sopra else 1.0)
+	b.draw_texture_rect(SceltaArma.immagine(Armeria.nome_di(Libreria.armi.get(squadra[i], ""), squadra[i])), Rect2(25, -3, 194, 67.9), false)
+	Stile.scrivi(b, Stile.TITOLI, a.nome, Vector2(9, 72), 16, Stile.CHIARO, 4); Stile.scrivi(b, Stile.PIANO, "CAMBIA", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "CAMBIA", 12), 71), 12, Stile.ORO if sopra else Color(Stile.ORO, 0.75), 3)
+	var t := "danno %d   mira %d%%   gittata %d" % [a.danno, a.mira, a.gittata] + ("   muta" if a.muta else ""); Stile.scrivi(b, Stile.PIANO, t, Vector2(9, 88), 12, Stile.GRIGIO, 3)
 
 
 func _disegna_libreria(i: int) -> void:

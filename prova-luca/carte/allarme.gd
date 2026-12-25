@@ -5,13 +5,13 @@ class_name Allarme
 ## I rifornimenti a tempo (Carte.RIFORNIMENTO_OGNI) restano.
 
 const SOGLIA := 14             # rumore che serve. 0 = regola spenta
-const SPARO := 1               # tiri, guardia, reazione, soppressione, colpi a barili e telecamere
+const SPARO := 1               # tiri, guardia, reazione, soppressione, colpi a barili e telecamere. Niente se l'arma e silenziata
 const SCOPPIO := 3             # granate, barili, claymore
 
 
 static func rumore(e: Dictionary) -> int:
 	match e.type:
-		"shot", "suppress", "barrel", "camera_shot": return SPARO
+		"shot", "suppress", "barrel", "camera_shot": return SPARO if not e.get("muto", false) else 0
 		"boom": return SCOPPIO
 		"card": return SCOPPIO if e.id == Carte.Id.GRANATA else 0
 		"trap": return SCOPPIO if e.tipo == Carte.Id.CLAYMORE else 0

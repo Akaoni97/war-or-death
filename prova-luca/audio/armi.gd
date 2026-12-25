@@ -8,7 +8,7 @@ const DIR := "res://audio/armi/"
 const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
 const SPECIALE := "speciale"
 const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte", "ospedale": "uffici"}   # le altre mappe: strada
-const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2
+const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, sparo_cinghiale = 3, sparo_istrice = 3, sparo_nibbio = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2
 const LETTORI := 12
 const LONTANO := 18.0         # metri oltre i quali si sente solo il colpo sordo
 const FORTE := -3.0           # quanto sotto il massimo suona uno sparo
@@ -32,8 +32,12 @@ func _ready() -> void:
 
 ## Si caricano prima: il primo sparo non deve far saltare un fotogramma.
 func prepara(nome_mappa: String) -> void:
-	mappa = nome_mappa.to_lower()
-	for a in NOMI.values() + [SPECIALE]:
+	mappa = nome_mappa.to_lower(); carica([SPECIALE])
+
+
+## Le voci delle armi in campo in questa partita.
+func carica(quali: Array) -> void:
+	for a: String in quali:
 		for s in ["raffica_%s_1", "raffica_%s_2", "raffica_%s_3", "sparo_%s_1", "sparo_%s_2", "sparo_%s_3", "ricarica_%s"]: _campione(s % a)
 		for q in [Vector3.ZERO, Vector3(12, 0, 8)]: _campione("coda_%s_%s" % [a, _posto(q)])   # dentro e fuori
 
@@ -96,6 +100,10 @@ func imbraccia(pos: Vector3, rif: Vector3) -> void: suona(_una("imbraccia"), pos
 
 ## Un cambio di caricatore sta sotto gli spari e sotto le voci.
 func ricarica(arma: String, pos: Vector3, rif: Vector3, mio := true) -> void: suona("ricarica_" + arma, pos, rif, -9.0 if mio else -13.0)
+
+
+## Nell'ARMERIA: la voce di un'arma, senza una stanza intorno.
+func assaggio(arma: String, quanti := 1) -> void: suona(_una(("raffica_" if quanti > 1 else "sparo_") + arma), Vector3.INF, Vector3.INF, FORTE)
 
 
 ## Colpo a vuoto: lo schiocco vicino all'orecchio e, a volte, il rimbalzo.

@@ -52,7 +52,7 @@ func start(vs_cpu: bool) -> void:
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
-	busy = true; battle = crea(map.board, _online_seme(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto()) if vs_cpu else null; scudi.clear()
+	busy = true; battle = crea(map.board, _online_seme(), map.partenze, map.casse_carte if not map.casse_carte.is_empty() else Carte.CASSE, squadre); _arma_tutti(); cpu = CpuSquadra.new(1, crea_cpu(1, map.pattuglia).patrol, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto()) if vs_cpu else null; scudi.clear()
 	if cpu != null and Ambiente.adatta(map): cpu.giro.assign(Mappa.GIRO[1])
 	elif cpu != null and not map.giri.is_empty(): cpu.giro.assign(map.giri[1].pick_random())
 	if cpu != null: Avversari.equipaggia(battle, 1, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto())
@@ -443,7 +443,8 @@ func _refresh() -> void:
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
-	elif foe == null: info.text = "%s: movimento %d, gittata %d%s" % [NAMES[u.role], Unit.MOVE[u.role] + u.scatto, Unit.REACH[u.role], _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
+	elif foe == null: info.text = "%s, %s: movimento %d, gittata %d%s" % [NAMES[u.role], u.imbracciata().nome.capitalize(), u.passo() + u.scatto, u.gittata(), _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
+	if foe != null and not foe is UnitaZombie: info.text += "   ·   imbraccia %s, gittata %d" % [foe.imbracciata().nome, foe.gittata()]   # con chi si ha davanti si decide quanto avvicinarsi
 
 
 ## Verde = qui l'operatore scelto puo curare, rianimare o cercare. Rosso = puo sparargli.
@@ -503,7 +504,7 @@ func _draw_over() -> void:
 		over.draw_polyline(pts, Color(0.75, 0.93, 1), 4, true); over.draw_circle(pts[-1], 7, Color(0.75, 0.93, 1), true, -1, true)
 		if a.ap >= 2 and not a.has_shot:
 			for f in battle.visible_enemies(viewer):
-				if (f.cell - hover).length_squared() <= Unit.REACH[a.role] ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
+				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
 	var foe := _foe(hover)
 	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
 

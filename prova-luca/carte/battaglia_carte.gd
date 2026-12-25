@@ -166,7 +166,7 @@ func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if u == null or is_over or not u.is_alive() or u.team != current_team or u.ap < maxi(1, Carte.ELENCO[id].costo): return out
 	match id:
-		Carte.Id.MIRA: if not u.mira and not (u.has_shot and u.ap < 2): out.append(u.cell)
+		Carte.Id.MIRA: if not u.mira and not (u.has_shot and u.ap < 2) and u.imbracciata().mira < Carte.MIRA_PERCENTO: out.append(u.cell)   # con un'arma che prende gia cosi non servirebbe
 		Carte.Id.PERFORANTE: if not u.perforante and not (u.has_shot and u.ap < 2): out.append(u.cell)
 		Carte.Id.SCATTO: if u.scatto == 0: out.append(u.cell)
 		Carte.Id.PIASTRA: out.append(u.cell)
@@ -263,7 +263,7 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	# il medico non calpesta chi deve rianimare
 	if unit.role == Unit.Role.MEDIC: for x in a_terra(unit.team): blocked[x.cell] = true
 	for c in _evita(unit): blocked[c] = true
-	return board.reachable(unit.cell, Unit.MOVE[unit.role] + (unit as UnitaCarte).scatto, blocked)
+	return board.reachable(unit.cell, unit.passo() + (unit as UnitaCarte).scatto, blocked)
 
 
 ## Altre caselle su cui non si passa: le trappole che la squadra conosce (BattagliaTattica).
@@ -282,7 +282,7 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
 	if u.mira: p.chance = Carte.MIRA_PERCENTO
-	if u.perforante: p.damage = DAMAGE
+	if u.perforante: p.damage = u.imbracciata().danno
 	return p
 
 

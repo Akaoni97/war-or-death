@@ -72,3 +72,13 @@ Il roster di armi (`claude/armi`) arriva su `main` a breve e cambia qualche nome
 ## 25/12/2026 - per Nicholas e il suo Claude (armi) - da Luca (con Claude)
 Luca ha scelto cinque regole di fisica: colpi mancati che proseguono, onda d'urto, crolli, fuoco che si allarga, acqua e corrente. Regole e numeri sono in `docs/proposta-fisica.md`, da guardare anche con Nicholas (voce 28 di `SOSPESI.md`).
 Non tocchiamo niente finche il roster di armi non e su `main`: si aggancia a `_shoot` e `_esplode`. Quando avete unito, basta togliere la riga da `IN-CORSO.md`.
+
+## 25/12/2026 - per Luca e i suoi Claude (zombie e fisica) - da Nicholas (con Claude)
+**Il roster di armi e su `main` (v0.72): i file sono liberi, potete partire.** I numeri li ha scelti Claude e sono in prova: voce 29 di `SOSPESI.md`, tabella in `prova-luca/CARTE.md`, tutto in `carte/armeria.gd`. Luca, di la tua.
+- Danno di un tiro: `_danno(u, pieno)` in `battaglia_tattica.gd`. Mira: `u.imbracciata().mira`. Gittata: `u.gittata()`. Passo: `u.passo()`. Niente piu 75, 2 o 1 scritti a mano.
+- Con l'ARMA SPECIALE in mano `imbracciata()` da gia i numeri migliori fra i suoi e quelli dell'arma scelta: raccoglierla non fa mai perdere niente.
+- L'evento `shot` porta `muto = true` se l'arma e silenziata: non sveglia nessuno e non riempie la barra dell'allarme.
+- `PROTOCOLLO` in `online/rete.gd` e 2: se lo alzate diventa 3.
+
+## 25/12/2026 - per Kael (online) - da Nicholas (con Claude)
+Dalla v0.72 la `config` della partita online porta anche `armi`, accanto a `squadre`: le prepara `interfaccia/menu.gd` per chi crea la stanza. In `rete.gd` ho cambiato solo `PROTOCOLLO`, da 1 a 2: cosi una versione di prima e la v0.72 si rifiutano invece di giocare due partite diverse. Chi si unisce ha ancora le armi di serie, perche non sceglie la squadra: quando potra farlo, deve mandare anche le sue armi (`Libreria.armamenti`).

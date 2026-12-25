@@ -41,7 +41,6 @@ const SCENE: Array[Dictionary] = [
 			["spara", 5, 0, "manca"], ["spara", 0, 5, "abbatte"], ["pausa", 0.4], ["vai", {0: Vector2i(16, 11), 2: Vector2i(15, 11)}], ["guarda", 0, EST], ["pausa", 1.2]]},
 ]
 const RUOLI := [Unit.Role.ASSAULT, Unit.Role.MEDIC, Unit.Role.ENGINEER, Unit.Role.HEAVY, Unit.Role.ASSAULT, Unit.Role.SCOUT]
-const ARMI := {Unit.Role.HEAVY: "pesante", Unit.Role.ASSAULT: "leggera"}
 const DISTACCO := 0.30         # secondi tra uno e l'altro quando partono in fila
 const BUIO := 1.5              # quanto resta tutto nero tra una scena e l'altra
 
@@ -170,13 +169,14 @@ func _cammina(p: Pedina, via: Array, ritardo: float, restano: Array) -> void:
 func _spara(chi: int, a_chi: int, esito: String) -> void:
 	var a := tutti[chi]; var b := tutti[a_chi]; if not vivi[chi]: return
 	a.face(b.cell - a.cell); a.pose("aim"); await _aspetta(Pedina.MIRA)
-	var dir := (b.position - a.position).normalized(); var bocca := a.position + dir * 0.75 + Vector3(0, 1.0, 0); var preso := esito != "manca"
+	var dir := (b.position - a.position).normalized(); var preso := esito != "manca"
 	var dove := b.position + Vector3(0, 0.85, 0)
 	if not preso: dove += dir.cross(Vector3.UP) * 0.5 + dir * 0.9; dove.y = 0.05
-	var arma: String = ARMI.get(a.ruolo, "carabina"); var n: int = a.raffica[0]
+	var arma := a.ferita(); var n: int = a.raffica[0]
 	for i in n:
-		if a.visible: effetti.sparo(bocca, dir, a.grosso)
-		_proiettile(bocca if a.visible else dove - dir * 2.0 + Vector3(0, 0.0 if preso else 0.9, 0), dove + Vector3(randf_range(-0.09, 0.09), 0, randf_range(-0.09, 0.09)), dir, "carne" if preso else "terra", a.grosso)
+		var bocca := a.bocca() if a.visible else dove - dir * 2.0 + Vector3(0, 0.0 if preso else 0.9, 0)
+		if a.visible: effetti.sparo(bocca, dir, a.grosso, a.espulsione() if a.da_sola() else Vector3.INF, a.a_pallini())
+		_proiettile(bocca, dove + Vector3(randf_range(-0.09, 0.09), 0, randf_range(-0.09, 0.09)), dir, "carne" if preso else "terra", a.grosso)
 		if preso and i == n - 1:
 			if esito == "abbatte": vivi[a_chi] = false; b.die(0.0, arma, dir, _ingombri(b.position), false)
 			else: b.accusa(dir, arma, _ingombri(b.position))

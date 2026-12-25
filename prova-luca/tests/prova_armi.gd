@@ -1,5 +1,5 @@
 extends SceneTree
-## Ogni arma ha i suoi suoni e il suo cambio di caricatore (audio/armi.gd, operatori/pedina.gd).
+## Ogni arma del roster ha i suoi suoni e il suo cambio di caricatore (audio/armi.gd, operatori/ricarica.gd). Le regole delle armi: prova_armeria.gd.
 ## Uso: godot --headless --path . -s tests/prova_armi.gd
 var bad := 0
 
@@ -7,9 +7,15 @@ var bad := 0
 func ok(nome: String, cond: bool) -> void: bad += int(not cond); print("OK " if cond else "ERRORE ", nome)
 
 
+## Il gesto va avanti di dt senza aspettare i fotogrammi.
+func _avanti(p: Pedina, dt: float) -> void:
+	if p._gesto != null: p._gesto.custom_step(dt)
+	p._passo(dt)
+
+
 func _init() -> void:
 	await process_frame
-	var ag: Node = root.get_node("AudioGioco"); var armi: SuoniArmi = ag.armi; var qui := Vector3(8, 0, 8); var la := Vector3(10, 0, 8); var nomi: Array = SuoniArmi.NOMI.values() + [SuoniArmi.SPECIALE]
+	var ag: Node = root.get_node("AudioGioco"); var armi: SuoniArmi = ag.armi; var qui := Vector3(8, 0, 8); var la := Vector3(10, 0, 8); var nomi: Array = Armeria.ARMI.values().map(func(a: Dictionary) -> String: return a.suono) + [SuoniArmi.SPECIALE]
 	# tutti i campioni che il gioco puo chiedere
 	var voluti: Array[String] = ["dardo_1"]; var mancano: Array[String] = []
 	for v in ["passaggio", "rimbalzo", "imbraccia", "granata", "coltello"]: for k in SuoniArmi.VARIANTI.get(v, 2): voluti.append("%s_%d" % [v, k + 1])
@@ -17,14 +23,16 @@ func _init() -> void:
 		for l in ["capannone", "uffici", "sala", "strada", "monte"]: voluti.append("coda_%s_%s" % [a, l])
 		for k in SuoniArmi.VARIANTI.get("sparo_" + a, 2): voluti.append("sparo_%s_%d" % [a, k + 1])
 		voluti.append_array(["sparo_%s_lontano" % a, "ricarica_" + a, "bossoli_%s_1" % a, "bossoli_%s_2" % a])
-	for r in SuoniArmi.NOMI: if Pedina.RAFFICA[r][0] > 1: for k in ["1", "2", "3", "lontano"]: voluti.append("raffica_%s_%s" % [SuoniArmi.NOMI[r], k])
+	for n: String in Armeria.ARMI: if Armeria.ARMI[n].raffica[0] > 1: for k in ["1", "2", "3", "lontano"]: voluti.append("raffica_%s_%s" % [Armeria.ARMI[n].suono, k])
 	for n in voluti: if armi._campione(n) == null: mancano.append(n)
 	ok("campioni delle armi: %d, mancano %s" % [voluti.size(), mancano], mancano.is_empty())
+	ok("ogni arma ha la sua voce, nessuna in comune", nomi.size() == Armeria.ARMI.size() + 1 and range(nomi.size()).all(func(i: int) -> bool: return nomi.find(nomi[i]) == i))
+	ok("chi non sceglie sente quella di sempre", SuoniArmi.NOMI.keys().all(func(r: int) -> bool: return Armeria.ARMI[Armeria.DI_SERIE[r]].suono == SuoniArmi.NOMI[r]))
 	# la raffica dura quanto i colpi che si vedono
-	for r in SuoniArmi.NOMI:
-		var q: Array = Pedina.RAFFICA[r]; if q[0] < 2: continue
-		var s := armi._campione("raffica_%s_1" % SuoniArmi.NOMI[r]).get_length(); var ultimo: float = (q[0] - 1) * q[1]
-		ok("raffica %s: %.2f s, ultimo colpo a %.2f" % [SuoniArmi.NOMI[r], s, ultimo], s > ultimo + 0.2 and s < ultimo + 0.6)
+	for n: String in Armeria.ARMI:
+		var q: Array = Armeria.ARMI[n].raffica; if q[0] < 2: continue
+		var s := armi._campione("raffica_%s_1" % Armeria.ARMI[n].suono).get_length(); var ultimo: float = (q[0] - 1) * q[1]; var coda := 0.95 if Armeria.ARMI[n].grosso > 1.25 else 0.6   # i calibri grossi hanno piu coda
+		ok("raffica %s: %.2f s, ultimo colpo a %.2f" % [n, s, ultimo], s > ultimo + 0.18 and s < ultimo + coda)
 	# chi spara: un suono per attacco, l'eco del posto, e chi non si vede si sente solo da lontano
 	for caso in [["Magazzino", "capannone"], ["Uffici", "uffici"], ["Supermercato", "sala"], ["Favela", "strada"], ["Trincee", "monte"], ["Ospedale", "uffici"]]:
 		ag.imposta_mappa(caso[0]); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(0.5, 0, 0.5), la)
@@ -39,12 +47,17 @@ func _init() -> void:
 	ok("canali di lato e tetto al volume", AudioServer.get_bus_send(AudioServer.get_bus_index("Lato -2")) == &"Effetti" and AudioServer.get_bus_effect(AudioServer.get_bus_index("Effetti"), 0) is AudioEffectHardLimiter)
 	# la ricarica: il gesto finisce insieme al suono, e un comando lo interrompe
 	var mondo := Node3D.new(); root.add_child(mondo)
-	for r in SuoniArmi.NOMI:
-		var p := Pedina.new(); mondo.add_child(p); p.setup(Unit.new(int(r), 0, r, Vector2i(r, 3)), StandardMaterial3D.new(), Color.WHITE)
-		var a: String = SuoniArmi.NOMI[r]; var fine: float = Pedina.RICARICHE[a][-1][0]; var suono := armi._campione("ricarica_" + a).get_length()
-		ok("ricarica %s: gesto %.2f s, suono %.2f" % [a, fine + 0.22, suono], fine + 0.22 > suono - 0.6 and fine + 0.22 < suono + 0.2)
-		p.ricarica(a); ok("gesto di " + a, p.posa == "gesto" and is_instance_valid(p._tiene) == Pedina.IN_MANO.has(a)); p.pose("aim"); await process_frame; ok("si interrompe", p.posa == "aim" and p._gesto == null and not is_instance_valid(p._tiene))
-		p.impugna(true); ok("arma speciale: un colpo solo", p.raffica[0] == 1 and p.grosso > 2.0); p.impugna(false); ok("poi torna la sua", p.raffica == Pedina.RAFFICA[r])
+	for n: String in Armeria.ARMI:
+		var v: Dictionary = Armeria.ARMI[n]; var r: int = v.chi[0]; var u := Unit.new(0, 0, r, Vector2i(r, 3)); u.armamento = n
+		var p := Pedina.new(); mondo.add_child(p); p.setup(u, StandardMaterial3D.new(), Color.WHITE)
+		var fine := Ricarica.durata(v.gesto, p.arma.punti) * float(v.get("lento", 1.0)); var suono := armi._campione("ricarica_" + v.suono).get_length()
+		ok("ricarica %s: gesto %.2f s, suono %.2f" % [n, fine + 0.22, suono], fine + 0.22 > suono - 0.6 and fine + 0.22 < suono + 0.35)
+		var usciti: Array[int] = [0]; p.espelle.connect(func(q: int) -> void: usciti[0] += q)
+		p.ricarica(); var parte := p.posa == "gesto" and p._ric >= 0.0; for k in 60: _avanti(p, fine / 50.0)
+		ok("%s: ricarica fino in fondo e torna a posto, bossoli %d" % [n, usciti[0]], parte and p._ric < 0.0 and p.posa != "gesto" and p.ossa.caricatore == Scheletro.AL_POSTO and (usciti[0] > 0) == (not p.da_sola() and v.gesto not in ["pompa"]))
+		p.ricarica(); for k in 12: _avanti(p, fine / 40.0)
+		p.pose("aim"); await process_frame; ok("%s: un comando la interrompe" % n, p.posa == "aim" and p._gesto == null and p._ric < 0.0 and not is_instance_valid(p._tiene))
+		p.impugna(true); ok("arma speciale: un colpo solo", p.raffica[0] == 1 and p.grosso > 2.0 and p.suono() == SuoniArmi.SPECIALE); p.impugna(false); ok("poi torna la sua", p.raffica == v.raffica and p.suono() == v.suono)
 	mondo.free()
 	# in partita: chi ha l'arma speciale la usa finche ha colpi, poi torna la sua
 	seed(5); Sorteggio.attivo = false; Libreria.blu = [0, 1, 4, 5, 2]

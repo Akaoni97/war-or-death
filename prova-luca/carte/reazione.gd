@@ -56,7 +56,7 @@ static func consiglio(b: BattagliaTattica, u: UnitaCarte) -> int:
 	if not puo(b, u): return NIENTE
 	var scoperto := false; var a_tiro := false
 	for f: UnitaCarte in b.visible_enemies(u.team):
-		if (f.cell - u.cell).length_squared() > (Unit.REACH[f.role] + Unit.MOVE[f.role]) ** 2: continue
+		if (f.cell - u.cell).length_squared() > (f.gittata() + f.passo()) ** 2: continue
 		if b._a_tiro(u, f.cell): a_tiro = true
 		if b._a_tiro(f, u.cell) and not b.board.is_covered(u.cell, f.cell):
 			for d in Board.DIRS: if b.board.is_walkable(u.cell + d) and not b.board.has_wall(u.cell, u.cell + d) and not b._is_occupied(u.cell + d) and b.board.is_covered(u.cell + d, f.cell) and b.board.has_line_of_sight(f.cell, u.cell + d): scoperto = true
