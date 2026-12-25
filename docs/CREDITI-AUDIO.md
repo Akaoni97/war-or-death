@@ -209,6 +209,51 @@ Eco del posto, da impulsi registrati in luoghi veri (tutti CC0): 732457 djericma
 | Cecchino | 377550 "Bolt Cycle Fast", Bunny_Clark (CC BY 4.0); 508747 "Bolt Action Rifle Reload", AugustSandberg (CC0) |
 | Speciale | 855599 e 855601, qubodup (CC0) |
 
+### Il roster: sedici armi in piu (v0.71, 25/12/2026, richiesta di Nicholas: "senza problemi di licenze")
+
+Tutto **CC0**, pubblico dominio: niente da chiedere e nessun nome da citare per obbligo (gli autori li citiamo lo stesso, qui e nei Crediti del gioco).
+Le licenze sono state lette sulle pagine il 25/12/2026. I nomi di marche e modelli qui sotto dicono solo che cosa e stato registrato: **nel gioco non compaiono mai**,
+le armi del gioco hanno nomi e forme inventati (`prova-luca/carte/armeria.gd`, `prova-luca/strumenti/armi.py`).
+
+**Spari**: tutti da The Free Firearm Sound Library, due registrazioni per arma (da vicino e da mezza distanza), poi tono, durata e peso cambiati.
+
+| Nel gioco | Registrazioni | | Nel gioco | Registrazioni |
+|---|---|---|---|---|
+| Grillo | Walther PPQ | | Volpe | AR-15, SKS |
+| Civetta | Ruger Mark III | | Muflone | Arisaka, SKS |
+| Tasso | 1911 | | Istrice | Model 12, Mossberg |
+| Cinghiale | Smith & Wesson 642, Model 1894 | | Talpa | Mossberg, Nova |
+| Raganella | Bersa | | Bufalo | Nova, Model 12 |
+| Calabrone | PPSh, Carl Gustaf m/45 | | Gheppio | Marlin 336, Model 1894 |
+| Locusta | PPSh | | Nibbio | Mosin Nagant, Arisaka |
+| Falena | Savage 10 | | Molosso | SKS, AK-47 |
+
+Lo sbuffo delle due silenziate (Civetta, Falena): 466311 "Air Rifle Unedited", Fission9.
+
+**Ricariche e meccanica** (freesound.org). Alcune sono state registrate con repliche da softair o da scena, non con armi vere: lo dicono i loro autori.
+
+| Nel gioco | Registrazioni |
+|---|---|
+| Grillo | 674569 "Browning Hi-Power handgun being reloaded while empty", serøutōnin--deprivəd |
+| Civetta | 854499 "A generic 9mm pistol being reloaded once", serøutōnin--deprivəd |
+| Tasso | 674743 "Browning Hi-Power handgun having its magazine removed and replaced 3x", serøutōnin--deprivəd; 442560 "Sig Sauer P229 Handgun slide rack", nikkolaus |
+| Raganella | 674743 (come sopra); 393734 "Glock 19 Handgun Pistol Slide Cocking Sounds", jackthemurray |
+| Cinghiale | 475421 "Revolver reloading_1", o_ciz; 675956 "S25-04 Ejecting shells from 357 magnum pistol", craigsmith; 177863 "Clean Revolver Reload", Dredile (chiede di essere citato); 881371 "A .22LR Revolver being reloaded individually with bullets", serøutōnin--deprivəd |
+| Calabrone | 677160 "Uzi submachine gun being reloaded while empty", serøutōnin--deprivəd |
+| Locusta | 628693 "UZI Reloading", KeshaFilm |
+| Falena | 815879 "Assault Rifle Reload", qubodup |
+| Volpe | 725397 "An M16 Rifle being reloaded while empty", serøutōnin--deprivəd |
+| Muflone | 276964 "m4a1 or m16 reload sound", GFL7; 675008 "AK-47 assault rifle being cocked 3x", serøutōnin--deprivəd |
+| Istrice | 508746 "Pump Action Shotgun Reload", AugustSandberg; 755495 "Remington 870 12 gauge shotgun pump racking cha chock", TotallyPhilip |
+| Talpa | 52202 "Single Barreled Shotgun Loading", sentryx86; 620929 "empty shotgun shells/casings hitting ground bouncing", Metrolynn |
+| Bufalo | 386777 "Machine_Gun_Reload", ken788 |
+| Gheppio | 326042 "m4 rifle reload", Freeman213SG; 460855 "GUNRif_M1 GARAND RELOAD_MP", MPierluissi |
+| Nibbio | 263459 "Mosin Nagant Bolt", rammbostein; 855599 "Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 2", qubodup |
+| Molosso | 855601 "Putting .300 Winchester Magnum Box Magazine into Sniper Rifle", qubodup; 675008 (come sopra) |
+
+Cartucce di plastica che cadono (`effetti/mat_cartuccia_1..3`): 620929, Metrolynn.
+Restano CC BY, con i nomi gia citati, solo le registrazioni delle armi di serie della v0.66 segnate qui sopra (Genio, Esploratore, Pesante, Cecchino).
+
 ### Il resto
 
 - Arma che si alza: 460850 "M1 Garand Handling", MPierluissi (CC0).

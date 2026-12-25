@@ -41,10 +41,10 @@ func arma_nome() -> String: return armamento if armamento != "" else Armeria.DI_
 ## Caselle per movimento (quelle del ruolo, piu o meno il peso dell'arma) e gittata.
 func passo() -> int: return maxi(1, MOVE[role] + _arma.passo)
 
-func gittata() -> int: return _arma.gittata
+func gittata() -> int: return imbracciata().gittata
 
 ## Quanto prende bene quest'arma rispetto a quella di serie: si somma dove la percentuale e un'altra (guardia, reazione).
-func mano_ferma(percento: int) -> int: return clampi(percento + _arma.mira - Battle.HIT_CHANCE, 5, 95)
+func mano_ferma(percento: int) -> int: return clampi(percento + imbracciata().mira - Battle.HIT_CHANCE, 5, 95)
 
 
 func is_alive() -> bool:

@@ -125,7 +125,7 @@ func _sparo_sentito(u: Unit, ev: Array[Dictionary], muto := false) -> void:
 
 
 ## Le armi silenziate: dal buio non le sente nessuno, e non riempiono la barra dell'allarme.
-func _muto(u: UnitaCarte) -> bool: return u.arma < 1 and u.imbracciata().muta
+func _muto(u: UnitaCarte) -> bool: return u.imbracciata().muta
 
 
 # --- trappole
@@ -324,7 +324,6 @@ func _trapassa(x: UnitaCarte, ev: Array[Dictionary], dove: int) -> void:
 
 
 func _danno(u: UnitaCarte, pieno: bool) -> int:
-	if u.arma > 0: return Carte.ARMA_DANNO if pieno else Carte.ARMA_DANNO_COPERTO
 	return u.imbracciata().danno if pieno else u.imbracciata().coperto
 
 
@@ -431,7 +430,7 @@ func _spara_barile(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if p.is_empty(): return []
 	u.ap -= 1; u.has_shot = true; u.mira = false; u.perforante = false
 	var hit := _rng.randi_range(1, 100) <= int(p.chance)
-	var ev: Array[Dictionary] = [{type = "barrel", unit = u.id, to = to, hit = hit, muto = u.imbracciata().muta, seen_by = [0, 1]}]
+	var ev: Array[Dictionary] = [{type = "barrel", unit = u.id, to = to, hit = hit, muto = _muto(u), seen_by = [0, 1]}]
 	if hit: _scoppia(to, ev)
 	return ev
 

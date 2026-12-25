@@ -166,7 +166,7 @@ func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if u == null or is_over or not u.is_alive() or u.team != current_team or u.ap < maxi(1, Carte.ELENCO[id].costo): return out
 	match id:
-		Carte.Id.MIRA: if not u.mira and not (u.has_shot and u.ap < 2): out.append(u.cell)
+		Carte.Id.MIRA: if not u.mira and not (u.has_shot and u.ap < 2) and u.imbracciata().mira < Carte.MIRA_PERCENTO: out.append(u.cell)   # con un'arma che prende gia cosi non servirebbe
 		Carte.Id.PERFORANTE: if not u.perforante and not (u.has_shot and u.ap < 2): out.append(u.cell)
 		Carte.Id.SCATTO: if u.scatto == 0: out.append(u.cell)
 		Carte.Id.PIASTRA: out.append(u.cell)

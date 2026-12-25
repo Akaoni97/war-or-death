@@ -56,6 +56,12 @@ func _init() -> void:
 		ok("%s: %s" % [n, "non la sente nessuno" if a.muta else "fa rumore"], spari.size() == 1 and e.allarme == (0 if a.muta else Allarme.SPARO))
 	var g1 := duello(R.ASSAULT, "raganella", 3); ok("guardia e reazione seguono la mira", g1.units[0].mano_ferma(Carte.GUARDIA_PERCENTO) == 65 and duello(R.ASSAULT, "cinghiale", 3).units[0].mano_ferma(Reazione.PERCENTO) == 20)
 	var g2 := duello(R.ASSAULT, "cinghiale", 3, true); (g2.units[0] as UnitaCarte).perforante = true; ok("PERFORANTE: il danno pieno di quell'arma", g2.preview_shot(g2.units[0], g2.units[5]).damage == 3)
+	# l'arma speciale: mai peggio di quella che si ha in mano, e solo finche ha colpi
+	for w: Array in [["mastino", R.ASSAULT, 6, 75, 3, 2], ["talpa", R.ENGINEER, 6, 90, 4, 2], ["civetta", R.SNIPER, 10, 75, 3, 2], ["nibbio", R.SNIPER, 10, 75, 3, 2], ["locusta", R.ASSAULT, 6, 95, 3, 2]]:
+		var d := duello(w[1], w[0], w[2]); var du: UnitaCarte = d.units[0]; du.arma = 1; var dp := d.preview_shot(du, d.units[5]); var dr := duello(w[1], w[0], w[2], true); (dr.units[0] as UnitaCarte).arma = 1; var rp := dr.preview_shot(dr.units[0], dr.units[5])
+		d.apply({type = "shoot", unit = 0, target = 5})
+		ok("arma speciale con %s sulle spalle: %d%%, danno %d e %d, %d caselle, si sente; poi torna la sua" % [w[0], w[3], w[4], w[5], w[2]], dp.get("chance") == w[3] and dp.get("damage") == w[4] and rp.get("damage") == w[5] and d.allarme == Allarme.SPARO and du.arma == 0 and du.imbracciata() == Armeria.ARMI[w[0]])
+	for n: String in nomi: var z := duello(Armeria.ARMI[n].chi[0], n, 2); if z.bersagli(z.units[0], Carte.Id.MIRA).is_empty() != (Armeria.ARMI[n].mira >= Carte.MIRA_PERCENTO): ok("MIRA STABILE si gioca solo se serve: " + n, false)
 	# il computer gioca con qualunque arma
 	var m2 := Mappa.new(); m2.build_rules(); var finite := 0
 	for k in 4:

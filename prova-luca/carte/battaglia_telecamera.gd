@@ -93,7 +93,7 @@ func _spara_camera(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	# ricordata ma gia portata via: il colpo va a vuoto, e ora lo sa
 	var c_e: bool = camere[t].get("cella", NESSUNA) == to
 	var hit := _rng.randi_range(1, 100) <= int(p.chance) and c_e
-	var ev: Array[Dictionary] = [{type = "camera_shot", unit = u.id, to = to, hit = hit, muto = u.imbracciata().muta, seen_by = [0, 1]}]
+	var ev: Array[Dictionary] = [{type = "camera_shot", unit = u.id, to = to, hit = hit, muto = _muto(u), seen_by = [0, 1]}]
 	if not c_e: camere_note[u.team] = NESSUNA
 	if hit: _rompi(t, ev)
 	_sparo_sentito(u, ev, ev[0].muto); return ev
