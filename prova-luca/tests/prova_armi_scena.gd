@@ -52,11 +52,15 @@ func _run() -> void:
 	while g.busy: root.push_input(clic, true); await process_frame
 	ok("a forza di clic si fa presto (%.1f s)" % ((Time.get_ticks_msec() - t0) * 0.003), (Time.get_ticks_msec() - t0) * 0.003 < 4.0 and b.units[0].armamento == "grillo"); b.units[0].scambiato = false; await tasto(KEY_N); ok("le corte stanno nella fondina", g.pieces[0].addosso.bone_idx == Scheletro.TR and addosso(0) == "grillo")
 	# una carta, con le armi in giro
-	b = pronti(c, 1, ["istrice", "grillo", "muflone"], false); girate.clear(); g._act({type = "search", unit = 1, to = c})
-	while g.busy:
-		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
-		await process_frame
-	ok("esce una carta, ma le armi sono passate", b.units[1].mano.size() == 2 and b.units[1].altra == "" and girate.keys().any(func(i: int) -> bool: return i >= CartaVista.ARMA))
+	var solo_carta := true; var passa := false   # quelle che girano sono a caso: una cassa su 300 non mostra armi, tre di fila mai
+	for volta in 3:
+		b = pronti(c, 1, ["istrice", "grillo", "muflone"], false); girate.clear(); g._act({type = "search", unit = 1, to = c})
+		while g.busy:
+			for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
+			await process_frame
+		solo_carta = solo_carta and b.units[1].mano.size() == 2 and b.units[1].altra == ""; passa = girate.keys().any(func(i: int) -> bool: return i >= CartaVista.ARMA)
+		if passa: break
+	ok("esce una carta, ma le armi sono passate", solo_carta and passa)
 	# partita nuova a meta: tutto torna come prima
 	b = pronti(c, 1, ["istrice"]); g._act({type = "search", unit = 1, to = c}); await create_timer(3.4).timeout; ok("a meta scena l'arma si sta mostrando", a.attiva); g.start(false); await create_timer(0.5).timeout; ok("ricominciando nessuno ha due armi", g.battle.units.all(func(x: UnitaCarte) -> bool: return x.altra == "") and range(10).all(func(i: int) -> bool: return addosso(i) == "") and not a.attiva and not g.busy)
 	# il nemico, davanti a noi

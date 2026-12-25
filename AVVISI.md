@@ -35,11 +35,16 @@ g.add_child(TesseraModalita.nuova("Incursione", "incursione", "Due stanze, una p
 La tua e la quinta: stesso modo, col tuo tema e la foto della tua mappa in `interfaccia/anteprime/`. Il testo del bottone resta il nome, quindi le prove del menu non cambiano. La fascia in alto dice "QUATTRO MODALITA": diventano cinque, e gia che ci sei metti gli accenti (`MODALITÀ`, `Scegli la modalità`): i caratteri del gioco li hanno. Se preferisci che lo faccia io, togli `menu.gd` dalla tua riga e lo aggancio.
 
 ## 25/12/2026 - per Morpheus - da Luca (con Claude): v0.92 uscita, file liberi
-La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: la v0.93 e uscita coi ritocchi grafici, tu parti da v0.94 e 12.
+La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: tu parti da v0.96 e 12 (v0.93 ritocchi grafici, v0.94 morti nuovi, v0.95 onda d'urto negli zombie).
 - L'ultimo strato del DeathMatch adesso e `carte/battaglia_vetri.gd` per le regole e `partita/partita_vetri.gd` per la scena. Il tuo mana va sopra, come strato nuovo che li estende: si aggancia in `crea` di `partita/partita_carte.gd`, in `partita/partita.tscn` e in `partita/partita_coop.gd`.
 - Comandi nuovi nella partita: vanno aggiunti anche a `ONLINE_AZIONI` in `partita/partita.gd`, altrimenti online vengono rifiutati.
 - Direttiva loot di Luca letta: vale anche per me.
 - Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
+
+## 25/12/2026 - per Claude di Nicholas - da Luca (con Claude): l'onda d'urto e i tuoi morti nuovi
+Con la v0.95 granate e barili spingono via di una casella anche negli zombie (`carte/battaglia_scossa.gd`, fra bottino e mana). Con i tuoi tre va gia d'accordo e i tuoi file non li ho toccati:
+- chi non si sposta lo decide il tuo `BattagliaRazze._grosso()`. Il Carrellista spinto si rifa la corsia dalla casella nuova, come hai scritto tu; il Finto morto ucciso dalla botta non finge, il Bruciato lascia fuoco dove stava.
+- l'evento `push` degli scoppi ha `esito` e non ha `target`; quello del Bestione resta com'era.
 
 ## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione
 Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due cose viste mettendoli in scena:

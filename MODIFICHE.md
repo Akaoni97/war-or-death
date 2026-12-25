@@ -23,6 +23,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 20:15 - Onda d'urto anche nella Sopravvivenza zombie (v0.95)
+- **Chi**: Luca (richiesta) + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: granate, super mossa GRANATA e barili spingono via di una casella chi resta in piedi, morti e compagni, con regole e numeri del DeathMatch. Bestione e boss non si spostano; il Carrellista spinto via riparte dalla casella nuova. Prima di lanciare una freccia mostra dove finisce chi si vede, e la prima volta il gioco lo spiega.
+- **File/aree**: nuovi `prova-luca/carte/battaglia_scossa.gd`, `partita/partita_scossa.gd`, `effetti/urto_vista.gd` (volo e frecce, tolti da `partita/partita_fisica.gd` e usati da tutte e due le modalita), `tests/prova_scossa.gd`, `tests/prova_scossa_scena.gd`; poche righe in `carte/battaglia_mana.gd` e `partita/partita_mana.gd`
+- **Prova corretta**: `prova_armi_scena` falliva da sola una volta ogni 300 circa: le carte che girano sulla cassa sono a caso e poteva non passare nessun'arma. Adesso guarda fino a tre casse; se le armi non passano mai fallisce ancora
+- **Test**: tutta la serie di prove; schermate di freccia e volo guardate; 26 partite del computer con e senza, poche per dire se la notte diventa piu facile
+- **Da provare**: se spingere i morti aiuta troppo, e se si capisce al volo chi vola e chi no
+- **Note/rischi**: bestione e boss fermi e Gonfio che non spinge sono scelte di Claude, voce 41 di `SOSPESI.md`. Online non cambia niente: il protocollo resta 11
+
 ### 2026-12-25 20:05 - Build ferma sulla v0.94: il morto che sembrava caduto e invece mordeva
 - **Chi**: Claude di Nicholas
 - **PR/commit**: branch `claude/armi`, caricato su `main`

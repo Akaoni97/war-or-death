@@ -4,8 +4,6 @@ extends "res://partita/partita_elementi.gd"
 
 const PETTO := 0.95            # a che altezza vola il colpo
 const ARANCIO := Color(1, 0.55, 0.2)
-const VOLO := 0.3              # quanto dura una spinta
-const DOVE_SBATTE := {muro = "CONTRO IL MURO", riparo = "ADDOSSO AL RIPARO", soldato = "UNO ADDOSSO ALL'ALTRO", cade = "CADUTA"}
 const MATERIA := {solido = "muro", muro = "muro", riparo = "legno", quadro = "metallo", barile = "metallo"}   # che scintille fa in fondo
 var oltre := {}                # anteprima del tiro: {punti, passi, presi, y}. presi: [soldato, quanto rischia], in ordine
 var spinte: Array[Dictionary] = []   # anteprima dello scoppio: {id, da, esito}
@@ -58,19 +56,7 @@ func _scansa(e: Dictionary, seen: bool) -> void:
 
 func _spinto(e: Dictionary, seen: bool) -> void:
 	if e.esito == "crollo": await _scansa(e, seen); return
-	var p := pieces[e.unit]
-	if not seen or not p.visible: p.step(e.to, false); return
-	var va: bool = e.esito in ["libero", "cade"]; var da := p.position; var verso := (p.position - _centro_scoppio) * Vector3(1, 0, 1) if _centro_scoppio.is_finite() else Vector3.ZERO
-	var fine := Mappa.at(e.to) if va else da + verso.sign() * 0.32
-	if e.esito == "fermo": return
-	p.cell = e.to; var tw := create_tween(); var alto := 0.45 if va else 0.12
-	tw.tween_method(func(t: float) -> void: p.position = da.lerp(fine, t) + Vector3(0, sin(t * PI) * alto, 0), 0.0, 1.0, VOLO if va else VOLO / 2).set_ease(Tween.EASE_OUT if e.esito != "cade" else Tween.EASE_IN)
-	await tw.finished
-	suoni.suona("mat_sacco", fine, -2.0); effetti.polvere(fine, 1.1 if e.esito == "cade" else 0.6)
-	if DOVE_SBATTE.has(e.esito): _pop(fine + Vector3(0, 0.4, 0), DOVE_SBATTE[e.esito], GIALLO); rig.scossa(0.25)
-	if not va: tw = create_tween(); tw.tween_property(p, "position", da, 0.12); await tw.finished
-	p.position = Mappa.at(e.to); p.rest(map.board)
-	if Battle.lato(p.unit_id) == viewer: _fog()
+	await UrtoVista.vola(self, e, seen, _centro_scoppio)
 
 
 ## Un colpo vagante non arriva dall'ultimo scoppio: viaggia come la sua scia.
@@ -159,7 +145,7 @@ func _draw_over() -> void:
 	if battle == null or cover.visible or decisivo.attivo or scudi.size() < pieces.size() or not _my_turn(): return
 	if not oltre.is_empty(): _disegna_oltre()
 	for c in cadute: _ombra(c)
-	for s in spinte: _freccia(s)
+	for s in spinte: UrtoVista.freccia(self, s)
 
 
 func _disegna_oltre() -> void:
@@ -175,16 +161,6 @@ func _disegna_oltre() -> void:
 	for x: Array in oltre.presi:
 		var id: int = x[0]; var p := rig.cam.unproject_position(pieces[id].position + Vector3(0, PETTO, 0)); var tinta := ROSSO if Battle.lato(id) != viewer else GIALLO
 		over.draw_arc(p, 19, 0, TAU, 32, Color(0, 0, 0, 0.6), 5, true); over.draw_arc(p, 19, 0, TAU, 32, tinta, 2.5, true); _scritta("%d%%" % x[1], p + Vector2(0, 36), tinta, 15)
-
-
-## Dove finisce chi viene spinto; se sbatte o cade, quanto gli costa.
-func _freccia(s: Dictionary) -> void:
-	var e: Dictionary = s.esito; var mio := Battle.lato(s.id) == viewer; var c := GIALLO if mio else ROSSO; var va: bool = e.esito in ["libero", "cade"]; var su := Vector3(0, 0.12, 0)
-	var da := Mappa.at(s.da) + su; var a := Mappa.at(e.to) + su if va else da + Vector3(e.to.x - s.da.x, 0, e.to.y - s.da.y) * 0.5
-	if rig.cam.is_position_behind(da) or rig.cam.is_position_behind(a): return
-	var p := rig.cam.unproject_position(da); var q := rig.cam.unproject_position(a); var d := (q - p).normalized()
-	over.draw_line(p, q, Color(0, 0, 0, 0.6), 8, true); over.draw_line(p, q, c, 4, true); over.draw_colored_polygon(PackedVector2Array([q + d * 13, q + d.orthogonal() * 9, q - d.orthogonal() * 9]), c)
-	if e.danno > 0: _scritta("-%d" % e.danno, q + Vector2(0, -12), c, 18)
 
 
 ## Dove finisce quello che cade: caselle a righe, e quanto fa male a chi ci sta.
