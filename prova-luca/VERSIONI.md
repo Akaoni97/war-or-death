@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.83 - 25/12/2026 - Armi nelle casse
+
+- **Casse armi** di metallo: una su tre dà un'**arma già sbloccata**. La impugni subito e la tua resta addosso: **N** le scambia, gratis, una volta a turno. Le trova anche il nemico.
+- Le **casse di legno** ora sono solo riparo.
+- **Online** corretto: si bloccava appena finiva il primo turno, e i nuovi operatori non potevano usare le loro abilità. Aggiornate tutti e due.
+
 ## v0.82 - 25/12/2026 - Online col codice breve
 
 - **Online acceso**: chi crea la stanza manda all'altro un codice di 6 caratteri e si gioca, senza toccare il router. La prima stanza può metterci un minuto. Aggiornate tutti e due.

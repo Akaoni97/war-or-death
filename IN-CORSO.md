@@ -17,6 +17,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 25/12/2026 Nicholas (in chat a Claude), **armi e casse**: due cose nuove a vittoria va bene. Le armi sbloccate si possono trovare anche nelle casse durante la partita. Il contenitore da aprire non è più la cassa di legno, che resta sulle mappe solo come riparo.
+
 - 25/12/2026 Nicholas (in chat a Claude), **roster di armi senza problemi di licenza**: tante armi diverse, pistole e mitra compresi. Nomi inventati e forme nostre, nessun marchio e nessuna copia di un'arma vera, suoni solo con licenza libera. Vale anche per le armi che si aggiungeranno.
 
 - 25/12/2026 Nicholas (in chat a Claude), **bombole d'ossigeno dell'Ospedale**: restano arredo, non esplodono come i barili.

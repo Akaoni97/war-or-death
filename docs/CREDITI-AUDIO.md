@@ -160,7 +160,7 @@ Loop pioggia/neon con crossfade testa/coda 1 s. Eventi rari ogni 22-48 s.
 7 campioni `mat_cassa_*.ogg` montati da `prova-luca/strumenti/suoni_casse.py` con registrazioni di
 **50 RPG sound effects** di Kenney, **CC0** (la stessa fonte 4 qui sopra):
 https://opengameart.org/content/50-rpg-sound-effects
-- legno (`ferro`, `leva_1`, `leva_2`, `schianto`): chop, creak1/2/3, doorOpen_1, doorClose_1, bookPlace, metalClick.
+- cassa armi di metallo, rifatti il 25/12/2026 (v0.83) al posto di quelli di legno (`ferro`, `leva_1`, `leva_2`, `schianto`): metalPot1/2/3, metalClick, metalLatch, knifeSlice, drawKnife2/3, creak1/2/3, chop, doorClose_1-4.
 - plastica (`gancio_1`, `gancio_2`, `plastica`): metalLatch, bookPlace, handleSmallLeather, clothBelt.
 
 ## Trincee 24/12/2026 (v0.63)
