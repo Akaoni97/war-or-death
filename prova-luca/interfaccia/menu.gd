@@ -7,7 +7,7 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## A sinistra la radio da campo in 3D (radio_menu.gd): cinque tasti veri, volumi, sintonia
 ## che cambia la scena dietro, levetta della musica, microfono. Mouse, frecce + Invio.
 ## GIOCA (Luca, 25/12/2026) apre le modalita: DeathMatch, Sopravvivenza zombie,
-## Cooperativa e Incursione. Poi aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
+## Cooperativa, Incursione ed Estrazione. Poi aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
 const KHAKI := Color(0.87, 0.80, 0.62)
 const CHIARO := Color(0.93, 0.91, 0.84)
@@ -30,6 +30,7 @@ var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
 var selezione := SelezioneMappa.new() ## scelta mappa prima di DeathMatch e Cooperativa Locale
 var avversario := SelezioneAvversario.new() ## poi contro chi
 var squadra := SelezioneSquadra.new() ## poi la squadra
+var spedizione := PreparazioneEstrazione.new() ## Estrazione: armadio ed equipaggiamento
 var _modo_partenza := "" ## "deathmatch" o "coop": cosa parte dopo la carta mappa
 var _nomi_coop: Array[String] = []
 var impostazioni := Impostazioni.new()
@@ -55,6 +56,8 @@ func _ready() -> void:
 				"deathmatch": _show_deathmatch()
 				"incursione": _show_incursione()
 				"zombie": _show_zombie()
+				"estrazione": _show_estrazione()
+				"armadio": _apri_armadio()
 				"coop": _show_coop()
 				"aiuto": _show_help()
 				"opzioni": _show_options()
@@ -116,7 +119,7 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(radio)
-	first_btn = radio.aggiungi("GIOCA", "DeathMatch, zombie, cooperativa, incursione", _show_gioca)
+	first_btn = radio.aggiungi("GIOCA", "DeathMatch, zombie, incursione, estrazione", _show_gioca)
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
 	radio.aggiungi("Crediti", "Chi ha fatto il gioco", _show_credits)
@@ -166,6 +169,9 @@ func _build_ui() -> void:
 	ui.add_child(squadra)
 	squadra.pronta.connect(_parti)
 	squadra.indietro.connect(func() -> void: if _modo_partenza != "zombie": selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
+	ui.add_child(spedizione)
+	spedizione.pronta.connect(func() -> void: Musica.vai_estrazione())
+	spedizione.indietro.connect(func() -> void: radio.visible = true; _show_estrazione())
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza == "zombie": radio.visible = true; _show_zombie())
 	stanza.avvia_richiesta.connect(_avvia_online)
@@ -235,6 +241,7 @@ func _show_gioca() -> void:
 	_button("Sopravvivenza zombie", panel_body, _show_zombie)
 	_button("Cooperativa", panel_body, _show_coop)
 	_button("Incursione", panel_body, _show_incursione)
+	_button("Estrazione", panel_body, _show_estrazione)
 
 
 ## Incursione (Luca, 25/12/2026): quattro operatori, due stanze crude e una
@@ -246,6 +253,18 @@ func _show_incursione() -> void:
 	_body_text("Due stanze crude, niente arredamento: la tua squadra da una parte, l'altra dall'altra, e in mezzo una porta da sfondare. Come entri decide la partita: fumogeno e granate ce li ha gia ogni operatore.")
 	var presto := _button("Incursione · in preparazione", panel_body, func() -> void: pass)
 	presto.disabled = true
+
+
+## Estrazione (Luca, 25/12/2026): si entra, si fruga, si trova la chiave e si esce. Chi torna vivo tiene quello che ha addosso.
+func _show_estrazione() -> void:
+	_ritorno_gioca = true
+	_open_panel("ESTRAZIONE", "estrazione", "Uffici di notte  ·  una chiave, quattro uscite")
+	_body_text("Cinque operatori senza specialità: li fai tu con quello che trovi. Si parte con le pistole di servizio, si fruga, si trova la chiave e si esce. Quello che un operatore ha addosso quando esce vivo finisce nel tuo armadio, e lo riusi la volta dopo.")
+	_body_text("Il rischio è vero: chi non torna perde tutto quello che aveva, fucile buono compreso. Le armi lunghe stanno dietro le porte chiuse, e dietro le porte chiuse c'è qualcuno che aspetta.")
+	_button("Prepara la spedizione", panel_body, _apri_armadio)
+
+
+func _apri_armadio() -> void: panel.visible = false; radio.visible = false; spedizione.apri(Armadio.apri())
 
 
 func _show_deathmatch() -> void:

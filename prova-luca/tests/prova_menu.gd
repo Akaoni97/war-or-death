@@ -62,7 +62,7 @@ func _init() -> void:
 	await process_frame
 	var gioca := {}
 	for n in menu.find_children("*", "Button", true, false): if not n.is_queued_for_deletion(): gioca[n.text] = n
-	for modalita in ["DeathMatch", "Sopravvivenza zombie", "Cooperativa", "Incursione"]:
+	for modalita in ["DeathMatch", "Sopravvivenza zombie", "Cooperativa", "Incursione", "Estrazione"]:
 		assert(gioca.has(modalita) and not gioca[modalita].disabled, "dentro GIOCA manca " + modalita)
 	gioca["Incursione"].pressed.emit()
 	await process_frame
@@ -70,6 +70,13 @@ func _init() -> void:
 	menu.close_btn.pressed.emit()
 	await process_frame
 	assert(menu.panel.visible and menu.banda.tema == "gioca", "INDIETRO da Incursione torna a GIOCA")
+	Armadio.cartella = "user://prova_menu_armadio/"; DirAccess.make_dir_recursive_absolute(Armadio.cartella)
+	menu._show_estrazione()
+	await process_frame
+	for n in menu.find_children("*", "Button", true, false): if n.text == "Prepara la spedizione" and not n.is_queued_for_deletion(): n.pressed.emit()
+	assert(menu.spedizione.visible and menu.spedizione.armadio.posti.size() == 5, "Estrazione passa dall'armadio")
+	menu.spedizione._indietro()
+	assert(menu.panel.visible and menu.radio.visible and menu.banda.tema == "estrazione", "indietro dall'armadio torna alla spiegazione")
 	menu._show_zombie()
 	await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
@@ -77,7 +84,7 @@ func _init() -> void:
 	menu.squadra.visible = false; menu.squadra.indietro.emit()
 	assert(menu.panel.visible and menu.radio.visible, "indietro torna alla spiegazione degli zombie")
 	# finestre destre tematiche (Nicholas 25/12): ogni voce il suo tema, radio intoccabile
-	for voce in [["gioca", menu._show_gioca], ["incursione", menu._show_incursione], ["deathmatch", menu._show_deathmatch], ["zombie", menu._show_zombie], ["coop", menu._show_coop], ["aiuto", menu._show_help], ["opzioni", menu._show_options], ["crediti", menu._show_credits]]:
+	for voce in [["gioca", menu._show_gioca], ["incursione", menu._show_incursione], ["estrazione", menu._show_estrazione], ["deathmatch", menu._show_deathmatch], ["zombie", menu._show_zombie], ["coop", menu._show_coop], ["aiuto", menu._show_help], ["opzioni", menu._show_options], ["crediti", menu._show_credits]]:
 		voce[1].call()
 		await process_frame
 		assert(menu.panel.visible and menu.banda.tema == voce[0], "finestra tematica mancante: " + voce[0])

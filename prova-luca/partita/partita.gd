@@ -3,7 +3,7 @@ extends Node3D
 ## Autoload audio via nodo: i test caricano questo script prima degli autoload.
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## PROTOTIPO GIOCABILE. Le regole sono quelle della repo (battle.gd, board.gd, unit.gd): qui ci sono solo comandi e scena.
-const NAMES := Libreria.NOMI
+var NAMES: Dictionary = Libreria.NOMI   # come si chiamano i soldati a schermo: l'Estrazione mette i suoi
 const START := [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7), Vector2i(1, 11)], [Vector2i(21, 9), Vector2i(20, 5), Vector2i(21, 11), Vector2i(20, 8), Vector2i(21, 6), Vector2i(21, 12)]]
 const TEAM := ["BLU", "ROSSO"]
 var map := Mappa.crea()
@@ -812,7 +812,7 @@ func _draw_title() -> void:
 	# numero del turno
 	Stile.scrivi(title, Stile.PIANO, "TURNO", Vector2(126, 26), 16, Stile.KAKI, 3)
 	Stile.scrivi(title, Stile.TITOLI, str(d.round), Vector2(126, 64), 42, Stile.CHIARO)
-	Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 42) + 6, 62), 17, Stile.GRIGIO, 3)
+	if round_max > 0: Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 42) + 6, 62), 17, Stile.GRIGIO, 3)
 	# a chi tocca
 	if d.mio:
 		Stile.scrivi(title, Stile.PIANO, "TOCCA A", Vector2(244, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, "TUO TURNO", Vector2(322, 27), 17, Stile.AMBRA, 3)

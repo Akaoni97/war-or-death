@@ -2,12 +2,13 @@ class_name FinestraTematica
 extends Control
 ## Banda decorativa della finestra a destra del menu (Nicholas, 25/12/2026):
 ## ogni voce ha il suo tema, la radio a sinistra non si tocca.
-## GIOCA ambra da radio, Incursione rosso breccia, Deathmatch blu contro rosso,
+## GIOCA ambra da radio, Incursione rosso breccia, Estrazione verde uscita, Deathmatch blu contro rosso,
 ## Zombie verde tossico, Cooperativa oliva/ambra,
 ## Opzioni tecnico, Come si gioca manuale da campo, Crediti piastrina.
 const TEMI := {
 	"gioca": {"fondo": Color(0.075, 0.06, 0.035, 0.97), "bordo": Color(1.0, 0.62, 0.25), "accento": Color(1.0, 0.62, 0.25), "accento2": Color(0.55, 1.0, 0.38), "titolo": Color(1.0, 0.80, 0.48)},
 	"incursione": {"fondo": Color(0.08, 0.045, 0.035, 0.97), "bordo": Color(1.0, 0.42, 0.22), "accento": Color(1.0, 0.46, 0.24), "accento2": Color(1.0, 0.76, 0.28), "titolo": Color(1.0, 0.74, 0.52)},
+	"estrazione": {"fondo": Color(0.030, 0.062, 0.058, 0.97), "bordo": Color(0.30, 0.88, 0.70), "accento": Color(0.36, 0.95, 0.74), "accento2": Color(1.0, 0.78, 0.25), "titolo": Color(0.72, 1.0, 0.88)},
 	"deathmatch": {"fondo": Color(0.045, 0.06, 0.09, 0.97), "bordo": Color(0.35, 0.62, 1.0), "accento": Color(0.40, 0.68, 1.0), "accento2": Color(1.0, 0.40, 0.28), "titolo": Color(0.75, 0.86, 1.0)},
 	"zombie": {"fondo": Color(0.035, 0.07, 0.04, 0.97), "bordo": Color(0.45, 0.95, 0.35), "accento": Color(0.55, 1.0, 0.38), "accento2": Color(0.85, 1.0, 0.30), "titolo": Color(0.78, 1.0, 0.62)},
 	"coop": {"fondo": Color(0.075, 0.075, 0.045, 0.97), "bordo": Color(1.0, 0.62, 0.25), "accento": Color(1.0, 0.62, 0.25), "accento2": Color(0.40, 0.68, 1.0), "titolo": Color(1.0, 0.78, 0.45)},
@@ -39,9 +40,9 @@ func _draw() -> void:
 	var c := Vector2(size.x - 52, size.y * 0.52)
 	match tema:
 		"gioca":
-			for i in 4:
-				draw_rect(Rect2(c + Vector2(-34, -24 + i * 14), Vector2(68, 9)), Color(a if i < 3 else b, 0.9))
-			Stile.scrivi(self, Stile.PIANO, "QUATTRO MODALITA", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
+			for i in 5:
+				draw_rect(Rect2(c + Vector2(-34, -25 + i * 11), Vector2(68, 7)), Color(a if i < 4 else b, 0.9))
+			Stile.scrivi(self, Stile.PIANO, "CINQUE MODALITA", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
 		"incursione":
 			draw_rect(Rect2(c + Vector2(-30, -26), Vector2(26, 52)), Color(a, 0.35))
 			draw_rect(Rect2(c + Vector2(4, -26), Vector2(26, 52)), Color(b, 0.35))
@@ -49,6 +50,11 @@ func _draw() -> void:
 			draw_line(c + Vector2(-8, -8), c + Vector2(6, 4), Color.WHITE, 4.0)
 			draw_line(c + Vector2(6, 4), c + Vector2(-4, 26), Color.WHITE, 4.0)
 			Stile.scrivi(self, Stile.PIANO, "PORTA DA SFONDARE", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
+		"estrazione":
+			draw_arc(c + Vector2(-20, 0), 13, 0, TAU, 28, b, 6.0, true)
+			draw_line(c + Vector2(-7, 0), c + Vector2(34, 0), b, 6.0, true)
+			for x in [22, 32]: draw_line(c + Vector2(x, 0), c + Vector2(x, 13), b, 6.0, true)
+			Stile.scrivi(self, Stile.PIANO, "CHI ESCE TIENE TUTTO", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
 		"deathmatch":
 			draw_circle(c + Vector2(-24, 0), 21, Color(a, 0.9))
 			draw_circle(c + Vector2(24, 0), 21, Color(b, 0.9))
