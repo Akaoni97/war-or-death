@@ -96,11 +96,11 @@ func dove(c: Vector2i) -> String:
 func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte. Se da una parte si rompe, si deve rompere anche dall'altra
 	var l := [
-		["p_militare_m", [Vector2i(6, 0)], 0, "p_militare_m", 180], ["p_cassa_m", [Vector2i(21, 0)], 6, "p_cassa_m", -7], ["p_cassa_m", [Vector2i(12, 1)], -9, "p_cassa_m", 12], ["p_cassa_m", [Vector2i(6, 6)], 3, "p_cassa_m", 4], ["p_militare_m", [Vector2i(13, 6)], 8, "p_militare_m", 172],
+		["p_cassa_armi_m", [Vector2i(6, 0)], -4, "p_cassa_armi_m", 5], ["p_cassa_armi_m", [Vector2i(21, 0)], 6, "p_cassa_armi_m", -7], ["p_cassa_armi_m", [Vector2i(12, 1)], -9, "p_cassa_armi_m", 12], ["p_cassa_armi_m", [Vector2i(6, 6)], 3, "p_cassa_armi_m", 4], ["p_cassa_armi_m", [Vector2i(13, 6)], 8, "p_cassa_armi_m", -6],
 		["p_sacchi_m", [Vector2i(5, 5)], 90, "p_sacchi_m", 90], ["p_sacchi_m", [Vector2i(6, 9)], 90, "p_sacchi_m", 90], ["p_sacchi_m", [Vector2i(10, 8)], 90, "p_sacchi_m", 90],
 		["p_barile_m", [Vector2i(16, 2)], 0, "p_barile_m", 0], ["p_macerie_m", [Vector2i(18, 0)], 0, "p_macerie_m", 180], ["p_sacchi_m", [Vector2i(9, 0)], 90, "p_sacchi_m", 90],
 		["p_cannone_m", [Vector2i(4, 4), Vector2i(5, 4)], 0, "p_cannone_m", 180], ["p_munizioni_m", [Vector2i(3, 4)], 0, "p_munizioni_m", 180], ["p_carretto_m", [Vector2i(4, 9), Vector2i(5, 9)], 0, "p_carretto_m", 180], ["p_frisia_m", [Vector2i(9, 9)], 20, "p_frisia_m", -30], ["p_frisia_m", [Vector2i(10, 6)], 60, "p_frisia_m", 10],
-		["p_masso_m", [Vector2i(3, 1)], 0, "p_masso_m", 130], ["p_masso_m", [Vector2i(11, 3)], 50, "p_masso_m", 220], ["p_masso_m", [Vector2i(10, 0)], 80, "p_masso_m", 10], ["p_masso_m", [Vector2i(23, 4)], 20, "p_masso_m", 300], ["p_tronco_m", [Vector2i(14, 1), Vector2i(15, 1)], 0, "p_tronco_m", 180], ["p_pallet_m", [Vector2i(5, 13)], 90, "p_pallet_m", -90], ["p_albero_m", [Vector2i(13, 3)], 0, "p_albero_m", 90]]
+		["p_masso_m", [Vector2i(3, 1)], 0, "p_masso_m", 130], ["p_masso_m", [Vector2i(11, 3)], 50, "p_masso_m", 220], ["p_masso_m", [Vector2i(10, 0)], 80, "p_masso_m", 10], ["p_masso_m", [Vector2i(23, 4)], 20, "p_masso_m", 300], ["p_tronco_m", [Vector2i(14, 1), Vector2i(15, 1)], 0, "p_tronco_m", 180], ["p_cassa_m", [Vector2i(5, 13)], 6, "p_cassa_m", -5], ["p_albero_m", [Vector2i(13, 3)], 0, "p_albero_m", 90]]
 	var out := []
 	for p in l:
 		for lato in 2:

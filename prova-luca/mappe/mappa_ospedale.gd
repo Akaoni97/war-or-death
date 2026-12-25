@@ -84,7 +84,7 @@ func _layout() -> void:
 func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte. Se da una parte si rompe, si deve rompere anche dall'altra
 	var l := [
-		["p_cassa_m", [Vector2i(5, 0)], 5, "p_cassa_m", -6], ["p_cassa_m", [Vector2i(23, 0)], 5, "p_cassa_m", -6], ["p_militare_m", [Vector2i(16, 0)], 5, "p_militare_m", -6], ["p_militare_m", [Vector2i(13, 0)], 5, "p_militare_m", -6], ["p_cassa_m", [Vector2i(7, 8)], 5, "p_cassa_m", -6],
+		["p_cassa_armi_m", [Vector2i(5, 0)], 5, "p_cassa_armi_m", -6], ["p_cassa_armi_m", [Vector2i(23, 0)], -4, "p_cassa_armi_m", 6], ["p_cassa_armi_m", [Vector2i(16, 0)], 5, "p_cassa_armi_m", -6], ["p_cassa_armi_m", [Vector2i(13, 0)], -5, "p_cassa_armi_m", 4], ["p_cassa_armi_m", [Vector2i(7, 8)], 5, "p_cassa_armi_m", -6],
 		# corsia e farmacia
 		["p_letto_m", [Vector2i(0, 0), Vector2i(0, 1)], 0, "p_farmaci_m", 0], ["p_letto_m", [Vector2i(2, 0), Vector2i(2, 1)], 0, "p_farmaci_m", 0], ["p_letto_m", [Vector2i(4, 0), Vector2i(4, 1)], 0, "p_farmaci_m", 0],
 		["p_letto_giu_m", [Vector2i(2, 3), Vector2i(3, 3)], 0, "p_banco_farmacia_m", 0], ["p_armadio_m", [Vector2i(0, 3)], 90, "p_armadio_m", -90],
@@ -98,7 +98,7 @@ func _props() -> Array:
 		["p_operatorio_m", [Vector2i(9, 1), Vector2i(10, 1)], 0, "p_operatorio_m", 180], ["p_operatorio_m", [Vector2i(13, 1), Vector2i(14, 1)], 0, "p_operatorio_m", 180], ["p_armadio_m", [Vector2i(8, 0)], 0, "p_armadio_m", 180], ["p_monitor_m", [Vector2i(14, 0)], 0, "p_monitor_m", 180],
 		# cortile da campo
 		["p_tenda_m", [Vector2i(8, 4), Vector2i(9, 4), Vector2i(10, 4), Vector2i(8, 5), Vector2i(9, 5), Vector2i(10, 5)], 0, "p_ambulanza_m", 0],
-		["p_generatore_m", [Vector2i(13, 4)], 30, "p_generatore_m", 200], ["p_scatoloni_m", [Vector2i(15, 4)], 0, "p_scatoloni_m", 180],
+		["p_generatore_m", [Vector2i(13, 4)], 30, "p_generatore_m", 200], ["p_cassa_m", [Vector2i(15, 4)], 5, "p_cassa_m", -7],
 		["p_sacchi_m", [Vector2i(9, 7)], 0, "p_sacchi_m", 0], ["p_sacchi_m", [Vector2i(10, 7)], 0, "p_sacchi_m", 0], ["p_barile_m", [Vector2i(7, 5)], 0, "p_barile_m", 0]]
 	var out := []
 	for p in l:

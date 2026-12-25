@@ -7,9 +7,7 @@ signal chiuso
 const FOGLIO := Vector2(1080, 596)     # la finestra di un'arma
 const MOSTRA := Rect2(60, 118, 960, 254)
 const SBORDA := 170.0                  # la vampa esce dalla finestra invece di tagliarsi sul bordo
-const RIQUADRO := Vector2(196, 78)
-const DOVE := "Mettila in mano a chi vuoi: in SCEGLI LA SQUADRA clicca l'arma sotto un operatore."
-const NUMERI := ["DANNO", "AI RIPARI", "MIRA", "GITTATA", "MOVIMENTO"]
+const DOVE := "Mettila in mano a chi vuoi in SCEGLI LA SQUADRA. Da ora si può trovare anche nelle casse."
 
 var arma := ""                         # quella in mostra adesso; vuoto = una mossa
 var vetrina: VetrinaArma
@@ -126,13 +124,7 @@ func _disegna() -> void:
 		_luce = GradientTexture2D.new(); _luce.fill = GradientTexture2D.FILL_RADIAL; _luce.fill_from = Vector2(0.5, 0.5); _luce.fill_to = Vector2(0.5, 1.0); _luce.gradient = Gradient.new(); _luce.gradient.offsets = PackedFloat32Array([0.0, 1.0]); _luce.gradient.colors = PackedColorArray([Color(0.30, 0.38, 0.50, 0.62), Color(0.30, 0.38, 0.50, 0.0)])
 	c.draw_texture_rect(_luce, MOSTRA.grow_individual(30, 6, 30, 6), false)
 	Stile.centro(c, Stile.PIANO, a.dice, Vector2(x, 396), 18, Color(Stile.GRIGIO, _su(0.3)), 3)
-	# i numeri, uno dopo l'altro
-	var passo: int = Unit.MOVE[r]; var dati := [[a.danno, s.danno, "%d"], [a.coperto, s.coperto, "%d"], [a.mira, s.mira, "%d%%"], [a.gittata, s.gittata, "%d"], [passo + a.passo, passo + s.passo, "%d"]]; var px := x - (RIQUADRO.x * 5 + 12 * 4) / 2
-	for i in 5:
-		var k := _su(0.45 + i * 0.09); var q := Rect2(Vector2(px + i * (RIQUADRO.x + 12), 418 + 10 * (1.0 - k)), RIQUADRO); var di: int = dati[i][0] - dati[i][1]; var col := Color(Stile.CHIARO if di == 0 else (Stile.VITA if di > 0 else Stile.POCA), k)
-		c.draw_rect(q, Color(0.085, 0.10, 0.12, k)); c.draw_rect(q, Color(0.34, 0.37, 0.41, 0.8 * k), false, 1.0); c.draw_rect(Rect2(q.position.x, q.end.y - 3, q.size.x, 3), Color(col, 0.9 * k))
-		Stile.centro(c, Stile.PIANO, NUMERI[i], q.position + Vector2(q.size.x / 2, 21), 13, Color(Stile.GRIGIO, k), 3); var val: String = dati[i][2] % dati[i][0]; Stile.centro(c, Stile.TITOLI, val, q.position + Vector2(q.size.x / 2, 60), 32, col, 4)
-		if di != 0: Stile.scrivi(c, Stile.PIANO, "%+d" % di, q.position + Vector2(q.size.x / 2 + Stile.largo(Stile.TITOLI, val, 32) / 2 + 10, 58), 16, col, 3)
+	NumeriArma.disegna(c, x, 418, arma, Armeria.DI_SERIE[r], r, func(q: float) -> float: return _su(0.45 + q))
 	Stile.centro(c, Stile.PIANO, "In mano a: %s. In verde e in rosso la differenza con %s, la sua arma di serie." % [Libreria.NOMI[r], s.nome], Vector2(x, 516), 14, Color(Stile.GRIGIO, 0.8 * _su(0.9)), 3)
 	_portano(c, x, 548, Color(Stile.CHIARO, _su(1.0)))
 	Stile.centro(c, Stile.PIANO, DOVE + (" La prossima vittoria apre %s." % Carriera.elenco(_poi) if not _poi.is_empty() else ""), Vector2(x, 584), 15, Color(Stile.ORO, _su(1.1)), 3)

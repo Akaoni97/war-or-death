@@ -62,6 +62,7 @@ static func fascia(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := 
 
 ## Linea che svanisce da a verso b.
 static func sfuma(su: CanvasItem, a: Vector2, b: Vector2, c: Color, mezza := 1.0) -> void:
+	if a.distance_squared_to(b) < 0.01: return   # appena nata e lunga zero: Godot non sa disegnarla e scrive un errore
 	var h := Vector2(0, mezza); su.draw_polygon(PackedVector2Array([a - h, b - h, b + h, a + h]), PackedColorArray([c, Color(c, 0), Color(c, 0), c]))
 
 

@@ -97,12 +97,14 @@ def noise(p,s):
     return r*2-1
 # ---- shell: kind 0 liscio,1 mimetico,2 cordura,3 accento squadra,4 pelle,5 lente/luce,6 stoffa nel colore della squadra,7 luce tattica della squadra,8 cordura con le fettucce MOLLE
 class Sh:
-    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None
+    def __init__(s,sd,col,rough=.7,metal=0.,kind=0,h=.004,wear=.5,imp=1.): s.sd,s.col,s.rough,s.metal,s.kind,s.h,s.wear,s.imp=sd,col,rough,metal,kind,h,wear,imp;s.bone=None;s.pezzo=None;s.va=None;s.lista=None   # lista: (V,T) gia pronti, per scritte e scatole a spigolo vivo (cassa_armi.py)
 def ev(sd,p,ch=400000):
     return np.concatenate([sd(p[i:i+ch]) for i in range(0,len(p),ch)]) if len(p) else np.zeros(0,F)
 _SH=None;_Q=1.
 def _mesh(i):
-    s=_SH[i];h=s.h*_Q;lo=s.sd.lo-2.5*h;hi=s.sd.hi+2.5*h
+    s=_SH[i]
+    if s.lista is not None: return s.lista
+    h=s.h*_Q;lo=s.sd.lo-2.5*h;hi=s.sd.hi+2.5*h
     n=np.ceil((hi-lo)/h).astype(int)+1
     while n.prod()>14e6: h*=1.12;n=np.ceil((hi-lo)/h).astype(int)+1
     ax=[(lo[k]+np.arange(n[k])*h).astype(F) for k in range(3)]
@@ -148,7 +150,7 @@ def build(shells,targets,q=1.,name='x',out='out',giunti=None,altri={}):
         jobs=[]
         for i,(V,T) in enumerate(raw):
             n=len(T);w=int(max(tg*n*shells[i].imp/tot,min(n,12 if tg<4000 else 44)))
-            if n>w and n>12:
+            if n>w and n>12 and shells[i].lista is None:
                 V,T=fs.simplify(V,T,target_count=w,agg=4)
             jobs.append((i,V.astype(F),T))
         with Pool(4) as P: r=P.map(_attr,jobs,chunksize=1)

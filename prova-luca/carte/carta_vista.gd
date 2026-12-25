@@ -29,6 +29,9 @@ const ASPETTO := {
 	Carte.Id.PIASTRA: ["piastra", Tipo.DIFESA], Carte.Id.GIUBBOTTO: ["giubbotto", Tipo.DIFESA], Carte.Id.KIT: ["kit", Tipo.CURA],
 	Carte.Id.CLAYMORE: ["claymore", Tipo.ATTACCO], Carte.Id.FILO: ["filo", Tipo.ATTACCO], Carte.Id.MOLOTOV: ["molotov", Tipo.ATTACCO], Carte.Id.BARRICATA: ["barricata", Tipo.DIFESA], Carte.Id.COLPO: ["colpo", Tipo.ATTACCO],
 }
+## Da qui in su non e una carta: e un'arma del roster, da vedere girare aprendo una cassa (effetti/apertura_cassa.gd). In mano non ci va mai.
+const ARMA := 1000
+const ACCIAIO := Color(1.0, 0.70, 0.24)
 
 var id := -1                  # -1 = retro
 var ruolo := -1
@@ -40,7 +43,9 @@ var _cresce := 0.0
 var _art: Texture2D
 
 
-static func colore(carta: int) -> Color: return TIPI[ASPETTO[carta][1]].colore
+static func colore(carta: int) -> Color: return ACCIAIO if carta >= ARMA else TIPI[ASPETTO[carta][1]].colore
+static func di_arma(quale: String) -> int: return ARMA + Armeria.ARMI.keys().find(quale)
+static func nome_arma(carta: int) -> String: return Armeria.ARMI.keys()[carta - ARMA]
 
 
 func _init() -> void:
@@ -50,7 +55,7 @@ func _init() -> void:
 
 
 func mostra(carta: int, chi := -1) -> void:
-	if carta != id: _art = load("res://carte/immagini/%s.jpg" % ASPETTO[carta][0]) if carta >= 0 else null
+	if carta != id: _art = null if carta >= ARMA else load("res://carte/immagini/%s.jpg" % ASPETTO[carta][0]) if carta >= 0 else null
 	id = carta; ruolo = chi; queue_redraw()
 
 
@@ -69,6 +74,7 @@ func _draw() -> void:
 	var k := size.x / BASE.x; var luce := Color(0.50, 0.50, 0.52) if disabled else Color.WHITE
 	draw_set_transform(Vector2.ZERO)
 	if id < 0: draw_texture_rect(RETRO, Rect2(Vector2.ZERO, BASE * k), false); return
+	if id >= ARMA: _disegna_arma(k); return
 	var t: Dictionary = TIPI[ASPETTO[id][1]]; var c: Color = t.colore * luce; var v: Dictionary = Carte.ELENCO[id]
 	if scelta or (_sopra and not disabled):
 		for i in 4: draw_rect(Rect2(-Vector2.ONE * (2 + i * 3) * k, BASE * k + Vector2.ONE * (4 + i * 6) * k), Color(c, 0.34 - i * 0.08 if scelta else 0.20 - i * 0.05), false, 3 * k)
@@ -100,6 +106,23 @@ func _draw() -> void:
 	if esteso > 0.0:
 		var testo := _a_capo(v.testo, 18, 250); var tre := testo.size() > 2; var yt := 362.0 if tre else 383 - (testo.size() - 1) * 9.0   # tre righe: piu strette, staccate dal bordo
 		for r in testo: _centro(PIANO, r, Vector2(150, yt), 17 if tre else 18, Color(0.86, 0.88, 0.90, esteso) * luce, k); yt += 19 if tre else 22
+
+
+## L'arma di traverso su un piano d'acciaio, con la sua luce dietro.
+func _disegna_arma(k: float) -> void:
+	var a: Dictionary = Armeria.ARMI[nome_arma(id)]; var r := Rect2(FINESTRA.position * k, FINESTRA.size * k); var m := Vector2(150, 150) * k
+	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), PackedColorArray([Color(0.20, 0.22, 0.25), Color(0.13, 0.145, 0.17), Color(0.035, 0.04, 0.05), Color(0.05, 0.055, 0.07)]))
+	for i in 6: var x := (-60.0 + i * 62.0) * k; draw_line(Vector2(maxf(r.position.x, x), r.position.y + maxf(0.0, r.position.x - x) * 1.6), Vector2(minf(r.end.x, x + 176 * k), r.position.y + minf(282 * k, (r.end.x - x) * 1.6)), Color(1, 1, 1, 0.035), 9 * k)
+	var l := 168 * k; draw_texture_rect_region(Effetti.ALONE, Rect2(Vector2(r.position.x, m.y - l * 0.84), Vector2(r.size.x, l * 1.68)), Rect2(Vector2(Effetti.ALONE.get_size()) * Vector2(0.07, 0.08), Vector2(Effetti.ALONE.get_size()) * Vector2(0.86, 0.84)), Color(ACCIAIO, 0.42))
+	FotoArma.disegna(self, nome_arma(id), m, Vector2(256, 214) * k, deg_to_rad(-27.0))
+	draw_texture_rect(CORNICE, Rect2(Vector2.ZERO, BASE * k), false); draw_rect(Rect2(8 * k, 412 * k, 284 * k, 4 * k), ACCIAIO)
+	_targa("ARMA", ACCIAIO, k)
+	var y := 268.0
+	for lato in [-1, 1]: _sfuma(Vector2(150 + lato * 22, y), Vector2(150 + lato * 118, y), ACCIAIO, k)
+	_simbolo(Vector2(150, y) * k, 11 * k, Tipo.ATTACCO, ACCIAIO); var corpo := 40
+	while TITOLI.get_string_size(a.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x > 262: corpo -= 1
+	_centro(TITOLI, a.nome, Vector2(150, y + 27 + corpo * 0.40), corpo, CHIARO, k); _centro(PIANO, Armeria.CLASSE_DI[a.classe].to_upper(), Vector2(150, y + 78), 19, ACCIAIO.lightened(0.15), k)
+	_centro(PIANO, "DANNO %d   MIRA %d%%   GITTATA %d" % [a.danno, a.mira, a.gittata], Vector2(150, y + 116), 15, Color(0.86, 0.88, 0.90), k)
 
 
 ## Tacca inclinata, come quelle delle azioni.

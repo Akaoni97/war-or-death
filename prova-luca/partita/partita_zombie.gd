@@ -644,7 +644,9 @@ func _draw_over() -> void:
 func _su(p: Vector3) -> Vector2: return rig.cam.unproject_position(p)
 ## Un posto lontano, ancora da frugare.
 func _segno_posto(_tipo: String, s: Vector2) -> void: _rombo(s, Color(OTTONE, 0.8))
-func _rombo(s: Vector2, c: Color) -> void: over.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -6), s + Vector2(5, 0), s + Vector2(0, 6), s + Vector2(-5, 0)]), Color(0, 0, 0, 0.7)); over.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -4), s + Vector2(3.4, 0), s + Vector2(0, 4), s + Vector2(-3.4, 0)]), c)
+func _rombo(s: Vector2, c: Color) -> void:
+	if not over.get_rect().grow(20).has_point(s): return   # fuori schermo, o quasi sul piano della camera: li le coordinate scoppiano
+	over.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -6), s + Vector2(5, 0), s + Vector2(0, 6), s + Vector2(-5, 0)]), Color(0, 0, 0, 0.7)); over.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -4), s + Vector2(3.4, 0), s + Vector2(0, 4), s + Vector2(-3.4, 0)]), c)
 
 
 func _targhetta(p: Pedina) -> void:

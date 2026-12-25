@@ -2,6 +2,20 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.86 - 25/12/2026 - Sopravvivenza zombie: ogni cosa al suo posto
+
+- **Casse militari** basse e verdi sparse per la mappa: si aprono e dentro c'è un'**arma**.
+- Nuovo riquadro **ARMI** a sinistra: pistola, due armi trovate, ferro. Cambiare costa **1 azione** (clic, o N).
+- **Scaffale dei farmaci** con la croce verde: solo roba medica, mai vuoto.
+- Il posto dice cosa c'è: colpi nelle casse di legno, ferri nei furgoni, da mangiare ai banchi.
+- Corretto: un morto lontano poteva fermarsi e l'orda non finiva più.
+
+## v0.85 - 25/12/2026 - Armi nelle casse
+
+- **Casse armi** di metallo: una su tre dà un'**arma già sbloccata**. La impugni subito e la tua resta addosso: **N** le scambia, gratis, una volta a turno. Le trova anche il nemico.
+- Le **casse di legno** ora sono solo riparo.
+- **Online** corretto: si bloccava appena finiva il primo turno, e i nuovi operatori non potevano usare le loro abilità. Aggiornate tutti e due.
+
 ## v0.84 - 25/12/2026 - Zombie senza neon
 
 - **Via il rosa neon** dagli zombie: niente più contorno acceso, niente luce per terra. Resta un cerchiolino viola sottile, col nome e lo stemma accanto. Anche i boss non sono più rosa.

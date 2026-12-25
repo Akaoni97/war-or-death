@@ -34,3 +34,15 @@ func pezzi() -> Array:
 
 ## Il modello dell'Ospedale e lungo da nord a sud, le corsie da ovest a est.
 func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D: return super(mesh, pos, rot + (90.0 if mesh == FARMACI else 0.0), mat, s)
+
+
+## Qui il posto dice cosa contiene: legno e frutta stanno solo dove si fruga davvero, il resto sono bancali di sacchi. Niente casse armi di metallo: le armi stanno nelle casse militari (CassaMilitare).
+func _props() -> Array:
+	var out := super()
+	for p in out:
+		if p[0] not in [CassaArmi.NOME, "p_cassa_m", "p_frutta_m"]: continue
+		var c := Vector2i(floori(p[1].x), floori(p[1].z)); var n := "p_pallet_m"
+		if Zombie.DOVE[nome].get(c, "") == "cibo": n = "p_frutta_m"
+		elif c in casse_carte: n = "p_cassa_m"
+		p[0] = n; board.add_crate(c, n); board.rompibili[c] = {celle = [c], nome = n, colpi = 0}   # il metallo non si rompe, questi si
+	return out

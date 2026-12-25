@@ -23,6 +23,35 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 14:20 - Sopravvivenza zombie: ogni cosa al suo posto, e armi nell'equipaggiamento (v0.86)
+- **Chi**: Luca (idea e scelta) + Claude
+- **PR/commit**: PR da `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato** (solo Sopravvivenza zombie, il DeathMatch non cambia):
+  - **scaffale dei farmaci** con la croce verde, uno per meta mappa: solo roba medica, mai vuoto
+  - **casse militari** basse e rettangolari, 4 a partita in posti sempre diversi: il coperchio si alza, l'arma esce e gira. E sempre un'arma adatta a chi apre. Le armi da fuoco ormai stanno solo li e nella cassa della pausa
+  - riquadro **ARMI** a sinistra, sopra le ferite: pistola, due armi trovate, ferro. L'arma trovata va li, non in mano: imbracciarla costa **1 azione** (clic, o N). Scarica, si torna alla pistola gratis
+  - ogni posto ha la sua roba: colpi nelle casse di legno, ferri nei furgoni, cibo ai banchi. Da lontano un segno dice dove sono farmaci e armi
+  - i tasti in alto a sinistra stanno in due colonne, per far posto al riquadro
+  - **corretto un difetto gia pubblicato**: un morto in capo alla mappa poteva restare fermo per sempre, e l'orda non finiva
+- **File/aree**: nuovi `carte/{bottino,battaglia_bottino}.gd`, `partita/partita_bottino.gd`, `effetti/cassa_militare.gd`, `interfaccia/armi_zombie.gd`, `strumenti/bottino.py`, `mappe/modelli/p_cassa_militare*`; cambiati `carte/{zombie,cpu_zombie}.gd`, `partita/{partita_zombie,partita_superstiti}.gd`, `partita/partita_zombie.tscn`, `interfaccia/zaino_zombie.gd`, `mappe/mappa_supermercato_zombie.gd`
+- **Test**: 77 prove automatiche OK, due nuove: `prova_bottino` (regole) e `prova_bottino_scena` (cassa che si apre, riquadro, cambio, due orde giocate). 44 notti del computer: 27% vinte, uguale a prima, 7,9 orde in media contro 7,2. Guardati a schermo cassa, riquadro, scaffale e mappa. NOT VERIFIED: la build su Windows e i suoni a orecchio
+- **Da provare**: se 1 azione per cambiare arma e il prezzo giusto; se 4 casse militari bastano; se il riquadro si legge bene
+- **Note/rischi**: numeri scelti da Claude, in prova (voce 36 di `SOSPESI.md`). Per Nicholas: le casse armi di metallo della v0.85 nella mappa zombie tornano legno e frutta, perche li il posto dice cosa contiene; le altre mappe non cambiano. Per chi fa il mana: la catena ora e `BattagliaOndate` -> `BattagliaBottino` e `partita_ondate` -> `partita_bottino`; chi arriva secondo si aggancia in cima
+
+### 2026-12-25 14:12 - Armi nelle casse, cassa nuova e online che non si blocca (v0.85)
+- **Chi**: Nicholas (idea e scelta) + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**:
+  - le armi sbloccate vincendo si trovano anche in partita: una cassa armi su tre ne da una, fra quelle che il ruolo puo portare. Chi la trova la impugna subito e la sua gli resta addosso, sulla schiena o nella fondina. N le scambia, gratis, una volta a turno. Due armi a testa, non di piu. Le trova e le usa anche il computer
+  - si apre un contenitore nuovo, la **cassa armi** di metallo: quattro petali, una ruota che salta via, luce ambra dalle fessure finche e piena. L'arma esce dalla carta in 3D, gira e fa vedere i numeri contro quelli della vecchia. La **cassa di legno** resta sulle sei mappe solo come riparo che si rompe. Scelta di Nicholas
+  - sopra le carte c'e la targa delle due armi; col mouse sul nemico si legge anche cosa ha addosso
+  - **online: corretti difetti gia pubblicati**, trovati facendo giocare due copie vere del gioco. DeathMatch si bloccava a fine primo turno e la cooperativa al primo round, i comandi dei quattro operatori nuovi venivano rifiutati, il soldato scelto saltava a ogni mossa, chi caricava la mappa piu tardi perdeva le prime mosse. Se le due partite diventano diverse, si rimettono pari da sole
+  - le foto nella scelta mappa sono rifatte con le casse nuove: le scatta `strumenti/scatta_mappe.gd`
+- **File/aree**: nuovi `carte/{battaglia_armi,cpu_armi}.gd`, `partita/partita_armi.gd`, `effetti/cassa_armi.gd`, `operatori/arma_addosso.gd`, `interfaccia/{foto_arma,numeri_arma}.gd`, `strumenti/cassa_armi.py`; cambiati `effetti/{apertura_cassa,piede_di_porco}.gd`, `carte/{battaglia_carte,unita_carte,cpu_tattica,carta_vista}.gd`, `operatori/{pedina,scheletro}.gd`, `mappe/*.gd`, `strumenti/suoni_casse.py`; online: `partita/{partita,partita_coop,partita_carriera}.gd`, `online/rete.gd` (`PROTOCOLLO` 8), `audio/musica.gd`; una riga in `interfaccia/stile.gd` (`sfuma`) e in `partita/partita_zombie.gd` (`_rombo`) contro due avvisi che ogni tanto uscivano in console
+- **Test**: 75 prove automatiche OK e comandi 10 OK, col lavoro di Luca della v0.83 e v0.84 gia dentro. Tre nuove: `prova_casse_armi` (regole e computer), `prova_armi_scena` (scoperta, targa, tasto N), `prova_online_due` (due copie, 60 mosse per modalita, una che carica in ritardo, una guastata apposta, chi rientra). Due partite intere online fra due copie: 98 e 142 mosse, nessuna rifiutata, stesso stato. 720 partite del computer: numeri in `CARTE.md`. Guardati a schermo scoperta, targa, cambio arma, casse su tutte le mappe
+- **Da provare**: se una cassa su tre e il numero giusto; se si capisce che il legno non si apre; l'online da due case, NOT VERIFIED
+- **Note/rischi**: i numeri li ha scelti Claude, in prova (voce 34 di `SOSPESI.md`). Online la v0.85 non si collega con quelle di prima. Supermercato e Ospedale non sono pari fra chi comincia e chi no, ed era cosi anche prima (voce 35). NOT VERIFIED: i suoni nuovi a orecchio, la build su Windows, i fotogrammi al secondo con la grafica integrata
+
 ### 2026-12-25 13:45 - Zombie senza neon e versi nuovi (v0.84)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR da `claude/amazing-edison-mypmc6`

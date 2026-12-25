@@ -59,10 +59,10 @@ func _layout() -> void:
 func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte. Se da una parte si rompe, si deve rompere anche dall'altra
 	var l := [
-		["p_cassa_m", [Vector2i(4, 6)], 5, "p_cassa_m", -6], ["p_cassa_m", [Vector2i(5, 1)], -4, "p_cassa_m", 7], ["p_cassa_m", [Vector2i(12, 3)], 8, "p_cassa_m", -5], ["p_militare_m", [Vector2i(17, 1)], 90, "p_militare_m", 90], ["p_cassa_m", [Vector2i(9, 4)], 3, "p_cassa_m", 9],
+		["p_cassa_armi_m", [Vector2i(4, 6)], 5, "p_cassa_armi_m", -6], ["p_cassa_armi_m", [Vector2i(5, 1)], -4, "p_cassa_armi_m", 7], ["p_cassa_armi_m", [Vector2i(12, 3)], 8, "p_cassa_armi_m", -5], ["p_cassa_armi_m", [Vector2i(17, 1)], -6, "p_cassa_armi_m", 4], ["p_cassa_armi_m", [Vector2i(9, 4)], 3, "p_cassa_armi_m", 9],
 		["p_sacchi_m", [Vector2i(3, 5)], 90, "p_sacchi_m", 90], ["p_sacchi_m", [Vector2i(8, 1)], 90, "p_sacchi_m", 90], ["p_fusca_m", [Vector2i(3, 2), Vector2i(3, 3)], 90, "p_fusca_m", 90],
 		["p_bombole_m", [Vector2i(16, 4)], 12, "p_gomme_m", -8], ["p_barile_m", [Vector2i(15, 2)], 0, "p_barile_m", 0], ["p_divano_m", [Vector2i(6, 4)], 180, "p_frigo_rotto_m", 180],
-		["p_serbatoio_m", [Vector2i(13, 7)], 0, "p_serbatoio_m", 130], ["p_serbatoio_m", [Vector2i(7, 3)], 40, "p_mattoni_m", 90], ["p_sacchi_m", [Vector2i(20, 1)], 0, "p_sacchi_m", 0], ["p_macerie_m", [Vector2i(10, 0)], 0, "p_macerie_m", 90],
+		["p_serbatoio_m", [Vector2i(13, 7)], 0, "p_serbatoio_m", 130], ["p_cassa_m", [Vector2i(7, 3)], -5, "p_cassa_m", 7], ["p_sacchi_m", [Vector2i(20, 1)], 0, "p_sacchi_m", 0], ["p_macerie_m", [Vector2i(10, 0)], 0, "p_macerie_m", 90],
 		["p_moto_m", [Vector2i(11, 5)], 78, "p_moto_m", -100], ["p_sacchi_m", [Vector2i(18, 5)], 90, "p_sacchi_m", 90], ["p_bancarella_m", [Vector2i(11, 4), Vector2i(12, 4)], 0, "p_bancarella_m", 180], ["p_mattoni_m", [Vector2i(16, 2)], 90, "p_mattoni_m", -90]]
 	var out := []
 	for p in l:

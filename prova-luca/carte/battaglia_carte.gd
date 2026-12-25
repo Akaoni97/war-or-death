@@ -92,8 +92,12 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	u.ap -= 1; casse[to] = false
 	var ev: Array[Dictionary] = [{type = "search", unit = u.id, to = to, seen_by = _chi_vede(u)}]
 	if rifornimenti.has(to): u.mano.append(rifornimenti[to]); ev.append({type = "drew", team = u.team, unit = u.id, id = rifornimenti[to], seen_by = [u.team]})
-	else: ev.append_array(_pesca(u))
+	else: ev.append_array(_dentro(u, to))
 	ev.append_array(_refresh_sight()); return ev
+
+
+## Cosa c'e in una cassa della mappa: una carta. A volte un'arma (BattagliaArmi).
+func _dentro(u: UnitaCarte, _to: Vector2i) -> Array[Dictionary]: return _pesca(u)
 
 
 ## Passi di vantaggio del rosso (positivo) o del blu (negativo) per arrivare a una casella dalla partenza.
