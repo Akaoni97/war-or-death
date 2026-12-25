@@ -40,6 +40,7 @@ var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni 
 
 var allarme := 0                                      # rumore fatto finora dalle due squadre (Allarme)
 var soglia := Allarme.SOGLIA                           # quanto ne serve; nella Sopravvivenza zombie e un'altra
+var primo_turno := 0                                   # azioni a soldato nel primo turno di ogni squadra; 0 = quelle di sempre (Inizio)
 var sbloccate: Array[Dictionary] = [{guardia = true, reazione = true}, {guardia = true, reazione = true}]   # mosse permesse a ogni squadra: le toglie la partita vera, vedi Carriera
 
 
@@ -48,6 +49,14 @@ func comincia(t: int) -> void:
 	if t == _first_team: return
 	for u in units: u.ap = 0
 	_first_team = t; current_team = t; _start_team_turn(); scoperti = [{}, {}]; _refresh_sight()
+
+
+func _start_team_turn() -> void: super(); accorcia()
+
+
+## In certe mappe il primo turno di tutte e due le squadre ha meno azioni (Inizio). Chi e soppresso ne perde comunque una.
+func accorcia() -> void:
+	if primo_turno > 0 and round_number == 1: for u in living(current_team): u.ap = maxi(0, u.ap - Unit.MAX_AP + primo_turno)
 
 
 func apply(a: Dictionary) -> Array[Dictionary]:

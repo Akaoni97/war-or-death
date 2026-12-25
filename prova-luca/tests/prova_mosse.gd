@@ -65,16 +65,21 @@ func _regole() -> void:
 	ev = b.apply({type = "end_turn"}); ok("a fine turno arrivano due casse e riparte da zero", di(ev, "supply").size() == 1 and di(ev, "supply")[0].cells.size() == 2 and b.allarme == 0)
 	b = campo(8); b.apply({type = "end_turn"}); ok("senza rumore niente casse", b.allarme == 0 and b.rifornimenti.is_empty())
 	ok("uno scoppio pesa di piu di uno sparo", Allarme.rumore({type = "boom"}) > Allarme.rumore({type = "shot"}) and Allarme.rumore({type = "move"}) == 0)
-	# chi comincia
+	# chi comincia: in certe mappe il primo turno e corto per tutte e due le squadre, e qualcuno ha carte in piu
+	var con := func(x: BattagliaTattica, t: int, n: int) -> bool: return x.living(t).all(func(u: Unit) -> bool: return u.ap == n)
 	for primo in 2:
-		for nome in ["Magazzino", "Supermercato", "Citta distrutta", "Cittadina (tavola tecnica)"]:
+		for nome in ["Magazzino", "Supermercato", "Ospedale", "Citta distrutta", "Cittadina (tavola tecnica)"]:
 			var m := Mappa.new(); m.build_rules(); b = load("res://partita/partita_carte.gd").crea(TavolaCarte.da(m.board), 9, m.partenze, Carte.CASSE, [Libreria.a_caso(), Libreria.a_caso()])
-			var r: Dictionary = Inizio.MAPPE.get(nome, {}); Inizio.applica(b, nome, primo)
+			var r: Dictionary = Inizio.MAPPE.get(nome, {}); var quante: int = r.get("azioni", 2); Inizio.applica(b, nome, primo)
 			var carte := [0, 0]; for u: UnitaCarte in b.units: carte[u.team] += u.mano.size()
-			ok("%s, comincia %d" % [nome, primo], b.current_team == primo and b.living(primo).all(func(u: Unit) -> bool: return u.ap == r.get("azioni", 2)) and b.living(1 - primo).all(func(u: Unit) -> bool: return u.ap == 0) and carte[1 - primo] - carte[primo] == r.get("carte", 0))
-			b.apply({type = "end_turn"}); ok("poi l'altro, stesso round", b.current_team == 1 - primo and b.round_number == 1 and b.living(1 - primo).all(func(u: Unit) -> bool: return u.ap == 2)); b.apply({type = "end_turn"}); ok("poi round 2", b.round_number == 2)
+			ok("%s, comincia %d" % [nome, primo], b.current_team == primo and con.call(b, primo, quante) and con.call(b, 1 - primo, 0) and carte[primo] - carte[1 - primo] == r.get("carte_primo", 0) - r.get("carte_secondo", 0))
+			b.apply({type = "end_turn"}); ok("poi l'altro, stesso round, con le stesse azioni", b.current_team == 1 - primo and b.round_number == 1 and con.call(b, 1 - primo, quante))
+			b.apply({type = "end_turn"}); ok("poi round 2, azioni piene", b.round_number == 2 and con.call(b, primo, 2)); b.apply({type = "end_turn"}); ok("anche per l'altro", con.call(b, 1 - primo, 2))
 			m.free()
-	for m in [Mappa.new(), MappaSupermercato.new(), MappaCitta.new(), MappaTavola.new()]: ok("mappa in regola: " + m.nome, m.nome == Mappa.new().nome or Inizio.MAPPE.has(m.nome)); m.free()
+	b = campo(9); b.primo_turno = 1; b.accorcia(); ok("turno corto: si muove una volta sola", con.call(b, 1, 1) and not b.apply({type = "suppress", unit = 5, target = 0}).is_empty() and un(b, 5).ap == 0)
+	b.apply({type = "end_turn"}); ok("chi e soppresso perde anche quella, gli altri no", un(b, 0).ap == 0 and un(b, 1).ap == 1)
+	ok("si legge prima di scegliere", Inizio.nota("Ospedale") != "" and Inizio.nota("Magazzino") == "" and Inizio.spiega("Supermercato")[0].contains("carta in più") and Inizio.spiega("Citta distrutta")[1].contains("carta in più") and Inizio.spiega("Cittadina (tavola tecnica)")[1].contains("4 carte") and not Inizio.spiega("Magazzino")[0].contains("cart"))
+	for m in [MappaSupermercato.new(), MappaOspedale.new(), MappaCitta.new(), MappaTavola.new()]: ok("mappa in regola: " + m.nome, Inizio.MAPPE.has(m.nome)); m.free()
 
 
 func tasto(k: Key) -> void:

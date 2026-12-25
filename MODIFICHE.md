@@ -30,6 +30,18 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Perche**: la prima build della v0.86 e caduta su `prova_mappa_ospedale` con lo stesso codice che sulla PR era passato. Quale controllo non si sa: il registro era tagliato, e in 42 giri in locale non e piu successo. Il primo sospetto e "la CPU sceglie sotto i 100 ms", che dipende da quanto e carica la macchina (in locale al massimo 26 ms)
 - **Test**: provato con una prova finta che cade a meta
 
+### 2026-12-25 14:48 - Supermercato e Ospedale alla pari (v0.87)
+- **Chi**: Nicholas (scelta) + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**:
+  - in queste due mappe il primo turno e corto: una sola azione a soldato, per tutte e due le squadre. Prima al Supermercato rallentava solo chi cominciava, all'Ospedale nessuno
+  - chi comincia ha una carta in piu a testa: col solo turno corto vinceva ancora il 40-42%
+  - si legge nella finestra della radio prima di scegliere, e in alto quando tocca per la prima volta. Chi viene soppresso nel turno corto resta fermo
+- **File/aree**: `carte/inizio.gd`, `carte/battaglia_tattica.gd` (`accorcia`), `partita/partita_carriera.gd`, `interfaccia/sorteggio.gd`, `online/rete.gd` (`PROTOCOLLO` 9), `tests/prova_mosse.gd`, nuova `tests/prova_primo_turno.gd`, `CARTE.md`
+- **Test**: 78 prove automatiche OK e comandi 10 OK. Due copie online giocate anche all'Ospedale. 400 partite del computer per mappa: chi comincia vince il 49% al Supermercato (prima 66%) e il 51% all'Ospedale (prima 39%). Rimisurate le altre quattro, 200 partite l'una: fra 46% e 55%, lasciate come sono
+- **Da provare**: se il primo turno cosi corto diverte; se la carta in piu si sente
+- **Note/rischi**: i numeri vengono dal computer contro se stesso, fra persone possono cambiare. La carta in piu e una scelta di Claude, in prova (voce 37 di `SOSPESI.md`). Online la v0.87 non si collega con quelle di prima. La Sopravvivenza zombie non cambia
+
 ### 2026-12-25 14:20 - Sopravvivenza zombie: ogni cosa al suo posto, e armi nell'equipaggiamento (v0.86)
 - **Chi**: Luca (idea e scelta) + Claude
 - **PR/commit**: PR da `claude/charming-dirac-g4dx0m`

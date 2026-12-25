@@ -19,6 +19,7 @@ var vince := -1
 var contro_cpu := true
 var nomi := ["SQUADRA BLU", "SQUADRA ROSSA"]
 var strade: Array[String] = ["", ""]
+var nota := ""                                # cosa cambia per tutti in questa mappa
 var _t := 0.0
 var _pausa := 0.0
 var _quadro := Control.new()
@@ -39,9 +40,9 @@ func _ready() -> void:
 		var b := Button.new(); b.focus_mode = Control.FOCUS_NONE; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.add_theme_font_size_override("font_size", 17); b.pressed.connect(_scegli.bind(i)); _fila.add_child(b); _bottoni.append(b)
 
 
-## vs_cpu: il rosso e il computer. chi: i nomi delle due parti. modi: cosa vuol dire cominciare o aspettare in questa mappa.
-func apri(vs_cpu: bool, chi: Array, modi: Array[String]) -> void:
-	contro_cpu = vs_cpu; nomi = chi; strade = modi; tiri = [-1.0, -1.0]; tocca = 0; vince = -1; _t = randf(); fase = Fase.CORRE; _fila.visible = false
+## vs_cpu: il rosso e il computer. chi: i nomi delle due parti. modi: cosa vuol dire cominciare o aspettare in questa mappa. vale: cosa cambia per tutti.
+func apri(vs_cpu: bool, chi: Array, modi: Array[String], vale := "") -> void:
+	contro_cpu = vs_cpu; nomi = chi; strade = modi; nota = vale; tiri = [-1.0, -1.0]; tocca = 0; vince = -1; _t = randf(); fase = Fase.CORRE; _fila.visible = false
 	bersaglio = randf_range(0.14, 0.86); color = Color(0.0, 0.01, 0.01, 0.74 if vs_cpu else 1.0); visible = true; _suona("radio_statica")
 
 
@@ -117,7 +118,8 @@ func _disegna() -> void:
 	var q := _quadro; var m := q.size; var t := Time.get_ticks_msec() * 0.001
 	Stile.fascia(q, Rect2(Vector2.ZERO, m), FOSFORO, 26.0, Color(0.03, 0.045, 0.042, 0.98))
 	Stile.centro(q, Stile.TITOLI, "INTERCETTAZIONE RADIO", Vector2(m.x / 2, 50), 32, Stile.CHIARO)
-	Stile.centro(q, Stile.PIANO, "Trova la frequenza nemica. Chi ci va più vicino decide chi comincia", Vector2(m.x / 2, 78), 16, Stile.GRIGIO, 3)
+	var vale := fase == Fase.SCEGLI and nota != ""   # prima di scegliere si legge cosa cambia in questa mappa
+	Stile.centro(q, Stile.PIANO, nota + ", per tutte e due le squadre" if vale else "Trova la frequenza nemica. Chi ci va più vicino decide chi comincia", Vector2(m.x / 2, 78), 16, Stile.ORO if vale else Stile.GRIGIO, 3)
 	# schermo a fosfori
 	var s := Rect2(50, 100, m.x - 100, 200); q.draw_rect(s, Color(0.01, 0.05, 0.03)); q.draw_rect(s, Color(FOSFORO, 0.35), false, 1.5)
 	for i in range(1, 12): q.draw_line(Vector2(s.position.x + s.size.x * i / 12, s.position.y), Vector2(s.position.x + s.size.x * i / 12, s.end.y), Color(FOSFORO, 0.09))
