@@ -29,6 +29,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Cosa e cambiato**: per chi gioca niente. `crea_build.sh` stampava solo le ultime 30 righe di una prova caduta, e l'errore restava fuori: ora lo scrive per primo
 - **Perche**: la prima build della v0.86 e caduta su `prova_mappa_ospedale` con lo stesso codice che sulla PR era passato. Quale controllo non si sa: il registro era tagliato, e in 42 giri in locale non e piu successo. Il primo sospetto e "la CPU sceglie sotto i 100 ms", che dipende da quanto e carica la macchina (in locale al massimo 26 ms)
 - **Test**: provato con una prova finta che cade a meta
+- **Deciso**: nella Sopravvivenza zombie cambiare arma resta a 1 azione (scelta di Luca, voce 36 di `SOSPESI.md`)
 
 ### 2026-12-25 14:48 - Supermercato e Ospedale alla pari (v0.87)
 - **Chi**: Nicholas (scelta) + Claude
