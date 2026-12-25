@@ -19,6 +19,27 @@ Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare
 - **Sopravvivenza zombie**: due casse militari, due armadietti coi giubbotti e la scrivania del capo ogni notte allo stesso posto; le altre due casse militari cambiano. L'infermeria sono gli scaffali dei farmaci.
 - File: `carte/punti.gd` (dove e numeri), `carte/battaglia_punti.gd`, `carte/cpu_punti.gd`, `partita/partita_punti.gd`, `effetti/punti_vista.gd`; zombie in `carte/bottino.gd` (`FISSI`).
 
+## Dagli zombie al DeathMatch (v0.92, in prova)
+
+Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro vale anche qui, online e in cooperativa. Numeri scelti da Claude, voce 41 di `SOSPESI.md`.
+
+- **Vetrine** (Supermercato, 14, alla pari): ci si vede e ci si spara attraverso, coprono come un muro, fermano i passi. **X** le rompe (1 azione, un po' di rumore: 1 tacca di allarme) o toglie le schegge (1 azione, in silenzio), **Z** le scavalca (1 azione). Sulle schegge 75% di tagliarsi: sangue come per una ferita. Le rompono anche tiri, soppressione, lanci e scoppi. Si possono sbarrare con una Barricata: tolte le assi, la finestra c'è ancora.
+- **Ferri**: 15 volte su 100 una cassa mista dà un'arma da mischia al posto della carta, a chi non ne ha. Prende il posto del coltello, stesso tasto **K**.
+
+| Ferro | Danno | Regge | In più |
+|---|---|---|---|
+| Piede di porco | 3 | sempre | rompe il vetro e toglie le schegge in una volta |
+| Mazza chiodata | 2 | 4 colpi | toglie un'azione al turno dopo |
+| Ascia | 4 | 2 colpi | |
+
+- Di sorpresa +1, Ombra +1, col giubbotto 1 solo danno, come per il coltello.
+- **Pallini**: un colpo a segno col fucile a pompa toglie 1 anche a chi sta attaccato al bersaglio, **amici compresi**, se chi spara lo vede e non è al riparo. Si legge prima di sparare.
+- **Carta TORRETTA** (2 per mazzo, 1 azione): su una casella accanto, senza chiudere passaggi. A fine turno di chi l'ha messa spara un colpo al nemico più vicino entro 5 caselle: 60%, danno 2, 1 a chi è al riparo. Dopo 3 colpi se ne va. Vede per la squadra. Il nemico la toglie sparandole al posto del tiro, con uno scoppio, o da accanto con 1 azione (gratis il Genio). La vedono tutti.
+- **Carta ADRENALINA** (2 per mazzo, gratis): un'azione in più, finché ne resta almeno una. Mai più di tre.
+- **Rimasti solo agli zombie**: bende e ferite, colpi contati, protezioni, febbre, orde, radiosveglia. Sono cose da sopravvivenza.
+- L'onda d'urto degli scoppi qui c'è già dalla v0.73; nella Sopravvivenza zombie no.
+- File: `carte/battaglia_vetri.gd` (regole), `carte/cpu_vetri.gd` (il computer), `partita/partita_vetri.gd` (comandi e scena), numeri in `carte/carte.gd`, `carte/arsenale.gd` (`IN_PARTITA`) e `carte/finestre.gd`.
+
 ## Regole
 
 | | Partita base | Gioco |
@@ -35,7 +56,7 @@ Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare
 - **Cassone del camion** (Magazzino, riga Q, 12-16): si attraversa da una testa all'altra. Le sponde fermano vista e colpi come un muro; dalle teste chi è dentro si vede e non ha riparo. Non si rompe.
 - **Rifornimenti:** ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
 - **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
-- Mazzo di squadra di 26 carte, 2 copie per tipo. Quando finisce si rimescolano le usate.
+- Mazzo di squadra di 30 carte, 2 copie per tipo (26 fino alla v0.91). Quando finisce si rimescolano le usate.
 - L'avversario vede quante carte ha la tua squadra, non quali.
 - Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
 
@@ -399,4 +420,4 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/cpu_carte.gd`: come la CPU usa le carte; `carte/cpu_tattica.gd` il resto
 - `carte/zombie.gd`: numeri della Sopravvivenza zombie; `carte/battaglia_zombie.gd` le regole, `carte/cpu_zombie.gd` come si muovono i morti, `partita/partita_zombie.gd` la schermata, `operatori/pedina_zombie.gd` i pezzi, `interfaccia/riepilogo_zombie.gd` la fine partita. `carte/cpu_superstite.gd` e il giocatore finto delle prove
 - `carte/bottino.gd` e `carte/battaglia_bottino.gd`: casse militari, farmaci ed equipaggiamento nella Sopravvivenza zombie; `partita/partita_bottino.gd` la schermata, `effetti/cassa_militare.gd` la cassa (modello in `strumenti/bottino.py`), `interfaccia/armi_zombie.gd` il riquadro ARMI
-- `carte/finestre.gd`, `ferite.gd`, `arsenale.gd`: numeri di vetri, ferite, armi e protezioni; `carte/tavola_zombie.gd` e `mappe/mappa_supermercato_zombie.gd` dove sono le finestre; `partita/partita_superstiti.gd` comandi e scritte, `interfaccia/zaino_zombie.gd` il riquadro, `effetti/finestre_vista.gd` i vetri, `effetti/gesti_zombie.gd` i movimenti
+- `carte/finestre.gd`, `ferite.gd`, `arsenale.gd`: numeri di vetri, ferite, armi e protezioni; `carte/tavola_carte.gd` e `mappe/mappa_supermercato.gd` dove sono le finestre; `partita/partita_superstiti.gd` comandi e scritte, `interfaccia/zaino_zombie.gd` il riquadro, `effetti/finestre_vista.gd` i vetri, `effetti/gesti_zombie.gd` i movimenti

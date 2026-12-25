@@ -27,10 +27,11 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_cambia, _medico, _medica, _benda, _genio, _crollo, _barile, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_cambia, _medico, _medica, _benda, _genio, _crollo, _barile, _vetri, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
 
 
 func _cambia(b: BattagliaTattica) -> Dictionary: return CpuArmi.idea(self, b)
+func _vetri(b: BattagliaTattica) -> Dictionary: return CpuVetri.idea(self, b)
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.
@@ -220,6 +221,8 @@ func _luce(b: BattagliaTattica, u: UnitaCarte) -> Dictionary:
 
 
 func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
+	var v := CpuVetri.prima_di_finire(self, b)
+	if not v.is_empty(): return v
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1: continue
 		if u.sangue > 0: return {type = "bandage", unit = u.id}

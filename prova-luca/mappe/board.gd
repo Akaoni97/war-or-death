@@ -28,6 +28,8 @@ var ponti: Dictionary[Vector2i, bool] = {}        # caselle alte sotto cui passa
 var _salti: Dictionary[Vector3i, bool] = {}       # bordi chiusi solo dal dislivello: stanno anche in _walls, ma non sono muri
 var feritoie: Dictionary[Vector3i, bool] = {}     # muri con la fessura: riparano e non si passa, ma ci si vede e ci si spara. Solo sulle mappe con le quote
 var muri_su: Dictionary[Vector3i, bool] = {}      # muri che poggiano sul piano alto, sopra una facciata: da li non si guarda oltre
+## Muri col vetro, bordo -> Finestre.Stato: coprono e fermano il passo, ma ci si vede e ci si spara attraverso (TavolaCarte). Stanno anche in _walls.
+var finestre: Dictionary[Vector3i, int] = {}
 var _mani := false                                # si cerca un passaggio per le mani o per uno scoppio: le feritoie sono chiuse
 
 
@@ -59,6 +61,9 @@ func add_crate(cell: Vector2i, nome := "") -> void:
 ## Muro sul bordo tra due celle adiacenti.
 func add_wall(a: Vector2i, b: Vector2i) -> void:
 	_walls[_edge(a, b)] = true
+
+
+func add_finestra(a: Vector2i, b: Vector2i, stato := 0) -> void: add_wall(a, b); finestre[_edge(a, b)] = stato
 
 
 func add_corsia(bordi: Array, nome: String) -> void:

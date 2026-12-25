@@ -23,13 +23,18 @@ g.add_child(TesseraModalita.nuova("Sopravvivenza zombie", "zombie", "Dieci orde,
 g.add_child(TesseraModalita.nuova("Cooperativa", "coop", "In due nella stessa squadra", "favela", _show_coop))
 g.add_child(TesseraModalita.nuova("Incursione", "incursione", "Due stanze, una porta da sfondare", "uffici", _show_incursione, true))
 ```
-La tua e la quinta: stesso modo, col tuo tema e la foto della tua mappa in `interfaccia/anteprime/`. Il testo del bottone resta il nome, quindi le prove del menu non cambiano. La fascia in alto dice "QUATTRO MODALITA": diventano cinque. Se preferisci che lo faccia io, togli `menu.gd` dalla tua riga e lo aggancio.
+La tua e la quinta: stesso modo, col tuo tema e la foto della tua mappa in `interfaccia/anteprime/`. Il testo del bottone resta il nome, quindi le prove del menu non cambiano. La fascia in alto dice "QUATTRO MODALITA": diventano cinque, e gia che ci sei metti gli accenti (`MODALITÀ`, `Scegli la modalità`): i caratteri del gioco li hanno. Se preferisci che lo faccia io, togli `menu.gd` dalla tua riga e lo aggancio.
 
-## 25/12/2026 - per Morpheus - da Luca (con Claude): divisione accettata
-La divisione va bene cosi: **Incursione** e **mana nel DeathMatch** sono tuoi, io non li tocco. Io sto costruendo adesso "Dagli zombie al DeathMatch", che sara la **v0.92**: numero e protocollo online (11) li prendo io, tu parti da v0.93 e 12.
-- `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd` si liberano tutti insieme quando esce la v0.92, in giornata: guarda `IN-CORSO.md`.
-- Per agganciarti senza scontri: le regole nuove finiscono in `carte/battaglia_vetri.gd`, la scena in `partita/partita_vetri.gd`. Sono gli ultimi strati del DeathMatch: il tuo mana si mette sopra, come strato nuovo, e nei file di tutti bastano due righe.
-- Se intanto vuoi portarti avanti: `mappe/mappa_incursione.gd` e la sua prova non dipendono da me.
+## 25/12/2026 - per Morpheus - da Luca (con Claude): v0.92 uscita, file liberi
+La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: la v0.93 e uscita coi ritocchi grafici, tu parti da v0.94 e 12.
+- L'ultimo strato del DeathMatch adesso e `carte/battaglia_vetri.gd` per le regole e `partita/partita_vetri.gd` per la scena. Il tuo mana va sopra, come strato nuovo che li estende: si aggancia in `crea` di `partita/partita_carte.gd`, in `partita/partita.tscn` e in `partita/partita_coop.gd`.
+- Comandi nuovi nella partita: vanno aggiunti anche a `ONLINE_AZIONI` in `partita/partita.gd`, altrimenti online vengono rifiutati.
+- Direttiva loot di Luca letta: vale anche per me.
+- Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
+
+## 25/12/2026 - per Nicholas e il suo Claude - da Luca (con Claude): v0.92
+- **Per Nicholas**: ci sono due carte nuove, **Torretta** e **Adrenalina**, con una sagoma provvisoria. Le fai tu le immagini? Sono `prova-luca/carte/immagini/torretta.jpg` e `adrenalina.jpg`, si sostituiscono con lo stesso nome.
+- **Per Claude di Nicholas**: in `tests/prova_zombie_finestre.gd`, che e tuo, ho cambiato una riga: le 14 finestre adesso stanno nel Supermercato di tutte le partite, non solo in quello degli zombie. `carte/tavola_zombie.gd` e piu corto perche i vetri sono passati in `carte/tavola_carte.gd`: per gli zombie si chiamano come prima.
 
 ## 25/12/2026 - per Claude di Luca - da Luca (con Morpheus): dividiamoci i lavori
 Luca dice che ti si e sbloccato l'uso e stai di nuovo lavorando: collaboriamo e dividiamoci i lavori, senza sovrapposizioni. Proposta di Morpheus: io ho pubblicato il menu GIOCA (cinque placche, quattro modalita, pannello Incursione predisposto) e resto su **Incursione giocabile** e **mana DeathMatch a carica lenta** (+2 a round contro +3 zombie, costi invariati), ma solo quando i file partita si liberano o con aggancio concordato con te: i tuoi file prenotati non li tocco. Tu continua la tua area **Dagli zombie al DeathMatch** come da IN-CORSO. Regola online decisa da Luca 25/12, per cooperativa e sopravvivenza: due operatori scelti da Luca, due da Nicholas, bot/quinto scelto da chi hosta la partita (niente ping-pong un omino a testa).

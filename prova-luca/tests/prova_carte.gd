@@ -23,7 +23,7 @@ func _init() -> void:
 
 func _regole() -> void:
 	var b := scontro(); var a := b.units[1] as UnitaCarte; var n := b.units[6] as UnitaCarte; var I := Carte.Id
-	ok("1 carta per operatore, mazzo da 26", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 26 - Battle.IN_SQUADRA)
+	ok("1 carta per operatore, mazzo da 30", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 30 - Battle.IN_SQUADRA)
 	ok("vita per ruolo e 3 di scudo al pesante", (b.units.slice(0, 5) + [UnitaCarte.new(0, 0, Unit.Role.SCOUT, Vector2i.ZERO)]).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0], [5, 5, 0]])
 	passa(b, 10); ok("a turno non si pesca", b.in_mano(0) == Battle.IN_SQUADRA and b.in_mano(1) == Battle.IN_SQUADRA)
 	ok("versione uguale a VERSIONI.md", ("## " + Carte.VERSIONE + " ") == FileAccess.get_file_as_string("res://VERSIONI.md").substr(FileAccess.get_file_as_string("res://VERSIONI.md").find("## v"), 9))
@@ -109,7 +109,7 @@ func _partite() -> void:
 			var a_terra := 0
 			for z: Array in b.zaini.values(): a_terra += z.size()
 			var aperti := b.rifornimenti.keys().filter(func(c): return not b.casse[c]).size()
-			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != 52 + aperti: ok("nessuna carta persa", false); break
+			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != 60 + aperti: ok("nessuna carta persa", false); break
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		wins[b.winner] += 1; rounds.append(b.round_number)
 	rounds.sort(); print("40 partite | vittorie %s | round: min %d, medio %.1f, max %d | scelta CPU piu lenta %.0f ms\ncarte giocate %s\naltre azioni %s" % [wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 40.0, rounds[-1], lenta / 1000.0, usate, extra])

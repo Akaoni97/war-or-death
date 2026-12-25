@@ -3,11 +3,11 @@ extends RefCounted
 ## Elenco delle carte: nomi, testi e numeri si cambiano qui.
 ## Bersaglio: SE = l'operatore scelto, ALLEATO = lui o un compagno vicino, ZONA = una casella della mappa.
 
-enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO, CLAYMORE, FILO, MOLOTOV, BARRICATA, COLPO }
+enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO, CLAYMORE, FILO, MOLOTOV, BARRICATA, COLPO, TORRETTA, ADRENALINA }
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.91"
+const VERSIONE := "v0.93"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -67,8 +67,18 @@ const ARMA_COLPI := 3
 const ARMA_DANNO := 3
 const ARMA_DANNO_COPERTO := 2
 
+## Nate nella Sopravvivenza zombie, qui nel DeathMatch (richiesta di Luca, 25/12/2026). Regole: BattagliaVetri. IN PROVA (SOSPESI.md 41)
+const TORRETTA_GITTATA := 5
+const TORRETTA_COLPI := 3      # uno per round: poi e a secco
+const TORRETTA_MIRA := 60
+const TORRETTA_DANNO := 2      # 1 a chi e al riparo
+const ADRENALINA_AZIONI := 1
+const PALLINI := 1             # danno del pompa a chi sta attaccato al bersaglio, allo scoperto
+const FERRO_PERCENTO := 15     # quante casse miste danno un'arma da mischia, a chi non ne ha
+
 ## costo = azioni dell'operatore che la gioca; valore e unita = il numero grande sulla carta
 ## solo = sta nel mazzo soltanto se in squadra c'e quel ruolo (BattagliaOperatori)
+## partita = carta del DeathMatch: nella Sopravvivenza zombie la stessa cosa e un gadget (Ondate)
 const ELENCO := {
 	Id.MIRA: {nome = "Mira stabile", valore = "%d%%" % MIRA_PERCENTO, unita = "DI COLPIRE", testo = "Vale per il prossimo tiro", costo = 1, su = Bersaglio.SE},
 	Id.PERFORANTE: {nome = "Perforante", valore = "%d+" % Battle.DAMAGE, unita = "DANNI PIENI", testo = "Il prossimo tiro ignora coperture e giubbotto", costo = 1, su = Bersaglio.SE},
@@ -84,6 +94,8 @@ const ELENCO := {
 	Id.MOLOTOV: {nome = "Molotov", valore = "%d" % MOLOTOV_ROUND, unita = "ROUND DI FUOCO", testo = "3x3: %d danno a chi ci entra o ci comincia il turno" % MOLOTOV_DANNO, costo = 1, su = Bersaglio.ZONA},
 	Id.BARRICATA: {nome = "Barricata", valore = "%d" % SFONDA_COSTO, unita = "AZIONI PER SFONDARLA", testo = "Sbarra una porta o una strettoia: né passo né vista", costo = 1, su = Bersaglio.ZONA},
 	Id.COLPO: {nome = "Colpo speciale", valore = "+1", unita = "PER IL GRANATIERE", testo = "Un colpo a caso per il lanciagranate, ovunque sia", costo = 0, su = Bersaglio.SE, solo = Unit.Role.GRENADIER},
+	Id.TORRETTA: {nome = "Torretta", valore = "%d" % TORRETTA_COLPI, unita = "COLPI, UNO A ROUND", testo = "Accanto: a fine turno spara al nemico più vicino, entro %d caselle" % TORRETTA_GITTATA, costo = 1, su = Bersaglio.ZONA, partita = true},
+	Id.ADRENALINA: {nome = "Adrenalina", valore = "+%d" % ADRENALINA_AZIONI, unita = "AZIONE SUBITO", testo = "Gratis, finché gli resta almeno un'azione", costo = 0, su = Bersaglio.SE, partita = true},
 }
 
 
@@ -92,7 +104,11 @@ static func valore(id: int, ruolo: int) -> String:
 
 
 ## Le carte che trovano tutti: quelle legate a un ruolo restano fuori.
-static func comuni() -> Array: return ELENCO.keys().filter(func(id: int) -> bool: return not ELENCO[id].has("solo"))
+static func comuni() -> Array: return ELENCO.keys().filter(func(id: int) -> bool: return not ELENCO[id].has("solo") and not ELENCO[id].has("partita"))
+
+
+## Quelle in piu del DeathMatch.
+static func di_partita() -> Array: return ELENCO.keys().filter(func(id: int) -> bool: return ELENCO[id].has("partita"))
 
 
 static func area(centro: Vector2i, raggio: int, board: Board) -> Array[Vector2i]:

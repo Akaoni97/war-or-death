@@ -13,6 +13,12 @@ const ARMI := {
 	Arma.POMPA: {nome = "Fucile a pompa", vicino = false, danno = 4, coperto = 2, gittata = 3, colpi = 4, rosa = 2, peso = 18, dice = "danno 4 entro 3 caselle, e 2 a chi gli sta attaccato. Si sente fino in periferia"},
 	Arma.SILENZIATA: {nome = "Mitraglietta silenziata", vicino = false, danno = 2, coperto = 1, gittata = 5, colpi = 6, rosa = 0, peso = 16, dice = "danno 2 entro 5 caselle, non la sente nessuno"}}
 
+## Le stesse da vicino nel DeathMatch (BattagliaVetri): li davanti c'e un operatore, non un morto. IN PROVA (SOSPESI.md 41)
+const IN_PARTITA := {
+	Arma.PIEDE: {danno = 3, dura = 0, dice = "danno 3, non si rompe. Spacca un vetro e toglie le schegge con un'azione sola"},
+	Arma.MAZZA: {danno = 2, dura = 4, dice = "danno 2 e lo stordisce: un'azione in meno al suo turno. Regge 4 colpi"},
+	Arma.ASCIA: {danno = 4, dura = 2, dice = "danno 4. Regge 2 colpi"}}
+
 const COLPI_IN_PIU := 2        # chi ha gia tutto e due le armi e ne trova un'altra: colpi per la sua
 
 ## Un pezzo per parte del corpo. Il morso che ci finisce sopra fa DIFESA danni in meno e non apre ferite. Dopo TIENE volte e da buttare.

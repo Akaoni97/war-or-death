@@ -91,9 +91,12 @@ func start(vs_cpu: bool) -> void:
 	pieces.clear(); squadre = _online_squadre(); armi = _online_armi(); battle = make_battle(map.board, _online_seme(), map.partenze, squadre); _arma_tutti(); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = _online_viewer()
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units:
-		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); pieces.append(p)
+		var p := _nuova_pedina(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); pieces.append(p)
 	_ag().armi.carica(pieces.map(func(p: Pedina) -> String: return p.voce.suono))
 	busy = false; _autore = -1; _show_side(true); _select_next()
+
+## Il modello di un soldato: chi aggiunge gesti ne mette un altro (partita_vetri.gd).
+func _nuova_pedina() -> Pedina: return Pedina.new()
 
 ## Ognuno con l'arma scelta. Da rifare ogni volta che nasce una battaglia nuova.
 func _arma_tutti() -> void: for u in battle.units: if Battle.posto(u.id) < Battle.IN_SQUADRA: u.armamento = armi[Battle.lato(u.id)][Battle.posto(u.id)]
@@ -238,7 +241,7 @@ func _online_intercetta(a: Dictionary) -> bool:
 		busy = false; _refresh()
 	return true
 ## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
-const ONLINE_AZIONI := ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "end_turn", "passa"]
+const ONLINE_AZIONI := ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "end_turn", "passa"]
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if battle == null or battle.is_over or not _online(): return false
 	var rete := _rete()
