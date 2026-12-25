@@ -13,10 +13,13 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Zombie rifatti e tre tipi nuovi**, richiesta di Nicholas: più leggibili, più dettagliati, facce diverse, e in più Carrellista, Finto morto e Bruciato. `strumenti/{zombie,morti,icone_morti}.py`, `operatori/modelli/zombie_*`, `operatori/{pedina_zombie,pedina_morto,scheletro_cane}.gd`, `carte/{zombie,unita_zombie,bestiario,battaglia_orda,cpu_orda}.gd`, `partita/partita_orda.gd`, `effetti/orda_vista.gd`, `interfaccia/{icone_morti,avviso_morti}.gd` e `interfaccia/icone_morti/`, `tests/prova_orda.gd`, `tests/prova_orda_scena.gd`, più file nuovi. A mana finito: `carte/ondate.gd` (solo chi c'è in ogni orda) e `MORTI.md` | `claude/armi` | in corso | I file del mana non li tocco |
 | Kael di Nicholas | **Finestre destre tematiche del menu** (scelta di Nicholas 25/12, radio intoccabile): `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/finestre_tematiche.gd`, `prova-luca/tests/prova_menu.gd`, `MODIFICHE.md` | `kael/finestre-tematiche` | in corso | Solo finestra a destra: Deathmatch blu/rosso, Zombie verde, Cooperativa oliva/ambra, Opzioni/Come si gioca/Crediti |
 | Claude di Luca | **Mana di squadra nella Sopravvivenza zombie**, richiesta di Luca. File nuovi: `carte/mana.gd`, `carte/battaglia_mana.gd`, `partita/partita_mana.gd`, `interfaccia/barra_mana.gd`, `interfaccia/icone_poteri.gd` e la sua cartella, `effetti/poteri_vista.gd`, `tests/prova_mana.gd`, `tests/prova_mana_scena.gd`, `strumenti/icone_poteri.py`. Cambiati: `partita/partita_zombie.tscn`, `partita/partita_ondate.gd`, `carte/battaglia_ondate.gd`, `carte/ondate.gd`, `carte/cpu_superstite.gd`, `carte/cpu_ondate.gd`, `MORTI.md`, `VERSIONI.md`; di `carte/carte.gd` solo il numero di versione | `claude/amazing-edison-mypmc6` | in corso | Il DeathMatch non cambia |
 
 ## Decisioni prese
+
+- 25/12/2026 Nicholas (in chat a Claude), **zombie**: più leggibili, fatti meglio e più dettagliati, e si aggiungono i tre nuovi proposti: Carrellista, Finto morto e Bruciato. I numeri li mette Claude, in prova.
 
 - 25/12/2026 Nicholas (in chat a Claude), **chi comincia**: Supermercato e Ospedale si pareggiano. Il primo turno è corto per tutte e due le squadre, una sola azione a soldato. I numeri per arrivarci li mette Claude, in prova (voce 37 di `SOSPESI.md`).
 
