@@ -10,9 +10,10 @@ const OSSA := Color(0.80, 0.78, 0.70)
 const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit", "escaped", "calma",
 	"smash", "clear", "climb", "swap", "spenta", "wound", "para", "fever", "bandage",   # li mostra partita_superstiti.gd
 	"vomit", "hook", "push", "burst", "crawls", "risen", "boss",                          # li mostra partita_orda.gd
-	"wave", "cleared", "crate", "gadget", "turret", "turret_out", "alarm_out"]            # li mostra partita_ondate.gd
+	"wave", "cleared", "crate", "gadget", "turret", "turret_out", "alarm_out",            # li mostra partita_ondate.gd
+	"lines_up", "charge", "run_over", "crash", "grab", "finish", "gets_up", "trail"]       # li mostra partita_razze.gd
 const SENZA_FINE := 99        # la pistola delle orde non finisce mai i colpi
-const A_PIEDI := ["step", "spotted", "lost", "noise"]      # una mossa fatta solo di questi si vede insieme alle altre
+const A_PIEDI := ["step", "spotted", "lost", "noise", "trail"]      # una mossa fatta solo di questi si vede insieme alle altre
 const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "disinfettante", "una stecca", "qualcosa da mettersi", "un'arma"]
 var fruga_btn := Button.new()  # c'e solo quando serve
 var passa := false             # sceglie a chi passare i colpi
@@ -235,6 +236,7 @@ func _cammina(id: int) -> void:
 			"spotted": if viewer in e.seen_by: pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", GIALLO); _ringhia(e.unit); _verso_di(e.unit)
 			"lost": if viewer in e.seen_by: pieces[e.unit].visible = false
 			"noise": if viewer in e.seen_by: _pop(Mappa.at(e.cell), "RUMORE", Color(0.85, 0.88, 0.9))
+			"trail": _lascia_il_fuoco(e)
 		if g != game: return
 	_code.erase(id); p.rest(map.board)
 
@@ -625,7 +627,7 @@ func _draw_over() -> void:
 	for c in _z().corpi:
 		var n: int = _z().corpi[c].filter(func(id: int) -> bool: return _visti.has(id)).size()
 		if n < 1: continue
-		if c == hover or (u != null and maxi(absi(c.x - u.cell.x), absi(c.y - u.cell.y)) <= 1): _scritta("CADAVERE" + (" x%d" % n if n > 1 else ""), _su(Mappa.at(c) + Vector3(0, 0.45, 0)), OSSA, 12)
+		if c == hover or (u != null and maxi(absi(c.x - u.cell.x), absi(c.y - u.cell.y)) <= 1): _scritta(_dice_corpo(c, n), _su(Mappa.at(c) + Vector3(0, 0.45, 0)), OSSA, 12)
 		else: _rombo(_su(Mappa.at(c) + Vector3(0, 0.45, 0)), Color(OSSA, 0.7))
 	for x: UnitaCarte in _z().a_terra(0):
 		if pieces[x.id].hp > 0: continue
@@ -642,6 +644,8 @@ func _draw_over() -> void:
 
 
 func _su(p: Vector3) -> Vector2: return rig.cam.unproject_position(p)
+func _lascia_il_fuoco(_e: Dictionary) -> void: pass   # partita_razze.gd
+func _dice_corpo(_c: Vector2i, n: int) -> String: return "CADAVERE" + (" x%d" % n if n > 1 else "")   # partita_razze.gd
 ## Un posto lontano, ancora da frugare.
 func _segno_posto(_tipo: String, s: Vector2) -> void: _rombo(s, Color(OTTONE, 0.8))
 func _rombo(s: Vector2, c: Color) -> void:

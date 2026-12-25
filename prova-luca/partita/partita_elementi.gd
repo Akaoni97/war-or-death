@@ -11,7 +11,6 @@ var liquidi := Liquidi.new()
 var scelte: Array[Button] = []            # la finestrella accanto al mouse
 var segnate: Array[Array] = []            # anteprima: [casella, colore, scritta]
 var _voci: Array[Dictionary] = []         # {nome, dice, colore, azione}
-var _mat_rogo: Material
 var _da: Array = []                       # da dove sta uscendo il liquido nuovo
 
 
@@ -110,18 +109,11 @@ func _terreno() -> void:
 	if _e() != null and suoni != null: for i in _e().incendi: suoni.fiamme.append_array(i.o.celle)
 
 
-## Le stesse fiamme della molotov, ma sull'oggetto: partono da mezza altezza e lo avvolgono.
+## Le stesse fiamme della molotov, ma sull'oggetto: partono anche da mezza altezza e lo avvolgono.
 func _rogo(c: Vector2i, nome: String) -> Node3D:
-	var alto := 1.3 if Crolli.LUNGHE.has(nome) else 0.85; var n := terreno.fuoco(c); n.position.y += 0.05
-	var p := n.get_child(0) as CPUParticles3D; p.amount = 20; p.emission_box_extents = Vector3(0.46, alto * 0.5, 0.46); p.position.y = alto * 0.55; p.scale_amount_max = 1.25; p.material_override = _fiamme(p.material_override)
+	var alto := 1.3 if Crolli.LUNGHE.has(nome) else 0.85; var n := terreno.fuoco(c, alto); n.position.y += 0.05
 	if not n.get_children().any(func(x: Node) -> bool: return x is OmniLight3D): var l := OmniLight3D.new(); l.light_color = Color(1, 0.45, 0.12); l.light_energy = 2.4; l.omni_range = 3.6; l.position.y = alto + 0.5; n.add_child(l)
 	return n
-
-
-## Davanti al fumo, senno non si vedono.
-func _fiamme(m: Material) -> Material:
-	if _mat_rogo == null: _mat_rogo = m.duplicate(); _mat_rogo.render_priority = 2
-	return _mat_rogo
 
 
 func _nuovo(e: Dictionary, seen: bool) -> void:

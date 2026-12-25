@@ -8,6 +8,8 @@ const OLIVA := Color(0.20, 0.24, 0.12)
 const FERRO := Color(0.34, 0.35, 0.38)
 const NEMICO := Color(1.0, 0.25, 0.15)
 const AMICO := Color(0.35, 0.75, 1.0)
+## Le lingue di una casella che brucia: [dove, quanto larghe, quanto alte], dietro e davanti a chi ci sta dentro.
+const FILE_DI_FUOCO := [[Vector2(-0.28, -0.30), 0.78, 0.80], [Vector2(0.27, -0.24), 0.70, 0.62], [Vector2(-0.04, 0.0), 0.95, 0.98], [Vector2(-0.30, 0.27), 0.64, 0.56], [Vector2(0.25, 0.30), 0.74, 0.70]]
 
 var cose := {}                # chiave -> Node3D
 var _mat := {}
@@ -21,9 +23,15 @@ func pulisci() -> void:
 ## voluto: chiave -> [funzione che crea il modello, argomenti]. Restituisce quante cose sono cambiate.
 func mostra(voluto: Dictionary) -> int:
 	var cambi := 0
-	for k in cose.keys(): if not voluto.has(k): cose[k].queue_free(); cose.erase(k); cambi += 1
+	for k in cose.keys(): if not voluto.has(k): _via(cose[k]); cose.erase(k); cambi += 1
 	for k in voluto: if not cose.has(k): var n: Node3D = voluto[k][0].callv(voluto[k][1]); add_child(n); cose[k] = n; cambi += 1
 	return cambi
+
+
+## Il fuoco non sparisce di colpo: si abbassa e si spegne.
+func _via(n: Node3D) -> void:
+	if not n.has_meta("arde") or not n.is_inside_tree(): n.queue_free(); return
+	var t := n.create_tween(); t.tween_method(n.get_meta("arde"), 1.0, 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); t.tween_callback(n.queue_free)
 
 
 # --- mattoni
@@ -110,16 +118,25 @@ func barricata(bordi: Array) -> Node3D:
 	return n
 
 
-func fuoco(c: Vector2i) -> Node3D:
+## Lingue di fuoco e, sotto, il pavimento che brucia. alto: quanto e alto l'oggetto avvolto (0 = solo il pavimento).
+func fuoco(c: Vector2i, alto := 0.0) -> Node3D:
 	var n := Node3D.new(); n.position = Mappa.at(c)
 	if not _mat.has("fuoco"):
-		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_texture = Effetti.FUMO; m.albedo_color = Color(1.7, 1.7, 1.7); m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.billboard_keep_scale = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; _mat["fuoco"] = m
-		var b := StandardMaterial3D.new(); b.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; b.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; b.albedo_texture = Effetti.ALONE; b.albedo_color = Color(1, 0.33, 0.06, 0.7); _mat["brace"] = b
-	var q := QuadMesh.new(); q.size = Vector2.ONE; var p := CPUParticles3D.new(); p.mesh = q; p.material_override = _mat["fuoco"]; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.amount = 12; p.lifetime = 0.8; p.lifetime_randomness = 0.4; p.preprocess = 0.6; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.42, 0.02, 0.42); p.position.y = 0.12
-	p.direction = Vector3.UP; p.spread = 8; p.initial_velocity_min = 0.5; p.initial_velocity_max = 1.5; p.gravity = Vector3(0, 0.6, 0); p.scale_amount_min = 0.55; p.scale_amount_max = 1.05; p.angle_min = -180; p.angle_max = 180
-	p.color_ramp = Effetti._rampa([[0.0, Color(1, 0.75, 0.3, 0)], [0.15, Color(1, 0.65, 0.2, 0.9)], [0.55, Color(1, 0.28, 0.04, 0.6)], [1.0, Color(0.5, 0.05, 0.01, 0)]]); p.scale_amount_curve = Effetti._curva(1.0, 0.35); n.add_child(p)
-	var pm := PlaneMesh.new(); pm.size = Vector2(1.5, 1.5); _pezzo(n, pm, _mat["brace"], Vector3(0, 0.04, 0), Vector3.ZERO, false)
+		for q in [["fuoco", preload("res://effetti/fuoco.gdshader"), 0], ["rogo", preload("res://effetti/fuoco.gdshader"), 2], ["brace", preload("res://effetti/brace.gdshader"), 0]]: var m := ShaderMaterial.new(); m.shader = q[1]; m.render_priority = q[2]; _mat[q[0]] = m
+		_mat["rogo"].set_shader_parameter("avanti", 0.45); _mat["rogo"].set_shader_parameter("copre", 0.62)   # davanti al fumo e all'oggetto, senno non si vede
+	var r := RandomNumberGenerator.new(); r.seed = c.x * 7919 + c.y * 104729 + 13; var piani := 1 if alto <= 0.0 else 2
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = Effetti._q(); mm.instance_count = FILE_DI_FUOCO.size() * piani
+	for i in mm.instance_count:
+		var f: Array = FILE_DI_FUOCO[i % FILE_DI_FUOCO.size()]; var su := alto * 0.62 * (i / FILE_DI_FUOCO.size())
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(f[1] * r.randf_range(0.9, 1.1), f[2] * r.randf_range(0.85, 1.2), 1)), Vector3(f[0].x + r.randf_range(-0.06, 0.06), 0.03 + su, f[0].y + r.randf_range(-0.06, 0.06))))
+	mm.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 1.6 + alto, 2)); var fiamme := MultiMeshInstance3D.new(); fiamme.multimesh = mm; fiamme.material_override = _mat["fuoco" if alto <= 0.0 else "rogo"]; fiamme.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(fiamme)
+	var pm := PlaneMesh.new(); pm.size = Vector2(1.6, 1.6); var brace := _pezzo(n, pm, _mat["brace"], Vector3(0, 0.035, 0), Vector3.ZERO, false)
 	# una luce ogni 3x3: basta per la zona e non pesa
-	if posmod(c.x, 3) == 1 and posmod(c.y, 3) == 1: var l := OmniLight3D.new(); l.light_color = Color(1, 0.45, 0.12); l.light_energy = 3.0; l.omni_range = 4.0; l.position.y = 0.9; n.add_child(l)
+	var luce: OmniLight3D = null
+	if posmod(c.x, 3) == 1 and posmod(c.y, 3) == 1: luce = OmniLight3D.new(); luce.light_color = Color(1, 0.45, 0.12); luce.omni_range = 4.0; luce.position.y = 0.9; n.add_child(luce)
+	# prende in un attimo e poi resta: k va da 0 (spento) a 1
+	var arde := func(k: float) -> void:
+		fiamme.scale = Vector3(lerpf(0.55, 1.0, k), maxf(0.02, k), lerpf(0.55, 1.0, k)); brace.scale = Vector3.ONE * maxf(0.02, sqrt(k))
+		if luce != null: luce.light_energy = 3.0 * k
+	n.set_meta("arde", arde); arde.call(0.0); n.ready.connect(func() -> void: n.create_tween().tween_method(arde, 0.0, 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 	return n

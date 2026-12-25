@@ -27,7 +27,7 @@ func morto(b: BattagliaOrda, c: Vector2i, tipo: Zombie.Tipo) -> UnitaZombie: var
 
 
 func _razze() -> void:
-	ok("undici razze, ognuna con vita, passo e una riga che la spiega", Zombie.TIPI.size() == 11 and T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].vita > 0 and Zombie.TIPI[t].passo > 0 and Zombie.TIPI[t].dice != ""))
+	ok("quattordici razze, ognuna con vita, passo e una riga che la spiega", Zombie.TIPI.size() == 14 and T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].vita > 0 and Zombie.TIPI[t].passo > 0 and Zombie.TIPI[t].dice != ""))
 	ok("i boss hanno 6 di vita, piu di tutti gli altri", T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].vita == 6 if t in Bestiario.BOSS else Zombie.TIPI[t].vita < 6))
 	ok("il cane ha 1 di vita ed e il piu veloce, il bestione e lento e grosso", Zombie.TIPI[T.CANE].vita == 1 and T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].passo <= Zombie.TIPI[T.CANE].passo) and Zombie.TIPI[T.BESTIONE].passo == 1)
 	var chi := {}; for d in range(1, 101): chi[Zombie.quale(15, d)] = true

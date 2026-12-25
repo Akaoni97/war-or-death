@@ -1,6 +1,6 @@
 class_name BattagliaOndate
-extends BattagliaOrda
-## SOPRAVVIVENZA A ORDE: BattagliaOrda con i morti che arrivano a ondate contate, la pausa, la cassa, i giubbotti e i gadget. Numeri in Ondate.
+extends BattagliaRazze
+## SOPRAVVIVENZA A ORDE: BattagliaRazze (tutti i morti e i loro mestieri) con i morti che arrivano a ondate contate, la pausa, la cassa, i giubbotti e i gadget. Numeri in Ondate.
 ##
 ## Azioni nuove:
 ##   {type = "gadget", unit, quale, to}   Ondate.Gadget. La sveglia e la torretta costano 1 azione, l'adrenalina niente
@@ -57,7 +57,7 @@ func _comincia(ev: Array[Dictionary]) -> void:
 	_a_mandata = ceili(float(in_arrivo.size()) / o.mandate); _capi_ora = mini(o.get("capi", 0), _capi.size())
 	var tutti := [0, 1, 2, 3]; lati.clear()
 	while lati.size() < o.lati: lati.append(tutti.pop_at(_rng.randi_range(0, tutti.size() - 1)))
-	ev.append({type = "wave", numero = ondata, quanti = rimasti(), seen_by = [0, 1]})
+	_nuova_orda(ev); ev.append({type = "wave", numero = ondata, quanti = rimasti(), seen_by = [0, 1]})
 
 
 ## Entrano a mandate. I boss con l'ultima: prima i servi, poi il padrone.

@@ -23,15 +23,24 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 19:25 - Onda d'urto anche nella Sopravvivenza zombie (v0.94)
+### 2026-12-25 19:55 - Onda d'urto anche nella Sopravvivenza zombie (v0.95)
 - **Chi**: Luca (richiesta) + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
-- **Cosa e cambiato**: granate, super mossa GRANATA e barili spingono via di una casella chi resta in piedi, morti e compagni, con regole e numeri del DeathMatch. Bestione e boss non si spostano. Prima di lanciare una freccia mostra dove finisce chi si vede, e la prima volta il gioco lo spiega.
+- **Cosa e cambiato**: granate, super mossa GRANATA e barili spingono via di una casella chi resta in piedi, morti e compagni, con regole e numeri del DeathMatch. Bestione e boss non si spostano; il Carrellista spinto via perde la mira. Prima di lanciare una freccia mostra dove finisce chi si vede, e la prima volta il gioco lo spiega.
 - **File/aree**: nuovi `prova-luca/carte/battaglia_scossa.gd`, `partita/partita_scossa.gd`, `effetti/urto_vista.gd` (volo e frecce, tolti da `partita/partita_fisica.gd` e usati da tutte e due le modalita), `tests/prova_scossa.gd`, `tests/prova_scossa_scena.gd`; poche righe in `carte/battaglia_mana.gd` e `partita/partita_mana.gd`
 - **Prova corretta**: `prova_armi_scena` falliva da sola una volta ogni 300 circa: le carte che girano sulla cassa sono a caso e poteva non passare nessun'arma. Adesso guarda fino a tre casse; se le armi non passano mai fallisce ancora
 - **Test**: tutta la serie di prove; schermate di freccia e volo guardate; 26 partite del computer con e senza, poche per dire se la notte diventa piu facile
 - **Da provare**: se spingere i morti aiuta troppo, e se si capisce al volo chi vola e chi no
 - **Note/rischi**: bestione e boss fermi e Gonfio che non spinge sono scelte di Claude, voce 41 di `SOSPESI.md`. Online non cambia niente: il protocollo resta 11
+
+### 2026-12-25 19:35 - Morti rifatti, e tre nuovi (v0.94)
+- **Chi**: Nicholas (richiesta: "zombie piu leggibili, fatti meglio, piu dettagliati e aggiungi i nuovi") + Claude
+- **PR/commit**: branch `claude/armi`, caricato su `main`
+- **Cosa e cambiato**: nella Sopravvivenza zombie tutti i morti sono modelli nuovi, con pelle, ossa, vestiti e sangue disegnati da vicino e una sagoma diversa per ognuno. I Vaganti sono sei persone, i Corridori due; piu colpi prendono, piu si sporcano. Dalla terza orda entrano tre tipi nuovi: **Carrellista** (mira, poi parte col carrello e travolge chi ha in linea; se sbatte resta stordito), **Finto morto** (cade e fa finta: prende le gambe a chi lo fruga, una coltellata lo scopre), **Bruciato** (lascia fuoco, fa saltare i barili, perde 1 vita a turno). Il fuoco a terra e rifatto in tutto il gioco: molotov, scie, oggetti che bruciano. Le scritte dei danni non si coprono piu tra loro. Vita, passo e morso degli undici di prima sono uguali
+- **File/aree**: `operatori/modelli/zombie_*`, `operatori/morto.gdshader`, nuovi `carte/{battaglia_razze,cpu_razze}.gd`, `operatori/pedina_razza.gd`, `partita/partita_razze.gd`, `effetti/{razze_vista.gd,fuoco.gdshader,brace.gdshader,corsia.gdshader}`, `effetti/terreno.gd`, `partita/partita_elementi.gd`, `carte/{ondate,bestiario,zombie}.gd`, `strumenti/{morti,zombie,corpo_morto,cane_morto,carne_texture}.py`, undici suoni `morti_*`
+- **Test**: tutte e 85 le prove automatiche dopo aver unito la v0.92 e la v0.93, piu online, online a due, mosse e comandi: OK. Nuove `prova_razze` (regole) e `prova_razze_scena` (partita vera). Guardati a schermo tutti i morti a tre distanze, feriti e interi, e filmate in partita vera rincorsa, schianto, finto morto, coltellata, scia e barile
+- **Da provare**: i tre nuovi giocando a mano, i suoni a orecchio, gli FPS su grafica integrata con tanto fuoco a terra (MANUAL TEST REQUIRED)
+- **Note/rischi**: i numeri dei tre nuovi li ha scelti Claude e sono in prova, voce 42 di `SOSPESI.md`. Col superstite finto la difficolta e uguale a prima (22 notti: 8,0 orde di media contro 7,8)
 
 ### 2026-12-25 18:20 - Prop Blender per Incursione e Magazzino
 - **Chi**: Luca (richiesta) + Morpheus

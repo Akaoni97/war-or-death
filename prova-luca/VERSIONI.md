@@ -2,14 +2,24 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.94 - 25/12/2026 - Onda d'urto anche negli zombie
+## v0.95 - 25/12/2026 - Onda d'urto anche negli zombie
 
 - **Granate e barili spingono via di una casella** chi resta in piedi, morti e compagni, come nel DeathMatch.
 - **Chi sbatte** contro un muro, uno scaffale o un altro perde 1 di vita in più.
 - **Bestione e boss** non si spostano: ci si sbatte contro.
 - Prima di lanciare, una freccia mostra dove finisce chi vedi.
 
-Vale anche per la super mossa GRANATA. Chi vola sull'acido si brucia, chi finisce sull'uscita è salvo. Il Gonfio che scoppia fa male ma non spinge.
+Vale anche per la super mossa GRANATA. Il **Carrellista** spinto via perde la mira. Chi vola sull'acido si brucia, chi finisce sull'uscita è salvo. Il Gonfio che scoppia fa male ma non spinge.
+
+## v0.94 - 25/12/2026 - Morti rifatti, e tre nuovi
+
+- **Zombie** rifatti da capo: più dettagliati e facili da riconoscere. I Vaganti sono sei persone diverse.
+- **Carrellista**: prende la rincorsa e travolge chi ha in linea. Contro un muro resta stordito.
+- **Finto morto**: sta fra i cadaveri. Se lo frugate, vi prende le gambe.
+- **Bruciato**: lascia fuoco dove passa e fa saltare i barili. Si consuma da solo.
+- Più colpi prendono, più sangue hanno addosso.
+- **Fuoco rifatto** in tutto il gioco: molotov, scie, oggetti che bruciano.
+- Le scritte dei danni non si coprono più tra loro.
 
 ## v0.93 - 25/12/2026 - La mappa sul tavolo di guerra
 

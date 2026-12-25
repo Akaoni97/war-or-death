@@ -1,13 +1,10 @@
 class_name BattagliaScossa
 extends BattagliaBottino
 ## L'ONDA D'URTO nella Sopravvivenza zombie (Luca, 25/12/2026): granate e barili spingono di una casella chi resta in piedi, vivi e morti.
-## Le regole e i numeri sono quelli del DeathMatch (Urto). In piu: i grossi non si spostano, e il cane robot conta come uno in mezzo.
+## Le regole e i numeri sono quelli del DeathMatch (Urto). In piu: i grossi non si spostano (BattagliaRazze._grosso), il cane robot conta come uno in mezzo, il carrellista spostato perde la mira.
 ## Lo scoppio del gonfio non passa di qui (BattagliaOrda._fa_bum): fa male ma non spinge.
 ## Evento: push {unit, from, to, esito, contro}, come in BattagliaFisica. Il push del bestione ha `target` e non ha `esito`.
 ## hurt porta `urto` = l'esito della spinta.
-
-
-static func grosso(x: Unit) -> bool: var z := x as UnitaZombie; return z != null and (z.boss() or (z.era < 0 and z.tipo == Zombie.Tipo.BESTIONE))
 
 
 ## Chi sta dove. Con una squadra: solo quello che lei sa.
@@ -18,8 +15,8 @@ func posizioni(per := NONE) -> Dictionary:
 
 
 ## Cosa succede a `x` con uno scoppio in `centro` (vedi Urto.esito). Vuoto = non si muove. La usa anche l'anteprima.
-func spinta(x: Unit, centro: Vector2i, chi: Dictionary) -> Dictionary:
-	if grosso(x): return {}
+func spinta(x: UnitaCarte, centro: Vector2i, chi: Dictionary) -> Dictionary:
+	if _grosso(x): return {}
 	var p := Urto.esito(board, centro, x.cell, chi)
 	if p.get("esito", "") in ["libero", "cade"] and _ingombra(p.to): p.esito = "soldato"; p.contro = NONE; p.danno = Urto.CONTRO; p.to = x.cell + (x.cell - centro).sign()
 	return p
@@ -42,7 +39,8 @@ func _sbalza(x: UnitaCarte, centro: Vector2i, ev: Array[Dictionary]) -> void:
 	var da := x.cell; var vola: bool = p.esito in ["libero", "cade"]; var visto := _chi_vede(x)
 	ev.append({type = "push", unit = x.id, from = da, to = p.to if vola else da, esito = p.esito, contro = p.get("contro", NONE), seen_by = visto})
 	if vola:
-		x.cell = p.to; x.guardia = false; x.reazione = 0; x.attorno = false; var vista := _refresh_sight()
+		x.cell = p.to; x.guardia = false; x.reazione = 0; x.attorno = false; if x is UnitaZombie: (x as UnitaZombie).carica = Vector2i.ZERO
+		var vista := _refresh_sight()
 		for t in _chi_vede(x): if t not in visto: visto.append(t)
 		ev.append_array(vista)
 	if p.danno > 0: _contuso(x, p.danno, p.esito, ev)
@@ -55,9 +53,11 @@ func _sbalza(x: UnitaCarte, centro: Vector2i, ev: Array[Dictionary]) -> void:
 		"libero", "cade": if x.is_alive() and not is_over: _atterra(x, da, ev)
 
 
+## Sbatte. Chi muore cosi e morto di uno scoppio: il finto morto non finge.
 func _contuso(x: UnitaCarte, danno: int, esito: String, ev: Array[Dictionary]) -> void:
-	var d := x.subisci(danno); ev.append({type = "hurt", unit = x.id, damage = d.vita, absorbed = d.scudo, urto = esito, seen_by = _chi_vede(x)})
+	_sul_serio([x], true); var d := x.subisci(danno); ev.append({type = "hurt", unit = x.id, damage = d.vita, absorbed = d.scudo, urto = esito, seen_by = _chi_vede(x)})
 	if not x.is_alive(): _muoiono([x], ev)
+	_sul_serio([x], false)
 
 
 ## Trappole, fuoco e acido lo prendono come se ci fosse entrato. Le guardie no: non e un passo suo.

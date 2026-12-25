@@ -21,7 +21,7 @@ func _bo() -> BattagliaOrda: return battle as BattagliaOrda
 
 func start(vs_cpu: bool) -> void:
 	_aspetta_scoppio = false; _richiama = false; orda.pulisci(); avviso.ricomincia()
-	if _razze.is_empty(): for f in PedinaMorto.FILE.values(): _razze.append(load("res://operatori/modelli/zombie_%s_m.res" % f))
+	if _razze.is_empty(): for l: Array in PedinaMorto.FILE.values(): for f: String in l: _razze.append(load("res://operatori/modelli/zombie_%s_m.res" % f))
 	super(vs_cpu); _presenta_razze()
 
 
@@ -31,7 +31,7 @@ func _notte(seme: int) -> void: battle = BattagliaOrda.crea(map, map.board, seme
 func _pezzo(u: UnitaZombie) -> PedinaZombie:
 	var infetto := u.era >= 0; var chiave := 99 if infetto else int(u.tipo)
 	if not _materiali.has(chiave): _materiali[chiave] = PedinaZombie.materiale(map, Color(0.55, 0.05, 0.30) if infetto else PedinaMorto.sguardo(u.tipo), infetto)
-	var p := PedinaMorto.new(); add_child(p); p.setup(u, _materiali[chiave], PedinaMorto.VIOLA); return p
+	var p: PedinaMorto = PedinaRazza.new() if u.tipo in PedinaRazza.SUE and not infetto else PedinaMorto.new(); add_child(p); p.setup(u, _materiali[chiave], PedinaMorto.VIOLA); return p
 
 
 # --- eventi

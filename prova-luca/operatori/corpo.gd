@@ -35,13 +35,14 @@ const SOPRA := [PANCIA, SL, SR, COLLO, TESTA, GOL, POL, GOR, POR]
 const GAMBE := [AL, AR, GIL, CAL, GIR, CAR, PUL, PUR]
 
 ## Come cade chi e colpito da ogni arma. busto, gambe: da quando a quando cedono i muscoli (secondi).
-## spinta: velocita data al petto, bacino e gambe. su: quanto lo solleva. torce: quanto lo gira. passo: arretra prima di cedere. molla: quando perde l'arma. piega: si ripiega in avanti.
+## spinta: velocita data al petto, bacino e gambe. su: quanto lo solleva (gambe_su: le gambe, rispetto al busto). rovescia: gambe avanti e testa indietro, radianti al secondo. torce: quanto lo gira. passo: arretra prima di cedere. molla: quando perde l'arma. piega: si ripiega in avanti.
 const MODI := {
 	precisa = {busto = Vector2(0.0, 0.02), gambe = Vector2(0.0, 0.04), spinta = Vector3(3.9, 2.5, 0.8), su = 1.15, torce = 1.3, passo = 0.0, molla = Vector2(0.02, 0.06), piega = 0.0},
 	pesante = {busto = Vector2(0.06, 0.30), gambe = Vector2(0.10, 0.30), spinta = Vector3(2.4, 1.6, 0.5), su = 0.3, torce = 3.4, passo = 0.10, tira = 7.5, molla = Vector2(0.0, 0.22), piega = 0.0},
 	leggera = {busto = Vector2(0.12, 0.44), gambe = Vector2(0.20, 0.42), spinta = Vector3(1.9, 1.2, 0.3), su = 0.1, torce = 2.2, passo = 0.24, tira = 6.0, molla = Vector2(0.12, 0.45), piega = 0.0},
 	carabina = {busto = Vector2(0.30, 0.70), gambe = Vector2(0.0, 0.14), spinta = Vector3(0.35, 0.3, 0.0), su = 0.0, torce = 0.8, passo = 0.0, molla = Vector2(0.55, 0.30), piega = 1.5},
 	rosa = {busto = Vector2(0.0, 0.03), gambe = Vector2(0.0, 0.06), spinta = Vector3(4.3, 4.6, 2.4), su = 1.75, torce = 1.0, passo = 0.0, molla = Vector2(0.03, 0.08), piega = 0.0},   # i pallini: lo prendono tutto insieme e lo portano via
+	carrello = {busto = Vector2(0.0, 0.05), gambe = Vector2(0.0, 0.03), spinta = Vector3(0.2, 0.5, 0.8), su = 4.0, gambe_su = 1.1, rovescia = 5.2, torce = 1.6, passo = 0.0, molla = Vector2(0.05, 0.20), piega = 0.0},   # il ferro gli porta via le gambe: si rovescia per aria e ricade di schiena
 	scoppio = {busto = Vector2(0.0, 0.02), gambe = Vector2(0.0, 0.02), spinta = Vector3(2.9, 2.9, 2.6), su = 3.5, torce = 4.5, passo = 0.0, molla = Vector2(0.0, 0.03), piega = 0.0},
 	sfinito = {busto = Vector2(0.40, 0.85), gambe = Vector2(0.0, 0.34), spinta = Vector3.ZERO, su = 0.0, torce = 0.5, passo = 0.0, molla = Vector2(0.35, 0.60), piega = 0.7}}
 ## Chi resta vivo: spinta di ogni proiettile, quanto si allentano i muscoli, dopo quanto si riprende.
@@ -75,6 +76,7 @@ var _da_terra := 0.0             # da quanto ha toccato terra
 var _quieto := 0.0
 var _steso := 0.0           # quanto si e disteso, da 0 a 1
 var _s := 1.0
+var in_volo := 0.0           # fino a quando puo stare lontano dalla sua casella
 var _c := RandomNumberGenerator.new()
 var _r: PackedFloat32Array       # ingombro di ogni punto adesso: zaino, tasche e visiera sporgono solo da una parte
 var _rip: PackedVector3Array     # a riposo, per sapere com'e fatta una gamba dritta
@@ -124,7 +126,8 @@ func muori(dir: Vector3, arma: String) -> void:
 	var cen := (x[PANCIA] + x[COLLO]) / 2
 	for i: int in SOPRA: _spingi(i, dir * sp.x * (1.15 if i in [COLLO, TESTA] else 1.0) + Vector3.UP * modo.su + Vector3.UP.cross(x[i] - cen) * gira * 2.2)
 	for i in [AL, AR]: _spingi(i, dir * sp.y + Vector3.UP * modo.su * 0.9)
-	for i in [GIL, GIR, CAL, CAR, PUL, PUR]: _spingi(i, dir * sp.z + Vector3.UP * modo.su * 0.45 + lato * _caso(0.35))
+	for i in [GIL, GIR, CAL, CAR, PUL, PUR]: _spingi(i, dir * sp.z + Vector3.UP * modo.su * modo.get("gambe_su", 0.45) + lato * _caso(0.35))
+	if modo.has("rovescia"): for i in 15: _spingi(i, lato.cross(x[i] - x[PANCIA]) * modo.rovescia / _s)
 	for i in [POL, POR]: _spingi(i, Vector3(_caso(1.2), _c.randf_range(0.0, 1.2), _caso(1.2)) * minf(1.0, sp.x / 2.0))
 	if arma == "precisa":
 		if _c.randf() < 0.4: _spingi(TESTA, dir * 3.2 + Vector3.UP); modo.colpo = "testa"   # la testa scatta e si porta dietro il corpo
@@ -144,6 +147,19 @@ func avanza(dt: float) -> PackedVector3Array:
 
 
 ## Tutto subito: per i corpi che nessuno ha visto cadere.
+## Parte da un'altra casella e arriva nella sua volando. off: da dov'e a dov'era; quanto: secondi in aria.
+func arriva_da(off: Vector3, quanto: float) -> void:
+	var v := -off / quanto; in_volo = quanto + 0.15
+	for i in x.size(): x[i] += off; mira[i] += off; o[i] = o[i] + off - v * PASSO
+
+
+## Un sussulto di chi e gia a terra.
+func scuoti(forza: float) -> void:
+	if not morto: return
+	fermo = false; _quieto = 0.0; _energia = INF; _da_terra = minf(_da_terra, 0.7)
+	for i in x.size(): _spingi(i, Vector3(_caso(0.5), _c.randf_range(0.3, 1.0), _caso(0.5)) * forza * (1.6 if i in SOPRA else 0.7))
+
+
 func fino_in_fondo() -> void:
 	for i in 420:
 		_passo()
@@ -376,7 +392,7 @@ func _urti(ultimo: bool) -> void:
 			if ultimo: var a := 0.34 if i < 7 else 0.20 - 0.08 * _steso; o[i] = Vector3(lerpf(o[i].x, p.x, a), maxf(lerpf(o[i].y, p.y, 0.8), p.y - 0.002), lerpf(o[i].z, p.z, a))
 		if ultimo and morto and i <= PANCIA:
 			var l := Vector2(p.x, p.z)
-			if l.length() > LONTANO: var v := Vector3(o[i].x, o[i].y, o[i].z); v.x = lerpf(v.x, p.x, 0.25); v.z = lerpf(v.z, p.z, 0.25); o[i] = v
+			if l.length() > LONTANO and tempo > in_volo: var v := Vector3(o[i].x, o[i].y, o[i].z); v.x = lerpf(v.x, p.x, 0.25); v.z = lerpf(v.z, p.z, 0.25); o[i] = v
 		x[i] = p
 
 

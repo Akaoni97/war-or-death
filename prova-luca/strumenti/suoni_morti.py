@@ -1,5 +1,5 @@
 """Voci e mestieri dei morti nuovi (v0.71), create da zero con la gola finta di suoni_zombie.py: nessun campione esterno.
-Uso: python suoni_morti.py CARTELLA_USCITA   (serve ffmpeg con libvorbis)"""
+Uso: python suoni_morti.py CARTELLA_USCITA [nuovi]   (serve ffmpeg con libvorbis)"""
 from suoni_zombie import *
 def rumore(N, da, a, o=2): return filtra(rg.normal(0, 1, N), da, a, o)
 def colpo(y, quando, dur, da, a, forza, cala=5):
@@ -56,6 +56,60 @@ def pugno(lama):
     else: [colpo(y, q, .012, 1400, 5200, 1.1) for q in (.05, .075, .11)]
     return stanza(np.tanh(y), .5, .14)
 
+# --- carrellista, finto morto, bruciato (v0.91)
+
+def gabbia(y, quando, forza, dur=.25, da=520, a=5200, modi=9):
+    """Un colpo su un cesto di filo di ferro: tante note storte che si spengono in fretta."""
+    i = n(quando); d = min(n(dur * 1.6), len(y) - i); t = np.arange(d) / R
+    for f in rg.uniform(da, a, modi): y[i:i + d] += forza * rg.uniform(.25, 1) / modi ** .5 * np.sin(2 * np.pi * f * t + rg.uniform(0, 6)) * np.exp(-t * rg.uniform(3, 8) / dur)
+    y[i:i + min(d, n(.006))] += forza * .7 * rumore(min(d, n(.006)), 900, 6000, 1)
+def cigolio(y, quando, dur, hz, forza):
+    """Una ruotina storta: il perno striscia, si inceppa, riparte."""
+    i = n(quando); N = min(n(dur), len(y) - i); f = hz * curva(N, [(0, .82), (.25, 1.06), (.6, 1.), (1, .78)]) * lento(N, 45, .035); q = np.cumsum(f) / R
+    x = np.sin(2 * np.pi * q) + .5 * np.sin(4 * np.pi * q + 1) + .28 * np.sin(6 * np.pi * q); y[i:i + N] += forza * x * np.sin(np.pi * np.arange(N) / N) ** .6 * np.clip(lento(N, 60, .4), 0, 2)
+def ruota(k):
+    """Un passo col carrello: la rete che balla e una ruota che si lamenta."""
+    y = np.zeros(n(.62)); gabbia(y, .01, .55, .16); [gabbia(y, q, rg.uniform(.12, .3), .10, 900, 6000, 6) for q in np.sort(rg.uniform(.05, .38, 7))]; y += .16 * np.pad(rumore(n(.5), 180, 900, 1) * np.hanning(n(.5)), (0, n(.12))); cigolio(y, .07 + .05 * k, .24, (1240, 1420, 1080)[k], .10); return stanza(y, .5, .16)
+def gratta():
+    """Prende la mira: avanti e indietro, le ruote che raschiano il pavimento, e una gola che si carica."""
+    N = n(2.1); y = np.zeros(N); t = np.arange(N) / R; y += .55 * rumore(N, 320, 2300, 1) * lento(N, 30, .4) * np.clip(np.sin(2 * np.pi * t / .92 - .3), 0, 1) ** .7 * np.interp(t, [0, .1, 1.8, 2.1], [0, 1, 1, 0])
+    for q, hz in ((.05, 1180), (.52, 960), (.97, 1240), (1.44, 1000)): cigolio(y, q, .34, hz, .17); gabbia(y, q + .02, .35, .16)
+    v = voce(1.7, 66, [(0, .8), (.7, 1.2), (1, 1.5)], [(0, 0), (.3, .6), (.85, 1), (1, 0)], O, E, .8, .4); y[n(.3):n(.3) + len(v)] += .5 * v; return stanza(y, .9, .26)
+def carica():
+    """Parte: un ruggito, e il carrello che fa sempre piu rumore."""
+    N = n(1.9); y = np.zeros(N); v = voce(1.3, 92, [(0, .8), (.3, 1.5), (1, 1.2)], [(0, 0), (.08, 1), (.7, .8), (1, 0)], A, O, .7, .5); y[:len(v)] += .9 * v; q = .12
+    while q < 1.62: k = min(1, q / .9); gabbia(y, q, .22 + .5 * k * rg.uniform(.5, 1), .13, 600, 5600, 7); colpo(y, q, .05, 90, 420, .5 * k); q += rg.uniform(.75, 1.25) * (.115 - .06 * k)
+    t = np.arange(N) / R; y += .5 * rumore(N, 140, 1100, 1) * lento(N, 40, .4) * np.interp(t, [0, .15, 1., 1.6, 1.9], [0, .2, 1, 1, 0]); return stanza(np.tanh(y * 1.1), .8, .24)
+def travolge():
+    """Il muso di ferro contro qualcuno: il tonfo nel petto, il cesto che suona, il fiato che esce."""
+    y = np.zeros(n(1.0)); tonfo(y, .01, 68, .30, 1.7); tonfo(y, .01, 140, .12, .9); colpo(y, .01, .10, 200, 2400, 1.3); gabbia(y, .012, 1.3, .32, 380, 4200, 12); gabbia(y, .10, .5, .2)
+    v = voce(.30, 118, [(0, 1.3), (1, .7)], [(0, 0), (.08, 1), (1, 0)], A, U, .3, 1.1); y[n(.03):n(.03) + len(v)] += .45 * v; return stanza(np.tanh(y), .6, .18)
+def schianto():
+    """Ferro contro muro, il carrello che ricade sulle ruote, le scatolette che scappano."""
+    N = n(2.4); y = np.zeros(N); tonfo(y, .02, 52, .55, 1.6); tonfo(y, .02, 105, .2, 1.); colpo(y, .02, .16, 220, 5200, 1.7); [gabbia(y, .02 + .013 * k, 1.5 - .3 * k, .55, 300, 4600, 14) for k in range(3)]
+    gabbia(y, .33, 1.0, .35, 360, 4200, 12); tonfo(y, .33, 80, .2, .8); gabbia(y, .47, .45, .25)
+    for q in np.sort(np.concatenate([rg.uniform(.35, 1.1, 13), rg.uniform(1.0, 2.0, 8)])): gabbia(y, q, rg.uniform(.10, .34), .07, 1100, 4200, 4); colpo(y, q, .03, 150, 900, rg.uniform(.1, .35))
+    cigolio(y, 1.0, .5, 880, .10); return stanza(np.tanh(y), 1.3, .30)
+def presa():
+    """Una mano che scatta: la stoffa che tira, e lui che si sveglia di colpo."""
+    y = np.zeros(n(1.15)); colpo(y, .01, .10, 500, 5200, 1.2); tonfo(y, .03, 96, .16, 1.1); [colpo(y, q, .05, 700, 3800, rg.uniform(.2, .6)) for q in np.sort(rg.uniform(.06, .5, 9))]
+    v = voce(.95, 104, [(0, .7), (.15, 1.7), (.6, 1.3), (1, .8)], [(0, 0), (.05, 1), (.6, .8), (1, 0)], E, A, .8, .8); y[n(.02):n(.02) + len(v)] += 1.1 * v; return stanza(np.tanh(y * 1.2), .6, .18)
+def vampa():
+    """Il pavimento prende: un soffio che si apre, poi scoppietta."""
+    N = n(1.3); t = np.arange(N) / R; y = rumore(N, 70, 620, 1) * np.interp(t, [0, .05, .16, .6, 1.3], [0, .7, 1, .35, 0]) * lento(N, 22, .3) + .35 * rumore(N, 600, 3200, 1) * np.interp(t, [0, .08, .3, 1.3], [0, 1, .3, 0]) * lento(N, 34, .5)
+    y = norma(y); [colpo(y, q, rg.uniform(.004, .014), 1200, 7000, rg.uniform(.15, .6)) for q in rg.uniform(.1, 1.2, 26)]; return stanza(y, .5, .12)
+def brace():
+    """Il Bruciato che passa: fuoco addosso e una gola che non ha piu voce."""
+    N = n(2.3); t = np.arange(N) / R; y = .30 * norma(rumore(N, 90, 520, 1) * lento(N, 16, .4)) * np.interp(t, [0, .3, 1.9, 2.3], [0, 1, 1, 0]); [colpo(y, q, rg.uniform(.003, .012), 1400, 7500, rg.uniform(.12, .5)) for q in rg.uniform(.05, 2.2, 38)]
+    v = voce(1.7, 71, [(0, .8), (.3, 1.25), (1, .7)], [(0, 0), (.2, .8), (.6, 1), (1, 0)], A, E, .95, 1.6); y[n(.25):n(.25) + len(v)] += .75 * v; return stanza(y, .7, .18)
+def fiato():
+    """Uno che dovrebbe essere morto, e invece no: dentro piano dal naso, fuori piano."""
+    N = n(2.2); t = np.arange(N) / R; y = rumore(N, 700, 3000, 1) * np.exp(-((t - .55) / .26) ** 2) * .8 + rumore(N, 380, 1900, 1) * np.exp(-((t - 1.38) / .34) ** 2) + .25 * gola(N, np.full(N, 62.), .9, .2) * np.exp(-((t - 1.42) / .25) ** 2); return stanza(y, .5, .2)
+
 if __name__ == "__main__":
+    if "nuovi" in sys.argv:   # solo quelli della v0.91: rifare gli altri li cambierebbe
+        for k in range(3): salva(f"morti_ruote_{k + 1}", ruota(k), -30.)
+        for nome, y, media in (("gratta", gratta(), -21.), ("carica", carica(), -17.), ("travolge", travolge(), -16.), ("schianto", schianto(), -16.), ("presa", presa(), -17.), ("vampa", vampa(), -21.), ("brace", brace(), -23.), ("fiato", fiato(), -27.)): salva("morti_" + nome, y, media)
+        sys.exit()
     for i, k in enumerate((1., .82)): salva(f"morti_cane_{i + 1}", cane(k), -20.)
     for nome, y, media in (("vomito", vomito(), -20.), ("acido", sfrigola(), -27.), ("scoppio", scoppio(), -15.), ("capo", capo(), -15.), ("gancio", gancio(), -19.), ("vedova", vedova(), -18.), ("pugno", pugno(False), -17.), ("mannaia", pugno(True), -17.)): salva("morti_" + nome, y, media)

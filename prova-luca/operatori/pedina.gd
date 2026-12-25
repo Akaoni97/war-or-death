@@ -280,7 +280,7 @@ func _corpo_fa(dt: float) -> void:
 	if corpo.morto: for m: float in corpo._molla: mollate.append(smoothstep(0.0, 0.16, corpo.tempo - m))
 	ossa.da_punti(Transform3D(fig.basis, fig.position).affine_inverse() * p, Basis(Vector3.UP, -_yaw) * corpo.arma_su, mollate)
 	if corpo.morto:
-		_base.scale = Vector3.ONE * maxf(0.01, 1.0 - corpo.tempo / 0.3); _base.visible = corpo.tempo < 0.3
+		_base.scale = Vector3.ONE * maxf(0.01, 1.0 - corpo.tempo / 0.3); _base.visible = corpo.tempo < 0.3 and corpo.in_volo == 0.0
 		if corpo.caduto and not prima: a_terra.emit(position + corpo.busto() * Vector3(1, 0, 1))
 		if corpo.fermo: set_process(false)
 		return

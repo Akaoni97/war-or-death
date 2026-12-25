@@ -31,7 +31,7 @@ func bum(b: BattagliaMana, dove := C) -> Array[Dictionary]:
 
 
 func _init() -> void:
-	_volano(); _grossi(); _sbattono(); _cane(); _finiscono(); _muoiono(); _barile_e_gonfio(); _anteprima(); _partite()
+	_volano(); _grossi(); _nuovi(); _sbattono(); _cane(); _finiscono(); _muoiono(); _barile_e_gonfio(); _anteprima(); _partite()
 	print("ERRORI: ", bad); quit(1 if bad else 0)
 
 
@@ -46,8 +46,19 @@ func _volano() -> void:
 
 func _grossi() -> void:
 	for t: T in T.values():
-		var b := campo(); var z := morto(b, t, EST, 30); var ev := bum(b); var fermo := BattagliaScossa.grosso(z)
+		var b := campo(); var z := morto(b, t, EST, 30); var ev := bum(b); var fermo := BattagliaRazze._grosso(z)
 		ok("%s %s" % [z.nome(), "resta dov'e" if fermo else "vola"], fermo == (z.boss() or t == T.BESTIONE) and (z.cell == EST) == fermo and spinta(ev, z).is_empty() == fermo and z.hp < 30)
+
+
+## I tre di Nicholas: il carrellista perde la mira solo se si sposta, il finto morto sbattuto non finge, il bruciato lascia fuoco dove stava.
+func _nuovi() -> void:
+	var muro := func(t: TavolaZombie) -> void: t.add_wall(EST, Vector2i(12, 9))
+	var b := campo(); var z := morto(b, T.CARRELLISTA, EST); z.carica = Vector2i(-1, 0); bum(b); ok("il carrellista spinto perde la mira", z.cell == Vector2i(12, 9) and z.carica == Vector2i.ZERO and b.corsia_di(z).is_empty())
+	b = campo(muro); z = morto(b, T.CARRELLISTA, EST); z.carica = Vector2i(-1, 0); bum(b); ok("se il muro lo tiene li, no", z.cell == EST and z.carica == Vector2i(-1, 0))
+	b = campo(muro); z = morto(b, T.FINTO, EST, Carte.GRANATA_DANNO + Urto.CONTRO); bum(b); ok("il finto morto ucciso dalla botta non finge", not z.is_alive() and not z.finge and z.finito)
+	b = campo(muro); z = morto(b, T.FINTO, EST); bum(b); ok("se resta vivo potra fingere ancora", z.is_alive() and not z.finito)
+	b = campo(); z = morto(b, T.BRUCIATO, EST); var ev := bum(b); ok("il bruciato lascia fuoco dove stava", b._tav().fuoco.has(EST) and di(ev, "trail").size() == 1 and z.cell == Vector2i(12, 9))
+	b = campo(func(t: TavolaZombie) -> void: t.add_crate(Vector2i(13, 9)); t.barili[Vector2i(13, 9)] = true); z = morto(b, T.BRUCIATO, EST); ev = bum(b); ok("spinto addosso a un barile lo fa saltare, e torna indietro", di(ev, "boom").size() == 1 and not b.board.barili.has(Vector2i(13, 9)) and di(ev, "push").size() == 2 and z.cell == EST)
 
 
 func _sbattono() -> void:
