@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 15:00 - Finestre destre del menu a tema per modalita
+- **Chi**: Nicholas (scelta) + Kael
+- **PR/commit**: branch `kael/finestre-tematiche`
+- **Cosa e cambiato**: la radio del menu principale non e stata toccata. La finestra a destra ora ha il tema della voce scelta: Deathmatch blu contro rosso con VS, Sopravvivenza zombie verde tossico con pericolo biologico, Cooperativa oliva/ambra stessa squadra, Opzioni tecnico, Come si gioca manuale da campo, Crediti piastrina. Banda decorativa, titolo, sottotitolo, bordo e bottoni seguono il tema.
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, nuovo `prova-luca/interfaccia/finestre_tematiche.gd`, `prova-luca/tests/prova_menu.gd`
+- **Test**: `prova_menu` OK con asserzioni sui sei temi e radio intatta; screenshot zombie guardato, altri in corso. VERSIONI non alzata: prenotata da Claude.
+- **Da provare**: Nicholas/Luca le sei finestre dal menu, leggibilita e tema
+- **Note/rischi**: solo grafica finestra destra, funzioni invariate
+
 ### 2026-12-25 14:48 - Supermercato e Ospedale alla pari (v0.87)
 - **Chi**: Nicholas (scelta) + Claude
 - **PR/commit**: su `main` da `claude/armi`
