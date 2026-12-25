@@ -1,7 +1,8 @@
 class_name AperturaCassa
 extends Control
 ## Aprire una cassa: la vista si avvicina, il coperchio si alza, le carte girano sempre piu piano, l'ultima si volta e vola in mano. Un clic salta.
-## Solo spettacolo: la carta l'hanno gia decisa le regole (evento "drew"). Le altre che passano sono a caso, con dadi loro.
+## Se dentro c'e un'arma, dalla carta esce lei: in 3D al centro, con i suoi numeri, e poi va da chi l'ha trovata (gira_arma).
+## Solo spettacolo: carta e arma le hanno gia decise le regole (eventi "drew" e "arma_trovata"). Le altre che passano sono a caso, con dadi loro.
 ## Chi guarda aprire il nemico vede la cassa e una carta coperta: `gira` si chiama solo per la propria squadra.
 
 const VICINO := 9.5          # distanza della vista durante l'apertura
@@ -9,6 +10,11 @@ const CARTE := 7              # quante se ne vedono girare insieme
 const GIRI := {false: 15, true: 21}          # carte che passano; true = rifornimento
 const GIRA := {false: 1.10, true: 1.80}      # secondi
 const RESTA := {false: 0.50, true: 0.80}     # la carta scoperta, prima di andare in mano
+const RESTA_ARMA := 2.0       # l'arma al centro: il tempo di leggerne i numeri
+const ARMI_IN_GIRO := 0.33    # quante di quelle che passano sono armi, se chi apre puo trovarne: come nelle regole
+const POSA := Vector2(860, 230)     # quanto spazio ha l'arma al centro
+const VETRINA := Vector2(1240, 480) # con intorno il posto per girare
+const NOTA := Color(0.80, 0.83, 0.88)
 const ALTE := 0.365          # centro e altezza delle carte, in parti di schermo
 const GRANDI := 0.40
 const FORZA := 1.35            # luce dalla cassa
@@ -40,7 +46,11 @@ var _raggio := 0.0
 var _lampo := 0.0
 var _colore := ORO
 var _titolo := ""
+var _vetrina: VetrinaArma     # l'arma in 3D: c'e solo mentre si apre la cassa che la contiene
+var _arma := {}               # quella che si sta mostrando: quale, contro, ruolo, nota
+var _mostrata := 0.0          # da quanti secondi
 var _luci := Control.new()    # raggi dietro alla carta scoperta: si sommano a cio che c'e dietro
+var _scritte := Control.new() # nome e numeri dell'arma trovata: davanti ai raggi
 static var _tagliate := {}
 
 
@@ -49,6 +59,7 @@ func _ready() -> void:
 	var add := CanvasItemMaterial.new(); add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; _luci.material = add; _luci.mouse_filter = MOUSE_FILTER_IGNORE; _luci.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _luci.draw.connect(_disegna_luci); add_child(_luci)
 	for i in CARTE:
 		var c := CartaVista.new(); c.mouse_filter = MOUSE_FILTER_IGNORE; c.visible = false; add_child(c); _carte.append(c)
+	_scritte.mouse_filter = MOUSE_FILTER_IGNORE; _scritte.z_index = 5; _scritte.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _scritte.draw.connect(_presenta); add_child(_scritte)
 	for id: int in CartaVista.ASPETTO: ResourceLoader.load_threaded_request("res://carte/immagini/%s.jpg" % CartaVista.ASPETTO[id][0])   # pronte prima: a meta partita sarebbe uno scatto
 
 
@@ -115,40 +126,84 @@ func _accendi(pos: Vector3, alto: float, vano: Vector2, cassa: MeshInstance3D) -
 
 
 ## Seconda parte, solo per chi trova la carta: girano, si fermano, si scopre, va in mano (arrivo: rettangolo sullo schermo).
-func gira(id: int, ruolo: int, possibili: Array, arrivo: Rect2) -> void:
+## armi: quelle che poteva trovare al posto della carta. Passano anche loro.
+func gira(id: int, ruolo: int, possibili: Array, arrivo: Rect2, armi: Array = []) -> void:
 	if not attiva: return
-	var g := _giro; var n: int = GIRI[forte]; var fila: Array[int] = []; var prima := -1; var ultimo := -1; passate = 0
-	for i in n + 4:
-		var x: int = possibili.pick_random()
-		while x == prima and possibili.size() > 1: x = possibili.pick_random()
-		fila.append(x); prima = x
-	fila[n] = -1; _misura()
-	var stato := [ultimo, 0.0]
-	await _per(GIRA[forte], func(q: float) -> void:
-		var u := n * (1.0 - pow(1.0 - q, 2.6)); _disponi(u, fila, 1.0 - smoothstep(0.0, 0.12, q)); var ora := Time.get_ticks_msec() / 1000.0
-		if int(u + 0.5) != stato[0]:
-			stato[0] = int(u + 0.5); passate = stato[0]
-			if ora - stato[1] > 0.055: stato[1] = ora; suona.call("mat_carta_gira", Vector3.INF, lerpf(-9.0, -3.0, q)))
+	var g := _giro; var c := await _girano(possibili, armi, 0.16 if not forte else 0.34)
 	if g != _giro: return
-	# ferma, coperta: un respiro, poi si volta
-	_disponi(n, fila, 0.0); passate = n; var c := _carte[n % CARTE]; var centro := c.position; var tinta := CartaVista.colore(id)
-	await _per(0.16 if not forte else 0.34, func(q: float) -> void: c.scale = Vector2.ONE * (1.0 + 0.05 * q); _lato(1.0 - q * 0.6))
+	var centro := c.position; await _scopre(c, id, ruolo, "TROVATA")
 	if g != _giro: return
-	suona.call("mat_carta_forte" if forte else "mat_carta_scopre", Vector3.INF, 0.0); _colore = tinta; _titolo = "TROVATA"
-	_luce_a(FORZA)
-	var voltata := [false]
-	await _volta(0.30, func(q: float) -> void:
-		if q >= 0.4 and not voltata[0]: voltata[0] = true; c.mostra(id, ruolo)
-		var x := 1.0 - q / 0.4 if q < 0.4 else sin((q - 0.4) / 0.6 * PI / 2); c.scale = Vector2(maxf(0.02, x), 1.0) * (1.05 + 0.10 * sin(q * PI)); _lampo = smoothstep(0.3, 1.0, q); _lato(0.4 * (1.0 - q)))
-	if g != _giro: return
-	c.mostra(id, ruolo); _lampo = 1.0; _salta = false; effetti.aura(_dove, tinta)
 	await _per(RESTA[forte], func(q: float) -> void: c.scale = Vector2.ONE * lerpf(1.05, 1.08, q); _lato(0.0))
 	if g != _giro: return
 	# in mano
 	suona.call("carta", Vector3.INF, 0.0); _torna(); var fine := arrivo.get_center() - c.size / 2; var piccola := arrivo.size.x / c.size.x
 	await _volta(0.32, func(q: float) -> void:
-		var e := q * q * (3.0 - 2.0 * q); c.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 60.0); c.scale = Vector2.ONE * lerpf(1.08, piccola, e); _buio = 1.0 - e; _raggio = 1.0 - e; _lampo = 1.0 - e; _luce_a(FORZA * (1.0 - e)))
+		var e := q * q * (3.0 - 2.0 * q); c.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 60.0); c.scale = Vector2.ONE * lerpf(1.08, piccola, e); _spegne(e))
 	if g == _giro: chiudi()
+
+
+## Si prepara mentre la cassa si apre: se nascesse quando la carta si volta si vedrebbe uno scatto.
+func prepara(quale: String) -> void:
+	if is_instance_valid(_vetrina): _vetrina.queue_free()
+	_vetrina = VetrinaArma.new(); _vetrina.z_index = 4; add_child(_vetrina); _vetrina.size = VETRINA; _vetrina.pivot_offset = VETRINA / 2; _vetrina.modulate.a = 0.0; _vetrina.mostra(quale, POSA); var v := _vetrina
+	for i in 4: await get_tree().process_frame
+	if is_instance_valid(v) and _arma.is_empty(): v.visible = false
+
+
+## Nella cassa c'era un'arma: la carta si volta, lei ne esce, si fa guardare e va da chi l'ha trovata.
+## d: quale, ruolo, contro (l'arma con cui si confronta), nota (la riga in fondo), chi (la Pedina), possibili e armi (cosa passa), esce (quando si scopre), presa (quando gli arriva in mano).
+func gira_arma(d: Dictionary) -> void:
+	if not attiva: return
+	var g := _giro; var c := await _girano(d.possibili, d.armi, 0.44)
+	if g != _giro: return
+	d.esce.call(); await _scopre(c, CartaVista.di_arma(d.quale), d.ruolo, "ARMA TROVATA")
+	if g != _giro: return
+	await _per(0.30, func(q: float) -> void: c.scale = Vector2.ONE * lerpf(1.05, 1.08, q); _lato(0.0))
+	if g != _giro: return
+	# la carta si allarga e svanisce, l'arma cresce girando
+	if not is_instance_valid(_vetrina): prepara(d.quale)
+	_arma = d; _mostrata = 0.0; _salta = false; var v := _vetrina; var centro := Vector2(size.x / 2, size.y * ALTE + 16); v.mostra(d.quale, POSA); v.position = centro - VETRINA / 2; v.visible = true
+	await _volta(0.36, func(q: float) -> void: var e := 1.0 - pow(1.0 - q, 3.0); c.scale = Vector2.ONE * lerpf(1.08, 1.45, e); c.modulate.a = 1.0 - smoothstep(0.0, 0.7, q); v.modulate.a = smoothstep(0.05, 0.6, q); v.scale = Vector2.ONE * lerpf(0.42, 1.0, e))
+	if g != _giro: return
+	c.visible = false; await _per(RESTA_ARMA, func(_q: float) -> void: pass)
+	if g != _giro: return
+	_torna()
+	await _volta(0.42, func(q: float) -> void:
+		var e := q * q * (3.0 - 2.0 * q); var fine := rig.cam.unproject_position(d.chi.position + Vector3(0, 0.72, 0))
+		v.position = centro.lerp(fine, e) - Vector2(0, sin(e * PI) * 54.0) - VETRINA / 2; v.scale = Vector2.ONE * lerpf(1.0, 0.11, e); v.modulate.a = 1.0 - smoothstep(0.82, 1.0, q); _spegne(e))
+	if g == _giro: chiudi(); d.presa.call()
+
+
+## Passano sempre piu piano e si fermano su una coperta: quella. respiro: quanto si aspetta prima di voltarla.
+func _girano(possibili: Array, armi: Array, respiro: float) -> CartaVista:
+	var g := _giro; var n: int = GIRI[forte]; var fila: Array[int] = []; var prima := -1; passate = 0
+	for i in n + 4:
+		var da: Array = armi if not armi.is_empty() and randf() < ARMI_IN_GIRO else possibili; var x: int = da.pick_random()
+		while x == prima and da.size() > 1: x = da.pick_random()
+		fila.append(x); prima = x
+	fila[n] = -1; _misura(); var stato := [-1, 0.0]; var c := _carte[n % CARTE]
+	await _per(GIRA[forte], func(q: float) -> void:
+		var u := n * (1.0 - pow(1.0 - q, 2.6)); _disponi(u, fila, 1.0 - smoothstep(0.0, 0.12, q)); var ora := Time.get_ticks_msec() / 1000.0
+		if int(u + 0.5) != stato[0]:
+			stato[0] = int(u + 0.5); passate = stato[0]
+			if ora - stato[1] > 0.055: stato[1] = ora; suona.call("mat_carta_gira", Vector3.INF, lerpf(-9.0, -3.0, q)))
+	if g != _giro: return c
+	# ferma, coperta: un respiro, poi si volta
+	_disponi(n, fila, 0.0); passate = n
+	await _per(respiro, func(q: float) -> void: c.scale = Vector2.ONE * (1.0 + 0.05 * q); _lato(1.0 - q * 0.6))
+	return c
+
+
+func _scopre(c: CartaVista, id: int, ruolo: int, titolo: String) -> void:
+	var g := _giro; var tinta := CartaVista.colore(id); suona.call("mat_carta_forte" if forte or id >= CartaVista.ARMA else "mat_carta_scopre", Vector3.INF, 0.0); _colore = tinta; _titolo = titolo; _luce_a(FORZA); var voltata := [false]
+	await _volta(0.30, func(q: float) -> void:
+		if q >= 0.4 and not voltata[0]: voltata[0] = true; c.mostra(id, ruolo)
+		var x := 1.0 - q / 0.4 if q < 0.4 else sin((q - 0.4) / 0.6 * PI / 2); c.scale = Vector2(maxf(0.02, x), 1.0) * (1.05 + 0.10 * sin(q * PI)); _lampo = smoothstep(0.3, 1.0, q); _lato(0.4 * (1.0 - q)))
+	if g == _giro: c.mostra(id, ruolo); _lampo = 1.0; _salta = false; effetti.aura(_dove, tinta)
+
+
+## La scena torna chiara mentre quello che si e trovato va al suo posto.
+func _spegne(e: float) -> void: _buio = 1.0 - e; _raggio = 1.0 - e; _lampo = 1.0 - e; _luce_a(FORZA * (1.0 - e))
 
 
 ## Il nemico ha preso qualcosa: si vede solo il retro di una carta che va verso di lui.
@@ -168,7 +223,8 @@ func chiudi() -> void:
 	attiva = false; _torna(0.25); visible = false; set_process_input(false); _buio = 0.0; _raggio = 0.0; _lampo = 0.0
 	if is_instance_valid(_luce): _luce.queue_free()
 	if is_instance_valid(_fascio): _fascio.queue_free()
-	_via_i_ferri(true)
+	if is_instance_valid(_vetrina): _vetrina.queue_free()
+	_arma = {}; _vetrina = null; _via_i_ferri(true)
 
 
 func _torna(tempo := 0.45) -> void:
@@ -188,12 +244,12 @@ func _volta(durata: float, f: Callable, saltabile := false) -> void:
 	while t < durata:
 		f.call(t / durata); _ridisegna(); await get_tree().process_frame
 		if g != _giro: return
-		t += get_process_delta_time()
+		t += get_process_delta_time(); _mostrata += get_process_delta_time()
 		if saltabile and _salta: break
 	f.call(1.0); _ridisegna()
 
 
-func _ridisegna() -> void: queue_redraw(); _luci.queue_redraw()
+func _ridisegna() -> void: queue_redraw(); _luci.queue_redraw(); _scritte.queue_redraw()
 
 
 static func _molla(q: float) -> float: var x := q - 1.0; return 1.0 + 2.4 * x * x * x + 1.4 * x * x
@@ -236,6 +292,16 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([Vector2(0, y0), Vector2(size.x, y0), Vector2(size.x, y1), Vector2(0, y1)]), PackedColorArray([a, a, b, b]))
 	if _titolo != "" and _raggio > 0.3: Stile.centro(self, Stile.TITOLI, _titolo, Vector2(m.x, m.y - h * 0.5 - 24), 26, Color(_colore, _raggio), 8)
 	if _raggio > 0.9: Stile.centro(self, Stile.PIANO, "CLIC: SALTA", Vector2(m.x + h * 1.12, m.y - h * 0.5 - 24), 13, Color(Stile.GRIGIO, 0.8), 3)
+
+
+## Nome e numeri intorno all'arma. Se ne vanno con la luce.
+func _presenta() -> void:
+	if _arma.is_empty(): return
+	var a: Dictionary = Armeria.ARMI[_arma.quale]; var c := _scritte; var m := Vector2(size.x / 2, size.y * ALTE); var su := func(q: float) -> float: return smoothstep(0.0, 1.0, clampf((_mostrata - q) / 0.28, 0.0, 1.0)) * _raggio
+	Stile.centro(c, Stile.TITOLI, a.nome, Vector2(m.x, m.y - 138), 54, Color(Stile.CHIARO, su.call(0.0)), 10)
+	Stile.centro(c, Stile.PIANO, Armeria.CLASSE_DI[a.classe] + ("  ·  silenziata" if a.muta else ""), Vector2(m.x, m.y - 111), 18, Color(CartaVista.ACCIAIO.lightened(0.3), su.call(0.10)), 8)
+	NumeriArma.disegna(c, m.x, m.y + 146, _arma.quale, _arma.contro, _arma.ruolo, func(q: float) -> float: return su.call(0.22 + q), 0.80)
+	Stile.centro(c, Stile.PIANO, _arma.nota, Vector2(m.x, m.y + 240), 17, Color(NOTA, su.call(0.75)), 8)
 
 
 func _disegna_luci() -> void:

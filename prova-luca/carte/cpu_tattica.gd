@@ -27,7 +27,10 @@ func choose(battle: Battle) -> Dictionary:
 	return a if meglio.is_empty() else meglio
 
 
-func _idee() -> Array: return [_medico, _medica, _benda, _genio, _crollo, _barile, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
+func _idee() -> Array: return [_cambia, _medico, _medica, _benda, _genio, _crollo, _barile, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]
+
+
+func _cambia(b: BattagliaTattica) -> Dictionary: return CpuArmi.idea(self, b)
 
 
 ## In certe partite la squadra non passa dal centro ma dalla strada larga. Tutta insieme: provato a mandarne uno, due o tre, divisa perde 6 volte su 10.

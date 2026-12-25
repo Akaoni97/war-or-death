@@ -22,6 +22,7 @@ var speciale := false            # questo colpo e dell'arma speciale
 var arma := ArmaInMano.new()
 var _dorso: MeshInstance3D   # il lanciagranate sulla schiena
 var _solita := ""               # l'arma da riprendere dopo
+var addosso: ArmaAddosso         # la seconda arma, se ne ha due
 var unit_id: int
 var ruolo := Unit.Role.ASSAULT
 var cell: Vector2i
@@ -128,6 +129,20 @@ func accoltella() -> void:
 func prendi(quale: String) -> void:
 	voce = Armeria.ARMI[quale]; arma.impugna(quale, ossa, voce.classe == Armeria.Classe.PISTOLA); arma.nastro(quale == "orso" and ruolo == Unit.Role.HEAVY); impugna(false); ossa.applica(_ora)
 
+## La seconda arma: sulla schiena o nella fondina. Vuoto = non ne ha.
+func porta(quale: String) -> void:
+	if quale == (addosso.nome if addosso != null else ""): return
+	if quale == "": addosso.queue_free(); addosso = null; return
+	if addosso == null: addosso = ArmaAddosso.new(); ossa.add_child(addosso)
+	addosso.appendi(quale, ruolo, ossa, arma.material_override)
+
+## Mette via quella che ha in mano e tira fuori l'altra. cambio: quando la vecchia sparisce e compare la nuova.
+const CAMBIO := 0.20
+func scambia(quale: String, via: String) -> void:
+	if not _vivo() or posa == "morto": prendi(quale); porta(via); return
+	_fai([[ossa.ripone(_pose[_riposo]), 0.18, 0.04], [ossa.ripone(_pose[_riposo]), 0.01, 0.02]])
+	_gesto.parallel().tween_callback(func() -> void: prendi(quale); porta(via)).set_delay(CAMBIO)
+
 func _appendi(mat: Material) -> void:
 	_dorso = MeshInstance3D.new(); _dorso.mesh = load("res://operatori/modelli/lancia_dorso_m.res"); fig.add_child(_dorso)
 	_dorso.skin = ossa.create_skin_from_rest_transforms(); _dorso.skeleton = _dorso.get_path_to(ossa); _dorso.material_override = mat; _dorso.extra_cull_margin = 1.2
@@ -139,6 +154,7 @@ func velo(si: bool, squadra: Color) -> void:
 		var v := ShaderMaterial.new(); v.shader = load("res://operatori/ombra.gdshader"); v.set_shader_parameter("team", squadra); _sotto = fig.material_override; fig.material_override = v; arma.material_override = v
 	else: fig.material_override = _sotto; arma.material_override = _sotto; _sotto = null
 	fig.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if si else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; arma.cast_shadow = fig.cast_shadow
+	if addosso != null: addosso.materiale(arma.material_override, arma.cast_shadow)
 
 ## Un braccio avanti: "tocca a te".
 func comanda() -> void: _fai([[ossa.cambio(_pose[_riposo], COMANDO[0]), 0.22, 0.10], [ossa.cambio(_pose[_riposo], COMANDO[1]), 0.16, 0.34]])

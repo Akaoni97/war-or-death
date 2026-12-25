@@ -28,7 +28,7 @@ var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> BattagliaTattica:
 	var us: Array[Unit] = []
 	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), schiere[Battle.lato(id)][Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
-	Vista.schiera(us); return BattagliaOperatori.new(tavola, us, sd, 0, casse_mappa)
+	Vista.schiera(us); return BattagliaArmi.new(tavola, us, sd, 0, casse_mappa)
 
 
 static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTelecamera.new(t, make_cpu(t, pattuglia).patrol)
@@ -70,6 +70,9 @@ func _chiude(_ev: Array[Dictionary]) -> void: _finish()
 
 ## Le carte che girano aprendo una cassa: quelle di un solo operatore si vedono solo se ne e uscita una.
 func _possibili(id: int) -> Array: return Carte.comuni() + ([id] if id not in Carte.comuni() else [])
+## E le armi che poteva trovare al posto della carta (partita_armi.gd).
+func _armi_in_giro() -> Array: return []
+func _cosa_cerca(_u: UnitaCarte) -> String: return "una carta"
 
 
 ## Sotto il turno si legge anche contro chi si gioca.
@@ -304,7 +307,7 @@ func _dalla_cassa(e: Dictionary, seen: bool) -> void:
 	var g := game
 	if not seen: await apertura.coperta(pieces[e.unit].position); return
 	_disponi(); var u := battle.get_unit(e.unit) as UnitaCarte; var arrivo := mano[clampi(u.mano.size() - 1, 0, mano.size() - 1)].posto
-	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else _possibili(e.id), arrivo)
+	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else _possibili(e.id), arrivo, [] if apertura.forte else _armi_in_giro())
 	if g == game: in_arrivo = -1; _refresh()
 
 
@@ -449,8 +452,8 @@ func _refresh() -> void:
 		match a.type:
 			"dart": info.text = "DARDO A %s: +%d vita (ne hai %d)" % [NAMES[battle.get_unit(a.target).role].to_upper(), Carte.DARDO_VITA, u.dardi]
 			"revive": info.text = "RIANIMA %s con %d vita" % [NAMES[battle.get_unit(a.target).role].to_upper(), Carte.RIANIMA_VITA]
-			"search": info.text = "CERCA NELLA CASSA: 1 azione, 1 carta"
-	elif bc.casse.has(hover): info.text = "Cassa vuota" if bc.vuote_note[viewer].has(hover) else ("Mano piena: gioca una carta" if carte.size() >= Carte.MANO_MASSIMA else ("Rifornimento: equipaggiamento forte, vai accanto" if bc.rifornimenti.has(hover) else "Cassa: vai accanto per cercare una carta"))
+			"search": info.text = "CERCA NELLA CASSA: 1 azione, " + ("equipaggiamento forte" if bc.rifornimenti.has(hover) else _cosa_cerca(u))
+	elif bc.casse.has(hover): info.text = "Cassa vuota" if bc.vuote_note[viewer].has(hover) else ("Mano piena: gioca una carta" if carte.size() >= Carte.MANO_MASSIMA else ("Rifornimento: equipaggiamento forte, vai accanto" if bc.rifornimenti.has(hover) else "Cassa: vai accanto per cercare " + _cosa_cerca(u)))
 	elif bc.a_terra(viewer).any(func(x: Unit) -> bool: return x.cell == hover): info.text = "A terra: il medico deve arrivargli accanto"
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]

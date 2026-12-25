@@ -72,6 +72,13 @@ static func aperta(arma: String) -> bool: return not chiuse().has(arma)
 static func prossime() -> Array: var v := vittorie(); return ARMI[v] if attiva and v < ARMI.size() else []
 
 
+## Quelle che si possono trovare anche nelle casse, in partita: le armi gia aperte (Nicholas, 25/12/2026). Nelle prove, tutte.
+static func trovabili() -> Array[String]:
+	var no := chiuse(); var out: Array[String] = []
+	for riga: Array in ARMI: for n: String in riga: if not no.has(n): out.append(n)
+	return out
+
+
 ## "ISTRICE e GHEPPIO"
 static func elenco(quali: Array) -> String: return " e ".join(quali.map(func(n: String) -> String: return Armeria.ARMI[n].nome))
 
