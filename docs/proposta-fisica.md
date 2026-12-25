@@ -1,6 +1,6 @@
 # La fisica che conta: cinque regole
 
-Idee scelte da Luca il 25/12/2026, scritte con Claude. **Non c'è ancora niente nel gioco.** I numeri sono proposte di Claude: li confermano Luca e Nicholas.
+Idee scelte da Luca il 25/12/2026, scritte con Claude. **Non c'è ancora niente nel gioco.** Regole e numeri confermati da Luca il 25/12/2026; Nicholas può ancora dire la sua.
 Scartate da Luca: ripari da spingere, corpi da trascinare o usare come scudo, turni di un soldato a testa.
 
 ## Perché
@@ -95,8 +95,12 @@ Si comincia quando il roster di armi di Nicholas è su `main`: tocca gli stessi 
 
 **Si pubblica solo se**, su almeno 100 partite tra computer per mappa: la quota di vittorie di chi comincia non si allontana dal 50% più di oggi, i round restano tra 9 e 12, e i danni della fisica stanno sotto il 20% del totale. Poi lo provano Luca e Nicholas, che è la prova che conta.
 
-## Da scegliere
+## Scelte fatte
 
-1. **Compagni:** un colpo mancato può ferire anche i tuoi? Proposta: sì, è raro e si vede prima.
-2. **Corsie del Supermercato:** possono cadere? Proposta: sì, senza non c'è il domino.
-3. **Tiro di sponda:** mirare apposta alla lamiera per colpire dietro l'angolo, 50%, 1 danno. Proposta: più avanti, dopo aver visto i rimbalzi in partita.
+1. **Compagni:** un colpo mancato può ferire anche i propri. Sì (Luca, 25/12/2026).
+2. **Corsie del Supermercato:** possono cadere. Sì (Luca, 25/12/2026).
+
+## Più avanti
+
+- **Tiro di sponda:** mirare apposta alla lamiera per colpire dietro l'angolo, 50%, 1 danno. Se ne riparla dopo aver visto i rimbalzi in partita.
+- **Situazioni apposta** per acqua e corrente (idea di Luca).
