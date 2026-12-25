@@ -25,7 +25,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-25 02:00 - Zombie: undici mostri, due boss, tutti viola (v0.71)
 - **Chi**: Luca + Claude
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: nella Sopravvivenza zombie i morti sono viola sulla mappa (pedana, anello, luce per terra e sul bordo del corpo), i boss magenta. Accanto al nome c'e lo stemma della razza, anche nei segnaposto di chi e stato visto prima. Otto razze nuove: Cane, Strisciante, Bestione, Vomitatore, Gonfio, Corazzato e i boss Macellaio e Vedova. La prima volta che se ne vede una esce la sua scheda; il boss ha l'annuncio e la vita in alto. Tabella con vita, passo e mestieri in `prova-luca/MORTI.md`. Bilanciamento: 5 colpi a testa, meno morti all'inizio. DeathMatch e Cooperativa non cambiano.
 - **File/aree**: nuovi `carte/{battaglia_orda,bestiario,cpu_orda}.gd`, `operatori/{pedina_morto,scheletro_cane}.gd`, `effetti/orda_vista.gd`, `partita/partita_orda.gd`, `interfaccia/{icone_morti,avviso_morti}.gd`, 7 modelli, 12 stemmi, 10 suoni, `strumenti/{morti,icone_morti,suoni_morti}.py`; toccati `carte/{zombie,unita_zombie}.gd`, `partita/partita_zombie.gd` e `.tscn`
 - **Test**: tutte le prove OK, con le nuove `prova_orda` (regole) e `prova_orda_scena` (ogni mossa speciale e due notti intere in scena). Guardate le schermate. Il superstite finto vince 22 notti su 80. NOT VERIFIED: i suoni sono stati generati e misurati, non ascoltati
@@ -224,7 +224,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-24 04:00 - Scene di gioco dietro al menu (v0.51)
 - **Chi**: Luca + Claude
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: al posto della pattuglia, tre operatori e tre nemici recitano quattro scene con la nebbia della partita. A fine scena cala il buio e si riparte in un'altra stanza. La camera e piu vicina e segue la scena.
 - **File/aree**: nuovi `prova-luca/interfaccia/scene_menu.gd`, `interfaccia/stipiti_menu.gdshader`, `tests/prova_scene_menu.gd`; `interfaccia/menu_vivo.gd`, `tests/prova_menu.gd`
 - **Anche**: il conto delle strade del computer (`Cpu.distances` in `regole/cpu.gd`) e piu veloce del 40% e da gli stessi risultati. `prova_mappa_citta` era a 97-99 ms sul limite di 100, ora sta sotto i 50
@@ -234,7 +234,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-24 03:00 - Cinque squadre avversarie, una per livello di difficolta (v0.50)
 - **Chi**: Luca + Claude
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: dopo la mappa si sceglie l'avversario: SWAT, GIS, SPETSNAZ, SAS, DELTA FORCE, dal piu facile al piu duro, ognuno con tattiche sue. Schede con schema animato, consiglio per batterli e livello. A fine partita c'e "Cambia avversario". Il nome si legge in alto durante la partita. Vale anche in cooperativa.
 - **File/aree**: nuovi `prova-luca/carte/avversari.gd`, `carte/cpu_squadra.gd`, `interfaccia/selezione_avversario.gd`, `interfaccia/schema_tattico.gd`, `tests/prova_avversari.gd`; agganci in `interfaccia/menu.gd`, `partita/partita.gd`, `partita/partita_carte.gd`
 - **Test**: tutte le prove OK, schermate guardate a 1600x900 e 1024x768. Forza misurata tra computer (tabella in `CARTE.md`)
@@ -261,7 +261,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-24 00:30 - Mappa Supermercato (v0.47)
 - **Chi**: Luca (con Claude)
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: quarta mappa, 24x18 come il Magazzino. Corsie al posto dei muri, navata al centro, casse con il nastro a ovest, frigoriferi e deposito a est, ufficio e reparto frutta. Un portone doppio e due porte per lato, nessuna strada per girare intorno all'edificio. Nel menu e nel giro delle mappe in pausa viene dopo il Magazzino
 - **File/aree**: nuovi `mappe/mappa_supermercato.gd`, `mappe/supermercato.gdshader`, `effetti/ambiente_supermercato.gd`, `effetti/dettagli_supermercato.gd`, `strumenti/supermercato_texture.py`, 7 modelli in `mappe/modelli/`, `tests/prova_mappa_supermercato.gd`; `interfaccia/selezione_mappa.gd` (quattro carte), `anteprime_mappa.gd`, `effetti/ripari.gd`, `effetti/danni.gd` e `audio/suoni_materiali.gd` (banco della frutta), `mappe/mappa.gd`, `partita/partita.gd`, `partita/partita_tattica.gd`
 - **Test**: tutte le prove OK. 120 partite tra computer: blu 45%, rossi 55%, 10,8 round, primo sparo al round 2,3, 96% degli spari dal terzo centrale (Magazzino, stesso conto: 12,2 round, 2,9, 80%). Schermate guardate accanto a quelle del Magazzino. A tutta mappa 486 disegni contro 698
@@ -306,7 +306,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-23 22:00 - Libreria degli operatori e scelta della squadra (v0.41)
 - **Chi**: Luca (con Claude)
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: dopo la mappa si apre SCEGLI LA SQUADRA: in alto i 5 posti, sotto la griglia con tutti gli operatori (oggi 6, posti vuoti fino a 20). Sotto il mouse si leggono vita, movimento, gittata e specialita. Vale per DeathMatch e Cooperativa. Si torna in 5 contro 5, l'Esploratore e uno dei sei tra cui scegliere e il tasto TELECAMERA c'e solo se e in squadra. Il computer pesca la squadra a caso. La scelta resta salvata; a fine partita c'e il bottone "Cambia squadra"
 - **File/aree**: nuovi `operatori/libreria.gd`, `interfaccia/selezione_squadra.gd`, `tests/prova_squadra.gd`; `regole/battle.gd` (`IN_SQUADRA` 5), `partita/`, `interfaccia/menu.gd`
 - **Test**: 31 prove automatiche OK, compresa la nuova `prova_squadra` (schermata dal menu alla partita e partite del computer con squadre a caso); schermate guardate. `prova_comandi` non fatta (vuole una finestra vera). NOT VERIFIED: partita giocata da una persona, equilibrio tra squadre diverse
@@ -315,7 +315,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-23 21:10 - L'Esploratore e la telecamera piazzabile (v0.40)
 - **Chi**: Luca (con Claude)
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: sesto soldato per squadra, l'Esploratore. Con 1 azione (tasto T) mette una telecamera accanto e sceglie da che parte guarda: vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, non spara. Si riprende da accanto; il nemico la distrugge con un tiro o un'esplosione. La usa anche il computer. I tasti in basso sono piu stretti per farci stare il quinto, le schede per farci stare la sesta
 - **File/aree**: nuovi `carte/telecamera.gd`, `battaglia_telecamera.gd`, `cpu_telecamera.gd`, `partita/partita_telecamera.gd`, modello e ritratti `esploratore`; `regole/battle.gd` (numeri dei soldati), `operatori/`, `mappe/` (una partenza in piu per squadra), `effetti/terreno.gd`, `partita/`, `interfaccia/riepilogo.gd`
 - **Attenzione**: i soldati 0-9 hanno i numeri di prima, il sesto blu e il 10 e il sesto rosso l'11. Per squadra e posto usare `Battle.lato(id)`, `Battle.posto(id)`, `Battle.numero(squadra, posto)`: `id / 5` e `id % 5` non bastano piu
@@ -324,7 +324,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-23 20:40 - Vista in avanti e GUARDATI ATTORNO (v0.39)
 - **Chi**: Luca (con Claude)
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: i soldati vedono solo davanti (cono di 120 gradi verso l'ultimo passo, piu chi e addosso). Mossa nuova GUARDATI ATTORNO, tasto V, 1 azione. Ventaglio a terra per dove guarda ognuno. Guardia solo davanti. Uno sparo dal buio segna un "?" da dove e partito. Fuoco e barricate dietro i muri non si vedono piu: prima si vedevano, era un errore della v0.20
 - **File/aree**: nuovi `carte/vista.gd`, `partita/partita_vista.gd`; `carte/battaglia_carte.gd`, `battaglia_tattica.gd`, `unita_carte.gd`, `cpu_tattica.gd`; `regole/`; `mappe/mappa.gd` (`set_seen`); una riga in `operatori/pedina.gd` e `partita_carte.gd`
 - **Test**: tutte le prove, piu `prova_vista` e `prova_vista_schermo` nuove. 120 partite tra computer sul Magazzino (strada larga per entrambe le squadre) con e senza: round medi 14,0 contro 14,3, vittorie del blu 41% contro 35%
@@ -563,7 +563,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ### 2026-12-22 22:45 - 12 meccaniche nuove: trappole, guardia, fuoco, sangue (v0.20)
 - **Chi**: Luca + Claude
-- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **PR/commit**: [PR 91](https://github.com/Akaoni97/war-or-death/pull/91)
 - **Cosa e cambiato**: quattro carte nuove (claymore, filo a strappo, molotov, barricata), guardia, soppressione, fuoco incrociato, barili che esplodono, rumore di chi corre, ferite che sanguinano (spiegate la prima volta), zaino di chi cade, arma speciale al centro dal round 3. Eliminare un nemico non regala piu una carta. Il computer usa tutto e fa anche lui i gesti di frugare e soccorrere. Regole e numeri in `prova-luca/CARTE.md`.
 - **File/aree**: nuovi `carte/battaglia_tattica.gd`, `carte/cpu_tattica.gd`, `partita/partita_tattica.gd`, `effetti/terreno.gd`; agganci in `carte/`, `partita/partita_carte.gd`, `partita/partita_coop.gd`, `mappe/board.gd`, `mappe/mappa.gd`, `regole/cpu.gd`, aiuto in `interfaccia/menu.gd`
 - **Test**: tutte le 15 prove automatiche OK (nuove `prova_tattica.gd`, 92 controlli, e `prova_tattica_schermo.gd` coi click veri), esportazione Windows OK, schermate guardate. 40 partite tra computer: 11,4 round in media, 21 a 19. NOT VERIFIED: partita tra persone, prestazioni su una scheda grafica vera
