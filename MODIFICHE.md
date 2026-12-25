@@ -23,14 +23,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-25 03:15 - Crolli e corsie del Supermercato (v0.76)
+### 2026-12-25 03:40 - Crolli e corsie del Supermercato (v0.77)
 - **Chi**: Luca + Claude (regole e numeri scelti da Luca, `docs/proposta-fisica.md`)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`
 - **Cosa e cambiato**: seconda parte della fisica che conta. Scaffali, librerie, armadi, schedari, distributori, server, mattoni, bancarelle, fari e lampioni, quando si rompono, cadono di una casella (il lampione due) lontano da chi ha sparato: 2 danni a chi c'e sotto, che finisce li accanto. Resta un mucchio che ripara e chiude il passo, e regge 3 attacchi; se taglierebbe in due la mappa ci si cammina sopra. Se tocca un'altra cosa alta cade anche quella. Le corsie del Supermercato sono 18 pezzi che si rompono e cadono come il resto. Puntando un nemico o una granata si vedono le caselle dove cade e su chi. Il computer lo usa e lo teme.
 - **File/aree**: nuovi `carte/crolli.gd`, `tests/prova_crolli.gd`, `tests/prova_crolli_scena.gd`. Toccati `carte/{battaglia_fisica,tavola_carte,cpu_fisica,cpu_tattica}.gd`, `mappe/{board,mappa_supermercato}.gd` (`Board.corsie`), `partita/{partita_fisica,partita_tattica}.gd`, `effetti/{danni,ripari,dettagli_supermercato}.gd`, `audio/suoni_materiali.gd`. `PROTOCOLLO` online da 3 a 4.
 - **Test**: tutte le prove automatiche, comprese le due nuove. 600 partite del computer, 100 per mappa: chi comincia vince il 52%, 10,3 round, la fisica fa il 2,7% dei danni. Guardate le schermate di anteprima, caduta e mucchio al Supermercato e negli Uffici. NOT VERIFIED: online tra due PC veri, suoni a orecchio.
 - **Da provare**: se 2 danni sono giusti; se il mucchio che chiude il passo aiuta o da fastidio.
-- **Note/rischi**: online la v0.75 e la v0.76 non si collegano. Il computer fa cadere qualcosa addosso a qualcuno una volta ogni 12 partite circa: una persona che lo cerca di piu. Le corsie tra loro non fanno domino, sono a 3 caselle (voce 28 di `SOSPESI.md`). Al Supermercato chi comincia vince il 44% (margine 10 punti). Mancano fuoco che si allarga, acqua e corrente.
+- **Note/rischi**: online la v0.76 e la v0.77 non si collegano. Il computer fa cadere qualcosa addosso a qualcuno una volta ogni 12 partite circa: una persona che lo cerca di piu. Le corsie tra loro non fanno domino, sono a 3 caselle (voce 28 di `SOSPESI.md`). Al Supermercato chi comincia vince il 44% (margine 10 punti). Mancano fuoco che si allarga, acqua e corrente.
+
+### 2026-12-25 03:15 - Il colpo decisivo segue il corpo (v0.76)
+- **Chi**: Claude per Nicholas (difetto visto registrando il video delle armi).
+- **PR/commit**: branch `claude/armi`, unito su `main`.
+- **Cosa e cambiato**: da quando i corpi cadono con la fisica, un colpo grosso li butta indietro anche di 1,2 metri. La camera del colpo decisivo restava sulla casella: con NIBBIO e TALPA il corpo usciva dallo schermo, col MASTINO finiva sul bordo. Ora la camera lo segue con dolcezza e lo tiene al centro, sopra la scritta. Scegliendo da dove guardare controlla anche che il punto in cui cade non sia coperto.
+- **File/aree**: `effetti/colpo_decisivo.gd`, `tests/prova_finale.gd` (nuovo controllo con quattro armi). Vale anche per la Sopravvivenza zombie, che usa la stessa camera.
+- **Test**: tutte le prove automatiche OK. Corpo sullo schermo a 0,54 e 0,52 con tutte e quattro le armi (prima a 1,11 e 0,74 col NIBBIO). Guardato il filmato.
+- **Da provare**: se in partita si legge bene chi cade, anche vicino ai muri.
+- **Note/rischi**: nessuno.
 
 ### 2026-12-25 03:10 - Sopravvivenza zombie a orde (v0.75)
 - **Chi**: Claude per Luca ("vorrei che la giocata si svolgesse in orde man mano piu difficili... si inizia tutti con la pistola e poi man mano si trovano armi. Giubbotti anti proiettile. E altri gadget utili").
