@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-25 18:39 - Riparata la build ferma dopo il menu GIOCA
+- **Chi**: Claude di Nicholas
+- **PR/commit**: caricato su `main`
+- **Cosa e cambiato**: niente nel gioco. La prova della scelta mappa premeva il primo tasto della radio aspettandosi DeathMatch, che ora sta dentro GIOCA: falliva, e il menu nuovo di Morpheus non usciva nel launcher. Adesso la prova passa da GIOCA
+- **File/aree**: `prova-luca/tests/prova_selezione_mappa.gd`
+- **Test**: `prova_selezione_mappa` OK, dal tasto GIOCA fino alla partita e alla cooperativa
+- **Da provare**: niente
+- **Note/rischi**: dopo un merge su `main` guardare sempre che **Pubblica build** finisca verde
+
 ### 2026-12-25 18:12 - Menu GIOCA con le quattro modalita
 - **Chi**: Luca (richiesta e ok a pubblicare) + Morpheus
 - **PR/commit**: branch `morpheus/gioca-incursione`
