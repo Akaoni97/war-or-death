@@ -1,8 +1,10 @@
-# I morti della Sopravvivenza zombie (v0.71)
+# I morti della Sopravvivenza zombie (v0.71, rifatti nella v0.92)
 
 Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemma accanto al nome, tanta varietà, boss da 6 di vita, cani veloci, qualche mossa speciale.
 
-**Dalla v0.84** (Luca, 25/12/2026) il viola è solo un cerchiolino sottile a terra, più il nome con lo stemma: niente contorno, niente luci. I versi sono registrazioni vere (`docs/CREDITI-AUDIO.md`, in fondo). I modelli si rifaranno più avanti.
+**Dalla v0.84** (Luca, 25/12/2026) il viola è solo un cerchiolino sottile a terra, più il nome con lo stemma: niente contorno, niente luci. I versi sono registrazioni vere (`docs/CREDITI-AUDIO.md`, in fondo).
+
+**Dalla v0.92** (Nicholas, 25/12/2026) modelli rifatti da capo e tre morti nuovi. Vita, passo e morso degli undici di prima non sono cambiati.
 
 | Chi | Vita | Passo | Morso | Cosa fa |
 |---|---|---|---|---|
@@ -15,16 +17,25 @@ Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemm
 | Vomitatore | 3 | 2 | 1 | Acido fino a 4 caselle: 1 danno, scioglie una protezione, resta a terra 2 round |
 | Gonfio | 2 | 2 | - | Scoppia quando cade o quando arriva addosso: 2 danni attorno, anche agli altri morti |
 | Corazzato | 3 | 2 | 2 | Lo scudo ferma 1 danno da davanti. Di lato, alle spalle e col coltello no |
+| **Carrellista** (nuovo) | 3 | 3 | 1 | Se vi ha in linea entro 8 caselle prende la mira: a terra si vede la corsia. Al turno dopo parte e travolge chi c'è: 2 danni e vola di lato. Contro un muro resta stordito un turno, +15 a colpirlo |
+| **Finto morto** (nuovo) | 3 | 2 | 2 | Sembra un Vagante. La prima volta che cade fa finta: chi lo fruga perde 1 vita, prende il morso alle gambe e finisce il turno |
+| **Bruciato** (nuovo) | 5 | 3 | 1 | Lascia fuoco dove passa e addosso a chi morde. Perde 1 vita a ogni suo turno |
 | **Macellaio** (boss) | 6 | 2 | 3 | Gancio da 2 a 5 caselle: ti tira accanto. Poi mannaia |
 | **Vedova** (boss) | 6 | 2 | 2 | Rialza due cadaveri non frugati alla volta. Frugateli, o bruciateci i colpi |
 
+- **Per riconoscerli da lontano** ognuno ha una sagoma e un colore suoi: cappuccio arancione il Corridore, camice bianco e capelli neri l'Urlatore, cappello da cuoco il Vomitatore, maglia rossa a pustole il Gonfio, scudo il Corazzato. Quando prendono colpi si sporcano di sangue.
+- **Vagante**: sei persone diverse (commesso, cliente, operaio, nonno, ragazzo, guardia). Il Corridore ne ha due.
+- **Carrellista**: sopprimerlo prima che parta annulla la rincorsa. Lo fermano muri, scaffali, casse, torrette, filo spinato, claymore, chi è in guardia e i morti grossi. Gli altri morti li travolge come voi.
+- **Finto morto**: fra i cadaveri respira, piano. Un colpo di coltello lo uccide dov'è, e in tasca ha la roba di chi c'è cascato (4 colpi e una benda). Fuoco, esplosioni e coltello lo uccidono subito, senza trucchi. Se nessuno lo tocca si alza con l'orda dopo.
+- **Bruciato**: il fuoco che lascia dura fino a tutto il vostro turno dopo e brucia anche gli altri morti. Se passa accanto a un barile lo fa saltare. Dove cade brucia per due round.
 - **Dalla v0.75 arrivano a orde** (`docs/proposta-orde.md`): quanti e quali in ogni orda stanno in `carte/ondate.gd`. Quello che segue vale per la modalità a 15 round, che non è più nel menu.
 - I boss entrano ai round 6 e 12, uno per volta, in ordine a caso. Addosso hanno sempre un'arma, colpi, benda e disinfettante.
 - Dal primo round ci sono soprattutto vaganti e corridori; gli altri arrivano con le ore. L'orda è mista.
 - Per bilanciare: 5 colpi a testa invece di 4, 4 morti all'inizio invece di 5, meno arrivi. Il superstite finto esce vivo 22 volte su 80.
 
-Dove: vita e passo `carte/zombie.gd`; numeri dei mestieri `carte/bestiario.gd`; regole `carte/battaglia_orda.gd`; come ragionano `carte/cpu_orda.gd`; corpi e pose `operatori/pedina_morto.gd`, `scheletro_cane.gd`; effetti `effetti/orda_vista.gd`; stemmi e schede `interfaccia/icone_morti.gd`, `avviso_morti.gd`; schermata `partita/partita_orda.gd`.
-Si rigenerano con `strumenti/morti.py` (modelli), `icone_morti.py` (stemmi), `suoni_morti.py` (suoni).
+Dove: vita e passo `carte/zombie.gd`; numeri dei mestieri `carte/bestiario.gd`; regole `carte/battaglia_orda.gd`; come ragionano `carte/cpu_orda.gd`; corpi e pose `operatori/pedina_morto.gd`, `scheletro_cane.gd`, superficie `operatori/morto.gdshader`; effetti `effetti/orda_vista.gd`; stemmi e schede `interfaccia/icone_morti.gd`, `avviso_morti.gd`; schermata `partita/partita_orda.gd`.
+I tre nuovi stanno in file loro: `carte/battaglia_razze.gd`, `carte/cpu_razze.gd`, `operatori/pedina_razza.gd`, `partita/partita_razze.gd`, `effetti/razze_vista.gd`; prove `tests/prova_razze.gd` e `prova_razze_scena.gd`.
+Si rigenerano con `strumenti/zombie.py` e `morti.py` (modelli: il corpo sta in `corpo_morto.py`, il cane in `cane_morto.py`), `carne_texture.py` (pelle e sangue), `icone_morti.py` (stemmi), `suoni_morti.py` (suoni).
 
 ## Il mana di squadra (v0.88)
 

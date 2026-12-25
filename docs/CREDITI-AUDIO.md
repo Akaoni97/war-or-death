@@ -309,3 +309,7 @@ SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui s
 | `morto_orda` | tutte le voci qui sopra, sovrapposte |
 
 `zombie_lamento_*`, `zombie_morso_*` e `zombie_orda` restano nella cartella ma il gioco non li usa più.
+
+## Morti nuovi 25/12/2026 (v0.92)
+
+`morti_ruote_1..3`, `morti_gratta`, `morti_carica`, `morti_travolge`, `morti_schianto` (Carrellista), `morti_presa`, `morti_fiato` (Finto morto), `morti_vampa`, `morti_brace` (Bruciato): creati da zero con `prova-luca/strumenti/suoni_morti.py`, nessun campione esterno.
