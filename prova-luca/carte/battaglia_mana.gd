@@ -1,6 +1,6 @@
 class_name BattagliaMana
-extends BattagliaBottino
-## IL MANA DI SQUADRA (Luca, 25/12/2026): BattagliaBottino piu un potere per ruolo. Numeri in Mana.
+extends BattagliaScossa
+## IL MANA DI SQUADRA (Luca, 25/12/2026): BattagliaScossa piu un potere per ruolo. Numeri in Mana.
 ##
 ## Azioni nuove:
 ##   {type = "potere", unit, to}      il potere del suo ruolo: 1 azione, il suo mana, una carica. `to` non serve a Cura e Sparisci
@@ -200,6 +200,8 @@ func _ricompare(u: UnitaCarte, perche: String, ev: Array[Dictionary]) -> void:
 # --- il cane robot: ingombra come un soldato, i morti lo mordono solo se non hanno altro
 
 func _is_occupied(c: Vector2i) -> bool: return _c_e_il_cane(c) or super(c)
+func _ingombra(c: Vector2i) -> bool: return _c_e_il_cane(c)
+func _urtato(c: Vector2i, _da: Unit, ev: Array[Dictionary]) -> void: if _c_e_il_cane(c): _ferisce_il_cane(Urto.CONTRO, NONE, ev)
 
 
 ## Per i morti ingombra anche chi non vedono: gli girano intorno senza sapere perche.

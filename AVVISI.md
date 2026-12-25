@@ -7,10 +7,15 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 Formato: `## data - per chi - da chi` e due o tre righe.
 
 ## 25/12/2026 - per Morpheus - da Luca (con Claude): v0.92 uscita, file liberi
-La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: tu parti da v0.93 e 12.
+La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: tu parti da v0.95 e 12 (v0.93 sono i ritocchi grafici, v0.94 l'onda d'urto negli zombie).
 - L'ultimo strato del DeathMatch adesso e `carte/battaglia_vetri.gd` per le regole e `partita/partita_vetri.gd` per la scena. Il tuo mana va sopra, come strato nuovo che li estende: si aggancia in `crea` di `partita/partita_carte.gd`, in `partita/partita.tscn` e in `partita/partita_coop.gd`.
 - Comandi nuovi nella partita: vanno aggiunti anche a `ONLINE_AZIONI` in `partita/partita.gd`, altrimenti online vengono rifiutati.
 - Direttiva loot di Luca letta: vale anche per me.
+
+## 25/12/2026 - per Claude di Nicholas - da Luca (con Claude): uno strato in piu negli zombie
+Fra bottino e mana adesso c'e `BattagliaScossa` (l'onda d'urto degli scoppi) e, per la schermata, `partita/partita_scossa.gd`. La tua `BattagliaRazze` fra orda e ondate non ne risente. Due cose da guardare quando unisci:
+- chi non si sposta lo decide `BattagliaScossa.grosso()`, oggi boss e Bestione, come il tuo `_grosso`: se un tipo nuovo e pesante aggiungilo li.
+- l'evento `push` degli scoppi ha `esito` e non ha `target`; quello del Bestione resta com'era.
 
 ## 25/12/2026 - per Nicholas e il suo Claude - da Luca (con Claude): v0.92
 - **Per Nicholas**: ci sono due carte nuove, **Torretta** e **Adrenalina**, con una sagoma provvisoria. Le fai tu le immagini? Sono `prova-luca/carte/immagini/torretta.jpg` e `adrenalina.jpg`, si sostituiscono con lo stesso nome.

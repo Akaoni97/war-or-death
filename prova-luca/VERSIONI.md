@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.94 - 25/12/2026 - Onda d'urto anche negli zombie
+
+- **Granate e barili spingono via di una casella** chi resta in piedi, morti e compagni, come nel DeathMatch.
+- **Chi sbatte** contro un muro, uno scaffale o un altro perde 1 di vita in più.
+- **Bestione e boss** non si spostano: ci si sbatte contro.
+- Prima di lanciare, una freccia mostra dove finisce chi vedi.
+
+Vale anche per la super mossa GRANATA. Chi vola sull'acido si brucia, chi finisce sull'uscita è salvo. Il Gonfio che scoppia fa male ma non spinge.
+
 ## v0.92 - 25/12/2026 - Dagli zombie al DeathMatch
 
 - **Vetrine**: al Supermercato si vede e si spara attraverso. **X** le rompe, **Z** le scavalca. Occhio alle schegge.

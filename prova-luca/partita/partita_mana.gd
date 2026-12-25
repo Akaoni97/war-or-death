@@ -1,4 +1,4 @@
-extends "res://partita/partita_bottino.gd"
+extends "res://partita/partita_scossa.gd"
 ## IL MANA DI SQUADRA nella Sopravvivenza zombie (Luca, 25/12/2026), la schermata: barra, tasto del potere (T), carte da scartare, cane robot.
 ## Regole: BattagliaMana, numeri: Mana. Barra: BarraMana, tasto SUPER MOSSA: TastoPotere, stemmi: IconePoteri, effetti: PoteriVista.
 
@@ -48,6 +48,12 @@ func _premi_potere() -> void:
 	var era := mira_potere; _annulla(); in_uso = -1; sopprime = false; _ag().ui_click()
 	if _q() in Mana.SUBITO: await _act({type = "potere", unit = selected}); return
 	mira_potere = not era; _refresh()
+
+
+## La granata del potere spinge come le altre.
+func _sta_per_scoppiare() -> Dictionary:
+	if not mira_potere: return super()
+	return {centro = hover, danno = Carte.GRANATA_DANNO} if _q() == P.GRANATA and hover in _bm().bersagli_potere(_scelto()) else {}
 
 
 static func _senza_bersagli(q: int) -> String:
