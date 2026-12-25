@@ -11,6 +11,13 @@ const CORSIE := [
 	[Vector2i(7, 14), Vector2i.RIGHT, 4], [Vector2i(11, 7), Vector2i.DOWN, 2]]
 
 
+## Bordi con la finestra, meta mappa: le vetrine e due vetri degli uffici. L'altra meta e lo specchio. Per le regole restano muri (TavolaCarte); a disegnarli e FinestreVista.
+const VETRI := [[Vector2i(3, 1), Vector2i(4, 1)], [Vector2i(3, 5), Vector2i(4, 5)], [Vector2i(3, 6), Vector2i(4, 6)], [Vector2i(3, 11), Vector2i(4, 11)],
+	[Vector2i(3, 12), Vector2i(4, 12)], [Vector2i(3, 16), Vector2i(4, 16)], [Vector2i(8, 2), Vector2i(8, 3)]]
+var finestre := []       # tutti i bordi: [casella, casella]
+var vetrate: FinestreVista
+
+
 func _init() -> void:
 	nome = "Supermercato"
 	partenze = [[Vector2i(1, 9), Vector2i(3, 7), Vector2i(3, 10), Vector2i(3, 8), Vector2i(1, 7), Vector2i(1, 11)], []]
@@ -44,7 +51,7 @@ func pezzi() -> Array:
 
 ## Le corsie sono modelli da due caselle, appoggiati sui bordi.
 func build_view() -> void:
-	super()
+	super(); vetrate = FinestreVista.new(); add_child(vetrate); vetrate.prepara(self)
 	var n := 0
 	for k in pezzi():
 		var g: Array = k[0]; put(k[1], (at(g[0][0]) + at(g[0][1]) + at(g[1][0]) + at(g[1][1])) / 4, (0 if g[0][0].x == g[0][1].x else 90) + 180 * (n % 2), mats[0]); n += 1
@@ -56,6 +63,10 @@ func _layout() -> void:
 	for x in range(4, 10): _due(Vector2i(x, 2), Vector2i(x, 3), x == 6)   # ufficio in alto, cella frigo in basso
 	for y in 3: _due(Vector2i(9, y), Vector2i(10, y), y == 1)
 	for p in pezzi(): board.add_corsia(p[0], p[1])   # a disegnarle e il modello
+	finestre.clear()
+	for v in VETRI: finestre.append(v); finestre.append([_specchio(v[1]), _specchio(v[0])])
+	for v in finestre: board.add_finestra(v[0], v[1])
+	walls = walls.filter(func(w: Array) -> bool: return not finestre.has([w[0], w[1]]) and not finestre.has([w[1], w[0]]))
 
 
 ## A ovest casse e carrelli, a est frigoriferi e scarico: cambia il modello, non quanto regge. O si rompono tutti e due (Ripari.PEZZO) o nessuno.

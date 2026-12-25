@@ -11,6 +11,10 @@ func vicino(u: UnitaCarte, c: Vector2i) -> void:
 	for x in range(-1, 2): for y in range(-1, 2):
 		var v := c + Vector2i(x, y)
 		if v != c and b.board.is_walkable(v) and b._accanto(v, c) and not b.units.any(func(o: Unit) -> bool: return o != u and o.is_alive() and o.cell == v): u.cell = v; g.pieces[u.id].cell = v; g.pieces[u.id].position = Mappa.at(v); return
+func _sopra(chi: String, base: String) -> bool:
+	var s: Script = load(chi)
+	while s != null and not s.resource_path.ends_with(base): s = s.get_base_script()
+	return s != null
 func solo(genere: String) -> Vector2i:
 	for c in g.battle.casse.keys() + g.battle.sparsi.keys(): if g.battle.genere(c) == genere: return c
 	return Vector2i(-1, -1)
@@ -19,7 +23,7 @@ func _run() -> void:
 	g = load("res://partita/partita.tscn").instantiate(); g.map = MappaUffici.new(); root.add_child(g); await process_frame; seed(3); g.start(false); await fermo()
 	var b: BattagliaPunti = g.battle; var u := b.units[0] as UnitaCarte; var bende := solo(Punti.BENDE); var oro := solo(Punti.NASCOSTO); var arm := solo(Punti.ARMERIA); var inf := solo(Punti.INFERMERIA)
 	ok("la partita gioca coi punti strategici", b is BattagliaPunti and g.punti_vista.cose.size() == b.sparsi.size())
-	ok("anche in cooperativa", load("res://partita/partita_coop.tscn").instantiate() is Node and "partita_punti" in FileAccess.get_file_as_string("res://partita/partita_coop.gd"))
+	ok("anche in cooperativa", load("res://partita/partita_coop.tscn").instantiate() is Node and _sopra("res://partita/partita_coop.gd", "partita_punti.gd"))
 	ok("le cassette si vedono, il nascondiglio no", g.punti_vista.cose[bende].visible and not g.punti_vista.cose[oro].visible)
 	var cassetta: Node3D = g.punti_vista.cose[bende].get_node("cassetta"); ok("la cassetta sta sopra il divano, non dentro e non per aria", cassetta.position.y > 0.2 and cassetta.position.y < 0.7)
 	ok("ogni genere ha il suo colore a terra e sul coperchio, le miste restano ambra", g.segni[inf].material_override == PuntiVista.anello(Punti.INFERMERIA) and g.segni[arm].material_override == PuntiVista.anello(Punti.ARMERIA) and g.apertura.armi[arm]._anello.material_override == PuntiVista.anello(Punti.ARMERIA) and g.segni[Vector2i(7, 3)].material_override == g._oro)

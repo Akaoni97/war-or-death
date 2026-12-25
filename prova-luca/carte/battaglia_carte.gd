@@ -112,7 +112,11 @@ func _posti_equi() -> Dictionary[Vector2i, int]:
 
 
 ## Una cassa qui non chiude passaggi: chi le sta attorno si raggiunge ancora girandole accanto.
-func _non_chiude(c: Vector2i) -> bool:
+func _non_chiude(c: Vector2i) -> bool: return _largo(c)
+
+
+## Una cosa messa li lascia comunque la strada per girarle intorno.
+func _largo(c: Vector2i) -> bool:
 	if not board.is_walkable(c): return false
 	var lati: Array[Vector2i] = []
 	for d in Board.DIRS: if board.is_walkable(c + d) and not board.has_wall(c, c + d): lati.append(c + d)

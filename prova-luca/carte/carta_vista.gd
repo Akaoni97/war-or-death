@@ -28,6 +28,7 @@ const ASPETTO := {
 	Carte.Id.FUMOGENO: ["fumogeno", Tipo.TATTICA], Carte.Id.SCATTO: ["scatto", Tipo.TATTICA], Carte.Id.DRONE: ["drone", Tipo.TATTICA],
 	Carte.Id.PIASTRA: ["piastra", Tipo.DIFESA], Carte.Id.GIUBBOTTO: ["giubbotto", Tipo.DIFESA], Carte.Id.KIT: ["kit", Tipo.CURA],
 	Carte.Id.CLAYMORE: ["claymore", Tipo.ATTACCO], Carte.Id.FILO: ["filo", Tipo.ATTACCO], Carte.Id.MOLOTOV: ["molotov", Tipo.ATTACCO], Carte.Id.BARRICATA: ["barricata", Tipo.DIFESA], Carte.Id.COLPO: ["colpo", Tipo.ATTACCO],
+	Carte.Id.TORRETTA: ["torretta", Tipo.ATTACCO], Carte.Id.ADRENALINA: ["adrenalina", Tipo.TATTICA],
 }
 ## Da qui in su non e una carta: e un'arma del roster, da vedere girare aprendo una cassa (effetti/apertura_cassa.gd). In mano non ci va mai.
 const ARMA := 1000

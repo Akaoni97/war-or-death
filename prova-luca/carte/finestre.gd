@@ -1,5 +1,5 @@
 class_name Finestre
-## Le finestre della SOPRAVVIVENZA ZOMBIE (idea di Luca, 24/12/2026). Qui i numeri; dove stanno lo dice la mappa, le regole sono in BattagliaZombie.
+## Le finestre (idea di Luca, 24/12/2026): nate nella SOPRAVVIVENZA ZOMBIE, dalla v0.92 in tutte le modalita. Qui i numeri; dove stanno lo dice la mappa, le regole sono in BattagliaZombie e BattagliaVetri.
 ## Una finestra copre come un muretto e ci si vede attraverso. Per passarci va rotta: restano le schegge, e chi scavalca lo stesso si taglia le braccia.
 ## Rotta e aperta anche per i morti: da li entrano, e da li mordono chi ci sta attaccato. Una barricata la chiude.
 
