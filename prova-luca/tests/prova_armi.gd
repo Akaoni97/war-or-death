@@ -27,7 +27,7 @@ func _init() -> void:
 	for n in voluti: if armi._campione(n) == null: mancano.append(n)
 	ok("campioni delle armi: %d, mancano %s" % [voluti.size(), mancano], mancano.is_empty())
 	ok("ogni arma ha la sua voce, nessuna in comune", nomi.size() == Armeria.ARMI.size() + 1 and range(nomi.size()).all(func(i: int) -> bool: return nomi.find(nomi[i]) == i))
-	ok("chi non sceglie sente quella di sempre", SuoniArmi.NOMI.keys().all(func(r: int) -> bool: return Armeria.ARMI[Armeria.DI_SERIE[r]].suono == SuoniArmi.NOMI[r]))
+	ok("chi non sceglie sente quella di sempre", SuoniArmi.NOMI.keys().all(func(r: int) -> bool: return r > Unit.Role.SCOUT or Armeria.ARMI[Armeria.DI_SERIE[r]].suono == SuoniArmi.NOMI[r]))
 	# la raffica dura quanto i colpi che si vedono
 	for n: String in Armeria.ARMI:
 		var q: Array = Armeria.ARMI[n].raffica; if q[0] < 2: continue

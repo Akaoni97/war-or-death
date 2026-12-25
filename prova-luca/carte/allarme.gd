@@ -11,7 +11,7 @@ const SCOPPIO := 3             # granate, barili, claymore
 
 static func rumore(e: Dictionary) -> int:
 	match e.type:
-		"shot", "suppress", "barrel", "camera_shot": return SPARO if not e.get("muto", false) else 0
+		"shot", "suppress", "barrel", "camera_shot", "lancia": return SPARO if not e.get("muto", false) else 0
 		"boom": return SCOPPIO
 		"card": return SCOPPIO if e.id == Carte.Id.GRANATA else 0
 		"trap": return SCOPPIO if e.tipo == Carte.Id.CLAYMORE else 0

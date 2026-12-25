@@ -67,7 +67,7 @@ func _run() -> void:
 	ok("si gioca con quella squadra", g != null and g.battle != null and range(5).all(func(i: int) -> bool: return g.battle.units[i].role == voluta[i] and g._scheda(g.battle.units[i]).nome == Libreria.NOMI[voluta[i]]))
 	ok("e con le armi scelte", g.battle.units[1].arma_nome() == "volpe" and g.pieces[1].arma.nome == "volpe" and g.battle.units[2].arma_nome() == "mulo")
 	ok("modelli uguali alle regole", g.pieces.all(func(p: Pedina) -> bool: return p.fig.mesh.resource_path.get_file() == Pedina.FILES[g.battle.units[p.unit_id].role] + "_m.res"))
-	ok("avversario valido, pescato dalla libreria", Libreria.sorteggio and Libreria.valida(g.battle.units.slice(5).map(func(u: Unit) -> int: return u.role)))
+	ok("avversario valido, pescato dalla libreria", Libreria.sorteggio and Libreria.valida(g.battle.units.slice(5, 10).map(func(u: Unit) -> int: return u.role)))
 	ok("scelta ricordata", Libreria.ricorda() == voluta); await snap("4_partita")
 	# a fine partita si cambia senza passare dal menu
 	g.battle.is_over = true; g._menu("VITTORIA", ""); await process_frame; var cambia: Array = g.cover_box.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Cambia squadra"); ok("a fine partita: Cambia squadra", cambia.size() == 1)

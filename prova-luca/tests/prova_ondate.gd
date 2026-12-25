@@ -90,7 +90,7 @@ func _pistola() -> void:
 	var presto := true
 	for i in 60: b.fianco[1] = {}; b.lame[1] = {}; b.pistole[1] = Ondate.PISTOLA; b.pulite = 0; b._arma(s, s.cell, ev); presto = presto and b.fianco[1].is_empty()
 	ok("alla prima orda niente armi da fuoco lunghe", presto); var giuste := true
-	for ruolo: int in Unit.Role.values():
+	for ruolo: int in Unit.Role.values().filter(func(r: int) -> bool: return r != Unit.Role.DOG):
 		var prima := 0; var tutte := {}
 		for n in range(1, 11): for a in Ondate.trovabili(ruolo, n, "", false): giuste = giuste and Armeria.puo(ruolo, a) and Ondate.DA_ORDA[a] <= n; tutte[a] = true; prima = n if prima == 0 else prima
 		giuste = giuste and prima in [2, 3] and tutte.size() == Armeria.di(ruolo).filter(func(a: String) -> bool: return Armeria.ARMI[a].classe != Armeria.Classe.PISTOLA).size()

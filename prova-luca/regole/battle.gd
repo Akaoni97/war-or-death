@@ -65,7 +65,9 @@ static func first_slice(rng_seed: int, first_team := 0) -> Battle:
 
 ## I numeri dei soldati: 0-4 blu, 5-9 rossi. Con sei per squadra il sesto blu e il 10, il sesto rosso l'11.
 ## Dal 10 in su, con cinque per squadra, sono tutti rossi: gli zombie che arrivano a partita iniziata (BattagliaZombie).
-static func lato(id: int) -> int: return id / 5 if id < 10 else (id % 2 if IN_SQUADRA > 5 else 1)
+## Con il Cinofilo in campo il 10 e il cane blu e l'11 quello rosso (BattagliaOperatori).
+static var cani := false
+static func lato(id: int) -> int: return id / 5 if id < 10 else (id % 2 if IN_SQUADRA > 5 or cani else 1)
 static func posto(id: int) -> int: return id % 5 if id < 10 else id / 2
 static func numero(team: int, quale: int) -> int: return team * 5 + quale if quale < 5 else quale * 2 + team
 

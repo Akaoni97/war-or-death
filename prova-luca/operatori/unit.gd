@@ -2,16 +2,18 @@ class_name Unit
 extends RefCounted
 ## Dati di un operatore. Le regole stanno in Battle.
 
-enum Role { ASSAULT, MEDIC, HEAVY, SNIPER, ENGINEER, SCOUT }
+enum Role { ASSAULT, MEDIC, HEAVY, SNIPER, ENGINEER, SCOUT, HANDLER, GRENADIER, DOG }   # DOG: il cane robot del Cinofilo, non si sceglie (operatori/unita_cane.gd)
 
 const MAX_HP := 4
 const MAX_AP := 2
 ## Celle per azione di movimento e gittata, per ruolo, con l'arma di serie: le altre li cambiano (carte/armeria.gd).
 ## Gittata allungata nella v0.65 (Luca, 24/12/2026): fucili 6, mitragliatrice 7, cecchino 10. Dall'alto una in piu (mappe/quota.gd).
 const MOVE: Dictionary[Role, int] = {
-	Role.ASSAULT: 3, Role.MEDIC: 4, Role.HEAVY: 2, Role.SNIPER: 3, Role.ENGINEER: 3, Role.SCOUT: 4}
+	Role.ASSAULT: 3, Role.MEDIC: 4, Role.HEAVY: 2, Role.SNIPER: 3, Role.ENGINEER: 3, Role.SCOUT: 4,
+	Role.HANDLER: 3, Role.GRENADIER: 3, Role.DOG: 5}
 const REACH: Dictionary[Role, int] = {
-	Role.ASSAULT: 6, Role.MEDIC: 6, Role.HEAVY: 7, Role.SNIPER: 10, Role.ENGINEER: 6, Role.SCOUT: 6}
+	Role.ASSAULT: 6, Role.MEDIC: 6, Role.HEAVY: 7, Role.SNIPER: 10, Role.ENGINEER: 6, Role.SCOUT: 6,
+	Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 1}
 
 var id: int
 var team: int

@@ -3,11 +3,11 @@ extends RefCounted
 ## Elenco delle carte: nomi, testi e numeri si cambiano qui.
 ## Bersaglio: SE = l'operatore scelto, ALLEATO = lui o un compagno vicino, ZONA = una casella della mappa.
 
-enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO, CLAYMORE, FILO, MOLOTOV, BARRICATA }
+enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUBBOTTO, CLAYMORE, FILO, MOLOTOV, BARRICATA, COLPO }
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.78"
+const VERSIONE := "v0.79"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -68,6 +68,7 @@ const ARMA_DANNO := 3
 const ARMA_DANNO_COPERTO := 2
 
 ## costo = azioni dell'operatore che la gioca; valore e unita = il numero grande sulla carta
+## solo = sta nel mazzo soltanto se in squadra c'e quel ruolo (BattagliaOperatori)
 const ELENCO := {
 	Id.MIRA: {nome = "Mira stabile", valore = "%d%%" % MIRA_PERCENTO, unita = "DI COLPIRE", testo = "Vale per il prossimo tiro", costo = 1, su = Bersaglio.SE},
 	Id.PERFORANTE: {nome = "Perforante", valore = "%d+" % Battle.DAMAGE, unita = "DANNI PIENI", testo = "Il prossimo tiro ignora coperture e giubbotto", costo = 1, su = Bersaglio.SE},
@@ -82,11 +83,16 @@ const ELENCO := {
 	Id.FILO: {nome = "Filo a strappo", valore = "%d" % FILO_DANNO, unita = "DANNO A CHI PASSA", testo = "Nascosto, largo fino a %d caselle: ferisce e ferma il nemico" % FILO_LARGO, costo = 1, su = Bersaglio.ZONA},
 	Id.MOLOTOV: {nome = "Molotov", valore = "%d" % MOLOTOV_ROUND, unita = "ROUND DI FUOCO", testo = "3x3: %d danno a chi ci entra o ci comincia il turno" % MOLOTOV_DANNO, costo = 1, su = Bersaglio.ZONA},
 	Id.BARRICATA: {nome = "Barricata", valore = "%d" % SFONDA_COSTO, unita = "AZIONI PER SFONDARLA", testo = "Sbarra una porta o una strettoia: né passo né vista", costo = 1, su = Bersaglio.ZONA},
+	Id.COLPO: {nome = "Colpo speciale", valore = "+1", unita = "PER IL GRANATIERE", testo = "Un colpo a caso per il lanciagranate, ovunque sia", costo = 0, su = Bersaglio.SE, solo = Unit.Role.GRENADIER},
 }
 
 
 static func valore(id: int, ruolo: int) -> String:
 	return str(FUMO_ROUND_GENIO) if id == Id.FUMOGENO and ruolo == Unit.Role.ENGINEER else ELENCO[id].valore
+
+
+## Le carte che trovano tutti: quelle legate a un ruolo restano fuori.
+static func comuni() -> Array: return ELENCO.keys().filter(func(id: int) -> bool: return not ELENCO[id].has("solo"))
 
 
 static func area(centro: Vector2i, raggio: int, board: Board) -> Array[Vector2i]:

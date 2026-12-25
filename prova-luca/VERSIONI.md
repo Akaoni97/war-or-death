@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.79 - 25/12/2026 - Cinofilo e Granatiere
+
+- **Cinofilo**: con **T** mette a terra il suo **cane robot**. A fine turno corre da solo dal nemico e morde.
+- **Granatiere**: **lanciagranate** con tre colpi, esplosivo, incendiario e stordente. Altri dalle carte **Colpo speciale**.
+- **Cassa speciale**: luce verde, dal round 3. Chi la apre ricarica tutta la squadra. Occhio che la vuole anche il nemico.
+- Per ora contro gli zombie restano senza cane e senza lanciagranate.
+
 ## v0.78 - 25/12/2026 - Fuoco, benzina, acqua e corrente
 
 - **Barili**: cliccando scegli **FAI SALTARE** o **BUCALO**. Bucato lascia una scia di benzina da accendere quando vuoi.

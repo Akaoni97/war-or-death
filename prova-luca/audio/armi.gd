@@ -5,7 +5,8 @@ extends Node
 ## Una raffica e un campione solo: a colpi separati il ritmo dipenderebbe dai fotogrammi del PC, e una mitragliatrice zoppa si sente subito.
 
 const DIR := "res://audio/armi/"
-const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore"}
+const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore",
+	Unit.Role.HANDLER: "genio", Unit.Role.GRENADIER: "pesante", Unit.Role.DOG: "cane"}   # i nuovi parlano con la voce di un altro finche non ne hanno una; il cane tace
 const SPECIALE := "speciale"
 const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte", "ospedale": "uffici"}   # le altre mappe: strada
 const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, sparo_cinghiale = 3, sparo_istrice = 3, sparo_nibbio = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2

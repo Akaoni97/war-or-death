@@ -28,7 +28,7 @@ var _grigio := Pedina.glow(Color(0.3, 0.32, 0.35), 1.0)
 static func crea(tavola: TavolaCarte, sd: int, partenze: Array = START, casse_mappa: Array = Carte.CASSE, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> BattagliaTattica:
 	var us: Array[Unit] = []
 	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), schiere[Battle.lato(id)][Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
-	Vista.schiera(us); return BattagliaFisica.new(tavola, us, sd, 0, casse_mappa)
+	Vista.schiera(us); return BattagliaOperatori.new(tavola, us, sd, 0, casse_mappa)
 
 
 static func crea_cpu(t: int, pattuglia: Array = []) -> CpuTattica: return CpuTelecamera.new(t, make_cpu(t, pattuglia).patrol)
@@ -56,8 +56,18 @@ func start(vs_cpu: bool) -> void:
 	if cpu != null and Ambiente.adatta(map): cpu.giro.assign(Mappa.GIRO[1])
 	elif cpu != null and not map.giri.is_empty(): cpu.giro.assign(map.giri[1].pick_random())
 	if cpu != null: Avversari.equipaggia(battle, 1, str(_online_config().get("avversario", Avversari.scelto())) if _online() else Avversari.scelto())
+	_altri_pezzi(); while cronaca.soldati.size() < battle.units.size(): cronaca.soldati.append(Cronaca.VOCI.duplicate())
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	busy = false; selected = -1; _show_side(true); _select_next()
+
+
+## Per chi mette in campo altri pezzi oltre alle due squadre (partita_operatori.gd).
+func _altri_pezzi() -> void: pass
+func _chiude(_ev: Array[Dictionary]) -> void: _finish()
+
+
+## Le carte che girano aprendo una cassa: quelle di un solo operatore si vedono solo se ne e uscita una.
+func _possibili(id: int) -> Array: return Carte.comuni() + ([id] if id not in Carte.comuni() else [])
 
 
 ## Sotto il turno si legge anche contro chi si gioca.
@@ -160,7 +170,7 @@ func end_turn() -> void:
 	if not _online() and not _my_turn(): return
 	_ag().suona("fine_turno"); _ag().suona("radio_statica", Vector3.INF, Vector3.INF, -8.0)
 	selected = -1; in_uso = -1; busy = true; var g := game; var ev := _applica({type = "end_turn"})
-	if battle.is_over: _finish(); return
+	if battle.is_over: await _chiude(ev); return
 	if cpu == null:
 		if _online():
 			_refresh(); await _play(ev)
@@ -292,7 +302,7 @@ func _dalla_cassa(e: Dictionary, seen: bool) -> void:
 	var g := game
 	if not seen: await apertura.coperta(pieces[e.unit].position); return
 	_disponi(); var u := battle.get_unit(e.unit) as UnitaCarte; var arrivo := mano[clampi(u.mano.size() - 1, 0, mano.size() - 1)].posto
-	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else Carte.ELENCO.keys(), arrivo)
+	await apertura.gira(e.id, u.role, Carte.RIFORNIMENTO_CARTE if apertura.forte else _possibili(e.id), arrivo)
 	if g == game: in_arrivo = -1; _refresh()
 
 
@@ -444,7 +454,7 @@ func _refresh() -> void:
 		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
 	elif foe == null: info.text = "%s, %s: movimento %d, gittata %d%s" % [NAMES[u.role], u.imbracciata().nome.capitalize(), u.passo() + u.scatto, u.gittata(), _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
-	if foe != null and not foe is UnitaZombie: info.text += "   ·   imbraccia %s, gittata %d" % [foe.imbracciata().nome, foe.gittata()]   # con chi si ha davanti si decide quanto avvicinarsi
+	if foe != null and not foe is UnitaZombie and not foe is UnitaCane: info.text += "   ·   imbraccia %s, gittata %d" % [foe.imbracciata().nome, foe.gittata()]   # con chi si ha davanti si decide quanto avvicinarsi
 
 
 ## Verde = qui l'operatore scelto puo curare, rianimare o cercare. Rosso = puo sparargli.
@@ -487,7 +497,7 @@ func _draw_over() -> void:
 		if pieces[x.id].hp <= 0: _scritta("%s A TERRA: %d" % [NAMES[x.role].to_upper(), mini(x.a_terra, Carte.A_TERRA_TURNI)], rig.cam.unproject_position(Mappa.at(x.cell) + Vector3(0, 0.6, 0)), Color(1, 0.45, 0.35), 13)
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
-		var s := rig.cam.unproject_position(p.position + Vector3(0, 1.55, 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
+		var s := rig.cam.unproject_position(p.position + Vector3(0, p.testa(), 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
 		var n: String = NAMES[u.role] + _effetti(u, "  "); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var giub := _giubbotto(u); var lungo := tot * 8 + giub * 4; var x0 := s.x - lungo / 2.0
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 		_quadratini(u, s + Vector2(-w / 2, -6))

@@ -42,6 +42,7 @@ var ultimo_rumore := NESSUNA
 
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_posti: Dictionary) -> void:
+	Battle.cani = false
 	for u in us: if u.team == 0: colpi[u.id] = Zombie.COLPI; bende[u.id] = Zombie.BENDE.get(u.role, 0); disinfettanti[u.id] = 0; stecche[u.id] = 0; ferite[u.id] = {}; vesti[u.id] = {}; lame[u.id] = {}; fianco[u.id] = {}; seconda[u.id] = false
 	super(b, us, sd, 0, casse_mappa); soglia = Zombie.ALLARME
 	for c in casse_mappa: posti[c] = "cassa"

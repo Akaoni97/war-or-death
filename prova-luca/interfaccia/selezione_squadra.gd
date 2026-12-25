@@ -132,6 +132,7 @@ func _mostra(ruolo: int) -> void:
 	if ruolo >= 0:
 		var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0); var a := _arma(ruolo)
 		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo] + a.passo, a.gittata]; _testo.text = Libreria.voce(ruolo).fa
+		if not _con_armi and ruolo in [Unit.Role.HANDLER, Unit.Role.GRENADIER]: _testo.text = "Contro i morti per ora combatte come un soldato comune: %s." % ("il cane resta a casa" if ruolo == Unit.Role.HANDLER else "niente lanciagranate")
 	else:
 		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Click sull'arma per cambiarla." if _con_armi else "")
 	for b in posti + griglia + armi: b.queue_redraw()

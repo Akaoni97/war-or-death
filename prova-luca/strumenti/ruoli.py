@@ -7,12 +7,14 @@ WHITE=(.60,.61,.60);GREEN=(.05,.52,.20);YEL=(.95,.68,.06);ORA=(.95,.38,.05);STRA
 # tessuto del giubbotto, tasche, fettucce
 VESTE={'assalto':((.27,.28,.29),(.32,.33,.34),(.37,.38,.385)),'medico':((.43,.44,.435),(.50,.51,.50),(.36,.37,.37)),'pesante':((.15,.155,.16),(.20,.205,.21),(.25,.255,.26)),
     'cecchino':((.27,.30,.19),(.32,.345,.22),(.36,.38,.26)),'genio':((.40,.325,.195),(.46,.375,.23),(.35,.29,.18)),
-    'esploratore':((.36,.335,.27),(.41,.385,.31),(.45,.42,.345))}
+    'esploratore':((.36,.335,.27),(.41,.385,.31),(.45,.42,.345)),
+    'cinofilo':((.285,.195,.145),(.345,.245,.18),(.42,.33,.24)),'granatiere':((.205,.20,.165),(.25,.24,.195),(.33,.31,.25))}
 # calcio, impugnatura e paramano: un'arma tutta nera di lontano sparisce
-MOBILIO={'assalto':(.42,.355,.245),'medico':(.36,.37,.375),'pesante':(.20,.205,.21),'cecchino':(.36,.355,.22),'genio':(.29,.30,.20),'esploratore':(.42,.37,.27)}
+MOBILIO={'assalto':(.42,.355,.245),'medico':(.36,.37,.375),'pesante':(.20,.205,.21),'cecchino':(.36,.355,.22),'genio':(.29,.30,.20),'esploratore':(.42,.37,.27),'cinofilo':(.42,.37,.27),'granatiere':(.29,.30,.20)}
 # pelle (solo il taglio degli occhi), passamontagna
 VOLTI={'assalto':((.60,.42,.32),(.13,.133,.14),True),'medico':((.60,.42,.32),(.27,.28,.285),True),'pesante':((.60,.42,.32),(.1,.1,.1),True),
-    'cecchino':((.30,.30,.19),(.20,.215,.15),True),'genio':((.60,.42,.32),(.14,.14,.13),True),'esploratore':((.44,.28,.19),(.40,.35,.25),True)}
+    'cecchino':((.30,.30,.19),(.20,.215,.15),True),'genio':((.60,.42,.32),(.14,.14,.13),True),'esploratore':((.44,.28,.19),(.40,.35,.25),True),
+    'cinofilo':((.60,.42,.32),(.115,.075,.05),False),'granatiere':((.60,.42,.32),(.15,.145,.125),True)}
 
 def croce(c,h,w,t,R=None):
     "croce verde del pronto soccorso (la croce rossa e un emblema protetto)"
@@ -46,7 +48,7 @@ def carabina(base):
     "piu corta, senza silenziatore ne ingranditore: rompifiamma a feritoie"
     s=[x for i,x in enumerate(base) if i not in (10,16,17)]
     s.append(Sh(cut(cyl((0,.010,.690),(0,.010,.752),.0155,.003),cyl((0,.010,.74),(0,.010,.77),.007),*[box((sx*.0155,.010,.722),(.006,.0035,.016),.002) for sx in(1,-1)],box((0,.0255,.722),(.0035,.006,.016),.002)),BLK,.5,.4,0,.0017,.9,1.6));return s
-ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
+ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
 # le tre armi che nascono addosso al soldato, e i loro punti: bocca, espulsione, caricatore, manetta (x negativa = la tira la destra), quanto arretra l'otturatore, attacco della cinghia
 DI_SERIE={'assalto':'mastino','pesante':'orso','cecchino':'airone'}
 PUNTI={'assalto':[(0,.010,.815),(-.018,.014,.31),(0,-.115,.355),(.018,.000,.300),(0,0,-.055),(.018,0,.20)],
@@ -179,3 +181,84 @@ def zaino_esploratore(ad,B,T):
     ad(B(cyl((-.085,.385,-.150),(-.085,.385,-.146),.007)),(1.,.15,.08),.2,0,5,.002)
     ad(B(cap((.085,.08,-.070),(.105,.46,-.080),.0050)),BLK,.6,.2,0,.0028,.4)
     for sx in(1,-1): ad(T(strap([(sx*.088,-.02,.158),(sx*.090,.135,.150),(sx*.100,.212,.075),(sx*.100,.232,.0),(sx*.092,.200,-.095)],[A(0,.1,1),A(0,.5,1),A(0,1,.5),A(0,1,-.3)],.030,.012)),(.40,.37,.28),.8,0,2,.0032,.2)
+
+# --- Cinofilo (v0.77): berretto, barba, manica da morso e la base del cane sulle spalle
+GIALLO_CANE=(.86,.55,.05)
+def berretto(ad,H,face,pelo):
+    "berretto con la visiera curva, cuffia da un lato solo e la barba: l'unico a faccia scoperta"
+    tela=(.20,.205,.20);cor=inter(U(ell((0,.060,-.012),(.106,.104,.116)),cone((0,.045,-.012),(0,.075,-.014),.108,.106),k=.02),half((0,-1,0),-.030))
+    vis=S(lambda p:np.maximum(np.maximum(np.abs(p[...,1]-.062+.32*(p[...,2]-.09)+2.6*p[...,0]**2)-.0046,ln(np.stack([p[...,0]*1.02,p[...,2]-.090],-1))-.088),.060-p[...,2]),A(-.10,-.02,.055),A(.10,.10,.19))
+    ad(H(disp(cut(U(cor,vis,k=.008),ell((0,.026,-.012),(.096,.104,.104))),lambda p:.0014*noise(p,30.),.004)),tela,.95,0,2,.0026,.3,1.6)
+    ad(H(U(*[inter(grow(cor,.0022),box((0,.12,-.012),(.0016,.08,.2),.001,rot(0,a))) for a in(0,60,120)],cyl((0,.160,-.012),(0,.168,-.012),.008,.003))),(.13,.135,.13),.9,0,2,.0022)
+    ad(H(inter(grow(cor,.0040),box((0,.092,.11),(.034,.021,.05),.006))),SQ,.95,0,6,.0024,.2,1.3);ad(H(inter(grow(cor,.0036),box((0,.150,-.030),(.040,.03,.060),.006))),SQ,.95,0,6,.0026,.2,1.3)
+    ad(H(tor((0,.088,-.014),(1,0,0),.100,.0065,(1,1,1))),BLK,.6,.2,0,.0024)   # l'archetto della cuffia
+    ad(H(U(ell((.096,.004,-.012),(.026,.040,.036)),box((.114,.006,-.012),(.009,.028,.024),.008),k=.008)),(.15,.155,.155),.6,0,0,.0025,.8);ad(H(chain([(.112,-.012,.008),(.100,-.045,.052),(.058,-.062,.104),(.030,-.060,.114)],.0034)),BLK,.6,0,0,.002)
+    ad(H(U(cap((.118,.030,-.020),(.128,.215,-.050),.0042),cyl((.128,.210,-.050),(.1285,.226,-.051),.0068))),BLK,.6,.2,0,.0024,.5)
+    ad(H(box((-.094,.012,-.012),(.007,.024,.018),.006)),BLK,.8,0,0,.0024)
+    barba=inter(disp(grow(face,.0105),lambda p:.0042*noise(p,85.)+.0030*noise(p*A(1,.35,1),130.),.010),S(lambda p:np.maximum(np.maximum(p[...,1]+.022-.55*np.maximum(0,np.abs(p[...,0])-.030),-.012-p[...,2]),-(ell((0,-.054,.098),(.021,.0065,.022))(p))),A(-.11,-.14,-.02),A(.11,.03,.14)))
+    ad(H(barba),pelo,.95,0,4,.0026,.1,1.8);ad(H(U(*[cap((sg*.018,.052,.090),(sg*.050,.056,.074),.0055) for sg in(1,-1)],ell((0,-.030,.101),(.027,.0072,.0105)))),pelo,.95,0,4,.0024,.1,1.4)
+def manica(ad,eL,wL):
+    "manica imbottita da addestramento sull'avambraccio sinistro"
+    d=norm(wL-eL);a=eL+d*.020;b=wL-d*.030;ad.osso=FL;IUTA=(.47,.36,.20)
+    m=disp(cone(a,b,.079,.063),lambda p:.0035*np.sin((p-a)@d*150+noise(p,14.)*1.2)+.0035*noise(p,30.),.010)
+    ad(m,IUTA,.97,0,2,.0032,.2,2.2);ad(U(*[fascia(cone(a,b,.079,.063),a+(b-a)*q,d,.010,.0070) for q in(.12,.50,.88)]),BLK,.9,0,2,.003,.2,1.5)
+    ad(U(*[fascia(cone(a,b,.079,.063),a+(b-a)*q,d,.006,.0095) for q in(.31,)]),SQ,.95,0,6,.0028)
+def zaino_cinofilo(ad,B,T):
+    "telaio di ricarica del cane: due rotaie, le batterie, il tamburo del cavo e la parabola"
+    ad(B(U(box((0,.0,-.035),(.112,.165,.026),.012),*[box((sx*.088,.005,-.078),(.013,.185,.017),.005) for sx in(1,-1)],*[box((0,y,-.076),(.088,.011,.012),.004) for y in(-.150,.150)],k=.004)),(.17,.175,.18),.55,.45,0,.0030,.9,1.5)
+    for y in(-.092,-.018): ad(B(cut(box((0,y,-.092),(.068,.032,.034),.009),*[box((x,y,-.127),(.005,.022,.006),.002) for x in(-.040,-.020,0,.020,.040)])),GIALLO_CANE,.6,.05,0,.0028,.9,1.5)
+    for y in(-.092,-.018): ad(B(U(*[box((sx*.060,y,-.1235),(.004,.018,.004),.0015) for sx in(1,-1)])),SQ,.3,0,7,.0022,0)
+    ad(B(U(cyl((-.050,.082,-.090),(.050,.082,-.090),.044,.004),*[cyl((x-.004,.082,-.090),(x+.004,.082,-.090),.053,.003) for x in(-.052,.052)])),(.12,.12,.125),.7,.2,0,.0028,.7,1.4);ad(B(U(*[tor((x,.082,-.090),(1,0,0),.0445,.0042) for x in np.arange(-.040,.041,.0088)])),(.62,.24,.05),.7,0,0,.0024,.1)
+    ad(B(U(cap((-.088,.185,-.078),(-.088,.285,-.078),.0085),cut(ell((-.088,.330,-.070),(.066,.066,.030)),ell((-.088,.330,-.030),(.060,.060,.036))),cap((-.088,.330,-.090),(-.088,.330,-.030),.0050),ell((-.088,.330,-.028),(.010,.010,.010)))),(.32,.33,.33),.5,.35,0,.0026,.9)
+    ad(B(U(cap((.088,.185,-.078),(.094,.420,-.092),.0046),ell((.094,.424,-.092),(.0085,.0085,.0085)))),BLK,.6,.2,0,.0026,.4);ad(B(box((0,.150,-.0905),(.058,.0075,.004),.002)),SQ,.95,0,6,.0026)
+    ad(T(U(box((.052,.098,.176),(.050,.036,.010),.005),box((.052,.140,.172),(.012,.010,.006),.003))),(.14,.145,.15),.55,.2,0,.0024,.8);ad(T(box((.052,.099,.1875),(.041,.027,.0016),.001)),(.20,.75,.55),.15,0,5,.0018)   # il comando del cane
+
+# --- Granatiere (v0.77): visiera alzata, bandoliera, tubi nello zaino, il lanciagranate a tamburo sul dorso
+PUNTE=((1.,.38,.04),(.72,.07,.05),(.40,.66,.86))   # esplosivo, incendiario, stordente: gli stessi colori di Lanciagranate.COLORI
+def granata40(c,d,R=.0185,l=.030,punta=0):
+    "colpo da quaranta: bossolo, fascia, ogiva. Restituisce i pezzi [(forma, colore, ruvido, metallo)]"
+    c=np.asarray(c,F);d=norm(d);return [(U(cyl(c-d*l,c+d*l*.35,R,.003),cyl(c-d*(l+.004),c-d*(l-.003),R*1.10,.002)),BRASS,.35,.85),(U(cyl(c+d*l*.35,c+d*l*.75,R*.97,.002),cone(c+d*l*.8,c+d*l*1.35,R*.93,R*.55),k=.004),PUNTE[punta%3],.5,.05)]
+def visiera_alzata(ad,H):
+    "lo schermo da scoppio, alzato sopra la fronte"
+    V=rot(-58);P=lambda sd:H(xf(sd,V,(0,.062,.010)))
+    g=cut(inter(ell((0,-.010,.012),(.137,.150,.158)),box((0,-.030,.115),(.115,.082,.085),.020)),ell((0,-.010,.010),(.1315,.1445,.1520)))
+    ad(P(g),(.30,.20,.07),.08,.25,5,.0028,0);ad(P(cut(grow(g,.0025),box((0,-.030,.12),(.103,.070,.10),.016))),BLK,.6,.2,0,.0026,.8)
+    ad(H(U(*[cyl((sx*.112,.060,.010),(sx*.137,.060,.010),.021,.004) for sx in(1,-1)])),(.32,.33,.33),.4,.6,0,.0026,.9)
+def bandoliera(ad,T,pel):
+    "i colpi di traverso sul petto e tre sul fianco"
+    a,b=A(.118,.150,.150),A(-.132,-.075,.196);d=norm(b-a);n=norm(A(-.05,.10,1));lat=norm(np.cross(n,d))
+    ad(T(strap([a-d*.050+A(0,0,-.060),a,a*.5+b*.5+n*.012,b,b+d*.040+A(0,0,-.090)],[norm(n+A(0,.8,0)),n,n,norm(n+A(-.6,0,0))],.060,.007)),(.30,.21,.12),.9,0,2,.0030,.4,1.3)
+    for i in range(6):
+        c=a+(b-a)*((i+.35)/6.)+n*(.022+.012*np.sin(np.pi*(i+.35)/6.))
+        for sd,col,r,m in granata40(c,-lat if lat[1]<0 else lat,.0190,.029,i): ad(T(sd),col,r,m,0,.0024,.6,1.3)
+        ad(T(fascia(cyl(c-lat*.05,c+lat*.05,.0190),c-(-lat if lat[1]<0 else lat)*.010,lat,.0065,.0035)),(.36,.26,.15),.9,0,2,.0024)
+    osso=ad.osso;ad.osso=PEL
+    for i,an in enumerate((74,92,110)):
+        r_=np.radians(an);c=pel+A(np.sin(r_)*.232,.010,np.cos(r_)*.196)
+        for sd,col,r,m in granata40(c,(0,1,0),.0190,.030,i): ad(sd,col,r,m,0,.0024,.6,1.3)
+    ad.osso=osso
+def zaino_granatiere(ad,B,T):
+    "cassetta stretta con tre tubi di colpi che sporgono"
+    ad(B(disp(box((0,-.040,-.050),(.108,.118,.044),.016),lambda p:.0025*noise(p,24.),.005)),(.20,.195,.16),.93,0,8,.0038,.2,1.2)
+    for i,x in enumerate((-.062,0,.062)):
+        ad(B(cyl((x,-.10,-.050),(x,.125,-.050),.027,.004)),(.165,.165,.15),.7,.1,0,.0028,.7)
+        for sd,col,r,m in granata40((x,.128,-.050),(0,1,0),.0215,.030,i): ad(B(sd),col,r,m,0,.0024,.6,1.3)
+    ad(B(box((0,-.132,-.095),(.070,.012,.004),.002)),SQ,.95,0,6,.0026);ad(B(box((0,-.108,-.095),(.050,.005,.004),.002)),SQ,.3,0,7,.0020,0)
+def lanciagranate(a,scorre=None):
+    "sei colpi nel tamburo, canna corta. Stesso sistema delle altre armi. scorre: l'osso del tamburo"
+    OLI=(.235,.245,.165);c=A(0,-.012,.352)
+    a(cut(cyl((0,-.012,.292),(0,-.012,.412),.0640,.004),*[cyl((np.sin(t)*.070,-.012+np.cos(t)*.070,.330),(np.sin(t)*.070,-.012+np.cos(t)*.070,.42),.0125) for t in np.radians(np.arange(30,390,60))]),STEEL,.40,.75)
+    for i,t in enumerate(np.radians(np.arange(0,360,60))): p=c+A(np.sin(t)*.0385,np.cos(t)*.0385,0);a(cyl(p+A(0,0,-.066),p+A(0,0,-.058),.0175,.002),BRASS,.35,.85)
+    a(U(cyl((0,-.012,.272),(0,-.012,.288),.060,.004),box((0,-.004,.262),(.024,.040,.020),.008),k=.010),OLI,.6,.15);a(U(cyl((0,-.012,.414),(0,-.012,.428),.060,.004),box((0,.055,.350),(.014,.0085,.090),.004),k=.004),OLI,.6,.15)
+    a(cut(U(cyl((0,.0265,.420),(0,.0265,.660),.0275,.003),*[tor((0,.0265,z),(0,0,1),.0275,.0045) for z in(.450,.640)]),cyl((0,.0265,.60),(0,.0265,.68),.0205)),BLK,.5,.4)
+    a(U(*[box((0,.0265,.485+.026*i),(.0295,.0060,.0075),.002) for i in range(6)]),OLI,.65,.1)
+    a(cone((0,.004,.529),(0,-.092,.522),.0150,.0160),BLK,.8,0);a(cone((0,-.036,.252),(0,-.114,.220),.0165,.0175),BLK,.8,0)
+    a(U(chain([(0,-.040,.262),(0,-.068,.268),(0,-.071,.292),(0,-.058,.300)],.0030),chain([(0,-.036,.280),(0,-.050,.284),(0,-.058,.279)],.0028)),BLK,.5,.4)
+    a(U(cyl((0,.004,.060),(0,.004,.250),.0140),box((0,-.004,.052),(.0150,.034,.042),.009),box((0,-.028,.110),(.0105,.0090,.052),.005),k=.010),OLI,.6,.15);a(box((0,-.008,.0045),(.0170,.052,.0075),.005),RUB,.95,0)
+    a(U(box((0,.080,.345),(.020,.018,.026),.005),box((0,.068,.345),(.013,.010,.034),.003)),BLK,.5,.3);a(box((0,.082,.3725),(.0135,.0115,.0012),.0005),(.75,.20,.06),.05,.2,5)
+def lancia_dorso(s,T):
+    "lo stesso, di traverso sulla schiena: un file a parte (lancia_dorso), sparisce quando ce l'ha in mano"
+    R_=np.stack([norm(A(0,0,-1)),norm(A(.80,-.60,0)),norm(np.cross(A(0,0,-1),A(.80,-.60,0)))],1).astype(F);R_=R_ if np.linalg.det(R_)>0 else R_*A(-1,1,1)
+    d=R_[:,2];o=A(0,.02,-.292)-d*.35
+    def a(sd,c=GUN,r=.45,m=.40,k=0,h=.0024,w=.9,imp=1.5): x=Sh(T(xf(sd,R_,o)),c,r,m,k,h,w,imp);x.bone=CHS;x.va='lancia_dorso';s.append(x)
+    lanciagranate(a)

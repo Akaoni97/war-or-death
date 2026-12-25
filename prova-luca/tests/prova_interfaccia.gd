@@ -8,7 +8,7 @@ func r(c: Control) -> Rect2: return c.get_global_rect()
 func _init() -> void: _run()
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; await process_frame
-	for i in Unit.Role.size(): for t in 2: ok("ritratto %d squadra %d" % [i, t], Stile.ritratto(i, t) != null)
+	for i in Stile.FILE.keys(): for t in 2: ok("ritratto %d squadra %d" % [i, t], Stile.ritratto(i, t) != null)
 	for scena in ["res://partita/partita_base.tscn", "res://partita/partita.tscn"]:
 		var g: Node = load(scena).instantiate(); root.add_child(g); g.start(true); var carte: bool = g.battle is BattagliaCarte
 		if carte: g.battle.units[1].mano = [Carte.Id.MIRA, Carte.Id.GRANATA, Carte.Id.SCATTO] as Array[int]

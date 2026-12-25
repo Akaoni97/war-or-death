@@ -28,7 +28,7 @@ Una cartella per area, con dentro codice, modelli e immagini di quell'area: la m
 
 `board.gd`, `battle.gd` e `unit.gd` sono copie identiche di quelle in `scripts/rules/` della repo.
 
-## I sei ruoli
+## I ruoli
 
 Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruoli.py`. Ogni ruolo si riconosce dalla sagoma:
 
@@ -40,6 +40,8 @@ Il corpo e comune (`strumenti/man.py`), l'equipaggiamento sta in `strumenti/ruol
 | Cecchino | cappuccio e mantella sfrangiati, monocolo, fucile lungo con ottica |
 | Genio | maschera antigas, bretelle gialle, pala, cavo arancione |
 | Esploratore | cappello floscio da giungla con cuffie, telecamera sullo zaino |
+| Cinofilo | cappellino con cuffie, manica da addestratore, telecomando al petto; accanto ha il cane robot (`strumenti/cane_robot.py`, `operatori/pedina_cane.gd`) |
+| Granatiere | bandoliera di colpi da 40, lanciagranate a tamburo sulla schiena |
 
 La squadra si legge da base, spalle, pannelli (materiale 6) e luci tattiche (materiale 7), su elmetto, spalle, petto e schiena. Le tinte delle divise stanno in `Mappa.make_material`. Tela, cordura, fettucce e graffi sono due immagini (`operatori/texture/`) fatte da `strumenti/tessuti_texture.py` e usate da `mappe/uber.gdshader`. I ritratti si rifanno con `strumenti/ritratti.gd`. Ogni ruolo ha un solo modello con lo scheletro. `operatori/scheletro.gd` contiene le pose (riposo, mira, ginocchio, corsa, caduta): si cambiano li, senza rifare i modelli. `operatori/pedina.gd` passa dall'una all'altra; un operatore fermo non consuma niente. Le ossa nascono in `strumenti/ossa.py`.
 

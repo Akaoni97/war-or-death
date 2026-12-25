@@ -248,9 +248,12 @@ def molosso():
 def mani():
     "solo i guanti, dita a uncino: chi si rialza infetto l'arma non ce l'ha piu"
     A_=Arma();A_.indice=False;A_.dx=(*A_.dx[:3],.034);A_.sx=(*A_.sx[:3],.034);A_.punti=dict(bocca=(0,0,.5),espelle=(0,0,.3),carica=(0,0,.3),manetta=(0,0,.3),arretra=0.,tracolla=(0,0,.2));return A_
-TUTTE=dict(grillo=grillo,civetta=civetta,tasso=tasso,cinghiale=cinghiale,raganella=raganella,furetto=furetto,calabrone=calabrone,locusta=locusta,falena=falena,mulo=mulo,levriero=levriero,volpe=volpe,muflone=muflone,
+def lancia():
+    "il lanciagranate del Granatiere: non e nel roster, lo tira fuori lui (operatori/pedina.gd)"
+    A_=Arma();lanciagranate(A_.a);A_.punti=dict(bocca=(0,.0265,.662),espelle=(-.05,-.012,.345),carica=(0,-.012,.352),manetta=(0,.0265,.55),arretra=0.,tracolla=(0,.0,.12));return A_
+TUTTE=dict(lancia=lancia,grillo=grillo,civetta=civetta,tasso=tasso,cinghiale=cinghiale,raganella=raganella,furetto=furetto,calabrone=calabrone,locusta=locusta,falena=falena,mulo=mulo,levriero=levriero,volpe=volpe,muflone=muflone,
     istrice=istrice,talpa=talpa,bufalo=bufalo,gheppio=gheppio,nibbio=nibbio,molosso=molosso,mani=mani)
-TRIANGOLI=dict(mani=600,grillo=6000,civetta=6000,tasso=6400,cinghiale=6400,raganella=7000)
+TRIANGOLI=dict(lancia=9000,mani=600,grillo=6000,civetta=6000,tasso=6400,cinghiale=6400,raganella=7000)
 # la posa di riposo di man.py: serve a sapere dove comincia l'avambraccio
 _chs=A(0,1.27,.01);_st=_chs+A(-.125,.115,.115);_G=basis(norm((.40,-.36,.84)),norm((-.12,1,0)));_shL,_shR=_chs+A(.185,.155,0),_chs+A(-.185,.155,-.01)
 def polso(w,sp,giu):
