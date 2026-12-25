@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Luca (con Claude) | **Ombra e Comandante**, gli altri due operatori di `docs/proposta-operatori.md`. In `prova-luca/`: `carte/{ombra,comando,battaglia_operatori,cpu_operatori}.gd`, `partita/partita_operatori.gd`, `strumenti/{ruoli,man,ritratti,suoni_operatori}`, modelli e ritratti `ombra` e `comandante`, `tests/prova_operatori*.gd`. Poche righe in `operatori/{unit,libreria,pedina}.gd`, `carte/{unita_carte,armeria}.gd`, `audio/armi.gd`, `interfaccia/{stile,menu,selezione_squadra}.gd` | `claude/charming-dirac-g4dx0m` | in corso | dal 25/12/2026 |
 
 ## Decisioni prese
 
