@@ -293,3 +293,19 @@ nasce da una descrizione scritta (`strumenti/voci_it/voci.json`, per esempio "uo
 | Grida: tutte quelle italiane; in inglese Pesante, Cecchino e Genio | "grunts of male death and pain", thebardofblasphemy: https://opengameart.org/content/grunts-male-death-and-pain | CC0 |
 
 SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui sono usate le sue registrazioni, tagliate.
+
+## Versi dei morti (v0.84)
+
+`prova-luca/audio/effetti/morto_*.ogg`, 42 file scelti da `prova-luca/effetti/versi_morti.gd`. Registrazioni vere, tutte **CC0**; licenze lette sulle pagine il 25/12/2026. Tagliate, abbassate di tono e messe nella stanza del supermercato.
+
+| File | Registrazione |
+|---|---|
+| `morto_lamento_*`, `morto_grosso_*` | "Zombie moans", Darsycho: https://opengameart.org/content/zombie-moans e "Zombie Moans 01", EmoPreben: https://opengameart.org/content/zombie-moans-01-by-emopreben |
+| `morto_ringhio_*`, `morto_morso_*`, parte di `morto_grosso_*`, `morto_fine_*`, `morto_pasto_*` | "Zombies Sound Pack", artisticdude: https://opengameart.org/content/zombies-sound-pack |
+| `morto_rantolo_*` | "Hungry ghoul", Darsycho: https://opengameart.org/content/hungry-ghoul |
+| carne in `morto_morso_*`, `morto_pasto_*` | "Ripping Into Meat", Eldritch Grim: https://opengameart.org/content/ripping-into-meat |
+| ossa in `morto_morso_*`, `morto_fine_*` | "Deep Bone Crack/Break SFX", Zane Little Music: https://opengameart.org/content/deep-bone-crackbreak-sfx |
+| `morto_passo_*`, `morto_striscia_*` | passi e sacchi già nel gioco, più uno striscio sintetizzato |
+| `morto_orda` | tutte le voci qui sopra, sovrapposte |
+
+`zombie_lamento_*`, `zombie_morso_*` e `zombie_orda` restano nella cartella ma il gioco non li usa più.

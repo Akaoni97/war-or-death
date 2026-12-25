@@ -2,6 +2,8 @@
 
 Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemma accanto al nome, tanta varietà, boss da 6 di vita, cani veloci, qualche mossa speciale.
 
+**Dalla v0.84** (Luca, 25/12/2026) il viola è solo un cerchiolino sottile a terra, più il nome con lo stemma: niente contorno, niente luci. I versi sono registrazioni vere (`docs/CREDITI-AUDIO.md`, in fondo). I modelli si rifaranno più avanti.
+
 | Chi | Vita | Passo | Morso | Cosa fa |
 |---|---|---|---|---|
 | Vagante | 3 | 2 | 2 | Lento. Uno su cinque, abbattuto, si spezza e continua strisciando |

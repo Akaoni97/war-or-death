@@ -26,6 +26,8 @@ var _code := {}                # zombie in cammino -> eventi ancora da mostrare
 var _orologio := 0.0
 var _sguardo := -9.0
 var _lamento := 3.0
+var _ultimo_passo := -9.0; var _ultimo_ringhio := -9.0
+var notte: NotteZombie
 var _porta: Node3D             # i segni dell'uscita
 var _segnato := -1             # di chi e il segnaposto che si sta disegnando
 
@@ -190,7 +192,7 @@ func _spiega_tasto(i: int) -> void:
 
 func end_turn() -> void:
 	if not _my_turn(): return
-	_annulla(); _scelta_aperta = false; in_uso = -1; sopprime = false; _ag().suona("fine_turno"); _suona("zombie_lamento", Vector3.INF, -7.0)
+	_annulla(); _scelta_aperta = false; in_uso = -1; sopprime = false; _ag().suona("fine_turno"); _suona("lamento", Vector3.INF, -7.0)
 	selected = -1; busy = true; var g := game; var ev := _applica({type = "end_turn"}); _refresh(); await _play(ev)
 	while g == game and not battle.is_over and battle.current_team == 1:
 		var a := cpu.choose(battle); var id: int = a.get("unit", -1)
@@ -227,10 +229,10 @@ func _cammina(id: int) -> void:
 		var e: Dictionary = _code[id].pop_front()
 		match e.type:
 			"step":
-				if p.visible: _guarda(Mappa.at(e.to)); if (p as PedinaZombie).tipo == Zombie.Tipo.CORRIDORE: _ag().passo(p.position, rig.goal)
+				if p.visible: _guarda(Mappa.at(e.to)); _passo_morto(p as PedinaZombie)
 				if p.visible: await p.step(e.to, true)
 				else: p.step(e.to, false)
-			"spotted": if viewer in e.seen_by: pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", GIALLO); _verso_di(e.unit)
+			"spotted": if viewer in e.seen_by: pieces[e.unit].visible = true; _pop(pieces[e.unit].position, "!", GIALLO); _ringhia(e.unit); _verso_di(e.unit)
 			"lost": if viewer in e.seen_by: pieces[e.unit].visible = false
 			"noise": if viewer in e.seen_by: _pop(Mappa.at(e.cell), "RUMORE", Color(0.85, 0.88, 0.9))
 		if g != game: return
@@ -286,20 +288,34 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			if p.visible: effetti.onda(p.position + Vector3(0, 0.1, 0), PedinaZombie.OCCHI[Zombie.Tipo.URLATORE], 3.2, 0.8); _pop(p.position, "URLO", ROSSO)
 			_avvisa("Un urlatore vi ha visti: sta chiamando gli altri"); await _aspetta(0.9)
 		"horde":
-			_suona("zombie_orda", Vector3.INF, 2.0); rig.scossa(0.6); _avvisa("ORDA: %d morti in arrivo, verso l'ultimo rumore" % e.quanti)
+			_suona("orda", Vector3.INF, 2.0); rig.scossa(0.6); _avvisa("ORDA: %d morti in arrivo, verso l'ultimo rumore" % e.quanti)
 			if e.cell != BattagliaTattica.NESSUNA: rig.look(Mappa.at(e.cell)); effetti.onda(Mappa.at(e.cell), ROSSO, 3.0, 1.0)
 			await _aspetta(1.4)
 		"rises":
 			var z := pieces[e.nuovo] as PedinaZombie; z.position = Mappa.at(e.to); z.visible = true; z.rialzati(p); p.visible = false; rig.look(z.position)
-			_suona("zombie_lamento", z.position, 3.0); _pop(z.position, "SI RIALZA", ROSSO); _avvisa("%s non è più dei vostri" % NAMES[battle.get_unit(e.unit).role]); await _aspetta(1.3)
+			_suona("ringhio", z.position, 3.0); _pop(z.position, "SI RIALZA", ROSSO); _avvisa("%s non è più dei vostri" % NAMES[battle.get_unit(e.unit).role]); await _aspetta(1.3)
 		"exit": _apri_porta(e.cells); _ag().suona("radio_statica"); _suona("mat_squarcio", Mappa.at(e.cells[1]), 0.0); rig.look(Mappa.at(e.cells[1])); _avvisa("USCITA APERTA: arrivateci vivi. Chi resta indietro è cena"); await _aspetta(1.8)
 		"escaped":
 			_ag().suona("rianima", p.position, rig.goal); _pop(p.position, "SALVO", VIA); effetti.aura(p.position, VIA); p.hp = 0; sangue.ferite.erase(e.unit); await _aspetta(0.5)
 			if g == game: p.visible = false; _fog()
 
 
-func _voce_morso(_e: Dictionary) -> String: return "zombie_morso"
-func _lamento_di(_p: Pedina) -> String: return "zombie_lamento"
+func _voce_morso(_e: Dictionary) -> String: return "morso"
+func _lamento_di(_p: Pedina) -> String: return "lamento"
+
+
+## I passi dei morti in vista: strisciano un piede. Tanti insieme si sentono come tanti, ma non tutti nello stesso istante.
+func _passo_morto(p: PedinaZombie) -> void:
+	if p.tipo == Zombie.Tipo.CORRIDORE: _ag().passo(p.position, rig.goal); return
+	if _orologio - _ultimo_passo < 0.14: return
+	_ultimo_passo = _orologio; _suona(_piedi(p), p.position)
+func _piedi(_p: Pedina) -> String: return "passo"
+
+
+## Quando uno di loro si accorge di voi, o voi di lui.
+func _ringhia(id: int) -> void:
+	if not pieces[id] is PedinaZombie or _orologio - _ultimo_ringhio < 0.7: return
+	_ultimo_ringhio = _orologio; var l := _lamento_di(pieces[id]); _suona("ringhio" if l == "lamento" else l, pieces[id].position, -2.0)
 
 
 ## Che ferita ha aperto lo dice l'evento dopo ("wound").
@@ -313,6 +329,7 @@ func _morso(e: Dictionary) -> void:
 	if e.damage > 0: sangue.colpo(t.position + Vector3(0, 1.1, 0), dir, "leggera", 1.0, e.damage / 3.0, true, _chi_vede(e.target))
 	if t.hp > 0 and t.hp <= e.damage: _muore_ora(e.target)
 	t.hp -= e.damage; scudi[e.target] -= e.absorbed; _parato = e.absorbed; _pop(t.position, "-%d" % e.damage, ROSSO); _parato = 0
+	if t.hp <= 0: _suona("pasto", t.position, -2.0)
 	if t.hp > 0: _parla("grave" if t.hp <= 1 else "ferito", e.target)
 	await _aspetta(0.45)
 	if g == game and u.is_alive(): t.rest(map.board)
@@ -320,7 +337,7 @@ func _morso(e: Dictionary) -> void:
 
 func _nuovo(e: Dictionary, seen: bool) -> void:
 	match e.type:
-		"alarm": _rumore = _b().soglia; barra.queue_redraw(); _suona("zombie_orda", Vector3.INF, -6.0); _avvisa(_dice_rumore()); await _aspetta(0.8)
+		"alarm": _rumore = _b().soglia; barra.queue_redraw(); _suona("orda", Vector3.INF, -6.0); _avvisa(_dice_rumore()); await _aspetta(0.8)
 		"loot":
 			if not e.has("corpo"): await super(e, seen); return
 			_suona("mat_sacco", Mappa.at(e.to), -2.0); await _aspetta(0.2); await _sparisce(e.corpo)
@@ -342,8 +359,7 @@ func _apri_cassa(e: Dictionary) -> void:
 
 
 func _suona(nome: String, dove: Vector3, db := 0.0) -> void:
-	if nome == "zombie_lamento": nome += "_%d" % randi_range(1, 4)
-	elif nome == "zombie_morso": nome += "_%d" % randi_range(1, 2)
+	if VersiMorti.e_un_verso(nome): nome = VersiMorti.scegli(nome)
 	if nome.begins_with("mat_") and suoni != null: suoni.suona(nome, dove, db)
 	else: _ag().suona(nome, dove, rig.goal if dove != Vector3.INF else Vector3.INF, db)
 
@@ -356,7 +372,7 @@ func _process(dt: float) -> void:
 	_lamento -= dt
 	if _lamento > 0: return
 	_lamento = randf_range(3.5, 9.0); var vivi := pieces.filter(func(p: Pedina) -> bool: return p is PedinaZombie and p.hp > 0)
-	if not vivi.is_empty(): var p: Pedina = vivi.pick_random(); _suona(_lamento_di(p), p.position, -7.0 if p.visible else -13.0)
+	if not vivi.is_empty(): var p: Pedina = vivi.pick_random(); var l := _lamento_di(p); _suona("rantolo" if l == "lamento" and p.visible and randf() < 0.45 else l, p.position, -5.0 if p.visible else -12.0)
 
 
 # --- chi cade
@@ -376,7 +392,7 @@ func _cade(id: int) -> void:
 
 
 func _abbatti(id: int) -> void:
-	if pieces[id] is PedinaZombie and pieces[id].visible: _visti[id] = true; _suona(_lamento_di(pieces[id]), pieces[id].position, -5.0); pieces[id].fig.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if pieces[id] is PedinaZombie and pieces[id].visible: _visti[id] = true; var l := _lamento_di(pieces[id]); _suona("fine" if l == "lamento" else l, pieces[id].position, -3.0); pieces[id].fig.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	super(id)
 
 
@@ -416,9 +432,7 @@ func _prima_ferita() -> void: pass   # lo dicono le regole all'inizio
 
 func _atmosfera() -> void:
 	super()
-	for n in map.get_children():
-		if n is WorldEnvironment: n.environment.ambient_light_color = Color(0.40, 0.55, 0.62); n.environment.ambient_light_energy *= 1.05
-		elif n is DirectionalLight3D: n.light_color = Color(0.56, 0.74, 0.86); n.light_energy *= 0.9
+	notte = NotteZombie.new(); add_child(notte); notte.prepara(map)
 
 
 func _apri_porta(celle: Array) -> void:
