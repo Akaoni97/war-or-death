@@ -28,6 +28,9 @@ var info := Label.new()
 var fps := Label.new()
 var end_btn := Button.new()
 var help := Control.new()
+var avviso_fine := Control.new()   # scritta centrale MOSSE FINITE in dissolvenza, non blocca i click
+var _avviso_t := -1.0              # secondi da quando e apparsa; -1 = spenta
+var _era_finito := false           # per farla apparire una volta sola, quando le mosse finiscono
 var round_max := Battle.MAX_ROUNDS
 var modo := "DeathMatch"       # nome della modalita, come si legge a schermo
 var _sopra := -1               # riquadro operatore sotto il mouse
@@ -708,7 +711,7 @@ func _ecg_flatline() -> void:
 	_ecg_beep.play()
 
 func _process(_dt: float) -> void:
-	_ora += _dt; _respirano(_dt); _ecg_aggiorna(_dt)
+	_ora += _dt; _respirano(_dt); _ecg_aggiorna(_dt); _avviso_aggiorna(_dt)
 	# Barra turno e placche a 11 fotogrammi al secondo; l'ECG sopra va a ogni fotogramma.
 	_hud_t += _dt
 	if _hud_t >= 0.09 and battle != null and not cover.visible:
@@ -763,9 +766,10 @@ func _build_ui() -> void:
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
 	_place(title, 0.5, 0, Rect2(-420, 0, 840, 76)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
 	# il suggerimento sta sopra i riquadri degli operatori
-	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
-	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.GRIGIO)
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Color(0.055, 0.065, 0.045, 0.96), Color(Stile.OTTONE, 0.65), 3); s.border_width_left = 5; s.border_color = Stile.AMBRA; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
+	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.KAKI); fps.add_theme_stylebox_override("normal", Stile.scatola(Color(0.05, 0.06, 0.04, 0.88), Color(Stile.OTTONE, 0.5), 2))
 	_place(help, 0, 0, Rect2(16, 44, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
+	avviso_fine.mouse_filter = Control.MOUSE_FILTER_IGNORE; avviso_fine.visible = false; avviso_fine.draw.connect(_draw_avviso_fine); _place(avviso_fine, 0.5, 0.42, Rect2(-330, -52, 660, 104))
 	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for i in Battle.IN_SQUADRA:
@@ -781,6 +785,35 @@ func _build_ui() -> void:
 
 ## Il giocatore non ha piu azioni da spendere.
 func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
+
+## Azioni rimaste a tutta la squadra di chi guarda: si leggono sul pulsante di fine turno.
+func _mosse_rimaste() -> int:
+	if battle == null or battle.current_team != viewer: return 0
+	var n := 0
+	for u in battle.living(viewer): n += maxi(u.ap, 0)
+	return n
+
+## Mosse finite: scritta centrale una volta sola, in dissolvenza, senza bloccare niente.
+## Il pulsante resta acceso e pulsante finche il turno non si chiude davvero.
+func _avviso_aggiorna(dt: float) -> void:
+	var finito := _finito() and not cover.visible and not battle.is_over
+	if finito and not _era_finito: _avviso_t = 0.0
+	_era_finito = finito
+	if not finito: _avviso_t = -1.0; avviso_fine.visible = false; return
+	if _avviso_t >= 0.0:
+		_avviso_t += dt
+		avviso_fine.visible = _avviso_t < 2.6
+		if avviso_fine.visible: avviso_fine.queue_redraw()
+
+func _draw_avviso_fine() -> void:
+	if _avviso_t < 0.0: return
+	var a := clampf(minf(_avviso_t / 0.28, (2.6 - _avviso_t) / 0.7), 0.0, 1.0)
+	if a <= 0.01: return
+	var r := Rect2(Vector2.ZERO, avviso_fine.size)
+	Stile.bagliore(avviso_fine, r.grow(-6), Stile.AMBRA, 0.35 * a)
+	Stile.fascia(avviso_fine, r, Color(Stile.AMBRA, a), 30.0, Color(0.075, 0.065, 0.035, 0.94 * a), false)
+	Stile.centro(avviso_fine, Stile.TITOLI, "MOSSE FINITE — %s" % _testo_fine()[0], Vector2(r.size.x / 2, 48), 40, Color(Stile.CHIARO, a))
+	Stile.centro(avviso_fine, Stile.PIANO, "premi SPAZIO o il pulsante ambra in basso a destra", Vector2(r.size.x / 2, 78), 17, Color(Stile.AMBRA, a), 3)
 
 ## Scritte che una modalita puo cambiare: [grande, piccola] nella barra del turno e nel pulsante in basso.
 func _testo_turno() -> Array: return ["TURNO " + TEAM[battle.current_team], modo]
@@ -813,8 +846,12 @@ func _draw_title() -> void:
 	var d := _dati_turno(); var k := title.size.x / 840.0
 	title.draw_set_transform(Vector2.ZERO, 0, Vector2(k, k))
 	var c: Color = Stile.AMBRA if d.mio else Stile.POCA
-	Stile.fascia(title, Rect2(0, -2, 840, 78), c, 26.0, Color(0.07, 0.08, 0.06, 0.96))
-	for x in [110.0, 228.0, 472.0, 574.0]: title.draw_line(Vector2(x, 10), Vector2(x, 66), Color(1, 1, 1, 0.14), 1.0)
+	Stile.fascia(title, Rect2(0, -2, 840, 78), c, 26.0, Color(0.07, 0.08, 0.06, 0.96), false)
+	for x in [110.0, 228.0, 472.0, 574.0]:
+		title.draw_line(Vector2(x, 10), Vector2(x, 66), Color(1, 1, 1, 0.14), 1.0)
+		title.draw_line(Vector2(x + 2, 10), Vector2(x + 2, 66), Color(0, 0, 0, 0.45), 1.0)
+		Stile.rivetto(title, Vector2(x, 12), 2.6, Color.WHITE, x * 0.01)
+	Stile.ventole(title, Vector2(786, 12), 4, 6.0, 14.0, Stile.KAKI)
 	# radio: frequenza e tacche di segnale
 	Stile.scrivi(title, Stile.PIANO, "RADIO", Vector2(24, 26), 15, Stile.KAKI, 3)
 	Stile.scrivi(title, Stile.PIANO, "FREQ 87.6", Vector2(24, 46), 15, Stile.CHIARO, 3)
@@ -857,16 +894,34 @@ func _draw_title() -> void:
 
 
 func _draw_help() -> void:
-	var y := 0.0
+	Stile.fascia(help, Rect2(0, 0, 118, 20), Stile.AMBRA, 8.0, Color(0.07, 0.075, 0.05, 0.94), false)
+	Stile.centro(help, Stile.TITOLI, "CONTROLLI", Vector2(59, 15), 12, Stile.CHIARO, 3)
+	var y := 24.0
 	for r in [["CLICK", "scegli, muovi, spara"], ["1-%d" % Battle.IN_SQUADRA, "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
-		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
-		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
+		var w := Stile.largo(Stile.PIANO, r[0], 11) + 14
+		help.draw_polygon(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17)]), PackedColorArray([Color(0.10, 0.11, 0.08, 0.92), Color(0.08, 0.09, 0.07, 0.92), Color(0.04, 0.045, 0.035, 0.92), Color(0.05, 0.055, 0.04, 0.92)]))
+		help.draw_polyline(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17), Vector2(0, y)]), Color(Stile.OTTONE, 0.55), 1.0, true)
+		help.draw_circle(Vector2(6, y + 8.5), 1.8, Stile.AMBRA, true, -1, true)
+		help.draw_string(Stile.PIANO, Vector2(11, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 7, y + 13), 12, Color(Stile.CHIARO, 0.82), 4); y += 20
 
 func _draw_end() -> void:
-	var c: Color = _colore_turno() if not end_btn.disabled else Color(0.3, 0.32, 0.35); var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005) if _finito() else 0.0
-	var fondo := Stile.FONDO.lerp(Color(c, 1), 0.10 + 0.14 * float(sopra) + 0.22 * batte) if not end_btn.disabled else Stile.FONDO
-	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo); var t: String = _testo_fine()[0] if not end_btn.disabled else "ATTENDI"
-	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 38), 27, Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)); if not end_btn.disabled: Stile.centro(end_btn, Stile.PIANO, _testo_fine()[1], Vector2(end_btn.size.x / 2, 57), 12, Color(c, 0.95), 3)
+	var finito := _finito() and not end_btn.disabled
+	var c: Color = Stile.AMBRA if finito else (_colore_turno() if not end_btn.disabled else Color(0.3, 0.32, 0.35))
+	var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.007) if finito else 0.0
+	var fondo := Stile.FONDO.lerp(Color(c, 1), 0.10 + 0.14 * float(sopra) + 0.42 * batte) if not end_btn.disabled else Stile.FONDO
+	if finito: Stile.bagliore(end_btn, Rect2(Vector2.ZERO, end_btn.size).grow(-4), Stile.AMBRA, 0.30 + 0.45 * batte)
+	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo, false)
+	var t: String = _testo_fine()[0] if not end_btn.disabled else "ATTENDI"
+	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 36), 28 if finito else 27, Color(1, 0.92, 0.72) if finito else (Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)))
+	if not end_btn.disabled:
+		var sotto: String = "MOSSE FINITE · %s" % _testo_fine()[1] if finito else "%s · MOSSE RIMASTE %d" % [_testo_fine()[1], _mosse_rimaste()]
+		Stile.centro(end_btn, Stile.PIANO, sotto, Vector2(end_btn.size.x / 2, 57), 13, Color(c.lightened(0.25), 0.98), 3)
+	if finito:
+		for i in 2:
+			var x := 13.0 + i * 13.0 + batte * 2.0
+			end_btn.draw_polyline(PackedVector2Array([Vector2(x, 27), Vector2(x + 7, 35), Vector2(x, 43)]), Color(Stile.AMBRA, 0.95 - i * 0.35), 3.5, true)
+			var xr := end_btn.size.x - 13.0 - i * 13.0 - batte * 2.0
+			end_btn.draw_polyline(PackedVector2Array([Vector2(xr, 27), Vector2(xr - 7, 35), Vector2(xr, 43)]), Color(Stile.AMBRA, 0.95 - i * 0.35), 3.5, true)
 
 ## Cosa mostra il riquadro di un operatore. La partita con le carte aggiunge le sue voci.
 func _scheda(u: Unit) -> Dictionary:
