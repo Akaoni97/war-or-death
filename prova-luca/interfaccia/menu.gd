@@ -20,6 +20,10 @@ var versione: Label
 var fascia: ColorRect
 var panel: PanelContainer
 var panel_title: Label
+var panel_subtitle: Label
+var banda := FinestraTematica.new() ## tema della finestra a destra, radio intoccabile
+var close_btn: Button
+var _accento := AMBRA
 var panel_body: VBoxContainer
 var first_btn: Button
 var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
@@ -44,6 +48,14 @@ func _ready() -> void:
 			_apri_stanza("coop", true)
 		if a == "--selezione-mappa":
 			_apri_selezione("deathmatch")
+		if a.begins_with("--pannello="):
+			match a.trim_prefix("--pannello="):
+				"deathmatch": _show_deathmatch()
+				"zombie": _show_zombie()
+				"coop": _show_coop()
+				"aiuto": _show_help()
+				"opzioni": _show_options()
+				"crediti": _show_credits()
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--screenshot="))
@@ -80,16 +92,21 @@ func _button(t: String, parent: Node, f: Callable) -> Button:
 	b.add_theme_color_override("font_hover_color", Color(1, 0.86, 0.5))
 	b.add_theme_color_override("font_focus_color", Color(1, 0.86, 0.5))
 	b.add_theme_color_override("font_disabled_color", Color(0.55, 0.52, 0.45))
-	b.add_theme_stylebox_override("normal", _style(Color(0.07, 0.065, 0.05, 0.96), Color(0.45, 0.40, 0.30, 0.95)))
-	b.add_theme_stylebox_override("hover", _style(Color(0.16, 0.10, 0.04, 0.97), AMBRA, 2))
-	b.add_theme_stylebox_override("focus", _style(Color(0.16, 0.10, 0.04, 0.97), AMBRA, 2))
-	b.add_theme_stylebox_override("pressed", _style(Color(0.24, 0.14, 0.04, 0.98), AMBRA, 2))
-	b.add_theme_stylebox_override("disabled", _style(Color(0.05, 0.05, 0.045, 0.85), Color(0.28, 0.26, 0.22, 0.8)))
+	_veste(b)
 	b.mouse_entered.connect(func() -> void: _ag().ui_hover())
 	b.focus_entered.connect(func() -> void: _ag().ui_hover())
 	b.pressed.connect(func() -> void: _ag().ui_click(); f.call())
 	parent.add_child(b)
 	return b
+
+func _veste(b: Button) -> void:
+	var normale := _style(Color(0.07, 0.065, 0.05, 0.96), Color(_accento, 0.75))
+	normale.border_width_left = 7
+	b.add_theme_stylebox_override("normal", normale)
+	b.add_theme_stylebox_override("hover", _style(Color(_accento, 0.22), _accento, 2))
+	b.add_theme_stylebox_override("focus", _style(Color(_accento, 0.22), _accento, 2))
+	b.add_theme_stylebox_override("pressed", _style(Color(_accento, 0.38), _accento, 2))
+	b.add_theme_stylebox_override("disabled", _style(Color(0.05, 0.05, 0.045, 0.85), Color(0.28, 0.26, 0.22, 0.8)))
 
 func _build_ui() -> void:
 	add_child(vivo)
@@ -120,8 +137,12 @@ func _build_ui() -> void:
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 12)
 	panel.add_child(pv)
-	panel_title = _label("", 32, AMBRA, pv)
+	banda.custom_minimum_size = Vector2(0, 62)
+	banda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pv.add_child(banda)
+	panel_title = _label("", 38, AMBRA, pv)
 	panel_title.add_theme_font_override("font", Stile.TITOLI)
+	panel_subtitle = _label("", 18, KHAKI, pv)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -130,8 +151,8 @@ func _build_ui() -> void:
 	panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel_body.add_theme_constant_override("separation", 10)
 	scroll.add_child(panel_body)
-	var close := _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
-	close.custom_minimum_size = Vector2(240, 48)
+	close_btn = _button("←   INDIETRO", pv, func() -> void: panel.visible = false; first_btn.grab_focus())
+	close_btn.custom_minimum_size = Vector2(240, 48)
 	ui.add_child(nomi)
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
 	ui.add_child(selezione)
@@ -176,7 +197,14 @@ func _layout() -> void:
 	panel.position = Vector2(radio_w + 24.0 * k, 64 * k)
 	panel.size = Vector2(vp.x - radio_w - 88.0 * k, vp.y - 150 * k)
 
-func _open_panel(t: String) -> void:
+func _open_panel(t: String, tema := "coop", sottotitolo := "") -> void:
+	banda.imposta(tema)
+	_accento = banda.colore("accento")
+	panel.add_theme_stylebox_override("panel", _style(banda.colore("fondo"), banda.colore("bordo"), 3))
+	panel_title.add_theme_color_override("font_color", banda.colore("titolo"))
+	panel_subtitle.text = sottotitolo
+	panel_subtitle.add_theme_color_override("font_color", Color(_accento, 0.95))
+	if close_btn: _veste(close_btn)
 	panel_title.text = t
 	for c in panel_body.get_children():
 		c.queue_free()
@@ -193,7 +221,7 @@ func _body_text(t: String) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _show_deathmatch() -> void:
-	_open_panel("DEATHMATCH")
+	_open_panel("DEATHMATCH", "deathmatch", "Cinque contro cinque  ·  computer o amico online")
 	_body_text("Cinque contro cinque. Contro il computer, oppure online uno contro l'altro con codice stanza.")
 	_button("DeathMatch vs CPU", panel_body, func() -> void: _apri_selezione("deathmatch"))
 	_button("DeathMatch Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("deathmatch_online"))
@@ -202,14 +230,14 @@ func _show_deathmatch() -> void:
 
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
-	_open_panel("SOPRAVVIVENZA ZOMBIE")
+	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato di notte  ·  dieci orde, una via di fuga")
 	_body_text("Supermercato di notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
 	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; squadra.apri("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
 
 
 func _show_coop() -> void:
-	_open_panel("COOPERATIVA")
+	_open_panel("COOPERATIVA", "coop", "In due, stessa squadra  ·  locale o online col codice")
 	_body_text("In due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_button("Cooperativa Locale", panel_body, nomi.apri)
 	_button("Cooperativa Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("coop_online"))
@@ -242,7 +270,7 @@ func _avvia_online() -> void:
 	})
 
 func _show_help() -> void:
-	_open_panel("COME SI GIOCA")
+	_open_panel("COME SI GIOCA", "aiuto", "Regole, carte e comandi  ·  manuale da campo")
 	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
 	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
 	_body_text("DA SBLOCCARE: le armi di serie ci sono da subito, le altre si aprono vincendo contro il computer, anche in cooperativa. In %d vittorie le hai tutte. Quelle col lucchetto le puoi già provare nell'ARMERIA, e il nemico usa solo quelle che hai aperto tu." % Carriera.ARMI.size())
@@ -270,7 +298,7 @@ func _show_help() -> void:
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
 func _show_options() -> void:
-	_open_panel("OPZIONI")
+	_open_panel("OPZIONI", "opzioni", "Volumi, voci, grafica e FPS")
 	_button("FPS E GRAFICA", panel_body, impostazioni.apri)
 	_body_text("Volume musica")
 	var slider := HSlider.new()
@@ -324,7 +352,7 @@ func _scelta_voci() -> void:
 	scelta.item_selected.connect(func(i: int) -> void: _ag().set_voci(lingue[i]); _ag().voci.a_caso())
 
 func _show_credits() -> void:
-	_open_panel("CREDITI")
+	_open_panel("CREDITI", "crediti", "Chi ha fatto il gioco")
 	_body_text("WAR OR DEATH\nUn gioco di Nicholas & Luca.")
 	_body_text("Design e decisioni: Nicholas e Luca.\nPrototipo e mappa: Luca.\nRegole, vista e integrazione: squadra IA (Claude, Kael) con Nicholas e Luca.")
 	_body_text("Musica menu: “Before the Iron Gates”\nCanzone di Nicholas.")
