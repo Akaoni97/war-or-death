@@ -88,7 +88,7 @@ func _entra(tipo: Zombie.Tipo, meta := NESSUNA) -> bool:
 
 
 func _nuovo(tipo: Zombie.Tipo, c: Vector2i) -> UnitaZombie:
-	var z := super(tipo, c)
+	var z := super(tipo, c); z.persona = z.id * 5 + int(_rng.seed % 60)   # chi arriva insieme non ha la stessa faccia, e i dadi non si muovono
 	if z.boss(): z.tasche = Bestiario.BOSS_TASCHE.duplicate()
 	return z
 
@@ -129,7 +129,7 @@ func _conseguenze(ev: Array[Dictionary]) -> void:
 	while not _da_scoppiare.is_empty() and not is_over: _fa_bum(_da_scoppiare.pop_front(), ev)
 	for z in _da_spezzare:
 		if is_over or not corpi.has(z.cell) or z.id not in corpi[z.cell] or _is_occupied(z.cell) or living(1).size() >= Zombie.MASSIMI: continue
-		_togli_corpo(z); var n := _nuovo(Zombie.Tipo.STRISCIANTE, z.cell); n.verso = z.verso; n.meta = z.meta; n.fermo = true; n.ap = 0
+		_togli_corpo(z); var n := _nuovo(Zombie.Tipo.STRISCIANTE, z.cell); n.verso = z.verso; n.meta = z.meta; n.persona = z.persona; n.fermo = true; n.ap = 0
 		ev.append({type = "crawls", unit = z.id, nuovo = n.id, to = z.cell, seen_by = _chi_vede(n)}); ev.append_array(_refresh_sight())
 	_da_spezzare.clear()
 
@@ -283,7 +283,7 @@ func _risveglia(z: UnitaZombie) -> Array[Dictionary]:
 	if chi.is_empty(): return []
 	z.ap -= 1; z.pausa = Bestiario.RIALZA_PAUSA; var ev: Array[Dictionary] = []
 	for x in chi:
-		_togli_corpo(x); var n := _nuovo(x.tipo, x.cell); n.era = x.era; n.tasche = x.tasche; n.hp = mini(n.max_hp, Bestiario.RIALZA_VITA); n.meta = z.meta; n.ap = 0; n.fermo = true
+		_togli_corpo(x); var n := _nuovo(x.tipo, x.cell); n.era = x.era; n.tasche = x.tasche; n.persona = x.persona; n.hp = mini(n.max_hp, Bestiario.RIALZA_VITA); n.meta = z.meta; n.ap = 0; n.fermo = true
 		ev.append({type = "risen", unit = z.id, da = x.id, nuovo = n.id, to = x.cell, seen_by = [0, 1]})
 	ev.append_array(_refresh_sight()); return ev
 

@@ -160,7 +160,7 @@ class Morto:
         def orl(a,q=1.): c_,s_=np.cos(a),np.sin(a);x_=rx*q*np.sign(c_)*abs(c_)**.80;return A(bo[0]+x_+(storta*.5 if s_<0 else 0),bo[1]+ry*q*np.sign(s_)*abs(s_)**.72,.0905-8.5*x_*x_-(g*.30*abs(s_) if s_<0 else -.0008))
         for i in range(30):
             a0,a1=2*np.pi*i/30,2*np.pi*(i+1)/30;su=np.sin(a0)>0;la.append(cap(orl(a0,1.05),orl(a1,1.05),.0024 if su else .0034))
-        te=U(te,*la,k=.0060);te=cut(te,U(*[cap(orl(a,.80)-A(0,0,.030),orl(a,.80)+A(0,0,.030),ry*.24) for a in np.arange(0,6.28,.42)],ell(bo,(rx*.82,ry*.86,.034)),k=.004),k=.0025);s.labbra=[orl(a) for a in np.arange(0,6.28,.7)]
+        te=U(te,*la,k=.0060);te=cut(te,U(*[cap(orl(a,.80)-A(0,0,.030),orl(a,.80)+A(0,0,.030),ry*.24) for a in np.arange(0,6.28,.42)],ell(bo,(rx*.84,ry*.88,.050)),k=.004),k=.0025);s.labbra=[orl(a) for a in np.arange(0,6.28,.7)]
         s.buchi.append(lambda p,R=s.T0,o=s.hd,k=1.05*s.hs:(lambda q:liscio(1.06-np.sqrt(((q[:,0]-bo[0])/rx)**2+((q[:,1]-bo[1])/ry)**2),0,.10)*liscio(.0850-8.5*(q[:,0]-bo[0])**2-g*.30*(q[:,1]<bo[1])-q[:,2],0,.004))((p-o)@R/k))
         if guancia_rotta: x=guancia_rotta;ro=strappo((x*.0400,-.0440-g*.4,.0640),(.0190,.0130+g*.40,.0250),60.,.004);te=cut(te,ro,k=.002)
         if naso<.5: te=cut(te,strappo((0,-.0085,.1090),(.0125,.0150,.0150),70.,.0035),*[ell((x*.0040,-.0100,.0910),(.0034,.0075,.0110)) for x in due],k=.002)
@@ -174,7 +174,7 @@ class Morto:
             if not occhi[i]: s.ad(H(ell(o+A(0,0,.002),(.0130,.0120,.0120))),(.12,.03,.028),.3,0,9,.0022,0,1.4);s.sporca(s.in_testa(o+A(0,-.004,.012)),(.018,.015,.022),.85,3.0);continue
             gu_=A(.05*x+storta*2,-.05,1.);[s.ad_pezzi([sfera(o,r_,14,m_,gu_,ap_)],c_,H,r=.2,k=7,w=w_,h=.002,sangue=0) for r_,m_,ap_,c_,w_ in((.0126,8,120.,bulbo,0.),(.0129,4,33.,iride,.9),(.01305,3,8.,(.035,.03,.03),0.))]
         # dentro la bocca: buio, gengive e denti lungo l'arcata; quelle di sotto scendono con la mandibola
-        s.ad(H(ell(bo+A(0,0,-.034),(rx+.002,ry+.002,.030))),BUIO,.5,0,0,.0026,0,.6);arc=lambda th,y,z0,o:A(.0232*np.sin(th),y,z0+.0272*np.cos(th))+o;sotto=J*A(1,1,1)
+        s.tinta(s.in_testa(bo+A(0,0,-.040)),(rx+.012,ry+.012,.030),BUIO,.97);arc=lambda th,y,z0,o:A(.0232*np.sin(th),y,z0+.0272*np.cos(th))+o;sotto=J*A(1,1,1)
         for su,y,z0,o in((1,su_+.0015,.0600,A(0,0,0)),(0,giu__-.0010+g,.0580,sotto)):
             est=(1.18,1.45)[1] if guancia_rotta else 1.18;ths=np.arange(-est,est+.01,.262);pts=[arc(t,y+(.0040 if su else -.0040),z0-.0015,o) for t in ths];s.ad(H(chain(pts,.0044)),GENGIVA,.3,0,9,.0018,0,1.6);s.s[-1].ombra=.45;de=[]
             for t in ths:
@@ -350,7 +350,7 @@ class Morto:
         for x,y in xy: q=posa(sd,(x,y,.5),(0,0,-1),alto);o.append(gettone(q,normale(sd,q),r,t,8))
         s.ad_pezzi(o,col,r=.4,k=0,h=.002,w=.2,sangue=.5);s.s[-1].bone=s.pb
     def cravatta(s,sd,col,storta=.035,lunga=.34):
-        n=s.nk;su=U(sd,s.cono(.007),k=.01);giu=(0,0,-1);q=[(.002+storta*t*t,n[1]-.036-lunga*t,.5) for t in np.linspace(0,1,7)];s.veste(U(nastro_su(su,q[:3],giu,.030,.0090,.0055),nastro_su(su,q[2:5],giu,.045,.0085,.0050),nastro_su(su,q[4:],giu,.056,.0085,.0045),k=.008),col,2,1.7,.0028,s.pb,tagli=False);p=posa(su,(.002,n[1]-.026,.5),giu);s.veste(U(cone(p+A(0,.017,.000),p+A(0,-.013,.010),.0225,.0125),k=0),col,2,1.6,.0024,CHS,tagli=False)
+        n=s.nk;su=U(sd,s.cono(.007),k=.01);giu=(0,0,-1);q=[(.002+storta*t*t,n[1]-.036-lunga*t,.5) for t in np.linspace(0,1,7)];s.veste(U(nastro_su(su,q[:3],giu,.030,.0090,.0055),nastro_su(su,q[2:5],giu,.045,.0085,.0050),nastro_su(su,q[4:],giu,.056,.0085,.0045),k=.008),col,2,1.7,.0028,s.pb,tagli=False);p=posa(su,(.002,n[1]-.027,.5),giu);R=basis(normale(su,p));s.veste(S(lambda q:(lambda v:np.maximum(np.maximum(np.abs(v[...,0])-(.0115+.0050*np.clip(v[...,1]/.016,-1,1)),np.abs(v[...,1])-.0125),np.abs(v[...,2]-.0055)-.0050-.0015*np.cos(v[...,0]*230))-.0035)((q-p)@R),p-.04,p+.04),col,2,1.8,.0022,CHS,tagli=False)   # il nodo: un trapezio, sotto le punte del colletto
     def occhiali(s,col=(.06,.055,.05),lente=(1,0)):
         "montatura di fil di ferro; lente: quali vetri ci sono ancora (sinistra, destra)"
         o=[A(x*.0315,.0085,.1010) for x in(1,-1)];s.osso=HEAD;P=[]

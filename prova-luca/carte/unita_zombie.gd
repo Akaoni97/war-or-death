@@ -8,10 +8,11 @@ var meta := Vector2i(-1, -1)   # dove sta andando: l'ultimo rumore, o l'ultimo c
 var fermo := false             # per questo turno ha finito
 var pausa := 0                 # turni prima di rifare la sua mossa speciale (Bestiario)
 var tasche := {}               # cosa gli si trova addosso di sicuro: {colpi, benda, disinfettante, stecca} del soldato che era
+var persona := 0               # chi era da vivo: faccia e vestiti (PedinaMorto.FILE). Non cambia se si spezza o si rialza
 
 
 func _init(unit_id: int, quale: Zombie.Tipo, dove: Vector2i) -> void:
-	super(unit_id, 1, Unit.Role.ASSAULT, dove); tipo = quale; max_hp = Zombie.TIPI[tipo].vita; hp = max_hp; scudo = 0; dardi = 0
+	super(unit_id, 1, Unit.Role.ASSAULT, dove); tipo = quale; max_hp = Zombie.TIPI[tipo].vita; hp = max_hp; scudo = 0; dardi = 0; persona = unit_id
 
 
 func start_turn() -> void: super(); fermo = false; pausa = maxi(0, pausa - 1)

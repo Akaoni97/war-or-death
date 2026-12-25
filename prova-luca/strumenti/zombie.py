@@ -96,7 +96,7 @@ def corridora():
     NE=(.075,.078,.092);q=z.calzoni(NE,.90,.038,tagli=[(z.kL+A(.0,.05,.050),(.040,.060,.045))]);z.gambe_nude((1,),.6,.66);AR=(.66,.265,.045)
     for l in(1,-1): z.scarpa(l,(.62,.255,.05),(.66,.65,.60),'ginnastica',.94);h,k,a=(z.hipL,z.kL,z.anL) if l>0 else (z.hipR,z.kR,z.anR);z.ad(cinghia(q,[(k+(a-k)*t+A(l*.3,0,0),(-l,0,0)) for t in(.12,.4,.7,.92)],.020,.0080,.0025,3),AR,.9,0,2,.0028,.2,1.4,z.pg)
     b=U(grow(z.torace,.009),ell(z.chs+A(.058,.030,.080),(.054,.052,.044)),ell(z.chs+A(-.058,.030,.080),(.054,.052,.044)),z.manica(1,1.86,.88),z.manica(-1,1.30,.88,3.),k=.03);c=z.scollo(orlo(z.tessuto(b,.0042,4.),z.pel[1]+.050,.020),.010);z.ferita(z.chs+A(.075,-.110,.085),(.048,.050,.060),costole=False);z.veste(c,AR)
-    z.veste(inter(grow(c,.0025),zona(lambda p:np.maximum(np.abs(p[...,1]-1.235-.25*np.abs(p[...,0]))-.030,-1))),NE,2,1.3,.0034);z.veste(nastro_su(c,[(0,y,.5) for y in(1.405,1.33,1.25,1.15,1.05)],(0,0,-1),.012,.006,0.),(.70,.69,.62),2,1.2,.0024,z.pb);z.colletto(c,NE,2,.06,.0,.0034);z.sporca(z.chs+A(0,.09,.12),(.07,.08,.08),.8,2.6)
+    z.veste(inter(grow(c,.0050),zona(lambda p:np.maximum(np.abs(p[...,1]-1.235-.25*np.abs(p[...,0]))-.030,-1))),NE,2,1.3,.0034,tagli=False);z.veste(nastro_su(c,[(0,y,.5) for y in(1.405,1.33,1.25,1.15,1.05)],(0,0,-1),.012,.006,0.),(.70,.69,.62),2,1.2,.0024,z.pb);z.colletto(c,NE,2,.06,.0,.0034);z.sporca(z.chs+A(0,.09,.12),(.07,.08,.08),.8,2.6)
     return z.fatto()
 def urlatore():
     "camice da ospedale, capelli neri lunghi, gola gonfia, mandibola slogata"

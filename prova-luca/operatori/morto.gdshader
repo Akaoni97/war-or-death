@@ -36,7 +36,7 @@ void fragment() {
 		float f = textureGrad(carne, uv * vec2(24.0, 5.5), ux * vec2(24.0, 5.5), uy * vec2(24.0, 5.5)).a * 0.55 + textureGrad(carne, uv * vec2(10.0, 3.0) + 0.4, ux * vec2(10.0, 3.0), uy * vec2(10.0, 3.0)).a * 0.45; p = vec2((f - 0.5) * 1.3, (t.a - 0.5) * 0.35); c *= 0.42 + 1.15 * f; r = 0.70; lucido = 0.16;
 	} else if (kind == 11.0) {   // carbone: placche nere, e sotto ancora la brace
 		vec4 g = textureGrad(carne, uv * 2.3 + 0.37, ux * 2.3, uy * 2.3); p = (textureGrad(rilievo, uv * 3.0, ux * 3.0, uy * 3.0).rg * 2.0 - 1.0) * 1.1;
-		float crepa = max(g.g, smoothstep(0.80, 0.97, g.r) * 0.55); float vivo = smoothstep(0.42, 0.85, g.b + 0.10 * sin(TIME * 1.7 + op.y * 9.0)); c *= 0.60 + 0.80 * t.a; c = mix(c, vec3(0.20, 0.17, 0.15), smoothstep(0.62, 0.95, t.a) * 0.35);
+		float crepa = max(g.g, smoothstep(0.80, 0.97, g.r) * 0.55); float vivo = smoothstep(0.42, 0.85, g.b + 0.10 * sin(TIME * 1.7 + op.y * 9.0)); c *= 0.60 + 0.80 * t.a; c = mix(c, vec3(0.20, 0.17, 0.15), smoothstep(0.62, 0.95, t.a) * 0.35); c = mix(c, vec3(0.33, 0.31, 0.285), smoothstep(0.30, 0.95, su) * smoothstep(0.35, 0.72, t.a * 0.55 + t.b * 0.45) * 0.80);   // la cenere posata sopra: dall'alto si legge
 		luce = mix(vec3(0.75, 0.07, 0.005), vec3(1.25, 0.42, 0.06), crepa * vivo) * crepa * vivo * brace; r = 0.92; lucido = 0.20;
 	} else if (kind == 12.0) { c *= 0.75 + 0.5 * t.b; luce = c * 0.10; r = 0.22; lucido = 0.55; }
 	else if (kind == 2.0 || kind == 13.0 || kind == 14.0) {   // stoffa

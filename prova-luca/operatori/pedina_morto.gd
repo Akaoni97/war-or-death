@@ -7,7 +7,9 @@ const T := Zombie.Tipo
 const VIOLA := Color(0.74, 0.36, 1.0)        # il colore dei morti: nessun operatore ce l'ha
 const ANELLO := Color(0.44, 0.20, 0.68)      # il cerchiolino a terra: spento, non fa luce
 const CAPO := Color(0.66, 0.26, 0.92)         # i boss
-const FILE := {T.VAGANTE: "vagante", T.CORRIDORE: "corridore", T.URLATORE: "urlatore", T.CANE: "cane", T.STRISCIANTE: "vagante", T.BESTIONE: "bestione", T.VOMITATORE: "vomitatore", T.GONFIO: "gonfio", T.CORAZZATO: "corazzato", T.MACELLAIO: "macellaio", T.VEDOVA: "vedova"}
+## I modelli di ogni razza. Chi ne ha piu d'uno prende faccia e vestiti da UnitaZombie.persona.
+const GENTE: Array[String] = ["vagante_commesso", "vagante_cliente", "vagante_operaio", "vagante_nonno", "vagante_ragazzo", "vagante_guardia"]
+const FILE := {T.VAGANTE: GENTE, T.CORRIDORE: ["corridore", "corridore_donna"], T.URLATORE: ["urlatore"], T.CANE: ["cane"], T.STRISCIANTE: GENTE, T.BESTIONE: ["bestione"], T.VOMITATORE: ["vomitatore"], T.GONFIO: ["gonfio"], T.CORAZZATO: ["corazzato"], T.MACELLAIO: ["macellaio"], T.VEDOVA: ["vedova"]}
 const ANDATURE := {T.CORRIDORE: T.CORRIDORE, T.CANE: T.CORRIDORE, T.URLATORE: T.URLATORE, T.VEDOVA: T.URLATORE}
 const GRANDE := {T.VAGANTE: 1.03, T.CORRIDORE: 0.97, T.URLATORE: 1.0, T.CANE: 1.06, T.STRISCIANTE: 1.0, T.BESTIONE: 1.24, T.VOMITATORE: 1.02, T.GONFIO: 1.10, T.CORAZZATO: 1.05, T.MACELLAIO: 1.30, T.VEDOVA: 1.16}
 ## Secondi per casella.
@@ -18,6 +20,7 @@ const VOMITO := 0.44     # da vomita() a quando esce
 const GANCIO := 0.34     # da aggancia() a quando la catena parte
 const EVOCA := 0.95      # da evoca() a quando i corpi si muovono
 var razza := Zombie.Tipo.VAGANTE
+var _ferite := 0.0
 
 
 static func sguardo(r: Zombie.Tipo) -> Color: return SGUARDI.get(r, Color(0.90, 0.55, 1.0))
@@ -29,9 +32,9 @@ func setup(u: Unit, mat: Material, _col: Color) -> void:
 	var z := u as UnitaZombie; razza = z.tipo; var col := CAPO if z.boss() else VIOLA
 	if z.era >= 0: super(u, mat, col)
 	else:
-		unit_id = u.id; cell = u.cell; position = Mappa.at(cell); _ore = u.id * 7.31; tipo = ANDATURE.get(razza, T.VAGANTE); _size = SCALE * GRANDE[razza]
+		unit_id = u.id; cell = u.cell; position = Mappa.at(cell); _ore = u.id * 7.31; tipo = ANDATURE.get(razza, T.VAGANTE); _size = SCALE * GRANDE[razza] * (1.0 + 0.03 * sin(z.persona * 2.4)); _fase = fposmod(unit_id * 0.37, 1.0)   # nessuno e alto uguale, nessuno marcia al passo
 		if razza == T.CANE: ossa.free(); ossa = ScheletroCane.new()
-		fig.mesh = load("res://operatori/modelli/zombie_%s_m.res" % FILE[razza]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
+		var suoi: Array = FILE[razza]; fig.mesh = load("res://operatori/modelli/zombie_%s_m.res" % suoi[posmod(z.persona, suoi.size())]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
 		fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
 		if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
 		fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig); add_child(_base); add_child(ring)
@@ -52,11 +55,11 @@ func _segna(capo: bool) -> void:
 ## Gli restano il busto e quello che si trascina dietro.
 func _taglia_in_due() -> void:
 	for i in [Scheletro.TL, Scheletro.SL, Scheletro.FTL, Scheletro.TR, Scheletro.SR, Scheletro.FTR]: ossa.set_bone_pose_scale(i, Vector3.ONE * 0.001)
-	var b := BoneAttachment3D.new(); ossa.add_child(b); b.bone_idx = Scheletro.PEL; var m := StandardMaterial3D.new(); m.albedo_color = Color(0.30, 0.03, 0.04); m.roughness = 0.25; m.metallic_specular = 0.7; var rg := RandomNumberGenerator.new(); rg.seed = unit_id
-	for k in 9:
-		var c := CapsuleMesh.new(); c.radius = rg.randf_range(0.022, 0.040); c.height = rg.randf_range(0.16, 0.34); c.radial_segments = 8; c.rings = 3
-		var x := MeshInstance3D.new(); x.mesh = c; x.material_override = m; x.position = Vector3(rg.randf_range(-0.10, 0.10), -0.05 - 0.035 * k, rg.randf_range(0.0, 0.07)); x.rotation = Vector3(rg.randf_range(-0.3, 0.3), 0, rg.randf_range(-0.7, 0.7)); b.add_child(x)
-	var s := SphereMesh.new(); s.radius = 0.15; s.height = 0.18; var y := MeshInstance3D.new(); y.mesh = s; y.material_override = m; y.position = Vector3(0, -0.02, 0); b.add_child(y)
+	var b := MeshInstance3D.new(); b.mesh = load("res://operatori/modelli/zombie_budella_m.res"); b.material_override = fig.material_override; b.skin = fig.skin; b.extra_cull_margin = 1.2; fig.add_child(b); b.skeleton = b.get_path_to(ossa)
+
+
+## Piu colpi prende, piu sangue ha addosso.
+func _si_macchia(quanto: float) -> void: _ferite = clampf(_ferite + quanto, 0.0, 1.0); fig.set_instance_shader_parameter("ferite", _ferite)
 
 
 # --- come stanno e come camminano
@@ -189,11 +192,13 @@ func si_tende(quanto_dura: float) -> void:
 # --- il cane cade a modo suo: su un fianco
 
 func accusa(dir: Vector3, arma: String, ostacoli: Array[AABB]) -> void:
+	if not infetto: _si_macchia(0.34)
 	if razza != T.CANE or infetto: super(dir, arma, ostacoli)
 	elif _vivo() and posa != "morto": _colpito = 1.0; set_process(true)
 
 
 func _muore(arma: String, dir: Vector3, ostacoli: Array[AABB]) -> void:
+	if not infetto: _si_macchia(0.5)
 	if razza != T.CANE or infetto: super(arma, dir, ostacoli); return
 	_ferma_gesto(); ring.visible = false; _base.visible = false; posa = "morto"; _corre = false; _corsa = 0.0
 	if _vivo() and dir != Vector3.ZERO: create_tween().tween_property(self, "position", position + Vector3(dir.x, 0, dir.z).normalized() * 0.22, 0.26).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -207,6 +212,7 @@ func steso(ostacoli: Array[AABB]) -> void:
 
 
 func rialzati(da: Pedina) -> void:
+	if da is PedinaMorto and not infetto: _si_macchia((da as PedinaMorto)._ferite)
 	if razza != T.CANE or infetto: super(da); return
 	posa = "morto"; _ora = ScheletroCane.a_terra(da.unit_id if da != null else unit_id)
 	if da != null: _yaw = da._yaw; _yaw_meta = da._yaw

@@ -21,7 +21,7 @@ func _bo() -> BattagliaOrda: return battle as BattagliaOrda
 
 func start(vs_cpu: bool) -> void:
 	_aspetta_scoppio = false; _richiama = false; orda.pulisci(); avviso.ricomincia()
-	if _razze.is_empty(): for f in PedinaMorto.FILE.values(): _razze.append(load("res://operatori/modelli/zombie_%s_m.res" % f))
+	if _razze.is_empty(): for l: Array in PedinaMorto.FILE.values(): for f: String in l: _razze.append(load("res://operatori/modelli/zombie_%s_m.res" % f))
 	super(vs_cpu); _presenta_razze()
 
 

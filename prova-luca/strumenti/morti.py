@@ -10,7 +10,7 @@ def bestione():
     z=Morto(sh=.262,shy=.165,ga=1.75,gl=1.42,hip=.120,tor=(1.42,1.05,1.55),hd=(0,1.600,.100),hs=1.02,gira=(4,0,6),mano=1.50,bac=1.30,br=(.315,.300),pelle=(.53,.48,.50),seme=71,collo=1.5);c=z.chs;GO=z.shR+A(.05,.075,-.075)
     z.torace=U(z.torace,ell(GO,(.150,.125,.130)),ell(c+A(.17,.155,-.05),(.12,.075,.09)),ell(c+A(0,-.16,.055),(.178,.150,.152)),ell(c+A(.085,.055,.115),(.10,.078,.065)),ell(c+A(-.085,.055,.115),(.10,.078,.065)),k=.055)
     z.testa(lar=1.06,mas=1.42,giu=.024,storta=.010,naso=1.,zig=1.15,guance=.5,scavo=.35,orecchie=(1,0),occhi=(1,0),palpebre=(10,22),rughe=1.8,ghigno=1.,cranio_rotto=((-.040,.100,.030),(.030,.026,.036)));z.collo(imp=1.1)
-    z.chioma(lambda p:np.maximum(.022-p[...,1]+.75*np.maximum(0,p[...,2]-.01),p[...,1]-.125-.03*noise(p,20.)),(.13,.105,.090),.0030,.02);z.braccia(imp=1.5,fonde=.006);z.mani(1,.45);z.mani(-1,.95)
+    z.braccia(imp=1.5,fonde=.006);z.mani(1,.45);z.mani(-1,.95)
     f=z.su(.125,1.245);z.ferita(f,(.062,.078,.070),costole=True);z.sporca(z.su(-.04,1.36),(.09,.10,.09),.8,2.4);z.sporca(GO+A(0,.05,.02),(.10,.08,.09),.85,2.2);z.nudo(.003,1.3)
     q=z.calzoni(JEANS,.95,.068,tagli=[(z.kR+A(0,.0,.075),(.050,.055,.055))]);z.gambe_nude((-1,),.5,.60)
     pe=z.tessuto(grow(U(z.torace,z.bacino,k=.05),.012),.0060,2.);sal=inter(pe,zona(lambda p:np.maximum(np.maximum(p[...,1]-(c[1]+.055)+np.where(p[...,2]<0,.09,0.),z.pel[1]-.05-p[...,1]),np.abs(p[...,0])-.128-.42*np.maximum(0,c[1]-.03-p[...,1]))));sal=cut(sal,strappo(c+A(-.13,-.20,.18),(.045,.055,.07)));z.veste(sal,JEANS,imp=1.5)
@@ -186,7 +186,7 @@ def bruciato():
     "carbonizzato, con la brace nelle crepe: niente naso, niente labbra, brandelli di tuta fusi addosso"
     z=Morto(sh=.178,shy=.148,ga=.86,gl=.88,hip=.094,tor=(.92,1.,.88),hd=(0,1.622,.040),hs=1.0,gira=(-6,0,-8),mano=1.08,bac=.94,pelle=(.110,.092,.082),seme=141,collo=.88);z.tipo=11;c=z.chs
     z.testa(lar=.97,mas=.98,giu=.040,storta=.007,naso=0.,scavo=1.7,zig=1.2,ghigno=1.,orecchie=(0,1),guancia_rotta=1,occhi=(1,1),palpebre=(38,34),iride=(.60,.26,.05),bulbo=(.72,.50,.24),denti=(.60,.50,.34),rosso=0.,rughe=2.);z.collo();z.braccia(imp=1.4,fonde=.003);z.mani(1,0,unghie=(.05,.04,.035));z.mani(-1,0,unghie=(.05,.04,.035));z.ferita(c+A(.045,-.030,.098),(.075,.100,.062),costole=True,forza=0.);z.nudo(.0040,1.5,costole=.0032);z.gambe_nude(imp=1.4)
-    TU=(.155,.105,.075);z.osso=z.pg;q=z.calzoni(TU,1.,.060,y=.60,cinta=(.08,.06,.05),tagli=[(z.hipL+A(.05,-.02,.06),(.055,.050,.06)),(z.hipR*.25+z.kR*.75+A(.02,0,.05),(.07,.09,.07)),(z.hipL*.45+z.kL*.55+A(.02,0,.07),(.070,.105,.06)),(z.hipR*.6+z.kR*.4+A(-.05,0,.05),(.060,.120,.07)),(z.kR+A(0,.02,.05),(.05,.07,.05)),(z.hipL*.3+z.kL*.7+A(.03,0,-.06),(.06,.10,.06))])
+    TU=(.305,.275,.250);z.osso=z.pg;q=z.calzoni(TU,1.,.060,y=.60,cinta=(.08,.06,.05),tagli=[(z.hipL+A(.05,-.02,.06),(.055,.050,.06)),(z.hipR*.25+z.kR*.75+A(.02,0,.05),(.07,.09,.07)),(z.hipL*.45+z.kL*.55+A(.02,0,.07),(.070,.105,.06)),(z.hipR*.6+z.kR*.4+A(-.05,0,.05),(.060,.120,.07)),(z.kR+A(0,.02,.05),(.05,.07,.05)),(z.hipL*.3+z.kL*.7+A(.03,0,-.06),(.06,.10,.06))])
     g=z.tessuto(U(grow(z.torace,.011),z.manica(1,.80,.92,largo=.003),z.manica(-1,1.35,.92,3.,largo=.003),k=.02),.0060,5.);g=cut(orlo(g,1.20,.13,13.,3.),strappo(c+A(.10,.07,.10),(.085,.095,.07)),strappo(c+A(-.12,.10,.10),(.055,.070,.07)),strappo(z.shL*.4+z.eL*.6,(.07,.07,.08)),strappo(c+A(.02,.12,-.12),(.075,.085,.06)),zona(lambda p:np.maximum(np.abs(p[...,0]+.02)-.030-.09*np.clip(1.40-p[...,1],0,.4)-.030*noise(p,18.),-p[...,2])),strappo(c+A(-.10,.04,-.11),(.085,.115,.07)),strappo(c+A(.11,-.12,-.09),(.07,.09,.07)),strappo(z.shR+A(-.03,.05,.02),(.06,.06,.07)),strappo(z.eR+A(0,.02,.05),(.05,.05,.07)));z.veste(z.scollo(g,.022,.06,.02),TU,imp=1.3)
     z.piede(1);z.scarpa(-1,(.075,.060,.052),(.04,.036,.034),'lavoro',1.0)
     for x in z.s: x.sangue=None
@@ -198,13 +198,12 @@ def budella():
     z.ad(U(*[U(ell(q,(.0235,.0125,.0215)),cone(q+A(0,0,-.012),q+A(0,-.010,-.044),.0085,.0045),cap(q+A(-.030,.002,-.010),q+A(.030,.002,-.010),.0062),k=.006) for q in S_]),OSSO,.45,0,0,.0030,.3,2.2,sangue=.8)
     r_=np.random.default_rng(6);co=[]
     for x0,z0,L,g in((.055,.030,.62,.0175),(-.060,.020,.44,.0165),(.010,.055,.52,.0185),(-.020,-.045,.30,.0150)):
-        P=[A(*(p0+A(x0,-.045,z0)))];n=17
-        for i in range(n): a=i*.95+x0*40;P.append(P[-1]+A(.030*np.sin(a)+r_.uniform(-.008,.008),-L/n,.022*np.cos(a*1.1)))
-        co.append(tubo(P,[g*(1+.18*(i%2))*(1-.35*(i/n)**3) for i in range(n+1)],8))
+        n=44;f=r_.uniform(0,6);giri=L*17;P=[p0+A(x0*(1+.35*t)+.034*np.sin(giri*t+f)*min(1.,t*5)+.012*np.sin(giri*2.3*t),-.045-L*t,z0+.028*np.cos(giri*1.13*t+f)*min(1.,t*5)) for t in np.linspace(0,1,n)]
+        co.append(tubo(P,[g*(1+.13*np.sin(i*1.35))*(1-.45*(i/n)**4) for i in range(n)],7))
     z.ad_pezzi(co,(.46,.20,.17),r=.18,k=9,h=.003,w=0,sangue=.55);z.ad(U(*[cone(p0+A(np.sin(a)*.130,-.050,np.cos(a)*.100),p0+A(np.sin(a)*.150,-.110-.05*abs(np.sin(a*2.3)),np.cos(a)*.112),.0170,.0035) for a in np.arange(0,6.2,.52)],k=.006),CARNE,.28,0,9,.0036,0,1.2)
     return z.fatto()
 from cane_morto import cane
-MESTIERI={'bestione':(bestione,24000),'vomitatore':(vomitatore,22000),'gonfio':(gonfio,23000),'corazzato':(corazzato,23000),'macellaio':(macellaio,28000),'vedova':(vedova,28000),'carrellista':(carrellista,21000),'carrello':(carrello,9000),'bruciato':(bruciato,21000),'budella':(budella,4200),'cane':(cane,18000)}
+MESTIERI={'bestione':(bestione,24000),'vomitatore':(vomitatore,22000),'gonfio':(gonfio,23000),'corazzato':(corazzato,23000),'macellaio':(macellaio,28000),'vedova':(vedova,28000),'carrellista':(carrellista,21000),'carrello':(carrello,9000),'bruciato':(bruciato,21000),'budella':(budella,5600),'cane':(cane,18000)}
 if __name__=='__main__':
     q=float(sys.argv[2]) if len(sys.argv)>2 else 1.6
     for n in (MESTIERI if sys.argv[1]=='tutti' else sys.argv[1].split(',')): t=time.time();f,m=MESTIERI[n];s,g=f();build(s,{'m':m},q,'zombie_'+n,giunti=g);print(n,round(time.time()-t),'s',flush=True)
