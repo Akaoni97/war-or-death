@@ -4,7 +4,8 @@ extends CpuOrda
 
 
 func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
-	var o := b as BattagliaOndate
+	var o := b as BattagliaOndate; var m := b as BattagliaMana
+	if m != null and m.cane_mordibile(z) and m.mordibili(z).is_empty(): return {type = "bite_cane", unit = z.id}
 	if o != null and z.tipo == Zombie.Tipo.URLATORE and z.era < 0:   # urla e viene avanti: qui non resta a guardare da lontano
 		var chi := o.vede_chi(z)
 		if chi != null and z.has_shot: z.meta = chi.cell; return {} if o._vicina(z.cell, chi.cell) else _verso(b, z)

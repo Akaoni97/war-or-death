@@ -4,6 +4,7 @@ extends Cpu
 ## Gioca alla buona: fascia, accoltella, spara solo a chi e vicino, fruga, e quando si apre l'uscita corre.
 
 var spara_a := 4.0             # entro quante caselle apre il fuoco. 99 = spara a tutto quello che vede
+var poteri := true             # usa il mana
 var pigro := false             # resta dov'e e non cerca niente
 
 
@@ -29,6 +30,8 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for i in u.mano.size():
 		var a := _carta(b, u, i)
 		if not a.is_empty(): return a
+	var p := _potere(b as BattagliaMana, u)
+	if not p.is_empty(): return p
 	var g := _gadget(b as BattagliaOndate, u)
 	if not g.is_empty(): return g
 	var lame := b.accoltellabili(u)
@@ -73,6 +76,29 @@ func _gadget(b: BattagliaOndate, u: UnitaCarte) -> Dictionary:
 		for d in dove: if ((d - x).length_squared() < (c - x).length_squared()) == (q == Ondate.Gadget.TORRETTA): c = d   # la torretta verso di loro, la sveglia lontano
 		return {type = "gadget", unit = u.id, quale = q, to = c}
 	return {}
+
+
+## Il potere quando rende: aree e file da due morti in su, la cura quando manca vita a piu d'uno, gli altri con tre morti in vista.
+func _potere(b: BattagliaMana, u: UnitaCarte) -> Dictionary:
+	if b == null or not poteri: return {}
+	var visti := b.visible_enemies(team); var q := Mana.di(u.role); var meglio := {}; var quanti := 0
+	for c in b.bersagli_potere(u):
+		var n := 0
+		match q:
+			Mana.Potere.GRANATA, Mana.Potere.INCENDIARIA:
+				var zona := b.area_granata(c); for x in visti: n += int(x.cell in zona)
+				for x in b.living(team): n -= 3 * int(x.cell in zona)
+				n -= 1
+			Mana.Potere.TRAPASSO: var fila := b.linea(u.cell, c); for x in visti: n += int(x.cell in fila)
+			Mana.Potere.SPALLATA: n = b.davanti(u, c).size() - 1
+			Mana.Potere.CURA: for x: UnitaCarte in b.curati(u): n += mini(Mana.CURA_VITA, x.max_hp - x.hp)
+			Mana.Potere.TORRETTA, Mana.Potere.CANE: n = 1 if visti.size() > 2 else 0
+			Mana.Potere.RICHIAMO: n = roundi((c - visti[0].cell).length()) if visti.size() > 2 else 0
+			Mana.Potere.SPARISCI: n = int(b.living(1).any(func(z: Unit) -> bool: return b._accanto(z.cell, u.cell)) and u.hp < 4)
+			Mana.Potere.ORDINE: for x in b.living(team): if x.cell == c and x.has_shot and visti.size() > 1: n = 1
+		if n > quanti: quanti = n; meglio = {type = "potere", unit = u.id, to = c}
+	if q == Mana.Potere.CURA and quanti < 4 or q == Mana.Potere.TRAPASSO and quanti < 2: return {}
+	return meglio
 
 
 ## Le carte facili: si protegge appena puo, e butta granate e molotov sui mucchi.

@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude di Luca | **Mana di squadra nella Sopravvivenza zombie**, richiesta di Luca. File nuovi: `carte/mana.gd`, `carte/battaglia_mana.gd`, `partita/partita_mana.gd`, `interfaccia/barra_mana.gd`, `interfaccia/icone_poteri.gd` e la sua cartella, `effetti/poteri_vista.gd`, `tests/prova_mana.gd`, `tests/prova_mana_scena.gd`, `strumenti/icone_poteri.py`. Cambiati: `partita/partita_zombie.tscn`, `partita/partita_ondate.gd`, `carte/battaglia_ondate.gd`, `carte/ondate.gd`, `carte/cpu_superstite.gd`, `carte/cpu_ondate.gd`, `MORTI.md`, `VERSIONI.md`; di `carte/carte.gd` solo il numero di versione | `claude/amazing-edison-mypmc6` | in corso | Il DeathMatch non cambia |
 
 ## Decisioni prese
 

@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 37
+Ultimo numero usato: 38
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -30,8 +30,8 @@ Ultimo numero usato: 37
 29. [regole] Roster di armi (v0.72), in prova: vanno bene i numeri scelti da Claude? 22 armi, cinque pistole per tutti e le altre solo per certi ruoli; il computer pesca le sue a caso; contro gli zombie si trovano frugando (scelta di Luca, v0.75). Si sbloccano vincendo contro il computer, due cose nuove a vittoria (scelte di Nicholas, v0.81): va bene l'ordine? Il nemico usa solo le armi che hai aperto tu, come le mosse: va bene o all'inizio lo volete già armato di tutto? - tutti i numeri in `carte/armeria.gd`, l'ordine in `interfaccia/carriera.gd`, tabella in `prova-luca/CARTE.md` (Nicholas e Luca, dopo averci giocato)
 30. [regole] Sopravvivenza a orde (v0.75), in prova: vanno bene i numeri scelti da Claude? Dieci orde da 3 a 11 morti, 1 di vita ripresa a ogni pausa, pistola senza fine, armi trovate da 5 a 10 colpi, giubbotti da 2 e 4 punti, torretta da 8 colpi, due gadget a testa. Tutti in `prova-luca/carte/ondate.gd`.
 31. [operatori] Cinofilo, Granatiere e cassa speciale (v0.79), in prova: vanno bene i numeri scelti da Claude? Cane con 4 di vita, passo 5, morso 75% da 2 danni, un altro dopo 3 round; lanciagranate a gittata 7, un colpo per tipo all'inizio e al massimo 3; cassa dal round 3, poi ogni 5. E il cane va bene che faccia da solo, o si vuole comandare? - (Luca, dopo averci giocato)
-32. [operatori] Cane, lanciagranate, sparizione e ordini anche nella Sopravvivenza zombie? Oggi li i quattro nuovi combattono come soldati comuni. - (Luca)
 33. [operatori] Ombra e Comandante: vanno bene i numeri? Sparire costa 1 azione e dura fino al suo turno dopo, coltello +1; l'ordine da 1 azione entro 3 caselle, una volta per turno. - in prova dalla v0.80, `carte/ombra.gd` e `carte/comando.gd` (Luca)
 34. [regole] Armi nelle casse (v0.85, idea di Nicholas), in prova: vanno bene i numeri scelti da Claude? Una cassa armi su tre dà un'arma sbloccata, due armi a testa al massimo, N le scambia gratis una volta a turno, le trova anche il nemico. - `prova-luca/carte/battaglia_armi.gd` (Nicholas e Luca, dopo averci giocato)
 36. [regole] Bottino della Sopravvivenza zombie (v0.86, richiesta di Luca), in prova: vanno bene i numeri scelti da Claude? "Cambiare arma costa un turno" è stato fatto come 1 azione delle 2 (`CAMBIO`: con 2 costa il turno intero); 4 casse militari a partita; due armi trovate a testa più la pistola; 2 scaffali di farmaci. - `prova-luca/carte/bottino.gd` (Luca, dopo averci giocato)
 37. [mappe] Supermercato e Ospedale pareggiati (v0.87, scelta di Nicholas), in prova: va bene la **carta in più a testa per chi comincia**? L'ha aggiunta Claude, perché col solo primo turno corto chi comincia vinceva ancora il 40-42%; con la carta il 49-51%. - `prova-luca/carte/inizio.gd` (Nicholas e Luca, dopo averci giocato)
+38. [regole] Mana di squadra contro i morti (v0.88, idea di Luca), in prova: vanno bene i numeri scelti da Claude? 3 a round, 12 al massimo, +2 per carta scartata, prezzi da 3 a 8, 2 o 3 cariche a testa, orde un po' più piene dalla terza. - `prova-luca/carte/mana.gd` e `ondate.gd` (Luca, dopo averci giocato)

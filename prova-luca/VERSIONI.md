@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.88 - 25/12/2026 - Mana di squadra contro i morti
+
+- **Sopravvivenza zombie**: una barra di **mana** in comune. Parte da 0, sale di 3 a round, tiene 12. Ogni operatore ha il suo **potere** (tasto **T**), già carico.
+- Granata, incendiaria, torretta, **cane robot**, cura di gruppo, spallata, colpo che trapassa, sparizione, ordine, radiosveglia.
+- **Scarta** una carta: +2 mana. Le cariche si ritrovano nei rifornimenti e, di rado, frugando.
+- Le orde dalla terza in poi hanno qualche morto in più.
+
 ## v0.87 - 25/12/2026 - Supermercato e Ospedale alla pari
 
 - In queste due mappe il **primo turno è corto**: una sola azione a soldato, per tutte e due le squadre.
