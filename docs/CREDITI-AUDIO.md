@@ -294,7 +294,7 @@ nasce da una descrizione scritta (`strumenti/voci_it/voci.json`, per esempio "uo
 
 SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui sono usate le sue registrazioni, tagliate.
 
-## Versi dei morti (v0.83)
+## Versi dei morti (v0.84)
 
 `prova-luca/audio/effetti/morto_*.ogg`, 42 file scelti da `prova-luca/effetti/versi_morti.gd`. Registrazioni vere, tutte **CC0**; licenze lette sulle pagine il 25/12/2026. Tagliate, abbassate di tono e messe nella stanza del supermercato.
 

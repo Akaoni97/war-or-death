@@ -2,11 +2,17 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.83 - 25/12/2026 - Zombie senza neon
+## v0.84 - 25/12/2026 - Zombie senza neon
 
 - **Via il rosa neon** dagli zombie: niente più contorno acceso, niente luce per terra. Resta un cerchiolino viola sottile, col nome e lo stemma accanto. Anche i boss non sono più rosa.
 - **Supermercato più vero**: colori più spenti, luce fredda, sangue secco e strisciate sul pavimento.
 - **Versi nuovi, registrati**: lamenti, rantoli, ringhi quando vi vedono, piedi trascinati, morsi. I grossi hanno la voce bassa.
+
+## v0.83 - 25/12/2026 - Basta blocchi
+
+- **Memoria**: aprire il gioco ne chiedeva oltre 1 GB, e più di 2 lanciandolo da Godot. Un PC con poca RAM si inchiodava. Ora ne usa molta meno.
+- **Cambio scena**: entrare o uscire da una partita a metà azione poteva bloccare la finestra a chi lancia il gioco da Godot.
+- **Online**: chiudere il gioco appena aperta la stanza ora è più rapido.
 
 ## v0.82 - 25/12/2026 - Online col codice breve
 

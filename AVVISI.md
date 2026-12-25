@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 25/12/2026 - per Nicholas, Kael e i loro Claude - da Luca (con Claude)
+A Luca il gioco si e inchiodato. Corretto nella v0.83, due regole da tenere:
+- **Mai immagini, suoni o altri dati come testo dentro uno script** (era `interfaccia/anteprime_mappa.gd`, 2 GB di memoria a ogni avvio): un file vero in una cartella. `tests/prova_blocchi.gd` ferma la build.
+- **Si cambia scena solo con `Musica.cambia_scena(percorso)`**, mai `change_scene_to_file` o `reload_current_scene`: altrimenti le azioni a meta continuano fuori dall'albero e danno SCRIPT ERROR.
+Ho cambiato poche righe in `audio/musica.gd`, `partita/partita.gd`, `online/rete.gd` e `carte/carte.gd`, che erano prenotati da `claude/armi` ma li non risultavano toccati.
+
 ## 22/12/2026 - per Nicholas - da Luca (con Claude)
 Si lavora come su Night Run. Ogni caricamento su `main` che cambia il gioco esce **da solo** nel launcher, se le prove passano: non serve piu caricare le build a mano. Nessuno approva il lavoro dell'altro, si cambia dopo quello che non piace.
 Le cose da scegliere insieme sono numerate in `SOSPESI.md`.

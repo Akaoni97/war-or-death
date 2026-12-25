@@ -861,8 +861,8 @@ func _prossima_mappa() -> Array:
 func _cambia_mappa() -> void:
 	Mappa.imposta_scelta(_prossima_mappa()[0])
 	var musica := get_node_or_null("/root/Musica")
-	if musica != null: musica.pending = 1
-	get_tree().reload_current_scene()
+	if musica != null: musica.pending = 1; musica.cambia_scena(scene_file_path)
+	else: get_tree().reload_current_scene()
 
 func _scritta_menu(t: String, corpo: int, c: Color) -> Label:
 	var l := Label.new(); l.text = t; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); cover_box.add_child(l); return l
