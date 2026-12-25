@@ -1,7 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
 // Una fiamma: un quadretto dritto verso la camera, con la forma che sale e si strappa.
-uniform float forza = 1.5;   // addosso a qualcuno: meno, se no lo copre
 varying float seme;
 float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -16,5 +15,5 @@ void fragment() {
 	p.x += (r - 0.5) * 0.75 * p.y;
 	float largo = 0.62 * (1.0 - p.y) * smoothstep(-0.15, 0.22, p.y);
 	float f = smoothstep(0.0, 0.34, largo - abs(p.x) + (r - 0.52) * 0.55) * (1.0 - smoothstep(0.6, 1.0, p.y)) * smoothstep(0.0, 0.08, p.y);
-	ALBEDO = mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.28), smoothstep(0.45, 1.0, f)) * f * forza; ALPHA = 1.0;
+	ALBEDO = mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.28), smoothstep(0.45, 1.0, f)) * f * 1.5; ALPHA = 1.0;
 }

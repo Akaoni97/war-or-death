@@ -165,7 +165,7 @@ func _investe(e: Dictionary, dir: Vector3) -> void:
 		if m > 0: _apri_decisivo(e.target, e.unit, m); decisivo.colpo()
 		_abbatti(e.target)
 	else: t.a_terra.connect(func(dove: Vector3) -> void: _ag().suona("caduta", dove, rig.goal); effetti.polvere(dove, 1.0), CONNECT_ONE_SHOT); t._muore("carrello", dir, ingombri); _si_rimette(t)
-	if t.corpo != null and t.corpo.morto: t.corpo.arriva_da(da - a, VOLO); t._corpo_fa(0.0)   # gia adesso dov'era, non un fotogramma dopo
+	if t.corpo != null and t.corpo.morto: t.corpo.arriva_da(da - a, VOLO); t._corpo_fa(0.0); t.ossa.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)   # le ossa subito: da un tween arriverebbero un fotogramma dopo la posizione
 	t.hp -= e.damage; scudi[e.target] -= e.absorbed; _parato = e.absorbed; _pop(da, "-%d" % e.damage, ROSSO); _parato = 0; _pop(da + Vector3(0, 0.45, 0), "TRAVOLTO", ROSSO)
 	if t.hp > 0: _parla("grave" if t.hp <= 1 else "ferito", e.target)
 

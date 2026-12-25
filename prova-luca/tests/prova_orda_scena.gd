@@ -39,8 +39,8 @@ func _run() -> void:
 	for t: T in T.values():
 		var z := morto(t, libere[t]); var p := g.pieces[z.id] as PedinaMorto; stemmi[IconeMorti.di(z)] = true
 		viola = viola and p != null and p.razza == t and p.fig.mesh != null and p.colore().b > 0.7 and p.colore().r > p.colore().g and p.fig.material_overlay == null and p.ring.material_override.albedo_color.get_luminance() < 0.4 and p.ring.get_child_count() == 0
-	ok("undici razze, ognuna col suo corpo, tutte col cerchiolino viola e senza neon", viola and T.size() == 11); var inf := b._nuovo(T.VAGANTE, libere[12]); inf.era = 2; stemmi[IconeMorti.di(inf)] = true
-	ok("ognuna col suo stemma, e uno per chi era dei nostri", stemmi.size() == 12 and not stemmi.has(null)); g._nuovi()
+	ok("quattordici razze, ognuna col suo corpo, tutte col cerchiolino viola e senza neon", viola and T.size() == 14); var inf := b._nuovo(T.VAGANTE, libere[15]); inf.era = 2; stemmi[IconeMorti.di(inf)] = true
+	ok("ognuna col suo stemma, e uno per chi era dei nostri. Il finto morto ha quello del vagante finche finge", stemmi.size() == 14 and not stemmi.has(null) and IconeMorti.di(b._nuovo(T.FINTO, libere[16])) == IconeMorti.di(b._nuovo(T.VAGANTE, libere[17]))); g._nuovi()
 	ok("chi era dei nostri tiene la sua divisa", g.pieces[-1].infetto and g.pieces[-1].ruolo == 2)
 	ok("il cane sta a quattro zampe", g.pieces.any(func(p: Pedina) -> bool: return p is PedinaMorto and p.razza == T.CANE and p.ossa is ScheletroCane))
 	b._refresh_sight(); g._allinea(); g._refresh(); await process_frame; g._presenta_razze(); ok("la prima volta che si vedono esce la scheda, e in alto la vita del boss", not g.avviso._dette.is_empty() and (g.avviso.capo_in_vista != null) == b.visible_enemies(0).any(func(u: UnitaZombie) -> bool: return u.boss()))
