@@ -220,11 +220,11 @@ func _si_macchia(quanto: float) -> void: super(quanto * (0.4 if razza == T.BRUCI
 
 func _accendi() -> void:
 	if _vampe.is_empty():
-		for i in FUOCHI.size(): var v := ShaderMaterial.new(); v.shader = load("res://effetti/fuoco.gdshader"); v.set_shader_parameter("fisso", 3.0 + i * 7.3); v.set_shader_parameter("copre", 0.45); v.set_shader_parameter("forza", 0.92); _vampe.append(v)
+		for i in FUOCHI.size(): var v := ShaderMaterial.new(); v.shader = load("res://effetti/fuoco.gdshader"); v.set_shader_parameter("fisso", 3.0 + i * 7.3); v.set_shader_parameter("copre", 0.45); v.set_shader_parameter("forza", 0.92); v.set_shader_parameter("radice", 0.42); _vampe.append(v)
 	for q in FUOCHI:
 		var b := _osso(q[0]); var f := MeshInstance3D.new(); f.mesh = Effetti._q(); f.material_override = _vampe[_fuoco.size()]; f.position = q[1] - ossa.get_bone_rest(q[0]).origin; f.scale = Vector3.ONE * q[2]; f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; f.extra_cull_margin = 2.0; b.add_child(f); _fuoco.append(f)
 	var petto := _osso(Scheletro.CHS); _luce = OmniLight3D.new(); _luce.light_color = Color(1.0, 0.46, 0.14); _luce.light_energy = 1.0; _luce.omni_range = 2.3; _luce.position = Vector3(0, 0.25, -0.35); petto.add_child(_luce)
-	_faville = CPUParticles3D.new(); var g := QuadMesh.new(); g.size = Vector2.ONE * 0.026; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.0, 0.50, 0.14); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.vertex_color_use_as_albedo = true; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; g.material = m
+	_faville = CPUParticles3D.new(); var g := QuadMesh.new(); g.size = Vector2.ONE * 0.055; var m := StandardMaterial3D.new(); m.albedo_texture = Effetti.ALONE; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.5, 0.66, 0.18); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.vertex_color_use_as_albedo = true; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; g.material = m
 	_faville.mesh = g; _faville.amount = 16; _faville.lifetime = 1.2; _faville.lifetime_randomness = 0.5; _faville.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; _faville.emission_sphere_radius = 0.22; _faville.direction = Vector3.UP; _faville.spread = 25; _faville.gravity = Vector3(0.15, 0.9, 0); _faville.initial_velocity_min = 0.3; _faville.initial_velocity_max = 0.9
 	_faville.color_ramp = Effetti._rampa([[0.0, Color(1, 1, 1, 1)], [0.6, Color(1, 0.6, 0.4, 0.9)], [1.0, Color(0.6, 0.1, 0.05, 0)]]); _faville.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _faville.local_coords = false; _faville.position = Vector3(0, 0.2, 0); petto.add_child(_faville)
 

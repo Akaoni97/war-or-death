@@ -5,6 +5,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 uniform float forza = 1.0;
 uniform float copre = 0.80;   // quanto nasconde quello che ha dietro: addosso a qualcuno meno
 uniform float fisso = -1.0;   // chi si muove tiene il suo disegno; il fuoco a terra lo prende dal posto
+uniform float radice = 0.14;   // quanto sfuma alla base
 uniform float avanti = 0.0;   // metri verso chi guarda: cosi avvolge un oggetto invece di restarci dentro
 varying float largo;   // metri lungo la fila
 varying float seme;
@@ -22,7 +23,7 @@ void fragment() {
 	float cima = (0.23 + 0.77 * smoothstep(0.30, 0.86, n(vec2(x, t * 1.1)) * 0.72 + n(vec2(x * 2.1 + 7.0, t * 2.3)) * 0.28)) * lati;   // quanto e alta la lingua, qui e adesso
 	float r = n(vec2(x * 1.3, y * 3.6 - t * 2.9)) * 0.62 + n(vec2(x * 3.1, y * 7.4 - t * 4.6)) * 0.38;                                  // e quanto e strappata
 	float dentro = (cima * (0.40 + r * 1.10) - y) / max(cima, 0.10);
-	float piede = smoothstep(0.0, 0.14, y - 0.07 * q * q - 0.05 * r);                                                                  // alla base sfuma, tonda: niente taglio dritto
+	float piede = smoothstep(0.0, radice, y - 0.5 * radice * q * q - 0.05 * r);                                                                  // alla base sfuma, tonda: niente taglio dritto
 	float f = smoothstep(0.0, 0.34, dentro) * piede * smoothstep(1.0, 0.86, y); float caldo = clamp(dentro * 0.85 + (r - 0.5) * 0.7, 0.0, 1.0) * mix(0.55, 1.0, piede);
 	vec3 c = mix(vec3(0.40, 0.018, 0.002), vec3(0.95, 0.165, 0.006), smoothstep(0.02, 0.38, caldo)); c = mix(c, vec3(1.20, 0.47, 0.050), smoothstep(0.42, 0.95, caldo));
 	vec2 g = vec2(largo * 13.0 + sin(y * 5.0 + t) * 0.8, y * 6.0 - t * 1.4 + seme); vec2 k = fract(g) - 0.5;                              // e qualche favilla che scappa
