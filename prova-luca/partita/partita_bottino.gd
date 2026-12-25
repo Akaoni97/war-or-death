@@ -2,6 +2,7 @@ extends "res://partita/partita_ondate.gd"
 ## Il bottino con un senso nella SOPRAVVIVENZA ZOMBIE (Luca, 25/12/2026), la schermata: casse militari, scaffale dei farmaci, equipaggiamento delle armi a sinistra.
 ## Regole: BattagliaBottino, numeri: Bottino. La cassa: CassaMilitare. Il riquadro: ArmiZombie.
 
+const SIMBOLI := {Bottino.FARMACIA: Punti.INFERMERIA, Bottino.MILITARE: Punti.ARMERIA, Bottino.VESTIARIO: Punti.VESTIARIO}   # gli stessi del DeathMatch
 var rastrelliera := ArmiZombie.new()
 
 
@@ -43,6 +44,7 @@ func _trovato(e: Dictionary, p: Pedina, seen: bool) -> void:
 	await super(e, p, seen)
 	if g != game: return
 	if not fuoco: rastrelliera.lampo(2)
+	elif Arsenale.nome_roster(e.quale) == Punti.ORO: rastrelliera.lampo(-1); _avvisa("GAZZA, la pistola d'oro del capo. Nel cassetto chiuso a chiave, che novità")
 	elif Arsenale.nome_roster(e.quale) == _bo().pistole[e.unit]: rastrelliera.lampo(-1)
 	else:
 		for i in _bo().armi[e.unit].size(): if _bo().armi[e.unit][i].quale == e.quale: rastrelliera.lampo(i)
@@ -84,24 +86,31 @@ func _spiega_arma(posto_: int) -> void:
 
 func _refresh() -> void:
 	super(); if _bo() == null: return
+	for c in segni: if SIMBOLI.has(_bo().posti.get(c, "")): segni[c].material_override = PuntiVista.anello(SIMBOLI[_bo().posti[c]])
 	rastrelliera.mostra(_bo(), selected if selected >= 0 and selected < Battle.IN_SQUADRA else -1); rastrelliera.visible = rastrelliera.visible and zaino.visible
 
 
 ## Da lontano si capisce gia cosa vale la strada: croce verde i farmaci, un caricatore le casse militari.
 func _segno_posto(tipo: String, s: Vector2) -> void:
-	match tipo:
-		Bottino.FARMACIA: over.draw_circle(s, 9.0, Color(0, 0, 0, 0.7), true, -1, true); over.draw_rect(Rect2(s - Vector2(2, 6), Vector2(4, 12)), VERDE); over.draw_rect(Rect2(s - Vector2(6, 2), Vector2(12, 4)), VERDE)
-		Bottino.MILITARE: over.draw_circle(s, 11.0, Color(0, 0, 0, 0.7), true, -1, true); for k in 3: _colpo(over, s + Vector2(-6 + k * 6, 1))
-		_: super(tipo, s)
+	if SIMBOLI.has(tipo): _simbolo(SIMBOLI[tipo], s)
+	else: super(tipo, s)
+
+
+## Gli stessi simboli del DeathMatch (carte/punti.gd).
+func _simbolo(genere: String, s: Vector2) -> void:
+	if not over.get_rect().grow(20).has_point(s): return
+	var c := Punti.colore(genere); over.draw_circle(s, 13.0, Color(0.03, 0.04, 0.05, 0.88), true, -1, true); over.draw_circle(s, 13.0, c, false, 1.5, true); Punti.disegna(over, genere, s, 7.8, c)
 
 
 func _indizio(posto_: String) -> String:
 	match posto_:
 		Bottino.MILITARE: return "c'è un'arma, adatta a chi la apre"
 		Bottino.FARMACIA: return "bende, disinfettante, stecche o un kit medico. Mai vuoto"
+		Bottino.VESTIARIO: return "sempre un giubbotto antiproiettile: para i morsi"
+		Bottino.CAPO: return "un cassetto è chiuso a chiave. Chissà perché"
 	return super(posto_)
 
 
 func _regole() -> Array:
 	var r := super(); r[3] = ["Partite con la pistola, che non finisce mai i colpi. Le armi stanno nelle casse militari, basse e verdi: finiscono nell'equipaggiamento a sinistra, e imbracciarle costa %s (clic, o N)." % _costo(), 17, OTTONE]
-	r.insert(4, ["Il posto dice cosa c'è dentro: farmaci sotto la croce verde, ferri nei furgoni, colpi nelle casse di legno, da mangiare ai banchi. Si fruga con C.", 17, VERDE]); return r
+	r.insert(4, ["Il posto dice cosa c'è dentro: farmaci sotto la croce verde, ferri nei furgoni, colpi nelle casse di legno, da mangiare ai banchi, giubbotti negli armadietti. Due casse militari sono sempre allo stesso posto, le altre cambiano. Si fruga con C.", 17, VERDE]); return r

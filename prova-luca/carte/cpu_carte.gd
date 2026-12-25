@@ -29,7 +29,8 @@ func _medico(b: BattagliaCarte) -> Dictionary:
 
 ## Cerca se e gia accanto; ci va solo se non vede nemici e ci arriva con un'azione.
 func _casse(b: BattagliaCarte) -> Dictionary:
-	var calmo := b.visible_enemies(team).is_empty()
+	var calmo := b.visible_enemies(team).is_empty(); var p := CpuPunti.idea(self, b, calmo)
+	if not p.is_empty(): return p
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1 or not (calmo or u.has_shot) or u.mano.size() >= Carte.MANO_MASSIMA: continue
 		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}

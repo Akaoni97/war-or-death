@@ -29,7 +29,29 @@ def coperchio(s):
     # la fascia gialla: si riconosce dall'alto
     s.a(U(*[box((x,y+.0365,z),(.026,.0045,Z-.006),.002) for x in(-.375,.375)]),GIALLO,.6,w=.7)
     s.a(U(*[box((x,y+.044,z+dz),(w,.0025,.011),.001) for x,w,dz in((-.110,.052,-.045),(.005,.045,-.045),(.110,.040,-.045),(-.080,.082,.005),(.075,.055,.005))],*[box((0,y+.044,z+.055),(.150,.0025,.004),.001)]),CHIARO,.8,h=.005)
-P={'cassa_militare':(cassa,3400),'cassa_militare_coperchio':(coperchio,2000)}
+BIANCO=(.86,.87,.83);VERDE=(.05,.52,.20)
+def pronto_soccorso(s):   # la cassetta dei PUNTI STRATEGICI (carte/punti.gd): sta sopra un mobile, croce verde davanti e sul coperchio
+    croce=lambda c,l,g,su: U(*[box(c,(a,.006,b) if su else (a,b,.006),.003) for a,b in((l,g),(g,l))])
+    s.a(box((0,.085,0),(.200,.080,.130),.026),BIANCO,.42,w=.55)
+    s.a(U(box((0,.122,0),(.2035,.0045,.1335),.004),*[box((x,.010,z),(.026,.010,.020),.006) for x in(-.14,.14) for z in(-.08,.08)]),DARK,.8)
+    s.a(U(croce((0,.166,.012),.066,.024,True),croce((0,.066,.131),.044,.016,False)),VERDE,.5,w=.4)
+    s.a(U(cap((-.062,.166,-.092),(-.050,.200,-.092),.009),cap((.062,.166,-.092),(.050,.200,-.092),.009),cap((-.050,.200,-.092),(.050,.200,-.092),.011),k=.006),DARK,.7)
+    s.a(U(*[box((x,.118,.137),(.020,.024,.006),.004) for x in(-.125,.125)]),STEEL,.35,.85,w=1.)
+LAMIERA=(.36,.47,.56);BUIO=(.07,.08,.09);KEVLAR=(.24,.28,.17);TASCHE=(.36,.38,.24)
+def armadietti(s):   # il vestiario: due armadietti di lamiera, uno spalancato col giubbotto appeso. Le ante guardano +z
+    h,z=.66,.20
+    s.a(cut(box((0,h+.03,0),(.43,h,z),.012),box((-.215,h+.03,.05),(.185,h-.035,z),.006),box((.215,h+.03,z+.012),(.186,h-.030,.022),.004)),LAMIERA,.55,.10,w=.95)
+    s.a(box((-.215,h+.03,-.125),(.184,h-.036,.012),.002),BUIO,.95)
+    s.a(box((.215,h+.03,z-.004),(.180,h-.036,.012),.006),LAMIERA,.50,.10,w=1.)
+    anta=rot(0,-105,0); s.a(xf(U(box((.182,0,0),(.180,h-.036,.012),.006),box((.330,-.02,.018),(.010,.055,.012),.004)),anta,(-.398,h+.03,z)),LAMIERA,.50,.10,w=1.)
+    s.a(U(*[box((.215,y,z+.010),(.095,.006,.004),.002) for y in(1.18,1.21,1.24,.20,.23)],*[box((x,.018,q),(.03,.02,.03),.005) for x in(-.38,.38) for q in(-.15,.15)]),BUIO,.9)
+    s.a(U(box((.335,.69,z+.018),(.011,.060,.012),.004),cyl((-.390,1.17,.02),(-.040,1.17,.02),.009,.002),box((-.215,.255,.04),(.180,.007,.135),.003)),STEEL,.35,.85,w=1.)
+    # il giubbotto appeso
+    s.a(U(box((-.215,.80,.045),(.140,.180,.060),.045),*[box((-.215+v*.085,1.03,.040),(.030,.100,.045),.022) for v in(1,-1)],k=.03),KEVLAR,.92,h=.008,w=.3)
+    s.a(U(*[box((-.215+x,.72,.108),(.036,.052,.020),.010) for x in(-.085,0,.085)],box((-.215,.885,.104),(.115,.034,.012),.006)),TASCHE,.9,h=.006,w=.3)
+    s.a(U(ell((-.215,.330,.05),(.105,.085,.120))),TASCHE,.7,w=.6)       # un elmetto sul ripiano basso
+    s.a(box((.215,1.37,.0),(.150,.035,.130),.012),(.36,.27,.16),.9,w=.5)  # uno scatolone sopra
+P={'armadietti':(armadietti,4200),'pronto_soccorso':(pronto_soccorso,2200),'cassa_militare':(cassa,3400),'cassa_militare_coperchio':(coperchio,2000)}
 if __name__=='__main__':
     for n,(f,t) in P.items():
         if len(sys.argv)>1 and n not in sys.argv[1:]: continue

@@ -10,8 +10,8 @@ func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
 	for d in Board.DIRS: if b.board.is_walkable(c + d) and b._accanto(c + d, c): u.cell = c + d; break
 	u.ap = 2; g.pieces[u.id].cell = u.cell; g.pieces[u.id].position = Mappa.at(u.cell)
 ## Rifa la partita con l'operatore 1 accanto alla cassa.
-func pronti(c: Vector2i) -> BattagliaCarte:
-	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; b.trovabili.clear(); var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
+func pronti(c: Vector2i) -> BattagliaCarte:   # casse miste: i punti strategici li prova prova_punti_scena.gd
+	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; (b as BattagliaPunti).punti = {}; b.trovabili.clear(); var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0
 	for f in ["mappa", "mappa_supermercato", "mappa_uffici", "mappa_favela", "mappa_trincee", "mappa_ospedale"]:

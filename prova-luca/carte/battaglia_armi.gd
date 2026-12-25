@@ -36,7 +36,11 @@ func armi_per(u: UnitaCarte) -> Array[String]:
 func _dentro(u: UnitaCarte, to: Vector2i) -> Array[Dictionary]:
 	var v := armi_per(u)
 	if v.is_empty() or _dado.randi_range(1, 100) > TROVA: return super(u, to)
-	var quale := v[_dado.randi_range(0, v.size() - 1)]; var dietro := u.arma > 0
+	return _da_arma(u, v[_dado.randi_range(0, v.size() - 1)], to)
+
+
+func _da_arma(u: UnitaCarte, quale: String, to: Vector2i) -> Array[Dictionary]:
+	var dietro := u.arma > 0
 	if dietro: u.altra = quale
 	else: u.altra = u.arma_nome(); u.armamento = quale
 	return [{type = "arma_trovata", unit = u.id, quale = quale, to = to, dietro = dietro, seen_by = _chi_vede(u)}]

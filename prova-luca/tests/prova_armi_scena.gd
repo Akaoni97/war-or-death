@@ -14,12 +14,12 @@ func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
 func dadi(b: BattagliaArmi, esce: bool) -> void:
 	for s in 999: b._dado.seed = s; var v := b._dado.randi_range(1, 100) <= BattagliaArmi.TROVA; b._dado.seed = s; if v == esce: return
 func pronti(c: Vector2i, i: int, quali: Array, esce := true) -> BattagliaArmi:
-	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; var u: UnitaCarte = b.units[i]; b.trovabili.assign(quali); dadi(b, esce); u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(i); return b
+	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; var u: UnitaCarte = b.units[i]; (b as BattagliaPunti).punti = {}; b.trovabili.assign(quali); dadi(b, esce); u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(i); return b
 func addosso(i: int) -> String: return g.pieces[i].addosso.nome if g.pieces[i].addosso != null else ""
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0; await process_frame
 	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(false)
-	ok("la partita gioca con le armi nelle casse", g.battle is BattagliaArmi); ok("nelle prove si trovano tutte quelle da sbloccare, nessuna di serie", g.battle.trovabili.size() == Armeria.ARMI.keys().filter(func(n: String) -> bool: return n not in Armeria.DI_SERIE.values()).size() and g.battle.trovabili.all(func(n: String) -> bool: return n not in Armeria.DI_SERIE.values()))
+	ok("la partita gioca con le armi nelle casse", g.battle is BattagliaArmi); ok("nelle prove si trovano tutte quelle da sbloccare, nessuna di serie", g.battle.trovabili.size() == Armeria.ARMI.keys().filter(func(n: String) -> bool: return n not in Armeria.DI_SERIE.values() and not Armeria.nascosta(n)).size() and g.battle.trovabili.all(func(n: String) -> bool: return n not in Armeria.DI_SERIE.values()))
 	Carriera.attiva = true; Carriera.file = "user://prova_carriera_casse.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file)); g.start(false); ok("senza vittorie le casse danno solo carte", g.battle.trovabili.is_empty())
 	for i in 3: Carriera.vince()
 	g.start(false); ok("dopo tre vittorie: solo le quattro aperte", g.battle.trovabili == (["grillo", "calabrone", "istrice", "gheppio"] as Array[String])); Carriera.attiva = false; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file))
