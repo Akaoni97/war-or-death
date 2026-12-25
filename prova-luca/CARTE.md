@@ -188,14 +188,17 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 ## Fisica che conta (v0.73, scelte di Luca, 25/12/2026)
 
-Regole complete e cosa manca: `docs/proposta-fisica.md`. Prima parte su tre. Nella Sopravvivenza zombie non c'è.
+Regole complete e cosa manca: `docs/proposta-fisica.md`. Due parti su tre. Nella Sopravvivenza zombie non c'è.
 
 - **Colpi veri:** un tiro mancato contro chi è allo scoperto prosegue per 4 caselle, anche di guardia o in reazione. Ogni soldato sulla linea lo prende al 50%, 1 danno, compagni compresi; il primo colpito lo ferma. Barili: scoppiano. Ripari che si rompono: contano un attacco dei 3. Quadri elettrici: si staccano. Muri, cemento, sacchi e terra lo fermano.
 - **Rimbalzo:** su container, veicoli, server, frigoriferi e generatore rimbalza una volta sola, ad angolo uguale, per altre 3 caselle.
 - **Materiali:** scatoloni, divani e fioriere nascondono ma non riparano.
 - **Onda d'urto:** granate e barili spingono di 1 casella chi resta vivo nel 3x3, tranne chi sta al centro. Chi si sposta perde guardia e reazione. Contro muro o riparo 1 danno in più; contro un altro soldato 1 a testa e nessuno si sposta; giù di un piano 2. Trappole e fuoco scattano. Al bordo della mappa o del burrone ci si ferma.
+- **Crolli (v0.77):** scaffali, librerie, armadi e scaffali dei farmaci, schedari, distributori, server, mattoni, bancarelle, fari e lampioni, quando si rompono, cadono lontano da chi ha dato l'ultimo colpo; quelli lunghi sempre di fianco. Prendono 1 casella, il lampione 2. Chi c'è sotto prende 2 danni (lo scudo assorbe, il giubbotto no), perde guardia e reazione e finisce nella casella libera più vicina. La base si libera; dove cadono resta un mucchio che ripara, chiude il passo e regge 3 attacchi. Se taglierebbe in due la mappa, o seppellirebbe l'arma speciale, ci si cammina sopra. Trappole e telecamere lì sotto sono perse. Contro un muro, il cemento o un salto di un piano si sbriciolano sul posto. Numeri in `carte/crolli.gd`.
+- **Domino:** se tocca un'altra cosa alta, cade anche quella dalla stessa parte, tranne quelle lunghe prese di testa.
+- **Corsie del Supermercato:** ora sono 18 pezzi da due caselle che si rompono come gli altri ripari e cadono. Tra una e l'altra ci sono 3 caselle: con la caduta di 1 non si toccano mai.
 - **Si vede prima:** puntando un nemico si disegna la linea oltre di lui con chi rischia; con una granata o un barile, le frecce. Contano solo i nemici in vista.
-- **Il computer** cerca la spinta contro il muro ed evita di spingere i suoi.
+- **Il computer** cerca la spinta contro il muro ed evita di spingere i suoi. Finisce a colpi un riparo che sta per cadere su un nemico, mette in conto i crolli quando lancia, e non si ferma dietro a qualcosa che sta per cadergli addosso.
 
 ## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
 

@@ -51,7 +51,7 @@ func _schermo() -> void:
 	var det: DettagliSupermercato = g.map.find_children("*", "DettagliSupermercato", true, false)[0]; var vissuti: MeshInstance3D = det.get_node("DettagliVissuti")
 	ok("standard Magazzino: insegne, neon, listelli e stanze in un solo mesh (%d pezzi)" % det.pezzi_vissuti, det.pezzi_vissuti > 350 and vissuti.mesh.get_faces().size() > 4000 and vissuti.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	var d: Danni = g.effetti.danni; var celle := {}; for c in b.rompibili: celle[b.rompibili[c].celle[0]] = true
-	ok("ogni riparo rompibile ha il suo modello (%d)" % celle.size(), d.ripari.size() == celle.size())
+	ok("ogni riparo rompibile ha il suo modello, corsie comprese (%d)" % d.ripari.size(), d.ripari.size() == celle.size() + 18)
 	ok("ognuno ha il suo nome e il suo suono", b.rompibili.values().all(func(x: Dictionary) -> bool: return g.RIPARI.has(x.nome) and SuoniMateriali.CEDE.has(x.nome)))
 	var o := d.ostacolo(Vector3(8.5, 0.6, 7.5), Vector3(8.5, 0.6, 9.8)); ok("i colpi si fermano sulla corsia", not o.is_empty() and o.nome.begins_with("p_corsia") and absf(o.pos.z - 9.0) < 0.3)
 	var frutta: MeshInstance3D; for n in d.ripari: if d.ripari[n].nome == "p_frutta_m": frutta = n

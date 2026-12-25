@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.77 - 25/12/2026 - Crolli
+
+- **Le cose alte cadono**: scaffali, librerie, armadi, server, fari e lampioni si ribaltano lontano da chi spara. Chi ci si nasconde dietro prende 2 danni.
+- **Al Supermercato cadono anche le corsie**: 3 attacchi, o una granata.
+- **Domino**: se ne toccano un'altra, va giù anche quella.
+- **Resta un mucchio** che ripara e chiude il passo.
+- **Si vede prima** dove cade e su chi.
+
 ## v0.76 - 25/12/2026 - Il colpo decisivo segue il corpo
 
 - **Colpo decisivo**: i colpi grossi buttano indietro anche di un metro. Ora la camera segue il corpo fino a terra: prima usciva dal quadro.
