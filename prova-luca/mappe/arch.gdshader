@@ -13,7 +13,9 @@ float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 
 	return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/magazzino.gdshaderinc"
 void fragment() {
+	vec3 pendio=vec3(0.0);
 	vec3 c; float r = 0.85; float m = 0.0; vec3 em = vec3(0.0);
 	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
 	if (is_wall) {
@@ -34,6 +36,7 @@ void fragment() {
 			}
 			c *= 0.55 + 0.45 * smoothstep(0.0, 0.35, p.y);
 		}
+		if (deposito) muratura_mag(c,r,pendio,wp,wn);
 	} else {
 		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 + 0.5);
 		float n = fbm(p * 1.3); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y);
@@ -42,7 +45,8 @@ void fragment() {
 			c = vec3(0.075, 0.078, 0.082) * (0.6 + 0.8 * n) * (0.75 + 0.5 * g2);
 			float ck = abs(fbm(p * 0.9 + 5.0) - 0.5); c *= 0.55 + 0.45 * smoothstep(0.0, 0.012, ck);
 			float pud = smoothstep(0.60, 0.68, fbm(p * 0.55 + 21.0)); r = mix(0.9, 0.06, pud); c = mix(c, c * 0.45, pud);
-			if (p.x > 0.9 && p.x < 5.9 && p.y > 4.9 && p.y < 11.6) { float l = step(abs(fract((p.y - 5.0) / 3.2) * 3.2 - 0.05), 0.035); c = mix(c, vec3(0.42, 0.41, 0.36), l * step(0.42, n + 0.25 * g2)); }
+			if (!deposito && p.x > 0.9 && p.x < 5.9 && p.y > 4.9 && p.y < 11.6) { float l = step(abs(fract((p.y - 5.0) / 3.2) * 3.2 - 0.05), 0.035); c = mix(c, vec3(0.42, 0.41, 0.36), l * step(0.42, n + 0.25 * g2)); }
+		} else if (zone == 1 && deposito) { c=vec3(0.0);
 		} else if (zone == 1) {
 			c = vec3(0.25, 0.245, 0.235) * (0.55 + 0.8 * n) * (0.88 + 0.24 * g2); r = 0.45 + 0.4 * n;
 			c *= 1.0 - 0.6 * smoothstep(0.60, 0.72, fbm(p * 0.8 + 50.0));
@@ -57,6 +61,7 @@ void fragment() {
 		} else if (zone == 6) { c = vec3(0.20, 0.205, 0.21) * (0.6 + 0.7 * n) * (0.88 + 0.24 * g2); r = 0.8;
 			vec2 sl = abs(fract(p - 0.5) - 0.5); c *= 0.72 + 0.28 * smoothstep(0.0, 0.035, 0.5 - max(sl.x, sl.y));
 		} else { vec2 t = abs(fract(p * 2.0) - 0.5); c = vec3(0.24, 0.26, 0.28) * (0.8 + 0.3 * n) * (0.4 + 0.6 * step(max(t.x, t.y), 0.475)); r = 0.35; m = 0.4; }
+		if (deposito) cemento(c,r,m,pendio,p,zone,n,g2,px);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed);
 		c = mix(c, c * 0.35 + vec3(0.03), gl * 0.65 * grid);
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
@@ -67,6 +72,7 @@ void fragment() {
 			c = mix(c, c * mc * 0.9, 0.75 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
 		}
 	}
+	if (deposito) NORMAL=normalize(NORMAL-mat3(VIEW_MATRIX)*pendio);
 	// fuori dalla vista: scuro, spento e un po' freddo. In vista: piena luce.
 	seen = smoothstep(0.15, 0.85, seen);
 	vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.125, 0.145, 0.185);

@@ -84,6 +84,12 @@ func build_view() -> void:
 		var pm := PlaneMesh.new(); pm.size = Vector2(lastra, lastra); var f := MeshInstance3D.new(); f.mesh = pm; f.material_override = floor_mat; f.position = Vector3((cx + 0.5) * lastra, 0, (cy + 0.5) * lastra); add_child(f)
 	_build_walls(); _build_base()
 	var m := make_material(BLUE)
+	if nome == "Magazzino" and dimensione == SIZE:
+		var grana: Texture2D = load("res://mappe/magazzino_grana.png")
+		for superficie in [floor_mat,wall_mat,m]:
+			superficie.set_shader_parameter("deposito",true)
+			superficie.set_shader_parameter("grana",grana)
+		floor_mat.set_shader_parameter("tracce",load("res://mappe/magazzino_tracce.png"))
 	for p in _props():
 		var n := put(p[0], p[1], p[2], m)
 		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n

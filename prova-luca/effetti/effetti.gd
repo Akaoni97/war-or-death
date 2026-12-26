@@ -3,6 +3,10 @@ extends Node3D
 ## Tutto cio che esplode, fuma, brilla o vola. Solo immagini: non sa niente di regole ne di suoni.
 ## Chi lo usa decide cosa si puo vedere; qui si riceve solo un punto sulla mappa. Texture: strumenti/effetti_texture.py
 
+signal pressione(pos: Vector3, chiusura: float)
+const Fronte := preload("res://effetti/pressione.gd")
+var _fronti: Array[MeshInstance3D] = []
+
 const FUMO := preload("res://effetti/texture/fumo.png")
 const LAMPO := preload("res://effetti/texture/lampo.png")
 const ALONE := preload("res://effetti/texture/alone.png")
@@ -25,7 +29,7 @@ var _canna := {}              # ultimo sparo visto: {bocca, dir, grosso, ora}
 ## Nuova partita: via tutto.
 func pulisci() -> void:
 	for n in get_children(): n.queue_free()
-	fumo.clear(); droni.clear(); _segni.clear(); _canna = {}
+	_fronti.clear(); fumo.clear(); droni.clear(); _segni.clear(); _canna = {}
 	if danni != null: danni.pulisci()
 
 
@@ -169,14 +173,31 @@ func lancio(da: Vector3, a: Vector3, colore: Color) -> void:
 	await tw.finished; g.queue_free()
 
 
+func _fronte(pos: Vector3) -> void:
+	for i in range(_fronti.size()-1,-1,-1):
+		if not is_instance_valid(_fronti[i]): _fronti.remove_at(i)
+	if _fronti.size()>=4:
+		var vecchio: MeshInstance3D=_fronti.pop_front()
+		vecchio.hide()
+		vecchio.queue_free()
+	var muri: Array[AABB]=[]
+	if danni!=null: muri=danni._muri
+	var fronte:=Fronte.new()
+	fronte.avvia(pos,muri,FUMO)
+	add_child(fronte)
+	_fronti.append(fronte)
+	pressione.emit(pos,fronte.chiusura)
+
 func esplosione(pos: Vector3) -> void:
 	var p := pos + Vector3(0, 0.35, 0)
-	_luce(p + Vector3(0, 0.6, 0), Color(1, 0.5, 0.18), 8, 7, 0.5); _guizzo(p, ALONE, Color(1, 0.6, 0.25), 1.6, 1.2, 3.6, 0.12); _guizzo(p, LAMPO, Color(1, 0.7, 0.35), 2.5, 1.2, 3.4, 0.1)
-	_getto(p, _q(), _quadro(FUMO, false, 2.2), 20, 0.7, Vector3.UP, 85, Vector2(1.5, 4.2), Vector2(0.7, 1.4), 0, _rampa([[0.0, Color(1, 0.78, 0.35, 1)], [0.3, Color(1, 0.36, 0.07, 1)], [0.65, Color(0.3, 0.06, 0.02, 0.8)], [1.0, Color(0.05, 0.03, 0.03, 0)]]), Vector2(0.5, 1), 0.2, 6.0)
-	_getto(p, _q(), _quadro(FUMO, false), 26, 2.6, Vector3.UP, 65, Vector2(0.8, 2.8), Vector2(1.2, 2.3), -0.5, _rampa([[0.0, Color(0.12, 0.1, 0.1, 0)], [0.15, Color(0.07, 0.065, 0.065, 0.95)], [0.5, Color(0.15, 0.15, 0.165, 0.7)], [1.0, Color(0.28, 0.29, 0.33, 0)]]), Vector2(0.4, 1), 0.35, 1.8)
+	_luce(p + Vector3(0, 0.6, 0), Color(1, 0.52, 0.21), 9, 6, 0.24); _guizzo(p, ALONE, Color(1, 0.6, 0.25), 1.6, 1.2, 3.6, 0.12); _guizzo(p, LAMPO, Color(1, 0.84, 0.57), 2.75, 0.75, 3.7, 0.085)
+	_getto(p, _q(), _quadro(FUMO, false, 2.2), 20, 0.54, Vector3.UP, 73, Vector2(1.5, 4.2), Vector2(0.7, 1.4), 0, _rampa([[0.0, Color(1, 0.78, 0.35, 1)], [0.3, Color(1, 0.36, 0.07, 1)], [0.65, Color(0.3, 0.06, 0.02, 0.8)], [1.0, Color(0.05, 0.03, 0.03, 0)]]), Vector2(0.5, 1), 0.2, 6.0)
+	_getto(p, _q(), _quadro(FUMO, false), 26, 2.75, Vector3.UP, 49, Vector2(0.8, 2.8), Vector2(1.2, 2.3), -0.5, _rampa([[0.0, Color(0.12, 0.1, 0.1, 0)], [0.15, Color(0.07, 0.065, 0.065, 0.95)], [0.5, Color(0.15, 0.15, 0.165, 0.7)], [1.0, Color(0.28, 0.29, 0.33, 0)]]), Vector2(0.4, 1), 0.35, 1.8)
 	_getto(p, _cubo(Vector3.ONE * 0.07), _solido(Color(0.2, 0.2, 0.21)), 18, 0.95, Vector3.UP, 62, Vector2(2.5, 6.0), Vector2(0.4, 1.3), 10.0, null)
 	_getto(p, _cubo(Vector3(0.025, 0.025, 0.13)), Pedina.glow(Color(1, 0.6, 0.22), 3.0), 20, 0.6, Vector3.UP, 75, Vector2(3.0, 7.5), Vector2(0.5, 1.0), 9.0, null, Vector2(1, 0.1))
-	onda(pos, Color(1, 0.75, 0.45, 0.8), 2.1, 0.4); polvere(pos, 1.8); _segno(pos)
+	_fronte(pos)
+	polvere(pos, 1.25)
+	_segno(pos)
 	if danni != null: danni.scoppio(pos)
 
 

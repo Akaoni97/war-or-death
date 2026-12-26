@@ -329,3 +329,66 @@ SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui s
 ## Audio cinema, pacchetto A 26/12/2026 (v0.124)
 
 `ui_radio_hover`, `ui_radio_click`, `ui_radio_conferma`, `ui_radio_vittoria`, `ui_radio_sconfitta`, `impatto_corpo_1..2`, `caduta_corpo`, `urto_copertura`, `scivolata_detriti`, `equip_movimento_1..3`, `respiro_1..2`: derivati dai sorgenti CC0 gia creditati sopra (Kenney Impact/Interface/RPG, TinyWorlds passi, statica/vento del progetto); beep roger UI sintesi originale. Attacchi UI/impatti misurati <=6 ms.
+
+## Assestamenti ed esplosioni (BE-013R e BE-015, Codex per Nicholas, 26/12/2026)
+
+In `prova-luca/audio/assestamenti/` e `prova-luca/audio/pressione/`. Tutte **CC0 1.0**, controllate sulla pagina di ognuna il 26/12/2026. Solo tagli, dissolvenze, volume e montaggio.
+
+**Assestamenti, fonti**
+
+- Concrete Breaks Several Denoised by loganzsound - https://freesound.org/people/loganzsound/sounds/843339/
+- Wood Creak Single V9 by Rudmer_Rotteveel - https://freesound.org/people/Rudmer_Rotteveel/sounds/506664/
+- Wood panel board cracking snapping long by LampEight - https://freesound.org/people/LampEight/sounds/400645/
+- Wood Creak Single V5 by Rudmer_Rotteveel - https://freesound.org/people/Rudmer_Rotteveel/sounds/506660/
+- Breaking Wood INT.WAV by cribbler - https://freesound.org/people/cribbler/sounds/368621/
+- Wood Breaking by ominouswhoosh - https://freesound.org/people/ominouswhoosh/sounds/679776/
+- metal_pipes_collision.wav by Mihacappy - https://freesound.org/people/Mihacappy/sounds/848209/
+- Light Metal Trash Impacts by loganzsound - https://freesound.org/people/loganzsound/sounds/850720/
+- Loud Bang Crashing Metal Chunk Dropped in Metal Dumpster by qubodup - https://freesound.org/people/qubodup/sounds/859154/
+- Small Hollow Metal Cylinder Impacts by loganzsound - https://freesound.org/people/loganzsound/sounds/850724/
+- Metal Drop in Garage by loganzsound - https://freesound.org/people/loganzsound/sounds/874472/
+- glass-shattering-hit_01.ogg by C_Rogers - https://freesound.org/people/C_Rogers/sounds/203368/
+- glass_shard_bounce_2.ogg by C_Rogers - https://freesound.org/people/C_Rogers/sounds/203378/
+- glass_break_01 by loganzsound - https://freesound.org/people/loganzsound/sounds/774250/
+- moving around carboard boxes - 1 by FOSSarts - https://freesound.org/people/FOSSarts/sounds/761723/
+- moving around carboard boxes - 2 by FOSSarts - https://freesound.org/people/FOSSarts/sounds/761724/
+- ripping a empty very thin carboard box by hand - 1 by FOSSarts - https://freesound.org/people/FOSSarts/sounds/761728/
+
+**Assestamenti, montaggi** (secondi della registrazione)
+
+- `muro_0.mp3`: 843339 (3.14–4.06 s, ingresso 0 s, 0 dB rel.) + 843339 (1.31–1.88 s, ingresso 0.41 s, -6 dB rel.) + 843339 (0.05–0.6 s, ingresso 0.77 s, -11 dB rel.)
+- `muro_1.mp3`: 843339 (6–6.98 s, ingresso 0 s, 0 dB rel.) + 843339 (0.06–0.65 s, ingresso 0.49 s, -8 dB rel.) + 843339 (1.3–1.96 s, ingresso 0.81 s, -11 dB rel.)
+- `muro_2.mp3`: 843339 (0.07–0.61 s, ingresso 0 s, -6 dB rel.) + 843339 (6.05–7.05 s, ingresso 0.21 s, 0 dB rel.) + 843339 (3.16–4.08 s, ingresso 0.67 s, -9 dB rel.)
+- `legno_0.mp3`: 506664 (0–0.83 s, ingresso 0 s, -5 dB rel.) + 400645 (2.18–3.19 s, ingresso 0.46 s, 0 dB rel.)
+- `legno_1.mp3`: 506660 (0–0.88 s, ingresso 0 s, -6 dB rel.) + 368621 (0.91–1.91 s, ingresso 0.54 s, 0 dB rel.)
+- `legno_2.mp3`: 400645 (0.4–1.95 s, ingresso 0 s, -5 dB rel.) + 679776 (1.77–2.5 s, ingresso 0.71 s, 0 dB rel.)
+- `metallo_0.mp3`: 848209 (2.9–4.45 s, ingresso 0 s, 0 dB rel.) + 850720 (2.3–3.08 s, ingresso 0.68 s, -8 dB rel.)
+- `metallo_1.mp3`: 859154 (0–1.54 s, ingresso 0 s, 0 dB rel.) + 850724 (1.11–1.87 s, ingresso 0.49 s, -10 dB rel.)
+- `metallo_2.mp3`: 874472 (0–2.86 s, ingresso 0 s, 0 dB rel.)
+- `vetro_0.mp3`: 203368 (0–0.83 s, ingresso 0 s, 0 dB rel.) + 203378 (0–0.57 s, ingresso 0.32 s, -5 dB rel.) + 774250 (0–0.24 s, ingresso 0.89 s, -12 dB rel.)
+- `vetro_1.mp3`: 774250 (0–0.24 s, ingresso 0 s, -2 dB rel.) + 203368 (0.16–0.79 s, ingresso 0.07 s, -5 dB rel.) + 203378 (0–0.57 s, ingresso 0.59 s, -9 dB rel.)
+- `vetro_2.mp3`: 203368 (0–0.72 s, ingresso 0 s, 0 dB rel.) + 774250 (0–0.24 s, ingresso 0.39 s, -7 dB rel.) + 203378 (0–0.57 s, ingresso 0.72 s, -12 dB rel.)
+- `cartone_0.mp3`: 761723 (0–1.97 s, ingresso 0 s, 0 dB rel.)
+- `cartone_1.mp3`: 761724 (0.51–1.83 s, ingresso 0 s, 0 dB rel.)
+- `cartone_2.mp3`: 761728 (2.4–3.35 s, ingresso 0 s, -4 dB rel.) + 761724 (3.91–4.79 s, ingresso 0.51 s, 0 dB rel.)
+
+**Boati, fonti**
+
+- Big dynamite explosion in an open mine (Chile) by felix.blume - https://freesound.org/people/felix.blume/sounds/475780/
+- Gravel Stone Dirt Debris Falling Small 1 12 by Sheyvan - https://freesound.org/people/Sheyvan/sounds/569745/
+- S10-20 Heavy stone falling onto stone.wav by craigsmith - https://freesound.org/people/craigsmith/sounds/675741/
+- Explosion with debris - authentic. 4kg TNT by sidohzen - https://freesound.org/people/sidohzen/sounds/165808/
+- Gravel Stone Dirt Debris Falling Small 1 13 by Sheyvan - https://freesound.org/people/Sheyvan/sounds/569746/
+- merrimack-st-demolition.aif by alienistcog - https://freesound.org/people/alienistcog/sounds/125937/
+- Loud Bang Crashing Metal Chunk Dropped in Metal Dumpster by qubodup - https://freesound.org/people/qubodup/sounds/859154/
+- Light Metal Trash Impacts by loganzsound - https://freesound.org/people/loganzsound/sounds/850720/
+- metal_pipes_collision.wav by Mihacappy - https://freesound.org/people/Mihacappy/sounds/848209/
+
+**Boati, montaggi** (secondi della registrazione)
+
+- `aperto_0.mp3`: 475780 (0.03–2.77 s, ingresso 0 s, 0 dB rel.) + 569745 (0.17–1.81 s, ingresso 0.42 s, -9 dB rel.) + 675741 (0.16–0.94 s, ingresso 0.33 s, -6 dB rel.)
+- `aperto_1.mp3`: 165808 (2.08–4.87 s, ingresso 0 s, 0 dB rel.) + 569746 (0.56–2.81 s, ingresso 0.29 s, -10 dB rel.)
+- `aperto_2.mp3`: 125937 (9.98–12.76 s, ingresso 0 s, 0 dB rel.) + 675741 (2.53–3.54 s, ingresso 0.48 s, -7 dB rel.) + 569745 (1–2.89 s, ingresso 0.41 s, -11 dB rel.)
+- `chiuso_0.mp3`: 165808 (2.09–3.9 s, ingresso 0 s, 0 dB rel.) + 859154 (0.01–1.19 s, ingresso 0.13 s, -6 dB rel.) + 569746 (0.42–2.62 s, ingresso 0.31 s, -7 dB rel.)
+- `chiuso_1.mp3`: 125937 (10–12.31 s, ingresso 0 s, 0 dB rel.) + 675741 (5.48–6.38 s, ingresso 0.22 s, -4 dB rel.) + 850720 (2.3–3.25 s, ingresso 0.84 s, -10 dB rel.)
+- `chiuso_2.mp3`: 475780 (0.09–2.12 s, ingresso 0 s, 0 dB rel.) + 848209 (2.95–4.15 s, ingresso 0.22 s, -6 dB rel.) + 569745 (0.4–2.56 s, ingresso 0.44 s, -9 dB rel.)

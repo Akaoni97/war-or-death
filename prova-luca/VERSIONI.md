@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.133 - 26/12/2026 - Esplosioni, crolli e Magazzino vissuto
+
+- **Esplosioni**: l'onda di polvere si ferma contro i muri e gira intorno. Il boato cambia fra aperto e chiuso.
+- **Crolli**: dopo la rottura si sentono i calcinacci, il legno che scricchiola, le lamiere, i vetri. Registrazioni vere, solo se la zona la vedi.
+- **Magazzino**: cemento con crepe e usura, mattoni in rilievo, muri con le colature, posti 01 e 02 nel piazzale.
+- Regole, ripari e numeri sono gli stessi.
+
 ## v0.132 - 26/12/2026 - Il Presidio sotto la pioggia
 
 - **Il Presidio adesso è una notte di pioggia**: asfalto bagnato, pozzanghere che specchiano le luci, lampi e tuoni lontani.
