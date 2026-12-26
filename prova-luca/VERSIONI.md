@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.100 - 26/12/2026 - Come si gioca, Opzioni e Crediti in 3D
+## v0.101 - 26/12/2026 - Come si gioca, Opzioni e Crediti in 3D
 
 - **Come si gioca** è un manuale da campo: cinque capitoli, i soldati in foto, i tasti in ordine.
 - **Opzioni** è una console: cursori e levette veri, con le spie che si muovono a tempo di musica.
