@@ -25,10 +25,10 @@ func _farmaci() -> void:
 	var u := b.units[0] as UnitaCarte; u.cell = posti[0] + Vector2i(0, -2); ok("ci si mette davanti", posti[0] not in b.casse_vicine(u)); u.cell = posti[0]; ok("e si fruga", posti[0] in b.casse_vicine(u))
 	var visti := {}
 	for i in 200:
-		u.mano.clear(); for x in b.living(0): b.bende[x.id] = 0; b.disinfettanti[x.id] = 0; b.stecche[x.id] = 0   # a tasche piene uscirebbero colpi
+		u.mano.clear(); for x in b.living(0): b.bende[x.id] = 0; b.antidoti[x.id] = 0; b.stecche[x.id] = 0   # a tasche piene uscirebbero colpi
 		var ev := fruga(b, posti[0]); if not di(ev, "drew").is_empty(): visti[di(ev, "drew")[0].id] = true
 		for e in di(ev, "found_item"): visti[e.cosa] = true
-	ok("solo roba medica, e mai vuoto: %s" % [visti.keys()], visti.size() == 6 and visti.has(Carte.Id.KIT) and visti.has(Carte.Id.PASTIGLIE) and visti.has(Carte.Id.CHIRURGICO) and visti.has("benda") and visti.has("disinfettante") and visti.has("stecca"))
+	ok("solo roba medica, e mai vuoto: %s" % [visti.keys()], visti.size() == 5 and visti.has(Carte.Id.KIT) and visti.has(Carte.Id.PASTIGLIE) and visti.has(Carte.Id.CHIRURGICO) and visti.has("benda") and visti.has("stecca"))
 	u.mano.assign([0, 1, 2]); var piene := true
 	for i in 40: piene = piene and di(fruga(b, posti[0]), "drew").is_empty() and u.mano.size() == 3
 	ok("con le mani piene niente kit", piene); ok("le probabilita fanno 100", [Bottino.FARMACI, Bottino.CIBO, Bottino.ATTREZZI].all(func(t: Dictionary) -> bool: return t.values().reduce(func(x: int, y: int) -> int: return x + y) == 100)); _posti(b, u)

@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.140 - 26/12/2026 - L'antidoto per i morsi
+
+- **La febbre di un morso non passa più da sola**: un'azione in meno per sempre, finché non si prende l'**antidoto**. Un'azione, su di sé o su chi è accanto, e i morsi spariscono tutti.
+- **Gli antidoti sono contati**: uno ce l'ha il Medico dall'inizio, gli altri sono nascosti nella mappa. 1 o 2 dove di roba medica ce n'è poca, 2 o 3 dove ce n'è tanta. Il primo è sempre tra i farmaci.
+- **Se lo inietta chiunque lo abbia**, non solo il Medico, e sta in una tasca a parte: non toglie posto ad armi e gadget. Se il Medico muore per un morso si rialza con l'antidoto addosso: per riaverlo bisogna abbatterlo e frugarlo.
+- Prima della febbre bastano ancora il Medico che fascia o un kit: sul ritratto e nello zaino si legge fra quanti turni sale.
+- Il disinfettante non c'è più: lo sostituisce l'antidoto.
+- Per giocare online serve la stessa versione.
+
 ## v0.139 - 26/12/2026 - In due, il quinto passa di mano
 
 - **Chi perde per primo un operatore prende quello del computer**, e lo comanda lui fino alla fine. Una scritta lo dice e il nome cambia sul ritratto.

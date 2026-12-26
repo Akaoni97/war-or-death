@@ -124,7 +124,7 @@ func _zombie() -> void:
 	ok("anche quelli delle altre mappe", Zombie.POSTI.keys().all(func(p: String) -> bool: return Bottino.GENERI.has(p) or p in [Ondate.CASSA, "corpo"]))
 	b.giubbotti[0] = Ondate.Giubbotto.PESANTE; u.scudo = 1; b.lame[0] = {}; gioca(b, I.NASTRO); ok("il nastro rattoppa il giubbotto: %d" % u.scudo, u.scudo == 4)
 	b.lame[0] = {quale = Arsenale.Arma.MAZZA, dura = 2}; u.ap = 2; gioca(b, I.NASTRO); ok("e il ferro", b.lame[0].dura == 8)
-	b.ferite[0] = {Ferite.Parte.BUSTO: {tipo = Ferite.Tipo.MORSO, da = 1, chiusa = false}}
+	b.ferite[0] = {Ferite.Parte.BUSTO: {tipo = Ferite.Tipo.MORSO, da = 1, chiusa = false, febbre = false}}
 	u.hp = 2; u.ap = 2; gioca(b, I.PASTIGLIE); ok("gli antidolorifici non chiudono un morso", u.hp == 3 and not b.ferite[0].is_empty()); gioca(b, I.CHIRURGICO); ok("il kit chirurgico si", u.hp == mini(u.max_hp, 6) and not b.ferite[0].values().any(func(f: Dictionary) -> bool: return f.tipo == Ferite.Tipo.MORSO and not f.get("chiusa", false)))
 	var fuoco := Arsenale.dal_roster("volpe"); b.armi[0] = [{quale = fuoco, colpi = 5}]; b.fianco[0] = b.armi[0][0]; b.seconda[0] = true; b._impugna(u); var g := b.gittata(u); u.ap = 2; gioca(b, I.CANNA_LUNGA); ok("la Canna lunga vale anche con un'arma trovata: %d, %d" % [g, b.gittata(u)], b.gittata(u) == g + 3 and b.in_uso(u).gittata == g + 3)
 	m.free()

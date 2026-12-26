@@ -38,7 +38,7 @@ const STORDITO_MIRA := -15     # dopo lo schianto perde un turno, e chi gli spar
 # --- finto morto
 const FINTO_VITA := 2          # con quanta vita si alza
 const FINTO_PRESA := 1         # danno a chi lo fruga, piu il morso alle gambe e il turno finito
-const FINTO_TASCHE := {colpi = 4, benda = 1, disinfettante = 0, stecca = 0}   # addosso a chi lo scopre prima col coltello: la roba di chi c'e cascato
+const FINTO_TASCHE := {colpi = 4, benda = 1, stecca = 0}   # addosso a chi lo scopre prima col coltello: la roba di chi c'e cascato
 # --- bruciato
 const CONSUMA := 1             # vita che perde a ogni suo turno
 const SCIA := 2                # turni di squadra che brucia dove passa: tutto il vostro prossimo turno
@@ -59,7 +59,7 @@ const TOSSE_ALLARME := 1
 # --- boss: uno prima, uno dopo, in ordine a caso
 const BOSS: Array[Zombie.Tipo] = [Zombie.Tipo.MACELLAIO, Zombie.Tipo.VEDOVA]
 const BOSS_ROUND: Array[int] = [6, 12]
-const BOSS_TASCHE := {colpi = 3, benda = 1, disinfettante = 1, stecca = 0}   # piu un'arma, sempre
+const BOSS_TASCHE := {colpi = 3, benda = 1, stecca = 0}   # piu un'arma, sempre
 ## Nell'orda, su cento: corridori che sono cani, vaganti che sono altro (uno di questi, a caso).
 const ORDA_CANI := 50
 const ORDA_ALTRI := 45

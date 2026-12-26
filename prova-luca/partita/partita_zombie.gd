@@ -17,7 +17,7 @@ const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit
 	"sbloccata", "progetto", "usa_difesa", "crollo", "fiammata", "bomba", "riparate", "scorte_finite"]   # li mostra partita_difendi.gd (Difendi o Muori)
 const SENZA_FINE := 99        # la pistola delle orde non finisce mai i colpi
 const A_PIEDI := ["step", "spotted", "lost", "noise", "trail"]      # una mossa fatta solo di questi si vede insieme alle altre
-const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "disinfettante", "una stecca", "qualcosa da mettersi", "un'arma"]
+const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "una stecca", "qualcosa da mettersi", "un'arma"]
 var fruga_btn := Button.new()  # c'e solo quando serve
 var passa := false             # sceglie a chi passare i colpi
 var regole := FoglioRegole.new()
@@ -496,7 +496,7 @@ func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Dappertutto: colpi, 
 func _v_rumore() -> Array: return ["rumore", "RUMORE", "", "Ogni sparo chiama i morti vicini e riempie l'allarme. Pieno: arriva l'orda. Il coltello è muto.", SIRENA]
 func _v_morti() -> Array: return ["teschio", "I MORTI", "", "Sono viola e non tutti uguali: lo stemma accanto al nome dice chi è. Guardate bene i cadaveri: qualcuno respira.", MARCIO]
 func _v_vetrine() -> Array: return ["vetro", "VETRINE", "Z X", "X le rompe, ancora X toglie le schegge, Z scavalca. Di fretta ci si taglia. E da lì entrano anche loro.", Color(0.62, 0.90, 0.96)]
-func _v_ferite() -> Array: return ["morso", "FERITE", "", "Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca. Chi cade per un morso si rialza dopo %d turni, contro di voi." % Zombie.RIALZA, ROSSO]
+func _v_ferite() -> Array: return ["morso", "FERITE", "", "Taglio: benda. Morso: benda, e il Medico o un kit entro %d turni. Poi sale la febbre e serve l'antidoto. Osso rotto: stecca. Chi cade per un morso si rialza dopo %d turni, contro di voi." % [Ferite.FEBBRE_DOPO, Zombie.RIALZA], ROSSO]
 
 
 func _chiave_regole() -> String: return "foglio_zombie"   # chi le ha gia lette non le rivede

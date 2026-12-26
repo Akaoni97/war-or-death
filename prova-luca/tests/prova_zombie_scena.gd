@@ -32,7 +32,7 @@ func _run() -> void:
 	b.posti[u.cell] = "scaffale"; b.casse[u.cell] = true; g._refresh(); ok("c'e il tasto FRUGA", g.fruga_btn.visible); await tasto(KEY_C); ok("C fruga: un'azione, e il posto resta vuoto", u.ap == 1 and not b.casse[u.cell] and g.conti.frugati == 1 and uguali())
 	# passare i colpi con F
 	for x: UnitaCarte in b.living(0): if x.id > 1: x.cell = Vector2i(x.id, 0); g.pieces[x.id].cell = x.cell
-	b.bende[1] = 0; b.disinfettanti[1] = 0; b.stecche[1] = 0   # con altro in tasca F fa scegliere
+	b.bende[1] = 0; b.antidoti[1] = 0; b.stecche[1] = 0   # con altro in tasca F fa scegliere
 	b._refresh_sight(); g._refresh(); var miei: int = b.colpi[1]; var suoi: int = b.colpi[0]; u.ap = 2; g._refresh(); await tasto(KEY_F)
 	ok("F passa due colpi al compagno accanto", b.colpi[1] == miei - Zombie.COLPI_PASSATI and b.colpi[0] == suoi + Zombie.COLPI_PASSATI and u.ap == 1)
 	# bende: si trovano, si mettono con B a se stessi e col clic al compagno
@@ -50,8 +50,8 @@ func _run() -> void:
 	b.fianco[1] = {quale = Arsenale.Arma.POMPA, colpi = 4}; b.lame[1] = {quale = Arsenale.Arma.ASCIA, dura = 2}; g._refresh(); ok("c'e il tasto ARMA", g.cambia_btn.visible); await tasto(KEY_N); ok("N impugna il fucile trovato, gratis, e si vede in mano", not b.in_uso(u).is_empty() and g.pieces[1].quale == Arsenale.Arma.POMPA and u.ap == 1)
 	await tasto(KEY_N); ok("e N rimette la sua", b.in_uso(u).is_empty() and g.pieces[1].quale < 0)
 	ok("lo zaino si vede", g.zaino.visible); await tasto(KEY_I); ok("I lo chiude", not g.zaino.visible); await tasto(KEY_I); ok("e lo riapre", g.zaino.visible)
-	var fe: Array[Dictionary] = []; b._apre(u, Ferite.Parte.BRACCIA, Ferite.Tipo.MORSO, fe); g.busy = true; await g._play(fe); g.busy = false; u.ap = 2; b.bende[1] = 1; b.disinfettanti[1] = 1; g._refresh(); ok("la ferita alle braccia si legge sulla scheda e nella riga in basso", g._scheda(u).nota != "" and "MIRA -" in g._acciacchi(u))
-	await tasto(KEY_B); ok("B fascia il morso, che resta sporco", b.ferite[1][Ferite.Parte.BRACCIA].chiusa and b.bende[1] == 0 and u.sangue == 0); await tasto(KEY_B); ok("B col disinfettante lo guarisce", b.ferite[1].is_empty() and b.disinfettanti[1] == 0)
+	var fe: Array[Dictionary] = []; b._apre(u, Ferite.Parte.BRACCIA, Ferite.Tipo.MORSO, fe); g.busy = true; await g._play(fe); g.busy = false; u.ap = 2; b.bende[1] = 1; b.antidoti[1] = 1; g._refresh(); ok("la ferita alle braccia si legge sulla scheda e nella riga in basso", g._scheda(u).nota != "" and "MIRA -" in g._acciacchi(u))
+	await tasto(KEY_B); ok("B fascia il morso, che resta sporco", b.ferite[1][Ferite.Parte.BRACCIA].chiusa and b.bende[1] == 0 and u.sangue == 0); await tasto(KEY_B); ok("B con l'antidoto lo guarisce", b.ferite[1].is_empty() and b.antidoti[1] == 0)
 	# un morso mortale, e chi e morso si rialza
 	var ev: Array[Dictionary] = []; m.hp = 1; g.pieces[0].hp = 1; m.scudo = 0; g.scudi[0] = 0
 	var z := b._nuovo(Zombie.Tipo.VAGANTE, Cpu.distances(b.board, [m.cell] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c) and (c - m.cell).length() == 1.0)[0]); g._nuovi(); b._refresh_sight(); g._allinea(); b.current_team = 1; z.ap = 2

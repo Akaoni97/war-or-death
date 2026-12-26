@@ -5,8 +5,8 @@ extends "res://partita/partita_zombie.gd"
 const VETRO := Color(0.62, 0.90, 0.96)
 const FERRO := Color(0.80, 0.84, 0.90)
 const PUS := Color(0.86, 0.80, 0.30)         # febbre e infezione
-const COSE := {colpi = ["COLPI", OTTONE], benda = ["BENDA", VERDE], disinfettante = ["DISINFETTANTE", VETRO], stecca = ["STECCA", OSSA]}
-const CON := {benda = "BENDA", disinfettante = "DISINFETTA", stecca = "STECCA"}
+const COSE := {colpi = ["COLPI", OTTONE], benda = ["BENDA", VERDE], antidoto = ["ANTIDOTO", VETRO], stecca = ["STECCA", OSSA]}
+const CON := {benda = "BENDA", antidoto = "ANTIDOTO", stecca = "STECCA"}
 const DOVE := ["ALLA TESTA", "ALLE BRACCIA", "AL BUSTO", "ALLE GAMBE"]
 const PARATE := ["L'ELMETTO HA RETTO", "I GUANTI HANNO RETTO", "LA GIACCA HA RETTO", "GLI STIVALI HANNO RETTO"]
 const CEDUTO := ["ELMETTO ANDATO", "GUANTI ANDATI", "GIACCA ANDATA", "STIVALI ANDATI"]
@@ -156,11 +156,11 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			zaino.lampo(e.unit, e.parte); _presenta_ferita(); await _aspetta(0.7)
 		"para":
 			_suona("mat_lamiera" if e.parte == Ferite.Parte.TESTA else "mat_sacco", p.position, -3.0); _pop(p.position + Vector3(0, 0.35, 0), (CEDUTO if e.rotto else PARATE)[e.parte], FERRO); zaino.lampo(e.unit, e.parte); await _aspetta(0.6)
-		"fever": _pop(p.position + Vector3(0, 0.35, 0), "FEBBRE: -1 AZIONE", PUS); _avvisa("%s ha la febbre: quel morso va disinfettato" % NAMES[battle.get_unit(e.unit).role]); await _aspetta(0.7)
+		"fever": _pop(p.position + Vector3(0, 0.35, 0), "FEBBRE: -1 AZIONE", PUS); _avvisa("%s ha la febbre: un'azione in meno finché non prende l'antidoto. Da trovare nella mappa: %d" % [NAMES[battle.get_unit(e.unit).role], _z().nascosti.size()]); await _aspetta(0.7)
 		"bandage":
 			if (battle.get_unit(e.unit) as UnitaCarte).sangue < 1: sangue.ferite.erase(e.unit)
 			if not seen: return
-			_ag().suona("cura", p.position, rig.goal); effetti.aura(p.position, VERDE); _pop(p.position, "FASCIATO, MA È SPORCO" if e.sporco else {benda = "FERITA CHIUSA", disinfettante = "DISINFETTATO", stecca = "STECCATO"}[e.con], PUS if e.sporco else VERDE); zaino.lampo(e.unit, e.parte); await _aspetta(0.55)
+			_ag().suona("cura", p.position, rig.goal); effetti.aura(p.position, VERDE); _pop(p.position, "FASCIATO, MA È SPORCO" if e.sporco else {benda = "FERITA CHIUSA", antidoto = "MORSO GUARITO", stecca = "STECCATO"}[e.con], PUS if e.sporco else VERDE); zaino.lampo(e.unit, e.parte); await _aspetta(0.55)
 		"give":
 			var q: Array = COSE[e.cosa]; _ag().suona("equipaggiamento", p.position, rig.goal); _pop(p.position, "-%d %s" % [e.quanti, q[0]], OSSA); _pop(pieces[e.target].position, "+%d %s" % [e.quanti, q[0]], q[1]); await _aspetta(0.6)
 		"found_item": await _trovato(e, p, seen)
@@ -204,7 +204,7 @@ func _scavalcata(e: Dictionary, p: Pedina, seen: bool) -> void:
 func _trovato(e: Dictionary, p: Pedina, seen: bool) -> void:
 	if not seen: return
 	match e.cosa:
-		"disinfettante", "stecca": _ag().suona("carta", p.position, rig.goal); _pop(p.position, "+%d %s" % [e.quanti, COSE[e.cosa][0]], COSE[e.cosa][1])
+		"antidoto", "stecca": _ag().suona("carta", p.position, rig.goal); _pop(p.position, "+%d %s" % [e.quanti, COSE[e.cosa][0]], COSE[e.cosa][1])
 		"vestito":
 			conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal); effetti.aura(p.position, FERRO); _pop(p.position, Arsenale.VESTI[e.quale].to_upper(), FERRO); _avvisa("%s: %s" % [Arsenale.VESTI[e.quale], Arsenale.VESTI_DICE[e.quale]]); zaino.lampo(e.unit, e.quale)
 		"arma":
@@ -276,7 +276,7 @@ func _dice_vetro(tipo: String, c: Vector2i) -> String:
 func _dice_nota(t: String) -> void: if t != "": _ag().ui_hover(); info.visible = true; info.text = t
 func _spiega_vetro() -> void: var a := _vetro(); if not a.is_empty(): _dice_nota(_dice_vetro(a.type, a.to))
 func _spiega_scavalca() -> void: if _da_scavalcare() != BattagliaTattica.NESSUNA: _dice_nota(_dice_vetro("climb", _da_scavalcare()))
-func _spiega_reagisci() -> void: _dice_nota("PASSA al compagno accanto, 1 azione: %d colpi, o una cosa sola tra bende, disinfettante e stecche. F cambia cosa" % Zombie.COLPI_PASSATI)
+func _spiega_reagisci() -> void: _dice_nota("PASSA al compagno accanto, 1 azione: %d colpi, o una cosa sola tra bende, antidoti e stecche. F cambia cosa" % Zombie.COLPI_PASSATI)
 
 
 func _spiega_cambia() -> void:
@@ -307,9 +307,9 @@ func _spiega_tasto(i: int) -> void:
 func _dice_cura(k: String, id: int) -> String:
 	var a := "" if id == selected else " a " + _nome(battle.get_unit(id))
 	match k:
-		"disinfettante": return "DISINFETTANTE%s: 1 azione. Il morso fasciato guarisce, e la febbre passa" % a
+		"antidoto": return "ANTIDOTO%s: 1 azione. Guarisce i morsi e toglie la febbre. In partita sono contati" % a
 		"stecca": return "STECCA%s: 1 azione. L'osso rotto torna buono" % a
-	return "BENDA%s: 1 azione. Ferma il sangue. Un taglio guarisce, un morso %s" % [a, "lo pulisce il Medico" if _scelto().role == Unit.Role.MEDIC else "resta sporco: serve il disinfettante, o viene la febbre"]
+	return "BENDA%s: 1 azione. Ferma il sangue. Un taglio guarisce, un morso %s" % [a, "lo pulisce il Medico, se non c'è già la febbre" if _scelto().role == Unit.Role.MEDIC else "resta sporco: dopo %d turni sale la febbre" % Ferite.FEBBRE_DOPO + ""]
 
 
 func _disegna_taglio() -> void:
@@ -326,6 +326,7 @@ func _acciacchi(u: UnitaCarte) -> String:
 	var t := PackedStringArray(); var m := _z().meno_mira(u); var p := _z().meno_passo(u)
 	if m > 0: t.append("MIRA -%d" % m)
 	if p > 0: t.append("PASSO -%d" % p)
+	if _z().febbre(u): t.append("FEBBRE: -1 AZIONE")
 	return ("   " + "   ".join(t)) if not t.is_empty() else ""
 
 
@@ -360,7 +361,7 @@ func _scheda(x: Unit) -> Dictionary:
 	if _z() == null or not x is UnitaCarte or not x.is_alive() or x.id in _z().salvi or x.team != 0 or d.nota != "": return d
 	var f: Dictionary = _z().ferite[x.id]
 	if _z().febbre(x): d.nota = "FEBBRE"; d.nota_colore = PUS
-	elif not f.is_empty(): var p: int = f.keys()[0]; d.nota = "%s: %s" % [Ferite.PARTI[p], "SPORCO" if f[p].chiusa else Ferite.TIPI[f[p].tipo]]; d.nota_colore = PUS if f[p].chiusa else Stile.POCA
+	elif not f.is_empty(): var p: int = f.keys()[0]; d.nota = "FEBBRE TRA %d" % maxi(1, Ferite.FEBBRE_DOPO - f[p].da) if f[p].chiusa else "%s: %s" % [Ferite.PARTI[p], Ferite.TIPI[f[p].tipo]]; d.nota_colore = PUS if f[p].chiusa else Stile.POCA
 	return d
 
 

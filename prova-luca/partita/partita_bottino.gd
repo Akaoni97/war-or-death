@@ -104,7 +104,7 @@ func _simbolo(genere: String, s: Vector2) -> void:
 func _indizio(posto_: String) -> String:
 	match posto_:
 		Bottino.MILITARE: return "un'arma adatta a chi la apre, oppure un bel po' di colpi"
-		Bottino.FARMACIA: return "bende, disinfettante, stecche, antidolorifici o un kit. Mai vuoto"
+		Bottino.FARMACIA: return "bende, stecche, antidolorifici o un kit. Mai vuoto. L'antidoto, se c'è, di solito è qui"
 		Bottino.VESTIARIO: return "sempre un giubbotto antiproiettile, a volte anche altro da mettersi"
 		Bottino.CAPO: return "un cassetto è chiuso a chiave. Chissà perché"
 	match Bottino.GENERI.get(posto_, ""):

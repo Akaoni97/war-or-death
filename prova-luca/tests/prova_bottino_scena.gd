@@ -37,8 +37,8 @@ func _run() -> void:
 	# il ferro sta nel suo posto e non si impugna: si usa con K
 	b.lame[0] = {quale = Arsenale.Arma.ASCIA, dura = 4}; g._select(0); g._spiega_arma(2); ok("il ferro si legge nel suo posto", "ASCIA" in g.info.text.to_upper())
 	# farmaci
-	var f: Vector2i = b.posti.keys().filter(func(x: Vector2i) -> bool: return b.posti[x] == Bottino.FARMACIA)[0]; metti(0, f); u.ap = 2; u.mano.clear(); var prima: int = b.bende[0] + b.disinfettanti[0] + b.stecche[0]; g._select(0); g.hover = f; g._refresh()
-	ok("allo scaffale dei farmaci si legge bende e kit", "bende" in g.info.text); await g._agisci({type = "search", unit = 0, to = f}); await fermo(); ok("e si trova roba medica", b.bende[0] + b.disinfettanti[0] + b.stecche[0] > prima or (not u.mano.is_empty() and u.mano[0] in [Carte.Id.KIT, Carte.Id.PASTIGLIE, Carte.Id.CHIRURGICO]))
+	var f: Vector2i = b.posti.keys().filter(func(x: Vector2i) -> bool: return b.posti[x] == Bottino.FARMACIA)[0]; metti(0, f); u.ap = 2; u.mano.clear(); var prima: int = b.bende[0] + b.antidoti[0] + b.stecche[0]; g._select(0); g.hover = f; g._refresh()
+	ok("allo scaffale dei farmaci si legge bende e kit", "bende" in g.info.text); await g._agisci({type = "search", unit = 0, to = f}); await fermo(); ok("e si trova roba medica", b.bende[0] + b.antidoti[0] + b.stecche[0] > prima or (not u.mano.is_empty() and u.mano[0] in [Carte.Id.KIT, Carte.Id.PASTIGLIE, Carte.Id.CHIRURGICO]))
 	# una partita nuova richiude tutto
 	seed(8); g.start(true); b = g.battle; for i in 3: await process_frame
 	ok("partita nuova: casse nuove, chiuse, e quelle di prima non ci sono piu", g.rifornite.size() == Bottino.CASSE and g.rifornite.values().all(func(x: Node) -> bool: return not x.aperta) and not is_instance_valid(q)); ok("equipaggiamento vuoto", b.armi[0].is_empty() and b.posto_in_mano(b.units[0]) == -1)

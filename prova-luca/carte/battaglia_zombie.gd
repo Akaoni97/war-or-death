@@ -8,13 +8,13 @@ extends BattagliaTelecamera
 ## Azioni nuove, 1 azione:
 ##   {type = "give", unit, target}      passa colpi al compagno accanto
 ##   {type = "bandage", unit, target}   target si puo tacere: la benda e per se
-##                                      con = "benda", "disinfettante" o "stecca" (vedi Ferite); senza, la piu urgente
+##                                      con = "benda", "antidoto" o "stecca" (vedi Ferite); senza, la piu urgente
 ##   {type = "bite", unit, target}      solo gli zombie
 ##   {type = "smash", unit, to}         rompe la finestra verso quella casella (vedi Finestre)
 ##   {type = "clear", unit, to}         toglie le schegge col fucile
 ##   {type = "climb", unit, to}         scavalca una finestra rotta; sulle schegge ci si taglia
 ##   {type = "swap", unit}              gratis: passa dalla sua arma a quella trovata, e indietro (vedi Arsenale)
-## "give" accetta cosa = "colpi" (di serie), "benda", "disinfettante", "stecca"
+## "give" accetta cosa = "colpi" (di serie), "benda", "antidoto", "stecca"
 ##   {type = "scream", unit}            solo l'urlatore
 ## Eventi nuovi:
 ##   give {unit, target, cosa, quanti}   found_item {unit, cosa, quanti, to}; cosa "arma" o "vestito": quale, vecchia
@@ -27,7 +27,8 @@ var colpi: Dictionary[int, int] = {}       # soldato -> colpi rimasti
 var bende: Dictionary[int, int] = {}
 var posti: Dictionary[Vector2i, String] = {}        # dove si fruga -> che posto e (Zombie.POSTI). Pieno o vuoto lo dice `casse`
 var corpi: Dictionary[Vector2i, Array] = {}         # casella -> zombie a terra non ancora frugati
-var disinfettanti: Dictionary[int, int] = {}
+var antidoti: Dictionary[int, int] = {}
+var nascosti: Array[Vector2i] = []                      # dove stanno gli antidoti da trovare. Nessuno lo sa finche non ci fruga
 var stecche: Dictionary[int, int] = {}
 var ferite: Dictionary[int, Dictionary] = {}        # soldato -> {parte: {tipo, chiusa, da, febbre}}. chiusa = fasciata; da = turni passati
 var vesti: Dictionary[int, Dictionary] = {}         # soldato -> {parte: quante volte tiene ancora}
@@ -44,10 +45,11 @@ var dormono: Dictionary[int, Vector3i] = {}          # morti che aspettano dietr
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_posti: Dictionary) -> void:
 	Battle.cani = false
-	for u in us: if u.team == 0: colpi[u.id] = Zombie.COLPI; bende[u.id] = Scorte.bende(u.role); disinfettanti[u.id] = 0; stecche[u.id] = 0; ferite[u.id] = {}; vesti[u.id] = {}; lame[u.id] = {}; fianco[u.id] = {}; seconda[u.id] = false
+	for u in us: if u.team == 0: colpi[u.id] = Zombie.COLPI; bende[u.id] = Scorte.bende(u.role); antidoti[u.id] = Scorte.antidoti(u.role); stecche[u.id] = 0; ferite[u.id] = {}; vesti[u.id] = {}; lame[u.id] = {}; fianco[u.id] = {}; seconda[u.id] = false
 	super(b, us, sd, 0, casse_mappa); soglia = Zombie.ALLARME
 	for c in casse_mappa: posti[c] = "cassa"
 	for c: Vector2i in altri_posti: casse[c] = true; posti[c] = altri_posti[c]
+	_nasconde()
 	mazzi[0] = mazzi[0].filter(func(id: int) -> bool: return id not in Zombie.CARTE_VIA)
 	for u: UnitaCarte in living(0): u.mano.assign(u.mano.filter(func(id: int) -> bool: return id not in Zombie.CARTE_VIA))
 	for i in Zombie.ALL_INIZIO: _entra(Zombie.quale(1, _rng.randi_range(1, 100)))
@@ -217,7 +219,7 @@ func _coltellata(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
 
 # --- passarsi le cose
 
-func _sacca(cosa: String) -> Dictionary[int, int]: return {colpi = colpi, benda = bende, disinfettante = disinfettanti, stecca = stecche}[cosa]
+func _sacca(cosa: String) -> Dictionary[int, int]: return {colpi = colpi, benda = bende, antidoto = antidoti, stecca = stecche}[cosa]
 
 
 func passabili(u: UnitaCarte, cosa := "colpi") -> Array[Unit]:
@@ -230,7 +232,7 @@ func _posto_per(x: Unit, cosa: String) -> int: return 99 if cosa == "colpi" else
 
 
 func _passa(u: UnitaCarte, id: Variant, cosa: Variant) -> Array[Dictionary]:
-	if u == null or not id is int or cosa not in ["colpi", "benda", "disinfettante", "stecca"]: return []
+	if u == null or not id is int or cosa not in ["colpi", "benda", "antidoto", "stecca"]: return []
 	var x := get_unit(id)
 	if x == null or x not in passabili(u, cosa): return []
 	var s := _sacca(cosa); var n := mini(Zombie.COLPI_PASSATI if cosa == "colpi" else 1, s[u.id]); u.ap -= 1; s[u.id] -= n; s[x.id] += n
@@ -269,7 +271,14 @@ func _apre(x: UnitaCarte, parte: int, tipo: int, ev: Array[Dictionary]) -> void:
 func _sangue(x: UnitaCarte) -> void: x.sangue = Zombie.SANGUE if ferite[x.id].values().any(func(f: Dictionary) -> bool: return not f.chiusa and f.tipo != Ferite.Tipo.FRATTURA) else 0
 
 
-func _guarisce(x: UnitaCarte) -> void: ferite[x.id].clear(); x.sangue = 0
+## Le cure guariscono tutto, tranne un morso con la febbre: per quello serve l'antidoto. Il sangue lo fermano.
+func _guarisce(x: UnitaCarte) -> void:
+	var f := ferite[x.id]
+	for p: int in f.keys(): if f[p].febbre: f[p].chiusa = true
+	else: f.erase(p)
+	_sangue(x)
+
+
 func febbre(u: Unit) -> bool: return ferite.get(u.id, {}).values().any(func(f: Dictionary) -> bool: return f.febbre)
 
 
@@ -279,7 +288,7 @@ func rimedi(u: UnitaCarte, x: UnitaCarte) -> Array[String]:
 	if not _puo(u) or u is UnitaZombie or x == null or x is UnitaZombie or not x.is_alive() or (x != u and not _accanto(u.cell, x.cell)): return out
 	var f: Array = ferite[x.id].values()
 	if x.sangue > 0 and bende[u.id] > 0: out.append("benda")
-	if disinfettanti[u.id] > 0 and f.any(func(q: Dictionary) -> bool: return q.chiusa): out.append("disinfettante")
+	if antidoti[u.id] > 0 and f.any(func(q: Dictionary) -> bool: return q.chiusa or q.febbre): out.append("antidoto")
 	if stecche[u.id] > 0 and f.any(func(q: Dictionary) -> bool: return q.tipo == Ferite.Tipo.FRATTURA): out.append("stecca")
 	return out
 
@@ -298,11 +307,10 @@ func _fascia(u: UnitaCarte, id: Variant, con: Variant) -> Array[Dictionary]:
 		"benda":
 			for tipo in [Ferite.Tipo.MORSO, Ferite.Tipo.TAGLIO]: for p: int in f: if parte < 0 and not f[p].chiusa and f[p].tipo == tipo: parte = p
 			if parte >= 0:
-				if f[parte].tipo == Ferite.Tipo.TAGLIO or u.role == Unit.Role.MEDIC: f.erase(parte)
+				if f[parte].tipo == Ferite.Tipo.TAGLIO or u.role == Unit.Role.MEDIC and not f[parte].febbre: f.erase(parte)
 				else: f[parte].chiusa = true
-		"disinfettante":
-			for p: int in f: if f[p].chiusa and (parte < 0 or f[p].da > f[parte].da): parte = p
-			f.erase(parte)
+		"antidoto":
+			for p: int in f.keys(): if f[p].tipo == Ferite.Tipo.MORSO: parte = p; f.erase(p)   # tutti i morsi insieme
 		"stecca":
 			for p: int in f: if parte < 0 and f[p].tipo == Ferite.Tipo.FRATTURA: parte = p
 			f.erase(parte)
@@ -483,11 +491,23 @@ func casse_vicine(u: UnitaCarte) -> Array[Vector2i]:
 	return out
 
 
+## Gli antidoti della partita: il primo tra i farmaci, se ci sono, gli altri dove capita. Mai due nello stesso posto.
+func _nasconde() -> void:
+	var medici := posti.keys().filter(func(c: Vector2i) -> bool: return posti[c] == "farmacia"); var altri := posti.keys().filter(func(c: Vector2i) -> bool: return posti[c] != "farmacia")
+	var q: Array = Scorte.ANTIDOTI_TANTI if medici.size() >= Scorte.MAPPA_MEDICA else Scorte.ANTIDOTI_POCHI
+	for i in _rng.randi_range(q[0], q[1]):
+		var da_: Array = medici if (i == 0 or altri.is_empty()) and not medici.is_empty() else altri
+		if da_.is_empty(): return
+		nascosti.append(da_.pop_at(_rng.randi_range(0, da_.size() - 1)))
+
+
 func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in casse_vicine(u): return []
 	u.ap -= 1; casse[to] = false
 	var ev: Array[Dictionary] = [{type = "search", unit = u.id, to = to, posto = posti[to], seen_by = _chi_vede(u)}]
-	_trova(u, posti[to], to, ev); ev.append_array(_refresh_sight()); return ev
+	if to in nascosti: nascosti.erase(to); _prende(u, "antidoto", 1, to, ev)
+	else: _trova(u, posti[to], to, ev)
+	ev.append_array(_refresh_sight()); return ev
 
 
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
@@ -497,7 +517,6 @@ func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) 
 	match r:
 		Zombie.Roba.COLPI: _prende(u, "colpi", Zombie.COLPI_TROVATI, to, ev)
 		Zombie.Roba.BENDA: _prende(u, "benda", 1, to, ev)
-		Zombie.Roba.DISINFETTANTE: _prende(u, "disinfettante", 1, to, ev)
 		Zombie.Roba.STECCA: _prende(u, "stecca", 1, to, ev)
 		Zombie.Roba.VESTITO: _veste(u, to, ev)
 		Zombie.Roba.ARMA: _arma(u, to, ev)
@@ -717,7 +736,7 @@ func _rialza(x: UnitaCarte, ev: Array[Dictionary]) -> void:
 	if _is_occupied(c):
 		for q: Vector2i in Cpu.distances(board, [c] as Array[Vector2i]): if not _is_occupied(q): c = q; break
 	var z := _nuovo(Zombie.Tipo.VAGANTE, c); z.era = x.role; z.verso = x.verso; z.tasche = {}
-	for cosa in ["colpi", "benda", "disinfettante", "stecca"]: z.tasche[cosa] = _sacca(cosa)[x.id]; _sacca(cosa)[x.id] = 0
+	for cosa in ["colpi", "benda", "antidoto", "stecca"]: z.tasche[cosa] = _sacca(cosa)[x.id]; _sacca(cosa)[x.id] = 0
 	ev.append({type = "rises", unit = x.id, nuovo = z.id, to = c, seen_by = [0, 1]})
 
 
@@ -740,7 +759,7 @@ func _end_turn() -> Array[Dictionary]:
 	ev.append_array(_refresh_sight()); return ev
 
 
-## Un morso non disinfettato, turno dopo turno. Con la febbre si ha un'azione in meno.
+## Un morso non curato, turno dopo turno. Con la febbre si ha un'azione in meno, finche non arriva l'antidoto.
 func _infetta(u: UnitaCarte, ev: Array[Dictionary]) -> void:
 	for f: Dictionary in ferite[u.id].values():
 		if f.tipo != Ferite.Tipo.MORSO: continue

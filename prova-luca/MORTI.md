@@ -38,7 +38,7 @@ Richiesta di Luca, 25/12/2026: che si vedano bene sulla mappa (viola), uno stemm
 - **Sporoso**: la tosse sale nella barra dell'allarme e richiama i morti entro 6 caselle. I muri fermano la nube, il fuoco la mangia. Se cade nel fuoco non lascia niente.
 - **Quando arrivano**: Sporoso dalla quarta orda, Ospite dalla quinta, Cieco dalla settima, al posto di vaganti e corridori.
 - **Dalla v0.75 arrivano a orde** (`docs/proposta-orde.md`): quanti e quali in ogni orda stanno in `carte/ondate.gd`. Quello che segue vale per la modalità a 15 round, che non è più nel menu.
-- I boss entrano ai round 6 e 12, uno per volta, in ordine a caso. Addosso hanno sempre un'arma, colpi, benda e disinfettante.
+- I boss entrano ai round 6 e 12, uno per volta, in ordine a caso. Addosso hanno sempre un'arma, colpi e benda.
 - Dal primo round ci sono soprattutto vaganti e corridori; gli altri arrivano con le ore. L'orda è mista.
 - Per bilanciare: 5 colpi a testa invece di 4, 4 morti all'inizio invece di 5, meno arrivi. Il superstite finto esce vivo 22 volte su 80.
 
@@ -71,7 +71,7 @@ Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0*
 
 - **Scartare una carta** dà 2 mana, senza costare azioni.
 - **Le cariche** si ritrovano nelle casse dei rifornimenti (una a ognuno, se ci sta), nelle casse militari (una, oltre all'arma) e, 10 volte su 100, frugando altrove (1), tranne allo scaffale dei farmaci. Frugando va prima a chi la trova, se no a chi ne ha meno.
-- **Bende, disinfettanti e stecche**: al massimo 3 per tipo, 5 il Medico. Si comincia con 1 benda, il Medico con 3. Quello che non ci sta passa al compagno che ne ha meno; se sono tutti pieni ci sono colpi. Numeri in `carte/scorte.gd`.
+- **Bende, antidoti e stecche**: al massimo 3 per tipo, 5 il Medico. Si comincia con 1 benda, il Medico con 3. Quello che non ci sta passa al compagno che ne ha meno; se sono tutti pieni ci sono colpi. Numeri in `carte/scorte.gd`.
 - **Il cane** ingombra la sua casella. I morti lo mordono solo se accanto non hanno nessuno di voi.
 - **Per compensare**, dalla terza orda in poi c'è un vagante in più, e dalla sesta di solito anche un corridore. L'ultima ha due vaganti e un corridore in più.
 

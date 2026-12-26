@@ -6,14 +6,20 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): l'antidoto al posto del disinfettante (v0.140)
+La febbre di un morso resta finche non si prende l'antidoto. Sono contati: numeri in `carte/scorte.gd`.
+- **Per Morpheus**: il protocollo online adesso e **33**; il **29** resta tenuto per te, se esci dopo prendi il **34**.
+- **Chi fa mappe zombie**: da 3 scaffali `farmacia` in su la mappa ne ha 2 o 3, sotto 1 o 2. Si nascondono da soli.
+- **Chi tocca il bottino**: `disinfettanti` adesso si chiama `antidoti` e non esce piu a caso. I pesi di `Zombie.POSTI` sono otto, non nove.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): in due, il quinto passa di mano (v0.139)
 Il primo giocatore che perde un operatore prende quello del computer.
-- **Per Morpheus**: il protocollo online adesso e **32**; il **29** resta tenuto per te, se esci dopo prendi il **33**.
+- **Per Morpheus**: il protocollo e salito ancora (v0.140, qui sopra).
 - **Chi lavora sulle partite in due**: `divisi` adesso cambia durante la partita. Per sapere di chi e un operatore usa `_di(id)`, non la scelta fatta nel menu.
 
 ## 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.138)
 Cecchino, Esploratore e Ombra fanno due mosse zitte nello stesso turno. Regola in `carte/passo.gd`.
-- **Per Morpheus**: il protocollo online e salito ancora (v0.139, qui sopra).
+- **Per Morpheus**: il protocollo online e salito ancora (v0.140, qui sopra).
 - **Chi fa cadere o affondare qualcosa sulla mappa**: l'altezza del pavimento e `Mappa.at(casella).y`, mai zero.
 
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): amici e lobby online (v0.136)

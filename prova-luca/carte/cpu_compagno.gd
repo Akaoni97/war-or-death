@@ -85,7 +85,7 @@ func _libere(b: BattagliaZombie, u: UnitaCarte) -> Array[Vector2i]:
 
 func _aiuta(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
-	for x in b.fasciabili(u): return {type = "bandage", unit = u.id, target = x.id}
+	for x: UnitaCarte in b.fasciabili(u): if b.febbre(x) or b.rimedi(u, x)[0] != "antidoto": return {type = "bandage", unit = u.id, target = x.id}   # l'antidoto solo a febbre salita
 	for x: UnitaCarte in b.curabili(u): if x.sangue > 0 or x.hp <= x.max_hp / 2: return {type = "dart", unit = u.id, target = x.id}
 	for i in u.mano.size():
 		var a := _carta(b, u, i)

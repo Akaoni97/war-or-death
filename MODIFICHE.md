@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 23:38 - L'antidoto per i morsi (v0.140)
+- **Chi**: Luca + Claude
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: Sopravvivenza zombie e Difendi il generatore. La febbre di un morso toglie un'azione finche non si prende l'antidoto; kit e bende non bastano piu. Uno lo ha il Medico, da 1 a 3 sono nascosti nella mappa. Il disinfettante non esiste piu. Ritratto, zaino e riga in basso dicono fra quanto sale la febbre e cosa toglie.
+- **File/aree**: `carte/{battaglia_zombie,scorte,ferite,zombie,bottino,bestiario}.gd`, i due computer, scritte in `partita/` e `interfaccia/`, protocollo 33
+- **Test**: tutte le prove zombie, online e lingua senza errori; schermate guardate. 26 notti finte: 19 vinte, contro 16 su 31 di prima. Campione piccolo: dice solo che non e diventata molto piu dura
+- **Da provare**: se gli antidoti bastano, e se si capisce dove cercarli
+- **Note/rischi**: numeri in prova, SOSPESI 58
+
 ### 2026-12-26 23:19 - In due, il quinto operatore passa a chi perde un uomo (v0.139)
 - **Chi**: Claude, per Luca (idea sua).
 - **Cosa**: il primo dei due giocatori che perde davvero un operatore prende quello guidato dal computer. Una volta sola. Vale in tutte le modalita in due col quinto.

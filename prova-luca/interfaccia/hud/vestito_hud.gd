@@ -16,7 +16,7 @@ var t: Dictionary
 var schede: SchedeHud
 var giorno: GiornoHud                  # solo Difendi o Muori
 var uscite: EstrazioneHud               # solo Estrazione
-var rimedi := Control.new()            # bende, disinfettante, stecche
+var rimedi := Control.new()            # bende, antidoto, stecche
 var _comandi: Array[Button] = []       # i cinque fissi, da sinistra a destra
 var _altri: Array[Button] = []         # quelli che compaiono solo quando servono
 var _voci := {}                        # tasto -> da chiamare: {i, nome, k, acceso}
@@ -88,7 +88,7 @@ func _tasti() -> void:
 	var q: Array = g.tasti
 	if q.size() > 3: _voce(q[3], func() -> Dictionary: return {i = "guardati", nome = "GUARDATI", k = "V"})
 	_voce(q[0], func() -> Dictionary: return {i = "guardia", nome = "GUARDIA", k = "G"})
-	var passa := func() -> Dictionary: return {i = "passa", nome = "DAI COLPI" if not g.passa or g.cosa == "colpi" else {benda = "DAI BENDA", disinfettante = "DAI DISINF.", stecca = "DAI STECCA"}[g.cosa], k = "F", acceso = g.passa}
+	var passa := func() -> Dictionary: return {i = "passa", nome = "DAI COLPI" if not g.passa or g.cosa == "colpi" else {benda = "DAI BENDA", antidoto = "DAI ANTIDOTO", stecca = "DAI STECCA"}[g.cosa], k = "F", acceso = g.passa}
 	if not _morti(): _voce(g.reagisci, func() -> Dictionary: return {i = "reazione", nome = "REAZIONE", k = "F", acceso = g._scelta_aperta})
 	_voce(q[1], func() -> Dictionary: return {i = "sopprimi", nome = "SOPPRIMI", k = "R", acceso = g.sopprime})
 	if _morti(): _voce(g.reagisci, passa)   # la benda resta accanto alla super mossa, dove l'ha voluta Luca
@@ -116,7 +116,7 @@ func _tasti() -> void:
 
 func _benda() -> Dictionary:
 	var c: Array = g._cura(); var k: String = c[0] if not c.is_empty() else "benda"; var n: int = g._z()._sacca(k).get(g.selected, 0) if g._z() != null else 0
-	return {i = {benda = "benda", disinfettante = "disinf", stecca = "stecca"}[k], nome = "%s %d" % [{benda = "BENDA", disinfettante = "DISINF.", stecca = "STECCA"}[k], n], k = "B"}
+	return {i = {benda = "benda", antidoto = "disinf", stecca = "stecca"}[k], nome = "%s %d" % [{benda = "BENDA", antidoto = "ANTIDOTO", stecca = "STECCA"}[k], n], k = "B"}
 
 
 func _lama() -> String:
@@ -214,7 +214,7 @@ func _aggiorna() -> void:
 	_se_cambia(g.title, io + _stato_alto())
 	for c in _comandi + _altri: if c.visible: _se_cambia(c, [_voci[c].call(), c.disabled, c.is_hovered(), accento(), Lingua.codice])
 	if _morti():
-		if u != null: _se_cambia(rimedi, [g.selected, g._z().bende.get(u.id, 0), g._z().disinfettanti.get(u.id, 0), g._z().stecche.get(u.id, 0)])
+		if u != null: _se_cambia(rimedi, [g.selected, g._z().bende.get(u.id, 0), g._z().antidoti.get(u.id, 0), g._z().stecche.get(u.id, 0)])
 		rimedi.visible = g.tasca.visible and not _di_giorno(); _per_giorno()
 	elif b.current_team != _turno:   # chi tocca, in grande e senza fermare niente
 		var chi := _di_turno()
@@ -417,7 +417,7 @@ func _armi() -> void:
 
 func _vesti_morti() -> void:
 	_via(g.cambia_btn); g.zaino._chiuso = true; g.ui.add_child(rimedi); g.ui.move_child(rimedi, g.rastrelliera.get_index() + 1); rimedi.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; rimedi.draw.connect(_rimedi); rimedi.mouse_filter = Control.MOUSE_FILTER_STOP; rimedi.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	rimedi.mouse_entered.connect(func() -> void: g._dice_nota("NELLO ZAINO: bende, disinfettante e stecche, al massimo %d per tipo. I apre lo zaino e fa vedere le ferite" % (Scorte.medicine(g._scelto().role) if g._scelto() != null else Scorte.MEDICINE))); rimedi.mouse_exited.connect(g._refresh)
+	rimedi.mouse_entered.connect(func() -> void: g._dice_nota("NELLO ZAINO: bende, antidoti e stecche, al massimo %d per tipo. I apre lo zaino e fa vedere le ferite" % (Scorte.medicine(g._scelto().role) if g._scelto() != null else Scorte.MEDICINE))); rimedi.mouse_exited.connect(g._refresh)
 	rimedi.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: g.zaino.chiudi())
 	g.rastrelliera.vesti = func(_su: Control) -> void: pass; g.barra_mana.vesti = _mana; g.potere_btn.vesti = _potere; g.orde.vesti = _ordine
 	for c: Control in [g.rastrelliera, g.barra_mana, g.potere_btn, g.tasca]: c.custom_minimum_size = Vector2.ZERO
@@ -478,7 +478,7 @@ func _rimedi() -> void:
 	var u: UnitaCarte = g._scelto(); var z: BattagliaZombie = g._z(); var r := Rect2(Vector2.ZERO, rimedi.size); rimedi.draw_rect(r, Color(t.fondo, 0.92)); rimedi.draw_rect(r.grow(-0.5), Color(1, 1, 1, 0.16), false, 1.0)
 	if u == null or z == null: return
 	var x := 20.0
-	for q: Array in [["benda", z.bende], ["disinf", z.disinfettanti], ["stecca", z.stecche]]: var n: int = q[1].get(u.id, 0); var c := Color(t.testo, 1.0 if n > 0 else 0.35); T.icona(rimedi, q[0], Vector2(x, 17), 20, c); T.scrivi(rimedi, T.FORTE, str(n), Vector2(x + 14, 23), 18, c); x += 45
+	for q: Array in [["benda", z.bende], ["disinf", z.antidoti], ["stecca", z.stecche]]: var n: int = q[1].get(u.id, 0); var c := Color(t.testo, 1.0 if n > 0 else 0.35); T.icona(rimedi, q[0], Vector2(x, 17), 20, c); T.scrivi(rimedi, T.FORTE, str(n), Vector2(x + 14, 23), 18, c); x += 45
 
 
 func _mana(su: BarraMana) -> void:
