@@ -462,6 +462,7 @@ func _atmosfera() -> void:
 	for c in segni: segni[c].position.y = Mappa.at(c).y + 0.03   # le cornici delle casse nascono prima dei piani
 	if map is MappaFavela: var a := AmbienteFavela.new(); add_child(a); a.prepara(map)
 	if map is MappaTrincee: var a := AmbienteTrincee.new(); add_child(a); a.prepara(map)
+	if map is MappaAvamposto: var a := AmbienteAvamposto.new(); add_child(a); a.prepara(map)
 	if map is MappaOspedale: var a := AmbienteOspedale.new(); add_child(a); a.prepara(map)
 	super()
 

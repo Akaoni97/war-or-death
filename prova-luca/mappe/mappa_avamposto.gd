@@ -131,28 +131,28 @@ func _props() -> Array:
 	var l := [
 		["p_generatore_m", [GENERATORE], 0],
 		# A, la casa: sopra la camera e il serbatoio, sotto cucina e soggiorno
-		["p_cassa_armi_m", [Vector2i(13, 6)], -5], ["p_serbatoio_m", [Vector2i(6, 6)], 0], ["p_letto_m", [Vector2i(8, 6), Vector2i(8, 7)], 0], ["p_armadio_m", [Vector2i(11, 6)], 0], ["p_sacchi_m", [Vector2i(13, 9)], 90], ["p_ribaltata_m", [Vector2i(12, 9)], 0],
-		["p_scaffale_corto_m", [Vector2i(6, 10)], 0], ["p_tavolo_m", [Vector2i(7, 12)], 0], ["p_stufa_m", [Vector2i(8, 10)], 0], ["p_divano_m", [Vector2i(12, 10)], 0], ["p_libreria_m", [Vector2i(10, 13)], 180],
+		["p_cassa_armi_m", [Vector2i(13, 6)], -5], ["p_serbatoio_m", [Vector2i(6, 6)], 0], ["p_letto_legno_m", [Vector2i(8, 6), Vector2i(8, 7)], 0], ["p_cassapanca_m", [Vector2i(11, 6)], 0], ["p_sacchi_m", [Vector2i(13, 9)], 90], ["p_ribaltata_m", [Vector2i(12, 9)], 0],
+		["p_scaffale_corto_m", [Vector2i(6, 10)], 0], ["p_tavola_m", [Vector2i(7, 12)], 0], ["p_cucina_m", [Vector2i(8, 10)], 0], ["p_divano_m", [Vector2i(12, 10)], 0], ["p_libreria_m", [Vector2i(10, 13)], 180],
 		# il portico
 		["p_sacchi_m", [Vector2i(8, 14)], 0], ["p_sacchi_m", [Vector2i(10, 14)], 0], ["p_barile_m", [Vector2i(6, 14)], 0],
 		# B, il cortile: officina, scorte e la barriera interna
-		["p_banco_m", [Vector2i(21, 7), Vector2i(21, 8)], 90], ["p_munizioni_m", [Vector2i(19, 8)], 12], ["p_taniche_m", [Vector2i(18, 9)], 20], ["p_barile_m", [Vector2i(20, 6)], 0], ["p_sacchi_m", [Vector2i(16, 13)], 0], ["p_sacchi_m", [Vector2i(17, 13)], 0], ["p_sacchi_m", [Vector2i(20, 11)], 90], ["p_sacchi_m", [Vector2i(15, 7)], 0], ["p_cassa_m", [Vector2i(19, 13)], 6],
+		["p_officina_m", [Vector2i(21, 7), Vector2i(21, 8)], -90], ["p_munizioni_m", [Vector2i(19, 8)], 12], ["p_taniche_m", [Vector2i(18, 9)], 20], ["p_barile_m", [Vector2i(20, 6)], 0], ["p_sacchi_m", [Vector2i(16, 13)], 0], ["p_sacchi_m", [Vector2i(17, 13)], 0], ["p_sacchi_m", [Vector2i(20, 11)], 90], ["p_sacchi_m", [Vector2i(15, 7)], 0], ["p_cassa_m", [Vector2i(19, 13)], 6],
 		# C, il cancello
-		["p_jersey_m", [Vector2i(11, 15)], 0], ["p_sacchi_m", [Vector2i(14, 15)], 0], ["p_sacchi_m", [Vector2i(15, 15)], 0], ["p_frisia_m", [Vector2i(10, 18)], 20], ["p_frisia_m", [Vector2i(15, 18)], -15], ["p_gomme_m", [Vector2i(16, 17)], 0], ["p_cassa_m", [Vector2i(9, 16)], -8],
+		["p_frisia_m", [Vector2i(11, 15)], 35], ["p_sacchi_m", [Vector2i(14, 15)], 0], ["p_sacchi_m", [Vector2i(15, 15)], 0], ["p_frisia_m", [Vector2i(10, 18)], 20], ["p_frisia_m", [Vector2i(15, 18)], -15], ["p_gomme_m", [Vector2i(16, 17)], 0], ["p_cassa_m", [Vector2i(9, 16)], -8],
 		# il pickup della fuga
-		["p_furgone_m", [Vector2i(19, 15), PICKUP, Vector2i(21, 15)], 90],
+		["p_pickup_m", [Vector2i(19, 15), PICKUP, Vector2i(21, 15)], -90],
 		# D, le torri
-		["p_cassa_armi_m", [Vector2i(2, 2)], 0], ["p_cassa_armi_m", [Vector2i(25, 17)], 90], ["p_faro_m", [Vector2i(2, 3)], -90], ["p_faro_m", [Vector2i(25, 16)], 180],
+		["p_cassa_armi_m", [Vector2i(2, 2)], 0], ["p_cassa_armi_m", [Vector2i(25, 17)], 90], ["p_riflettore_m", [Vector2i(2, 3)], -20], ["p_riflettore_m", [Vector2i(25, 16)], -78],
 		# E, la trincea
 		["p_munizioni_m", [Vector2i(22, 8)], 90], ["p_gomme_m", [Vector2i(25, 10)], 30], ["p_cassa_m", [Vector2i(22, 12)], 4], ["p_barile_m", [Vector2i(24, 4)], 0], ["p_pallet_m", [Vector2i(23, 3)], 3], ["p_sacchi_m", [Vector2i(23, 15)], 0],
 		# F, il fienile
-		["p_cassa_armi_m", [Vector2i(14, 4)], 90], ["p_cassa_m", [Vector2i(21, 2)], 5], ["p_carretto_m", [Vector2i(14, 5), Vector2i(15, 5)], 0], ["p_cassa_m", [Vector2i(18, 2)], -6],
+		["p_cassa_armi_m", [Vector2i(14, 4)], 90], ["p_fieno_m", [Vector2i(21, 2)], 5], ["p_carretto_m", [Vector2i(14, 5), Vector2i(15, 5)], 0], ["p_fieno_m", [Vector2i(18, 2)], -6],
 		# G, il nido
-		["p_cassa_armi_m", [Vector2i(2, 17)], 45], ["p_munizioni_m", [Vector2i(5, 17)], 0], ["p_sacchi_m", [Vector2i(5, 14)], 0], ["p_sacchi_m", [Vector2i(4, 14)], 0],
+		["p_cassa_armi_m", [Vector2i(2, 17)], 45], ["p_antenna_m", [Vector2i(5, 17)], 0], ["p_sacchi_m", [Vector2i(5, 14)], 0], ["p_sacchi_m", [Vector2i(4, 14)], 0],
 		# la breccia
-		["p_mattoni_m", [Vector2i(3, 13)], 20], ["p_sacchi_m", [Vector2i(4, 10)], 90], ["p_jersey_m", [Vector2i(3, 9)], 0], ["p_barile_m", [Vector2i(2, 5)], 0],
+		["p_mattoni_m", [Vector2i(3, 13)], 20], ["p_sacchi_m", [Vector2i(4, 10)], 90], ["p_fieno_m", [Vector2i(3, 9)], 80], ["p_barile_m", [Vector2i(2, 5)], 0],
 		# fuori
-		["p_albero_m", [Vector2i(5, 0)], 0], ["p_albero_m", [Vector2i(24, 0)], 70], ["p_albero_m", [Vector2i(0, 16)], 120], ["p_albero_m", [Vector2i(22, 19)], 200], ["p_albero_m", [Vector2i(0, 7)], 40], ["p_albero_m", [Vector2i(27, 15)], 250],
+		["p_albero_m", [Vector2i(5, 0)], 0], ["p_albero_spoglio_m", [Vector2i(24, 0)], 70], ["p_spaventapasseri_m", [Vector2i(0, 16)], -40], ["p_albero_spoglio_m", [Vector2i(22, 19)], 200], ["p_albero_spoglio_m", [Vector2i(0, 7)], 130], ["p_albero_m", [Vector2i(27, 15)], 250],
 		["p_fusca_m", [Vector2i(5, 19), Vector2i(6, 19)], 0], ["p_tronco_m", [Vector2i(10, 0), Vector2i(11, 0)], 0], ["p_gomme_m", [Vector2i(27, 3)], 200], ["p_frisia_m", [Vector2i(27, 9)], 70]]
 	var out := []
 	for p in l:
@@ -168,6 +168,8 @@ func _props() -> Array:
 
 const M := Quota.MEZZO
 const G := TERRA * M              # il piano terra
+## I riflettori delle torri: da dove, verso dove. Il fascio lo disegna AmbienteAvamposto.
+const RIFLETTORI := [[Vector3(2.5, 4.42, 3.6), Vector3(1.4, 1.2, 11.5)], [Vector3(25.4, 3.22, 16.55), Vector3(14.0, 1.2, 18.9)]]
 const FITTO := 8                  # punti del terreno per casella
 enum Z {ERBA, STRADA, TRINCEA, CORTILE, CASA, FIENILE, ASSI}
 enum T {TERRENO, TAGLIO, PALI, LAMIERA, INTONACO, MATTONI, ASSI, FERRO, SACCO}   # COLOR.r * 16 (avamposto.gdshader)
@@ -421,10 +423,6 @@ func _lights() -> void:
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.32; e.glow_enabled = true; e.glow_intensity = 0.5; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 40, 0); s.light_color = Color(0.66, 0.75, 1.0); s.light_energy = 0.95; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.4; add_child(s)
-	var caldo := Color(1.0, 0.64, 0.30)
-	for p in [Vector3(8, 2.5, 11.6), Vector3(12, 2.5, 11.6)]: _omni(p, caldo, 1.9, 4.4)            # la casa, sotto
-	_omni(Vector3(10, 3.7, 7.6), caldo, 1.7, 4.6)                                                   # e sopra
-	_omni(Vector3(19, 2.9, 4), caldo, 2.0, 4.8); _omni(Vector3(15.5, 3.6, 3.4), caldo, 1.0, 3.2)     # il fienile
-	_omni(Vector3(17.5, 2.6, 9.5), caldo, 1.5, 4.8)                                                 # il cortile
-	_omni(Vector3(23.4, 1.7, 9.6), caldo, 1.0, 3.4); _omni(Vector3(3.6, 2.2, 15.6), caldo, 1.0, 3.2) # trincea e nido
-	_spot(Vector3(3.0, 4.5, 3.0), Vector3(1.6, 1.2, 11.5), Color(1, 0.94, 0.80), 10, 12, 26); _spot(Vector3(24.0, 3.4, 16.0), Vector3(14.0, 1.2, 18.6), Color(1, 0.94, 0.80), 10, 13, 24)
+	var caldo := Color(1.0, 0.66, 0.33)
+	for d in DettagliAvamposto.LUCI: _omni(d[0], caldo, d[1], d[2])
+	for r in RIFLETTORI: _spot(r[0], r[1], Color(1, 0.94, 0.80), 12, 13, 24)

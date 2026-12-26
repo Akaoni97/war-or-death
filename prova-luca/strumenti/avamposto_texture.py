@@ -27,7 +27,7 @@ def pennello(righe,dim,c,w,h,g=0,cola=8,f=F):   # vernice a mano: lettere storte
     return im
 yy,xx=np.mgrid[0:256,0:256]/255*2-1; q=np.hypot(xx,yy); y2,x2=np.mgrid[0:256,0:512]/np.array([255,511])[:,None,None]*2-1
 # riga 17: scritte grandi sul legno
-metti(0,17,consuma(pennello(['NESSUNO','E MORTO QUI'],62,(196,188,168),512,256,2,9),.30,.25)); metti(2,17,consuma(pennello(['ULTIMA','DIFESA'],84,(150,26,18),512,256,-2,12),.30,.25))
+metti(0,17,consuma(pennello(['NESSUNO','È MORTO QUI'],62,(196,188,168),512,256,2,9),.30,.25)); metti(2,17,consuma(pennello(['ULTIMA','DIFESA'],84,(150,26,18),512,256,-2,12),.30,.25))
 # riga 18: scritte strette, tacche delle notti, freccia
 metti(0,18,consuma(pennello(['NON APRITE'],66,(150,26,18),512,128,1,7),.28,.2)); metti(0,18.5,consuma(pennello(['SPARA ALLA TESTA'],46,(196,188,168),512,128,-1,4),.28,.2))
 im=Image.new('RGBA',(256,256),(0,0,0,0)); d=ImageDraw.Draw(im)
