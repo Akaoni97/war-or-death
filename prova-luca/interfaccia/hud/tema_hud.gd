@@ -1,10 +1,10 @@
 class_name TemaHud
 ## Come si presenta ogni modalita durante la partita: colori, caratteri, pezzi disegnati e icone. Approvato da Nicholas il 26/12/2026.
-##   zombie = lamiera, foto e pennarello    dm = sala operativa    inc = cemento e mascherina    dif = quadro elettrico
+##   zombie = lamiera, foto e pennarello    dm = sala operativa    inc = cemento e mascherina    dif = quadro elettrico    est = insegna d'uscita e cartellini del personale
 ## Qui ci sono solo i ferri del mestiere. Chi li usa e dove sta ogni cosa: vestito_hud.gd. Come dare un tema a una modalita nuova: HUD.md.
 
 ## Scena -> tema. Chi non e qui tiene l'interfaccia di prima.
-const SCENE := {"partita.tscn": "dm", "partita_coop.tscn": "dm", "partita_incursione.tscn": "inc", "partita_zombie.tscn": "zombie", "partita_difendi.tscn": "dif"}
+const SCENE := {"partita.tscn": "dm", "partita_coop.tscn": "dm", "partita_incursione.tscn": "inc", "partita_zombie.tscn": "zombie", "partita_difendi.tscn": "dif", "partita_estrazione.tscn": "est"}
 
 const TESTO: Font = preload("res://interfaccia/font/barlow-condensed-600.woff2")
 const FORTE: Font = preload("res://interfaccia/font/barlow-condensed-700.woff2")
@@ -14,6 +14,7 @@ const TEMI := {
 	dm = {titoli = preload("res://interfaccia/font/teko-700.woff2"), nomi = preload("res://interfaccia/font/teko-600.woff2"), accento = Color("ffb02e"), testo = Color("e6edf3"), vita = Color("5fe08a"), poca = Color("ff5546"), colpi = Color("ffb02e"), fondo = Color(0.035, 0.055, 0.075, 0.84), nemico = Color("ff5546")},
 	inc = {titoli = preload("res://interfaccia/font/stick-no-bills-800.woff2"), nomi = preload("res://interfaccia/font/stick-no-bills-800.woff2"), accento = Color("ffc414"), testo = Color("f1f1ec"), vita = Color("6fd6a0"), poca = Color("ff4d33"), colpi = Color("ffc414"), fondo = Color(0.078, 0.082, 0.086, 0.88), nemico = Color("ff4d33")},
 	dif = {titoli = preload("res://interfaccia/font/chakra-petch-700.woff2"), nomi = preload("res://interfaccia/font/chakra-petch-700.woff2"), accento = Color("58e08a"), testo = Color("eef2f2"), vita = Color("58e08a"), poca = Color("ff4a36"), colpi = Color("ffc23d"), fondo = Color(0.063, 0.071, 0.075, 0.90), nemico = Color("b56bd8")},
+	est = {titoli = FORTE, nomi = FORTE, accento = Color("e2b558"), testo = Color("ecefe6"), vita = Color("7fd39a"), poca = Color("ff6048"), colpi = Color("e2b558"), fondo = Color(0.055, 0.078, 0.071, 0.86), nemico = Color("ff6048")},
 }
 const NOTTE := Color("ff6a45")          # l'accento di Difendi o Muori quando e buio
 const AZZURRO := Color("7fb6ff")        # scudo
@@ -21,7 +22,8 @@ const MANA := Color("4fbdf0")
 const LATI := [Color("79b6ff"), Color("ff8478")]
 ## Quanto sporge ogni pezzo dal suo riquadro, per l'ombra. I pezzi sono disegnati al doppio della misura.
 const SPORGE := {zombie_alto = 24, zombie_carta_g = 14, zombie_vetro_g = 14, zombie_striscione = 48, zombie_striscione_ro = 48, zombie_sangue = 0, inc_alto = 16, inc_carta = 14, inc_carta_g = 14, inc_lampada = 16, inc_lampada_b = 16, inc_lampada_r = 16,
-	dif_alto = 16, dif_carta = 14, dif_carta_g = 14, dif_fine_g = 22, dif_fine_n = 22, dif_quadrante_g = 0, dif_quadrante_n = 0, dif_spia_ambra = 24, dif_spia_blu = 24, dif_spia_rossa = 24}
+	dif_alto = 16, dif_carta = 14, dif_carta_g = 14, dif_fine_g = 22, dif_fine_n = 22, dif_quadrante_g = 0, dif_quadrante_n = 0, dif_spia_ambra = 24, dif_spia_blu = 24, dif_spia_rossa = 24,
+	est_insegna = 36, est_insegna_su = 36, est_carta = 14, est_carta_g = 14, est_carta_f = 14, est_esci = 28}
 const RUOLI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio"}
 static var _immagini := {}
 static var _piastre := {}
