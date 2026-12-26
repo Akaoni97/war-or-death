@@ -38,6 +38,7 @@ var _online_crea := true
 var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
 
 func _ready() -> void:
+	Sviluppatori.carica()
 	_ag().ambiente_ferma()
 	_build_ui()
 	Musica.in_menu()
@@ -58,6 +59,7 @@ func _ready() -> void:
 				"coop": _show_coop()
 				"aiuto": _show_help()
 				"opzioni": _show_options()
+				"sviluppatori": _show_sviluppatori()
 				"crediti": _show_credits()
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
@@ -120,6 +122,7 @@ func _build_ui() -> void:
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
 	radio.aggiungi("Crediti", "Chi ha fatto il gioco", _show_credits)
+	radio.aggiungi("Sviluppatori", "Le cose in prova, ON e OFF", _show_sviluppatori)
 	radio.aggiungi("Esci", "Si torna a casa", func() -> void: get_tree().quit())
 	placche = radio.placche
 	radio.sintonizzata.connect(vivo.scene.chiedi); radio.segui(vivo.scene.scena)
@@ -199,7 +202,7 @@ func _layout() -> void:
 	panel.size = Vector2(vp.x - radio_w - 88.0 * k, vp.y - 150 * k)
 
 func _open_panel(t: String, tema := "coop", sottotitolo := "") -> void:
-	banda.imposta(tema)
+	banda.imposta(tema); banda.visible = tema != "sviluppatori"
 	_accento = banda.colore("accento")
 	panel.add_theme_stylebox_override("panel", _style(banda.colore("fondo"), banda.colore("bordo"), 3))
 	panel_title.add_theme_color_override("font_color", banda.colore("titolo"))
@@ -340,6 +343,13 @@ func _show_help() -> void:
 	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
+
+## Le cose in prova (sviluppatori.gd): finestra semplice, senza disegno proprio.
+func _show_sviluppatori() -> void:
+	_ritorno_gioca = false
+	_open_panel("SVILUPPATORI", "sviluppatori", "Le cose in prova di Luca e Nicholas. Si accendono e si spengono qui")
+	panel_body.add_child(Sviluppatori.new())
+
 
 func _show_options() -> void:
 	_ritorno_gioca = false

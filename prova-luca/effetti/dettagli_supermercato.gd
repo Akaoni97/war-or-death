@@ -38,12 +38,16 @@ func prepara(m: Mappa) -> void:
 	for y in [2.5, 6.1, 11.9, 16.2]: for x in [1.5, 22.5]: _piano(["riga", Vector2(x, y), Vector2(2.1, 0.10), 0, 0.75])   # posti auto e baie di scarico
 	for d in TERRA_SUPER: _piano(d)
 	for s in STRISCE_SUPER: if s[0] == "cavo": _striscia(s)
-	for d in MURI_SUPER: _quadro(d[0], d[1] + d[2] * FUORI, Vector3.UP.cross(d[2]), Vector3.DOWN, d[2], d[3], 1.0, 0.6)
+	for d in MURI_SUPER: if d[0] != "frutta" or not _stanze(m): _quadro(d[0], d[1] + d[2] * FUORI, Vector3.UP.cross(d[2]), Vector3.DOWN, d[2], d[3], 1.0, 0.6)
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = _p; a[Mesh.ARRAY_NORMAL] = _n; a[Mesh.ARRAY_TEX_UV] = _uv; a[Mesh.ARRAY_TEX_UV2] = _r; a[Mesh.ARRAY_COLOR] = _c; a[Mesh.ARRAY_INDEX] = _i
 	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); mesh = am; cast_shadow = SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new(); mat.shader = preload("res://effetti/dettagli.gdshader"); mat.render_priority = -2
 	mat.set_shader_parameter("disegno", TEX_SUPER); mat.set_shader_parameter("fog_map", m.fog_tex); mat.set_shader_parameter("map_size", Vector2(m.dimensione)); material_override = mat
 	_vissuto(m)
+
+
+## Con le quattro stanze della Sopravvivenza (MappaSupermercatoZombie) due corsie non ci sono e gli angoli hanno i loro mobili.
+func _stanze(m: Mappa) -> bool: return m is MappaSupermercatoZombie and m.stanze
 
 
 func _piano(d: Array) -> void:
@@ -79,11 +83,25 @@ func _attacca(m: Mappa, dove: Vector2, da: int) -> void:
 		n.add_child(f); _vp.resize(da); _vn.resize(da); _vuv.resize(da); _vuv2.resize(da); _vc.resize(da); _vi.resize(da / 4 * 6); return
 
 
+func _arredi_ai_muri(metallo: Color, blu: Color) -> void:
+	# Ufficio e deposito freddo: arredi ai muri, non nuove coperture in mezzo alle caselle.
+	for x in [4.45, 5.05, 9.55]:
+		_scatola(Vector3(x, 0.62, 0.28), Vector3(0.52, 1.24, 0.38), 0, Color(0.34, 0.38, 0.40), 0.55, 0.55, 0.55)
+		for y in [0.35, 0.65, 0.95]: _scatola(Vector3(x, y, 0.485), Vector3(0.42, 0.035, 0.025), 0, metallo, 0.4, 0.7, 0.4)
+	for i in 12: _scatola(Vector3(6.20 + (i % 4) * 0.36, 0.17 + (i / 4) * 0.34, 0.34), Vector3(0.32, 0.30, 0.42), 0, Color(0.50, 0.44, 0.34) if i % 3 else Color(0.42, 0.34, 0.24), 0.92, 0.0, 0.6)
+	_scatola(Vector3(9.45, 0.28, 2.55), Vector3(0.42, 0.56, 0.42), 18, blu, 0.7, 0.1, 0.5)  # secchio
+	for x in [14.45, 15.05, 19.55]:
+		_scatola(Vector3(x, 0.72, 17.70), Vector3(0.52, 1.44, 0.38), 0, Color(0.38, 0.48, 0.54), 0.45, 0.6, 0.45)
+		for y in [0.42, 0.78, 1.14]: _scatola(Vector3(x, y, 17.49), Vector3(0.42, 0.035, 0.025), 0, Color(0.72, 0.84, 0.88), 0.3, 0.4, 0.25)
+	for i in 12: _scatola(Vector3(16.20 + (i % 4) * 0.36, 0.17 + (i / 4) * 0.34, 17.62), Vector3(0.32, 0.30, 0.42), 0, Color(0.44, 0.52, 0.52) if i % 3 else Color(0.50, 0.46, 0.38), 0.85, 0.0, 0.55)
+
+
 func _vissuto(m: Mappa) -> void:
 	var metallo := Color(0.42, 0.45, 0.47); var scuro := Color(0.20, 0.22, 0.23); var carta := Color(0.72, 0.68, 0.58)
 	var giallo := Color(0.78, 0.62, 0.22); var rosso := Color(0.48, 0.16, 0.13); var blu := Color(0.16, 0.28, 0.46); var verde := Color(0.18, 0.38, 0.24)
 	# Corsie orizzontali: centro x, z del bordo, lunghezza. Poi le due verticali centrali.
 	var corsie := [[9.0, 6.0, 4.0], [9.0, 9.0, 4.0], [9.0, 12.0, 4.0], [9.0, 15.0, 4.0], [15.0, 3.0, 4.0], [15.0, 6.0, 4.0], [15.0, 9.0, 4.0], [15.0, 12.0, 4.0]]
+	if _stanze(m): corsie = corsie.filter(func(c: Array) -> bool: return c[1] not in [15.0, 3.0])
 	for i in corsie.size():
 		var c: Array = corsie[i]; var tinta: Color = [rosso, blu, verde, giallo][i % 4]
 		for meta: int in 2:   # ogni pezzo da due caselle si porta dietro i suoi: quando la corsia cade vanno giu con lei
@@ -130,16 +148,7 @@ func _vissuto(m: Mappa) -> void:
 		for k in 6: _scatola(Vector3(17.25 + k * 0.30, 0.72, z), Vector3(0.16, 0.025, 0.58), 0, Color(0.82, 0.90, 0.92), 0.22, 0.1, 0.15, 5)
 		_scatola(Vector3(18.0, 0.38, z - 0.43), Vector3(1.80, 0.07, 0.03), 0, giallo, 0.8, 0.0, 0.5)
 		_scatola(Vector3(18.0, 0.38, z + 0.43), Vector3(1.80, 0.07, 0.03), 0, carta, 0.8, 0.0, 0.5)
-	# Ufficio e deposito freddo: arredi ai muri, non nuove coperture in mezzo alle caselle.
-	for x in [4.45, 5.05, 9.55]:
-		_scatola(Vector3(x, 0.62, 0.28), Vector3(0.52, 1.24, 0.38), 0, Color(0.34, 0.38, 0.40), 0.55, 0.55, 0.55)
-		for y in [0.35, 0.65, 0.95]: _scatola(Vector3(x, y, 0.485), Vector3(0.42, 0.035, 0.025), 0, metallo, 0.4, 0.7, 0.4)
-	for i in 12: _scatola(Vector3(6.20 + (i % 4) * 0.36, 0.17 + (i / 4) * 0.34, 0.34), Vector3(0.32, 0.30, 0.42), 0, Color(0.50, 0.44, 0.34) if i % 3 else Color(0.42, 0.34, 0.24), 0.92, 0.0, 0.6)
-	_scatola(Vector3(9.45, 0.28, 2.55), Vector3(0.42, 0.56, 0.42), 18, blu, 0.7, 0.1, 0.5)  # secchio
-	for x in [14.45, 15.05, 19.55]:
-		_scatola(Vector3(x, 0.72, 17.70), Vector3(0.52, 1.44, 0.38), 0, Color(0.38, 0.48, 0.54), 0.45, 0.6, 0.45)
-		for y in [0.42, 0.78, 1.14]: _scatola(Vector3(x, y, 17.49), Vector3(0.42, 0.035, 0.025), 0, Color(0.72, 0.84, 0.88), 0.3, 0.4, 0.25)
-	for i in 12: _scatola(Vector3(16.20 + (i % 4) * 0.36, 0.17 + (i / 4) * 0.34, 17.62), Vector3(0.32, 0.30, 0.42), 0, Color(0.44, 0.52, 0.52) if i % 3 else Color(0.50, 0.46, 0.38), 0.85, 0.0, 0.55)
+	if not _stanze(m): _arredi_ai_muri(metallo, blu)
 	# Piazzali: paracolpi, coni, fermaruote e recinti carrelli leggibili sotto i lampioni.
 	for lato in [0, 1]:
 		var x := 2.72 if lato == 0 else 21.28; var verso := -1.0 if lato == 0 else 1.0
