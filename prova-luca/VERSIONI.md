@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.126 - 26/12/2026 - I pezzi rotti restano sul pavimento
+
+- Assi, lamiere e schegge non affondano più nel pavimento quando si fermano: prima qualcuna restava mezza sepolta. Cambia solo quello che si vede, le regole sono le stesse.
+
 ## v0.125 - 26/12/2026 - Il Guastatore e l'ascia
 
 - **Guastatore**, operatore nuovo: attacca la C4 a un muro (**M**, 1 azione) e la fa saltare quando vuole, anche da lontano (**Y**, 1 azione). Dove c'era il muro si passa. 2 cariche, 3 danni a chi è attaccato, amici compresi.
