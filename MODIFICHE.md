@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 11:00 - Traduzione IT/EN (v0.111)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #154 (sostituisce #151)
+- **Cosa e cambiato**: selezione ITALIANO/ENGLISH primo avvio e Opzioni, dizionario 2355 voci.
+- **Test**: prova_lingua/menu/schermate/interfaccia/impostazioni locali, CI PR
+- **Da provare**: primo avvio, cambio lingua, HUD/carte EN
+
+
 ### 2026-12-26 10:50 - Fix FPS placche HUD (v0.110)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #152 (sostituisce #150)

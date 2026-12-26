@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.111 - 26/12/2026 - Italiano / English
+
+- Selezione lingua al primo avvio, cambio in Opzioni.
+- Tutto il gioco tradotto in inglese.
+
 ## v0.110 - 26/12/2026 - Fix FPS
 
 - Placche HUD dettagliate in cache: stesso disegno, meno lavoro ogni fotogramma.

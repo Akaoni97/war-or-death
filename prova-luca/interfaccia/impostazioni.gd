@@ -113,6 +113,10 @@ func _costruisci() -> void:
 	_scelta(col, "risoluzione", "Risoluzione 3D", RISOLUZIONI.map(func(x: int) -> String: return "%d%%" % x), RISOLUZIONI)
 	_spunta(col, "atmosfera", "Atmosfera (polvere, fumo, fuoco, luci che tremano)")
 	_spunta(col, "sangue", "Sangue")
+	var rl := _riga(col, "Lingua / Language")
+	for coppia in [["it", "ITALIANO"], ["en", "ENGLISH"]]:
+		var bl := Button.new(); bl.text = coppia[1]; bl.toggle_mode = true; bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bl.pressed.connect(func() -> void: Lingua.imposta(coppia[0]); _mostra()); rl.add_child(bl); _voci["lingua_" + coppia[0]] = bl
 	var fine := Button.new(); fine.text = "Indietro"; fine.custom_minimum_size.y = 50; fine.pressed.connect(chiudi); col.add_child(fine); _voci["fine"] = fine
 	for n in col.find_children("*", "Control", true, false): if n != t: n.add_theme_font_size_override("font_size", 18)
 
@@ -138,3 +142,4 @@ func _mostra() -> void:
 	for i in _rapidi.size(): _rapidi[i].set_pressed_no_signal(FPS_RAPIDI[i] == valori.fps)
 	for voce in ["vsync", "schermo_intero", "atmosfera", "sangue"]: _voci[voce].set_pressed_no_signal(valori[voce])
 	for voce in ["ombre", "bordi", "risoluzione"]: _voci[voce].select(_voci[voce].get_item_index(valori[voce]))
+	for c in ["it", "en"]: _voci["lingua_" + c].set_pressed_no_signal(Lingua.codice == c)

@@ -506,7 +506,7 @@ func _draw_over() -> void:
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
 		var s := rig.cam.unproject_position(p.position + Vector3(0, p.testa(), 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
-		var n: String = NAMES[u.role] + _effetti(u, "  "); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var giub := _giubbotto(u); var lungo := tot * 8 + giub * 4; var x0 := s.x - lungo / 2.0
+		var n: String = Lingua.t(NAMES[u.role] + _effetti(u, "  ")); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var giub := _giubbotto(u); var lungo := tot * 8 + giub * 4; var x0 := s.x - lungo / 2.0
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 		_quadratini(u, s + Vector2(-w / 2, -6))
 		over.draw_rect(Rect2(x0 - 1, s.y - 1, lungo + 1, 7), Color(0, 0, 0, 0.75))
@@ -543,6 +543,7 @@ func _quadratini(u: Unit, nome: Vector2) -> void:
 
 
 func _scritta(t: String, dove: Vector2, col: Color, corpo: int) -> void:
+	t = Lingua.t(t)
 	var f := ThemeDB.fallback_font; var q := dove - Vector2(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x / 2, 0)
 	over.draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, 5, Color(0, 0, 0, 0.8)); over.draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, col)
 
