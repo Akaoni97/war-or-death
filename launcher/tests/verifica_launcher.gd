@@ -104,5 +104,38 @@ func _init() -> void:
 		String(Agg.leggi_versione_locale(gioco).get("tag", "")) == "build-20261222-0108")
 	Agg._rimuovi_ricorsivo(base)
 
+	# Delta: manifest, piano (solo cambiati), installazione componenti.
+	var base2 := OS.get_cache_dir().path_join("wod-launcher-delta")
+	var gioco2 := base2.path_join("gioco")
+	var staging := gioco2.path_join(".staging-delta")
+	Agg._rimuovi_ricorsivo(base2)
+	DirAccess.make_dir_recursive_absolute(staging)
+	var contenuti := {}
+	for nome in Agg.COMPONENTI:
+		contenuti[nome] = "contenuto-" + nome
+		_scrivi(gioco2.path_join(nome), contenuti[nome])
+	# Solo la base cambia nella nuova build.
+	_scrivi(staging.path_join("WarOrDeath.pck"), "base-nuova")
+	var componenti: Array = []
+	for nome in Agg.COMPONENTI:
+		var percorso := staging.path_join(nome) if nome == "WarOrDeath.pck" else gioco2.path_join(nome)
+		componenti.append({"nome": nome, "sha256": Agg.sha256_file(percorso),
+			"dimensione": 1000})
+	var manifest: Array = Agg.analizza_manifest(JSON.stringify({"componenti": componenti}))
+	_check("manifest delta letto", manifest.size() == Agg.COMPONENTI.size())
+	_check("manifest incompleto rifiutato",
+		Agg.analizza_manifest(JSON.stringify({"componenti": [componenti[0]]})).is_empty())
+	var piano: Dictionary = Agg.piano_delta(manifest, gioco2)
+	_check("piano: solo base da scaricare", piano["da_scaricare"].size() == 1
+		and String(piano["da_scaricare"][0]["nome"]) == "WarOrDeath.pck")
+	_check("piano: byte delta < totale", int(piano["byte"]) < int(piano["byte_totali"]))
+	var esito3: Dictionary = Agg.installa_componenti(staging, gioco2,
+		["WarOrDeath.pck"], {"tag": "build-20261226-0300", "componenti": manifest})
+	_check("installazione delta ok", esito3.get("ok", false))
+	_check("base sostituita", _leggi(gioco2.path_join("WarOrDeath.pck")) == "base-nuova")
+	_check("audio intatto", _leggi(gioco2.path_join("WarOrDeath-audio.pck")) == contenuti["WarOrDeath-audio.pck"])
+	_check("hash file giusto", Agg.sha256_file(gioco2.path_join("WarOrDeath.pck")).length() == 64)
+	Agg._rimuovi_ricorsivo(base2)
+
 	print("VERIFICA LAUNCHER: ", "OK" if _falliti == 0 else "%d FALLITI" % _falliti)
 	quit(1 if _falliti > 0 else 0)
