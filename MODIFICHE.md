@@ -28,7 +28,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Cosa**: Mira stabile somma 15 punti invece di portare a 95 fisso, e si puo passare 100. Carte nuove: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore (nei mazzi), Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita, Nastro e attrezzi (solo nelle casse). Sopra le casse c'e il simbolo di quello che c'e dentro, il nome solo col puntatore sopra. Negli zombie il contenuto segue il simbolo; prima la frutta dava kit medici piu spesso dei farmaci.
 - **File**: nuovi `carte/{battaglia_potenziata,potenziamenti,icone_bottino}.gd`, `strumenti/carte_stilizzate.py`, `tests/prova_potenziamenti.gd`; tabelle in `carte/bottino.gd` e `Zombie.MISTO`. `CARTE.md`, prima sezione nuova.
 - **Sistemato intanto**: in inglese il testo delle carte andava a capo prima di essere tradotto e restava in italiano.
-- **Test**: tutte le prove, schermate di carte, DeathMatch e Supermercato zombie. Online provato solo con le prove automatiche. Presidio: non guardato a schermo.
+- **Test**: tutte le prove, schermate di carte, DeathMatch, Supermercato e Presidio zombie. Online provato solo con le prove automatiche.
 - **Note**: protocollo online **25**. Numeri in prova, voce 53 di `SOSPESI.md`. Le sei icone nell'Estrazione vanno ancora messe.
 
 ### 2026-12-26 21:40 - Il Presidio, seconda mappa zombie (v0.130)
