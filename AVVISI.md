@@ -6,6 +6,13 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.131)
+Mira stabile adesso somma 15 punti e si puo passare 100; le altre carte e cosa c'e in ogni cassa sono in cima a `prova-luca/CARTE.md`.
+- **Per Nicholas**: mancano le immagini vere di undici carte: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore, Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita energetica, Nastro e attrezzi. Per ora ci sono disegni semplici: basta sostituire i jpg 640x904 in `carte/immagini/`, i nomi sono in `carte/carta_vista.gd`.
+- **Per Morpheus**: il protocollo online adesso e **25**, tu prendi il **26**.
+- **Chi fa mappe zombie**: un tipo di posto nuovo va aggiunto anche a `Bottino.GENERI`, se no non ha il simbolo.
+- **Chi scrive prove**: `u.mira` adesso e un numero di punti, non vero o falso. Per colpire sempre: `u.mira = 100`.
+
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.130)
 Oltre al Supermercato c'e il **Presidio**. Regole e numeri sono gli stessi. Per Luca: provalo e dicci se e troppo duro.
 - **Chi lavora sugli zombie**: la scena adesso e `partita/partita_notte.gd` (estende `partita_mana.gd`). La mappa puo essere a piani e da 28x20: niente misure scritte a mano, e chi controlla `MappaSupermercatoZombie` pensi anche a `MappaPresidio`. Se cambia `BattagliaMana.crea`, guardare anche `BattagliaPresidio.crea`.
