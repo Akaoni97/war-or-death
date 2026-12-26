@@ -51,7 +51,7 @@ func ospite(modo: String, file: String) -> void:
 	await create_timer(2.0).timeout
 
 
-## Come prova_online_due, ma con le mosse di chi comanda il suo operatore. Ci si ferma quando tocca a uno dei due: il quinto non deve restare a meta.
+## Come prova_online_due, ma con le mosse di chi comanda il suo operatore, che ogni tanto passa all'altro suo a meta. Ci si ferma quando tocca a uno dei due: il quinto non deve restare a meta.
 func gioca(modo: String) -> void:
 	Engine.time_scale = 20.0; await scena(modo); var fine := Time.get_ticks_msec() + 70000; var costruite := 0
 	while Time.get_ticks_msec() < fine:
@@ -72,7 +72,7 @@ func gioca(modo: String) -> void:
 			else: g._pronti()
 		else:
 			var suoi: Array = g.liberi(g.tocca); if suoi.is_empty(): continue
-			var u: Unit = g.battle.get_unit(g.in_campo) if g.in_campo >= 0 else suoi[randi() % suoi.size()]; g._select(u.id); x = g._mossa_bot(u)
+			var u: Unit = g.battle.get_unit(g.in_campo) if g.in_campo >= 0 and randf() < 0.6 else suoi[randi() % suoi.size()]; g._select(u.id); x = g._mossa_bot(u)
 			if x.is_empty(): g.end_turn()
 		if not x.is_empty(): tipi[x.type] = tipi.get(x.type, 0) + 1; g._act(x)
 		await aspetta(func() -> bool: return current_scene == null or current_scene.get_instance_id() != scena_di_ora or current_scene._online_seq_fatta > prima and not current_scene._online_in_corso, 8.0)

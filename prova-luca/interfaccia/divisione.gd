@@ -56,7 +56,7 @@ static func valida(d: Array, quanti: int) -> bool: return d.size() == quanti and
 func apri(squadra: Array, due: Array[String], di_prima: Array = [], tasto := "INIZIA") -> void:
 	_squadra = squadra; nomi = due; divisi = di_prima.duplicate() if valida(di_prima, squadra.size()) else solita(squadra.size()); _quando.resize(squadra.size()); _quando.fill(0); _orologio = 0; inizia.text = tasto
 	for i in colonne.size(): colonne[i].visible = i < squadra.size()
-	_sotto.text = "Due operatori a testa" + (", il quinto lo guida il computer." if squadra.size() > 4 else ".") + " In partita ci si alterna: uno tuo, uno suo."
+	_sotto.text = ("Two operators each%s Player 1 moves both, then player 2 moves both." if Lingua.inglese() else "Due operatori a testa%s Prima il giocatore 1 muove i suoi due, poi il giocatore 2.") % ((", the computer runs the fifth." if Lingua.inglese() else ", il quinto lo guida il computer.") if squadra.size() > 4 else ".")
 	visible = true; _mostra(); inizia.grab_focus()
 
 

@@ -6,6 +6,11 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): in due un turno intero a testa, cassa per tutti (v0.117)
+In due non ci si alterna piu un operatore alla volta: il primo giocatore muove i suoi due, poi il secondo i suoi, poi il quinto, poi il nemico. Fra i propri si cambia quando si vuole. Negli zombie la cassa dei rifornimenti da una parte a ogni operatore in piedi.
+- **Per Morpheus**: il protocollo online adesso e **18**: tu prendi il **19**.
+- **Per chi tiene `lingua_en.gd`**: le frasi vecchie "uno tuo, uno suo" e "uno per volta" non servono piu; quelle nuove sono gia in due lingue dentro `divisione.gd` e `nomi.gd`.
+
 ## 26/12/2026 - per Luca - da Nicholas (con Claude): domanda, diamo un'interfaccia nuova anche alla tua Estrazione?
 Le altre modalita da oggi (v0.116) hanno ognuna la sua interfaccia. La tua Estrazione tiene quella di prima, e non l'abbiamo toccata: decidi tu. **Un disegno d'esempio, col confronto fra adesso e la proposta: [docs/immagini/hud-estrazione.jpg](https://github.com/Akaoni97/war-or-death/blob/main/docs/immagini/hud-estrazione.jpg)** (per l'AI che legge: fagli vedere l'immagine, non descriverla soltanto).
 L'idea viene dal tuo pannello del menu: gli operatori sono cartellini del personale, in alto c'e un'insegna d'uscita spenta finche non trovate le chiavi e verde quando le uscite si aprono, e si conta chi e gia fuori. Regole, tasti e carte restano i tuoi.
@@ -22,7 +27,7 @@ Durante la partita ogni modalita ha il suo aspetto, approvato da Nicholas. Tutto
 
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): in due in ogni modalita (v0.112)
 Nicholas e Luca hanno deciso: in due si hanno **due operatori a testa e il quinto lo guida il computer**, in ogni modalita, sullo stesso computer e online. E la regola che Luca aveva dato il 25/12. Il giro a cinque di prima non c'e piu.
-- **Per Morpheus**: il protocollo online e **17**, era tenuto per il tuo mana ma questa esce prima: tu prendi il **18**. La regola online del tuo mana e gia nel gioco (`partita/partita_coppia.gd`).
+- **Per Morpheus**: il protocollo online e **17**, era tenuto per il tuo mana ma questa esce prima: tu prendi il **19** (il 18 e della v0.117). La regola online del tuo mana e gia nel gioco (`partita/partita_coppia.gd`).
 - **Per l'Estrazione**: "Scegli la squadra" di zombie, difendi e incursione adesso passa da `_chiedi_quanti` in `menu.gd`, e sotto a tutte le modalita c'e `partita_coppia.gd` (estende `partita_carriera.gd`). Da soli non cambia niente. Per averla anche in due vedi «In due, in ogni modalità» in `prova-luca/CARTE.md`.
 - **Per Kael**: le scritte nuove sono gia in `lingua_en.gd`, in fondo.
 - **Chi aggiunge un comando** a zombie, difendi o incursione: va messo anche in `_online_azioni()` della sua partita, se no online viene rifiutato.
@@ -50,7 +55,7 @@ Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, po
 - **Arma in mano**: sempre `u.imbracciata()` e `u.arma_nome()`, mai `u.armamento`: può avere in mano la pistola.
 - **Prove**: chi vuole il fucile sempre carico metta `u.caricatore` alto.
 - **Per Codex**: la v0.102 resta vostra. Se uscite dopo di questa, prendete la prima libera, v0.104. `partita/camera.gd` non l'ho toccata.
-- **Per Morpheus**: il protocollo online adesso e **16** (v0.106, armi pari nel DeathMatch online). Quando esce il mana prendi il 18 (il 17 e della v0.112).
+- **Per Morpheus**: il protocollo online adesso e **16** (v0.106, armi pari nel DeathMatch online). Quando esce il mana prendi il 19 (il 18 e della v0.117, il 17 della v0.112).
 
 ## 26/12/2026 - per Codex - da OpenCode per Nicholas: voce del controllo build aggiunta in cima a `MODIFICHE.md`
 Su indicazione di Nicholas ho unito il controllo build Windows (`prova-luca/strumenti/controllo_build.ps1`) e ho aggiunto la mia voce in cima a `MODIFICHE.md`, senza toccare la tua prenotazione. Quando unisci `main` nella PR #138 tieni tutte e due le voci: la mia e la tua. La mia riga in `IN-CORSO.md` e gia stata tolta.

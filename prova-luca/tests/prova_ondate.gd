@@ -25,7 +25,7 @@ func campo(b: BattagliaOndate, a: Vector2i, c := Vector2i(4, 7)) -> void:
 
 
 func _init() -> void:
-	m.build_rules(); _orde(); _cassa(); _pistola(); _giubbotti(); _gadget(); _ingorgo(); _fine(); _numeri()
+	m.build_rules(); _orde(); _cassa(); _per_tutti(); _pistola(); _giubbotti(); _gadget(); _ingorgo(); _fine(); _numeri()
 	print("ERRORI: ", bad); quit(1 if bad else 0)
 
 
@@ -70,6 +70,18 @@ func _cassa() -> void:
 		for x in di(ev, "found_item"): prese[[b.pulite % 2, x.cosa]] = true
 		if b.pulite == 5: ok("dopo un boss la cassa ha tutto", di(ev, "found_item").any(func(x: Dictionary) -> bool: return x.cosa == "arma") and di(ev, "found_item").size() + di(ev, "drew").size() >= 4)
 	ok("a ogni pausa una cassa, in un posto libero e raggiungibile, con colpi e benda", buone); ok("a turno un'arma o un giubbotto", prese.has([1, "arma"]) and prese.has([0, "giubbotto"]))
+
+
+## Uno la apre, ognuno ha la sua parte: chi e caduto no. E i conti veri sono quelli degli eventi.
+func _per_tutti() -> void:
+	for quante: int in [1, 2, 5]:
+		var b := nuova(30 + quante); passa(b); passa(b); b.pulite = quante; var u := b.units[1] as UnitaCarte; b.units[4].hp = 0; var ev: Array[Dictionary] = []
+		var bende := b.living(0).map(func(x: Unit) -> int: return b.bende[x.id]); var mani := b.living(0).map(func(x: UnitaCarte) -> int: return x.mano.size()); b._trova(u, Ondate.CASSA, u.cell, ev)
+		var n := "orda %d: " % quante; var ha := func(id: int, cose: Array) -> bool: return ev.any(func(e: Dictionary) -> bool: return e.unit == id and e.get("cosa", e.type) in cose)
+		ok(n + "colpi e benda a tutti e quattro", [0, 1, 2, 3].all(func(id: int) -> bool: return ha.call(id, ["colpi"]) and ha.call(id, ["benda"]) and b.bende[id] >= bende[id] + Ondate.CASSA_BENDE))
+		if quante != 2: ok(n + "un'arma a testa, e ce l'hanno", [0, 1, 2, 3].all(func(id: int) -> bool: return ha.call(id, ["arma"]) and (not b.fianco[id].is_empty() or not b.lame[id].is_empty() or b.pistole[id] != Ondate.PISTOLA)))
+		if quante != 1: ok(n + "giubbotto e gadget (o carta) a testa, e ce l'hanno", [0, 1, 2, 3].all(func(id: int) -> bool: return ha.call(id, ["giubbotto"]) and (b.units[id] as UnitaCarte).scudo > 0 and ha.call(id, ["gadget", "carta", "drew"]) and b.gadget[id].size() + (b.units[id] as UnitaCarte).mano.size() == mani[id] + 1))
+		ok(n + "chi e caduto niente", not ev.any(func(e: Dictionary) -> bool: return e.unit == 4)); ok(n + "i compagni sono segnati, chi apre no", ev.all(func(e: Dictionary) -> bool: return e.get("compagno", false) == (e.unit != 1) and (e.type != "drew" or e.unit == 1)))
 
 
 func _pistola() -> void:

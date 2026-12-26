@@ -41,8 +41,10 @@ func _run() -> void:
 	var c: Vector2i = di(ev, "crate")[0].cell; ok("la cassa e caduta dove dicono le regole", g.rifornite.has(c) and absf(g.rifornite[c].position.y) < 0.1 and g._modello(c) == g.rifornite[c]); ok("col bengala, che si vede anche al buio", g.oggetti._fari.has(c)); ok("si puo chiudere la pausa", g.pronti_btn.visible)
 	# aprirla
 	var u := b.units[0] as UnitaCarte; for d in Board.DIRS: if b.board.is_walkable(c + d) and not b.board.has_wall(c, c + d) and not b._is_occupied(c + d): u.cell = c + d; break
-	g.pieces[0].cell = u.cell; g.pieces[0].position = Mappa.at(u.cell); u.ap = 2; b._refresh_sight(); g._select(0); g.hover = c; g._refresh(); ok("sopra la cassa si legge cos'e", g.info.text.begins_with("APRI I RIFORNIMENTI"))
+	g.pieces[0].cell = u.cell; g.pieces[0].position = Mappa.at(u.cell); u.ap = 2; b._refresh_sight(); g._select(0); g.hover = c; g._refresh(); ok("sopra la cassa si legge cos'e", g.info.text.begins_with("APRI I RIFORNIMENTI") and g.info.text.contains("×5"))
+	scritte.clear(); var da := Time.get_ticks_msec()
 	ev = await fai({type = "search", unit = 0, to = c}); ok("aperta: colpi e il resto", di(ev, "found_item").size() >= 2 and uguali() and not b.casse[c] and not g.oggetti._fari.has(c))
+	ok("la parte di ognuno si legge", scritte.count("+%d COLPI" % Ondate.CASSA_COLPI) >= 5 and scritte.count("+1 BENDA") >= 5); print("aperta in %.1f secondi" % ((Time.get_ticks_msec() - da) * Engine.time_scale / 1000.0))
 	g._pronti(); for i in 4: await process_frame
 	while g.busy and not b.is_over: await process_frame
 	ok("PRONTI: l'orda dopo entra subito", b.ondata == 2 and uguali())

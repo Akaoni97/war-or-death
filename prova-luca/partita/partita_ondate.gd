@@ -92,6 +92,9 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			_suona("orde_cassa", d, 2.0); _arrivi(); oggetti.faro(e.cell); await _aspetta(0.5)
 			if g != game: return
 			effetti.polvere(d, 1.4); effetti.onda(d + Vector3(0, 0.05, 0), OTTONE, 2.2, 0.8); rig.scossa(0.35); await _aspetta(0.7)
+		"found_item":
+			if e.get("compagno", false): _al_compagno(e, pieces[e.unit], seen)
+			else: await super(e, seen)
 		"horde":
 			_suona("orda", Vector3.INF, 2.0); rig.scossa(0.6); _avvisa("TROPPO RUMORE: entrano tutti, e non sono soli")
 			if e.cell != BattagliaTattica.NESSUNA: effetti.onda(Mappa.at(e.cell), ROSSO, 3.0, 1.0)
@@ -123,6 +126,24 @@ func _trovato(e: Dictionary, p: Pedina, seen: bool) -> void:
 	conti.trovate += 1; _ag().suona("equipaggiamento", p.position, rig.goal, 2.0); effetti.aura(p.position, c); effetti.onda(p.position, c, 1.4, 0.6); _pop(p.position, roba.nome.to_upper(), c); _avvisa("%s: %s" % [roba.nome, roba.dice])
 	if e.cosa == "giubbotto": scudi[e.unit] = roba.punti; zaino.lampo(e.unit, Ferite.Parte.BUSTO)
 	tasca.mostra(_bw(), selected, posa); await _aspetta(0.7)
+
+
+## La cassa l'ha aperta un altro: la sua parte si legge sulla sua testa, senza aspettare. Suoni e riquadri restano a chi ha aperto.
+func _al_compagno(e: Dictionary, p: Pedina, seen: bool) -> void:
+	if not seen: return
+	var s := ""; var c := OTTONE
+	match e.cosa:
+		"colpi": s = "+%d COLPI" % e.quanti
+		"benda": s = "+%d BEND%s" % [e.quanti, "A" if e.quanti == 1 else "E"]; c = VERDE
+		"arma": s = "+%d COLPI" % e.quanti if e.vecchia else Arsenale.voce(e.quale).nome.to_upper()
+		"giubbotto": s = Ondate.GIUBBOTTI[e.quale].nome.to_upper(); c = CORAZZA; scudi[e.unit] = Ondate.GIUBBOTTI[e.quale].punti
+		"gadget": s = Ondate.GADGET[e.quale].nome.to_upper(); c = IconeGadget.COLORI[e.quale]
+		"carta": s = Carte.ELENCO[e.quale].nome.to_upper()
+		"carica": s = "+1 %s" % Mana.ELENCO[e.quale].corto; c = IconePoteri.COLORI[e.quale]
+	_pop(p.position, s, c)
+	if e.cosa in ["colpi", "benda"]: return
+	conti.trovate += 1; effetti.aura(p.position, c)
+	if e.cosa == "arma" and not e.vecchia: (p as PedinaSuperstite).ammira(e.quale)
 
 
 func _usa_gadget(e: Dictionary) -> void:
@@ -223,7 +244,7 @@ func _draw_title() -> void:
 	Stile.scrivi(title, Stile.PIANO, "ORDA", Vector2(126, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, n, Vector2(126, 64), 42, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, "/ %d" % Ondate.QUANTE, Vector2(126 + Stile.largo(Stile.TITOLI, n, 42) + 6, 62), 17, Stile.GRIGIO, 3); title.draw_set_transform(Vector2.ZERO)
 
 
-func _dice_posto(c: Vector2i) -> String: return "APRI I RIFORNIMENTI: 1 azione, colpi, una benda e qualcosa di buono" if _bw().posti.get(c, "") == Ondate.CASSA and _bw().casse[c] else super(c)
+func _dice_posto(c: Vector2i) -> String: return "APRI I RIFORNIMENTI: 1 azione, colpi, una benda e qualcosa di buono (×%d)" % _bw().living(0).size() if _bw().posti.get(c, "") == Ondate.CASSA and _bw().casse[c] else super(c)
 
 
 func _refresh() -> void:

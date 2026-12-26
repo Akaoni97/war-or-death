@@ -15,11 +15,11 @@ func _run() -> void:
 			await g._pronti(); notti += 1; ultimo = -1; if not b.is_over and not b.notte(): storti.append("PRONTI non fa notte")
 			continue
 		if b.round_number != giro: giro = b.round_number
-		elif g.tocca == ultimo and not g.liberi(1 - ultimo).is_empty(): storti.append("due volte %d al round %d" % [ultimo, giro])
+		elif ultimo in [0, 1] and g.tocca != ultimo and not g.liberi(ultimo).is_empty(): storti.append("%d interrotto al round %d" % [ultimo, giro])
 		if not alba and b.units[4].is_alive() and g.liberi(0).size() + g.liberi(1).size() == 1: alba = true; _fa_giorno(b)
 		ultimo = g.tocca; var u: Unit = b.units[4]; var c := u.cell; await un_turno(); if u.cell != c or not u.is_alive(): quinto += 1
 	print("round %d, notti %d, turni %s, mosse %d, quinto %d, generatore %d, storti %s" % [b.round_number, notti, turni, mosse, quinto, b.generatore_vita, storti.slice(0, 5)])
-	ok("i turni si alternano e nessuno tocca gli altri", storti.is_empty() and notti > 0 and turni[0] > 2 and turni[1] > 2); ok("il quinto fa la sua parte", quinto > 0)
+	ok("ognuno finisce i suoi due prima dell'altro e nessuno tocca gli altri", storti.is_empty() and notti > 0 and turni[0] > 2 and turni[1] > 2); ok("il quinto fa la sua parte", quinto > 0)
 	ok("se il quinto abbatte l'ultimo morto si fa giorno, e non chiude lui il giorno %s" % str(albe), albe == [true, true]); print("ERRORI %d" % bad); quit(bad)
 
 

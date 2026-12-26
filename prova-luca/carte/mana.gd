@@ -7,7 +7,7 @@ const INIZIO := 0
 const A_ROUND := 3
 const MASSIMO := 12
 const SCARTO := 2              # per ogni carta buttata. Buttare non costa azioni
-const NEI_RIFORNIMENTI := 2    # cariche nella cassa della pausa: prima a chi la apre, poi a chi ne ha meno
+const NEI_RIFORNIMENTI := 1    # cariche nella cassa della pausa, a ognuno, se gliene mancano
 const TROVA := 8               # su cento cose trovate frugando, quante sono una carica
 
 enum Potere { GRANATA, INCENDIARIA, TORRETTA, CANE, CURA, SPALLATA, TRAPASSO, SPARISCI, ORDINE, RICHIAMO }

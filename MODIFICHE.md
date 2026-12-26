@@ -23,6 +23,17 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 15:55 - In due un turno intero a testa, cassa dei rifornimenti per tutti (v0.117)
+- **Chi**: Luca + Claude
+- **Richiesta**: in due i turni attaccati (muovo i miei due, poi l'amico i suoi, poi il computer) e liberta di passare fra i propri due operatori; la cassa di fine orda da qualcosa a ogni operatore. Piu una segnalazione: il Pesante del fratello faceva un'azione e il gioco cambiava operatore da solo.
+- **Turni**: in `partita/partita_coppia.gd` comincia sempre il primo giocatore e finisce i suoi; si cambia soldato quando si vuole, e si passa da soli solo a chi ha finito le azioni. PASSA chiude il soldato scelto. Vale in ogni modalita, sullo stesso computer e online.
+- **Cassa**: colpi, benda, arma, giubbotto, gadget e carica del potere, una parte a testa per chi e in piedi (`carte/battaglia_ondate.gd`, `carte/battaglia_mana.gd`). La carica prima era 2 in tutto, adesso 1 a testa. Vale anche in Difendi o Muori dove c'e quella cassa.
+- **SPAZIO**: finite le due azioni si passa da soli; chi premeva SPAZIO lo stesso toglieva il turno al soldato dopo, anche se era del compagno. Adesso per 0,9 secondi non sente. Il caso esatto del Pesante non si e riprodotto: comandi a caso, anche durante le animazioni, su zombie, DeathMatch e difendi non hanno mai fatto cambiare un soldato con azioni in mano.
+- **Online**: protocollo 18, servono tutti e due la v0.117.
+- **Misura** (partite fra computer, 101 prima e 101 dopo): dieci orde vinte 23% prima e 42% dopo, orde respinte in media 7,6 e 8,4. La cassa per tutti rende gli zombie piu facili.
+- **Prove**: aggiornate `prova_coop`, `prova_coppia_*`, `prova_online_modi`, `prova_ondate`, `prova_ondate_scena`, `prova_mana`.
+- **Da provare**: due computer veri online; il Pesante, se succede ancora.
+
 ### 2026-12-26 15:45 - HUD nuovo, uno per modalita (v0.116)
 - **Chi**: Nicholas + Claude
 - **Richiesta**: "Ti lascio in mano l'HUD", un aspetto per modalita. Nicholas ha scelto dai disegni: per Difendi il quadro elettrico (niente legno), e ha dato l'ok ai sei caratteri nuovi.

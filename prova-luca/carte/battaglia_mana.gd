@@ -285,11 +285,17 @@ func _ricarica(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) -> bo
 		var x := u if cariche[u.id] < _piene(u) else null
 		if x == null: for y in living(0): if cariche[y.id] < _piene(y) and (x == null or cariche[y.id] < cariche[x.id]): x = y as UnitaCarte
 		if x == null: break
-		cariche[x.id] += 1; date += 1; ev.append({type = "found_item", unit = x.id, cosa = "carica", quale = Mana.di(x.role), quanti = 1, to = to, seen_by = [0]})
+		_una_carica(x, to, ev); date += 1
 	return date > 0
 
 
+func _una_carica(x: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void: cariche[x.id] += 1; ev.append({type = "found_item", unit = x.id, cosa = "carica", quale = Mana.di(x.role), quanti = 1, to = to, seen_by = [0]})
+
+
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
-	if posto_ == Ondate.CASSA: super(u, posto_, to, ev); _ricarica(u, Mana.NEI_RIFORNIMENTI, to, ev); return
+	if posto_ == Ondate.CASSA:
+		super(u, posto_, to, ev)
+		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: for i in Mana.NEI_RIFORNIMENTI: if cariche[x.id] < _piene(x): _una_carica(x, to, suoi))
+		return
 	if posto_ not in Bottino.SICURI and _rng.randi_range(1, 100) <= Mana.TROVA and _ricarica(u, 1, to, ev): return
 	super(u, posto_, to, ev)

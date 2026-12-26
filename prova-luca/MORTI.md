@@ -47,6 +47,10 @@ I tre nuovi stanno in file loro: `carte/battaglia_razze.gd`, `carte/cpu_razze.gd
 Ospite, Cieco e Sporoso: `carte/battaglia_infezione.gd`, `carte/cpu_infezione.gd`, `operatori/pedina_infetta.gd`, `operatori/spina.gd`, `partita/partita_infezione.gd`, `effetti/spore_vista.gd`; prove `tests/prova_infezione.gd` e `prova_infezione_scena.gd`.
 Si rigenerano con `strumenti/zombie.py` e `morti.py` (modelli: il corpo sta in `corpo_morto.py`, il cane in `cane_morto.py`), `carne_texture.py` (pelle e sangue), `icone_morti.py` (stemmi), `suoni_morti.py` (suoni).
 
+## La cassa dei rifornimenti è per tutti (v0.117, richiesta di Luca)
+
+Uno la apre, con un'azione, e **ogni operatore in piedi** riceve la sua parte: 4 colpi, una benda e, a orde alterne, un'arma oppure un giubbotto e un gadget (o una carta). Dopo un boss, tutto. In più una carica della super mossa. Chi è a terra non riceve niente. Vale anche in Difendi o Muori, che usa la stessa cassa. Sulla testa di ognuno si legge cosa ha avuto.
+
 ## Il mana di squadra (v0.88)
 
 Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0**, sale di **3** all'inizio di ogni round vostro e tiene al massimo **12**. Ogni operatore ha un potere suo, sul tasto **T**: costa mana, **un'azione** e una carica. Le cariche ci sono tutte dall'inizio.
@@ -65,7 +69,7 @@ Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0*
 | Esploratore | Radiosveglia | 3 | 3 | Lanciata: per 2 turni i morti vanno da lei |
 
 - **Scartare una carta** dà 2 mana, senza costare azioni.
-- **Le cariche** si ritrovano nelle casse dei rifornimenti (2) e, 8 volte su 100, frugando (1), tranne nelle casse militari e allo scaffale dei farmaci. Vanno prima a chi le trova, poi a chi ne ha meno.
+- **Le cariche** si ritrovano nelle casse dei rifornimenti (una a ognuno, se gli manca) e, 8 volte su 100, frugando (1), tranne nelle casse militari e allo scaffale dei farmaci. Frugando va prima a chi la trova, se no a chi ne ha meno.
 - **Il cane** ingombra la sua casella. I morti lo mordono solo se accanto non hanno nessuno di voi.
 - **Per compensare**, dalla terza orda in poi c'è un vagante in più, e dalla sesta di solito anche un corridore. L'ultima ha due vaganti e un corridore in più.
 
