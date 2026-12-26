@@ -35,10 +35,16 @@ def ordine(t):
     for x in (17, 23.5, 30): t.r((210, 160, 110), x - 3, 24, x + 3, 40, 3); t.l((150, 104, 66), 1.2, (x + 3.1, 28), (x + 3.1, 39))
     t.r((210, 160, 110), 29, 6, 36, 38, 3.4); t.l((210, 160, 110), 7, (15, 46), (8, 36)); t.r((60, 78, 48), 14, 50, 36, 62, 2)
     for r in (12, 19): t.d.arc([(33 + 4 - r) * 10, (14 - r) * 10, (33 + 4 + r) * 10, (14 + r) * 10], -45, 45, fill=ORO, width=32)
+def c4(t):
+    for y, sc in ((2, 0), (14, 9), (26, 0), (38, 9), (50, 0)):
+        for x in (-6, 12, 30, 48): t.r((112, 74, 58) if (x + y) % 4 else (128, 88, 68), x + sc, y, x + sc + 16, y + 10, 1)
+    t.r((206, 190, 140), 14, 19, 31, 47, 2); t.r((222, 208, 160), 33, 19, 50, 47, 2)
+    for y in (24, 38): t.r(BUIO, 12, y, 52, y + 5, 1)
+    t.r(OLIVA2, 24, 27, 41, 39, 2); t.o(ROSSO, 32.5, 33, 4); t.o((255, 200, 180), 31.4, 31.8, 1.3); t.l(ROSSO, 1.8, (41, 30), (54, 22), (51, 12)); t.l(ORO, 1.8, (41, 35), (57, 33), (57, 20))
 def sveglia(t):
     from icone_gadget import sveglia as s; s(t)
 
 
 if __name__ == "__main__":
     dove = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "interfaccia", "icone_poteri"); os.makedirs(dove, exist_ok=True)
-    for f in (granata, incendio, torretta, cane, cura, spallata, trapassa, sparisci, ordine, sveglia): t = Tela(); f(t); t.salva(f.__name__, dove)
+    for f in (granata, incendio, torretta, cane, cura, spallata, trapassa, sparisci, ordine, c4, sveglia): t = Tela(); f(t); t.salva(f.__name__, dove)

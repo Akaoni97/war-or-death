@@ -20,7 +20,7 @@ const GUNMETAL := Color(0.075, 0.085, 0.09, 0.97)
 const OTTONE := Color(0.72, 0.55, 0.28)
 const KAKI := Color(0.62, 0.58, 0.42)
 const SQUADRA := [Color(0.40, 0.68, 1.0), Color(1.0, 0.40, 0.28)]
-const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante"}
+const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore"}
 static var _ritratti := {}
 static var _placche := {}   # disegni HUD gia fatti, riusati come texture (FPS: niente migliaia di tratti a ogni ridisegno)
 static var _placche_ordine: Array = []
@@ -309,6 +309,8 @@ static func simbolo_ruolo(su: CanvasItem, ruolo: int, p: Vector2, r: float, col:
 		Unit.Role.COMMANDER:   # la stella
 			var punte := PackedVector2Array(); for i in 10: punte.append(p + Vector2.UP.rotated(i * PI / 5) * r * (1.15 if i % 2 == 0 else 0.48))
 			su.draw_colored_polygon(punte, col)
+		Unit.Role.BREACHER:   # un muro col buco
+			for q: Array in [[-1.0, -0.95, 0.9], [0.1, -0.95, 0.9], [-1.0, -0.27, 0.5], [0.5, -0.27, 0.5], [-1.0, 0.41, 0.36], [0.64, 0.41, 0.36]]: su.draw_rect(Rect2(p + Vector2(q[0], q[1]) * r, Vector2(q[2], 0.54) * r), col)
 		_:
 			su.draw_line(p + Vector2(-r * 1.25, r * 0.55), p + Vector2(r * 1.25, -r * 0.55), col, r * 0.34, true)
 			su.draw_line(p + Vector2(-r * 0.1, r * 0.1), p + Vector2(r * 0.25, r * 0.95), col, r * 0.3, true)

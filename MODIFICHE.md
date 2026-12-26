@@ -23,14 +23,22 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.125)
+### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.126)
 - **Chi**: Luca (idea, regole, "Porta online Estrazione") + Claude; interfaccia di Nicholas + Claude (v0.119)
 - **Cosa e cambiato**: sesta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (tre storie), si aprono quattro uscite e si esce. Chi esce vivo tiene tutto nell'armadio di casa, chi resta perde tutto. Undici nemici: sette dietro porte chiuse, due imboscati, due che cercano
 - **Riallineata al gioco di oggi**: colpi contati (5 a fucile, 2 per cassa militare, anche ai nemici), pistola nella fondina, pallini del pompa, interfaccia nuova, manuale e inglese. GIOCA ha sei riquadri: il disegno `gioca6` nasce da quello a cinque con `strumenti/gioca6.py`
 - **File/aree**: nuovi `carte/{estrazione,armadio,unita_estrazione,battaglia_estrazione,cpu_estrazione}.gd`, `partita/partita_estrazione.*`, `interfaccia/preparazione_estrazione.gd`, `effetti/estrazione_vista.gd`, `mappe/mappa_estrazione.gd`, `strumenti/gioca6.py`, `tests/{bot_estrazione,prova_estrazione,prova_estrazione_scena}.gd`; agganci in `interfaccia/{menu,menu_schermate,finestre_tematiche,lingua_en}.gd`, `interfaccia/schermate/schermata.{gd,gdshader}`, `audio/musica.gd`, `partita/partita.gd`
 - **Test**: suite completa nella verifica della PR; prove di Estrazione, menu e schermate rifatte dopo l'ultima unione; 60 partite del computer per ogni modo di giocarla; schermate guardate in italiano e inglese. NOT VERIFIED: una partita intera giocata da una persona, fluidita e suoni a orecchio
 - **Da provare**: se e divertente, se le porte chiuse valgono il rischio, se la strada facile e troppo facile
-- **Note/rischi**: numeri in prova, voce 50 di `SOSPESI.md`. Fuori da questa versione: in due (locale e online), mappe piu difficili, tre o due uscite
+- **Note/rischi**: numeri in prova, voce 51 di `SOSPESI.md`. Fuori da questa versione: in due (locale e online), mappe piu difficili, tre o due uscite
+
+### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.125)
+- **Chi**: Luca (idea e scelte) + Claude
+- **Cosa e cambiato**: undicesimo operatore, il Guastatore: attacca la C4 a un muro (1 azione), la fa saltare quando vuole anche da lontano (1 azione), e li resta un varco da una casella che si vede davvero, su tutte le mappe. 2 cariche, 3 danni a chi e a ridosso. Il nemico che la vede la stacca. L'ascia adesso fa a pezzi i mobili di legno (1 azione, fa rumore, non si consuma) e prima della partita la si puo dare a un operatore al posto del coltello. Vale in DeathMatch, Incursione, zombie e Difendi, in due e online. Anche il computer usa tutte e due
+- **File/aree**: nuovi `carte/{cariche,legno,battaglia_varchi,cpu_varchi}.gd`, `partita/partita_varchi.gd`, `effetti/varchi_vista.gd`, `tests/prova_{varchi,legno,varchi_scena}.gd`, modello, ritratti e icone; agganci in `operatori/{unit,libreria,arma_addosso}.gd`, `interfaccia/{selezione_squadra,menu,lingua_en}.gd`, `carte/{armeria,arsenale,mana,tavola_carte,tavola_zombie}.gd`, `effetti/{danni,rottami,sangue}.gd`, `partita/{partita_tattica,partita_carriera,partita_zombie}.gd`, `online/rete.gd` (protocollo 23)
+- **Test**: tutte le prove (126, tre nuove; `prova_rottami` e caduta una volta per un asse in bilico e poi passata 9 volte su 9) e `prova_comandi` con la finestra vera; schermate del varco guardate su nove mappe e modalita
+- **Da provare**: se 2 cariche e 3 danni sono giusti, se il computer apre muri al momento buono, e l'online fra due PC veri (NOT VERIFIED)
+- **Note/rischi**: sulle mappe di oggi un varco accorcia la strada di pochi passi, quindi il computer mina per colpire chi sta dietro il muro o per aprirsi una linea di tiro: 160 partite computer contro computer col Guastatore al posto dell'Assalto, 87 vinte. Numeri non scelti da Luca in `SOSPESI.md` 50. Nella Citta distrutta non c'e legno da spaccare
 
 ### 2026-12-26 17:45 - Audio cinema pacchetto A (v0.124)
 - **Chi**: Nicholas + Kael

@@ -60,9 +60,16 @@ func _tanti(mesh: Mesh, n: int, mat: Material, dati: bool) -> MultiMesh:
 	var i := MultiMeshInstance3D.new(); i.multimesh = mm; i.material_override = mat; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; i.sorting_offset = 1.0 if dati else 0.0; i.custom_aabb = AABB(Vector3(-1, -0.5, -1), Vector3(mappa.dimensione.x + 2, 5, mappa.dimensione.y + 2)); add_child(i); return mm
 
 
+## Un varco nel muro: ci si passa, e il sangue che c'era sopra se ne va con lui.
+func apri_muro(v: AABB) -> void:
+	_muri = Danni.senza(_muri, v)
+	for i in segni.keys(): if v.has_point(segni[i].p): _mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)); segni.erase(i)
+
+
 ## Partita nuova.
 func pulisci() -> void:
 	if _mm == null: return
+	_muri = Danni.muri_di(mappa)
 	for i in GRANDI + PICCOLE: _mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 	_ng = 0; _np = 0; macchie = 0; _ora = 0.0; _volo.clear(); _pozze.clear(); _sgorghi.clear(); segni.clear(); ferite.clear(); suole.clear(); _mm.visible_instance_count = 0; _vm.visible_instance_count = 0; set_process(false)
 

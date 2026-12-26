@@ -2,13 +2,21 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.125 - 26/12/2026 - Estrazione, la sesta modalità
+## v0.126 - 26/12/2026 - Estrazione, la sesta modalità
 
 - **GIOCA › ESTRAZIONE**, da soli: cinque operatori con la pistola di servizio entrano negli Uffici di notte. Frugate, trovate la chiave, uscite vivi.
 - **Chi esce tiene quello che ha addosso**, nel suo armadio, e lo riusa la volta dopo. Chi resta dentro perde tutto.
 - **I fucili stanno dietro le porte chiuse**, e lì c'è chi aspetta.
 - Undici nemici, quattro uscite, tre storie. Un fucile ha 5 colpi, gli altri nelle casse militari.
 - GIOCA ha sei riquadri. Numeri in prova: diteci se è divertente e se le porte valgono il rischio.
+
+## v0.125 - 26/12/2026 - Il Guastatore e l'ascia
+
+- **Guastatore**, operatore nuovo: attacca la C4 a un muro (**M**, 1 azione) e la fa saltare quando vuole, anche da lontano (**Y**, 1 azione). Dove c'era il muro si passa. 2 cariche, 3 danni a chi è attaccato, amici compresi.
+- **Ascia**: spacca tavoli, casse e mobili di legno (**K**, 1 azione, fa rumore). Uno in squadra può averla dall'inizio al posto del coltello.
+- La C4 nemica, se la vedi, si stacca. I muri esterni non si sfondano.
+- C'è in tutte le modalità, anche online: dovete avere tutti e due questa versione. Nel DeathMatch online l'ascia si trova soltanto, non si sceglie.
+- Negli zombie lo scoppio e i colpi d'ascia li sentono i morti. Il potere del Guastatore prepara un'altra carica.
 
 ## v0.124 - 26/12/2026 - Audio cinema
 

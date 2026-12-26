@@ -6,6 +6,7 @@ extends TavolaCarte
 static func nuova(b: Board, bordi: Array) -> TavolaZombie:
 	var t := TavolaZombie.new(b.size); var d := TavolaCarte.da(b)
 	for campo in ["_crates", "_walls", "barili", "quadri", "quote", "ponti", "_salti", "feritoie", "rompibili"]: t.set(campo, d.get(campo))
+	t.scaffali = d.corsie
 	for x in bordi: t.metti_finestra(x[0], x[1])
 	return t
 

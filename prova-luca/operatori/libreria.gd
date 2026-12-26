@@ -28,15 +28,18 @@ const ELENCO := [
 		esperto = "Esperto in lame e silenzio"},
 	{ruolo = Unit.Role.COMMANDER, nome = "Comandante", fa = "Passa un'azione a un compagno vicino: quello può averne tre.",
 		esperto = "Esperto in ordini"},
+	{ruolo = Unit.Role.BREACHER, nome = "Guastatore", fa = "Attacca la C4 ai muri e apre un varco dove serve a lui.",
+		esperto = "Esperto in muri di troppo"},
 ]
 const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore",
-	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante"}
+	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante", Unit.Role.BREACHER: "Guastatore"}
 
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
 static var quattro: Array = Battle.SQUAD.slice(0, 4)   # quella dell'Incursione, che si ricorda a parte
 static var sorteggio := false                      # avversario a caso: lo accende la schermata
 static var armi := {}                              # ruolo -> arma scelta da chi gioca (carte/armeria.gd). Chi non c'e ha quella di serie
+static var ascia := -1                             # ruolo che al posto del coltello porta l'ascia (Luca, 26/12/2026): uno solo, o -1
 
 
 static func voce(ruolo: int) -> Dictionary:
@@ -65,6 +68,7 @@ static func speciali(r: int) -> Array[String]:
 		Unit.Role.GRENADIER: out = ["Lanciagranate: 3 tipi, gittata %d" % Lanciagranate.GITTATA, "Altri colpi: carte e cassa"]
 		Unit.Role.SHADOW: out = ["Sparisce fino al turno dopo", "Coltello: %d danni" % (Coltello.DANNO + Ombra.LAMA)]
 		Unit.Role.COMMANDER: out = ["Dà un'azione a un compagno", "Entro %d caselle, 1 volta per turno" % Comando.ENTRO]
+		Unit.Role.BREACHER: out = ["%d cariche di C4: sfonda i muri" % Cariche.QUANTE, "Scoppio: %d danni a chi è attaccato" % Cariche.DANNO]
 	if r in Passante.RUOLI: out.append("Colpo passante: %d a chi è dietro" % Passante.DANNO)
 	return out
 
@@ -108,6 +112,17 @@ static func armamenti(s: Array) -> Array:
 	return [s[0].map(func(r: int) -> String: return armi.get(r, "")), s[1].map(func(r: int) -> String: return Armeria.a_caso(r, randi(), chiuse) if sorteggio else "")]
 
 
+## Chi porta l'ascia nelle due squadre: il suo posto, o -1. Se ne ha una chi gioca ne ha una anche l'avversario, in mano a uno a caso. s: come squadre().
+static func asce(s: Array) -> Array:
+	var mio: int = s[0].find(ascia); return [mio, randi() % s[1].size() if mio >= 0 and not s[1].is_empty() else -1]
+
+
+## Darla a chi ce l'ha gia vuol dire togliergliela.
+static func da_ascia(ruolo: int) -> void:
+	ascia = -1 if ruolo == ascia else ruolo
+	var c := ConfigFile.new(); c.load(file); c.set_value("squadra", "ascia", NOMI.get(ascia, "")); c.save(file)
+
+
 static func impugna(ruolo: int, quale: String) -> void:
 	if not Armeria.puo(ruolo, quale) or not Carriera.aperta(quale): return
 	armi[ruolo] = quale
@@ -117,5 +132,6 @@ static func impugna(ruolo: int, quale: String) -> void:
 
 ## Le armi dell'ultima volta. Quelle che non esistono piu, che quel ruolo non porta o che sono ancora da sbloccare tornano di serie.
 static func ricorda_armi() -> void:
-	var c := ConfigFile.new(); c.load(file); var v: Variant = c.get_value("squadra", "armi", {}); armi = {}; var chiuse := Carriera.chiuse()
+	var c := ConfigFile.new(); c.load(file); var chi: Variant = NOMI.find_key(str(c.get_value("squadra", "ascia", ""))); ascia = chi if chi != null and not voce(chi).is_empty() else -1
+	var v: Variant = c.get_value("squadra", "armi", {}); armi = {}; var chiuse := Carriera.chiuse()
 	if v is Dictionary: for r: int in NOMI: var n := str(v.get(NOMI[r], "")); if Armeria.puo(r, n) and not chiuse.has(n): armi[r] = n

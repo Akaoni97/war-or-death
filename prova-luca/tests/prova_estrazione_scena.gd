@@ -30,7 +30,8 @@ func _run() -> void:
 	p.operatori[2].pressed.emit(); p._prendi_arma("mulo"); p._prendi_roba(Carte.Id.KIT); ok("si veste chi si e scelto", p.armadio.posti[2].arma == "mulo" and Array(p.armadio.posti[2].roba) == [Carte.Id.KIT]); ok("ed e gia salvato", Armadio.apri().posti[2].arma == "mulo")
 	var via := [false]; p.pronta.connect(func() -> void: via[0] = true); p._via(); ok("si parte", via[0] and not p.visible and Armadio.apri().fuori.size() == 5); p.queue_free()
 	# la partita
-	var musica := root.get_node("Musica"); musica.pending = 1; g = load("res://partita/partita_estrazione.tscn").instantiate(); root.add_child(g); await fermo()
+	var musica := root.get_node("Musica"); musica.pending = 1; Libreria.ascia = Unit.Role.MEDIC; g = load("res://partita/partita_estrazione.tscn").instantiate(); root.add_child(g); await fermo()
+	ok("l'ascia scelta per le altre modalita qui non entra", (g.battle.get("lame") as Dictionary).is_empty()); Libreria.ascia = -1
 	var b: BattagliaEstrazione = g.battle
 	ok("si gioca negli Uffici anche se nel menu c'e un'altra mappa, con la sua canzone", g.map is MappaEstrazione and musica.mappa_corrente == "uffici")
 	ok("in campo tutti i pezzi, e i nemici non si vedono", g.pieces.size() == b.units.size() and g.pieces.slice(5).all(func(x: Pedina) -> bool: return not x.visible))

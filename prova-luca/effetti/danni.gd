@@ -119,7 +119,7 @@ func pulisci() -> void:
 	_pareti.clear()
 	fratture.pulisci()
 	for n in _dondola: n.transform = _dondola[n].fermo
-	fori = 0; _dondola.clear(); _scoppiati.clear(); set_process(false); _fori.visible_instance_count = 0; rottami.pulisci()
+	_muri = muri_di(mappa); fori = 0; _dondola.clear(); _scoppiati.clear(); set_process(false); _fori.visible_instance_count = 0; rottami.pulisci()
 	_su.fill(null)
 	for n in mezzi.stato:
 		if is_instance_valid(n): _forma(n, mezzi.stato[n].base)
@@ -133,6 +133,17 @@ func pulisci() -> void:
 
 
 # --- dove arriva un colpo
+
+## Un varco nel muro (VarchiVista): i colpi passano, i fori che c'erano spariscono, i rottami ci cadono dentro.
+func apri_muro(v: AABB) -> void:
+	var prima := _muri; _muri = senza(_muri, v); rottami.apri(v)
+	for m in prima: if m not in _muri: varco(m)
+	for i in mini(fori, FORI): if v.has_point(_fori.get_instance_transform(i).origin): _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+
+
+## I muri senza quelli che stanno nel varco.
+static func senza(muri: Array[AABB], v: AABB) -> Array[AABB]: return muri.filter(func(b: AABB) -> bool: return b.size.y > Mappa.WALL_H + 0.01 or not v.grow(0.05).has_point(Vector3(b.get_center().x, v.get_center().y, b.get_center().z)))
+
 
 ## Il primo ostacolo tra da e a: {pos, normale, cosa, nodo}. Vuoto se non c'e niente.
 func ostacolo(da: Vector3, a: Vector3) -> Dictionary: return tra(da, a, _muri, _cose)

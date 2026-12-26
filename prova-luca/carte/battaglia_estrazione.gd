@@ -31,6 +31,10 @@ static func crea(b: Board, partenze: Array, seme: int, quale_storia: String, equ
 	return BattagliaEstrazione.new(MappaEstrazione.chiudi(b), us, seme, Estrazione.storia(quale_storia))
 
 
+## Torretta e adrenalina delle altre modalita finiscono nel mazzo o al posto di una carta in mano. Qui il mazzo non c'e e le tasche vengono dall'armadio: non si tocca niente.
+func _mescola_dentro(_t: int, _id: int) -> void: pass
+
+
 ## Le armi al posto giusto: in mano il primo fucile, l'altro sulla schiena, la pistola nella fondina.
 static func _veste(u: UnitaCarte, armi: Array) -> void:
 	var buone := armi.filter(Armadio.si_tiene); var lunghe := buone.filter(Munizioni.lunga); var corte := buone.filter(func(n: String) -> bool: return not Munizioni.lunga(n)); var prime := lunghe if not lunghe.is_empty() else corte

@@ -70,6 +70,12 @@ func operatori() -> void:
 	var ev := b._da_arma(u, "tasso", Vector2i.ZERO); ok("la pistola va nella fondina al posto di quella, e le armi buone sono due", ev[0].fondina and u.armamento == "volpe" and u.pistola == "tasso" and not b.posto_arma(u) and b.armi_per(u).is_empty())
 	u = un(b, 2); b._da_arma(u, "tasso", Vector2i.ZERO); b._da_arma(u, "mulo", Vector2i.ZERO); ok("pistola prima e fucile dopo: stesso risultato", u.armamento == "mulo" and u.pistola == "tasso" and u.altra == "" and BattagliaEstrazione.armi_buone(u) == ["mulo", "tasso"])
 	u = un(b, 3); b._da_arma(u, "mulo", Vector2i.ZERO); b._da_arma(u, "volpe", Vector2i.ZERO); ok("due fucili: colpi in comune, mai sopra il massimo", u.armamento == "volpe" and u.altra == "mulo" and u.caricatore == Munizioni.MASSIMO)
+	# le tasche: chi parte ha quello che ha preso dall'armadio, con qualunque seme (torretta e adrenalina delle altre modalita non ci si infilano)
+	var pieno := range(5).map(func(_i: int) -> Dictionary: return {arma = "", altra = "", roba = [Carte.Id.KIT, Carte.Id.GRANATA]}); var uguali := true
+	for seme in 40:
+		var x := BattagliaEstrazione.crea(b.board, range(5).map(func(i: int) -> Vector2i: return b.units[i].casa), seme, "custode", pieno)
+		for y: UnitaCarte in x.units: uguali = uguali and Array(y.mano) == ([Carte.Id.KIT, Carte.Id.GRANATA] if y.team == 0 else Estrazione.NEMICI[y.id - 5].tasche)
+	ok("nelle tasche solo quello che si e portato, con quaranta semi", uguali)
 	# casse militari e colpi
 	b = senza_nemici(nuova()); var cassa: Vector2i = Vector2i(8, 0); u = metti(b, 0, accanto(b, cassa)); ev = b.apply({type = "search", unit = 0, to = cassa})
 	ok("cassa militare: roba e colpi, che si tengono anche senza fucile", "colpi" in tipi(ev) and u.caricatore == Munizioni.CASSA and u.mano.size() == 1)

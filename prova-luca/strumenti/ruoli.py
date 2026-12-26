@@ -9,14 +9,15 @@ VESTE={'assalto':((.27,.28,.29),(.32,.33,.34),(.37,.38,.385)),'medico':((.43,.44
     'cecchino':((.27,.30,.19),(.32,.345,.22),(.36,.38,.26)),'genio':((.40,.325,.195),(.46,.375,.23),(.35,.29,.18)),
     'esploratore':((.36,.335,.27),(.41,.385,.31),(.45,.42,.345)),
     'cinofilo':((.285,.195,.145),(.345,.245,.18),(.42,.33,.24)),'granatiere':((.205,.20,.165),(.25,.24,.195),(.33,.31,.25)),
-    'ombra':((.115,.125,.150),(.150,.160,.190),(.21,.22,.26)),'comandante':((.255,.275,.215),(.31,.33,.26),(.45,.42,.31))}
+    'ombra':((.115,.125,.150),(.150,.160,.190),(.21,.22,.26)),'comandante':((.255,.275,.215),(.31,.33,.26),(.45,.42,.31)),
+    'guastatore':((.215,.205,.195),(.47,.33,.13),(.30,.285,.27))}
 # calcio, impugnatura e paramano: un'arma tutta nera di lontano sparisce
-MOBILIO={'assalto':(.42,.355,.245),'medico':(.36,.37,.375),'pesante':(.20,.205,.21),'cecchino':(.36,.355,.22),'genio':(.29,.30,.20),'esploratore':(.42,.37,.27),'cinofilo':(.42,.37,.27),'granatiere':(.29,.30,.20),'ombra':(.15,.16,.185),'comandante':(.30,.21,.13)}
+MOBILIO={'assalto':(.42,.355,.245),'medico':(.36,.37,.375),'pesante':(.20,.205,.21),'cecchino':(.36,.355,.22),'genio':(.29,.30,.20),'esploratore':(.42,.37,.27),'cinofilo':(.42,.37,.27),'granatiere':(.29,.30,.20),'ombra':(.15,.16,.185),'comandante':(.30,.21,.13),'guastatore':(.36,.26,.12)}
 # pelle (solo il taglio degli occhi), passamontagna
 VOLTI={'assalto':((.60,.42,.32),(.13,.133,.14),True),'medico':((.60,.42,.32),(.27,.28,.285),True),'pesante':((.60,.42,.32),(.1,.1,.1),True),
     'cecchino':((.30,.30,.19),(.20,.215,.15),True),'genio':((.60,.42,.32),(.14,.14,.13),True),'esploratore':((.44,.28,.19),(.40,.35,.25),True),
     'cinofilo':((.60,.42,.32),(.115,.075,.05),False),'granatiere':((.60,.42,.32),(.15,.145,.125),True),
-    'ombra':((.60,.42,.32),(.075,.080,.095),True),'comandante':((.60,.42,.32),(.42,.41,.39),False)}
+    'ombra':((.60,.42,.32),(.075,.080,.095),True),'comandante':((.60,.42,.32),(.42,.41,.39),False),'guastatore':((.60,.42,.32),(.17,.165,.16),True)}
 
 def croce(c,h,w,t,R=None):
     "croce verde del pronto soccorso (la croce rossa e un emblema protetto)"
@@ -50,7 +51,7 @@ def carabina(base):
     "piu corta, senza silenziatore ne ingranditore: rompifiamma a feritoie"
     s=[x for i,x in enumerate(base) if i not in (10,16,17)]
     s.append(Sh(cut(cyl((0,.010,.690),(0,.010,.752),.0155,.003),cyl((0,.010,.74),(0,.010,.77),.007),*[box((sx*.0155,.010,.722),(.006,.0035,.016),.002) for sx in(1,-1)],box((0,.0255,.722),(.0035,.006,.016),.002)),BLK,.5,.4,0,.0017,.9,1.6));return s
-ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'ombra':carabina,'comandante':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
+ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'ombra':carabina,'comandante':carabina,'guastatore':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
 # le tre armi che nascono addosso al soldato, e i loro punti: bocca, espulsione, caricatore, manetta (x negativa = la tira la destra), quanto arretra l'otturatore, attacco della cinghia
 DI_SERIE={'assalto':'mastino','pesante':'orso','cecchino':'airone'}
 PUNTI={'assalto':[(0,.010,.815),(-.018,.014,.31),(0,-.115,.355),(.018,.000,.300),(0,0,-.055),(.018,0,.20)],
@@ -328,3 +329,47 @@ def petto_comandante(ad,T,shL,eL,shR,eR):
     for a_,e_,sg in((shL,eL,1),(shR,eR,-1)):
         q=a_+A(-sg*.050,.080,-.004);ad.osso=CHS;R=rot(0,0,-sg*16);ad(box(q,(.056,.0065,.026),.004,R),(.30,.32,.25),.85,0,2,.0028,.3);ad(U(*[box(q+R@A(sg*x,.0085,0),(.0085,.0030,.0085),.001,R@rot(0,45)) for x in(-.022,.006,.032)]),(.82,.62,.20),.3,.9,0,.0018,.9,2.)
     ad.osso=CHS
+
+# --- Guastatore (v0.125): elmetto da cantiere con la lampada, occhialoni e maschera antipolvere, panetti di C4 sulla schiena e la mazza di traverso
+GIALLO=(.66,.43,.07);C4=(.66,.60,.42);CAVO=(.62,.25,.05)
+def panetto(c,R,g=(.036,.024,.017)):
+    "un panetto di C4 con le due fascette nere: [forma, colore, ruvido, tipo]"
+    return [(box(c,g,.004,R),C4,.85,0),(U(*[box(c+R@A(sx*g[0]*.52,0,0),(.0052,g[1]+.0022,g[2]+.0022),.0015,R) for sx in(1,-1)]),BLK,.6,0)]
+def elmetto_cantiere(ad,H,face):
+    "guscio con la costa in mezzo e la tesa tutta intorno, lampada davanti, occhialoni accesi e mezza maschera"
+    q=lambda p:ln(np.stack([p[...,0],(p[...,2]+.010)*.90],-1))
+    cu=inter(U(ell((0,.052,-.012),(.119,.122,.137)),*[cap((x,.150,.070),(x,.160,-.075),.0125) for x in(-.034,0,.034)],k=.012),half((0,-1,0),-.058))
+    tesa=S(lambda p:np.maximum(q(p)-.153,np.abs(p[...,1]-.062+.35*np.maximum(q(p)-.115,0))-.0058),A(-.17,.03,-.20),A(.17,.09,.18))
+    ad(H(disp(cut(U(cu,tesa,k=.010),ell((0,.040,-.012),(.104,.108,.120))),lambda p:.0010*noise(p,30.),.003)),GIALLO,.55,.05,0,.0030,.9,2.2)
+    ad(H(inter(ell((0,.052,-.012),(.1215,.1245,.1395)),box((0,.092,-.012),(.2,.0105,.2),.002))),SQ,.6,0,6,.0026,.4)
+    ad(H(U(cyl((0,.098,.112),(0,.098,.142),.0270,.005),box((0,.080,.118),(.016,.018,.012),.004))),BLK,.5,.3,0,.0024,.8);ad(H(cyl((0,.098,.140),(0,.098,.1445),.0215,.002)),(1.,.88,.55),.05,0,5,.0020,0,2.)
+    oc=cut(inter(grow(face,.0165),box((0,.022,.10),(.082,.031,.085),.014)),grow(face,.005),*[box((sg*.037,.022,.12),(.0285,.0185,.06),.008) for sg in(1,-1)])
+    ad(H(oc),(.12,.12,.12),.7,0,0,.0022,.7,1.8);ad(H(inter(grow(face,.0110),U(*[box((sg*.037,.022,.10),(.0300,.0200,.06),.008) for sg in(1,-1)]))),SQ,.12,.1,7,.0020,0,2.2)
+    ma=cut(inter(grow(face,.0145),S(lambda p:np.maximum(p[...,1]+.012,.020-p[...,2]),A(-1,-1,-1),A(1,1,1))),grow(face,.004));fi=[(A(sg*.047,-.055,.070),norm(A(sg*.95,-.12,.45))) for sg in(1,-1)]
+    ad(H(U(ma,cyl((0,-.050,.09),(0,-.054,.122),.0165,.004),k=.006)),(.20,.195,.19),.75,0,0,.0024,.6,1.4)
+    ad(H(U(*[cyl(c,c+n*.034,.0265,.005) for c,n in fi])),(.52,.35,.10),.6,.05,0,.0024,.8,2.)
+def zaino_guastatore(ad,B,T):
+    "telaio con sei panetti, la bobina del cavo in cima e la mazza da demolizione dietro"
+    ad(B(U(box((0,.0,-.034),(.118,.160,.022),.010),*[cap((sx*.112,-.165,-.060),(sx*.112,.185,-.060),.0085) for sx in(1,-1)],cap((-.112,.185,-.060),(.112,.185,-.060),.0085),k=.004)),(.17,.165,.16),.7,.2,0,.0034,.8)
+    pa=[x for x in(-.052,.052) for _ in range(3)];I=np.eye(3,dtype=F)
+    for i,x in enumerate(pa):
+        for sd,col,r_,m in panetto(A(x,-.105+.078*(i%3),-.082),I,(.047,.034,.026)): ad(B(sd),col,r_,m,0,.0030,.4,1.3)
+    ad(B(U(cyl((-.070,.150,-.090),(.070,.150,-.090),.020,.003),*[cyl((x-.005,.150,-.090),(x+.005,.150,-.090),.056,.004) for x in(-.072,.072)])),(.20,.20,.20),.5,.3,0,.0030,.9)
+    ad(B(U(*[tor((-.054+.0135*i,.150,-.090),(1,0,0),.036,.0078) for i in range(9)])),CAVO,.6,0,0,.0032,.1,1.3)
+    ad(B(chain([(.060,.115,-.110),(.098,.060,-.112),(.100,-.020,-.115),(.052,-.030,-.112)],.0045)),CAVO,.6,0,0,.0026,.1)
+    ad(B(box((0,-.172,-.078),(.100,.016,.022),.005)),SQ,.9,0,6,.0028,.2);ad(B(U(*[box((x,-.066+.078*j,-.1095),(.006,.004,.002),.001) for x in(-.052,.052) for j in range(2)])),SQ,.3,0,7,.0020,0)
+    a_,b_=A(-.120,-.300,-.128),A(.150,.330,-.128);u=norm(b_-a_);x=norm(np.cross(u,A(0,0,1)));R=np.stack([x,u,A(0,0,1)],1)
+    ad(B(cap(a_,b_,.0140)),WOOD,.75,0,0,.0032,.5);ad(B(U(*[cap(a_+u*q,a_+u*(q+.060),.0165) for q in(.02,)])),BLK,.9,0,2,.0028,.2)
+    ad(B(U(box(b_+u*.010,(.078,.033,.033),.007,R),*[box(b_+u*.010+x*sg*.072,(.014,.038,.038),.006,R) for sg in(1,-1)],k=.006)),(.27,.28,.29),.42,.6,0,.0030,1.,1.6)
+    ad(B(box(b_+u*.010,(.020,.0350,.0350),.004,R)),GIALLO,.6,.1,0,.0026,.8)
+def petto_guastatore(ad,T):
+    "due panetti sul ventre, il detonatore sul petto col filo, nastro giallo e nero di traverso"
+    I=np.eye(3,dtype=F)
+    for sx in(1,-1):
+        for sd,col,r_,m in panetto(A(sx*.052,-.070,.196),rot(0,sx*12),(.040,.028,.018)): ad(T(sd),col,r_,m,0,.0026,.4,1.4)
+    d=A(-.062,.085,.196);ad(T(U(box(d,(.026,.042,.015),.006),cyl(d+A(.014,.040,0),d+A(.014,.085,0),.0045,.001))),(.115,.12,.12),.55,.2,0,.0022,.8,1.8)
+    ad(T(box(d+A(-.004,.016,.0155),(.014,.010,.0015),.001)),SQ,.2,0,7,.0018,0,2.);ad(T(cyl(d+A(0,-.016,.014),d+A(0,-.016,.022),.0095,.002)),(.75,.10,.05),.4,0,0,.0018,.6,2.)
+    ad(T(chain([d+A(0,-.042,.006),(-.080,.0,.215),(-.040,-.030,.222),(.020,-.045,.220)],.0038)),CAVO,.6,0,0,.0022,.1)
+    a,b=A(.122,.190,.110),A(-.150,-.050,.172);st=strap([a+A(-.005,.030,-.09),a,a*.5+b*.5+A(0,0,.050),b],[A(0,1,.2),A(.2,.6,1),A(0,.1,1),A(-.3,0,1)],.040,.008);v=norm(b-a)
+    fa=S(lambda p:np.abs(np.mod((p@v)+.5*(p@norm(np.cross(v,A(0,0,1)))),.052)-.026)-.013,A(-1,-1,-1),A(1,1,1))
+    ad(T(st),GIALLO,.75,0,2,.0030,.4);ad(T(inter(grow(st,.0014),fa)),BLK,.75,0,2,.0026,.3)

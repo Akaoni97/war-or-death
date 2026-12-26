@@ -1,4 +1,4 @@
-extends "res://partita/partita_reazione.gd"
+extends "res://partita/partita_varchi.gd"
 ## IL GIOCO: chi comincia lo decide l'intercettazione radio, e le mosse e le armi si sbloccano vincendo contro il computer.
 ## Regole e numeri: carte/inizio.gd, interfaccia/carriera.gd.
 

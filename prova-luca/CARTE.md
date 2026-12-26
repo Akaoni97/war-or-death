@@ -2,7 +2,7 @@
 
 Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch** (Nicholas) e nel menu e la prima voce. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
 
-## Estrazione (v0.125, idea di Luca, in prova)
+## Estrazione (v0.126, idea di Luca, in prova)
 
 Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
 
@@ -11,7 +11,7 @@ Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, t
 - **Giro**: si fruga (1 azione, il mobile dice cosa può dare), si trova la chiave o il codice vicino al centro (tre storie), si aprono quattro uscite, si esce (X, 1 azione). Nessun limite di round.
 - **Armadio**: chi esce vivo tiene tutto, chi resta dentro perde tutto. Sta sul computer di chi gioca (`user://armadio_casa.cfg`).
 - **Nemici**: undici, vita 4, mira 10 punti sotto. Sette dietro porte chiuse (1 azione per sfondarle), due imboscati, due che cercano. Si sveglia un gruppo alla volta.
-- **Partite di prova** (60 per riga, giocate dal computer, che gioca peggio di una persona): dritti all'uscita 100% con quasi 5 usciti su 5; frugando solo le stanze aperte 100% con 4,6; aprendo le porte chiuse 53% con 0,8; con le porte e i fucili portati da casa 67% con 1,1.
+- **Partite di prova** (60 per riga, giocate dal computer, che gioca peggio di una persona): dritti all'uscita 100% con quasi 5 usciti su 5; frugando solo le stanze aperte 100% con 4,6; aprendo le porte chiuse 53% con 0,8; con le porte e i fucili portati da casa 70% con 1,1.
 
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 
@@ -139,6 +139,16 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Coltello dell'Ombra**: 3 danni, 4 di sorpresa. Per gli altri sono 2 e 3.
 - **Comandante**: vita 6, passo 3. **ORDINE**, 1 azione, una volta per turno: un compagno entro 3 caselle, anche dietro un muro, ha un'azione in piu in quel turno, quindi puo arrivare a tre. Vale anche per chi ha gia finito. Il tiro resta uno per turno. Non vale per il cane.
 - Nella Sopravvivenza zombie non sparisce e non da ordini nessuno; il coltello dell'Ombra resta quello.
+
+**Guastatore e ascia** (v0.125, idee di Luca, 26/12/2026; numeri in `carte/cariche.gd` e `carte/legno.gd`)
+
+- **Guastatore**: vita 7, passo 3, Mulo di serie. **C4** (M), 1 azione: la attacca al muro che ha accanto, in silenzio. Due a partita. **FAI SALTARE** (Y), 1 azione, anche nei turni dopo e da qualunque distanza: il muro sparisce, resta un varco da una casella e chi sta nelle due caselle a ridosso prende 3 danni, amici compresi. Lo sentono tutti.
+- La fa saltare solo chi l'ha messa: se cade, resta attaccata e non scoppia più.
+- Il nemico che la vede la **stacca** da accanto: 1 azione, gratis per il Genio.
+- Non si sfondano i muri esterni, le porte, le vetrine, le barricate, i dislivelli e gli scaffali del Supermercato.
+- **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
+- **Si trova** come prima, oppure la si **dà a un operatore** nella scelta della squadra, al posto del coltello: una per squadra. In quel caso ne ha una anche uno dell'avversario. Nel DeathMatch online, alla pari, si trova soltanto.
+- Nella Città distrutta non c'è niente di legno da spaccare.
 
 **Piani alti** (v0.62, scelta di Nicholas, in prova; Favela, Trincee e Ospedale, numeri in `mappe/quota.gd`)
 
