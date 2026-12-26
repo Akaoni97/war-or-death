@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.126 - 26/12/2026 - Finestre importanti
+
+- **La stanza online è tutta nuova**: codice grande, i due giocatori con foto e PRONTO, un solo tasto per partire. Ogni modalità ha il suo stile, e negli zombie c'è l'orda dietro la finestra.
+- **Regole degli zombie e di Difendi o Muori** rifatte: la partita in tre passi, poi una casella per cosa, col suo tasto. Le rivedete una volta. Le regole sono le stesse.
+- Stesso stile per **CHI COMANDA CHI**. ESC chiude la stanza.
+
 ## v0.125 - 26/12/2026 - Il Guastatore e l'ascia
 
 - **Guastatore**, operatore nuovo: attacca la C4 a un muro (**M**, 1 azione) e la fa saltare quando vuole, anche da lontano (**Y**, 1 azione). Dove c'era il muro si passa. 2 cariche, 3 danni a chi è attaccato, amici compresi.
