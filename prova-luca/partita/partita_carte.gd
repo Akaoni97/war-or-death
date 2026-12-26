@@ -50,7 +50,7 @@ func start(vs_cpu: bool) -> void:
 		tavola_pulita = TavolaCarte.da(map.board)
 		for c in segni: apertura.metti(c, _modello(c), map.board)
 	apertura.richiudi(); in_arrivo = -1
-	map.board = TavolaCarte.da(tavola_pulita); in_uso = -1; in_mostra.visible = false
+	map.board = TavolaCarte.da(tavola_pulita); _metti_porte(); in_uso = -1; in_mostra.visible = false
 	for c in rifornite: rifornite[c].queue_free(); segni[c].queue_free(); segni.erase(c)
 	rifornite.clear()
 	super(vs_cpu)
@@ -61,6 +61,10 @@ func start(vs_cpu: bool) -> void:
 	_altri_pezzi(); while cronaca.soldati.size() < battle.units.size(): cronaca.soldati.append(Cronaca.VOCI.duplicate())
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	busy = false; selected = -1; _show_side(true); _select_next()
+
+
+## Le porte di questa partita (partita_porte.gd).
+func _metti_porte() -> void: pass
 
 
 ## Per chi mette in campo altri pezzi oltre alle due squadre (partita_operatori.gd).

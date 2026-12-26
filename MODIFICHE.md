@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 02:31 - Sezione Sviluppatori e porte in prova (v0.105)
+- **Chi**: Luca (idea e regole) + Claude (direzione artistica)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: nella radio del menu c'e un tasto nuovo, SVILUPPATORI, prima di Esci: le cose in prova con un interruttore ON/OFF, spente finche uno non le accende. La prima sono le porte. DeathMatch su Uffici, Ospedale e Supermercato: una parte dei varchi ha una porta di legno, con l'oblo o col vetro, uguale per le due squadre, quasi sempre aperta, mai a chiave. Sopravvivenza: il Supermercato ha quattro stanze chiuse da muri (ufficio del direttore, spogliatoio, magazzino merci, cella frigo) coi loro mobili e il loro bottino, e la porta e l'unico ingresso; a volte dentro aspettano due zombie. Con OFF il gioco e quello di prima.
+- **File/aree**: nuovi `carte/{porte,battaglia_porte,cpu_porte}.gd`, `partita/partita_porte.gd`, `effetti/{porte_vista.gd,porta.gdshader}`, `interfaccia/sviluppatori.gd`, `tests/prova_porte*.gd`. Agganci in `carte/{tavola_carte,tavola_zombie,battaglia_telecamera,battaglia_zombie,battaglia_mana,cpu_telecamera,cpu_zombie}.gd`, `partita/{partita_vista,partita_carte}.gd`, `mappe/mappa_supermercato_zombie.gd`, `effetti/dettagli_supermercato.gd`, `interfaccia/{menu,radio_menu}.gd`
+- **Test**: tutte le prove OK (103 piu `prova_comandi`), con tre nuove: `prova_porte`, `prova_porte_partite` (partite e notti intere giocate dal computer), `prova_porte_schermo`. Guardate le schermate di radio, pannello, stanze, porta sfondata e delle tre mappe. NOT VERIFIED: suoni a orecchio, Windows
+- **Da provare**: SVILUPPATORI, PORTE su ON, poi una notte al Supermercato e un DeathMatch agli Uffici. Dire se le porte rallentano troppo, se due azioni per sfondare sono giuste, se le stanze valgono il rischio
+- **Note/rischi**: numeri in prova, voce 47 di `SOSPESI.md`. Online le porte non ci sono, anche con ON
+
 ### 2026-12-26 02:19 - Incursione arredata (v0.104) e primi modelli delle difese
 - **Chi**: Nicholas + Claude
 - **PR/commit**: su `main` da `claude/armi`

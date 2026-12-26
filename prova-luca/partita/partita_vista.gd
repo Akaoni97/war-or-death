@@ -1,4 +1,4 @@
-extends "res://partita/partita_tattica.gd"
+extends "res://partita/partita_porte.gd"
 ## IL GIOCO, con la vista in avanti: nebbia a cono, GUARDATI ATTORNO, e da che parte guarda ogni soldato.
 ## Regole: carte/vista.gd e carte/battaglia_tattica.gd.
 
