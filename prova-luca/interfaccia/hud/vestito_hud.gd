@@ -132,7 +132,7 @@ func _speciale() -> Dictionary:
 		Unit.Role.HANDLER: return {i = "morso", nome = "CANE", k = "T", acceso = g.mette_cane}
 		Unit.Role.SHADOW: return {i = "luna", nome = "NASCOSTA" if u.nascosto else "SPARISCI", k = "T", acceso = u.nascosto}
 		Unit.Role.COMMANDER: return {i = "assalto", nome = "ORDINE", k = "T", acceso = g.ordina}
-	return {i = "colpo", nome = "GRANATE x%d" % (u.colpi[0] + u.colpi[1] + u.colpi[2]), k = "T", acceso = g.tipo_scelto >= 0}
+	return {i = "colpo", nome = "GRANATE %d/%d" % [u.colpi[0] + u.colpi[1] + u.colpi[2], Lanciagranate.MASSIMO], k = "T", acceso = g.tipo_scelto >= 0}
 
 
 # --- a ogni fotogramma: posti e cambiamenti
@@ -417,7 +417,7 @@ func _armi() -> void:
 
 func _vesti_morti() -> void:
 	_via(g.cambia_btn); g.zaino._chiuso = true; g.ui.add_child(rimedi); g.ui.move_child(rimedi, g.rastrelliera.get_index() + 1); rimedi.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; rimedi.draw.connect(_rimedi); rimedi.mouse_filter = Control.MOUSE_FILTER_STOP; rimedi.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	rimedi.mouse_entered.connect(func() -> void: g._dice_nota("NELLO ZAINO: bende, disinfettante e stecche. I apre lo zaino e fa vedere le ferite")); rimedi.mouse_exited.connect(g._refresh)
+	rimedi.mouse_entered.connect(func() -> void: g._dice_nota("NELLO ZAINO: bende, disinfettante e stecche, al massimo %d per tipo. I apre lo zaino e fa vedere le ferite" % (Scorte.medicine(g._scelto().role) if g._scelto() != null else Scorte.MEDICINE))); rimedi.mouse_exited.connect(g._refresh)
 	rimedi.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: g.zaino.chiudi())
 	g.rastrelliera.vesti = func(_su: Control) -> void: pass; g.barra_mana.vesti = _mana; g.potere_btn.vesti = _potere; g.orde.vesti = _ordine
 	for c: Control in [g.rastrelliera, g.barra_mana, g.potere_btn, g.tasca]: c.custom_minimum_size = Vector2.ZERO

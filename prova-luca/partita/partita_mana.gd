@@ -9,6 +9,7 @@ var barra_mana := BarraMana.new()
 var potere_btn := TastoPotere.new()
 var scarta_btn: Array[Button] = []
 var poteri := PoteriVista.new()
+var _in_volo: OperatoriVista       # la granata del Granatiere
 var mira_potere := false           # il potere scelto aspetta una casella
 
 
@@ -141,7 +142,7 @@ func _potere(e: Dictionary, p: Pedina) -> void:
 	var g := game; var d := Mappa.at(e.to); var c: Color = IconePoteri.COLORI[e.quale]
 	match e.quale:
 		P.GRANATA: rig.look(d); await _effetto_carta({id = Carte.Id.GRANATA, to = e.to, unit = e.unit}, p, d)
-		P.INCENDIARIA: rig.look(d); await _effetto_carta({id = Carte.Id.MOLOTOV, to = e.to, unit = e.unit}, p, d)
+		P.LANCIA: await _lanciagranate(e, p, d)
 		P.TORRETTA: rig.look(d); p.fruga(); _suona("orde_torretta_su", d, 1.0); oggetti.torretta(e.to, e.to - p.cell); await _aspetta(1.0)
 		P.CANE: rig.look(d); p.fruga(); _ag().suona("op_accende", d, rig.goal); poteri.metti_cane(e.to, map.make_material(Mappa.BLUE, 0.16), true); effetti.onda(d + Vector3(0, 0.05, 0), c, 1.5, 0.6); await _aspetta(1.0)
 		P.CURA: p.fruga(); _ag().suona("orde_adrenalina", p.position, rig.goal, -3.0); effetti.onda(p.position + Vector3(0, 0.08, 0), c, Mana.CURA_ENTRO + 0.5, 0.9); await _aspetta(0.45)
@@ -159,6 +160,18 @@ func _potere(e: Dictionary, p: Pedina) -> void:
 			oggetti.sveglia(e.to, p.position); await _aspetta(0.55)
 			if g != game: return
 			_suona("mat_scatola", d, -4.0); _suona("orde_sveglia", d, 0.0); effetti.onda(d + Vector3(0, 0.1, 0), GadgetVista.ROSSA, 3.4, 0.9); await _aspetta(0.5)
+
+
+## Lo prende dalla schiena, spara, e il colpo vola fin li. Lo scoppio e l'evento dopo.
+func _lanciagranate(e: Dictionary, p: Pedina, d: Vector3) -> void:
+	var g := game
+	if _in_volo == null: _in_volo = OperatoriVista.new(); add_child(_in_volo)
+	p.lanciagranate(true); p.pose("aim"); rig.look((p.position + d) / 2); await _aspetta(0.34)
+	if g != game: return
+	var da := p.bocca(); _ag().spara("lancia", p.position, rig.goal); effetti.sparo(da, (d - da).normalized(), 1.5, Vector3.INF); rig.scossa(0.15)
+	await _in_volo.vola(da, d + Vector3(0, 0.1, 0), Lanciagranate.Colpo.ESPLOSIVO)
+	if g != game: return
+	p.lanciagranate(false); p.rest(map.board)
 
 
 ## Prende la rincorsa, e quelli davanti volano tutti insieme.
@@ -227,7 +240,7 @@ func _spiega_scarta() -> void: _dice_nota("SCARTA: butta la carta, +%d di mana a
 
 func _spiega_potere() -> void:
 	if _q() < 0: return
-	var v: Dictionary = Mana.ELENCO[_q()]; _dice_nota("SUPER MOSSA, %s: %s. %d mana, 1 azione, ne ha %d" % [v.nome.to_upper(), v.dice, v.mana, _bm().cariche[selected]])
+	var v: Dictionary = Mana.ELENCO[_q()]; _dice_nota("SUPER MOSSA, %s: %s. %d mana, 1 azione, ne ha %d su %d" % [v.nome.to_upper(), v.dice, v.mana, _bm().cariche[selected], v.massimo])
 
 
 func _disegna_scarta(i: int) -> void:
@@ -255,7 +268,7 @@ func _segna_potere(q: int) -> void:
 	var u := _scelto(); var ok := _bm().bersagli_potere(u); var m := {}; for c in ok: m[c] = 2 if q in [P.TORRETTA, P.CANE, P.ORDINE] else (4 if q in [P.SPALLATA, P.TRAPASSO] else 1)
 	if hover in ok:
 		match q:
-			P.GRANATA, P.INCENDIARIA: for c in (_bm().area_granata(hover) if q == P.GRANATA else _bm().caselle_fuoco(hover)): m[c] = 4
+			P.GRANATA, P.LANCIA: for c in _bm().area_granata(hover): m[c] = 4
 			P.SPALLATA: m = {}; for c in _bm().fronte(u.cell, hover): m[c] = 4
 			P.TRAPASSO: m = {}; for c in _bm().linea(u.cell, hover): m[c] = 3
 			P.RICHIAMO: m[hover] = 3
@@ -275,7 +288,7 @@ func _scheda(x: Unit) -> Dictionary:
 	var d := super(x)
 	if _bm() == null or not _bm().cariche.has(x.id) or not x.is_alive() or x.id in _z().salvi: return d
 	if (x as UnitaCarte).nascosto: d.nota = "SPARITO"; d.nota_colore = IconePoteri.COLORI[P.SPARISCI]
-	elif d.nota == "": var q := Mana.di(x.role); d.nota = "%s ×%d" % [Mana.ELENCO[q].corto, _bm().cariche[x.id]]; d.nota_colore = IconePoteri.COLORI[q] if _bm().cariche[x.id] > 0 else Stile.POCA
+	elif d.nota == "": var q := Mana.di(x.role); d.nota = "%s %d/%d" % [Mana.ELENCO[q].corto, _bm().cariche[x.id], Mana.ELENCO[q].massimo]; d.nota_colore = IconePoteri.COLORI[q] if _bm().cariche[x.id] > 0 else Stile.POCA
 	return d
 
 

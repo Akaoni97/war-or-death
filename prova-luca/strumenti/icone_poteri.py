@@ -10,9 +10,10 @@ def granata(t):
     for y in (28, 37, 46): t.l(BUIO, 1.6, (14, y), (47, y))
     for x in (22, 31, 40): t.l(BUIO, 1.6, (x, 20), (x, 57))
     t.r(FERRO, 23, 9, 38, 20, 2); t.p(FERRO2, (36, 9), (54, 16), (52, 38), (47, 38), (48, 20), (36, 16)); t.o(ORO, 16, 13, 7); t.o(BUIO, 16, 13, 4)
-def incendio(t):
-    t.p(ROSSO, (32, 3), (43, 17), (45, 27), (52, 20), (56, 38), (49, 55), (32, 61), (15, 55), (8, 38), (13, 24), (21, 31), (22, 16))
-    t.p(ARANCIO, (32, 18), (39, 30), (47, 34), (45, 50), (32, 58), (19, 50), (17, 36), (26, 38)); t.p(ORO, (32, 32), (39, 43), (37, 53), (32, 56), (26, 53), (25, 43)); t.o((255, 246, 200), 32, 50, 3.4, 4.4)
+def lancia(t):
+    t.p(FERRO2, (4, 52), (18, 38), (25, 45), (11, 60)); t.p(OLIVA2, (18, 48), (27, 40), (33, 54), (26, 58))
+    t.p(FERRO, (16, 40), (43, 13), (54, 24), (27, 51)); t.p(FERRO2, (22, 46), (49, 19), (54, 24), (27, 51)); t.o(BUIO, 48.5, 18.5, 6.4)
+    stella(t, ARANCIO, 53, 13, 11, 5, 8, .2); stella(t, ORO, 53, 13, 6.5, 3, 8, .2); t.o(OLIVA, 34, 34, 7.5); t.o(BUIO, 34, 34, 3)
 def torretta(t):
     t.l(FERRO2, 4.5, (30, 38), (11, 60)); t.l(FERRO2, 4.5, (30, 38), (30, 60)); t.l(FERRO2, 4.5, (30, 38), (49, 60)); t.r(FERRO, 23, 34, 37, 41, 2)
     t.r(FERRO, 36, 17, 60, 21, 1.5); t.r(FERRO, 36, 25, 60, 29, 1.5); t.r(FERRO2, 40, 15, 49, 31, 2); t.r((132, 146, 92), 10, 12, 41, 35, 5); t.r((92, 104, 62), 5, 17, 14, 32, 3); t.o(BUIO, 30, 22, 6.4); t.o(ROSSO, 30, 22, 3.8); t.o((255, 190, 170), 28.8, 20.8, 1.2)
@@ -47,4 +48,4 @@ def sveglia(t):
 
 if __name__ == "__main__":
     dove = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "interfaccia", "icone_poteri"); os.makedirs(dove, exist_ok=True)
-    for f in (granata, incendio, torretta, cane, cura, spallata, trapassa, sparisci, ordine, c4, sveglia): t = Tela(); f(t); t.salva(f.__name__, dove)
+    for f in (granata, lancia, torretta, cane, cura, spallata, trapassa, sparisci, ordine, c4, sveglia): t = Tela(); f(t); t.salva(f.__name__, dove)

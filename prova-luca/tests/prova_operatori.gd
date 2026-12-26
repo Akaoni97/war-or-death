@@ -117,7 +117,7 @@ func _cassa() -> void:
 		if b.board.is_walkable(b.speciale + d) and b._accanto(b.speciale + d, b.speciale): u.cell = b.speciale + d
 	un(b, 2).dardi = 0; b.perse[0] = true; b.cane_dal[0] = 99; var dove := b.speciale
 	ev = b.apply({type = "ricarica", unit = 3, to = dove}); var x := b.speciale
-	ok("chi la apre ricarica tutti", uno(ev, "ricarica").get("chi", []).size() == 4 and Array(un(b, G).colpi) == [2, 2, 2] and un(b, 2).dardi == Carte.DARDI and not b.perse[0] and b.cane_dal[0] == b.round_number)
+	ok("chi la apre ricarica tutti", uno(ev, "ricarica").get("chi", []).size() == 4 and Array(un(b, G).colpi) == [2, 2, 1] and un(b, 2).dardi == Scorte.DARDI_CASSA and not b.perse[0] and b.cane_dal[0] == b.round_number)
 	ok("vuota, e un'altra dopo %d round" % Lanciagranate.CASSA_OGNI, x == b.NESSUNA and dove in b.speciali_vuote and b.speciale_round == b.round_number + Lanciagranate.CASSA_OGNI and Array(un(b, 6).colpi) == [1, 1, 1])
 
 func via(b: Battle) -> Array[Dictionary]: return b.apply({type = "sparisce", unit = 0})

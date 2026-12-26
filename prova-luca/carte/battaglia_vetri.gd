@@ -24,6 +24,16 @@ var _dado_v := RandomNumberGenerator.new()            # suo: tutto il resto esce
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Array = Carte.CASSE, punti_mappa := {}) -> void:
 	_dado_v.seed = hash([sd, "vetri"]); super(b, us, sd, first, casse_mappa, punti_mappa)
 	for t in 2: for id: int in Carte.di_partita(): for k in Carte.COPIE: _mescola_dentro(t, id)
+	_in_dote()
+
+
+## Una carta del suo mestiere in piu, presa dal mazzo: al Cecchino un Perforante (Luca, 26/12/2026). Se li hanno gia pescati i compagni, uno glielo da e ne pesca un'altra.
+func _in_dote() -> void:
+	for u: UnitaCarte in units:
+		var id: int = Scorte.IN_DOTE.get(u.role, -1)
+		if id < 0 or u.mano.size() >= Carte.MANO_MASSIMA or not Scorte.ci_sta(u, id): continue
+		if id in mazzi[u.team]: mazzi[u.team].erase(id); u.mano.append(id); continue
+		for x: UnitaCarte in living(u.team): if x != u and id in x.mano: x.mano.erase(id); u.mano.append(id); _pesca(x); break
 
 
 ## La carta finisce a caso nel mazzo o in una mano gia data: in quel caso nel mazzo ci torna quella che c'era.

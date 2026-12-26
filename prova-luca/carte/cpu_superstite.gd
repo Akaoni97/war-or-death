@@ -101,7 +101,7 @@ func _potere(b: BattagliaMana, u: UnitaCarte) -> Dictionary:
 	for c in b.bersagli_potere(u):
 		var n := 0
 		match q:
-			Mana.Potere.GRANATA, Mana.Potere.INCENDIARIA:
+			Mana.Potere.GRANATA, Mana.Potere.LANCIA:
 				var zona := b.area_granata(c); for x in visti: n += int(x.cell in zona)
 				for x in b.living(team): n -= 3 * int(x.cell in zona)
 				n -= 1

@@ -52,7 +52,7 @@ func _ferite() -> void:
 	apre(b, 3, P.GAMBE, T.FRATTURA); b.bende[3] = 1; ok("su un osso rotto la benda non serve", b.apply({type = "bandage", unit = 3}).is_empty() and b.bende[3] == 1)
 	b.stecche[2] = 1; b.apply({type = "bandage", unit = 2, target = 3}); ok("la stecca si, anche messa da un compagno", b.ferite[3].is_empty() and b.stecche[2] == 0)
 	apre(b, 1, P.GAMBE, T.FRATTURA); s(b, 1).hp = s(b, 1).max_hp; s(b, 1).mano.assign([Carte.Id.KIT]); b.apply({type = "card", unit = 1, card = 0, to = s(b, 1).cell}); ok("il kit medico guarisce anche chi ha la vita piena", b.ferite[1].is_empty())
-	b.bende[2] = 2; b.apply({type = "give", unit = 2, target = 1, cosa = "benda"}); ok("le bende si passano", b.bende[1] == 1 and b.bende[2] == 1)
+	b.bende[1] = 0; b.bende[2] = 2; b.apply({type = "give", unit = 2, target = 1, cosa = "benda"}); ok("le bende si passano", b.bende[1] == 1 and b.bende[2] == 1)
 
 
 func _roba() -> void:

@@ -173,7 +173,7 @@ func _lancia(u: UnitaCarte, to: Variant, tipo: Variant) -> Array[Dictionary]:
 func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 	if id == Carte.Id.COLPO:
 		var solo: Array[Vector2i] = []; var g := granatiere(u.team) if _puo(u) else null
-		if g != null and g.colpi.min() < Lanciagranate.MASSIMO: solo.append(u.cell)
+		if g != null and Lanciagranate.ci_sta(g): solo.append(u.cell)
 		return solo
 	var out := super(u, id); var k := cane(u.team) if u != null else null
 	if id == Carte.Id.KIT and k != null and k.is_alive(): out.erase(k.cell)
@@ -183,8 +183,7 @@ func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	var ev := super(unit_id, pos, to)
 	if ev.is_empty() or ev[0].type != "card" or ev[0].id != Carte.Id.COLPO: return ev
-	var g := granatiere(get_unit(unit_id).team); var liberi := range(3).filter(func(k: int) -> bool: return g.colpi[k] < Lanciagranate.MASSIMO)
-	var tipo: int = liberi[_rng.randi_range(0, liberi.size() - 1)]; g.colpi[tipo] += 1
+	var g := granatiere(get_unit(unit_id).team); var tipo := _rng.randi_range(0, 2); g.colpi[tipo] += 1
 	ev.append({type = "colpo", unit = g.id, tipo = tipo, seen_by = [g.team]}); return ev
 
 
@@ -235,8 +234,9 @@ func ricariche(t: int) -> Array:
 	var out := []
 	for u: UnitaCarte in living(t):
 		match u.role:
-			Unit.Role.GRENADIER: if u.colpi.min() < Lanciagranate.MASSIMO: out.append([u.id, "COLPI SPECIALI"])
-			Unit.Role.MEDIC: if u.dardi < Carte.DARDI: out.append([u.id, "DARDI"])
+			Unit.Role.GRENADIER: if Lanciagranate.ci_sta(u): out.append([u.id, "COLPI SPECIALI"])
+			Unit.Role.MEDIC: if u.dardi < Scorte.DARDI_MASSIMI: out.append([u.id, "DARDI"])
+			Unit.Role.BREACHER: if cariche_di(u) < Cariche.MASSIMO: out.append([u.id, "C4"])
 			Unit.Role.SCOUT: if perse[t]: out.append([u.id, "TELECAMERA"])
 			Unit.Role.HANDLER: if cane(t).is_alive() and cane(t).hp < cane(t).max_hp or round_number < cane_dal[t] and not cane(t).is_alive(): out.append([u.id, "CANE"])
 	return out
@@ -248,8 +248,9 @@ func _ricarica(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	for q: Array in chi:
 		var x := units[q[0]] as UnitaCarte
 		match x.role:
-			Unit.Role.GRENADIER: for k in 3: x.colpi[k] = mini(Lanciagranate.MASSIMO, x.colpi[k] + Lanciagranate.CASSA_COLPI)
-			Unit.Role.MEDIC: x.dardi = Carte.DARDI
+			Unit.Role.GRENADIER: for n in Lanciagranate.CASSA_COLPI: for k in 3: if Lanciagranate.ci_sta(x): x.colpi[k] += 1
+			Unit.Role.MEDIC: x.dardi = mini(Scorte.DARDI_MASSIMI, x.dardi + Scorte.DARDI_CASSA)
+			Unit.Role.BREACHER: c4[x.id] = cariche_di(x) + 1
 			Unit.Role.SCOUT: perse[x.team] = false
 			Unit.Role.HANDLER: if cane(x.team).is_alive(): cane(x.team).hp = cane(x.team).max_hp
 			else: cane_dal[x.team] = round_number

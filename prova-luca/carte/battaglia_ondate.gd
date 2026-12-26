@@ -269,7 +269,7 @@ func _da_gadget(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
 	var nuovo := gadget[u.id].size() < Ondate.GADGET_MASSIMI; var carta := u.mano.size() < Carte.MANO_MASSIMA
 	if not nuovo and not carta: _prende(u, "benda", 1, to, ev); return
 	if carta and (not nuovo or _rng.randi_range(0, 1) == 1):
-		var id: int = Ondate.CARTE_UTILI[_rng.randi_range(0, Ondate.CARTE_UTILI.size() - 1)]; u.mano.append(id); ev.append({type = "drew", team = 0, unit = u.id, id = id, seen_by = [0]}); return
+		var utili := Ondate.CARTE_UTILI.filter(func(k: int) -> bool: return Scorte.ci_sta(u, k)); var id: int = utili[_rng.randi_range(0, utili.size() - 1)]; u.mano.append(id); ev.append({type = "drew", team = 0, unit = u.id, id = id, seen_by = [0]}); return
 	var q := _rng.randi_range(0, Ondate.GADGET.size() - 1); gadget[u.id].append(q)
 	ev.append({type = "found_item", unit = u.id, cosa = "gadget", quale = q, quanti = 1, to = to, seen_by = [0]})
 

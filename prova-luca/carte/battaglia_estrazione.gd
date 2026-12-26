@@ -58,6 +58,8 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, s: Dictionary) -> void:
 # --- quello che qui non esiste: mazzi, rifornimenti, arma speciale, mosse dei ruoli
 
 func _pesca(_u: UnitaCarte) -> Array[Dictionary]: return []
+func _in_dote() -> void: pass
+func _scorta(_u: UnitaCarte, _to: Vector2i, _ev: Array[Dictionary]) -> void: pass
 func _rifornisci() -> Array[Dictionary]: return []
 func _posa_arma() -> Array[Dictionary]: return []
 func _posa_speciale() -> Array[Dictionary]: return []
