@@ -52,9 +52,9 @@ n=rumore(256,256,3,3); pieghe=.5+.5*np.sin(xx*9+yy*4+n*9); v=.36+.26*pieghe+.05*
 n=rumore(256,256,3,2); v=.20+.20*(.5+.5*np.sin(yy*13+xx*5+n*10))+.08*rumore(256,256,20); metti(3,13,arr(np.dstack([v*1.02,v*.92,v*.74]),passo(.72,.66,q+.7*(rumore(256,256,3)-.5))))
 # intonaco caduto: sotto ci sono i mattoni
 for k in range(2):
-    w=256; im=Image.new('RGB',(w,w),(74,70,64)); d=ImageDraw.Draw(im)
+    w=256; im=Image.new('RGB',(w,w),(128,122,112)); d=ImageDraw.Draw(im)
     for j in range(16):
-        for i in range(-1,7): x=i*42+(21 if j%2 else 0); c=np.array((116,76,56))*r.uniform(.60,1.12); d.rectangle((x+2,j*17+2,x+39,j*17+14),fill=tuple(int(t) for t in c))
+        for i in range(-1,7): x=i*42+(21 if j%2 else 0); c=np.array((168,112,84))*r.uniform(.72,1.14); d.rectangle((x+2,j*17+2,x+39,j*17+14),fill=tuple(int(t) for t in c))
     v=np.asarray(im)/255.*(.72+.5*rumore(w,w,9)[...,None]); m=q+1.1*(rumore(w,w,3)-.5); a=passo(.74,.70,m); bordo=passo(.80,.74,m)-a
     metti(k,14,arr(v*(1-bordo[...,None])+np.array([.50,.49,.46])*bordo[...,None],np.maximum(a,bordo)))
 # raffica nel muro
