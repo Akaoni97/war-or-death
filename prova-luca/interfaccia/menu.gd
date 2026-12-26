@@ -286,8 +286,8 @@ func _show_zombie() -> void:
 func _show_difendi() -> void:
 	_ritorno_gioca = true
 	_open_panel("DIFENDI O MUORI", "difendi", "Avamposto  ·  dieci orde  ·  un generatore da tenere vivo")
-	_body_text("Tower defense: prima di ogni orda piazzate le difese con rottami ed energia, poi PRONTI e i morti entrano dalle brecce.")
-	_body_text("Barricate, sacchi, filo spinato e mine coi rottami; torretta, faro e recinzione elettrica con l'energia del generatore. Se il generatore cade, l'avamposto cade.")
+	_body_text("Di giorno costruite le difese con rottami ed energia, dove volete. Poi PRONTI: viene notte e i morti entrano dalle brecce.")
+	_body_text("Barricate, sacchi, filo spinato e mine coi rottami; torretta, faro e recinzione elettrica con l'energia del generatore, che i ripetitori portano lontano. I morti rompono tutto. Se il generatore cade, l'avamposto cade.")
 	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "difendi"; panel.visible = false; radio.visible = false; _apri_squadra("DIFENDI O MUORI  ·  Avamposto", false))
 
 

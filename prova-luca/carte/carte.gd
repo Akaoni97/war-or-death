@@ -7,7 +7,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.106"
+const VERSIONE := "v0.107"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3

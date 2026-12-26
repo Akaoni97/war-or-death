@@ -1,7 +1,7 @@
 extends "res://partita/partita_mana.gd"
 ## DIFENDI O MUORI (Nicholas, 26/12/2026): tower defense all'Avamposto.
 ## Regole: BattagliaDifendi, numeri: Difendi, mappa: MappaAvamposto.
-## In preparazione si piazzano le difese col pannello a sinistra, poi PRONTI (P).
+## Di giorno si costruiscono le difese col pannello a sinistra, poi PRONTI (P) e viene notte.
 
 var pannello := PreparazioneDifendi.new()
 var vista_difese := DifeseVista.new()
@@ -15,7 +15,7 @@ func _init() -> void:
 
 func _bd() -> BattagliaDifendi: return battle as BattagliaDifendi
 func _notte(seme: int) -> void: battle = BattagliaDifendi.crea(map, map.board, seme, squadre[0]); cpu = CpuDifendi.new(seme)
-func _saluto() -> String: return "Difendi o Muori: piazzate le difese, poi PRONTI. Il generatore deve vivere"
+func _saluto() -> String: return "È giorno: costruite le difese"
 
 
 func start(vs_cpu: bool) -> void:
@@ -28,7 +28,8 @@ func _build_ui() -> void:
 	super()
 	add_child(cavi); add_child(vista_difese); vista_difese.materiale = map.mats[0] if not map.mats.is_empty() else null
 	ui.add_child(pannello)
-	pannello.position = Vector2(18, 120)
+	pannello.position = Vector2(18, 212)   # sotto l'elenco dei comandi
+	orde.pausa = "GIORNO"; orde.pausa_dice = "costruite le difese, poi PRONTI"
 	pannello.scelta.connect(_scegli_difesa)
 	pannello.pronti.connect(_pronti)
 
@@ -129,20 +130,20 @@ func _refresh() -> void:
 
 func _testo_turno() -> Array:
 	var t := super()
-	if _bd() != null and _bd().preparazione(): t[1] = "preparazione: piazzate le difese"
+	if _bd() != null and _bd().preparazione(): t[1] = "giorno: costruite le difese"
 	return t
 
 
 func _regole() -> Array:
 	return [["DIFENDI O MUORI", 27, AvvisoOrde.VERDE],
-		["Dieci orde all'Avamposto. In mezzo c'e il generatore: se i morti lo buttano giu, avete perso.", 17, Stile.CHIARO],
-		["Prima di ogni orda, PREPARAZIONE: rottami per barricate, sacchi, filo e mine; energia per torretta, faro e recinzione elettrica. Poi PRONTI (P).", 17, OTTONE],
-		["I morti abbattuti lasciano rottami, l'orda respinta paga e ricarica l'energia. Le torrette restano tra le orde finche hanno colpi.", 17, Stile.CHIARO],
-		["I grossi vanno dritti al generatore. Le difese si rompono: se cade un ripetitore, chi sta dopo resta senza corrente. Il filo ferisce e rallenta, la mina esplode 3x3, la recinzione scarica chi la tocca, il faro rivela nel buio.", 17, MARCIO],
+		["Dieci orde all'Avamposto. In mezzo c'è il generatore: se i morti lo buttano giù, avete perso.", 17, Stile.CHIARO],
+		["Di GIORNO si costruisce, dove volete: rottami per barricate, sacchi, filo e mine; energia per torretta, faro e recinzione elettrica. Con PRONTI (P) viene NOTTE e si combatte.", 17, OTTONE],
+		["I morti abbattuti lasciano rottami, l'orda respinta paga e ricarica l'energia. Le torrette restano tra le orde finché hanno colpi.", 17, Stile.CHIARO],
+		["I grossi vanno dritti al generatore. Torretta, faro e recinzione vogliono la corrente del generatore: più lontano la portano i ripetitori. Le difese si rompono: se cade un ripetitore, chi sta dopo resta senza corrente. Il filo ferisce e rallenta, la mina esplode 3x3, la recinzione scarica chi la tocca, il faro rivela nel buio.", 17, MARCIO],
 		["Respinta la decima orda si scappa col pickup. O si difende, o si muore.", 17, VIA]]
 
 
 func _chiave_regole() -> String: return "difendi_o_muori_spiegate"
 func _dice_modo() -> String: return "Difendi o Muori: dieci orde, un generatore, le tue difese."
 func _dice_fine(salvi_: int) -> String:
-	return "Orde respinte: %d su %d. Generatore: %d/%d. " % [_bd().pulite, Difendi.ORDE, _bd().generatore_vita, Difendi.GENERATORE_VITA] + ("L'avamposto e caduto." if not _bd().generatore_vivo() else ("Serviva arrivare al pickup." if salvi_ < 1 else "E siete fuori."))
+	return "Orde respinte: %d su %d. Generatore: %d/%d. " % [_bd().pulite, Difendi.ORDE, _bd().generatore_vita, Difendi.GENERATORE_VITA] + ("L'avamposto è caduto." if not _bd().generatore_vivo() else ("Serviva arrivare al pickup." if salvi_ < 1 else "E siete fuori."))

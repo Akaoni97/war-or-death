@@ -49,9 +49,9 @@ const NOMI := {
 	"Cooperativa Locale": ["STESSO COMPUTER", "Un mouse in due: un soldato a testa, a ruota"], "Cooperativa Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "Cooperativa Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
 	"zombie/Scegli la squadra": ["SCEGLI LA SQUADRA", "Supermercato di notte  ·  gli spari chiamano i morti, il coltello no"], "Scegli la squadra": ["SCEGLI LA SQUADRA", "Contro il computer"],
 	"Incursione · in preparazione": ["IN PREPARAZIONE", "La stiamo costruendo: si gioca presto"], "Prepara la spedizione": ["PREPARA LA SPEDIZIONE", "Scegli chi va e cosa porta: chi non torna perde tutto"],
-	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Cooperativa": ["COOPERATIVA", "In due nella stessa squadra"], "Incursione": ["INCURSIONE", "Una porta da sfondare"], "Estrazione": ["ESTRAZIONE", "Entra, fruga, esci vivo"],
+	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Difendi o Muori": ["DIFENDI O MUORI", "Costruisci, poi resisti"], "Cooperativa": ["COOPERATIVA", "In due nella stessa squadra"], "Incursione": ["INCURSIONE", "Una porta da sfondare"], "Estrazione": ["ESTRAZIONE", "Entra, fruga, esci vivo"],
 }
-const TEMA_DI := {"DeathMatch": "deathmatch", "Sopravvivenza zombie": "zombie", "Cooperativa": "coop", "Incursione": "incursione", "Estrazione": "estrazione"}
+const TEMA_DI := {"DeathMatch": "deathmatch", "Sopravvivenza zombie": "zombie", "Difendi o Muori": "difendi", "Cooperativa": "coop", "Incursione": "incursione", "Estrazione": "estrazione"}
 
 ## Ogni tasto ha la sua voce quando si preme: [suono, volume]. Gli altri fanno lo scatto della radio.
 const SUONI := {
@@ -186,12 +186,18 @@ func etichetta(i: int) -> Array:
 	return ["%s" % n[0], "%d orde, una via di fuga" % Ondate.QUANTE if t == "Sopravvivenza zombie" else n[1]]
 
 
+## Quanto posto ha il nome in un riquadro di GIOCA. Se accanto alla lucina verrebbe troppo piccolo le passa sopra, e prende tutta la riga.
+func largo_nome(i: int) -> float:
+	var r: Rect2 = _d.tasti[i][0]; var l := Stile.TITOLI.get_string_size(etichetta(i)[0], HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(27.0 / 0.648)).x
+	return r.size.x - (118.0 if 27.0 * (r.size.x - 118.0) / l >= 17.0 else 72.0)
+
+
 func _scrivi() -> void:
 	for s: Array in _d.get("scritte", []): _testo(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])
 	for i in _voci.size():
 		var r: Rect2 = _d.tasti[i][0]; var n := etichetta(i); var c := CREMA if not _voci[i][2] else Color(0.60, 0.56, 0.48); var h := r.size.y
 		if tema == "aiuto": _testo("T", n[0], r.position.x + 94, r.position.y + 42, 20, c, -1, 176); _testo("P", n[1], r.position.x + 94, r.position.y + 73, 12, GRIGIA, -1, 176)
-		elif tema == "gioca": _testo("T", n[0], r.position.x + 44, r.end.y - 72, 27, c, -1, r.size.x - 118); _testo("P", n[1], r.position.x + 44, r.end.y - 38, 13, GRIGIA, -1, r.size.x - 118)
+		elif tema == "gioca": var su := largo_nome(i) > r.size.x - 118; _testo("T", n[0], r.position.x + 44, r.end.y - (88 if su else 72), 27, c, -1, largo_nome(i)); _testo("P", n[1], r.position.x + 44, r.end.y - 38, 13, GRIGIA, -1, r.size.x - 118)
 		else: _testo("T", n[0], r.position.x + h * 1.12, r.position.y + h * (0.38 if n[1] != "" else 0.5), h * 0.27, c, -1, r.size.x - h * 2.3); _testo("P", n[1], r.position.x + h * 1.12, r.position.y + h * 0.73, h * 0.14, GRIGIA, -1, r.size.x - h * 2.3)
 	var b: Rect2 = _d.indietro; _testo("T", "INDIETRO", b.position.x + b.size.y, b.get_center().y, b.size.y * 0.27, CREMA, -1, b.size.x - b.size.y * 1.2)
 	var tr := targhe(tema); for i in tr.size(): var x := 742.0 + i * 364 + 174; _testo("T", tr[i][0], x, _d.targhe + 24, 19, ARANCIO if tema != "estrazione" else Color(0.55, 1.0, 0.80), 0, 320); _testo("P", tr[i][1], x, _d.targhe + 53, 12, GRIGIA, 0, 320)

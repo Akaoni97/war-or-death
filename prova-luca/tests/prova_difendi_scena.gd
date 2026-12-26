@@ -18,7 +18,7 @@ func _run() -> void:
 	g.start(true); Engine.time_scale = 12.0
 	for i in 5: await process_frame
 	var b: BattagliaDifendi = g.battle
-	ok("si comincia in preparazione col pannello aperto", b.preparazione() and g.pannello.visible and g._testo_turno()[1].begins_with("preparazione"))
+	ok("si comincia in preparazione col pannello aperto", b.preparazione() and g.pannello.visible and g._testo_turno()[1].begins_with("giorno"))
 	g._scegli_difesa(Difendi.Difesa.BARRICATA)
 	ok("scelta la barricata, la mappa mostra dove va", g.in_mano == Difendi.Difesa.BARRICATA)
 	var dove: Vector2i = b.dove_difesa(Difendi.Difesa.BARRICATA)[0]

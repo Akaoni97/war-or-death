@@ -13,6 +13,8 @@ const SCENE := {
 		soldati = [[R.HEAVY, 0, -1.34, -0.42, 34], [R.ASSAULT, 0, -0.80, 0.0, 30], [R.ENGINEER, 0, -0.46, -0.34, 24], [R.HEAVY, 1, 1.34, -0.42, -34], [R.ASSAULT, 1, 0.80, 0.0, -30], [R.ENGINEER, 1, 0.46, -0.34, -24]]},
 	"zombie": {tinte = [Color(0.16, 0.50, 0.08), Color(1.0, 0.1, 0.05)], faro = Vector2(0.5, 0.28), camera = [6.2, 1.31, 1.80], chiave = 0.95, luce = Color(0.55, 1.0, 0.35),
 		morti = [[T.MACELLAIO, 0, 0.72, -0.8, -8], [T.VAGANTE, 4, -2.00, -0.7, 20], [T.URLATORE, 0, 1.62, -0.75, -20], [T.CIECO, 0, -1.42, 0.10, 20], [T.VAGANTE, 2, -0.88, -0.35, 8], [T.VAGANTE, 5, -0.58, 0.45, 10], [T.VAGANTE, 1, 1.10, 0.35, -12], [T.OSPITE, 0, 0.02, 0.45, 4]]},
+	"difendi": {tinte = [Color(0.62, 0.42, 0.03), Color(0.05, 0.16, 0.42)], faro = Vector2(0.30, 0.28), camera = [3.6, 0.90, 1.20], chiave = 1.2, luce = Color(1.0, 0.78, 0.25), altra = Color(0.35, 0.65, 1.0), scintille = 1.8,
+		soldati = [[R.HEAVY, 0, 0.40, 0.0, 20], [R.ENGINEER, 0, -0.40, -0.1, 14]]},
 	"coop": {tinte = [Color(0.04, 0.34, 0.60), Color(0.62, 0.22, 0.02)], taglio = 0.0, faro = Vector2(0.5, 0.3), camera = [3.6, 0.90, 1.20], chiave = 1.25, luce = Color(0.45, 0.85, 1.0), altra = Color(1.0, 0.55, 0.15),
 		soldati = [[R.ASSAULT, 0, -0.36, 0.0, -44], [R.HEAVY, 0, 0.36, -0.06, 50]]},
 	"incursione": {tinte = [Color(1.0, 0.30, 0.05), Color(1.0, 0.30, 0.05)], faro = Vector2(0.95, 0.4), camera = [3.6, 0.90, 1.16], chiave = 1.2, luce = Color(1.0, 0.55, 0.15), scintille = 2.0,
@@ -115,9 +117,9 @@ func fai_qualcosa() -> void:
 
 # --- GIOCA: un riquadro per modalita
 
-const GENTE := {"deathmatch": ["blu", "rosso"], "zombie": ["orda"], "coop": ["coppia"], "incursione": ["fila"], "estrazione": ["fuga"]}
+const GENTE := {"deathmatch": ["blu", "rosso"], "zombie": ["orda"], "difendi": ["difesa"], "coop": ["coppia"], "incursione": ["fila"], "estrazione": ["fuga"]}
 ## alto: quanto e alta la gente rispetto al riquadro; centro: dove sta, da 0 a 1; testa: aria sopra.
-const POSTO := {"deathmatch": [1.42, 0.24, 0.10], "zombie": [1.24, 0.51, 0.05], "coop": [1.45, 0.62, 0.06], "incursione": [1.26, 0.52, 0.12], "estrazione": [1.26, 0.50, 0.12]}
+const POSTO := {"deathmatch": [1.42, 0.24, 0.10], "zombie": [1.24, 0.51, 0.05], "difendi": [0.80, 0.50, 0.08], "coop": [1.45, 0.62, 0.06], "incursione": [1.26, 0.52, 0.12], "estrazione": [1.26, 0.50, 0.12]}
 
 
 func riquadro(nome: String, r: Rect2, k: float) -> void:

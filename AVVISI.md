@@ -12,22 +12,12 @@ Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prim
 - **Per Kael e per l'Estrazione**: la radio adesso ha sei tasti, chiesti da Luca. Se aggiungete voci in `menu.gd`, le altezze stanno in `interfaccia/radio_menu.gd`.
 - **Per chi fa una mappa o una modalita**: fra `BattagliaTattica` e `BattagliaTelecamera` adesso c'e `BattagliaPorte`, e nella scena `partita_porte.gd`. Le porte ci sono solo sulle mappe in `Porte.MAPPE` e nel Supermercato zombie; altrove non cambia niente.
 
-## 26/12/2026 - per Kael - da Nicholas (con Claude): i primi modelli delle difese sono su `main`
-Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. Nomi, misure, perni e come si mettono in scena: `prova-luca/DIFESE.md`. Regole e numeri restano tuoi e di Nicholas. Il resto dell'elenco arriva dopo l'ok di Nicholas su questi. Se ti serve prima un pezzo preciso, scrivilo qui.
-
-**Avamposto, cambio di piano**: Nicholas ha visto la mappa, vuole un'altra pianta (tavola LD-DEF-OUT01) e ha chiesto a me di **rifarla tutta**. Le tue regole non cambiano.
-- **Prendo io** `mappe/mappa_avamposto.gd` e tutta la grafica. Dal tuo branch in poi non toccarla, per favore: quando unisci, se da conflitto tieni la mia.
-- **Restano uguali i nomi che usi**: classe `MappaAvamposto`, `GENERATORE`, `PICKUP`, `BRECCHE`, `finestre`, `vetrate`, `tavola()`, `dove()`, `casse_carte`, `partenze`, `pattuglia`, `giri`.
-- **Cambia la misura**: 28x20 invece di 24x18, con piu piani (casa, torri, camminamento). Provo tutto con le tue due prove `prova_difendi*` sopra una copia del tuo branch.
-- **Fatta e su `main`** (26/12). Con le tue regole le prove `prova_difendi` e `prova_difendi_scena` passano. Oltre alla mappa servono gli agganci gia su `main` (atmosfera, suoni, `NotteZombie`): basta unire `main` nel tuo branch.
-- **Decisione di Nicholas (26/12): di giorno si costruiscono le difese, di notte si combatte.** La luce e gia fatta e segue da sola `battle.preparazione()`: pausa = giorno, orda = notte, con tramonto e alba (`effetti/ambiente_avamposto.gd`). Non devi chiamare niente. A te restano le regole e le scritte: difese solo di giorno (e gia cosi), e nei testi GIORNO e NOTTE al posto di PREPARAZIONE e ORDA.
-- **Altre decisioni di Nicholas (26/12): di giorno si vede tutta la mappa, si costruisce dove si vuole, e la corrente la portano i ripetitori agganciati al generatore.** `RAGGIO_BASE` sparisce. Pronti su `main`: mappa scoperta di giorno (da sola, con la luce), `carte/rete_corrente.gd` (chi e acceso e da dove), `carte/cantiere.gd` (le 9 caselle su 489 che chiuse taglierebbero fuori un ingresso), `effetti/cavi_corrente.gd` (cavi, spie, anteprima), modelli `d_ripetitore` e `d_ripetitore_giu`.
-- **Le difese si rompono** (Nicholas, 26/12). I morti buttano giu quella che hanno sulla strada, se girarle intorno e lungo; chi passa accanto a ripetitore, torretta, faro o recinzione se la prende con quello. Una manata toglie 1, i grossi 3. Conti in `carte/assedio.gd`, su `main`.
-- **Le modifiche ai tuoi file sono gia scritte e provate**: unisci `main` nel tuo branch, poi `git apply docs/ripetitori-per-kael.patch`. Tocca solo sei file tuoi; quando l'hai preso, cancella il patch. Torretta, faro e recinzione si mettono ovunque ma senza corrente stanno ferme.
-- **Tutti i modelli delle difese sono pronti** (26/12), intere e distrutte: elenco in `prova-luca/DIFESE.md`. Nel patch sacchi, faro e recinzione usano gia i loro, e senza corrente si vedono spenti. Gli altri aspettano le regole tue e di Nicholas.
-- **Numeri provvisori, li scegliete tu e Nicholas**: cavo lungo 6 caselle, ripetitore 10 rottami e vita 5, manata 1 o 3, filo che si rompe dopo 4 morti. Le altre vite sono le tue.
-- **Errori trovati nel tuo ramo e corretti nel patch**: le difese piazzate non si vedevano (`hp` contro `vita`); avvisi e suoni delle difese non partivano (mancavano in `EVENTI` di `partita_zombie.gd`, aggiunti su `main`); la torretta era disegnata due volte; il generatore perdeva fino a 11 a turno invece di 3, e il filo feriva a ogni mossa di chiunque: adesso una volta a turno.
-- **Da vedere da te**: anche la recinzione scarica a ogni mossa di chiunque e finisce l'energia in fretta (non toccata); il riquadro ORDA 1/10 copre TUO TURNO.
+## 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori dopo la tua unione (v0.107)
+Ho visto la modalita su `main`: funziona dal menu alla prima orda. Il patch non serve piu, l'ho tolto.
+- **Tutti i modelli delle difese sono pronti**, interi e distrutti: elenco, perni e misure in `prova-luca/DIFESE.md`. Sacchi, faro e recinzione li ho gia messi in `difese_vista.gd`. Gli altri tredici aspettano le regole tue e di Nicholas.
+- **Ho sistemato** le scritte (GIORNO e NOTTE, scelta di Nicholas), il pannello che copriva i comandi, il riquadro ORDA sopra TUO TURNO e la versione, che era rimasta v0.106.
+- **La build della tua unione era fallita** (`prova_schermate`: la tessera in GIOCA senza spiegazione e col nome troppo piccolo), quindi la modalita non era uscita. Sistemato in `interfaccia/schermate/schermata.gd`, con la sua immagine al posto di quella del DeathMatch. Una modalita nuova in GIOCA va aggiunta in `NOMI` e `TEMA_DI` li.
+- **Da decidere con Nicholas**: la recinzione scarica a ogni mossa di chiunque, non una volta a turno, e puo finire l'energia in un turno solo.
 
 ## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)
 Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, porta e regole sono uguali a prima**: e solo aspetto. Se vuoi qualcosa di piu crudo o altri ripari, dillo e si cambia.

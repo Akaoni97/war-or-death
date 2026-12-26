@@ -2,6 +2,16 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.107 - 26/12/2026 - Difendi o Muori
+
+- **DIFENDI O MUORI**, modalità nuova in GIOCA: dieci orde all'Avamposto e un generatore da tenere vivo.
+- **Di giorno** si costruisce dove volete. **Di notte** si combatte.
+- **Corrente**: parte dal generatore, i **ripetitori** la portano lontano. Senza, torretta, faro e recinzione stanno spenti.
+- **Le difese si rompono**: gli zombie le buttano giù.
+- **Zombie**: ORDA non copre più TUO TURNO.
+
+Prima versione: prezzi, danni e vite sono da provare. Si gioca da soli contro il computer.
+
 ## v0.106 - 26/12/2026 - Armi pari
 
 - **DeathMatch online**: armi di serie per tutti e due. Vince chi gioca meglio, non chi ha sbloccato di più.

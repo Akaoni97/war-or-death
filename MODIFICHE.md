@@ -23,14 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 03:55 - Difendi o Muori: tutti i modelli delle difese (non ancora nel menu)
+### 2026-12-26 03:55 - Difendi o Muori nel menu, con tutti i modelli delle difese (v0.107)
 - **Chi**: Nicholas (richiesta) + Claude (modelli)
 - **PR/commit**: branch `claude/armi`
-- **Cosa e cambiato**: altre sedici difese in 3D, ognuna con la versione distrutta: sacchi, faro, recinzione elettrica, sirena, chiodi, fossa coi pali, cavallo di Frisia, riccio anticarro, cancello, lanciafiamme, mortaio, barile esplosivo, carica a distanza, torre di guardia, cassa munizioni, banco riparazioni. Piu il generatore abbattuto. Nella modalita di Kael (patch) sacchi, faro e recinzione usano i nuovi, e senza corrente si vedono spenti. **Nel gioco di oggi non si vede ancora niente.**
-- **File/aree**: `strumenti/difese2.py`, `mappe/modelli/d_*`, `tests/prova_difese.gd`, `DIFESE.md`, `docs/ripetitori-per-kael.patch`
-- **Test**: @TEST@
-- **Da provare**: quali tenere e con che regole; fluidita con tante difese in scena
-- **Note/rischi**: tredici non hanno ancora regole: sono solo modelli.
+- **Cosa e cambiato**: altre sedici difese in 3D, ognuna con la versione distrutta: sacchi, faro, recinzione elettrica, sirena, chiodi, fossa coi pali, cavallo di Frisia, riccio anticarro, cancello, lanciafiamme, mortaio, barile esplosivo, carica a distanza, torre di guardia, cassa munizioni, banco riparazioni. Piu il generatore abbattuto. La modalita, unita su `main` da Kael alle 03:59, adesso usa sacchi, faro e recinzione nuovi, e senza corrente si vedono spenti. In GIOCA la tessera ha la sua immagine e la spiegazione (mancavano, e la build di Kael era fallita per questo). Scritte GIORNO e NOTTE, pannello delle difese sotto l'elenco dei comandi, accenti. **Corretto anche nella Sopravvivenza zombie**: il riquadro ORDA copriva TUO TURNO (contava ancora la larghezza del vecchio HUD).
+- **File/aree**: `strumenti/difese2.py`, `mappe/modelli/d_*`, `tests/prova_difese.gd`, `DIFESE.md`, `effetti/difese_vista.gd`, `partita/{partita_difendi,partita_ondate}.gd`, `interfaccia/{preparazione_difendi,avviso_orde,menu}.gd`, `interfaccia/schermate/`; tolto `docs/ripetitori-per-kael.patch`, ormai preso
+- **Test**: tutta la serie verde (106 prove, piu comandi, online e mosse; `prova_online_due` con le quattro segnalazioni gia note). `prova_online_due` adesso salta anche il computer di Difendi o Muori, come quelli degli zombie: e una modalita in solitaria. Guardati menu, giorno, posa delle difese, prima orda di notte. NOT VERIFIED: partita a mano fino in fondo, equilibrio, suoni a orecchio, fluidita su grafica integrata
+- **Da provare**: la modalita a mano, dall'inizio alla fine; quali difese tenere e con che regole; fluidita con tante difese in scena
+- **Note/rischi**: tredici difese non hanno ancora regole: sono solo modelli. La recinzione scarica a ogni mossa di chiunque e puo finire l'energia in un turno: da decidere (voce in `SOSPESI.md`).
 
 ### 2026-12-26 03:37 - Difendi o Muori: le difese si rompono (non ancora nel menu)
 - **Chi**: Nicholas (scelta) + Claude (regole dell'assedio, grafica)

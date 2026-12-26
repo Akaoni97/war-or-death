@@ -52,7 +52,9 @@ func _scritte(t: String, s: SchermataModalita) -> void:
 	for i in s.bottoni.size() - 1:
 		var r: Rect2 = s._d.tasti[i][0]; var n := s.etichetta(i); var h := r.size.y; var largo := r.size.x - (118.0 if s.tema == "gioca" else h * 2.3)
 		for k in 2:
-			var alto: float = [27.0, 13.0][k] if s.tema == "gioca" else h * [0.27, 0.14][k]; var f := Stile.TITOLI if k == 0 else SchermataModalita.piano(); var l := f.get_string_size(n[k], HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(alto / (0.648 if k == 0 else 0.714))).x
+			var alto: float = [27.0, 13.0][k] if s.tema == "gioca" else h * [0.27, 0.14][k]; var f := Stile.TITOLI if k == 0 else SchermataModalita.piano(); if k == 0 and s.tema == "gioca": largo = s.largo_nome(i)
+			else: largo = r.size.x - (118.0 if s.tema == "gioca" else h * 2.3)
+			var l := f.get_string_size(n[k], HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(alto / (0.648 if k == 0 else 0.714))).x
 			if alto * minf(1.0, largo / l) < [17.0, 10.0][k]: basse += "%s (%.1f) " % [n[k], alto * minf(1.0, largo / l)]
 	ok("%s: le scritte ci stanno %s" % [t, basse], basse == "")
 

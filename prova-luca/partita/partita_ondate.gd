@@ -216,7 +216,7 @@ func _testo_turno() -> Array:
 func _draw_title() -> void:
 	super()
 	if _bw() == null: return
-	var k := title.size.x / 840.0; title.draw_set_transform(Vector2.ZERO, 0, Vector2(k, k)); title.draw_rect(Rect2(112, 2, 114, 70), Color(0.07, 0.08, 0.06, 1.0)); var n := str(maxi(1, _bw().ondata))
+	var k := title.size.x / 940.0; title.draw_set_transform(Vector2.ZERO, 0, Vector2(k, k)); title.draw_rect(Rect2(112, 2, 114, 76), Color(0.07, 0.08, 0.06, 1.0)); var n := str(maxi(1, _bw().ondata))
 	Stile.scrivi(title, Stile.PIANO, "ORDA", Vector2(126, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, n, Vector2(126, 64), 42, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, "/ %d" % Ondate.QUANTE, Vector2(126 + Stile.largo(Stile.TITOLI, n, 42) + 6, 62), 17, Stile.GRIGIO, 3); title.draw_set_transform(Vector2.ZERO)
 
 

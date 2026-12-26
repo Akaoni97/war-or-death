@@ -28,13 +28,13 @@ const TORRETTA_COLPI := 24        # resta tra le orde finche ha colpi
 
 ## nome, rottami, energia, vita: le manate dei morti (Assedio). Filo: quanti morti ferisce prima di rompersi. Mina 0: scoppia e basta
 const DIFESE := {
-	Difesa.BARRICATA: {nome = "Barricata", rottami = 10, energia = 0, vita = 6, dice = "chiude un passaggio, i morti devono buttarla giu"},
+	Difesa.BARRICATA: {nome = "Barricata", rottami = 10, energia = 0, vita = 6, dice = "chiude un passaggio, i morti devono buttarla giù"},
 	Difesa.SACCHI: {nome = "Sacchi di sabbia", rottami = 8, energia = 0, vita = 8, dice = "copertura bassa per chi ci sta dietro"},
 	Difesa.FILO: {nome = "Filo spinato", rottami = 12, energia = 0, vita = 4, dice = "chi ci entra si ferisce e perde un'azione"},
 	Difesa.MINA: {nome = "Mina", rottami = 15, energia = 0, vita = 0, dice = "esplode 3x3 sul primo morto che si avvicina"},
-	Difesa.TORRETTA: {nome = "Torretta sentinella", rottami = 30, energia = 10, vita = 8, dice = "spara da sola, resta tra le orde finche ha colpi"},
+	Difesa.TORRETTA: {nome = "Torretta sentinella", rottami = 30, energia = 10, vita = 8, dice = "spara da sola, resta tra le orde finché ha colpi"},
 	Difesa.FARO: {nome = "Faro", rottami = 15, energia = 5, vita = 4, dice = "rivela i morti intorno e guida le torrette"},
-	Difesa.RECINZIONE: {nome = "Recinzione elettrica", rottami = 20, energia = 8, vita = 6, dice = "scarica chi la tocca, finche le arriva corrente"},
+	Difesa.RECINZIONE: {nome = "Recinzione elettrica", rottami = 20, energia = 8, vita = 6, dice = "scarica chi la tocca, finché le arriva corrente"},
 	Difesa.RIPETITORE: {nome = "Ripetitore", rottami = 10, energia = 0, vita = 5, dice = "porta la corrente del generatore a %d caselle" % ReteCorrente.PORTATA},
 }
 
