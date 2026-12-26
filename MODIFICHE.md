@@ -23,13 +23,30 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.121)
+### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.123)
 - **Chi**: Luca (idea e scelte) + Claude
 - **Cosa e cambiato**: undicesimo operatore, il Guastatore: attacca la C4 a un muro (1 azione), la fa saltare quando vuole anche da lontano (1 azione), e li resta un varco da una casella che si vede davvero, su tutte le mappe. 2 cariche, 3 danni a chi e a ridosso. Il nemico che la vede la stacca. L'ascia adesso fa a pezzi i mobili di legno (1 azione, fa rumore, non si consuma) e prima della partita la si puo dare a un operatore al posto del coltello. Vale in DeathMatch, Incursione, zombie e Difendi, in due e online. Anche il computer usa tutte e due
-- **File/aree**: nuovi `carte/{cariche,legno,battaglia_varchi,cpu_varchi}.gd`, `partita/partita_varchi.gd`, `effetti/varchi_vista.gd`, `tests/prova_{varchi,legno,varchi_scena}.gd`, modello, ritratti e icone; agganci in `operatori/{unit,libreria,arma_addosso}.gd`, `interfaccia/{selezione_squadra,menu,lingua_en}.gd`, `carte/{armeria,arsenale,mana,tavola_carte,tavola_zombie}.gd`, `effetti/{danni,rottami,sangue}.gd`, `partita/{partita_tattica,partita_carriera,partita_zombie}.gd`, `online/rete.gd` (protocollo 21)
+- **File/aree**: nuovi `carte/{cariche,legno,battaglia_varchi,cpu_varchi}.gd`, `partita/partita_varchi.gd`, `effetti/varchi_vista.gd`, `tests/prova_{varchi,legno,varchi_scena}.gd`, modello, ritratti e icone; agganci in `operatori/{unit,libreria,arma_addosso}.gd`, `interfaccia/{selezione_squadra,menu,lingua_en}.gd`, `carte/{armeria,arsenale,mana,tavola_carte,tavola_zombie}.gd`, `effetti/{danni,rottami,sangue}.gd`, `partita/{partita_tattica,partita_carriera,partita_zombie}.gd`, `online/rete.gd` (protocollo 23)
 - **Test**: @@TEST@@
 - **Da provare**: se 2 cariche e 3 danni sono giusti, se il computer apre muri al momento buono, e l'online fra due PC veri (NOT VERIFIED)
 - **Note/rischi**: numeri non scelti da Luca in `SOSPESI.md` 50. Nella Citta distrutta non c'e legno da spaccare
+
+### 2026-12-26 17:40 - Creare la stanza online non si ferma piu (v0.122)
+- **Chi**: Nicholas + Claude
+- **Richiesta**: Nicholas crea la stanza degli zombie, preme INIZIA e resta solo lo sfondo del menu.
+- **Causa**: in `interfaccia/menu.gd`, `_parti()` passava a "Chi comanda chi" una lista senza tipo: errore, e la finestra non si apriva. C'era dalla v0.112, per chi crea in ogni modalita in due online. `prova_online_modi` partiva dalla stanza gia aperta e non lo vedeva.
+- **Anche**: chiusa la stanza torna la radio; il foglio delle regole di Zombie e Difendi sta sempre nello schermo (HO CAPITO finiva sotto il bordo).
+- **Prove**: `prova_menu` crea la stanza in tutte e quattro le modalita passando dai tasti; `prova_hud` guarda il foglio in quattro misure. Rifatto anche con due copie vere del gioco e il server delle stanze in locale: click, codice, PRONTO, AVVIA, tutti e due dentro.
+- **Da provare**: due case vere, col server su internet.
+- `menu.gd` era prenotato per altre righe: toccate solo `_parti()` e la chiusura della stanza.
+
+### 2026-12-26 17:02 - Girarsi da fermo, 1 azione (v0.121)
+- **Chi**: Luca (scelta) + Claude
+- **Cosa e cambiato**: stesso gesto della v0.120 partendo dall'operatore scelto: si gira verso uno dei quattro lati per 1 azione. Se guarda gia di la non spende. Comando nuovo "gira", numero in `Vista.GIRA_COSTO`. Il computer non lo usa: ha GUARDATI ATTORNO
+- **File/aree**: `carte/{vista,battaglia_tattica}.gd`, `partita/{partita_mira,partita}.gd`, `effetti/ventaglio.gd`, `online/rete.gd` (protocollo 22), `interfaccia/{menu,lingua_en}.gd`, `tests/prova_mira.gd`
+- **Test**: tutte le prove (119 su 119) e `prova_comandi` con la finestra vera; schermata guardata
+- **Da provare**: la mano col mouse vero, e una partita online fra due computer
+- **Note/rischi**: partendo dall'operatore scelto il tasto sinistro non sposta piu la mappa; il doppio clic su di lui centra la vista come prima
 
 ### 2026-12-26 16:48 - Scegli dove guarda chi si muove (v0.120)
 - **Chi**: Luca (richiesta) + Claude (gesto e disegno, lasciati a lui)

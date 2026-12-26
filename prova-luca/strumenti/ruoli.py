@@ -330,7 +330,7 @@ def petto_comandante(ad,T,shL,eL,shR,eR):
         q=a_+A(-sg*.050,.080,-.004);ad.osso=CHS;R=rot(0,0,-sg*16);ad(box(q,(.056,.0065,.026),.004,R),(.30,.32,.25),.85,0,2,.0028,.3);ad(U(*[box(q+R@A(sg*x,.0085,0),(.0085,.0030,.0085),.001,R@rot(0,45)) for x in(-.022,.006,.032)]),(.82,.62,.20),.3,.9,0,.0018,.9,2.)
     ad.osso=CHS
 
-# --- Guastatore (v0.121): elmetto da cantiere con la lampada, occhialoni e maschera antipolvere, panetti di C4 sulla schiena e la mazza di traverso
+# --- Guastatore (v0.123): elmetto da cantiere con la lampada, occhialoni e maschera antipolvere, panetti di C4 sulla schiena e la mazza di traverso
 GIALLO=(.66,.43,.07);C4=(.66,.60,.42);CAVO=(.62,.25,.05)
 def panetto(c,R,g=(.036,.024,.017)):
     "un panetto di C4 con le due fascette nere: [forma, colore, ruvido, tipo]"

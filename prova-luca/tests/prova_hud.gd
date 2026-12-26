@@ -2,6 +2,9 @@ extends SceneTree
 ## L'HUD delle modalita: ognuna il suo tema, tutto dentro lo schermo e niente sopra niente, i tasti si premono, in due c'e il nome, niente scritte dimenticate in italiano. Senza schermo.
 var g: Node; var bad := 0
 const SCHERMI := [Vector2i(1600, 900), Vector2i(1600, 1200), Vector2i(2100, 900), Vector2i(1600, 1000)]
+const MISURE_FOGLIO := [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1600, 1200), Vector2i(2100, 900)]
+
+
 func ok(n: String, v: bool) -> void:
 	print("OK      " if v else "ERRORE  ", n)
 	if not v: bad += 1
@@ -82,6 +85,12 @@ func _run() -> void:
 		g._refresh(); v.striscione("PROVA", "sotto"); for i in 3: await process_frame
 		ok("lo striscione non prende i clic", v.mouse_filter == Control.MOUSE_FILTER_IGNORE and not v._s.is_empty())
 	if ResourceLoader.exists("res://partita/partita_estrazione.tscn"): await _estrazione()   # finche non arriva su main non c'e niente da provare
+	for scena in ["partita_zombie", "partita_difendi"]:   # il foglio della prima volta: HO CAPITO usciva dallo schermo e non si chiudeva
+		await apri(scena); g.regole.visible = true
+		for m in MISURE_FOGLIO:
+			root.size = m; for i in 4: await process_frame
+			var tasto: Button = g.regole.get_child(0).get_child(-1); ok("%s %s: il foglio delle regole sta nello schermo, col suo tasto" % [scena, m], tasto.text == "HO CAPITO" and root.get_visible_rect().encloses(g.regole.get_global_rect()))
+	root.size = Vector2i(1600, 900)
 	# in due: il nome sopra ogni scheda e di chi e il turno
 	await apri("partita_coop", true); var w: VestitoHud = g.vestito; ok("in due: due schede a testa e una al computer", range(5).map(func(i: int) -> String: return w.schede._di_chi(i)[0]).filter(func(s: String) -> bool: return s == "NICHOLAS").size() == 2 and w.schede._di_chi(4)[0] == "CPU"); ok("in due si legge a chi tocca %s" % [w._di_turno()], "NICHOLAS" in w._di_turno()[0] or "LUCA" in w._di_turno()[0]); await posti("in due")
 	# un nemico che si rialza al buio non si vede nel conto

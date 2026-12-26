@@ -15,7 +15,6 @@ func _miei_comandi() -> bool: return _bv() != null and _my_turn() and selected >
 func _ready() -> void: add_child(varchi); super(); varchi.prepara(map)
 func start(vs_cpu: bool) -> void: varchi.pulisci(); super(vs_cpu)
 func _arma_tutti() -> void: super(); _dai_asce()
-func _online_azioni() -> Array: return super() + ["c4", "salta", "spacca"]
 func _online_hash() -> int: return super() if _bv() == null else [super(), _bv().c4_poste.size(), _bv().varchi.size()].hash()
 
 

@@ -102,6 +102,15 @@ func _init() -> void:
 	d.apri([0, 1, 2, 3], ["Luca", "Nicholas"] as Array[String], [0, 1, 0, 1, 2]); assert(d.divisi == [0, 1, 0, 1] and not d.tasti[0][2].visible, "nell'Incursione due e due, senza computer"); d.hide()
 	menu.giocatori.apri(""); menu.giocatori.tasti.unisciti.pressed.emit(); assert(menu.stanza.visible, "in due online: la stanza"); menu.stanza._chiudi()
 	menu.giocatori.apri(""); menu.giocatori.tasti.crea.pressed.emit(); assert(menu.squadra.visible and menu._in_coppia() == "online" and menu._config_online_base("coop").gioco == "zombie", "chi crea sceglie la squadra"); menu.squadra.visible = false
+	# fino in fondo, come chi gioca: INIZIA, chi comanda chi, la stanza (v0.119 si fermava qui e restava solo lo sfondo)
+	for come in ["zombie", "difendi", "incursione", "coop_online"]:
+		menu._modo_partenza = come; menu._coppia = "" if come == "coop_online" else "online"; menu.radio.visible = false; menu.squadra.pronta.emit(); await process_frame
+		if not d.visible: push_error("creare online non apre chi comanda chi: " + come); quit(1); return
+		assert(d.visible and d.tasti[0][0].text == "TU" and d.tasti[1][1].text == "COMPAGNO" and d.inizia.text == "APRI LA STANZA", "creare online, chi comanda chi: " + come)
+		var rete_url: String = menu.stanza.rete.relay_url; menu.stanza.rete.relay_url = ""; d.inizia.pressed.emit(); await process_frame
+		assert(menu.stanza.visible and menu.stanza.rete.host, "poi si apre la stanza: " + come); menu.stanza._chiudi(); menu.stanza.rete.relay_url = rete_url
+		assert(menu.radio.visible and not menu.stanza.rete.attivo, "chiusa la stanza si torna alla radio: " + come)
+	menu._modo_partenza = "zombie"; menu._coppia = ""
 	menu.giocatori.apri(""); menu.giocatori.btn_indietro.pressed.emit()
 	assert(menu.panel.visible and menu.radio.visible, "indietro torna alla spiegazione degli zombie")
 	# finestre destre tematiche (Nicholas 25/12): ogni voce il suo tema, radio intoccabile

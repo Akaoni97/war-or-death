@@ -179,7 +179,7 @@ func _build_ui() -> void:
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza in ["zombie", "difendi"]: _torna_ai_giocatori())
 	stanza.avvia_richiesta.connect(_avvia_online)
-	stanza.chiusa.connect(func() -> void: first_btn.grab_focus())
+	stanza.chiusa.connect(func() -> void: radio.visible = true; first_btn.grab_focus())
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete != null:
 		rete.partita_da_avviare.connect(func(_c: Dictionary) -> void: Musica.vai_online())
@@ -367,7 +367,7 @@ func _show_help() -> void:
 	_body_text("INCURSIONE: quattro contro quattro, due stanze e una porta chiusa in mezzo, al meglio di tre manche. Davanti alla porta si apre PIANO (Z, %d azione): chi non la guarda non lo sa. A CALCI (X, %d azione): la sentono tutti, e chi ci sta attaccato dietro ha un'azione in meno. Con una GRANATA: salta, %d danni anche a chi sta dietro. Ognuno ha una granata e un fumogeno. Dopo %d round la manche va a chi ha piu vita." % [Incursione.COSTO, Incursione.COSTO, Incursione.SCOPPIO, Incursione.ROUND])
 	_body_text("COOPERATIVA: in due nella stessa squadra, sullo stesso computer o online, in ogni modalità. Due operatori a testa e il quinto al computer: ci si alterna, poi tocca al nemico. Nell'Incursione siete in quattro: due e due.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
-	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTieni premuto su una casella e trascina: arrivi e guardi da quella parte\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nM: attacca la C4  •  Y: falla saltare  •  K: coltello, o ascia sul legno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
+	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTieni premuto su una casella e trascina: arrivi e guardi da quella parte\nLo stesso partendo dall'operatore scelto: si gira da fermo, 1 azione\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nM: attacca la C4  •  Y: falla saltare  •  K: coltello, o ascia sul legno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
 ## Le cose in prova (sviluppatori.gd): finestra semplice, senza disegno proprio.
 func _show_sviluppatori() -> void:
@@ -452,7 +452,9 @@ func _apri_selezione(modo: String) -> void:
 ## In due, prima di partire si decide chi comanda chi. Online lo fa chi ospita.
 func _parti() -> void:
 	if _in_coppia() == "": _via(); return
-	divisione.apri(Libreria.quattro if _modo_partenza == "incursione" else Libreria.blu, _nomi_coop if _in_coppia() == "locale" else ["Tu", "Compagno"] as Array[String], Musica.divisi, "INIZIA" if _in_coppia() == "locale" else "APRI LA STANZA")
+	var due: Array[String] = ["Tu", "Compagno"]   # dentro un "if ... else" la lista perde il tipo e la finestra non si apre
+	if _in_coppia() == "locale": due = _nomi_coop
+	divisione.apri(Libreria.quattro if _modo_partenza == "incursione" else Libreria.blu, due, Musica.divisi, "INIZIA" if _in_coppia() == "locale" else "APRI LA STANZA")
 
 
 func _via() -> void:

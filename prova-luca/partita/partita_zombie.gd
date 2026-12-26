@@ -485,9 +485,9 @@ func _build_ui() -> void:
 	for t in _regole():
 		var l := Label.new(); l.text = t[0]; l.add_theme_font_size_override("font_size", t[1]); l.add_theme_color_override("font_color", t[2]); v.add_child(l)
 		if t[1] > 20: l.add_theme_font_override("font", Stile.TITOLI)
-		else: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 640
+		else: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 940
 	var ok := Button.new(); ok.text = "HO CAPITO"; ok.focus_mode = Control.FOCUS_NONE; ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; ok.custom_minimum_size = Vector2(200, 42); ok.pressed.connect(_letto); v.add_child(ok)
-	_place(regole, 0.5, 0, Rect2(-342, 190, 684, 10)); ui.move_child(cover, -1)
+	_place(regole, 0.5, 0.5, Rect2(-492, 0, 984, 0)); regole.grow_vertical = Control.GROW_DIRECTION_BOTH; ui.move_child(cover, -1)   # in mezzo e largo: HO CAPITO deve stare sempre nello schermo
 
 
 ## Il foglio che si legge la prima volta: testo, corpo, colore.
