@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.129 - 26/12/2026 - Il Presidio, la seconda mappa degli zombie
+
+- **SOPRAVVIVENZA ZOMBIE ha due mappe**: il Supermercato e il **Presidio**. Si sceglie dopo aver detto in quanti siete: da soli, in due o online, dove decide chi apre la stanza.
+- **In cima alla collina** ci sono la casa, il campo e la torre, unite dalle passerelle. Si sta al sicuro, ma si trova poco.
+- **La roba sta giù**: farmaci a destra, ferri e taniche a sinistra, in mezzo la strada con l'autobus.
+- I morti entrano da strada, benzinaio, ponte crollato e cortile. Dopo la decima orda si scappa dalla **metropolitana**.
+- Le regole non cambiano. Diteci se è troppo dura o troppo facile.
+
 ## v0.128 - 26/12/2026 - I pezzi rotti restano sul pavimento
 
 - Assi, lamiere e schegge non affondano più nel pavimento quando si fermano: prima qualcuna restava mezza sepolta. Cambia solo quello che si vede, le regole sono le stesse.

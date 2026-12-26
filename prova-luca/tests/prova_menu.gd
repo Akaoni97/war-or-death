@@ -3,6 +3,7 @@ extends SceneTree
 ## partita parte da pending. Uso: godot --headless --path . -s res://tests/prova_menu.gd
 func _init() -> void:
 	await process_frame
+	Mappa.file = "user://prova_menu_mappa.cfg"   # le scelte fatte qui non toccano le altre prove
 	var musica: Node = root.get_node_or_null("Musica")
 	assert(musica != null, "autoload Musica assente")
 	assert(musica.player.stream == null or musica.player.playing, "musica non in riproduzione")
@@ -95,12 +96,12 @@ func _init() -> void:
 	await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
 	menu.giocatori.tasti.solo.pressed.emit()
-	assert(menu.squadra.visible and menu._modo_partenza == "zombie", "gli zombie passano dritti alla squadra")
-	menu.squadra.visible = false; menu.squadra.indietro.emit(); assert(menu.giocatori.visible, "dalla squadra si torna a quanti siete")
+	assert(menu.notte.visible and menu._modo_partenza == "zombie", "gli zombie chiedono la mappa"); menu.notte._scegli("presidio"); assert(menu.squadra.visible and "Presidio" in menu.squadra._modo.text and not menu.notte.visible, "poi la squadra")
+	menu.squadra.visible = false; menu.squadra.indietro.emit(); assert(menu.notte.visible, "dalla squadra si torna alla mappa"); menu.notte._indietro(); assert(menu.giocatori.visible, "e dalla mappa a quanti siete")
 	# in due sullo stesso computer: nomi, squadra, chi comanda chi
 	menu.giocatori.tasti.locale.pressed.emit(); assert(menu.nomi.visible, "in due si chiedono i nomi")
 	menu.nomi.annullata.emit(); menu.nomi.visible = false; assert(menu.giocatori.visible, "indietro dai nomi torna a quanti siete"); menu.giocatori.tasti.locale.pressed.emit(); menu.nomi.visible = false
-	menu.nomi.pronti.emit(["Luca", "Nicholas"] as Array[String]); assert(menu.squadra.visible and menu._in_coppia() == "locale", "dai nomi alla squadra")
+	menu.nomi.pronti.emit(["Luca", "Nicholas"] as Array[String]); assert(menu.notte.visible, "dai nomi alla mappa"); menu.notte._scegli("supermercato"); assert(menu.squadra.visible and menu._in_coppia() == "locale", "e alla squadra")
 	menu.squadra.visible = false; menu._parti(); var d: Divisione = menu.divisione; await process_frame
 	assert(d.visible and d.divisi == [0, 1, 0, 1, 2] and d.tasti[0][1].text == "NICHOLAS", "poi chi comanda chi: due, due e il computer")
 	d.tasti[4][0].pressed.emit(); assert(d.divisi[4] == 0 and d.divisi.count(0) == 2 and d.divisi.count(1) == 2 and d.divisi.count(2) == 1, "dando il quinto a uno i conti tornano")
@@ -108,7 +109,7 @@ func _init() -> void:
 	d.btn_indietro.pressed.emit(); assert(menu.squadra.visible, "indietro torna alla squadra"); menu.squadra.visible = false
 	d.apri([0, 1, 2, 3], ["Luca", "Nicholas"] as Array[String], [0, 1, 0, 1, 2]); assert(d.divisi == [0, 1, 0, 1] and not d.tasti[0][2].visible, "nell'Incursione due e due, senza computer"); d.hide()
 	menu.giocatori.apri(""); menu.giocatori.tasti.unisciti.pressed.emit(); assert(menu.stanza.visible, "in due online: la stanza"); menu.stanza._chiudi()
-	menu.giocatori.apri(""); menu.giocatori.tasti.crea.pressed.emit(); assert(menu.squadra.visible and menu._in_coppia() == "online" and menu._config_online_base("coop").gioco == "zombie", "chi crea sceglie la squadra"); menu.squadra.visible = false
+	menu.giocatori.apri(""); menu.giocatori.tasti.crea.pressed.emit(); menu.notte._scegli("presidio"); assert(menu._config_online_base("coop").campo == "presidio" and menu.squadra.visible and menu._in_coppia() == "online" and menu._config_online_base("coop").gioco == "zombie", "chi crea sceglie la squadra"); menu.squadra.visible = false
 	# fino in fondo, come chi gioca: INIZIA, chi comanda chi, la stanza (v0.119 si fermava qui e restava solo lo sfondo)
 	for come in ["zombie", "difendi", "incursione", "coop_online"]:
 		menu._modo_partenza = come; menu._coppia = "" if come == "coop_online" else "online"; menu.radio.visible = false; menu.squadra.pronta.emit(); await process_frame

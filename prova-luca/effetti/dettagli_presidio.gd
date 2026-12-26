@@ -14,11 +14,11 @@ const SEGNI_A_TERRA := [
 	# officina e benzinaio
 	["olio", Vector2(1.6, 4.0), Vector2(1.7, 1.7), 20, 0.95], ["olio2", Vector2(3.6, 4.5), Vector2(1.2, 1.2), 90, 0.9], ["olio2", Vector2(3.4, 8.4), Vector2(1.3, 1.3), 200, 0.9], ["olio", Vector2(5.2, 9.4), Vector2(1.5, 1.5), 60, 0.85], ["olio2", Vector2(1.5, 7.4), Vector2(1.0, 1.0), 10, 0.8], ["olio", Vector2(19.4, 11.4), Vector2(1.3, 1.3), 110, 0.8],
 	# la casa e il campo
-	["tappeto", Vector2(11.6, 4.5), Vector2(2.2, 1.1), 4, 0.95], ["stracci", Vector2(9.5, 4.2), Vector2(0.8, 0.8), 20, 1.0], ["fogli", Vector2(12.4, 5.4), Vector2(0.8, 0.8), 30, 0.95], ["telo", Vector2(14.6, 4.6), Vector2(1.0, 1.0), 12, 0.95], ["stracci", Vector2(17.3, 6.9), Vector2(0.8, 0.8), 70, 0.95], ["paglia0", Vector2(15.4, 6.6), Vector2(1.7, 1.7), 30, 0.6], ["paglia1", Vector2(18.4, 6.7), Vector2(1.4, 1.4), 130, 0.6],
+	["tappeto", Vector2(11.6, 4.5), Vector2(2.2, 1.1), 4, 0.95], ["fogli", Vector2(12.4, 5.4), Vector2(0.8, 0.8), 30, 0.95], ["telo", Vector2(14.6, 4.6), Vector2(1.0, 1.0), 12, 0.95], ["paglia0", Vector2(15.4, 6.6), Vector2(1.7, 1.7), 30, 0.6], ["paglia1", Vector2(18.4, 6.7), Vector2(1.4, 1.4), 130, 0.6],
 	# la farmacia: tutto per terra
 	["fogli", Vector2(21.4, 17.5), Vector2(0.9, 0.9), 10, 1.0], ["fogli", Vector2(23.5, 15.5), Vector2(0.9, 0.9), 140, 1.0], ["fogli", Vector2(25.5, 16.4), Vector2(0.8, 0.8), 230, 1.0], ["cartone", Vector2(21.4, 15.5), Vector2(0.8, 0.8), 60, 0.95], ["stracci", Vector2(23.4, 17.4), Vector2(0.7, 0.7), 200, 0.9], ["bolla", Vector2(25.4, 15.4), Vector2(0.5, 0.5), 20, 1.0],
 	# il cortile
-	["cartone", Vector2(4.6, 16.4), Vector2(0.9, 0.9), 15, 0.95], ["telo", Vector2(1.6, 16.4), Vector2(1.1, 1.1), 200, 0.95], ["stracci", Vector2(7.4, 18.4), Vector2(0.8, 0.8), 120, 0.95], ["fogli", Vector2(17.4, 16.5), Vector2(0.8, 0.8), 80, 0.8], ["cartone", Vector2(18.6, 15.6), Vector2(0.8, 0.8), 300, 0.8]]
+	["cartone", Vector2(4.6, 16.4), Vector2(0.9, 0.9), 15, 0.95], ["telo", Vector2(1.6, 16.4), Vector2(1.1, 1.1), 200, 0.95], ["fogli", Vector2(17.4, 16.5), Vector2(0.8, 0.8), 80, 0.8], ["cartone", Vector2(18.6, 15.6), Vector2(0.8, 0.8), 300, 0.8]]
 ## Sui muri: cosa, dove, da che parte guarda, misura.
 const SUI_MURI := [["avviso", Vector3(9.35, 2.98, 3.0), Vector3.BACK, Vector2(0.30, 0.30)], ["bacheca", Vector3(13.5, 3.05, 3.0), Vector3.BACK, Vector2(0.44, 0.44)]]
 

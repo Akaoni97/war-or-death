@@ -6,6 +6,11 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.129)
+Oltre al Supermercato c'e il **Presidio**. Regole e numeri sono gli stessi. Per Luca: provalo e dicci se e troppo duro.
+- **Chi lavora sugli zombie**: la scena adesso e `partita/partita_notte.gd` (estende `partita_mana.gd`). La mappa puo essere a piani e da 28x20: niente misure scritte a mano, e chi controlla `MappaSupermercatoZombie` pensi anche a `MappaPresidio`. Se cambia `BattagliaMana.crea`, guardare anche `BattagliaPresidio.crea`.
+- **Chi fa mappe coi muri propri**: estendere `mappe/mappa_costruita.gd` (muri, finestre, scale, terreno, nebbia). Mappa zombie nuova: una voce in `mappe/campi_zombie.gd`.
+
 ## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.127)
 Sesta voce di GIOCA, con la tua interfaccia. Per ora **solo da soli**: in due va ancora fatta (voce 51 di `SOSPESI.md`). Numeri in prova.
 - **Chi tiene le schermate del menu**: GIOCA a sei riquadri usa il disegno `gioca6`, ricavato dal tuo a cinque con `strumenti/gioca6.py`. Se vuoi rifarlo in Blender, basta sostituire le quattro immagini `gioca6_*`.

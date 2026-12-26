@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 21:00 - Il Presidio, seconda mappa zombie (v0.129)
+- **Chi**: Claude, per Nicholas (tavola LD-ZMB-MAP01, "Costruisci la mappa").
+- **Cosa**: mappa 28x20 a piani, in piu oltre al Supermercato, con gli otto moduli della tavola. Scelta della mappa nel giro degli zombie (da soli, in due, online). Regole e numeri invariati; niente finestre da barricare: sarebbe una regola nuova.
+- **File**: `mappe/mappa_presidio.gd` e `presidio.gdshader`, `carte/battaglia_presidio.gd` (da dove entrano, dove si esce), `partita/partita_notte.gd`, `mappe/campi_zombie.gd` (elenco e scelta salvata), `interfaccia/selezione_notte.gd`, `effetti/{ambiente,dettagli}_presidio.gd`. Gli attrezzi per costruire muri, scale e terreno sono usciti dall'Avamposto e stanno in `mappe/mappa_costruita.gd`: l'Avamposto e identico.
+- **Dove si fruga**: `Zombie.DOVE` e `Bottino.FISSI`, voce "Presidio".
+- **Provato**: tutte le prove, partite intere computer contro computer (26 al Presidio, 13 vinte; 14 al Supermercato, 9 vinte), foto in partita. **Non provato**: FPS sul PC di Nicholas, partita intera a mano, online fra due case.
+
 ### 2026-12-26 18:40 - I pezzi rotti fermi non affondano nel pavimento (v0.128)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR #172

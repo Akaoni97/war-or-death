@@ -134,8 +134,8 @@ func _props() -> Array:
 		# il cortile
 		["p_cassa_m", [Vector2i(0, 15)], 4], ["p_cassa_m", [Vector2i(10, 19)], -4], ["p_moto_m", [Vector2i(2, 17)], 60], ["p_albero_spoglio_m", [Vector2i(1, 18)], 200], ["p_containerB_m", [Vector2i(8, 15), Vector2i(9, 15), Vector2i(8, 16), Vector2i(9, 16), Vector2i(8, 17), Vector2i(9, 17), Vector2i(8, 18), Vector2i(9, 18)], 0], ["p_pallet_m", [Vector2i(6, 15)], 5], ["p_gomme_m", [Vector2i(4, 18)], 0], ["p_macerie_m", [Vector2i(16, 18)], 0]])
 	for c in JEEP + CISTERNA: board.add_crate(c, "terra")
-	for c in POMPE + PANNELLI + ([FALO] as Array[Vector2i]): board.add_crate(c)
-	var fissi: Dictionary = Bottino.FISSI[nome]; for c: Vector2i in fissi: if fissi[c] == Bottino.MILITARE: board.add_crate(c)   # il modello e CassaMilitare
+	for c in POMPE + PANNELLI + ([FALO] as Array[Vector2i]): board.add_crate(c, "basso")
+	var fissi: Dictionary = Bottino.FISSI[nome]; for c: Vector2i in fissi: if fissi[c] == Bottino.MILITARE: board.add_crate(c, "basso")   # il modello e CassaMilitare
 	return out
 
 
@@ -149,11 +149,12 @@ const H3 := TETTO * M             # il tetto e la torre
 ## Le lampade: dove, che colore, forza, raggio. Fuori e freddo e buio: si legge dove c'e una luce.
 const CALDA := Color(1.0, 0.62, 0.30); const VERDE := Color(0.32, 1.0, 0.58); const ROSSA := Color(1.0, 0.20, 0.10); const FREDDA := Color(0.72, 0.86, 1.0)
 const LUCI := [
-	[Vector3(15.5, H2 + 0.75, 6.5), CALDA, 2.6, 4.2], [Vector3(11.0, H2 + 0.95, 4.6), CALDA, 1.7, 3.2], [Vector3(18.0, H3 + 0.9, 2.0), FREDDA, 1.2, 2.8],
+	[Vector3(15.5, H2 + 0.75, 6.5), CALDA, 2.6, 4.2], [Vector3(9.3, H2 + 1.7, 5.7), Color(1.0, 0.78, 0.52), 4.4, 5.4], [Vector3(18.0, H3 + 0.9, 2.0), FREDDA, 1.2, 2.8],
 	[Vector3(3.0, G + 1.25, 3.9), FREDDA, 1.4, 3.6], [Vector3(3.0, G + 1.7, 7.4), FREDDA, 1.6, 3.8],
 	[Vector3(13.4, G + 0.9, 11.6), CALDA, 1.0, 2.6], [Vector3(18.4, G + 1.9, 13.6), CALDA, 2.0, 4.0], [Vector3(9.6, G + 0.25, 13.0), ROSSA, 1.7, 2.8], [Vector3(21.5, G + 0.25, 11.2), ROSSA, 1.7, 2.8],
 	[Vector3(23.4, H2 + 0.5, 3.2), ROSSA, 1.4, 2.8], [Vector3(23.6, G + 1.1, 16.6), VERDE, 1.5, 3.6], [Vector3(20.6, G + 1.4, 14.4), VERDE, 1.6, 2.8],
-	[Vector3(13.5, G + 0.7, 16.2), CALDA, 1.5, 3.0], [Vector3(13.5, 0.95, 18.6), VERDE, 0.75, 2.6], [Vector3(4.6, G + 1.3, 17.2), CALDA, 1.1, 3.0]]
+	[Vector3(13.5, G + 0.7, 16.2), CALDA, 1.5, 3.0], [Vector3(13.5, 0.95, 18.6), VERDE, 0.75, 2.6], [Vector3(4.6, G + 1.3, 17.2), CALDA, 1.4, 3.4],
+	[Vector3(12.4, H2 + 1.7, 5.5), Color(1.0, 0.78, 0.52), 3.8, 5.0]]
 
 
 func _zona(c: Vector2i) -> int:
@@ -399,7 +400,7 @@ func _campo(r: RandomNumberGenerator) -> void:
 ## Notte di luna fredda, foschia blu; luci calde dove c'e gente, rosse dove c'e pericolo, verdi dove ci si cura e si scappa.
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.011, 0.016)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.50, 0.58, 0.70); e.ambient_light_energy = 0.46
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.50, 0.58, 0.70); e.ambient_light_energy = 0.58
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.38; e.glow_enabled = true; e.glow_intensity = 0.5; e.glow_bloom = 0.03; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.68, 0.80, 1.0); s.light_energy = 1.15; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.4; add_child(s)
