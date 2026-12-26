@@ -69,6 +69,7 @@ static func speciali(r: int) -> Array[String]:
 		Unit.Role.SHADOW: out = ["Sparisce fino al turno dopo", "Coltello: %d danni" % (Coltello.DANNO + Ombra.LAMA)]
 		Unit.Role.COMMANDER: out = ["Dà un'azione a un compagno", "Entro %d caselle, 1 volta per turno" % Comando.ENTRO]
 		Unit.Role.BREACHER: out = ["%d cariche di C4: sfonda i muri" % Cariche.QUANTE, "Scoppio: %d danni a chi è attaccato" % Cariche.DANNO]
+	if r in Passo.FELPATI: out.append("Passo felpato: %d mosse zitte" % Passo.FELPATO)
 	if r in Passante.RUOLI: out.append("Colpo passante: %d a chi è dietro" % Passante.DANNO)
 	return out
 

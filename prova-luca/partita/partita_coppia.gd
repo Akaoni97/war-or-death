@@ -1,6 +1,6 @@
 extends "res://partita/partita_carriera.gd"
 ## IN DUE (Nicholas e Luca, 26/12/2026): due giocatori, una squadra, contro il computer o i morti. In ogni modalita, sullo stesso PC o online.
-## Due operatori a uno, due all'altro, il quinto lo guida il computer: chi ha chi si sceglie prima di partire (interfaccia/divisione.gd).
+## Due operatori a uno, due all'altro, il quinto lo guida il computer: chi ha chi si sceglie prima di partire (interfaccia/divisione.gd). Al primo che perde un uomo passa il quinto (eredita.gd).
 ## A turni interi (Luca, 26/12/2026): il primo muove tutti e due i suoi, poi il secondo i suoi, poi il quinto da solo, e poi tocca al nemico. L'ordine e sempre quello.
 ## Qui c'e solo di chi e il turno: con in_due spento e come se questo file non ci fosse. Le regole restano quelle di ogni modalita.
 
@@ -20,6 +20,7 @@ var _tocca_detto := []                             # l'ultimo TOCCA A gia scritt
 var _tregua := 0                             # fino a quando PASSA non sente: vedi _premo_passa
 var _giri := 0                               # quante volte si e passato
 var _chiudendo := false
+var _lascito := ""                            # il passaggio del quinto, ancora da dire
 var _bot: Cpu                                # la testa del quinto operatore
 var _annuncio := Label.new()
 var _annuncio_tw: Tween
@@ -30,6 +31,7 @@ func start(vs_cpu: bool) -> void:
 	if in_due and m != null:
 		if m.nomi.size() == 2: nomi = m.nomi
 		divisi = _online_config().get("divisi", divisione_solita) if _online() else (m.divisi if m.divisi.size() >= 4 else divisione_solita)
+	divisi = divisi.duplicate(); _lascito = ""   # cambia in partita: quella scelta nel menu resta com'e
 	in_campo = -1; fatti.clear(); _tocca_detto = []; _bot = null; _chiudendo = false
 	super(vs_cpu or in_due)
 	if in_due and not busy and not _prepara_da_se(): _tocca_a()
@@ -110,7 +112,7 @@ func _online_replay_registro() -> void:
 	await super()
 	if in_due and battle.is_over: _finish()
 ## Anche di chi tocca devono saperlo tutti e due allo stesso modo.
-func _online_hash() -> int: return [super(), in_campo, fatti].hash() if in_due else super()
+func _online_hash() -> int: return [super(), in_campo, fatti, divisi].hash() if in_due else super()
 
 
 func _comincia(primo: int) -> void:
@@ -204,10 +206,18 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 	if in_due: cronaca.giocatore = tocca if tocca < 2 else -1
 	var ev := super(a)
 	if a.get("type") == "ordine" and not ev.is_empty(): fatti.erase(a.target)   # aveva gia agito: con l'azione del Comandante rientra nel giro
+	if in_due and not ev.is_empty(): _eredita()
 	return ev
 
 
 # --- il quinto operatore
+
+## Il primo che perde un uomo prende il quinto. Se il computer lo sta muovendo, prima finisce il turno. Se ha gia agito, lo si comanda dal round dopo.
+func _eredita() -> void:
+	if battle.is_over or in_campo >= 0 and _di(in_campo) == COMPUTER: return
+	var e := Eredita.passa(battle, divisi, COMPUTER); if e.is_empty(): return
+	divisi[e.chi] = e.a; _bot = null; _lascito = "%s PASSA A %s" % [NAMES[battle.get_unit(e.chi).role].to_upper(), nomi[e.a].to_upper()]
+
 
 ## La testa per giocare dalla parte nostra: ogni modalita puo darne una sua.
 func _crea_bot() -> Cpu:
@@ -250,7 +260,10 @@ func _tocca_a() -> void:
 	if not _a_ruota() or battle.current_team != 0: return
 	var chi := tocca
 	var ora := [battle.round_number, chi]
-	if ora != _tocca_detto: _tocca_detto = ora; _tregua = Time.get_ticks_msec() + TREGUA; _annuncia(("TOCCA A " + nomi[chi].to_upper()) if chi < 2 else "IL COMPUTER MUOVE %s" % _nome_bot(), 46 if chi < 2 else 30)
+	if ora != _tocca_detto or _lascito != "":
+		if ora != _tocca_detto: _tregua = Time.get_ticks_msec() + TREGUA
+		var t := ("TOCCA A " + nomi[chi].to_upper()) if chi < 2 else "IL COMPUTER MUOVE %s" % _nome_bot()
+		_tocca_detto = ora; _annuncia(t if _lascito == "" else _lascito + "\n" + t, 46 if chi < 2 and _lascito == "" else 30, Color.TRANSPARENT, 1.5 if _lascito == "" else 3.0); _lascito = ""
 	if chi == COMPUTER: await _gioca_bot()
 	elif selected < 0: _select_next()
 
@@ -258,10 +271,10 @@ func _tocca_a() -> void:
 func _nome_bot() -> String: var v := liberi(COMPUTER); return "" if v.is_empty() else NAMES[v[0].role].to_upper()
 
 
-func _annuncia(t: String, corpo: int, colore := Color.TRANSPARENT) -> void:
+func _annuncia(t: String, corpo: int, colore := Color.TRANSPARENT, resta := 1.5) -> void:
 	if _annuncio_tw != null: _annuncio_tw.kill()
 	_annuncio.text = t; _annuncio.add_theme_font_size_override("font_size", corpo); _annuncio.add_theme_color_override("font_color", colore if colore.a > 0 else _colore_di(tocca)); _annuncio.modulate.a = 0.0
-	_annuncio_tw = create_tween(); _annuncio_tw.tween_property(_annuncio, "modulate:a", 1.0, 0.15); _annuncio_tw.tween_interval(1.5); _annuncio_tw.tween_property(_annuncio, "modulate:a", 0.0, 0.4)
+	_annuncio_tw = create_tween(); _annuncio_tw.tween_property(_annuncio, "modulate:a", 1.0, 0.15); _annuncio_tw.tween_interval(resta); _annuncio_tw.tween_property(_annuncio, "modulate:a", 0.0, 0.4)
 
 
 func _build_ui() -> void:

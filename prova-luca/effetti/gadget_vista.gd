@@ -60,7 +60,7 @@ func rinculo(c: Vector2i) -> void:
 func via_torretta(c: Vector2i) -> void:
 	if not _torrette.has(c): return
 	var n: Node3D = _torrette[c].nodo; var t: Node3D = _torrette[c].testa; _torrette.erase(c)
-	var tw := n.create_tween(); tw.tween_property(t, "rotation:x", 0.5, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); tw.tween_interval(0.35); tw.tween_property(n, "position:y", -1.2, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); tw.tween_callback(n.queue_free)
+	var tw := n.create_tween(); tw.tween_property(t, "rotation:x", 0.5, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); tw.tween_interval(0.35); tw.tween_property(n, "position:y", n.position.y - 1.2, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); tw.tween_callback(n.queue_free)
 
 
 ## I numeri della sveglia si devono leggere.
