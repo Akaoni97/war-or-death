@@ -27,6 +27,7 @@ var _nome := Label.new()
 var _testo := Label.new()
 var _guarda := -1              # ruolo sotto il mouse
 var _con_armi := true          # nella sopravvivenza zombie ognuno ha la sua di serie
+var _alla_pari := false        # DeathMatch online: armi di serie per tutti e due (partita/partita_armi.gd)
 var _nuove := []               # armi appena sbloccate e mai guardate: chi le puo portare ha il segno
 var _scorri := ScrollContainer.new()
 
@@ -81,7 +82,7 @@ func _casella(su: Node, mis: Vector2, disegna: Callable, premi: Callable, ruolo:
 
 ## con_armi: false dove il roster non si usa. La libreria allora mostra due file, altrimenti una e il resto scorre.
 func apri(modo: String, con_armi := true) -> void:
-	_con_armi = con_armi; for b in armi: b.visible = con_armi
+	_con_armi = con_armi; _alla_pari = modo.begins_with("DEATHMATCH ONLINE"); for b in armi: b.visible = con_armi
 	for i in posti.size(): (posti[i].get_parent() as Control).visible = i < quanti
 	_scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, (1 if con_armi else 2) * (PICCOLA.y + 10) + 4)
 	_modo.text = modo; squadra = Libreria.ricorda(quanti); Libreria.ricorda_armi(); _nuove = Carriera.nuove(); visible = true; _mostra(-1); inizia.grab_focus()
@@ -108,7 +109,7 @@ func _togli(posto: int) -> void:
 
 
 func _apri_armi(posto: int) -> void:
-	if posto >= squadra.size() or squadra[posto] < 0: return
+	if posto >= squadra.size() or squadra[posto] < 0 or _alla_pari: return
 	if _ag(): _ag().ui_click()
 	armeria.apri(squadra[posto])
 
@@ -137,11 +138,12 @@ func _mostra(ruolo: int) -> void:
 		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo] + a.passo, a.gittata]; _testo.text = Libreria.voce(ruolo).fa
 		if not _con_armi: var v: Dictionary = Mana.ELENCO[Mana.di(ruolo)]; _testo.text = "Contro i morti: %s, %d mana. %s." % [v.nome.to_upper(), v.mana, v.dice[0].to_upper() + v.dice.substr(1)]
 	else:
-		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Click sull'arma per cambiarla." if _con_armi else "")
+		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Online si combatte alla pari: armi di serie per tutti e due." if _alla_pari else " Click sull'arma per cambiarla." if _con_armi else "")
 	for b in posti + griglia + armi: b.queue_redraw()
 
 
-func _arma(ruolo: int) -> Dictionary: return Armeria.arma(Libreria.armi.get(ruolo, "") if _con_armi else "", ruolo)
+func _scelta(ruolo: int) -> String: return Libreria.armi.get(ruolo, "") if _con_armi and not _alla_pari else ""
+func _arma(ruolo: int) -> Dictionary: return Armeria.arma(_scelta(ruolo), ruolo)
 
 
 func _dati(ruolo: int, b: Button, numero: String) -> Dictionary:
@@ -173,9 +175,10 @@ func _disegna_arma(i: int) -> void:
 	if i >= squadra.size() or squadra[i] < 0: b.draw_rect(r, Color(Stile.FONDO, 0.5)); b.draw_rect(r, Color(0.42, 0.45, 0.48, 0.25), false, 1.0); return
 	var a := _arma(squadra[i]); var sopra := b.is_hovered() or b.has_focus()
 	b.draw_rect(r, SceltaArma.FONDO_CARTA.lightened(0.08) if sopra else SceltaArma.FONDO_CARTA); b.draw_rect(Rect2(0, 0, r.size.x, 56), Color(0.35, 0.42, 0.52, 0.13)); b.draw_rect(r, Stile.ORO if sopra else Color(0.34, 0.37, 0.41, 0.9), false, 1.5 if sopra else 1.0)
-	b.draw_texture_rect(SceltaArma.immagine(Armeria.nome_di(Libreria.armi.get(squadra[i], ""), squadra[i])), Rect2(25, -3, 194, 67.9), false)
+	b.draw_texture_rect(SceltaArma.immagine(Armeria.nome_di(_scelta(squadra[i]), squadra[i])), Rect2(25, -3, 194, 67.9), false)
 	Stile.scrivi(b, Stile.TITOLI, a.nome, Vector2(9, 72), 16, Stile.CHIARO, 4)
-	if _nuove.any(func(n: String) -> bool: return Armeria.puo(squadra[i], n)): var m := Stile.largo(Stile.TITOLI, "ARMA NUOVA", 12); b.draw_rect(Rect2(r.size.x - m - 18, 58, m + 12, 18), Stile.ORO); b.draw_string(Stile.TITOLI, Vector2(r.size.x - m - 12, 71), "ARMA NUOVA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.08, 0.07, 0.04))
+	if _alla_pari: Stile.scrivi(b, Stile.PIANO, "DI SERIE", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "DI SERIE", 12), 71), 12, Stile.GRIGIO, 3)
+	elif _nuove.any(func(n: String) -> bool: return Armeria.puo(squadra[i], n)): var m := Stile.largo(Stile.TITOLI, "ARMA NUOVA", 12); b.draw_rect(Rect2(r.size.x - m - 18, 58, m + 12, 18), Stile.ORO); b.draw_string(Stile.TITOLI, Vector2(r.size.x - m - 12, 71), "ARMA NUOVA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.08, 0.07, 0.04))
 	else: Stile.scrivi(b, Stile.PIANO, "CAMBIA", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "CAMBIA", 12), 71), 12, Stile.ORO if sopra else Color(Stile.ORO, 0.75), 3)
 	var t := "danno %d   mira %d%%   gittata %d" % [a.danno, a.mira, a.gittata] + ("   muta" if a.muta else ""); Stile.scrivi(b, Stile.PIANO, t, Vector2(9, 88), 12, Stile.GRIGIO, 3)
 
