@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.125)
+- **Chi**: Luca (idea e scelte) + Claude
+- **Cosa e cambiato**: undicesimo operatore, il Guastatore: attacca la C4 a un muro (1 azione), la fa saltare quando vuole anche da lontano (1 azione), e li resta un varco da una casella che si vede davvero, su tutte le mappe. 2 cariche, 3 danni a chi e a ridosso. Il nemico che la vede la stacca. L'ascia adesso fa a pezzi i mobili di legno (1 azione, fa rumore, non si consuma) e prima della partita la si puo dare a un operatore al posto del coltello. Vale in DeathMatch, Incursione, zombie e Difendi, in due e online. Anche il computer usa tutte e due
+- **File/aree**: nuovi `carte/{cariche,legno,battaglia_varchi,cpu_varchi}.gd`, `partita/partita_varchi.gd`, `effetti/varchi_vista.gd`, `tests/prova_{varchi,legno,varchi_scena}.gd`, modello, ritratti e icone; agganci in `operatori/{unit,libreria,arma_addosso}.gd`, `interfaccia/{selezione_squadra,menu,lingua_en}.gd`, `carte/{armeria,arsenale,mana,tavola_carte,tavola_zombie}.gd`, `effetti/{danni,rottami,sangue}.gd`, `partita/{partita_tattica,partita_carriera,partita_zombie}.gd`, `online/rete.gd` (protocollo 23)
+- **Test**: tutte le prove (126, tre nuove; `prova_rottami` e caduta una volta per un asse in bilico e poi passata 9 volte su 9) e `prova_comandi` con la finestra vera; schermate del varco guardate su nove mappe e modalita
+- **Da provare**: se 2 cariche e 3 danni sono giusti, se il computer apre muri al momento buono, e l'online fra due PC veri (NOT VERIFIED)
+- **Note/rischi**: sulle mappe di oggi un varco accorcia la strada di pochi passi, quindi il computer mina per colpire chi sta dietro il muro o per aprirsi una linea di tiro: 160 partite computer contro computer col Guastatore al posto dell'Assalto, 87 vinte. Numeri non scelti da Luca in `SOSPESI.md` 50. Nella Citta distrutta non c'e legno da spaccare
+
 ### 2026-12-26 17:45 - Audio cinema pacchetto A (v0.124)
 - **Chi**: Nicholas + Kael
 - **Cosa cambia**: UI radio militare (hover/clic/conferma/vittoria/sconfitta), impatti corpo e cadute nuovi, urto copertura, equipaggiamento/respiro in movimento, scivolata detriti, sidechain musica su granata. I nomi vecchi suonano i campioni nuovi via alias in `audio_gioco.gd`: nessun chiamante toccato, `armi.gd`/`musica.gd` intatti.

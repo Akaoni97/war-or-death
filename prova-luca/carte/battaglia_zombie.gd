@@ -187,6 +187,9 @@ func _cambia(u: UnitaCarte) -> Array[Dictionary]:
 
 # --- da vicino
 
+func ha_ascia(u: Unit) -> bool: return u.team == 0 and lame[u.id].get("quale", -1) == Arsenale.Arma.ASCIA
+
+
 func danno_lama(u: UnitaCarte, t: UnitaCarte) -> int:
 	var d := Coltello.danno(u, t)
 	if u.team == 0 and not lame[u.id].is_empty(): d += Arsenale.ARMI[lame[u.id].quale].danno - Coltello.DANNO
@@ -455,6 +458,11 @@ func _apre_porta(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	return ev
 
 
+## Un buco in una delle stanze vale una porta aperta: chi dormiva dentro si sveglia.
+func _muro_giu(x: Dictionary) -> void:
+	for id: int in dormono.keys(): if Porte.stanza(zombie(id).cell) in [Porte.stanza(x.a), Porte.stanza(x.b)]: dormono.erase(id); zombie(id).meta = x.a
+
+
 # --- frugare
 
 func _scaffale(c: Vector2i) -> bool: return posti.get(c, "") == "scaffale"
@@ -625,6 +633,8 @@ func _ascoltano(ev: Array[Dictionary]) -> void:
 			"smash": c = e.to; raggio = Finestre.SENTE
 			"battente": if e.calcio: c = e.from; raggio = Porte.SENTE
 			"boom": c = e.to; raggio = Zombie.SENTE_SCOPPIO
+			"varco": c = e.from; raggio = Cariche.SENTE
+			"ascia": c = e.to; raggio = Legno.SENTE
 			"card": if e.id == Carte.Id.GRANATA: c = e.to; raggio = Zombie.SENTE_SCOPPIO
 			"trap": if e.tipo == Carte.Id.CLAYMORE: c = e.to; raggio = Zombie.SENTE_SCOPPIO
 			"noise": if units[e.unit].team == 0 and not e.get("sparo", false): c = e.cell; raggio = Zombie.SENTE_PASSI

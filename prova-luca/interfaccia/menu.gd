@@ -327,11 +327,12 @@ func _avvia_online() -> void:
 	if rete.modo == "coop":
 		squadre_online = Libreria.squadre(); if gioco == "incursione": squadre_online = [Libreria.quattro.duplicate(), (Libreria.a_caso() if Libreria.sorteggio else Battle.SQUAD).slice(0, Incursione.POSTI)]
 		armi_online = Libreria.armamenti(squadre_online)
+	var asce_online := Libreria.asce(squadre_online)
 	var sbloccate: Array = []
 	for id in Carriera.sbloccate(): sbloccate.append(id)
 	rete.avvia_partita({
 		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
-		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online,
+		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online, "asce": asce_online,
 		"sbloccate": sbloccate, "trovabili": Carriera.trovabili(), "versione": Carte.VERSIONE,
 		"gioco": gioco, "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
 	})
@@ -366,7 +367,7 @@ func _show_help() -> void:
 	_body_text("INCURSIONE: quattro contro quattro, due stanze e una porta chiusa in mezzo, al meglio di tre manche. Davanti alla porta si apre PIANO (Z, %d azione): chi non la guarda non lo sa. A CALCI (X, %d azione): la sentono tutti, e chi ci sta attaccato dietro ha un'azione in meno. Con una GRANATA: salta, %d danni anche a chi sta dietro. Ognuno ha una granata e un fumogeno. Dopo %d round la manche va a chi ha piu vita." % [Incursione.COSTO, Incursione.COSTO, Incursione.SCOPPIO, Incursione.ROUND])
 	_body_text("COOPERATIVA: in due nella stessa squadra, sullo stesso computer o online, in ogni modalità. Due operatori a testa e il quinto al computer: ci si alterna, poi tocca al nemico. Nell'Incursione siete in quattro: due e due.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
-	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTieni premuto su una casella e trascina: arrivi e guardi da quella parte\nLo stesso partendo dall'operatore scelto: si gira da fermo, 1 azione\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
+	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTieni premuto su una casella e trascina: arrivi e guardi da quella parte\nLo stesso partendo dall'operatore scelto: si gira da fermo, 1 azione\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nM: attacca la C4  •  Y: falla saltare  •  K: coltello, o ascia sul legno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
 ## Le cose in prova (sviluppatori.gd): finestra semplice, senza disegno proprio.
 func _show_sviluppatori() -> void:

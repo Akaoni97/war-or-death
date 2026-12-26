@@ -8,7 +8,7 @@ extends BattagliaRazze
 ##   lash {unit, target, damage, absorbed, parte, para}    spores {unit, to, cells}    cough {unit, cell}
 
 const FORTE := ["step", "suppress", "barrel", "smash", "climb", "cough"]   # quello che tradisce chi lo fa, piu spari, lanci e quasi tutti i poteri. Coltello, bende e passarsi le cose no
-const ZITTI := [Mana.Potere.CURA, Mana.Potere.SPARISCI, Mana.Potere.ORDINE]
+const ZITTI := [Mana.Potere.CURA, Mana.Potere.SPARISCI, Mana.Potere.ORDINE, Mana.Potere.C4]
 const LANCI := [Carte.Id.GRANATA, Carte.Id.MOLOTOV, Carte.Id.FUMOGENO]
 var spore: Dictionary[Vector2i, int] = {}      # casella -> turni di squadra che mancano
 var sentiti: Dictionary[int, bool] = {}        # soldati che non sono stati fermi e zitti. Vale fino alla fine del turno dei morti

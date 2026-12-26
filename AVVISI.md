@@ -6,6 +6,13 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): Guastatore con la C4 e ascia sul legno (v0.125)
+Un operatore nuovo apre varchi nei muri, e l'ascia fa a pezzi i mobili di legno. Tasti: M attacca, Y fa saltare, K spacca.
+- **I muri adesso possono sparire a partita in corso.** Chi legge i muri della mappa li prenda da `battle.board`, non da `map.walls`. Chi disegna sopra a un muro si agganci a `partita_varchi.gd` (`_apre`).
+- **Chi fa mappe**: un modello nuovo di legno va aggiunto a `COSE` in `carte/legno.gd`, se no l'ascia non lo rompe.
+- **Protocollo online 23** (il 21 non e mai uscito, il 22 e girarsi da fermo). Morpheus prende il **24**.
+- **Chi aggiunge tasti**: M, Y e K adesso sono occupati in tutte le modalita.
+
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): i muri si scavano, solo da vedere (v0.123)
 I colpi aprono buchi nei muri, ma non ci si passa e la copertura resta quella. Il lavoro e di Codex.
 - **Per il Guastatore**: quando la C4 apre un varco vero chiama anche `effetti.danni.varco(ingombro)`, con l'ingombro che da `Danni.muri_di` per quel tratto: toglie il pezzo scheggiato, le crepe e i fori, se no restano in aria. A partita nuova torna tutto da solo.
@@ -13,7 +20,7 @@ I colpi aprono buchi nei muri, ma non ci si passa e la copertura resta quella. I
 
 ## 26/12/2026 - per tutti - da Luca (con Claude): si sceglie dove guarda chi si muove (v0.120)
 Tenendo premuto su una casella dove si puo andare e trascinando si decide da che parte guarda l'operatore quando arriva. Il clic normale non cambia.
-- **Per Morpheus**: il protocollo online adesso e **22** (v0.121, girarsi da fermo). Il 19 era tenuto per te ma queste escono prima: tu prendi il **23** (21 al Guastatore, 22 a girarsi da fermo).
+- **Per Morpheus**: il protocollo online adesso e **22** (v0.121, girarsi da fermo). Il 19 era tenuto per te ma queste escono prima: tu prendi il **24** (23 al Guastatore).
 - **Chi aggiunge un modo di puntare** (un tasto dopo il quale il clic serve ad altro): il nome della sua variabile va in `OCCUPATO` di `partita/partita_mira.gd`, se no il ventaglio si apre lo stesso.
 - **Chi fa le caselle di movimento a scelta**: il ventaglio e un disegno a parte sopra il pavimento (`effetti/ventaglio.gdshader`), non tocca le caselle evidenziate.
 - **Chi muove la camera**: partendo da una casella raggiungibile il tasto sinistro sceglie il verso, altrove sposta la vista come prima.

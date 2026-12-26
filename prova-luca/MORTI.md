@@ -67,6 +67,7 @@ Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0*
 | Ombra | Sparisci | 4 | 3 | Per 2 round i morti non vedono e non mordono. Finisce prima se attacca |
 | Comandante | Ordine | 4 | 3 | Un compagno entro 5 caselle ha un'azione in più e può sparare di nuovo |
 | Esploratore | Radiosveglia | 3 | 3 | Lanciata: per 2 turni i morti vanno da lei |
+| Guastatore | Un'altra carica | 6 | 2 | Una C4 in più da attaccare a un muro |
 
 - **Scartare una carta** dà 2 mana, senza costare azioni.
 - **Le cariche** si ritrovano nelle casse dei rifornimenti (una a ognuno, se gli manca) e, 8 volte su 100, frugando (1), tranne nelle casse militari e allo scaffale dei farmaci. Frugando va prima a chi la trova, se no a chi ne ha meno.

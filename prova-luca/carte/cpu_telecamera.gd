@@ -7,10 +7,11 @@ var _provato := {}             # soldato -> casella dove ha gia fatto i conti
 
 
 func _idee() -> Array:
-	var i := super(); i.insert(i.find(_arma), _camera); i.insert(i.find(_barile), _operatori); return i
+	var i := super(); i.insert(i.find(_arma), _camera); i.insert(i.find(_barile), _operatori); i.insert(i.find(_barile), _muri); return i
 
 
 func _operatori(b: BattagliaTattica) -> Dictionary: return CpuOperatori.idea(self, b)
+func _muri(b: BattagliaTattica) -> Dictionary: return CpuVarchi.idea(self, b)
 
 
 ## Con l'ultima azione del turno, a strada fatta: prima si muove, poi la lascia dove si e fermato.

@@ -129,6 +129,16 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Comandante**: vita 6, passo 3. **ORDINE**, 1 azione, una volta per turno: un compagno entro 3 caselle, anche dietro un muro, ha un'azione in piu in quel turno, quindi puo arrivare a tre. Vale anche per chi ha gia finito. Il tiro resta uno per turno. Non vale per il cane.
 - Nella Sopravvivenza zombie non sparisce e non da ordini nessuno; il coltello dell'Ombra resta quello.
 
+**Guastatore e ascia** (v0.125, idee di Luca, 26/12/2026; numeri in `carte/cariche.gd` e `carte/legno.gd`)
+
+- **Guastatore**: vita 7, passo 3, Mulo di serie. **C4** (M), 1 azione: la attacca al muro che ha accanto, in silenzio. Due a partita. **FAI SALTARE** (Y), 1 azione, anche nei turni dopo e da qualunque distanza: il muro sparisce, resta un varco da una casella e chi sta nelle due caselle a ridosso prende 3 danni, amici compresi. Lo sentono tutti.
+- La fa saltare solo chi l'ha messa: se cade, resta attaccata e non scoppia più.
+- Il nemico che la vede la **stacca** da accanto: 1 azione, gratis per il Genio.
+- Non si sfondano i muri esterni, le porte, le vetrine, le barricate, i dislivelli e gli scaffali del Supermercato.
+- **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
+- **Si trova** come prima, oppure la si **dà a un operatore** nella scelta della squadra, al posto del coltello: una per squadra. In quel caso ne ha una anche uno dell'avversario. Nel DeathMatch online, alla pari, si trova soltanto.
+- Nella Città distrutta non c'è niente di legno da spaccare.
+
 **Piani alti** (v0.62, scelta di Nicholas, in prova; Favela, Trincee e Ospedale, numeri in `mappe/quota.gd`)
 
 - **Si sale dalle scale.** Tetti e passerelle sono caselle normali: ci si cammina, ci si copre, ci si trovano casse. Dal tetto non si salta giù.
