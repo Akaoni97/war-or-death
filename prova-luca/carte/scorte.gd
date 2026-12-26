@@ -8,8 +8,8 @@ const MEDICINE_DI := {Unit.Role.MEDIC: 5}
 const BENDE := 1               # all'inizio
 const BENDE_DI := {Unit.Role.MEDIC: 3}
 
-# --- DeathMatch: carte forti che uno puo avere in mano insieme. Le altre non hanno limite
-const CARTE := {Carte.Id.GRANATA: 1, Carte.Id.PERFORANTE: 1, Carte.Id.MOLOTOV: 1}
+# --- Carte forti che uno puo avere in mano insieme. Le altre non hanno limite
+const CARTE := {Carte.Id.GRANATA: 1, Carte.Id.PERFORANTE: 1, Carte.Id.MOLOTOV: 1, Carte.Id.MIRA_FINE: 1, Carte.Id.CHIRURGICO: 1, Carte.Id.RAZIONE: 2}
 const CARTE_DI := {
 	Carte.Id.GRANATA: {Unit.Role.ASSAULT: 2, Unit.Role.GRENADIER: 2},
 	Carte.Id.PERFORANTE: {Unit.Role.SNIPER: 3}}

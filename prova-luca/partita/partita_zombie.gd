@@ -638,9 +638,8 @@ func _draw_over() -> void:
 	var u := _scelto()
 	for c in _z().posti:
 		if _z().vuote_note[viewer].has(c): continue
-		var vicino := c == hover or (u != null and maxi(absi(c.x - u.cell.x), absi(c.y - u.cell.y)) <= 2); var cassa: bool = _z().posti[c] == "cassa"; var s := _su(Mappa.at(c) + Vector3(0, 0.9 if cassa else 0.7, 0))
-		if cassa or vicino: _scritta(Bottino.nome(_z().posti[c]) if vicino else "CASSA", s, OTTONE, 12)
-		else: _segno_posto(_z().posti[c], s)
+		var s := _su(Mappa.at(c) + Vector3(0, 0.9 if _z().posti[c] == "cassa" else 0.7, 0)); _segno_posto(_z().posti[c], s)
+		if c == hover: _scritta(Bottino.nome(_z().posti[c]), s + Vector2(0, 28), OTTONE, 12)   # il nome solo col puntatore sopra (Luca, 26/12/2026)
 	for c in _z().corpi:
 		var n: int = _z().corpi[c].filter(func(id: int) -> bool: return _visti.has(id)).size()
 		if n < 1: continue
@@ -663,7 +662,7 @@ func _draw_over() -> void:
 func _su(p: Vector3) -> Vector2: return rig.cam.unproject_position(p)
 func _lascia_il_fuoco(_e: Dictionary) -> void: pass   # partita_razze.gd
 func _dice_corpo(_c: Vector2i, n: int) -> String: return "CADAVERE" + (" x%d" % n if n > 1 else "")   # partita_razze.gd
-## Un posto lontano, ancora da frugare.
+## Un posto ancora da frugare.
 func _segno_posto(_tipo: String, s: Vector2) -> void: _rombo(s, Color(OTTONE, 0.8))
 func _rombo(s: Vector2, c: Color) -> void:
 	if not over.get_rect().grow(20).has_point(s): return   # fuori schermo, o quasi sul piano della camera: li le coordinate scoppiano

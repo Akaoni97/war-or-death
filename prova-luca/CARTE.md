@@ -23,15 +23,51 @@ Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, t
 - **Online**: le regole sono quelle di ogni modalità. I morti non viaggiano sulla rete: i due computer hanno lo stesso seme e li muovono uguali, e a ogni mossa si confrontano. Il quinto operatore e i soldati nemici li muove chi ospita. Le porte in prova online restano spente.
 - **Dove**: turni in `partita/partita_coppia.gd`, sotto a tutte le modalità; finestre `interfaccia/scelta_giocatori.gd` e `interfaccia/divisione.gd`. Una modalità nuova che estende la catena di `partita_carriera.gd` li ha già: le serve solo passare da `Musica.in_due`. Se rifà battaglia e pezzi da sola, `_prepara_da_se()` deve dire di sì.
 
+## Carte che potenziano e simboli del bottino (v0.131, richiesta di Luca, 26/12/2026, in prova)
+
+Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata, cure da 1, 2 e 3, simboli al posto dei nomi. Gli altri numeri li ha scelti Claude (`SOSPESI.md` 53).
+
+| Carta | Effetto | Azioni | Nel mazzo di squadra |
+|---|---|---|---|
+| Mira stabile | +15 al prossimo tiro: 65 diventa 80, 90 diventa 105 | 1 | 2 |
+| **Occhio di falco** | +30 al prossimo tiro | 1 | 1, bordo d'oro |
+| **Colpo pesante** | +1 danno al prossimo tiro, anche contro chi è al riparo | 1 | 2 |
+| **Canna lunga** | +3 caselle di gittata al prossimo tiro | 0 | 2 |
+| **Silenziatore** | il prossimo tiro non si sente | 0 | 1 |
+| **Antidolorifici** | +1 vita a sé o accanto, non chiude le ferite | 0 | si trovano |
+| Kit medico | +2 vita | 1 | come prima |
+| **Kit chirurgico** | +3 vita, chiude ogni ferita | 1 | si trova, bordo d'oro |
+| **Casco balistico** | +1 scudo | 0 | si trova |
+| **Scarponi** | una casella in più a ogni movimento, fino alla fine | 1 | si trovano |
+| **Razione** | +1 vita solo per sé. Chi la trova ferito la mangia subito, gratis. Due al massimo in mano | 1 | si trova |
+| **Bibita energetica** | +2 caselle al prossimo movimento | 0 | si trova |
+| **Nastro e attrezzi** | ferro consumato come nuovo; se no il giubbotto degli zombie; se no +1 scudo | 1 | si trova |
+
+- Mira, danno, portata e silenziatore restano pronti fino al prossimo tiro, anche nei turni dopo. Le due mire non si sommano. Un tiro di guardia non le consuma, tranne il silenziatore. Oltre 100 non si sbaglia.
+- **Simboli**: sopra ogni cassa c'è il simbolo di quello che contiene, il nome esce solo col puntatore sopra. Gli stessi in DeathMatch e zombie.
+
+| Simbolo | Zombie | Dentro |
+|---|---|---|
+| Proiettili | casse militari | un'arma (60%) o 6 colpi; chi non ha armi trovate, sempre un'arma. Una volta su tre anche una carta da tiro |
+| Croce | scaffale dei farmaci | 2 bende 26%, kit 19%, disinfettante 18%, antidolorifici 18%, stecca 12%, kit chirurgico 7% |
+| Gilet | armadietti | sempre un giubbotto, metà delle volte anche una protezione, un casco o gli scarponi |
+| Mela | frutta, frigoriferi | razione 55%, bibita 27%, niente 18% |
+| Chiave inglese | veicoli | ferro 32%, nastro 20%, colpi 18%, stecca 14%, silenziatore 12%, niente 4% |
+| Cassa | casse di legno, scaffali, carrelli, scrivanie, casse del negozio | un po' di tutto, uguale per tutti: `Zombie.MISTO` |
+
+- **DeathMatch**: infermeria Kit medico, uno su quattro chirurgico; vestiario anche casco e scarponi; armeria e rifornimenti anche le carte da tiro; il 35% delle carte trovate nelle casse miste è roba sparsa (antidolorifici, razione, bibita, nastro, casco).
+- Le immagini delle carte nuove sono provvisorie (`strumenti/carte_stilizzate.py`): quelle vere le fa Nicholas.
+- File: `carte/battaglia_potenziata.gd` (regole), `carte/potenziamenti.gd` (il computer), `carte/bottino.gd` (cosa c'è dove), `carte/icone_bottino.gd` e `carte/punti.gd` (simboli). Mappa zombie con un posto nuovo: una voce in `Bottino.GENERI`.
+
 ## Punti strategici (v0.89, in prova)
 
 Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa ha i suoi, in proporzione al luogo.
 
 | Punto | Cosa dà | Colore |
 |---|---|---|
-| **Infermeria** | sempre un Kit medico | verde |
+| **Infermeria** | sempre un Kit, uno su quattro chirurgico (v0.131) | verde |
 | **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi ne ha già due trova una carta d'attacco | arancione |
-| **Vestiario** | sempre un Giubbotto o una Piastra | azzurro |
+| **Vestiario** | Giubbotto, Piastra, Casco o Scarponi (v0.131) | azzurro |
 | **Pronto soccorso** | cassetta sopra un mobile: +1 vita e ferma il sangue. Solo a chi serve | verde |
 | **Nascondiglio** | la GAZZA, pistola d'oro. Uno a partita, fra due posti possibili | oro, solo quando ci si passa accanto |
 
@@ -82,7 +118,7 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - **Chi spara appoggiato a un riparo**: +10. Per questo lo stesso scontro non vale uguale per tutti e due.
 - **Bersaglio in una zona buia** -15, **fumo** -15, **da un piano sopra** +5.
 - **Guardia, reazione e torrette** partono dalla loro percentuale: chi corre allo scoperto non regala il +15, a due passi +20, al limite -15.
-- **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: almeno 95%, qualunque cosa ci sia in mezzo.
+- **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: +15 su tutto il conto, anche oltre 100 (v0.131; prima era 95% fisso).
 - Il **danno** dietro un riparo resta ridotto (colonna «Riparo» delle armi), deciso da Luca il 26/12.
 - Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
 
@@ -329,7 +365,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 | Carta | Effetto |
 |---|---|
-| Mira stabile | il prossimo tiro passa al 95%, con qualunque arma. Con la Locusta, che ci arriva da sola, non si può giocare |
+| Mira stabile | +15 di probabilità al prossimo tiro, con qualunque arma (v0.131) |
 | Perforante | il prossimo tiro ignora coperture e giubbotto |
 | Granata | 2 danni in 3x3, amici compresi. Lancio 5 caselle, i muri riparano |
 | Fumogeno | blocca la vista in 3x3 per 2 round, **4 se lo lancia il Genio**; da vicino ci si vede. Lancio 5 caselle |
@@ -378,11 +414,10 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 - **Come finisce:** si resiste 15 round, poi si apre un'uscita larga 3 caselle sul bordo della mappa. Chi ci arriva e salvo, basta uno per vincere, chi resta indietro e perso. Limite a 30 round.
 - **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA c'e sempre. Le vittorie qui non sbloccano mosse.
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
-- **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il posto suggerisce la roba: colpi nelle casse militari e nei veicoli, bende nelle scrivanie, cure nel cibo. Gli scaffali si frugano stando nella loro casella, il resto da accanto.
+- **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il simbolo dice cosa c'e (v0.131). Gli scaffali si frugano stando nella loro casella, il resto da accanto.
 - **Bottino (v0.86, richiesta di Luca; numeri scelti da Claude, in prova: `carte/bottino.gd`, pesi in `Zombie.POSTI`):**
-  - **casse militari**, basse e verdi: 4 a partita in posti sempre diversi, ad almeno 5 passi dalla partenza. Dentro sempre un'arma da fuoco adatta a chi apre, due orde piu avanti del normale; se non c'e niente di meglio di quello che porta, colpi. Sono l'unico posto con armi da fuoco, insieme alla cassa della pausa
-  - **scaffale dei farmaci**, uno per meta mappa, croce verde: 2 bende (40%), disinfettante (27%), stecca (18%), kit medico (15%). Mai vuoto
-  - gli altri: casse di legno e casse del negozio colpi, furgoni e scaffali anche ferri, banchi e frigoriferi cibo che cura, scrivanie carte e bende
+  - **casse militari**, basse e verdi: 4 a partita in posti sempre diversi, ad almeno 5 passi dalla partenza. Dentro un'arma da fuoco adatta a chi apre, due orde piu avanti del normale, oppure colpi (v0.131). Sono l'unico posto con armi da fuoco, insieme alla cassa della pausa
+  - **scaffale dei farmaci**, uno per meta mappa, croce verde. Mai vuoto. Dalla v0.131 cosa c'e in ogni posto sta nella tabella dei simboli, in cima
   - **equipaggiamento**: pistola, due armi trovate, un ferro. L'arma trovata non va in mano da sola: **cambiarla costa 1 azione**, col clic sul riquadro ARMI o con N. Scarica, si torna alla pistola gratis. A posti pieni la nuova prende il posto della piu debole che non si ha in mano, e ne tiene i colpi
 - **Onda d'urto (v0.95, richiesta di Luca):** regole e numeri del DeathMatch (`carte/urto.gd`) per granate, super mossa GRANATA e barili, sui morti e sui nostri. Bestione, Macellaio e Vedova non si spostano, e chi ci sbatte contro fa 1 danno a tutti e due. Il cane robot conta come uno in mezzo. Chi atterra su trappole, fuoco o acido li prende, sull'uscita e salvo; le guardie non sparano a chi vola. Il Carrellista spostato si rifà la corsia dalla casella nuova, il Finto morto ucciso dalla botta non finge. Lo scoppio del Gonfio non spinge. Regole in `carte/battaglia_scossa.gd`, scena in `partita/partita_scossa.gd`.
 - **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5. I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
@@ -401,6 +436,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
     godot --headless --path . -s res://tests/prova_zombie_ferite.gd
     godot --headless --path . -s res://tests/prova_bottino.gd
     godot --headless --path . -s res://tests/prova_bottino_scena.gd
+    godot --headless --path . -s res://tests/prova_potenziamenti.gd
 
 ## Grafica
 

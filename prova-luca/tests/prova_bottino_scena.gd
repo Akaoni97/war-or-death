@@ -18,7 +18,7 @@ func _run() -> void:
 	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_bottino_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
-	g.start(true); ok("le regole nuove si leggono", g._regole().voci.any(func(r: Array) -> bool: return "casse militari" in r[3]) and g._regole().voci.any(func(r: Array) -> bool: return "Croce verde" in r[3])); g._letto(); b = g.battle as BattagliaBottino; Engine.time_scale = 12.0
+	g.start(true); ok("le regole nuove si leggono", g._regole().voci.any(func(r: Array) -> bool: return "casse militari" in r[3]) and g._regole().voci.any(func(r: Array) -> bool: return "Il simbolo dice" in r[3])); g._letto(); b = g.battle as BattagliaBottino; Engine.time_scale = 12.0
 	var casse: Array = b.posti.keys().filter(func(c: Vector2i) -> bool: return b.posti[c] == Bottino.MILITARE)
 	ok("ogni cassa militare delle regole sta sulla mappa, chiusa e al suo posto", casse.size() == Bottino.CASSE and casse.all(func(c: Vector2i) -> bool: return g.rifornite.get(c) is CassaMilitare and not g.rifornite[c].aperta and (g.rifornite[c].position - Mappa.at(c)).length() < 0.3))
 	ok("e bassa: si vede oltre", casse.all(func(c: Vector2i) -> bool: return g.rifornite[c].mesh.get_aabb().size.y < 0.6 and g.rifornite[c].mesh.get_aabb().size.x > g.rifornite[c].mesh.get_aabb().size.z * 1.4))
@@ -38,7 +38,7 @@ func _run() -> void:
 	b.lame[0] = {quale = Arsenale.Arma.ASCIA, dura = 4}; g._select(0); g._spiega_arma(2); ok("il ferro si legge nel suo posto", "ASCIA" in g.info.text.to_upper())
 	# farmaci
 	var f: Vector2i = b.posti.keys().filter(func(x: Vector2i) -> bool: return b.posti[x] == Bottino.FARMACIA)[0]; metti(0, f); u.ap = 2; u.mano.clear(); var prima: int = b.bende[0] + b.disinfettanti[0] + b.stecche[0]; g._select(0); g.hover = f; g._refresh()
-	ok("allo scaffale dei farmaci si legge bende e kit", "bende" in g.info.text); await g._agisci({type = "search", unit = 0, to = f}); await fermo(); ok("e si trova roba medica", b.bende[0] + b.disinfettanti[0] + b.stecche[0] > prima or u.mano == [Carte.Id.KIT])
+	ok("allo scaffale dei farmaci si legge bende e kit", "bende" in g.info.text); await g._agisci({type = "search", unit = 0, to = f}); await fermo(); ok("e si trova roba medica", b.bende[0] + b.disinfettanti[0] + b.stecche[0] > prima or (not u.mano.is_empty() and u.mano[0] in [Carte.Id.KIT, Carte.Id.PASTIGLIE, Carte.Id.CHIRURGICO]))
 	# una partita nuova richiude tutto
 	seed(8); g.start(true); b = g.battle; for i in 3: await process_frame
 	ok("partita nuova: casse nuove, chiuse, e quelle di prima non ci sono piu", g.rifornite.size() == Bottino.CASSE and g.rifornite.values().all(func(x: Node) -> bool: return not x.aperta) and not is_instance_valid(q)); ok("equipaggiamento vuoto", b.armi[0].is_empty() and b.posto_in_mano(b.units[0]) == -1)

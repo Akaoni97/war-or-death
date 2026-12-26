@@ -73,7 +73,7 @@ func _chiude(_ev: Array[Dictionary]) -> void: _finish()
 
 
 ## Le carte che girano aprendo una cassa: quelle di un solo operatore si vedono solo se ne e uscita una.
-func _possibili(id: int) -> Array: return Carte.comuni() + ([id] if id not in Carte.comuni() else [])
+func _possibili(id: int) -> Array: return Carte.comuni() + Carte.pescabili() + ([id] if id not in Carte.comuni() + Carte.pescabili() else [])
 ## E le armi che poteva trovare al posto della carta (partita_armi.gd).
 func _armi_in_giro() -> Array: return []
 func _cosa_cerca(_u: UnitaCarte) -> String: return "una carta"
@@ -252,11 +252,17 @@ func _play(events: Array[Dictionary]) -> void:
 					var p := pieces[e.unit]; var dove := Mappa.at(e.to); var zona: bool = Carte.ELENCO[e.id].su == Carte.Bersaglio.ZONA
 					rig.look(dove); _mostra(e.id, battle.get_unit(e.unit).role, "GIOCATA"); _pop(dove if zona or not p.visible else p.position, Carte.ELENCO[e.id].nome.to_upper(), Color(0.6, 0.85, 1)); await get_tree().create_timer(0.9).timeout; if g != game: return
 					await _effetto_carta(e, p, dove); if g != game: return
-				if e.id == Carte.Id.PIASTRA: scudi[e.unit] += Carte.PIASTRA_SCUDO
+				scudi[e.unit] += {Carte.Id.PIASTRA: Carte.PIASTRA_SCUDO, Carte.Id.ELMETTO: Carte.ELMETTO_SCUDO}.get(e.id, 0)
 			"heal":
 				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal); _parla("curato", e.unit)
 				pieces[e.unit].hp += e.amount; sangue.ferite.erase(e.unit)
 				if seen: effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "+%d" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
+			"sollievo":
+				pieces[e.unit].hp += e.amount
+				if seen: _ag().suona("cura", pieces[e.unit].position, rig.goal, -4.0); effetti.aura(pieces[e.unit].position, VERDE); _pop(pieces[e.unit].position, "+%d VITA" % e.amount, Color(0.35, 1, 0.5)); await get_tree().create_timer(0.4).timeout
+			"ripara":
+				scudi[e.unit] += e.amount
+				if seen: _ag().suona("equipaggiamento", pieces[e.unit].position, rig.goal); _pop(pieces[e.unit].position, "COME NUOVO" if e.cosa == "ferro" else "+%d SCUDO" % e.amount, Color(0.45, 0.88, 0.92)); await get_tree().create_timer(0.5).timeout
 			"hurt":
 				if seen: _ag().suona("impatto_operatore", pieces[e.unit].position, rig.goal, -2.0)
 				if seen and e.damage > 0 and pieces[e.unit].visible: _sanguina(e)
@@ -351,10 +357,10 @@ func _effetto_carta(e: Dictionary, p: Pedina, dove: Vector3) -> void:
 			if granata: _centro_scoppio = dove; effetti.esplosione(dove); _scoppiato(); rig.scossa(1.0); await get_tree().create_timer(0.15).timeout
 			else: effetti.polvere(dove, 1.4); effetti.mostra_fumo((map.board as TavolaCarte).fumo.keys()); await get_tree().create_timer(0.7).timeout
 		Carte.Id.DRONE: _ag().suona("drone", dove, rig.goal); await effetti.drone(dove, Carte.DRONE_RAGGIO * 2 + 1)
-		Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO:
+		Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO, Carte.Id.ELMETTO, Carte.Id.SCARPONI:
 			_ag().suona("equipaggiamento", p.position, rig.goal)
 			if p.visible: effetti.aura(p.position, Color(0.35, 0.65, 1))
-		Carte.Id.MIRA, Carte.Id.PERFORANTE, Carte.Id.SCATTO:
+		Carte.Id.MIRA, Carte.Id.PERFORANTE, Carte.Id.SCATTO, Carte.Id.MIRA_FINE, Carte.Id.COLPO_FORTE, Carte.Id.CANNA_LUNGA, Carte.Id.SILENZIATORE, Carte.Id.BIBITA:
 			if p.visible: effetti.aura(p.position, CartaVista.colore(e.id))
 
 
@@ -488,7 +494,10 @@ func _giubbotto(u: UnitaCarte) -> int: return ceili(u.giubbotto / 2.0) if u.team
 
 func _effetti(u: UnitaCarte, prima := "") -> String:
 	var t: PackedStringArray = []
-	if u.mira: t.append("MIRA")
+	if u.mira > 0: t.append("MIRA +%d" % u.mira)
+	if u.danno_piu > 0: t.append("DANNO +%d" % u.danno_piu)
+	if u.portata > 0: t.append("GITTATA +%d" % u.portata)
+	if u.silenzio: t.append("MUTO")
 	if u.perforante: t.append("PERF")
 	if u.scatto > 0: t.append("SCATTO")
 	return prima + " ".join(t) if not t.is_empty() else ""

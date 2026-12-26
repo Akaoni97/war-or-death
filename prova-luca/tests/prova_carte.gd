@@ -31,7 +31,7 @@ func _regole() -> void:
 	ok("versione uguale a VERSIONI.md", prima_versione >= 0 and diario_versioni.substr(prima_versione).begins_with("## " + Carte.VERSIONE + " "))
 	_casse(); _rifornimenti(); _medico()
 	b = scontro(); a = b.units[1]; n = b.units[6]; var base := b.preview_shot(a, n)
-	gioca(b, 1, I.MIRA, a.cell); ok("mira: %d%% -> 95%%, costa 1 azione, carta tolta" % base.chance, b.preview_shot(a, n).chance == 95 and a.ap == 1 and a.mano.is_empty())
+	gioca(b, 1, I.MIRA, a.cell); ok("mira: %d%% -> +15, costa 1 azione, carta tolta" % base.chance, b.preview_shot(a, n).chance == base.chance + Carte.MIRA_PIU and a.ap == 1 and a.mano.is_empty())
 	b.apply({type = "shoot", unit = 1, target = 6}); ok("la mira vale un tiro solo", not a.mira)
 	b = scontro(); a = b.units[1]; n = b.units[6]; n.giubbotto = 12; ok("giubbotto: danno 1", b.preview_shot(a, n).damage == 1); gioca(b, 1, I.PERFORANTE, a.cell); ok("perforante: danno 2", b.preview_shot(a, n).damage == 2)
 	b = scontro(); a = b.units[1]; n = b.units[6]; var prima := b.reachable(a).size(); gioca(b, 1, I.SCATTO, a.cell); ok("scatto gratis e piu caselle", a.ap == 2 and b.reachable(a).size() > prima)
@@ -103,7 +103,8 @@ func _partite() -> void:
 	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {rifornimenti = 0, search = 0, dart = 0, revive = 0, guard = 0, suppress = 0, barrel = 0, disarm = 0, force = 0, bandage = 0, loot = 0}
 	for id in Carte.ELENCO: usate[Carte.ELENCO[id].nome] = 0
 	for g in 40:
-		var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0
+		var b: BattagliaPotenziata = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0
+		b.sparsa = 0; var inizio := b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size()   # la roba sparsa delle casse non viene dai mazzi
 		while not b.is_over and n < 6000:
 			n += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lenta = maxi(lenta, Time.get_ticks_usec() - t0)
 			if a.type == "card": usate[Carte.ELENCO[b.units[a.unit].mano[a.card]].nome] += 1
@@ -113,7 +114,7 @@ func _partite() -> void:
 			var a_terra := 0
 			for z: Array in b.zaini.values(): a_terra += z.size()
 			var aperti := b.rifornimenti.keys().filter(func(c): return not b.casse[c]).size()
-			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != 60 + aperti: ok("nessuna carta persa", false); break
+			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != inizio + aperti: ok("nessuna carta persa", false); break
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		wins[b.winner] += 1; rounds.append(b.round_number)
 	rounds.sort(); print("40 partite | vittorie %s | round: min %d, medio %.1f, max %d | scelta CPU piu lenta %.0f ms\ncarte giocate %s\naltre azioni %s" % [wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 40.0, rounds[-1], lenta / 1000.0, usate, extra])

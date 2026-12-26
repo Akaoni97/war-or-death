@@ -64,7 +64,7 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 
 func _dentro(u: UnitaCarte, to: Vector2i) -> Array[Dictionary]:
 	match genere(to):
-		Punti.INFERMERIA: return _in_mano(u, Carte.Id.KIT)
+		Punti.INFERMERIA: var c := Punti.CURE.filter(func(k: int) -> bool: return Scorte.ci_sta(u, k)); return _in_mano(u, c[_dado_p.randi_range(0, c.size() - 1)])
 		Punti.VESTIARIO: return _in_mano(u, Punti.VESTI[_dado_p.randi_range(0, Punti.VESTI.size() - 1)])
 		Punti.ARMERIA:
 			var v := lunghe_per(u)

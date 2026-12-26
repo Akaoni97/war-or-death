@@ -27,7 +27,7 @@ func campo(stato := S.ACCOSTATA, tipo := T.LEGNO, nemico := Vector2i(7, 4)) -> B
 	for y in range(16, 22): t.add_wall(Vector2i(12, y), Vector2i(13, y))
 	t.metti_porta(QUA, LA, tipo, stato)
 	for i in 10: us.append(UnitaCarte.new(i, i / 5, Unit.Role.ASSAULT, QUA if i == 0 else (nemico if i == 5 else Vector2i(1 + i % 5 * 2 + i / 5 * 13, 19))))
-	for u: UnitaCarte in us: u.verso = Vector2i.ZERO; u.scudo = 0; u.mira = true
+	for u: UnitaCarte in us: u.verso = Vector2i.ZERO; u.scudo = 0; u.mira = 100
 	var b := BattagliaVetri.new(t, us, 1, 0, [], {})
 	for u: UnitaCarte in b.units: u.mano.clear()
 	b._refresh_sight(); return b

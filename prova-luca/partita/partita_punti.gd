@@ -39,7 +39,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 
 func _possibili(id: int) -> Array:
 	match _pu().genere(_aprendo) if _pu() != null else "":
-		Punti.INFERMERIA: return [id]
+		Punti.INFERMERIA: return [Carte.Id.KIT, Carte.Id.CHIRURGICO]
 		Punti.VESTIARIO: return Punti.VESTI
 		Punti.ARMERIA: return Punti.ATTACCO
 	return super(id)
@@ -105,19 +105,21 @@ func _spiega_punto(b: BattagliaPunti, c: Vector2i) -> void:
 
 func _cartello(c: Vector2i, vuota: bool) -> void:
 	var g := _pu().genere(c) if _pu() != null else ""
-	if g == "" or vuota: super(c, vuota)
-	else: _simbolo(g, Mappa.at(c) + Vector3(0, 1.0, 0), Punti.VOCI[g].nome)
+	if vuota or _pu() == null or _pu().rifornimenti.has(c): super(c, vuota); return
+	if g == "": g = Punti.MISTO
+	_simbolo(g, Mappa.at(c) + Vector3(0, 1.0, 0), Punti.VOCI[g].nome if c == hover else "")
 
 
 func _draw_over() -> void:
 	super(); var b := _pu()
 	if b == null or cover.visible or decisivo.attivo or apertura.attiva or scudi.size() < pieces.size(): return
-	for c in b.sparsi: if b.noto(viewer, c) and not b.vuote_note[viewer].has(c): _simbolo(b.sparsi[c], Mappa.at(c) + Vector3(0, 1.2, 0), "BENDE" if b.sparsi[c] == Punti.BENDE else "QUALCOSA")
+	for c in b.sparsi: if b.noto(viewer, c) and not b.vuote_note[viewer].has(c): _simbolo(b.sparsi[c], Mappa.at(c) + Vector3(0, 1.2, 0), ("BENDE" if b.sparsi[c] == Punti.BENDE else "QUALCOSA") if c == hover else "")
 
 
-## Il disco col simbolo, e sotto il nome.
+## Il disco col simbolo. Il nome solo col puntatore sopra (richiesta di Luca, 26/12/2026).
 func _simbolo(genere: String, dove: Vector3, nome: String) -> void:
 	if rig.cam.is_position_behind(dove): return
 	var p := rig.cam.unproject_position(dove); var c := Punti.colore(genere); var q := p - Vector2(0, 22)
 	if not Rect2(Vector2.ZERO, over.size).grow(40).has_point(p): return
-	over.draw_circle(q, 15, Color(0.03, 0.04, 0.05, 0.88), true, -1, true); over.draw_circle(q, 15, c, false, 1.5, true); Punti.disegna(over, genere, q, 9.0, c); _scritta(nome, p + Vector2(0, 6), c, 11)
+	over.draw_circle(q, 15, Color(0.03, 0.04, 0.05, 0.88), true, -1, true); over.draw_circle(q, 15, c, false, 1.5, true); Punti.disegna(over, genere, q, 9.0, c)
+	if nome != "": _scritta(nome, p + Vector2(0, 6), c, 11)

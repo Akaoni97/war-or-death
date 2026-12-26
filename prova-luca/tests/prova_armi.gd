@@ -66,7 +66,7 @@ func _init() -> void:
 	for q: Array in [[0, Vector2i(9, 8)], [5, Vector2i(12, 8)]]: b.units[q[0]].cell = q[1]; g.pieces[q[0]].cell = q[1]; g.pieces[q[0]].position = Mappa.at(q[1])
 	u.arma = 1; g.viewer = 0
 	for giro in 2:
-		u.ap = 2; u.has_shot = false; u.mira = true; t.hp = 9; g.pieces[5].hp = 9; b._visible[0][5] = true; armi.suonati.clear()
+		u.ap = 2; u.has_shot = false; u.mira = 100; t.hp = 9; g.pieces[5].hp = 9; b._visible[0][5] = true; armi.suonati.clear()
 		await g._act({type = "shoot", unit = 0, target = 5}); await create_timer(0.3).timeout; var sparo := armi.suonati.filter(func(n: String) -> bool: return n.begins_with("sparo_") or n.begins_with("raffica_"))
 		ok("in partita, colpo %d: %s, arma rimasta %d" % [giro + 1, sparo, u.arma], sparo.size() == 1 and sparo[0].begins_with("sparo_speciale_" if giro == 0 else "raffica_assalto_") and u.arma == 0)
 	g.queue_free(); await process_frame

@@ -24,18 +24,37 @@ func _farmaci() -> void:
 	var modelli := m.pezzi().filter(func(p: Array) -> bool: return p[1] == MappaSupermercatoZombie.FARMACI); ok("e il modello e proprio li", modelli.size() == 2 and posti.all(func(c: Vector2i) -> bool: return modelli.any(func(p: Array) -> bool: return p[0].any(func(q: Array) -> bool: return c in q))))
 	var u := b.units[0] as UnitaCarte; u.cell = posti[0] + Vector2i(0, -2); ok("ci si mette davanti", posti[0] not in b.casse_vicine(u)); u.cell = posti[0]; ok("e si fruga", posti[0] in b.casse_vicine(u))
 	var visti := {}
-	for i in 120:
+	for i in 200:
 		u.mano.clear(); for x in b.living(0): b.bende[x.id] = 0; b.disinfettanti[x.id] = 0; b.stecche[x.id] = 0   # a tasche piene uscirebbero colpi
 		var ev := fruga(b, posti[0]); if not di(ev, "drew").is_empty(): visti[di(ev, "drew")[0].id] = true
 		for e in di(ev, "found_item"): visti[e.cosa] = true
-	ok("solo roba medica, e mai vuoto: %s" % [visti.keys()], visti.size() == 4 and visti.has(Carte.Id.KIT) and visti.has("benda") and visti.has("disinfettante") and visti.has("stecca"))
+	ok("solo roba medica, e mai vuoto: %s" % [visti.keys()], visti.size() == 6 and visti.has(Carte.Id.KIT) and visti.has(Carte.Id.PASTIGLIE) and visti.has(Carte.Id.CHIRURGICO) and visti.has("benda") and visti.has("disinfettante") and visti.has("stecca"))
 	u.mano.assign([0, 1, 2]); var piene := true
 	for i in 40: piene = piene and di(fruga(b, posti[0]), "drew").is_empty() and u.mano.size() == 3
-	ok("con le mani piene niente kit", piene); ok("le probabilita fanno 100", Bottino.FARMACI.values().reduce(func(x: int, y: int) -> int: return x + y) == 100)
+	ok("con le mani piene niente kit", piene); ok("le probabilita fanno 100", [Bottino.FARMACI, Bottino.CIBO, Bottino.ATTREZZI].all(func(t: Dictionary) -> bool: return t.values().reduce(func(x: int, y: int) -> int: return x + y) == 100)); _posti(b, u)
 	# il posto dice cosa c'e: la mappa deve dirlo anche a vedersi (se cambiano gli oggetti del Supermercato, qui va rimesso il legno e la frutta)
 	var cosa := {}; for p in m._props(): cosa[Vector2i(floori(p[1].x), floori(p[1].z))] = p[0]
 	ok("dove c'e scritto CASSA DI LEGNO c'e una cassa di legno", dove(b, "cassa").all(func(c: Vector2i) -> bool: return cosa.get(c, "") == "p_cassa_m"))
 	ok("e il cibo sta nella frutta o nei frigoriferi", dove(b, "cibo").all(func(c: Vector2i) -> bool: return cosa.get(c, "p_frutta_m") in ["p_frutta_m", "p_frigo_m", "p_pallet_m"]))
+
+
+
+## Ogni simbolo mantiene quello che promette.
+func _posti(b: BattagliaBottino, u: UnitaCarte) -> void:
+	var cose := {}; var carte := {}
+	for tipo in ["cibo", "veicolo", Bottino.MILITARE, Bottino.VESTIARIO]:
+		cose[tipo] = {}; carte[tipo] = {}
+		for i in 300:
+			var ev: Array[Dictionary] = []; u.mano.clear(); u.hp = u.max_hp; u.scarponi = false; b.lame[0] = {}; b._trova(u, tipo, u.cell, ev)
+			for e in di(ev, "found_item"): cose[tipo][e.cosa] = cose[tipo].get(e.cosa, 0) + 1
+			for e in di(ev, "drew"): carte[tipo][e.id] = carte[tipo].get(e.id, 0) + 1
+	ok("cibo: solo da mangiare e da bere %s %s" % [cose.cibo, carte.cibo], cose.cibo.keys() == ["niente"] and carte.cibo.size() == 2 and carte.cibo.has(Carte.Id.RAZIONE) and carte.cibo.has(Carte.Id.BIBITA))
+	ok("attrezzi: ferri, nastro, stecche, colpi, silenziatore", carte.veicolo.keys().all(func(k: int) -> bool: return k in [Carte.Id.NASTRO, Carte.Id.SILENZIATORE]) and carte.veicolo.size() == 2 and cose.veicolo.has("arma"))
+	ok("cassa militare: armi o colpi, e carte da tiro %s %s" % [cose[Bottino.MILITARE], carte[Bottino.MILITARE]], cose[Bottino.MILITARE].size() >= 1 and carte[Bottino.MILITARE].keys().all(func(k: int) -> bool: return k in Bottino.DA_TIRO))
+	ok("armadietti: sempre un giubbotto, a volte altro %s %s" % [cose[Bottino.VESTIARIO], carte[Bottino.VESTIARIO]], carte[Bottino.VESTIARIO].keys().all(func(k: int) -> bool: return k in [Carte.Id.ELMETTO, Carte.Id.SCARPONI]) and carte[Bottino.VESTIARIO].size() == 2)
+	u.hp = 1; var ev: Array[Dictionary] = []; u.mano.assign([0, 1, 2]); for i in 30: b._trova(u, "cibo", u.cell, ev); u.hp = 1
+	ok("un ferito mangia anche a mani piene", not di(ev, "sollievo").is_empty() and u.mano.size() == 3); u.hp = u.max_hp
+	b.armi[0] = []; b.fianco[0] = {}; b.seconda[0] = false; u.scarponi = false; u.mano.clear(); b._impugna(u)
 
 
 func _casse() -> void:

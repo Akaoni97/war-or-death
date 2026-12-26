@@ -58,17 +58,19 @@ const RIALZA := 2              # turni della squadra prima che un caduto si rial
 
 enum Roba { NIENTE, COLPI, BENDA, CURA, CARTA, DISINFETTANTE, STECCA, VESTITO, ARMA }
 ## Il posto dice cosa c'e (Luca, 25/12/2026). Pesi: niente, colpi, benda, cura (un kit medico), carta, disinfettante, stecca, equipaggiamento, arma (Arsenale; con Bottino solo ferri).
-## Farmacia e cassa militare hanno regole loro in Bottino: qui i pesi servono solo a BattagliaZombie.
+## Farmacia, cassa militare, cibo e veicoli hanno regole loro in Bottino: qui i pesi servono solo a BattagliaZombie.
+## I posti col simbolo del bottino misto hanno tutti gli stessi pesi: stesso simbolo, stessa roba.
+const MISTO := [14, 30, 10, 0, 12, 3, 5, 16, 10]
 const POSTI := {
 	farmacia = {nome = "FARMACI", pesi = [0, 0, 40, 15, 0, 27, 18, 0, 0]},
 	militare = {nome = "CASSA MILITARE", pesi = [0, 0, 0, 0, 0, 0, 0, 0, 100]},
-	cassa = {nome = "CASSA DI LEGNO", pesi = [8, 46, 0, 0, 12, 0, 0, 20, 14]},
-	ufficio = {nome = "SCRIVANIA", pesi = [14, 12, 24, 4, 26, 8, 0, 12, 0]},
-	registratore = {nome = "CASSA DEL NEGOZIO", pesi = [18, 46, 8, 0, 10, 0, 0, 6, 12]},
-	scaffale = {nome = "SCAFFALE", pesi = [20, 8, 10, 0, 8, 0, 10, 26, 18]},
-	cibo = {nome = "CIBO", pesi = [28, 0, 15, 45, 0, 4, 3, 5, 0]},
+	cassa = {nome = "CASSA DI LEGNO", pesi = MISTO},
+	ufficio = {nome = "SCRIVANIA", pesi = MISTO},
+	registratore = {nome = "CASSA DEL NEGOZIO", pesi = MISTO},
+	scaffale = {nome = "SCAFFALE", pesi = MISTO},
+	cibo = {nome = "CIBO", pesi = [40, 0, 50, 0, 0, 4, 3, 3, 0]},
 	veicolo = {nome = "VEICOLO", pesi = [8, 34, 8, 0, 8, 0, 8, 12, 22]},
-	carrelli = {nome = "CARRELLI", pesi = [30, 8, 16, 4, 0, 4, 6, 20, 12]},
+	carrelli = {nome = "CARRELLI", pesi = MISTO},
 	rifornimento = {nome = "RIFORNIMENTI", pesi = [0, 50, 50, 0, 0, 0, 0, 0, 0]},   # la cassa delle orde: cosa c'e lo decide Ondate
 	corpo = {nome = "CADAVERE", pesi = [46, 32, 10, 0, 0, 2, 2, 8, 0]}}
 ## Carte che contro i morti non servono: qui non si trovano.
