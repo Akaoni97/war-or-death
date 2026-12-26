@@ -210,6 +210,20 @@ func build_view() -> void:
 	_lights()
 
 
+## Di giorno si vede tutta la mappa, per scegliere dove costruire (Nicholas, 26/12/2026). Lo accende AmbienteAvamposto con la luce.
+var scoperta := false:
+	set(v): scoperta = v; _scopri()
+var _squadra := PackedFloat32Array()      # quello che vede la squadra, per quando torna la notte
+
+func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i] = [], occhi: Array[Callable] = []) -> void:
+	super(viewers, instant, versi, occhi); _squadra = _fog_goal.duplicate(); _scopri()
+	if instant and scoperta: _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
+
+func _scopri() -> void:
+	if scoperta: _fog_goal.fill(1.0)
+	elif _squadra.size() == _fog_goal.size(): _fog_goal = _squadra.duplicate()
+
+
 func suolo(p: Vector3) -> float: return at(Vector2i(floori(p.x), floori(p.z))).y
 func cordolo(c: Vector2i, d: Vector2i) -> float: return 0.17 if in_trincea(c + d) and not scaletta(c, c + d) else 0.08
 

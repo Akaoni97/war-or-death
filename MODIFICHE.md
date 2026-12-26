@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 03:24 - Difendi o Muori: di giorno mappa in vista, si costruisce ovunque, ripetitori di corrente (non ancora nel menu)
+- **Chi**: Nicholas (scelte) + Claude (corrente, cavi, modelli, mappa)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: di giorno l'Avamposto si vede tutto, di notte torna solo quello che vede la squadra. Difese dovunque, tranne 9 caselle che chiuse taglierebbero fuori un ingresso. Oggetto nuovo: il **ripetitore**, un palo coi cavi che porta la corrente del generatore; intero e abbattuto, spia verde o rossa, cavo in anteprima mentre si sceglie la casella. **Nel gioco di oggi non si vede ancora niente**: arriva con la modalita di Kael.
+- **File/aree**: nuovi `carte/{rete_corrente,cantiere}.gd`, `effetti/cavi_corrente.gd`, `tests/prova_corrente.gd`, modelli `d_ripetitore*`, `docs/ripetitori-per-kael.patch`; `mappe/mappa_avamposto.gd`, `effetti/ambiente_avamposto.gd`, `strumenti/difese.py`, `DIFESE.md`
+- **Test**: tutta la serie verde (103 prove, piu comandi, online e mosse; `prova_online_due` passa con le quattro segnalazioni del motore gia note). `prova_corrente` nuova. Sul ramo di Kael col patch: `prova_difendi` con le voci sulla corrente e `prova_difendi_scena` a zero errori, due notti giocate dal computer senza mosse rifiutate, partita vera guardata. NOT VERIFIED: equilibrio, partita a mano, fluidita su grafica integrata
+- **Da provare**: se 6 caselle di cavo sono giuste, e se i cavi si leggono bene di notte
+- **Note/rischi**: cavo 6, ripetitore 10 rottami e vita 5 sono numeri provvisori. Le regole stanno nel ramo di Kael: gli agganci sono nel patch, da applicare li. Oggi i morti non possono rompere le difese: da decidere.
+
 ### 2026-12-26 02:59 - Avamposto rifatto, la mappa di Difendi o Muori (non ancora nel menu)
 - **Chi**: Nicholas (tavola LD-DEF-OUT01 e scelte) + Claude (pianta e grafica)
 - **PR/commit**: branch `claude/armi`

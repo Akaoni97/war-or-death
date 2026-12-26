@@ -164,6 +164,28 @@ def _(s):   # sacchi sventrati, treppiede rovesciato, arma a terra
     R=rot(8,58,28);o=np.array((.06,.10,.02));Q=lambda *p:tuple(np.array(p)@R.T+o)
     s.a(U(box(Q(0,.05,-.08),(.040,.050,.185),.010,R)),DARK,.5,.6,w=1.);s.a(U(cyl(Q(0,.05,.10),Q(0,.05,.38),.032,.005),cyl(Q(0,.05,.36),Q(.0,.05,.62),.0175,.003)),DARK,.45,.7,w=1.);s.a(U(*[tor(Q(0,.05,z),R@np.array((0,0,1)),.033,.0055) for z in np.arange(.125,.38,.036)]),STEEL,.4,.8,h=.0068)
     s.a(box((-.30,.12,-.06),(.112,.150,.009),.005,rot(-68,30,10)),C(OLIVA,.6),.6,.5,w=1.);s.a(U(*[cap((x,.010,z),(x+.032*np.cos(a),.010,z+.032*np.sin(a)),.0085) for x,z,a in rs.uniform((-.40,-.42,0),(.40,.10,6.28),(26,3))]),OTTONE,.3,.8,h=.006)
+# --- ripetitore: porta la corrente dal generatore. Palo su un treppiede coi sacchi, traversa con gli isolatori, scatola e bobina. Il cavo si attacca a y 1.43, la spia a y 1.60 (effetti/cavi_corrente.gd)
+def ripet(s,giu=0):
+    rs=np.random.RandomState(21);R=rot(0,24,-76) if giu else np.eye(3);o=np.array((-.30,.10,.05)) if giu else np.zeros(3)
+    Q=lambda *p:tuple(np.array(p)@R.T+o);A=lambda *d:tuple(R@np.array(d,float));k=.62 if giu else 1.
+    B=lambda c,h,r,g=0:box(Q(*c),h,r,R@rot(0,0,g))
+    for g in(18,140,262):
+        a=np.radians(g);d=np.array((np.cos(a),0,np.sin(a)));s.a(cap(d*.05+(0,.40 if not giu else .16,0),d*.30+(0,.035,0),.022),WD2,.85);s.a(box(d*.31+(0,.016,0),(.05,.014,.05),.006,rot(0,-g)),DARK,.6,.5,w=1.)
+    for x,z,g in((.25,-.20,20),(-.27,-.16,-35),(.0,.30,88)): sacco(s,x,.062,z,g+(rs.uniform(-25,25) if giu else 0),.74)
+    s.a(disp(cyl(Q(0,.04,0),Q(0,1.46*k,0),.043,.006),lambda p:.0035*np.sin(p[...,0]*70+p[...,1]*9)*np.sin(p[...,2]*64),.01),WOOD,.85,h=.010)
+    if giu: s.a(U(cap((0,.05,0),(.02,.34,.01),.040),cone((.02,.32,.01),(.045,.47,.02),.034,.008)),WOOD,.9)
+    s.a(U(B((0,1.18*k,0),(.29,.032,.026),.006),B((0,1.18*k,.045),(.05,.05,.010),.004)),WD2,.85);s.a(U(*[cap(Q(x*.20,1.17*k,.0),Q(0,.98*k,.0),.010) for x in(1,-1)]),STEEL,.4,.8,w=1.,h=.007)
+    for x in(-.24,.24): s.a(U(*[cyl(Q(x,(1.215*k+i*.036),0),Q(x,(1.236*k+i*.036),0),.040-.005*i,.007) for i in range(3)],cyl(Q(x,1.20*k,0),Q(x,1.33*k,0),.016)),(.70,.68,.62),.22,.05,h=.007)
+    s.a(U(*[cyl(Q(0,(1.45*k+i*.030),0),Q(0,(1.468*k+i*.030),0),.052-.006*i,.007) for i in range(4)],cyl(Q(0,1.42*k,0),Q(0,1.57*k,0),.017)),(.70,.68,.62),.22,.05,h=.007);s.a(tor(Q(0,1.43*k,0),A(0,1,0),.052,.010),NERO,.6,.2,h=.007)
+    s.a(B((0,.74*k,.085),(.098,.128,.048),.010),OLIVA,.55,.45,w=.9);s.a(U(B((0,.74*k,.136),(.080,.108,.005),.003),B((0,.875*k,.088),(.108,.010,.062),.004)),C(OLIVA,.72),.55,.45,w=.9);s.a(B((0,.765*k,.143),(.044,.040,.003),.002),GIALLO,.65,h=.006)
+    s.a(U(B((.007,.782*k,.147),(.008,.020,.003),.001,-24),B((-.007,.748*k,.147),(.008,.020,.003),.001,-24),B((0,.765*k,.147),(.015,.005,.003),.001)),NERO,.6,h=.005);s.a(U(B((.085,.70*k,.146),(.008,.022,.008),.003)),STEEL,.35,.8,h=.006)
+    s.a(U(chain([Q(.05,.86*k,.08),Q(.10,.98*k,.05),Q(.17,1.10*k,.03),Q(.235,1.22*k,.035)],.010),chain([Q(-.05,.86*k,.08),Q(-.075,1.02*k,.055),Q(-.05,1.25*k,.05),Q(-.01,1.42*k,.05)],.010),chain([Q(.0,.62*k,.09),Q(.06,.40*k,.085),Q(.05,.20*k,.09)],.012)),NERO,.65,.1,h=.008)
+    b=np.array((.17,.115,.12));n=np.array((.92,0,.39));s.a(U(cyl(b-n*.075,b-n*.062,.110,.004),cyl(b+n*.062,b+n*.075,.110,.004)),WD2,.85,h=.008);s.a(U(*[tor(b+n*t,n,.076,.0135) for t in np.linspace(-.05,.05,5)]),NERO,.55,.15,h=.007)
+    if giu: s.a(U(*[cap((x,.012,z),(x+.05*np.cos(a),.012,z+.05*np.sin(a)),.007) for x,z,a in rs.uniform((-.42,-.38,0),(.42,.42,6.28),(12,3))]),NERO,.6,.2,h=.007);s.a(U(*[box((x,.014,z),(.020,.007,.013),.004,rot(rs.uniform(-20,20),rs.uniform(0,180),0)) for x,z in rs.uniform((-.42,-.38),(.42,.42),(14,2))]),(.70,.68,.62),.3,.05,h=.007)
+@prop('ripetitore',8200)
+def _(s): ripet(s)
+@prop('ripetitore_giu',7600)
+def _(s): ripet(s,1)
 if __name__=='__main__':
     for n,(f,t) in P.items():
         if len(sys.argv)>1 and n not in sys.argv[1:]: continue

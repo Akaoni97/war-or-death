@@ -14,6 +14,7 @@ var meta := 0.0               # dove sta andando
 var cali := 0                 # quante volte la luce e calata, per le prove
 var _luci: Array = []         # [luce, forza di partenza, sfasamento]
 var _mano := Ambiente.new()   # solo per i suoi disegni, come nella Favela
+var _mappa: MappaAvamposto
 var _aria: Environment
 var _sole: DirectionalLight3D
 var _fasci: Array[ShaderMaterial] = []
@@ -28,6 +29,7 @@ var _caso := RandomNumberGenerator.new()
 func prepara(m: Mappa) -> void:
 	add_to_group("atmosfera"); _caso.randomize(); add_child(_mano); _mano.set_process(false)
 	for l: Light3D in m.find_children("*", "OmniLight3D", true, false): _luci.append([l, l.light_energy, _caso.randf() * TAU])
+	_mappa = m
 	for n in m.get_children():
 		if n is WorldEnvironment: _aria = n.environment
 		elif n is DirectionalLight3D: _sole = n
@@ -61,6 +63,7 @@ func aggiorna() -> void:
 ## Dal giorno alla notte e ritorno. subito: senza passaggio.
 func fase(di_giorno: bool, subito := false) -> void:
 	meta = 1.0 if di_giorno else 0.0
+	if _mappa != null: _mappa.scoperta = di_giorno
 	if subito: giorno = meta; _luce()
 
 

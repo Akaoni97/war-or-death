@@ -1,0 +1,234 @@
+diff --git a/prova-luca/carte/battaglia_difendi.gd b/prova-luca/carte/battaglia_difendi.gd
+index cd4772a..9257103 100644
+--- a/prova-luca/carte/battaglia_difendi.gd
++++ b/prova-luca/carte/battaglia_difendi.gd
+@@ -35,19 +35,37 @@ func dove_difesa(q: int) -> Array[Vector2i]:
+ 	if not preparazione() or current_team != 0 or q not in Difendi.DIFESE: return out
+ 	var v := Difendi.voce(q)
+ 	if rottami < v.rottami or energia < v.energia: return out
+-	if q in [Difendi.Difesa.TORRETTA, Difendi.Difesa.FARO, Difendi.Difesa.RECINZIONE] and not generatore_vivo(): return out
++	var strette := Cantiere.strette(board, generatore, _ingressi())
+ 	for y in board.size.y: for x in board.size.x:
+ 		var c := Vector2i(x, y)
+ 		if c == generatore or difese.has(c) or torrette.has(c) or sveglie.has(c): continue
+-		if generatore != Vector2i(-1, -1) and (c - generatore).length() > Difendi.RAGGIO_BASE: continue
+ 		if _is_occupied(c) or posti.has(c) or corpi.has(c): continue
+ 		var libera := board.is_walkable(c) and not board.is_crate(c)
+ 		if q == Difendi.Difesa.FILO or q == Difendi.Difesa.MINA:
+ 			if libera: out.append(c)   # a terra, ci si passa sopra: e il punto
+-		elif libera and _non_chiude(c): out.append(c)
++		elif libera and not strette.has(c): out.append(c)
+ 	return out
+ 
+ 
++## Le caselle da cui entrano i morti: restano sempre libere e collegate al generatore.
++func _ingressi() -> Array: return MappaAvamposto.BRECCHE.map(func(x: Array) -> Vector2i: return x[1])
++
++
++func _di_tipo(quali: Array) -> Array: return difese.keys().filter(func(c: Vector2i) -> bool: return difese[c].tipo in quali)
++func ripetitori() -> Array: return _di_tipo([Difendi.Difesa.RIPETITORE])
++func utenze() -> Array: return _di_tipo(Difendi.ELETTRICHE)
++func rete() -> Dictionary[Vector2i, Vector2i]: return ReteCorrente.rete(generatore, generatore_vivo(), ripetitori(), utenze())
++
++
++## Senza corrente le torrette dell'Avamposto non sparano. Quelle dei gadget e del mana vanno a batteria.
++func _sparano_le_torrette(ev: Array[Dictionary]) -> void:
++	var accese := rete(); var ferme: Dictionary[Vector2i, int] = {}
++	for c: Vector2i in torrette.keys():
++		if difese.has(c) and not accese.has(c): ferme[c] = torrette[c]; torrette.erase(c)
++	super(ev)
++	for c in ferme: torrette[c] = ferme[c]
++
++
+ func _applica(a: Dictionary) -> Array[Dictionary]:
+ 	if a.get("type") == "difesa": return _piazza_difesa(a.get("quale"), a.get("to"))
+ 	var prima := living(1).size()
+@@ -103,6 +121,7 @@ func _meta_di(z: UnitaZombie) -> Vector2i:
+ ## Trappole e generatore, dopo ogni azione: filo, mine, recinzione, morsi al generatore.
+ func _trappole(ev: Array[Dictionary]) -> void:
+ 	if is_over: return
++	var accese := rete()
+ 	for z: UnitaZombie in living(1).duplicate():
+ 		if not z.is_alive(): continue
+ 		for c: Vector2i in difese.keys():
+@@ -116,7 +135,7 @@ func _trappole(ev: Array[Dictionary]) -> void:
+ 				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
+ 				for x: UnitaZombie in living(1).duplicate():
+ 					if maxi(absi(x.cell.x - c.x), absi(x.cell.y - c.y)) <= Difendi.MINA_RAGGIO: _ferisci(x, Difendi.MINA_DANNO, ev)
+-			elif q == Difendi.Difesa.RECINZIONE and generatore_vivo() and energia >= Difendi.RECINZIONE_ENERGIA and maxi(absi(z.cell.x - c.x), absi(z.cell.y - c.y)) <= 1 and z.cell != c:
++			elif q == Difendi.Difesa.RECINZIONE and accese.has(c) and energia >= Difendi.RECINZIONE_ENERGIA and maxi(absi(z.cell.x - c.x), absi(z.cell.y - c.y)) <= 1 and z.cell != c:
+ 				energia -= Difendi.RECINZIONE_ENERGIA
+ 				_ferisci(z, Difendi.RECINZIONE_DANNO, ev); z.ap = 0
+ 				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
+@@ -155,8 +174,9 @@ func _finish(t: int) -> Dictionary:
+ ## Il faro rivela: i morti nel suo raggio si vedono anche nel buio.
+ func _refresh_sight() -> Array[Dictionary]:
+ 	var ev := super()
++	var accese := rete()
+ 	for c: Vector2i in difese:
+-		if difese[c].tipo != Difendi.Difesa.FARO or not generatore_vivo(): continue
++		if difese[c].tipo != Difendi.Difesa.FARO or not accese.has(c): continue
+ 		for z: UnitaZombie in living(1):
+ 			if (z.cell - c).length() <= Difendi.FARO_RAGGIO and not _visible[0].has(z.id):
+ 				_visible[0][z.id] = true
+diff --git a/prova-luca/carte/difendi.gd b/prova-luca/carte/difendi.gd
+index 39f0b0f..98c0287 100644
+--- a/prova-luca/carte/difendi.gd
++++ b/prova-luca/carte/difendi.gd
+@@ -4,7 +4,7 @@ class_name Difendi
+ ## rottami per le difese di legno e ferro, energia per quelle elettriche.
+ ## Tutti i numeri sono qui; le regole in battaglia_difendi.gd.
+ 
+-enum Difesa { BARRICATA, SACCHI, FILO, MINA, TORRETTA, FARO, RECINZIONE }
++enum Difesa { BARRICATA, SACCHI, FILO, MINA, TORRETTA, FARO, RECINZIONE, RIPETITORE }
+ 
+ const ORDE := Ondate.QUANTE
+ const ROTTAMI_INIZIO := 60
+@@ -17,7 +17,7 @@ const ROTTAMI_ORDA := 25           # orda respinta: base piu bonus per numero
+ const ROTTAMI_ORDA_BONUS := 5
+ const ROTTAMI_MORTO := 2           # ogni morto abbattuto lascia rottami
+ const ENERGIA_ORDA := 12           # ricarica tra un'orda e l'altra, generatore vivo
+-const RAGGIO_BASE := 9             # le difese si piazzano entro tante caselle dal generatore
++const ELETTRICHE := [Difesa.TORRETTA, Difesa.FARO, Difesa.RECINZIONE]   # senza corrente stanno ferme
+ const FILO_DANNO := 1
+ const MINA_DANNO := 4
+ const MINA_RAGGIO := 1             # esplode 3x3
+@@ -34,7 +34,8 @@ const DIFESE := {
+ 	Difesa.MINA: {nome = "Mina", rottami = 15, energia = 0, vita = 0, dice = "esplode 3x3 sul primo morto che si avvicina"},
+ 	Difesa.TORRETTA: {nome = "Torretta sentinella", rottami = 30, energia = 10, vita = 8, dice = "spara da sola, resta tra le orde finche ha colpi"},
+ 	Difesa.FARO: {nome = "Faro", rottami = 15, energia = 5, vita = 4, dice = "rivela i morti intorno e guida le torrette"},
+-	Difesa.RECINZIONE: {nome = "Recinzione elettrica", rottami = 20, energia = 8, vita = 6, dice = "scarica chi la tocca, finche il generatore vive"},
++	Difesa.RECINZIONE: {nome = "Recinzione elettrica", rottami = 20, energia = 8, vita = 6, dice = "scarica chi la tocca, finche le arriva corrente"},
++	Difesa.RIPETITORE: {nome = "Ripetitore", rottami = 10, energia = 0, vita = 5, dice = "porta la corrente del generatore a %d caselle" % ReteCorrente.PORTATA},
+ }
+ 
+ static func voce(q: int) -> Dictionary: return DIFESE[q]
+diff --git a/prova-luca/effetti/difese_vista.gd b/prova-luca/effetti/difese_vista.gd
+index c67961b..3e614fd 100644
+--- a/prova-luca/effetti/difese_vista.gd
++++ b/prova-luca/effetti/difese_vista.gd
+@@ -11,6 +11,7 @@ const MINA := 3
+ const TORRETTA := 4
+ const FARO := 5
+ const ELETTRICA := 6
++const RIPETITORE := 7
+ const TESTA_TORRETTA := 0.545    # perno della testa, come in GadgetVista
+ const AZZURRO := Color(0.35, 0.80, 1.0)
+ 
+@@ -58,11 +59,11 @@ static func _velo(c: Color) -> StandardMaterial3D:
+ ## Quello che c'e adesso secondo le regole: difese = casella -> {tipo, hp}. Aggiorna solo i cambiamenti.
+ func mostra(difese: Dictionary) -> void:
+ 	for c in _viste.keys():
+-		if not difese.has(c) or int((difese[c] as Dictionary).get("hp", 0)) <= 0:
++		if not difese.has(c) or _hp(difese[c]) <= 0:
+ 			(_viste[c].nodo as Node3D).queue_free(); _viste.erase(c)
+ 	for c: Vector2i in difese:
+-		var d: Dictionary = difese[c]; var tipo := int(d.get("tipo", -1)); var hp := int(d.get("hp", 0))
+-		if hp <= 0 or tipo < BARRICATA or tipo > ELETTRICA: continue
++		var d: Dictionary = difese[c]; var tipo := int(d.get("tipo", -1)); var hp := _hp(d)
++		if hp <= 0 or tipo < BARRICATA or tipo > RIPETITORE: continue
+ 		if _viste.has(c) and int(_viste[c].tipo) == tipo:
+ 			_viste[c].hp = hp; _danno(_viste[c]); continue
+ 		if _viste.has(c): (_viste[c].nodo as Node3D).queue_free()
+@@ -76,9 +77,14 @@ func mostra(difese: Dictionary) -> void:
+ 			TORRETTA: e.testa = _torretta(n)
+ 			FARO: e.pivot = _faro(n)
+ 			ELETTRICA: e.archi = _elettrica(n)
++			RIPETITORE: _pezzo(n, load("res://mappe/modelli/d_ripetitore_m.res"), materiale, Vector3.ZERO, Vector3.ONE)
+ 		_viste[c] = e; _danno(e)
+ 
+ 
++## Le regole scrivono "vita"; filo e mina ce l'hanno a 0 perche si consumano da soli, ma finche sono in elenco ci sono.
++func _hp(d: Dictionary) -> int: return maxi(int(d.vita), 2 if int(Difendi.voce(d.tipo).vita) == 0 else 0)
++
++
+ func pulisci() -> void:
+ 	for c in _viste: (_viste[c].nodo as Node3D).queue_free()
+ 	_viste.clear()
+diff --git a/prova-luca/partita/partita_difendi.gd b/prova-luca/partita/partita_difendi.gd
+index c953ad1..3f43a69 100644
+--- a/prova-luca/partita/partita_difendi.gd
++++ b/prova-luca/partita/partita_difendi.gd
+@@ -5,6 +5,7 @@ extends "res://partita/partita_mana.gd"
+ 
+ var pannello := PreparazioneDifendi.new()
+ var vista_difese := DifeseVista.new()
++var cavi := CaviCorrente.new()
+ var in_mano := -1   # difesa scelta dal pannello, in attesa di casella
+ 
+ 
+@@ -18,14 +19,14 @@ func _saluto() -> String: return "Difendi o Muori: piazzate le difese, poi PRONT
+ 
+ 
+ func start(vs_cpu: bool) -> void:
+-	in_mano = -1; vista_difese.pulisci()
++	in_mano = -1; vista_difese.pulisci(); cavi.pulisci()
+ 	super(vs_cpu)
+ 	_mostra_difese()
+ 
+ 
+ func _build_ui() -> void:
+ 	super()
+-	add_child(vista_difese); vista_difese.materiale = map.mats[0] if not map.mats.is_empty() else null
++	add_child(cavi); add_child(vista_difese); vista_difese.materiale = map.mats[0] if not map.mats.is_empty() else null
+ 	ui.add_child(pannello)
+ 	pannello.position = Vector2(18, 120)
+ 	pannello.scelta.connect(_scegli_difesa)
+@@ -53,6 +54,7 @@ func _click(c: Vector2i) -> void:
+ func _mostra_difese() -> void:
+ 	if _bd() == null: return
+ 	vista_difese.mostra(_bd().difese)
++	cavi.mostra(_bd().rete(), _bd().generatore, _bd().ripetitori(), _bd().utenze())
+ 	vista_difese.generatore(_bd().generatore, _bd().generatore_vita, Difendi.GENERATORE_VITA)
+ 
+ 
+@@ -89,12 +91,19 @@ func _refresh() -> void:
+ 	if _bd() == null: return
+ 	pannello.aggiorna(_bd(), in_mano)
+ 	pannello.visible = pannello.visible and not cover.visible
++	cavi.togli_prova()
+ 	if in_mano >= 0 and _bd().preparazione():
+ 		var m := {}
+ 		for c in _bd().dove_difesa(in_mano): m[c] = 2
+ 		reach = {}; map.set_marks(m)
+ 		info.visible = true
+-		info.text = "%s: scegli la casella intorno alla base. Esc annulla" % Difendi.voce(in_mano).nome.to_upper()
++		info.text = "%s: scegli la casella. Esc annulla" % Difendi.voce(in_mano).nome.to_upper()
++		var ripete := in_mano == Difendi.Difesa.RIPETITORE
++		if m.has(hover) and (ripete or in_mano in Difendi.ELETTRICHE):
++			var accese := _bd().rete(); var fonti: Array = [_bd().generatore] if _bd().generatore_vivo() else []
++			fonti += _bd().ripetitori().filter(func(c: Vector2i) -> bool: return accese.has(c))
++			var da := ReteCorrente.sorgente(hover, fonti); cavi.prova(hover, da, _bd().generatore, ripete)
++			info.text += "   " + ("CORRENTE OK" if da != hover else "QUI NON ARRIVA CORRENTE: SERVE UN RIPETITORE")
+ 	elif _bd().difese.has(hover):
+ 		var d: Dictionary = _bd().difese[hover]
+ 		info.visible = true
+diff --git a/prova-luca/tests/prova_difendi.gd b/prova-luca/tests/prova_difendi.gd
+index dbc242f..112b7d8 100644
+--- a/prova-luca/tests/prova_difendi.gd
++++ b/prova-luca/tests/prova_difendi.gd
+@@ -14,7 +14,7 @@ func _init() -> void:
+ 	ok("si comincia in preparazione, generatore vivo e risorse piene", b.preparazione() and b.generatore == MappaAvamposto.GENERATORE and b.generatore_vivo() and b.rottami == Difendi.ROTTAMI_INIZIO and b.energia == Difendi.ENERGIA_INIZIO)
+ 	ok("in preparazione si puo chiudere col PRONTI", b.puo_chiudere())
+ 	var dove := b.dove_difesa(Difendi.Difesa.BARRICATA)
+-	ok("le barricate si piazzano intorno alla base", not dove.is_empty() and dove.all(func(c: Vector2i) -> bool: return (c - b.generatore).length() <= Difendi.RAGGIO_BASE))
++	ok("le barricate si piazzano ovunque, anche alla breccia ovest", dove.size() > 200 and dove.any(func(c: Vector2i) -> bool: return (c - b.generatore).length() > 12))
+ 	var r0 := b.rottami
+ 	var ev := b.apply({type = "difesa", unit = 0, quale = Difendi.Difesa.BARRICATA, to = dove[0]})
+ 	ok("piazzare costa rottami e chiude la casella", di(ev, "difesa").size() == 1 and b.rottami == r0 - Difendi.voce(Difendi.Difesa.BARRICATA).rottami and b.board.is_crate(dove[0]))
+@@ -55,4 +55,15 @@ func _init() -> void:
+ 	ev = []; b._refresh_sight(); b._respinta(ev); b._conta_morti(0, ev)
+ 	ok("orda respinta: premio rottami, preparazione, torretta resta", di(ev, "cleared").size() == 1 and b.preparazione() and b.rottami == r1 + Difendi.premio_orda(1) and b.torrette.size() == 1)
+ 	ok("dieci orde come le altre", Difendi.ORDE == 10 and Ondate.QUANTE == 10)
++	# corrente
++	b = nuova(3); b.rottami = 500; b.energia = 30; var g := b.generatore
++	var lontane := b.dove_difesa(Difendi.Difesa.TORRETTA).filter(func(c: Vector2i) -> bool: return (c - g).length() > ReteCorrente.PORTATA + 1 and (c - g).length() < ReteCorrente.PORTATA * 2 - 2)
++	var t: Vector2i = lontane[0]; b.apply({type = "difesa", unit = 0, quale = Difendi.Difesa.TORRETTA, to = t})
++	ok("la torretta lontana si piazza ma e senza corrente", b.torrette.has(t) and not b.rete().has(t))
++	var w := b._nuovo(Zombie.Tipo.VAGANTE, t); w.hp = 90; w.max_hp = 90
++	for d in Board.DIRS: if b.board.is_walkable(t + d) and not b.board.has_wall(t, t + d): w.cell = t + d
++	ev = []; b._sparano_le_torrette(ev); ok("senza corrente non spara e non perde colpi", di(ev, "turret").is_empty() and b.torrette[t] == Difendi.TORRETTA_COLPI)
++	var ponte: Array = b.dove_difesa(Difendi.Difesa.RIPETITORE).filter(func(c: Vector2i) -> bool: return ReteCorrente.arriva(g, c) and ReteCorrente.arriva(c, t))
++	b.apply({type = "difesa", unit = 0, quale = Difendi.Difesa.RIPETITORE, to = ponte[0]}); ok("il ripetitore la accende", b.rete().get(t) == ponte[0])
++	ev = []; b._sparano_le_torrette(ev); ok("con la corrente spara", not di(ev, "turret").is_empty())
+ 	print("ERRORI: ", bad); quit(1 if bad else 0)
