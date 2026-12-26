@@ -23,6 +23,24 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 01:00 - HUD B militare compatta e fine turno lampante (v1.00)
+- **Chi**: Nicholas (concept B militare compatta scelto il 25/12, ok merge 26/12) + Kael
+- **PR/commit**: PR #135
+- **Cosa e cambiato**: HUD di partita in placche hardware militari oliva/gunmetal/ambra con viti, LED, griglie, stencil e dettagli esplosi, stessa misura di prima e scena libera. Coda ordini in alto leggibile con icona e numero separati (niente sovrapposizioni, 2 intero), banner bassi puliti. Fine turno lampante: pulsante con mosse rimaste, a mosse finite ambra pulsante e scritta centrale «MOSSE FINITE — FINE TURNO» in dissolvenza, non blocca i click. Radio menu intoccabile non toccata
+- **File/aree**: `prova-luca/interfaccia/stile.gd`, `prova-luca/partita/partita.gd`, `prova-luca/tests/prova_interfaccia.gd`, VERSIONI/MODIFICHE/IN-CORSO
+- **Test**: prova_interfaccia, prova_menu, prova_carte_schermo, prova_tattica_schermo ERRORI 0 (branch); riverifica su main fresco prima del merge
+- **Da provare**: leggibilita/dettaglio HUD e fine turno lampante in partita vera, FPS su grafica integrata
+- **Note/rischi**: giudizio visivo Nicholas/Luca MANUAL TEST REQUIRED
+
+### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
+- **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude
+- **PR/commit**: branch `claude/armi`, caricato su `main`
+- **Cosa e cambiato**: GIOCA, DeathMatch, Zombie, Cooperativa e Incursione non sono piu un riquadro di testo ma pannelli di metallo che si inclinano col mouse, con una luce che ci scorre sopra. Nella finestra ci sono soldati e morti veri del gioco, vivi. I tasti si accendono, si premono e hanno il loro suono; vanno anche con frecce, Invio ed Esc. Neon che sfarfalla nella Zombie, conto alla rovescia nell'Incursione, i due colori che si alternano in "a chi tocca". La radio non e stata toccata. Come si gioca, Opzioni e Crediti restano come prima
+- **File/aree**: nuovi `prova-luca/interfaccia/menu_schermate.gd`, `interfaccia/schermate/*`, `strumenti/schermate_menu.py` (pannelli, Blender), `strumenti/schermate_menu_gente.gd`, `tests/prova_schermate.gd`; `interfaccia/menu.tscn` usa `menu_schermate.gd`, che estende `menu.gd` senza modificarlo. Tolti gli esempi in `docs/esempi-menu`
+- **Test**: tutte le prove, piu `prova_schermate` (93 controlli: ogni tasto del menu ha il suo posto e fa la stessa cosa, scritte leggibili, cinque misure di schermo). Schermate guardate a 1920x1080, 1280x720 e 2560x1080. Lavoro per la scheda video: GIOCA disegna meno della radio da sola, DeathMatch e Zombie circa meta in piu
+- **Da provare**: fluidita su un PC con grafica integrata, suoni a orecchio, e se piace come si muovono i pannelli
+- **Note/rischi**: per l'Estrazione schermata e quinto riquadro sono gia pronti e compaiono quando arriva il suo tasto in `menu.gd`. Se una modalita cambia numero di tasti si vede il pannello di prima
+
 ### 2026-12-25 23:21 - Tiro variabile: riparo, distanza e luce decidono quanto si prende (v0.98)
 - **Chi**: Luca + Claude (chat meccaniche)
 - **PR/commit**: [PR 134](https://github.com/Akaoni97/war-or-death/pull/134)

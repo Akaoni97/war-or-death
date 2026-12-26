@@ -2,6 +2,18 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v1.00 - 26/12/2026 - HUD B militare compatta
+
+- **HUD di partita rifatta** nello stile B militare scelto da Nicholas: placche hardware oliva/gunmetal/ambra, viti, LED, griglie e stencil, stessa misura di prima, scena libera.
+- **Coda ordini in alto leggibile**: icona e numero separati, niente sovrapposizioni.
+- **Fine turno lampante**: il pulsante mostra le mosse rimaste; a mosse finite diventa ambra pulsante e compare «MOSSE FINITE — FINE TURNO» in dissolvenza.
+
+## v0.99 - 26/12/2026 - Le schermate delle modalità, in 3D
+
+- **GIOCA, DeathMatch, Zombie, Cooperativa e Incursione** rifatte: pannelli di metallo che si inclinano col mouse, come la radio.
+- Dentro ci sono **soldati e morti veri**: respirano, ricaricano, si guardano intorno.
+- I tasti si accendono, si premono e ognuno ha il suo suono. Vanno anche con **frecce, Invio ed Esc**.
+
 ## v0.98 - 25/12/2026 - Il tiro cambia: riparo, distanza, luce
 
 - Scelto un soldato, ogni nemico a tiro ha addosso la **percentuale di prenderlo**. Col mouse sopra si leggono i motivi.
