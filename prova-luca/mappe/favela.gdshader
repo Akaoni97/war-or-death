@@ -10,6 +10,7 @@ uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(24.0, 16.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
+#include "res://mappe/caselle.gdshaderinc"
 varying vec3 wp; varying vec3 wn;
 #include "res://mappe/superfici.gdshaderinc"
 // forati rossi, posati male: la malta sborda
@@ -78,7 +79,8 @@ void fragment() {
 		if (piana) {
 			mark = int(cd.g * 255.0 + 0.5); if (is_floor && q > 0.5) mark = 0;   // sotto le passerelle non si va
 			float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.35 + vec3(0.02), gl * 0.62 * grid);
-			if (mark > 0) {
+			if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
+			else if (mark > 0) {
 				vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 				float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed)); float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
 				c = mix(c, (0.03 + dot(c, vec3(0.3, 0.59, 0.11))) * mc * 1.25, 0.82 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.12 + 0.16 * hatch)) * grid;

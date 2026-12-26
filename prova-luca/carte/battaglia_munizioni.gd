@@ -103,7 +103,9 @@ func in_mano_ora(u: UnitaCarte) -> String: return "fondina" if u.in_pugno else "
 func prendibili(u: UnitaCarte) -> Array[String]:
 	var out: Array[String] = []
 	if u == null or u is UnitaCane or is_over or not u.is_alive() or u.team != current_team or u.arma > 0: return out
-	if not ha_fucile(u): return ["altra"] if u.altra != "" and not u.scambiato else out
+	if not ha_fucile(u):
+		if u.altra != "" and not u.scambiato: out.append("altra")
+		return out
 	if u.in_pugno and u.caricatore > 0: out.append("fucile")
 	if u.altra != "" and not u.scambiato and u.caricatore > 0: out.append("altra")
 	if not u.in_pugno: out.append("fondina")

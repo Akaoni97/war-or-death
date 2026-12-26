@@ -8,8 +8,9 @@ Ogni modalita ha il suo aspetto, approvato da Nicholas il 26/12/2026. Lo schema 
 | `dm` | DeathMatch, da soli e in due | sala operativa |
 | `inc` | Incursione | cemento e strisce di pericolo |
 | `dif` | Difendi o Muori | quadro elettrico: verde di giorno, rosso di notte |
+| `est` | Estrazione (quando arriva su `main`) | uffici: cartellini del personale e insegna d'uscita |
 
-- `tema_hud.gd`: colori, caratteri, pezzi, icone. `vestito_hud.gd`: posti e disegno. `schede_hud.gd`: la squadra. `giorno_hud.gd`: Difendi o Muori.
+- `tema_hud.gd`: colori, caratteri, pezzi, icone. `vestito_hud.gd`: posti e disegno. `schede_hud.gd`: la squadra. `giorno_hud.gd`: Difendi o Muori. `estrazione_hud.gd`: Estrazione, si accende da solo se c'e la scena `partita_estrazione.tscn`.
 - Il vestito non decide niente: prende i comandi che i `partita_*.gd` hanno gia preparato, li sposta e li ridisegna. Tasti, regole e spiegazioni restano la.
 - **Una modalita nuova**: una riga in `TemaHud.SCENE` (nome della scena -> tema). Senza, tiene l'interfaccia di prima. Le scene che non hanno le carte non possono usarlo.
 - **Un comando nuovo**: una riga `_voce(...)` in `VestitoHud._tasti()`, con icona, nome e lettera. Con `false` in fondo compare solo quando serve.

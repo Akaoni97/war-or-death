@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 16:45 - Caselle di movimento a scelta e interfaccia dell'Estrazione (v0.119)
+- **Chi**: Nicholas + Claude (interfaccia dell'Estrazione approvata da Luca)
+- **Richiesta**: a Nicholas le caselle blu del movimento non piacciono: vuole piu scelte, e chi preferisce quelle di prima le tiene.
+- **Caselle**: Impostazioni > Caselle di movimento. Sei stili, sei colori, tre forze. Di fabbrica e la Base, disegnata dallo stesso codice di prima. Cambia solo dove si puo andare: bersagli, carte e uscite restano com'erano. File: `effetti/caselle.gd`, `mappe/caselle.gdshaderinc`, `interfaccia/pannello_caselle.gd`. Una mappa con un pavimento suo deve includere `caselle.gdshaderinc`, come le altre otto.
+- **Estrazione**: tema `est` dell'HUD come in `docs/immagini/hud-estrazione.jpg`. Su `main` non si vede ancora: si accende quando ci arriva la modalita. Provato su una copia locale di `main` unito a `claude/estrazione`; su quel branch non e stato caricato niente.
+- **Corretto**: `prossima()` in `carte/battaglia_munizioni.gd` dava errore con la sola pistola in mano e un'altra arma in tasca.
+- **Prove**: nuova `prova_caselle`; `prova_hud` prova anche l'Estrazione se la modalita c'e; tutte le altre.
+- **Da provare**: FPS e leggibilita sui PC veri; una partita intera di Estrazione a mano.
+
 ### 2026-12-26 15:03 - Scelta soldati B: diorama + dossier (v0.118)
 - **Chi**: Nicholas (scelta B) + Kael
 - **Cosa e cambiato**: la pagina SCEGLI LA SQUADRA e rifatta come il concetto B approvato da Nicholas: squadra vera in 3D in formazione nel diorama del Magazzino, dossier dell'operatore guardato a destra (ritratto, mestiere, numeri veri, specialita, arma), roster dei dieci sotto in schede grandi. Targhette posto e arma sotto il diorama; click operatore entra/esce, click arma apre l'ARMERIA, zombie senza scelta armi e DeathMatch online alla pari invariati.

@@ -1,5 +1,5 @@
 extends SceneTree
-## L'HUD delle quattro modalita: ognuna il suo tema, tutto dentro lo schermo e niente sopra niente, i tasti si premono, in due c'e il nome, niente scritte dimenticate in italiano. Senza schermo.
+## L'HUD delle modalita: ognuna il suo tema, tutto dentro lo schermo e niente sopra niente, i tasti si premono, in due c'e il nome, niente scritte dimenticate in italiano. Senza schermo.
 var g: Node; var bad := 0
 const SCHERMI := [Vector2i(1600, 900), Vector2i(1600, 1200), Vector2i(2100, 900), Vector2i(1600, 1000)]
 func ok(n: String, v: bool) -> void:
@@ -27,6 +27,7 @@ func pezzi() -> Array:
 	var v: VestitoHud = g.vestito; var p: Array = [g.title, g.end_btn] + g.cards + v._comandi + v._altri + g.mano.filter(func(c: Control) -> bool: return c.visible)
 	if v._morti(): p += [v.rimedi, g.potere_btn, g.barra_mana] + g.rastrelliera.posti + g.tasca.posti + g.scarta_btn
 	else: p.append(g.cambio)
+	if v.uscite != null: p.append(g.esci)
 	if v.giorno != null: p += [v.giorno.vassoio, v.giorno.albero, v.giorno.pronti]
 	return p.filter(func(c: Control) -> bool: return c.is_visible_in_tree() and c.modulate.a > 0.0 and (c.get_parent() as CanvasItem == null or c.get_parent().modulate.a > 0.0)).filter(func(c: Control) -> bool: return v.giorno == null or c.get_parent() != v.giorno.vassoio)
 
@@ -40,6 +41,22 @@ func posti(dove: String) -> void:
 		ok("%s %s: %d pezzi dentro lo schermo, nessuno sopra un altro %s %s" % [dove, m, p.size(), fuori.map(r), urti], p.size() > 10 and fuori.is_empty() and urti.is_empty())
 	root.content_scale_size = SCHERMI[0]; root.size = SCHERMI[0]
 	for i in 2: await process_frame
+
+
+func _estrazione() -> void:
+	await apri("partita_estrazione"); var v: VestitoHud = g.vestito; ok("Estrazione: tema est, con le uscite", v != null and v.tema == "est" and v.uscite != null and v.uscite._uscite.size() == 4)
+	var b: Battle = g._es(); g._select(0); g.battle.units[0].mano.assign([Carte.Id.KIT, Carte.Id.GRANATA, Carte.Id.PIASTRA]); g._refresh(); await posti("Estrazione, uscite chiuse"); ok("ESCI non c'e finche le uscite sono chiuse", not v.uscite.si_esce())
+	ok("ogni comando ha icona, nome e tasto", (v._comandi + v._altri).all(func(x: Button) -> bool: var d: Dictionary = v._voci[x].call(); return ResourceLoader.exists("res://interfaccia/hud/icone/%s.svg" % d.i) and d.has("nome") and d.has("k")))
+	b.chiave = true; v._s = {}; for i in 3: await process_frame
+	ok("trovata la chiave: lo striscione lo dice", v._s.get("titolo", "") == "USCITE APERTE")
+	var c: Vector2i = v.uscite._uscite[0].celle[0]; b.units[0].cell = c; g.pieces[0].cell = c; g._select(0); g._refresh(); await posti("Estrazione, sull'uscita"); ok("sull'uscita compare ESCI, largo e dentro lo schermo", v.uscite.si_esce() and g.esci.modulate.a == 1.0 and g.esci.size.x > 400 and not r(g.esci).intersects(r(g.cambio)) and not r(g.info).intersects(r(g.esci)))
+	g.esci.pressed.emit(); var t := Time.get_ticks_msec()
+	while (not v.uscite.fuori(0) or g.busy) and Time.get_ticks_msec() - t < 9000: await process_frame
+	for i in 2: await process_frame
+	ok("chi esce conta fra i fuori", v.uscite.fuori(0) and v.uscite._usciti == 1 and not v.uscite.fuori(1)); await posti("Estrazione, uno fuori")
+	Lingua.codice = "en"; Lingua._cache.clear()
+	for s in ["USCITE CHIUSE", "USCITE APERTE", "DA TROVARE", "TROVATO", "TROVATI", "FUORI", "OVEST", "SUD", "ESCI", "È FUORI", "ANCONA È FUORI", "1 azione, da qui", "secondo posto", "1 DI 5", "si tiene quello che ha addosso", "arrivateci e uscite: 1 azione a testa"]: ok("in inglese: %s = %s" % [s, Lingua.t(s)], Lingua.t(s) != s)
+	Lingua.codice = "it"; Lingua._cache.clear()
 
 
 func _run() -> void:
@@ -64,6 +81,7 @@ func _run() -> void:
 		v.disponi(); var giusti := v._altri.filter(func(b: Button) -> bool: return not b.has_meta("via") and b.modulate.a > 0); ok("i comandi del momento, anche tutti insieme, stanno nello schermo e in fila", giusti.all(func(b: Button) -> bool: return Rect2(0, 0, 1600, 900).encloses(r(b)) and giusti.all(func(c: Button) -> bool: return c == b or not r(b).intersects(r(c)))))
 		g._refresh(); v.striscione("PROVA", "sotto"); for i in 3: await process_frame
 		ok("lo striscione non prende i clic", v.mouse_filter == Control.MOUSE_FILTER_IGNORE and not v._s.is_empty())
+	if ResourceLoader.exists("res://partita/partita_estrazione.tscn"): await _estrazione()   # finche non arriva su main non c'e niente da provare
 	# in due: il nome sopra ogni scheda e di chi e il turno
 	await apri("partita_coop", true); var w: VestitoHud = g.vestito; ok("in due: due schede a testa e una al computer", range(5).map(func(i: int) -> String: return w.schede._di_chi(i)[0]).filter(func(s: String) -> bool: return s == "NICHOLAS").size() == 2 and w.schede._di_chi(4)[0] == "CPU"); ok("in due si legge a chi tocca %s" % [w._di_turno()], "NICHOLAS" in w._di_turno()[0] or "LUCA" in w._di_turno()[0]); await posti("in due")
 	# un nemico che si rialza al buio non si vede nel conto

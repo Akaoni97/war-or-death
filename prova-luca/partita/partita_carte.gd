@@ -470,6 +470,7 @@ func _refresh() -> void:
 func _segni_base() -> Dictionary:
 	var bc := battle as BattagliaCarte; var u := _scelto(); var m := {}
 	for c in reach: m[c] = 1
+	Caselle.qui(map, u.cell)
 	for f in battle.visible_enemies(viewer): if not battle.preview_shot(u, f).is_empty(): m[f.cell] = 4
 	for x in bc.curabili(u) + bc.rianimabili(u): m[x.cell] = 2
 	for c in bc.casse_vicine(u): m[c] = 2

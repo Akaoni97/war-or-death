@@ -7,6 +7,7 @@ uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(18.0, 9.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
+#include "res://mappe/caselle.gdshaderinc"
 uniform float fuori = 0.0;   // 1 per i locali attorno: niente griglia ne evidenziazioni, un po' piu bui
 const float META = 9.0;      // il muro in mezzo
 varying vec3 wp; varying vec3 wn;
@@ -44,7 +45,8 @@ void fragment() {
 		float dentro = step(q.x, 1.0) * step(q.y, 1.5); float bordo = dentro * (1.0 - step(q.x, 0.90) * step(q.y, 1.40));
 		c = mix(c, mix(vec3(0.62, 0.42, 0.04), vec3(0.035), step(0.5, fract((p.x + p.y) * 2.4))) * (0.6 + 0.6 * n), bordo * step(0.34, n + 0.28 * g2) * 0.85);
 		c = mix(c, c * 0.35 + vec3(0.03), (1.0 - smoothstep(0.012, 0.012 + px, ed)) * 0.65 * grid * (1.0 - fuori));
-		if (mark > 0) {
+		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
+		else if (mark > 0) {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed));
 			float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
