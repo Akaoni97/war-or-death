@@ -111,7 +111,7 @@ func _init() -> void:
 	stanza.apri("coop", false, {})
 	await process_frame
 	_check(stanza.visible and stanza._codice_mio.text == codice_stanza, "stanza UI senza codice")
-	_check("Nicholas" in stanza._giocatori.text and "Luca" in stanza._giocatori.text, "stanza UI senza giocatori")
+	_check(stanza.dentro() and "Nicholas" in stanza.nome_di(0) and "Luca" in stanza.nome_di(1), "stanza UI senza giocatori")
 
 	client.chiudi()
 	host.chiudi()

@@ -24,11 +24,13 @@ func _run() -> void:
 		"coppia": [Color(0.45, 0.85, 1.0), [[R.ASSAULT, -0.30, 0.0, -48], [R.HEAVY, 0.34, -0.06, 62]]],
 		"difesa": [Color(1.0, 0.78, 0.25), [[R.HEAVY, 0.02, -0.50, 18], [R.ENGINEER, -0.60, -0.35, 26]], [["sacchi", -0.62, 0.22, 7, 0], ["sacchi", 0.32, 0.26, -4, 0], ["torretta_base", 0.72, -0.30, 0, 0], ["torretta_testa", 0.72, -0.30, 14, 0.60]]],
 		"fila": [Color(1.0, 0.55, 0.15), [[R.HEAVY, 1.05, 0.0, 78], [R.ASSAULT, 0.38, 0.12, 72], [R.ENGINEER, -0.30, -0.04, 74], [R.MEDIC, -0.98, 0.10, 66]]],
-		"orda": [Color(0.55, 1.0, 0.35), [["z", T.MACELLAIO, 0, 0.62, -2.6, -4], ["z", T.VAGANTE, 4, -2.05, -1.1, 18], ["z", T.URLATORE, 0, 1.75, -1.35, -14], ["z", T.VAGANTE, 2, -1.10, -1.1, 8], ["z", T.VAGANTE, 5, 0.95, -0.95, -10], ["z", T.CIECO, 0, -1.55, -0.15, 24], ["z", T.SPOROSO, 0, 1.55, -0.25, -22], ["z", T.VAGANTE, 1, 0.80, 0.05, -10], ["z", T.CORRIDORE, 1, -0.85, 0.10, 16], ["a", T.OSPITE, 0, -0.10, 0.10, 6]]]}
+		"orda": [Color(0.55, 1.0, 0.35), [["z", T.MACELLAIO, 0, 0.62, -2.6, -4], ["z", T.VAGANTE, 4, -2.05, -1.1, 18], ["z", T.URLATORE, 0, 1.75, -1.35, -14], ["z", T.VAGANTE, 2, -1.10, -1.1, 8], ["z", T.VAGANTE, 5, 0.95, -0.95, -10], ["z", T.CIECO, 0, -1.55, -0.15, 24], ["z", T.SPOROSO, 0, 1.55, -0.25, -22], ["z", T.VAGANTE, 1, 0.80, 0.05, -10], ["z", T.CORRIDORE, 1, -0.85, 0.10, 16], ["a", T.OSPITE, 0, -0.10, 0.10, 6]]],
+		"teste": [Color(0.55, 1.0, 0.35), [["z", T.VAGANTE, 3, -2.62, 0.0, 16], ["z", T.CIECO, 0, -1.95, 0.05, 10], ["z", T.VAGANTE, 0, -1.30, 0.0, 14], ["z", T.VEDOVA, 0, -0.68, 0.05, 4], ["z", T.MACELLAIO, 0, 0.10, -0.55, 0], ["z", T.CORRIDORE, 1, 0.78, 0.05, -6], ["z", T.VAGANTE, 4, 1.38, 0.0, -12], ["z", T.SPOROSO, 0, 2.02, 0.05, -10], ["z", T.URLATORE, 0, 2.62, 0.0, -18],
+			["z", T.VAGANTE, 1, -2.25, -1.2, 12], ["z", T.CORAZZATO, 0, -1.62, -1.2, 8], ["z", T.VAGANTE, 5, -0.95, -1.2, 6], ["z", T.VAGANTE, 2, 1.12, -1.2, -8], ["z", T.CARRELLISTA, 0, 1.72, -1.2, -10], ["z", T.VAGANTE, 0, 2.35, -1.2, -14]]]}   # in riga, dal petto in su: dietro le finestre importanti
 	for nome in gruppi:
 		if solo.size() > 0 and not nome in solo: continue
 		var col: Color = gruppi[nome][0]; for l in luci: l.free()
-		luci.clear(); var zo: bool = nome == "orda"; var due: bool = nome == "coppia"
+		luci.clear(); var zo: bool = nome in ["orda", "teste"]; var due: bool = nome == "coppia"
 		e.environment.ambient_light_color = col.lerp(Color(0.5, 0.55, 0.65), 0.45); e.environment.ambient_light_energy = 0.34
 		if zo: e.environment.ambient_light_energy = 0.22
 		_luce(Vector3(-34, -28 if nome != "rosso" else 28, 0), Color(1.0, 0.93, 0.84), 0.75 if zo else 1.25, true); _luce(Vector3(-18, 150, 0), col, 4.2); _luce(Vector3(-14, 214, 0), col.lerp(Color.WHITE, 0.25) if not due else Color(1.0, 0.55, 0.15), 3.6); _luce(Vector3(-80, 0, 0), col, 0.8)

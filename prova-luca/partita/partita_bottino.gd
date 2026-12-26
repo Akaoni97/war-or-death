@@ -111,6 +111,5 @@ func _indizio(posto_: String) -> String:
 	return super(posto_)
 
 
-func _regole() -> Array:
-	var r := super(); r[3] = ["Partite con la pistola, che non finisce mai i colpi. Le armi stanno nelle casse militari, basse e verdi: finiscono nell'equipaggiamento a sinistra, e imbracciarle costa %s (clic, o N)." % _costo(), 17, OTTONE]
-	r.insert(4, ["Il posto dice cosa c'è dentro: farmaci sotto la croce verde, ferri nei furgoni, colpi nelle casse di legno, da mangiare ai banchi, giubbotti negli armadietti. Due casse militari sono sempre allo stesso posto, le altre cambiano. Si fruga con C.", 17, VERDE]); return r
+func _v_colpi() -> Array: return ["colpo", "ARMI", "N", "Partite con la pistola, che non finisce mai i colpi. Le altre stanno nelle casse militari, basse e verdi. Imbracciarle costa %s." % _costo(), OTTONE]
+func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Croce verde: farmaci. Furgoni: ferri. Casse di legno: colpi. Banchi: cibo. Armadietti: giubbotti. Due casse militari non cambiano mai posto.", VERDE]

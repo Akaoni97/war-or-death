@@ -279,9 +279,10 @@ func _scheda(x: Unit) -> Dictionary:
 	return d
 
 
-func _regole() -> Array:
-	var r := super(); r.insert(3, ["Ognuno ha la sua SUPER MOSSA (T), accanto a FINE TURNO: costa mana, 1 azione e una carica. Il mana è della squadra: parte da zero, sale di %d a round e di %d per ogni carta scartata. Altre cariche nei rifornimenti." % [Mana.A_ROUND, Mana.SCARTO], 17, LUCE]); return r
+func _regole() -> Dictionary:
+	var r := super(); r.voci.insert(3, _v_mossa()); return r
+func _v_mossa() -> Array: return ["mana", "SUPER MOSSA", "T", "Ognuno la sua: costa mana, 1 azione e una carica. Il mana è di tutti: parte da zero, +%d a round, +%d per ogni carta scartata." % [Mana.A_ROUND, Mana.SCARTO], LUCE]
 
 
-func _chiave_regole() -> String: return "zombie_mana_spiegato"
+func _chiave_regole() -> String: return "foglio_orde_mana"
 func _saluto() -> String: return "Dieci orde. Avete un round per sistemarvi, e il mana è a zero"

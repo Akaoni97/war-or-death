@@ -48,7 +48,7 @@ func _run() -> void:
 	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_mana_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
-	seed(4); g.start(true); ok("la partita usa il mana", g.battle is BattagliaMana); ok("le regole si rileggono, e ne parlano", g.regole.visible and g._regole().any(func(r: Array) -> bool: return "mana" in r[0])); g._letto(); Engine.time_scale = 12.0
+	seed(4); g.start(true); ok("la partita usa il mana", g.battle is BattagliaMana); ok("le regole si rileggono, e ne parlano", g.regole.visible and g._regole().voci.any(func(r: Array) -> bool: return "mana" in r[3])); g._letto(); Engine.time_scale = 12.0
 	b = g.battle; ok("si parte da zero", g.barra_mana.ora == 0 and g.barra_mana.visible); g._select(0); await _posti(); g._premi_potere(); ok("premuto a vuoto dice quanto manca", "mancano" in g._avviso.text and not g.mira_potere)
 	await g.end_turn(); ok("fatto il giro la barra sale", b.mana == Mana.A_ROUND and g.barra_mana.ora == b.mana and uguali())
 	# granata

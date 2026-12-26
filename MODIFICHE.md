@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 18:36 - Stanza online, regole e CHI COMANDA CHI rifatti (v0.126)
+- **Chi**: Nicholas (richiesta) + Claude
+- **Cosa e cambiato**: la stanza online ha due facce, fuori (CREA STANZA accanto a UNISCITI) e dentro (codice grande, i due giocatori, PRONTO, AVVIA PARTITA), vestita come la modalita. Il foglio delle regole di zombie e Difendi o Muori e in tre passi piu otto caselle. CHI COMANDA CHI nello stesso stile. Regole e rete non cambiano
+- **File/aree**: nuovi `interfaccia/hud/{lastra_hud,foglio_regole}.gd` e `interfaccia/hud/lastre/`; rifatti `online/stanza.gd`, `interfaccia/divisione.gd`; `_regole()` in `partita/partita_{zombie,ondate,mana,bottino,difendi}.gd` adesso torna un dizionario; `interfaccia/lingua_en.gd`, `strumenti/schermate_menu_gente.gd`, `tests/prova_{hud,online,mana_scena,bottino_scena}.gd`
+- **Test**: tutte le prove; stanza vera fra due giochi con relay locale, dai clic alla partita; schermate guardate per le cinque modalita
+- **Da provare**: online fra due case, launcher su Windows (NOT VERIFIED)
+- **Note/rischi**: chi aveva gia letto le regole le rivede una volta, perche il foglio e nuovo
+
 ### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.125)
 - **Chi**: Luca (idea e scelte) + Claude
 - **Cosa e cambiato**: undicesimo operatore, il Guastatore: attacca la C4 a un muro (1 azione), la fa saltare quando vuole anche da lontano (1 azione), e li resta un varco da una casella che si vede davvero, su tutte le mappe. 2 cariche, 3 danni a chi e a ridosso. Il nemico che la vede la stacca. L'ascia adesso fa a pezzi i mobili di legno (1 azione, fa rumore, non si consuma) e prima della partita la si puo dare a un operatore al posto del coltello. Vale in DeathMatch, Incursione, zombie e Difendi, in due e online. Anche il computer usa tutte e due
