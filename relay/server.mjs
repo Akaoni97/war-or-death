@@ -6,6 +6,7 @@
 // rimanda esiti/eventi (stesso modello dell'online ENet v0.61).
 import http from "node:http";
 import crypto from "node:crypto";
+import { Amici } from "./amici.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const MAX_PAYLOAD = 64 * 1024;          // busta di gioco massima (byte)
@@ -21,6 +22,7 @@ const connPerIp = new Map();  // ip -> count
 const attempts = new Map();   // ip -> [timestamps create/join/rejoin]
 
 const now = () => Date.now();
+const amici = new Amici((n) => cleanName(n));   // chi e in linea: tutto in memoria, niente su disco
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest();
 function tokenOk(storedHash, token) {
   if (!storedHash || typeof token !== "string" || token.length < 16) return false;
@@ -62,7 +64,7 @@ class Conn {
   constructor(socket, ip) {
     this.socket = socket; this.ip = ip; this.buf = Buffer.alloc(0);
     this.room = null; this.role = null; this.name = null;
-    this.msgWindow = []; this.alive = true; this.frag = null;
+    this.msgWindow = []; this.alive = true; this.frag = null; this.visto = now(); this.amico = null;
     socket.on("data", (d) => this.onData(d));
     socket.on("close", () => this.onClose());
     socket.on("error", () => this.onClose());
@@ -71,7 +73,7 @@ class Conn {
   error(code, message) { this.send({ t: "error", code, message }); }
   close() { if (this.alive) { try { this.socket.write(frame(0x8, Buffer.alloc(0))); } catch {} this.socket.destroy(); this.onClose(); } }
   onClose() {
-    if (!this.alive) return; this.alive = false;
+    if (!this.alive) return; this.alive = false; amici.via(this);
     connPerIp.set(this.ip, Math.max(0, (connPerIp.get(this.ip) || 1) - 1));
     if (this.room && this.role) {
       const peer = this.room.peers[this.role];
@@ -112,18 +114,20 @@ class Conn {
   }
   onMessage(opcode, payload) {
     // rate limit messaggi di gioco: 40/s a raffica, turni = traffico minimo
-    const t = now();
+    const t = now(); this.visto = t;
     this.msgWindow = this.msgWindow.filter((x) => t - x < 1000);
     this.msgWindow.push(t);
     if (this.msgWindow.length > 40) { this.error("rate", "Troppi messaggi, rallenta"); return; }
     let m;
     try { m = JSON.parse(payload.toString("utf8")); } catch { this.error("bad_json", "Messaggio non valido"); return; }
     if (!m || typeof m.t !== "string") { this.error("bad", "Messaggio non valido"); return; }
-    if (m.t === "ping") { this.send({ t: "pong" }); return; }
+    if (m.t === "ping") { if (this.room) this.room.lastActivity = t; this.send({ t: "pong" }); return; }
     if (m.t === "create") return this.doCreate(m);
     if (m.t === "join") return this.doJoin(m);
     if (m.t === "rejoin") return this.doRejoin(m);
     if (m.t === "msg") return this.doMsg(m);
+    if (m.t === "leave") return this.doLeave();
+    if (amici.capisce(m.t)) return void amici.ricevi(this, m).catch(() => this.error("bad", "Messaggio non valido"));
     this.error("unknown", "Tipo messaggio sconosciuto");
   }
   attach(room, role, name) {
@@ -152,7 +156,8 @@ class Conn {
     const code = String(m.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const room = rooms.get(code);
     if (!room) return this.error("no_room", "Codice stanza non trovato o scaduto");
-    if (room.peers.guest.conn || room.peers.guest.tokenHash) return this.error("room_full", "Stanza gia' piena (2 giocatori)");
+    // Il posto di chi e caduto si puo riprendere: chi ha diritto di entrare a partita iniziata lo decide l'host.
+    if (room.peers.guest.conn) return this.error("room_full", "Stanza gia' piena (2 giocatori)");
     const token = crypto.randomBytes(24).toString("base64url");
     room.peers.guest.tokenHash = sha256(token);
     this.attach(room, "guest", cleanName(m.name));
@@ -179,6 +184,22 @@ class Conn {
     }
     this.error("bad_token", "Rientro non riconosciuto, ricreate la partita");
   }
+  // Uscita voluta. L'host chiude la stanza per tutti, l'ospite libera il posto.
+  doLeave() {
+    const room = this.room, role = this.role;
+    if (!room) return;
+    this.room = null; this.role = null;
+    if (room.peers[role].conn !== this) return;
+    if (role === "host") {
+      const g = room.peers.guest.conn;
+      rooms.delete(room.code);
+      if (g) { g.room = null; g.role = null; g.send({ t: "closed" }); }
+    } else {
+      room.peers.guest = { conn: null, name: null, tokenHash: null, disconnectedAt: null };
+      room.lastActivity = now();
+      room.peers.host.conn?.send({ t: "peer", role: "guest", connected: false, left: true });
+    }
+  }
   doMsg(m) {
     if (!this.room || !this.role) return this.error("no_room", "Non sei in una stanza");
     if (typeof m.data !== "string" || m.data.length > MAX_PAYLOAD) return this.error("too_big", "Messaggio troppo grande");
@@ -194,20 +215,22 @@ class Conn {
 setInterval(() => {
   const t = now();
   for (const [code, room] of rooms) {
-    const waiting = !room.peers.guest.tokenHash && t - room.createdAt > ROOM_WAIT_MS;
+    // Una lobby resta aperta finche chi ospita e collegato (il gioco batte un colpo ogni 20 secondi).
+    const waiting = !room.peers.host.conn && !room.peers.guest.conn && t - room.lastActivity > ROOM_WAIT_MS;
     const idle = t - room.lastActivity > ROOM_IDLE_MS;
     if (waiting || idle) {
       for (const role of ["host", "guest"]) room.peers[role].conn?.close();
       rooms.delete(code);
     }
   }
+  amici.pulisci(t);
   for (const [ip, list] of attempts) if (!list.some((x) => t - x < 60_000)) attempts.delete(ip);
 }, 30_000).unref();
 
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ ok: true, service: "war-or-death-relay", rooms: rooms.size }));
+    res.end(JSON.stringify({ ok: true, service: "war-or-death-relay", rooms: rooms.size, friends: amici.quanti() }));
   } else {
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
     res.end("WAR OR DEATH relay: collega il gioco via WebSocket (wss) a questo indirizzo.\n");

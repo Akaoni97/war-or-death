@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 22:10 - Amici e lobby online (v0.135)
+- **Chi**: Claude, per Nicholas ("lista amici, aggiungi amici e lobby di gioco, senò ogni volta bisogna invitare").
+- **Server** (`relay/amici.mjs`): dice chi e in linea e passa le chiamate. Niente account e niente disco: la lista sta su ogni PC (`user://amici.cfg`). Si vedono solo due che si hanno in lista a vicenda. In `server.mjs` anche `leave` (chi esce libera il posto, chi ospita chiude per tutti). I giochi vecchi vanno come prima.
+- **Gioco**: `online/amici.gd` (filo col server e lista), `online/schermata_amici.gd`, `online/targa_amici.gd`; `rete.gd` con `torna_in_stanza` e `cambia_gioco`; `Musica.torna_stanza`. Protocollo **29**.
+- **Provato**: `relay/prova_amici.mjs`, `tests/prova_amici.gd` con due giochi e il server in locale, foto di ogni schermata. **Da provare a mano**: fra due case col server vero.
+
 ### 2026-12-26 21:27 - Tre pacchetti di Codex: assestamenti, esplosioni, Magazzino (v0.134)
 - **Chi**: Nicholas + Codex (BE-013R, BE-015, BE-016), integrati e corretti da Claude.
 - **Cosa**: code sonore dopo i cedimenti (`audio/assestamenti.gd`), onda di polvere che si ferma ai muri (`effetti/pressione.gd`) col boato aperto o chiuso (`audio/boato.gd`), materiali del solo Magazzino (`mappe/magazzino.gdshaderinc`, accesi da `deposito`). Regole, ripari e numeri invariati.

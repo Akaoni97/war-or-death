@@ -10,6 +10,8 @@ signal entrato(codice: String, nome_host: String, modo: String)
 signal rientrato(ruolo: String, compagno_connesso: bool, modo: String)
 signal compagno(ruolo: String, nome: String, connesso: bool)
 signal messaggio(da_ruolo: String, dati: String)
+signal chiusa_dall_host                                  ## chi ospita ha chiuso la stanza per tutti
+signal uscito                                            ## l'ospite e andato via apposta: il posto e libero
 signal errore(codice: String, testo: String)
 
 var url := "" ## wss://... del relay; vuoto = disattivato
@@ -69,6 +71,7 @@ func invia(dati: String) -> bool:
 
 
 func chiudi() -> void:
+	if _attivo and _primo.is_empty() and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN: _ws.send_text(JSON.stringify({"t": "leave"}))   # esco apposta: il posto si libera subito
 	_chiusura_voluta = true
 	_attivo = false
 	_primo = {}
@@ -126,7 +129,9 @@ func _process(delta: float) -> void:
 				ruolo = String(m.get("role", ruolo))
 				modo = String(m.get("mode", modo))
 				rientrato.emit(ruolo, bool(m.get("peer_connected", false)), modo)
+			"closed": chiusa_dall_host.emit()
 			"peer":
+				if bool(m.get("left", false)): uscito.emit()
 				compagno.emit(String(m.get("role", "")), String(m.get("name", "")), bool(m.get("connected", false)))
 			"msg":
 				messaggio.emit(String(m.get("from", "")), String(m.get("data", "")))

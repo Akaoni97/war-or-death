@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.135 - 26/12/2026 - Amici e lobby
+- **AMICI**, in alto a destra nel menu: ognuno ha un codice amico, sempre lo stesso. Lo scambiate una volta e basta.
+- Si vede chi è in linea e a cosa gioca. Se un amico ha la stanza aperta premi **ENTRA**, senza codici. Dalla stanza puoi anche chiamarlo.
+- Finita la partita si torna insieme **nella stanza**: chi ospita cambia gioco o mappa e si riparte.
+- Se il gioco si chiude a metà partita, lo riapri e premi **RIENTRA**.
+
 ## v0.134 - 26/12/2026 - Esplosioni, crolli e Magazzino vissuto
 
 - **Esplosioni**: l'onda di polvere si ferma contro i muri e gira intorno. Il boato cambia fra aperto e chiuso.

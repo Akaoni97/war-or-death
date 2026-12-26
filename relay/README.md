@@ -13,12 +13,21 @@ ruolo mittente, non falsificabile.
 - Zero dipendenze: Node >= 18, `PORT` da ambiente, `GET /health`.
 - Prova locale due client: `node prova_relay.mjs` (14 controlli).
 
-## Stato: pronto ma non ancora attivo
+## Amici (v0.135)
 
-Nel gioco `RELAY_URL` (in `prova-luca/online/rete.gd`) e vuoto: relay
-disattivato, online diretto ENet/UPnP come prima. Si attiva in due
-passi, quando Nicholas sceglie l'hosting. Nessuna iscrizione o spesa
-fatta finora.
+`amici.mjs`: chi e in linea e in che stanza sta. Tutto in memoria, niente account.
+
+- Ogni gioco ha un segreto suo; il codice amico (8 caratteri) si ricava da li con
+  PBKDF2, quindi nessuno puo prendere il codice di un altro.
+- Si vedono solo due che si hanno in lista a vicenda. Il codice della stanza arriva
+  solo agli amici, e solo finche c'e posto.
+- `leave`: l'ospite libera il posto, chi ospita chiude la stanza per tutti.
+- Prova: `node prova_amici.mjs`. Se `/health` mostra `friends`, il server e aggiornato.
+
+## Stato: attivo su Render dal 25/12/2026
+
+Nel gioco `RELAY_URL` (in `prova-luca/online/rete.gd`) punta gia al server
+di Nicholas. Qui sotto, come e stato attivato.
 
 ## Attivazione consigliata: Render gratis (0 euro)
 

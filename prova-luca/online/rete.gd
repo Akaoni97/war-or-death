@@ -23,7 +23,7 @@ signal snapshot_ricevuto(snapshot: Dictionary)
 signal desync(seq: int)
 
 const PORTA := 27815
-const PROTOCOLLO := 27   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80). 8: le armi nelle casse (v0.83). 9: primo turno corto e carte di chi comincia (v0.87). 10: punti strategici (v0.89). 11: vetri, ferri, torretta e adrenalina (v0.92). 12: tenuto per il mana di Morpheus. 13: tiro variabile (v0.98). 14: tenuto per il mana di Morpheus. 15: colpi contati (v0.103). 16: armi di serie per tutti e due nel DeathMatch e numeri di quattro armi. 17: in due in ogni modalita, due operatori a testa e il quinto al computer (v0.112). 18: la cassa dei rifornimenti zombie e per tutti, e in due si gioca un turno intero a testa (v0.117) 20: chi si muove sceglie dove guardare; il 19 non e mai uscito (v0.120). 22: girarsi da fermo; il 21 e tenuto per il Guastatore (v0.121). 23: la C4 del Guastatore e l'ascia sul legno (v0.125). 24: scorte per operatore (v0.129). 25: ferri di serie per operatore (v0.131). 26: tenuto per Morpheus. 27: i morti girano largo quando la strada e tappata (v0.133).
+const PROTOCOLLO := 29   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80). 8: le armi nelle casse (v0.83). 9: primo turno corto e carte di chi comincia (v0.87). 10: punti strategici (v0.89). 11: vetri, ferri, torretta e adrenalina (v0.92). 12: tenuto per il mana di Morpheus. 13: tiro variabile (v0.98). 14: tenuto per il mana di Morpheus. 15: colpi contati (v0.103). 16: armi di serie per tutti e due nel DeathMatch e numeri di quattro armi. 17: in due in ogni modalita, due operatori a testa e il quinto al computer (v0.112). 18: la cassa dei rifornimenti zombie e per tutti, e in due si gioca un turno intero a testa (v0.117) 20: chi si muove sceglie dove guardare; il 19 non e mai uscito (v0.120). 22: girarsi da fermo; il 21 e tenuto per il Guastatore (v0.121). 23: la C4 del Guastatore e l'ascia sul legno (v0.125). 24: scorte per operatore (v0.129). 25: ferri di serie per operatore (v0.131). 26: tenuto per Morpheus. 27: i morti girano largo quando la strada e tappata (v0.133). 29: la stanza resta aperta dopo la partita e chi ospita cambia gioco (il 28 e di Morpheus)
 const ALFABETO := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 ## Relay stanze attivo su Render (deploy Nicholas 25/12/2026, gratis):
 ## codice stanza 6 caratteri, niente port forwarding. Vuoto = disattivato.
@@ -52,6 +52,9 @@ var rifatta_fino := 0
 var occupata: Callable ## partita: func() -> bool, solo host: sta ancora facendo vedere una mossa
 var _in_attesa := {} ## la mossa del compagno arrivata prima che qui finisse quella di prima
 var valida: Callable ## partita: func(azione, giocatore) -> bool, solo host
+var posto := "" ## chi sono per la stanza: lo stesso anche se riapro il gioco, cosi rientro in partita (lo mette online/amici.gd)
+var chiusa := false ## chi ospitava ha chiuso mentre si giocava: in stanza non si torna
+var lasciata := 0 ## seme della partita gia lasciata per tornare in stanza: rientrando non si rigioca
 var ultimo_stato := "Radio spenta"
 var ultimo_snapshot: Dictionary = {}
 var usa_websocket_prova := false ## solo test locale dove UDP loopback e bloccato; in gioco ENet
@@ -203,8 +206,9 @@ func unisci(codice: String, nome: String) -> Error:
 	_codice_relay_da_usare = solo_relay if relay_configurato() else ""
 	codice_invito = codice.strip_edges().to_upper()
 	codice_copia = codice_invito
-	if _token == "":
-		_token = _nuovo_token()
+	if posto != "": _token = posto
+	elif _token == "": _token = _nuovo_token()
+	lasciata = 0
 	_riconnessioni = 0
 	if not dati.is_empty():
 		_ip = dati.ip
@@ -241,7 +245,7 @@ func _connetti_client() -> Error:
 
 
 func chiudi() -> void:
-	_chiusura_voluta = true
+	_chiusura_voluta = true; chiusa = false; ultimo_snapshot = {}
 	if _timer_riconnessione != null:
 		_timer_riconnessione.stop()
 	if _timer_fallback != null:
@@ -290,6 +294,22 @@ func puo_avviare() -> bool:
 	return host and connesso and _pronti[0] and _pronti[1] and not avviata
 
 
+## Finita la partita si torna nella stanza, tutti e due, senza rifare l'invito. Ognuno ci torna quando vuole: l'altro lo aspetta li.
+func torna_in_stanza() -> void:
+	if not attivo: return
+	lasciata = int(config.get("seme", 0)); avviata = false; valida = Callable(); occupata = Callable()
+	registro.clear(); ultimo_seq = 0; _hash_host.clear(); _in_attesa = {}; ultimo_snapshot = {}
+	if host: _pronti[0] = true; _invia_stanza()
+	_stato("Di nuovo in stanza." if connesso else ultimo_stato)
+
+
+## Chi ospita cambia gioco o mappa senza chiudere. L'altro lo vede subito, e deve dire di nuovo che e pronto.
+func cambia_gioco(nuovo_modo: String, nuova: Dictionary) -> void:
+	if not host or not attivo or avviata: return
+	modo = nuovo_modo; config = nuova.duplicate(true); _pronti = [true, false]
+	_invia_stanza(); stanza_aggiornata.emit()
+
+
 ## Host: config completa e definitiva (mappa, seme, squadre, primo, nomi...).
 func avvia_partita(config_definitiva: Dictionary) -> bool:
 	if not puo_avviare():
@@ -302,7 +322,7 @@ func avvia_partita(config_definitiva: Dictionary) -> bool:
 	registro.clear()
 	ultimo_seq = 0
 	_hash_host.clear(); _in_attesa = {}
-	_manda_a_client("avvia", [config])
+	_manda_a_client("avvia", [config]); _pronti = [true, false]   # per la prossima, quando si torna in stanza
 	_stato("Partita online in partenza.")
 	partita_da_avviare.emit(config.duplicate(true))
 	stanza_aggiornata.emit()
@@ -390,7 +410,7 @@ func _rpc_hello(nome: String, token: String, pin: int, protocollo: int, da := "e
 	if connesso and token != _token_client:
 		_rifiuta_hello(sender, da, "Stanza piena: siete gia in due.")
 		return
-	if _token_client != "" and token != _token_client:
+	if avviata and _token_client != "" and token != _token_client:   # in stanza entra chi vuole, a partita iniziata solo chi c'era
 		_rifiuta_hello(sender, da, "Questa stanza aspetta il giocatore disconnesso.")
 		return
 	_trasporto_remoto = da
@@ -427,6 +447,7 @@ func _rpc_benvenuto(dati: Dictionary) -> void:
 	var pp: Array = dati.get("pronti", [false, false])
 	if pp.size() == 2:
 		_pronti = [bool(pp[0]), bool(pp[1])]
+	if avviata and lasciata != 0 and int((config as Dictionary).get("seme", 0)) == lasciata: avviata = false   # l'altro sta ancora guardando il riepilogo
 	connesso = true
 	_riconnessioni = 0
 	if _timer_fallback != null:
@@ -456,6 +477,7 @@ func _rpc_stanza(dati: Dictionary) -> void:
 	if pp.size() == 2:
 		_pronti = [bool(pp[0]), bool(pp[1])]
 	modo = str(dati.get("modo", modo))
+	if not avviata and dati.has("config"): config = (dati.config as Dictionary).duplicate(true)
 	stanza_aggiornata.emit()
 
 
@@ -466,7 +488,7 @@ func _rpc_avvia(config_partita: Dictionary) -> void:
 	var nn: Array = config.get("nomi", nomi)
 	if nn.size() == 2:
 		nomi = [str(nn[0]), str(nn[1])]
-	avviata = true
+	avviata = true; _pronti = [true, false]; lasciata = 0
 	registro.clear()
 	ultimo_seq = 0; rifatte = 0; rifatta_fino = 0
 	_stato("Partita online in partenza.")
@@ -495,6 +517,7 @@ func _rpc_conferma(seq: int, chi: int, azione: Dictionary) -> void:
 
 @rpc("authority", "reliable")
 func _rpc_rifiuto(motivo: String) -> void:
+	if not host and not connesso and not avviata: chiudi()   # non mi ha fatto entrare: lascio il posto
 	rifiuto.emit(motivo)
 	_stato(motivo)
 
@@ -529,7 +552,7 @@ func _prendi_snapshot(snap: Dictionary) -> void:
 
 func _invia_stanza() -> void:
 	if host and _remoto_presente():
-		_manda_a_client("stanza", [{"modo": modo, "nomi": nomi.duplicate(), "pronti": _pronti.duplicate()}])
+		_manda_a_client("stanza", [{"modo": modo, "nomi": nomi.duplicate(), "pronti": _pronti.duplicate(), "config": {} if avviata else config.duplicate(true)}])
 
 
 func _remoto_presente() -> bool:
@@ -636,6 +659,8 @@ func _relay_nuovo() -> void:
 	_relay.compagno.connect(_relay_compagno_evento)
 	_relay.messaggio.connect(_ricevi_relay)
 	_relay.errore.connect(_relay_errore)
+	_relay.uscito.connect(func() -> void: if host and not avviata: _token_client = "")
+	_relay.chiusa_dall_host.connect(_stanza_chiusa)
 	add_child(_relay)
 
 
@@ -670,7 +695,7 @@ func _relay_entrato(_codice: String, _nome_host: String, nuovo_modo: String) -> 
 func _relay_rientrato(_ruolo: String, compagno_connesso: bool, nuovo_modo: String) -> void:
 	if not attivo:
 		return
-	modo = nuovo_modo
+	if not host: modo = nuovo_modo   # chi ospita puo averlo cambiato: il relay sa solo quello con cui la stanza e nata
 	if host:
 		_relay_compagno = compagno_connesso
 		codice_relay = _relay.codice
@@ -702,6 +727,15 @@ func _relay_compagno_evento(ruolo: String, nome: String, connesso_evento: bool) 
 		_stato("Host disconnesso dal relay. Partita in pausa, aspetto il rientro...")
 		connessione_cambiata.emit(false)
 		stanza_aggiornata.emit()
+
+
+## Chi ospitava ha chiuso. In stanza si torna fuori; in partita ci si ferma e lo si dice, senza richiamare per niente.
+func _stanza_chiusa() -> void:
+	if not attivo or host: return
+	var chi := nomi[0] if nomi[0] != "" else "Chi ospitava"; var in_partita := avviata
+	if in_partita: connesso = false; _timer_riconnessione.stop(); _riconnessioni = 99; chiusa = true
+	else: chiudi()
+	_stato("%s ha chiuso la stanza." % chi); connessione_cambiata.emit(false)
 
 
 func _relay_errore(codice_errore: String, testo: String) -> void:

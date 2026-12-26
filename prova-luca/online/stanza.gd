@@ -7,6 +7,8 @@ extends LastraHud
 signal chiusa
 signal crea_richiesta(modo: String)
 signal avvia_richiesta
+signal amici_richiesti                     # dalla stanza si apre la lista, per chiamare qualcuno
+signal gioco_da_cambiare                   # chi ospita sceglie un altro gioco: la stanza resta aperta
 
 const Coppia := preload("res://partita/partita_coppia.gd")
 const TITOLI := {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE"}
@@ -28,6 +30,8 @@ var _btn_copia: Button
 var _btn_pronto: Button
 var _btn_avvia: Button
 var _btn_chiudi: Button
+var _btn_amici: Button
+var _btn_gioco: Button
 var _stato := ""
 var _copiato := 0.0
 var _t := 0.0
@@ -47,6 +51,8 @@ func _ready() -> void:
 	_btn_chiudi = tasto(Rect2(44, 698, 200, 74), {nome = "CHIUDI"}, _chiudi)
 	_btn_pronto = tasto(Rect2(264, 698, 400, 74), {nome = "PRONTO"}, _pronto)
 	_btn_avvia = tasto(Rect2(684, 698, 512, 74), {nome = "AVVIA PARTITA"}, func() -> void: avvia_richiesta.emit(), true)
+	_btn_amici = tasto(Rect2(730, 624, 228, 60), {nome = "CHIAMA UN AMICO"}, func() -> void: amici_richiesti.emit())
+	_btn_gioco = tasto(Rect2(968, 624, 228, 60), {nome = "CAMBIA GIOCO"}, func() -> void: gioco_da_cambiare.emit())
 	if rete != null:
 		rete.stato.connect(func(_s: String) -> void: _aggiorna())
 		rete.stanza_aggiornata.connect(_aggiorna)
@@ -56,8 +62,33 @@ func _ready() -> void:
 
 func apri(nuovo_modo: String, crea: bool, config_base: Dictionary = {}) -> void:
 	modo = nuovo_modo; _config_base = config_base.duplicate(true); _stato = ""; _copiato = 0.0; _cambia_tema(); visible = true; _aggiorna()
-	if crea: _crea()
+	if crea and dentro() and rete.host: rete.cambia_gioco(modo, _config_base); _aggiorna()   # la stanza c'e gia: cambia solo il gioco
+	elif crea: _crea()
 	else: _codice.grab_focus()
+
+
+## Torno a vedere la stanza dove sono gia.
+func mostra() -> void: _nome.text = _nome_salvato(); visible = true; _segui(); _aggiorna()
+
+
+## Un amico ha la stanza aperta: si entra senza scrivere niente.
+func entra_da(codice: String) -> void:
+	if rete == null: return
+	_nome.text = _nome_salvato(); _codice.text = codice; _config_base = {}; modo = "coop"; _cambia_tema(); visible = true; _unisci()
+
+
+## Il gioco lo decide chi ospita: chi e entrato si veste come lui.
+func _segui() -> void:
+	if not dentro(): return
+	var c: Dictionary = rete.config
+	if rete.modo == modo and str(c.get("gioco", "")) == str(_config_base.get("gioco", "")) and c.get("campo") == _config_base.get("campo") and c.get("mappa") == _config_base.get("mappa"): return
+	modo = rete.modo; _config_base = c.duplicate(true); _cambia_tema()
+
+
+## Cosa si gioca, scritto accanto al titolo.
+func _dove() -> String:
+	if _gioco() == "zombie": return CampiZombie.nome(str(_config_base.get("campo", "")))
+	return "in due, online" if _gioco() != "" or not _config_base.has("mappa") else str(_config_base.mappa).capitalize()
 
 
 func _gioco() -> String: return str(_config_base.get("gioco", "")) if modo == "coop" else ""
@@ -101,10 +132,11 @@ func nome_di(i: int) -> String: return rete.nomi[i] if rete != null and rete.nom
 
 func _aggiorna() -> void:
 	if not is_inside_tree() or _btn_avvia == null: return
+	_segui()
 	var si := dentro(); var ospito: bool = si and rete.host; var chiamo: bool = rete != null and rete.attivo and not si
 	for c: Control in [_nome, _btn_crea, _codice, _btn_unisci]: c.visible = not si
 	for c: Control in [_codice_mio, _btn_copia]: c.visible = ospito
-	_btn_pronto.visible = si; _btn_avvia.visible = ospito; _btn_pronto.size.x = 400 if ospito else 932; _btn_pronto.set_meta("grosso", si and not ospito and not rete.pronto_giocatore(rete.giocatore)); _btn_pronto.queue_redraw()
+	_btn_pronto.visible = si; _btn_avvia.visible = ospito; _btn_gioco.visible = ospito; _btn_amici.visible = ospito and not rete.connesso; _btn_pronto.size.x = 400 if ospito else 932; _btn_pronto.set_meta("grosso", si and not ospito and not rete.pronto_giocatore(rete.giocatore)); _btn_pronto.queue_redraw()
 	_btn_crea.disabled = chiamo; _btn_unisci.disabled = chiamo or _codice.text.strip_edges() == ""; cambia(_btn_unisci, "CHIAMO..." if chiamo else "UNISCITI")
 	_stato = _parole(rete.ultimo_stato) if rete != null else ""
 	if ospito:
@@ -146,11 +178,11 @@ func _input(ev: InputEvent) -> void:
 # --- il disegno
 
 func _scrivi() -> void:
-	var si := dentro(); titolo(TITOLI.get(_gioco(), "COOPERATIVA") if modo == "coop" else "DEATHMATCH", "in due, online" if modo == "coop" else "online, uno contro l'altro", 1150.0 if si else 800.0)
+	var si := dentro(); titolo(TITOLI.get(_gioco(), "COOPERATIVA") if modo == "coop" else "DEATHMATCH", (_dove() if si else "in due, online") if modo == "coop" else "online, uno contro l'altro", 1150.0 if si else 800.0)
 	if si: _dentro()
 	else: _fuori()
 	if _stato != "":
-		var x := 44.0 if si else 270.0; var y := 654.0 if si else 735.0; T.icona(foglio, "guardia", Vector2(x + 18, y), 26, t.accento); T.scrivi(foglio, T.TESTO, _stato, Vector2(x + 42, y + 8), T.adatta(T.TESTO, _stato, 23, 1150 - x, 14), t.testo)
+		var x := 44.0 if si else 270.0; var y := 654.0 if si else 735.0; T.icona(foglio, "guardia", Vector2(x + 18, y), 26, t.accento); T.scrivi(foglio, T.TESTO, _stato, Vector2(x + 42, y + 8), T.adatta(T.TESTO, _stato, 23, (680.0 if si and rete.host else 1150.0) - x, 14), t.testo)
 
 
 func _fuori() -> void:

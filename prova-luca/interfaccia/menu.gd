@@ -39,6 +39,8 @@ var giocatori := SceltaGiocatori.new()
 var divisione := Divisione.new()
 var _coppia := "" ## come si gioca la modalita scelta: "", "locale" o "online"
 var stanza := StanzaOnline.new() ## stanza online coop/DeathMatch
+var schermata_amici := SchermataAmici.new()
+var targa := TargaAmici.new()         ## in alto a destra: gli amici in linea, o la stanza che mi aspetta
 var _online_crea := true
 var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
 
@@ -68,6 +70,7 @@ func _ready() -> void:
 				"aiuto": _show_help()
 				"opzioni": _show_options()
 				"sviluppatori": _show_sviluppatori()
+				"amici": schermata_amici.apri.call_deferred()
 				"crediti": _show_credits()
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
@@ -192,6 +195,7 @@ func _build_ui() -> void:
 	if rete != null:
 		rete.partita_da_avviare.connect(func(_c: Dictionary) -> void: Musica.vai_online())
 		rete.snapshot_ricevuto.connect(func(_s: Dictionary) -> void: if rete.avviata and is_inside_tree(): Musica.vai_online())
+	_amici_nel_menu(ui, rete)
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	get_viewport().size_changed.connect(_layout)
@@ -323,6 +327,41 @@ func _show_coop() -> void:
 	_button("Cooperativa Locale", panel_body, func() -> void: _coppia = ""; nomi.apri())
 	_button("Cooperativa Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("coop_online"))
 	_button("Cooperativa Online · UNISCITI", panel_body, func() -> void: _modo_partenza = "coop_online"; _apri_stanza("coop", false))
+
+
+## Amici e lobby (Nicholas, 26/12/2026): la lista, la targa in alto a destra e la stanza che resta aperta mentre si sceglie un altro gioco.
+func _amici_nel_menu(ui: Node, rete: Node) -> void:
+	var a := Amici.di(rete)
+	schermata_amici.amici = a; targa.amici = a; ui.add_child(schermata_amici); ui.add_child(targa)
+	targa.stanza = stanza; targa.schermata = schermata_amici
+	if a == null: targa.visible = false; return
+	a.gioca_solo = false; a._dico_dove_sono()
+	targa.amici_richiesti.connect(func() -> void: schermata_amici.apri())
+	targa.stanza_richiesta.connect(_torna_in_lobby)
+	stanza.amici_richiesti.connect(func() -> void: schermata_amici.apri())
+	stanza.gioco_da_cambiare.connect(_scegli_gioco_lobby)
+	for s: Signal in [targa.entra_da, schermata_amici.entra_da]: s.connect(_entra_da_un_amico)
+	schermata_amici.crea_richiesta.connect(func() -> void: schermata_amici.visible = false; _pulisci_schermo(); _modo_partenza = "zombie"; _coppia = "online"; _apri_stanza("coop", true))
+	if Musica.in_stanza: Musica.in_stanza = false; if rete.attivo or rete.ultimo_stato != "": _torna_in_lobby.call_deferred()
+
+
+func _in_lobby() -> bool: var rete := get_node_or_null("/root/ReteOnline"); return rete != null and rete.attivo and rete.host and not rete.avviata
+func _pulisci_schermo() -> void:
+	for s: CanvasItem in [panel, nomi, giocatori, notte, selezione, avversario, squadra, divisione, spedizione, schermata_amici]: s.visible = false
+	radio.visible = true
+func _torna_in_lobby() -> void: _pulisci_schermo(); stanza.mostra()
+func _entra_da_un_amico(codice: String) -> void: _pulisci_schermo(); stanza.entra_da(codice)
+
+
+## Dalla stanza: si sceglie un altro gioco, il giro e quello di sempre, e alla fine si torna nella stanza.
+func _scegli_gioco_lobby() -> void:
+	stanza.visible = false; _pulisci_schermo(); _ritorno_gioca = false
+	_open_panel("CHE SI GIOCA?", "coop", "La stanza resta aperta, il compagno ti aspetta lì")
+	for v: Array in [["Sopravvivenza zombie", "zombie"], ["Difendi o Muori", "difendi"], ["Incursione", "incursione"]]:
+		_button(v[0], panel_body, func() -> void: panel.visible = false; _modo_partenza = v[1]; _coppia = "online"; _prepara())
+	_button("Cooperativa", panel_body, func() -> void: _coppia = ""; _apri_selezione("coop_online"))
+	_button("DeathMatch, uno contro l'altro", panel_body, func() -> void: _coppia = ""; _apri_selezione("deathmatch_online"))
+	_button("Lascia com'è, torna alla stanza", panel_body, _torna_in_lobby)
 
 
 func _apri_stanza(modo_online: String, crea: bool) -> void:
@@ -476,14 +515,14 @@ func _parti() -> void:
 	if _in_coppia() == "": _via(); return
 	var due: Array[String] = ["Tu", "Compagno"]   # dentro un "if ... else" la lista perde il tipo e la finestra non si apre
 	if _in_coppia() == "locale": due = _nomi_coop
-	divisione.apri(Libreria.quattro if _modo_partenza == "incursione" else Libreria.blu, due, Musica.divisi, "INIZIA" if _in_coppia() == "locale" else "APRI LA STANZA")
+	divisione.apri(Libreria.quattro if _modo_partenza == "incursione" else Libreria.blu, due, Musica.divisi, "INIZIA" if _in_coppia() == "locale" else ("TORNA ALLA STANZA" if _in_lobby() else "APRI LA STANZA"))
 
 
 func _via() -> void:
 	if _modo_partenza == "deathmatch_online": _apri_stanza("deathmatch", true); return
 	if _in_coppia() == "online": _apri_stanza("coop", true); return
 	var rete := get_node_or_null("/root/ReteOnline")
-	if rete != null: rete.chiudi()
+	if rete != null: rete.chiudi(); Amici.di(rete).gioca_solo = true; Amici.di(rete)._dico_dove_sono()
 	Musica.in_due = _in_coppia() != ""; Musica.nomi = _nomi_coop
 	match _modo_partenza:
 		"coop": Musica.vai_coop(_nomi_coop)

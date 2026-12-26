@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Nicholas (con Claude): amici e lobby online (v0.135)
+In alto a destra nel menu c'e **AMICI**: ci si scambia il codice amico una volta, poi si entra nella stanza dell'altro con un tasto. Dopo la partita si torna nella stanza. **Per Luca**: scrivi il tuo nome nella finestra e scambia il codice con Nicholas.
+- **Per Morpheus**: il protocollo online adesso e **29**, il **28** resta tenuto per te; se esci dopo questa versione prendi il **30**.
+- **Chi tocca `relay/`**: Render deve ripubblicare il server. `/health` con dentro `friends` vuol dire che e aggiornato. Un file nuovo va aggiunto anche nel `Dockerfile`.
+- **Chi fa una modalita online nuova**: mettila anche in `_scegli_gioco_lobby` (`interfaccia/menu.gd`) e in `GIOCHI` di `online/schermata_amici.gd`.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): il quinto operatore ragiona (v0.133)
 Contro i morti il quinto evita il fuoco, copre chi ha vicino e pensa alla roba solo quando e tranquillo. I morti girano largo se la strada e tappata.
 - **Per Morpheus**: il protocollo online adesso e **27**, il **26** resta tenuto per te; se esci dopo questa versione prendi il **28**.

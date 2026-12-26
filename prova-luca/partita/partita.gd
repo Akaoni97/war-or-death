@@ -317,7 +317,7 @@ func _online_hash() -> int:
 func _online_connessione(connesso: bool) -> void:
 	if not _online(): return
 	busy = not connesso
-	_online_mostra_avviso("" if connesso else "CONNESSIONE PERSA · partita in pausa, riconnessione...")
+	_online_mostra_avviso("" if connesso else ("CHI OSPITAVA HA CHIUSO LA STANZA" if _rete().chiusa else "CONNESSIONE PERSA · partita in pausa, riconnessione..."))
 	_refresh()
 func _online_rifiuto(motivo: String) -> void:
 	busy = false; _online_mostra_avviso(motivo); _refresh()
@@ -1006,6 +1006,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 			_button("Ricomincia " + modo if resume else (modo if battle == null else "Rigioca"), start.bind(true))
 			_button("Mappa: " + map.nome + " (cambia in " + _prossima_mappa()[1] + ")" if not fine else "Cambia mappa: " + _prossima_mappa()[1], _cambia_mappa)
 			if fine: _button("Cambia squadra", func() -> void: scelta_squadra.apri(modo.to_upper(), not battle is BattagliaZombie)); _button("Cambia avversario", func() -> void: scelta_avversario.apri(modo.to_upper()))
+		if fine and _online() and not _rete().chiusa: _button("Torna alla stanza", func() -> void: get_node("/root/Musica").torna_stanza())
 		_button("Impostazioni", impostazioni.apri); _button("Menu" if fine else "Menu principale", func() -> void: get_node("/root/Musica").torna_menu()); _button("Esci", func() -> void: get_tree().quit())
 
 ## Giro mappe in pausa ESC, stessa scelta salvata della selezione da menu:

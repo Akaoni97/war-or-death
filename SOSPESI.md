@@ -10,7 +10,7 @@ Ultimo numero usato: 51
 5. [impostazioni] Schermo intero e limite a 180 FPS da provare su Windows. (Luca)
 6. [operatori] Abilita speciali dei 5 ruoli: rimandate. Prima bilanciare la pistola curativa del medico. (Nicholas e Luca)
 7. [mappe] Prima mappa vera: dimensioni, magazzino, uffici, porte. (Nicholas e Luca)
-8. [regole] In due (v0.112): due operatori a testa e il quinto al computer, deciso da Nicholas e Luca. Ognuno muove i suoi due di fila (Luca, v0.117). Online ci si trova col codice; gli amici di Steam dopo. (Nicholas e Luca)
+8. [regole] In due (v0.112): due operatori a testa e il quinto al computer, deciso da Nicholas e Luca. Ognuno muove i suoi due di fila (Luca, v0.117). Online ci si trova col codice, o con la lista amici del gioco (v0.135); gli amici di Steam dopo. (Nicholas e Luca)
 12. [mappe] Vicolo nord del Magazzino: Luca ha risposto in `docs/proposta-vicolo-nord.md`. Luci a sensore rimandate, niente telecamere fisse: una piazzabile, portata da un operatore nuovo (la prepara il Claude di Luca). - resta da decidere se fare il vicolo da solo (Nicholas e Luca)
 13. [regole] Vista in avanti (v0.39), in prova: tenerla, toglierla, o rendere gratis GUARDATI ATTORNO? - cambia il ritmo di ogni turno (Luca, dopo averci giocato)
 14. [operatori] Esploratore e telecamera (v0.40), in prova: tenerli o toglierli? Piazzarla a 1 o 2 azioni? - dalla v0.41 si sceglie dalla libreria (Luca, dopo averci giocato)

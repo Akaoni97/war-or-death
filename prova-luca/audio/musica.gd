@@ -258,6 +258,15 @@ func vai_online() -> void:
 	cambia_scena("res://partita/partita_coop.tscn" if in_due else "res://partita/partita.tscn")
 
 
+## Online, a partita finita: si torna al menu ma nella stanza, che resta aperta.
+var in_stanza := false
+func torna_stanza() -> void:
+	var rete := get_node_or_null("/root/ReteOnline")
+	if rete == null or not rete.attivo or rete.chiusa: torna_menu(); return
+	rete.torna_in_stanza(); in_stanza = true; pending = -1; in_due = false; Porte.spente = false
+	in_menu(); cambia_scena("res://interfaccia/menu.tscn")
+
+
 func torna_menu() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete != null: rete.chiudi()
