@@ -65,7 +65,7 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - Il **danno** dietro un riparo resta ridotto (colonna «Riparo» delle armi), deciso da Luca il 26/12.
 - Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
 
-## Colpi contati (v0.101, richiesta di Luca, in prova)
+## Colpi contati (v0.103, richiesta di Luca, in prova)
 
 La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da Claude dove Luca non li ha dati, voce 46 di `SOSPESI.md`.
 

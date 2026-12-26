@@ -1,5 +1,5 @@
-"""Le schermate delle modalita del menu (GIOCA, DeathMatch, Zombie, Cooperativa, Incursione, Estrazione): pannelli di metallo modellati e resi in Blender.
-schermate_menu.py CARTELLA nome [campioni=96] [fili=4] [solo: base,rilievo,t0...]     poi: schermate_menu.py CARTELLA nome monta
+"""Le schermate delle modalita del menu (GIOCA, DeathMatch, Zombie, Cooperativa, Incursione, Estrazione, Come si gioca, Opzioni, Crediti): pannelli di metallo modellati e resi in Blender.
+schermate_menu.py CARTELLA nome [campioni=96] [fili=4] [solo: base,rilievo,t0...]     poi: schermate_menu.py CARTELLA nome monta      ("pezzi": cursore e levette delle Opzioni)
 Il gioco non riceve una foto, ma i pezzi per rifare la luce da solo (interfaccia/schermate/schermata.gdshader):
   NOME_base      il pannello coi tasti spenti; dove c'e la finestra e bucato
   NOME_rilievo   direzione (R, G) e altezza (B) di ogni punto: servono a inclinarlo e a farci scorrere la luce
@@ -67,6 +67,7 @@ def tavolozza(corpo=(.050, .054, .036), bordo=(.30, .29, .24)):
     ACCESI.append(("base", M["grigia"], .30, None)); b = M["grigia"].node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (*lin(200, 190, 165), 1); b.inputs["Emission Strength"].default_value = .30
 M = {}
 def icona(q, x, y, r, m, fr):
+    if q in ("schermo", "voce"): return _icone(q, x, y, r, m, fr)
     s = lambda pts, sp=.03: lastra([(X(x + a * r), Z(y + b * r)) for a, b in pts][::-1], sp, m, (0, -fr - .03, 0), w=.004); c = lambda a, b, d: cil(d * r / 100, .035, m, (X(x + a * r), -fr - .015, Z(y + b * r)), (90, 0, 0), w=.004)
     if q == "pc": s([(-1, -.75), (1, -.75), (1, .4), (-1, .4)]); s([(-.25, .4), (.25, .4), (.35, .78), (-.35, .78)]); R(x - .82 * r, y - .58 * r, 1.64 * r, .80 * r, .02, M["buio"], fr + .045, .003); anello(.24 * r / 100, .016, m, (X(x), -fr - .05, Z(y - .18 * r)), (90, 0, 0)); cil(.07 * r / 100, .02, m, (X(x), -fr - .05, Z(y - .18 * r)), (90, 0, 0), w=.002)
     if q == "crea": anello(.16 * r / 100, .02, m, (X(x), -fr - .02, Z(y - .15 * r)), (90, 0, 0)); c(0, -.15, .15); s([(-.07, 0), (.07, 0), (.24, .95), (-.24, .95)])
@@ -116,8 +117,8 @@ def telaio(x=705, y=52, w=1150, h=960, c=46):
     smusso(x, y, w, h, c, .5, M["telaio"], .0, .06); smusso(x + 12, y + 12, w - 24, h - 24, c - 6, .3, M["corpo"], .16, .05)
     for a, b in ((x + 40, y + 40), (x + w - 40, y + 40), (x + 40, y + h - 40), (x + w - 40, y + h - 40)): cil(.27, .05, M["buio"], (X(a), -.17, Z(b)), (90, 0, 0)); bullone(a, b, 15, M["ferro"], .19)
     graffi()
-def luci(col1, col2, chiave=1.0):
-    luce(900, -250, 6, (1, .90, .76), 820 * chiave, 3, (1200, 420)); luce(1280, 60, 5, (1, .93, .84), 120, 2.2, (1280, 130)); luce(1900, 1250, 5, (.55, .68, 1), 160 * chiave, 4, (1300, 700)); luce(1150, 1150, 7, (1, .90, .78), 330 * chiave, 4, (1280, 820)); strato("latoA"); luce(560, 400, 2.2, col1, 230, 3, (900, 430)); strato("latoB"); luce(2000, 400, 2.2, col2, 230, 3, (1650, 430)); strato("base")
+def luci(col1, col2, chiave=1.0, lati=230):
+    luce(900, -250, 6, (1, .90, .76), 820 * chiave, 3, (1200, 420)); luce(1280, 60, 5, (1, .93, .84), 120, 2.2, (1280, 130)); luce(1900, 1250, 5, (.55, .68, 1), 160 * chiave, 4, (1300, 700)); luce(1150, 1150, 7, (1, .90, .78), 330 * chiave, 4, (1280, 820)); strato("latoA"); luce(560, 400, 2.2, col1, lati, 3, (900, 430)); strato("latoB"); luce(2000, 400, 2.2, col2, lati, 3, (1650, 430)); strato("base")
 AMB, BLU, ROS, VER = (1, .27, .008), (.06, .28, 1), (1, .05, .03), (.35, 1, .10)
 
 # --- pezzi delle scene
@@ -215,9 +216,66 @@ CIA, RSS, TEA = (.05, .52, 1), (1, .25, .03), (.10, 1, .55)
 def gioca4(): _gioca([(742, 210, 516, 308, AMB), (1302, 210, 516, 308, VER), (742, 556, 516, 308, CIA), (1302, 556, 516, 308, RSS)])
 def gioca5(): _gioca([(742, 210, 516, 308, AMB), (1302, 210, 516, 308, VER), (742, 556, 336, 308, CIA), (1112, 556, 336, 308, RSS), (1482, 556, 336, 308, TEA)])
 
+# --- come si gioca, opzioni, crediti
+def _icone(q, x, y, r, m, fr):
+    s = lambda pts: lastra([(X(x + a * r), Z(y + b * r)) for a, b in pts][::-1], .03, m, (0, -fr - .03, 0), w=.004); c = lambda a, b, d, me=m, su=.015: cil(d * r / 100, .035, me, (X(x + a * r), -fr - su, Z(y + b * r)), (90, 0, 0), w=.004)
+    if q == "elmo": s([(-.95, .35), (-.90, -.15), (-.62, -.62), (-.2, -.85), (.2, -.85), (.62, -.62), (.90, -.15), (.95, .35), (.62, .35), (.55, .72), (.40, .72), (.40, .12), (-.40, .12), (-.40, .72), (-.55, .72), (-.62, .35)])
+    if q == "colpo":
+        for a in (-.55, 0, .55): s([(a - .2, .85), (a + .2, .85), (a + .2, -.25), (a + .12, -.65), (a, -.9), (a - .12, -.65), (a - .2, -.25)]); R(x + (a - .24) * r, y + .52 * r, .48 * r, .10 * r, .02, M["buio"], fr + .045, .002)
+    if q == "carta": s([(-.75, -.60), (-.02, -.85), (.38, .55), (-.35, .80)]); s([(.12, -.78), (.80, -.60), (.44, .82), (.52, .50)])
+    if q == "tasti":
+        s([(-1, -.6), (1, -.6), (1, .6), (-1, .6)])
+        for b in range(2): [R(x + (-.84 + a * .44) * r, y + (-.44 + b * .34) * r, .32 * r, .24 * r, .02, M["buio"], fr + .045, .002) for a in range(4)]
+        R(x - .5 * r, y + .24 * r, r, .22 * r, .02, M["buio"], fr + .045, .002)
+    if q == "schermo":
+        for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): s([(a * .95, b * .75), (a * .35, b * .75), (a * .35, b * .52), (a * .70, b * .52), (a * .70, b * .20), (a * .95, b * .20)][::a * b])
+        s([(-.38, -.25), (.38, -.25), (.38, .25), (-.38, .25)])
+    if q == "voce":
+        s([(-.95, -.28), (-.55, -.28), (-.08, -.75), (-.08, .75), (-.55, .28), (-.95, .28)])
+        for k in (.38, .72): tubo([(X(x + (.05 + k * math.cos(a)) * r), -fr - .02, Z(y + k * math.sin(a) * r)) for a in np.linspace(-.8, .8, 10)], .028, m)
+    if q == "libro": s([(-.95, -.65), (-.12, -.50), (-.12, .75), (-.95, .60)]); s([(.12, -.50), (.95, -.65), (.95, .60), (.12, .75)])
+def linguetta(k, x, y, w, h, ic, col, fr=.28):
+    """Capitolo del manuale: piastra con icona, posto per il nome e spia."""
+    R(x - 7, y - 7, w + 14, h + 14, .12, M["buio"], fr - .06, .02); strato(k, (x - 70, y - 80, w + 140, h + 160)); lu = mat(col, luce=.92)
+    for q in ((x - 5, y - 5, w + 10, 5), (x - 5, y + h, w + 10, 5), (x - 5, y, 5, h), (x + w, y, 5, h)): R(*q, .05, lu, fr + .03, .008)
+    luce(x + w * .5, y - 6, .75, col, 6, .5, (x + w * .5, y + h)); luce(x + w * .6, y + h + 4, .7, col, 4, .5, (x + w * .5, y)); f = fr + .08; sx = x + w - 30; punto(sx, y + h / 2, f + .25, col, .9)
+    spia = mat(col, luce=1.0); strato("base"); smusso(x, y, w, h, 12, .16, M["tasto"], f); R(x + 82, y + 9, w - 138, h - 18, .03, M["buio"], f + .008, .01)
+    for a in (x + 11, x + w - 11): [bullone(a, b, 3.6, M["ferro"], f) for b in (y + 11, y + h - 11)]
+    _icone(ic, x + 45, y + h * .5, 23, M["crema"], f); anello(.13, .028, M["ferro"], (X(sx), -f - .02, Z(y + h / 2)), (90, 0, 0)); tornio([(.115, 0), (.09, .04), (.0001, .06)], spia, (X(sx), -f, Z(y + h / 2)), (90, 0, 0), 32)
+def aiuto():
+    olio(); telaio(); luci(AMB, AMB); titolo("COME SI GIOCA", 118, 72)
+    for q, ic in enumerate(("libro", "elmo", "colpo", "carta", "tasti")): linguetta("t%d" % q, 742, 206 + q * 128, 340, 108, ic, AMB)
+    x, y, w, h = 1130, 206, 688, 620; foro(x, y, w, h, .10); cornice(x, y, w, h, 14, .30, M["telaio"], .36)
+    for a in (x - 7, x + w + 7): [bullone(a, b, 5, M["ferro"], .36) for b in (y + 90, y + h / 2, y + h - 90)]
+    # la pinza che tiene il foglio
+    cx = x + w / 2; smusso(cx - 150, y - 26, 300, 50, 14, .22, M["ferro"], .62, .05); cil(.11, 2.5, M["acc"], (X(cx), -.66, Z(y - 22)), (0, 90, 0), w=.02); R(cx - 40, y - 44, 80, 30, .10, M["acc"], .74, .04); [bullone(cx + d, y + 4, 6, M["acc"], .62) for d in (-112, 112)]
+    indietro(782, 884, 250, 62, AMB); strisce(1130, 906, 688, 20, .18)
+def opzioni():
+    olio(); telaio(); luci(AMB, VER, 1.0, 38); titolo("OPZIONI", 122, 84); tasto("t0", 742, 206, 1076, 96, "pc", AMB)
+    for k, y, col in (("latoA", 342, AMB), ("latoB", 502, VER)):
+        smusso(742, y, 1076, 130, 14, .10, M["telaio"], .26, .02); smusso(752, y + 10, 1056, 110, 10, .05, M["buio"], .28, .01); [bullone(a, b, 4, M["ferro"], .27) for a in (760, 1800) for b in (y + 18, y + 112)]
+        v = vetro_acceso(k, col, 1.0); [R(1002 + q * 20, y + 28, 16, 13, .04, v, .30, .004) for q in range(24)]; strato(k); punto(1240, y + 34, .9, col, 4, .5); strato("base")
+        R(988, y + 80, 504, 16, .04, M["ferro"], .30, .006); R(994, y + 84, 492, 8, .03, mat((.004, .004, .004), 0, .9), .312, .002); [R(999 + q * 48, y + 102, 2.4, 8 if q % 5 else 14, .01, M["grigia"], .29, .001) for q in range(11)]
+        smusso(1516, y + 30, 124, 70, 8, .10, M["telaio"], .34, .015); R(1524, y + 38, 108, 54, .02, mat((.006, .007, .006), 0, .16), .346, .004)
+        anello(.20, .05, M["ferro"], (X(1726), -.32, Z(y + 65)), (90, 0, 0)); cil(.17, .06, M["acc"], (X(1726), -.31, Z(y + 65)), (90, 0, 0), n=6, w=.01); cil(.09, .03, M["buio"], (X(1726), -.35, Z(y + 65)), (90, 0, 0))
+    for k, x, ic in (("t1", 742, "schermo"), ("t2", 1292, "voce")): tasto(k, x, 672, 526, 100, ic, AMB)
+    smusso(742, 822, 760, 112, 12, .08, M["buio"], .20, .015); indietro(1534, 822, 284, 112, AMB); strisce(742, 962, 1076, 16, .18)
+def crediti():
+    tavolozza((.040, .046, .050), (.30, .30, .28)); M["tasto"] = mat((.056, .060, .060), .35, .5, 1.0, .008, 26, bordo=(.34, .34, .32)); telaio(); luci(AMB, BLU); titolo("CREDITI", 120, 80)
+    x, y, w, h = 742, 202, 1076, 500; foro(x, y, w, h, .10); cornice(x, y, w, h, 13, .36, M["telaio"], .40); [bullone(x + 20 + q * (w - 40) / 5, b, 4.5, M["ferro"], .40) for q in range(6) for b in (y - 7, y + h + 7)]
+    # la targa d'ottone coi nomi, avvitata
+    ot = mat((.62, .38, .13), .9, .34, 1.0, .006, 30, bordo=(1, .80, .45)); inc = mat((.035, .020, .008), .2, .7); smusso(860, 738, 840, 126, 20, .20, M["buio"], .22, .02); smusso(870, 746, 820, 110, 16, .16, ot, .34, .04); cornice(890, 762, 780, 78, 2, .01, inc, .35)
+    scritta("UN GIOCO DI", 1280, 780, 14, inc, .346, .004, spazio=1.3); scritta("NICHOLAS & LUCA", 1280, 817, 36, inc, .346, .006, largo=720, spazio=1.06); [bullone(a, 801, 9, M["ferro"], .34) for a in (882 - 0, 1678)]
+    indietro(782, 906, 250, 62, AMB); strisce(1060, 930, 758, 20, .18)
+def pezzi():
+    """I pezzi che si muovono, su fondo trasparente: cursore del volume e levetta su e giu."""
+    olio(); luci(AMB, AMB, 1.15); smusso(978, 268, 44, 64, 8, .34, mat((.05, .05, .052), .3, .45, .8, .006, 40, bordo=(.42, .42, .40)), .60, .05); R(981, 297, 38, 6, .03, M["crema"], .62, .004); [R(984, b, 32, 2.6, .02, M["ferro"], .612, .002) for b in (278, 285, 313, 320)]
+    for cy, v in ((500, -1), (700, 1)): tubo([(X(1000), -.32, Z(cy)), (X(1000), -.60, Z(cy + v * 16)), (X(1000), -.86, Z(cy + v * 30))], .058, M["acc"]); bpy.ops.mesh.primitive_uv_sphere_add(radius=.105, segments=32, ring_count=16, location=(X(1000), -.90, Z(cy + v * 32))); o = bpy.context.object; o.data.materials.append(M["acc"]); o.data.shade_smooth()
+RITAGLI = {"cursore": (970, 258, 60, 84), "leva_su": (976, 444, 48, 80), "leva_giu": (976, 676, 48, 80)}
+
 # --- resa
 CANALI = [["t0", "t1", "t2"], ["indietro", "latoA", "latoB"]]
-def quali(n): return [["t0", "t1", "t2"], ["indietro", "t3", "t4"]] if n.startswith("gioca") else CANALI
+def quali(n): return [["t0", "t1", "t2"], ["indietro", "t3", "t4"]] if n.startswith("gioca") or n == "aiuto" else CANALI
 def _accendi(k):
     for s, o in LAMPADE: o.hide_render = s != k
     for s, m, f, col in ACCESI:
@@ -235,6 +293,7 @@ def gira():
     ca = bpy.data.cameras.new("c"); ca.sensor_fit = "HORIZONTAL"; ca.sensor_width = 36; ca.lens = 36 * 34 / 19.2; o = bpy.data.objects.new("c", ca); bpy.context.collection.objects.link(o); o.location = (0, -34, 0); o.rotation_euler = (math.pi / 2, 0, 0); s.camera = o
     globals()[NOME](); tutti = [k for g in quali(NOME) for k in g if any(s_ == k for s_, *_ in LAMPADE)]
     if not SOLO or "base" in SOLO: _accendi("base"); _spara("base")
+    if NOME == "pezzi": return
     s.view_settings.view_transform = "Raw"; s.view_settings.exposure = -2; r.image_settings.color_depth = "16"; s.cycles.samples = max(16, CAMPIONI // 2)
     for k in tutti:
         if not SOLO or k in SOLO: _accendi(k); _spara(k, ZONE.get(k))
@@ -245,6 +304,9 @@ def gira():
         s.view_settings.exposure = 0; s.cycles.use_denoising = False; s.cycles.samples = 12; bpy.context.view_layer.material_override = m; _spara("rilievo")
 def monta():
     k = SCALA / 100; x, y, w, h = [round(v * k) for v in QUADRO]; ap = lambda n: Image.open(os.path.join(D, "%s_%s.png" % (NOME, n))); FUORI = os.path.join(QUI, "../interfaccia/schermate/immagini"); os.makedirs(FUORI, exist_ok=True); taglia = lambda i: i.crop((x, y, x + w, y + h))
+    if NOME == "pezzi":
+        for n, (a, b_, c_, d) in RITAGLI.items(): ap("base").convert("RGBA").crop([round(v * k) for v in (a, b_, a + c_, b_ + d)]).save(os.path.join(FUORI, "pezzo_%s.webp" % n), lossless=True, method=6)
+        return
     b = taglia(ap("base").convert("RGBA")); a = np.asarray(b.split()[3], float) / 255; pieno = Image.fromarray((np.maximum(a, 0) * 255).astype("u1")); piena = np.asarray(taglia(ap("rilievo").convert("RGBA")).split()[3], float) / 255
     om = np.asarray(Image.fromarray((piena * 255).astype("u1")).filter(ImageFilter.GaussianBlur(30)), float) / 255; om = np.roll(np.roll(om, 18, 0), 8, 1) * .80 * (1 - piena); by, bx = np.mgrid[0:h, 0:w]; om *= np.clip(np.minimum(np.minimum(bx, w - 1 - bx), np.minimum(by, h - 1 - by)) / (26 * k), 0, 1)   # ombra intorno, mai dentro la finestra
     c = np.asarray(b, float)[..., :3]; al = np.clip(a + om, 0, 1); q = c * a[..., None]; bordi = np.dstack([q, al * 255]); Image.fromarray(np.clip(bordi + .5, 0, 255).astype("u1")).save(os.path.join(FUORI, NOME + "_base.webp"), quality=94, method=6, exact=True)

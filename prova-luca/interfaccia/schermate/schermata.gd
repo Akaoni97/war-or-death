@@ -30,6 +30,9 @@ const DATI := {
 		scritte = [["P", "IN DUE NELLA STESSA SQUADRA, CONTRO IL COMPUTER", 1280, 166, 14, Color(0.56, 0.86, 1.0), 0, 900], ["T", "A CHI TOCCA", 776, 906, 17, CREMA, -1, 190]]},
 	"incursione": {tasti = [[Rect2(742, 696, 1076, 104), AMB]], indietro = Rect2(782, 922, 250, 60), vano = Rect2(832, 204, 896, 372), lati = [Color(1, 0.32, 0.04), Color(1, 0.08, 0.03)], targhe = 830,
 		scritte = [["P", "QUATTRO OPERATORI  ·  DUE STANZE  ·  UNA PORTA DA SFONDARE", 1280, 151, 13, ARANCIO, 0, 900]]},
+	"aiuto": {tasti = [[Rect2(742, 206, 340, 108), AMB], [Rect2(742, 334, 340, 108), AMB], [Rect2(742, 462, 340, 108), AMB], [Rect2(742, 590, 340, 108), AMB], [Rect2(742, 718, 340, 108), AMB]], indietro = Rect2(782, 884, 250, 62), vano = Rect2(1130, 206, 688, 620)},
+	"opzioni": {tasti = [[Rect2(742, 206, 1076, 96), AMB], [Rect2(742, 672, 526, 100), AMB], [Rect2(1292, 672, 526, 100), AMB]], indietro = Rect2(1534, 822, 284, 112), vano = Rect2(), lati = [AMB, Color(0.35, 1, 0.10)]},
+	"crediti": {tasti = [], indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 202, 1076, 500), lati = [Color(1, 0.45, 0.12), Color(0.10, 0.35, 1)]},
 	"estrazione": {tasti = [[Rect2(742, 700, 1076, 104), Color(0.14, 1, 0.50)]], indietro = Rect2(782, 924, 250, 60), vano = Rect2(802, 204, 956, 392), lati = [Color(0.10, 1, 0.55), Color(1, 0.55, 0.12)], targhe = 832,
 		scritte = [["P", "UFFICI DI NOTTE  ·  SI ENTRA, SI FRUGA, SI TROVA LA CHIAVE, SI ESCE", 1280, 153, 13, Color(0.62, 1.0, 0.84), 0, 900]]},
 }
@@ -109,7 +112,8 @@ func prepara(quale: String, voci: Array, mappa: Mappa) -> void:
 	var g := Gradient.new(); g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0.004, 0.006, 0.010, 0.70), Color(0.004, 0.006, 0.010, 0.74)]); g.offsets = PackedFloat32Array([0.0, 0.10, 1.0]); var gt := GradientTexture2D.new(); gt.gradient = g; _buio.texture = gt; _buio.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _buio.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_buio)
 	_foglio.transparent_bg = true; _foglio.disable_3d = true; _foglio.render_target_update_mode = SubViewport.UPDATE_ONCE; _foglio.add_child(_scritte); _scritte.draw.connect(_scrivi); add_child(_foglio)
 	var v: Rect2 = _d.vano; add_child(viva)
-	if quale == "gioca": for i in voci.size(): viva.riquadro(TEMA_DI.get(voci[i][0], "deathmatch"), Rect2(_d.tasti[i][0].position - v.position, _d.tasti[i][0].size), 1.0)
+	if voci.is_empty() or tema in ["aiuto", "opzioni"]: _finestra(mappa)
+	elif quale == "gioca": for i in voci.size(): viva.riquadro(TEMA_DI.get(voci[i][0], "deathmatch"), Rect2(_d.tasti[i][0].position - v.position, _d.tasti[i][0].size), 1.0)
 	else: viva.prepara(quale, mappa, v.size.x / v.size.y)
 	_mat.shader = preload("res://interfaccia/schermate/schermata.gdshader"); var f := file(nome); for i in 4: _mat.set_shader_parameter(["base", "rilievo", "luci1", "luci2"][i], _prendi(f[i]))
 	_mat.set_shader_parameter("scritte", _foglio.get_texture()); _mat.set_shader_parameter("finestra", viva.get_texture()); _mat.set_shader_parameter("quadro", QUADRO.size); _mat.set_shader_parameter("tela", TELA); _mat.set_shader_parameter("vano", _vec(v)); _mat.set_shader_parameter("fondo_vano", 18.0 if quale == "gioca" else 55.0)
@@ -123,6 +127,12 @@ func prepara(quale: String, voci: Array, mappa: Mappa) -> void:
 	for i in 2: if _d.has("lati"): var c: Color = _d.lati[i]; col[4 + i] = Vector3(c.r, c.g, c.b)
 	_mat.set_shader_parameter("colore", col); _mat.set_shader_parameter("tasti", zone); _fuoco[0] = 1.0
 	_disponi(); set_process(true); _process(0.0)
+
+
+## Per chi estende: cosa sta nella finestra, quanto e accesa la spia di un tasto, cos'altro c'e scritto o disegnato sul metallo.
+func _finestra(_mappa: Mappa) -> void: pass
+func _quanto(i: int) -> float: return 1.0 if i == acceso else 0.0
+func _scrivi_altro() -> void: pass
 
 
 func _vec(r: Rect2) -> Vector4: return Vector4(r.position.x - CENTRO.x, r.position.y - CENTRO.y, r.size.x, r.size.y)
@@ -180,10 +190,12 @@ func _scrivi() -> void:
 	for s: Array in _d.get("scritte", []): _testo(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])
 	for i in _voci.size():
 		var r: Rect2 = _d.tasti[i][0]; var n := etichetta(i); var c := CREMA if not _voci[i][2] else Color(0.60, 0.56, 0.48); var h := r.size.y
-		if tema == "gioca": _testo("T", n[0], r.position.x + 44, r.end.y - 72, 27, c, -1, r.size.x - 118); _testo("P", n[1], r.position.x + 44, r.end.y - 38, 13, GRIGIA, -1, r.size.x - 118)
+		if tema == "aiuto": _testo("T", n[0], r.position.x + 94, r.position.y + 42, 20, c, -1, 176); _testo("P", n[1], r.position.x + 94, r.position.y + 73, 12, GRIGIA, -1, 176)
+		elif tema == "gioca": _testo("T", n[0], r.position.x + 44, r.end.y - 72, 27, c, -1, r.size.x - 118); _testo("P", n[1], r.position.x + 44, r.end.y - 38, 13, GRIGIA, -1, r.size.x - 118)
 		else: _testo("T", n[0], r.position.x + h * 1.12, r.position.y + h * (0.38 if n[1] != "" else 0.5), h * 0.27, c, -1, r.size.x - h * 2.3); _testo("P", n[1], r.position.x + h * 1.12, r.position.y + h * 0.73, h * 0.14, GRIGIA, -1, r.size.x - h * 2.3)
 	var b: Rect2 = _d.indietro; _testo("T", "INDIETRO", b.position.x + b.size.y, b.get_center().y, b.size.y * 0.27, CREMA, -1, b.size.x - b.size.y * 1.2)
 	var tr := targhe(tema); for i in tr.size(): var x := 742.0 + i * 364 + 174; _testo("T", tr[i][0], x, _d.targhe + 24, 19, ARANCIO if tema != "estrazione" else Color(0.55, 1.0, 0.80), 0, 320); _testo("P", tr[i][1], x, _d.targhe + 53, 12, GRIGIA, 0, 320)
+	_scrivi_altro()
 	if tema == "incursione": _testo("T", "00:%02d" % _conto, 1628, 520, 27, Color(1.0, 0.30, 0.22), 0, 110)
 
 
@@ -197,7 +209,7 @@ func _disponi() -> void:
 	_k = minf(vp.y / 1080.0, (vp.x - radio) / 1211.0); _mezzo = Vector2(radio + (vp.x - radio) * 0.5 - 34.0 * _k, minf(CENTRO.y * vp.y / 1080.0, alto - 482.0 * _k)); _buio.position = Vector2(radio - 60 * _k, 0); _buio.size = Vector2(vp.x - radio + 60 * _k, alto)
 	_tela.size = TELA * _k; _tela.position = _mezzo - _tela.size * 0.5; var fitto := minf(_k * get_viewport().get_screen_transform().get_scale().y, 1.6); fitto = maxf(fitto, 0.3)
 	var m := Vector2i((QUADRO.size * fitto).max(Vector2(8, 8))); if _foglio.size != m: _foglio.size = m; _scritte.size = m; _scritte.set_meta("k", fitto); riscrivi()
-	var w := Vector2i((_d.vano.size * fitto).max(Vector2(8, 8)))
+	var w := Vector2i(((_d.vano as Rect2).size * fitto).max(Vector2(8, 8)))
 	if viva.size != w:
 		viva.size = w; if tema == "gioca": for i in viva.riquadri.size(): var r: Rect2 = _d.tasti[i][0]; viva.riquadri[i].position = (r.position - _d.vano.position) * fitto; viva.riquadri[i].size = r.size * fitto
 
@@ -216,7 +228,7 @@ func _process(dt: float) -> void:
 	_mat.set_shader_parameter("gira", _base); _mat.set_shader_parameter("lume", _lume); _mat.set_shader_parameter("presenza", smoothstep(0.0, 0.45, 1.0 - _entra)); _mat.set_shader_parameter("lama", lerpf(-900.0, 1500.0, clampf((_t - 0.25) / 0.9, 0.0, 1.0)))
 	var luci := PackedFloat32Array([0, 0, 0, 0, 0, 0]); var premuti := PackedFloat32Array([0, 0, 0, 0, 0, 0])
 	for i in bottoni.size():
-		var b := bottoni[i]; _fuoco[i] = move_toward(_fuoco[i], 1.0 if i == acceso and not b.disabled else 0.0, dt * 6.0); var tiene := b.button_pressed; _giu[i] = 1.0 if tiene else move_toward(_giu[i], 0.0, dt * 6.0)
+		var b := bottoni[i]; _fuoco[i] = move_toward(_fuoco[i], 0.0 if b.disabled else _quanto(i), dt * 6.0); var tiene := b.button_pressed; _giu[i] = 1.0 if tiene else move_toward(_giu[i], 0.0, dt * 6.0)
 		luci[_canale[i]] = _fuoco[i] * (0.95 + 0.05 * sin(_t * 2.4)) + 0.7 * _giu[i]; premuti[_canale[i]] = _giu[i]
 		var r: Rect2 = _d.indietro if i == bottoni.size() - 1 else _d.tasti[i][0]; var a := punto(r.position, RILIEVO_TASTO); var q := Rect2(a, Vector2.ZERO); for c in [Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]: q = q.expand(punto(c, RILIEVO_TASTO))
 		b.position = q.position; b.size = q.size

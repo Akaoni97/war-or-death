@@ -23,14 +23,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 02:00 - Colpi contati: pistola senza fine, fucile da tre colpi (v0.101)
+### 2026-12-26 02:00 - Colpi contati: pistola senza fine, fucile da tre colpi (v0.103)
 - **Chi**: Luca (richiesta) + Claude (chat meccaniche)
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
 - **Cosa e cambiato**: la pistola non finisce mai, in nessuna modalita. In DeathMatch, cooperativa e Incursione si comincia col fucile in mano e 3 colpi; gli altri stanno nelle casse armi (+2), in armeria e nei rifornimenti (+3). Nella Sopravvivenza zombie si comincia con la pistola e ogni arma trovata ha 4, 5 o 6 colpi secondo l'operatore. I proiettili stanno sopra ogni operatore, accesi e spenti, e nella targa delle armi, che adesso c'e sempre: N o un clic per cambiare. Il computer fa i conti con le stesse regole. Tabella in `prova-luca/CARTE.md`
 - **File/aree**: nuovi `carte/{munizioni,battaglia_munizioni,cpu_munizioni}.gd`, `partita/partita_munizioni.gd`, `interfaccia/colpi_vista.gd`, `tests/prova_munizioni*.gd`. Agganci in `carte/{battaglia_punti,unita_carte,cpu_armi,cpu_carte,battaglia_ondate,battaglia_bottino,arsenale,ondate}.gd`, `partita/{partita,partita_armi,partita_punti,partita_zombie}.gd`, `interfaccia/{armi_zombie,avviso_orde,numeri_arma,scelta_arma,menu}.gd`, `online/rete.gd` (protocollo 15)
 - **Test**: tutta la suite. Computer contro computer, da 98 a 187 partite per mappa: chi comincia vince 32% Ospedale, 44 Uffici, 55 Favela, 58 Supermercato, 60 Magazzino, 72 Trincee; da 9 a 13 round, nessun blocco. Zombie: 13 notti vinte su 53, prima 14 su 54. Incursione: 83 manche, 9,9 round come prima. Due copie vere online non provate: solo la prova automatica
 - **Da provare**: se 3 colpi bastano per divertirsi o si gira troppo di pistola; se le casse danno abbastanza; se la pistola di servizio e giusta
-- **Note/rischi**: numeri in prova, voce 46 di `SOSPESI.md`. Chi ha la v0.100 non gioca online con chi ha la v0.101.
+- **Note/rischi**: numeri in prova, voce 46 di `SOSPESI.md`. Chi ha una versione precedente non gioca online con chi ha la v0.103.
+
+### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.101)
+- **Chi:** Claude di Nicholas (richiesta di Nicholas: "rifai anche quelle")
+- **PR/commit:** `claude/armi`, unito diretto su `main`
+- **Cosa e cambiato:** le ultime tre finestre del menu hanno lo stesso metallo delle modalita. **Come si gioca**: foglio sotto una pinza, cinque capitoli (Le basi, Soldati, Armi e casse, Carte, Comandi), ritratti dei soldati, tasti in tabella; rotella, trascinamento o Pag su/giu. **Opzioni**: due cursori con le spie del volume che seguono il suono, levette ON/OFF, schermo intero, voci (ogni pressione cambia e fa sentire una frase), FPS e grafica. **Crediti**: soldati vivi, titoli di coda, targa di ottone. La radio non e toccata.
+- **File/aree:** `prova-luca/interfaccia/schermate/{schermata_manuale,schermata_opzioni,schermata_crediti}.gd` e `carta.gdshader` (nuovi), `schermata.gd`, `schermata.gdshader`, `scena_viva.gd`, `immagini/{aiuto,opzioni,crediti,pezzo}*`, `interfaccia/menu_schermate.gd`, `strumenti/schermate_menu.py`, `tests/prova_schermate.gd`. `menu.gd` non toccato: i testi si leggono da li.
+- **Test:** tutte le prove, anche unite a HUD di Kael, Incursione e comandi della visuale; `prova_schermate` controlla che ogni paragrafo stia in un capitolo solo e che cursori, levette, voci e FPS cambino le scelte vere; online a due copie e comandi. Schermate guardate a 1920x1080, 1600x900, 1280x720 e 2560x1080. Lavoro per la scheda video: manuale e console meno della radio da sola, Crediti meno di DeathMatch.
+- **Da provare:** FPS su grafica integrata, suoni a orecchio, launcher su Windows.
+- **Note/rischi:** dopo la v0.99 si va avanti con v0.100, v0.101... perche v1.00 sembrerebbe l'uscita definitiva: quello lo decidono Nicholas e Luca. Nel foglio gli accenti mancanti dei testi di `menu.gd` sono corretti al volo (`ACCENTI`).
 
 ### 2026-12-26 01:20 - Incursione giocabile contro il computer (v0.100)
 - **Chi**: Luca (richiesta e regole) + Claude
