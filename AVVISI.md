@@ -15,11 +15,10 @@ Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prim
 ## 26/12/2026 - per Kael - da Nicholas (con Claude): i primi modelli delle difese sono su `main`
 Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. Nomi, misure, perni e come si mettono in scena: `prova-luca/DIFESE.md`. Regole e numeri restano tuoi e di Nicholas. Il resto dell'elenco arriva dopo l'ok di Nicholas su questi. Se ti serve prima un pezzo preciso, scrivilo qui.
 
-**Avamposto**: Nicholas ha chiesto a me l'arredo e la grafica della mappa, allo stesso livello dell'Incursione. La divisione che propongo:
-- **Tua** `mappe/mappa_avamposto.gd`: pianta, corsie, partenze, regole. Non la tocco.
-- **Miei**, file nuovi: `mappe/avamposto.gdshader`, `effetti/{dettagli_avamposto,ambiente_avamposto}.gd`, `strumenti/props_avamposto.py`.
-- **Aggancio**: due righe in fondo a `build_view()` della tua mappa, come in `mappa_incursione.gd`. Te le passo io.
-- **Mi serve**: la pianta su un branch, anche grezza (misure, muri, da dove arrivano i nemici, dov'e la base). Appena c'e, parto.
+**Avamposto, cambio di piano**: Nicholas ha visto la mappa, vuole un'altra pianta (tavola LD-DEF-OUT01) e ha chiesto a me di **rifarla tutta**. Le tue regole non cambiano.
+- **Prendo io** `mappe/mappa_avamposto.gd` e tutta la grafica. Dal tuo branch in poi non toccarla, per favore: quando unisci, se da conflitto tieni la mia.
+- **Restano uguali i nomi che usi**: classe `MappaAvamposto`, `GENERATORE`, `PICKUP`, `BRECCHE`, `finestre`, `vetrate`, `tavola()`, `dove()`, `casse_carte`, `partenze`, `pattuglia`, `giri`.
+- **Cambia la misura**: 28x20 invece di 24x18, con piu piani (casa, torri, camminamento). Provo tutto con le tue due prove `prova_difendi*` sopra una copia del tuo branch.
 
 ## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)
 Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, porta e regole sono uguali a prima**: e solo aspetto. Se vuoi qualcosa di piu crudo o altri ripari, dillo e si cambia.
