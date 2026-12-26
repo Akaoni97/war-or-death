@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 03:55 - Difendi o Muori: tutti i modelli delle difese (non ancora nel menu)
+- **Chi**: Nicholas (richiesta) + Claude (modelli)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: altre sedici difese in 3D, ognuna con la versione distrutta: sacchi, faro, recinzione elettrica, sirena, chiodi, fossa coi pali, cavallo di Frisia, riccio anticarro, cancello, lanciafiamme, mortaio, barile esplosivo, carica a distanza, torre di guardia, cassa munizioni, banco riparazioni. Piu il generatore abbattuto. Nella modalita di Kael (patch) sacchi, faro e recinzione usano i nuovi, e senza corrente si vedono spenti. **Nel gioco di oggi non si vede ancora niente.**
+- **File/aree**: `strumenti/difese2.py`, `mappe/modelli/d_*`, `tests/prova_difese.gd`, `DIFESE.md`, `docs/ripetitori-per-kael.patch`
+- **Test**: @TEST@
+- **Da provare**: quali tenere e con che regole; fluidita con tante difese in scena
+- **Note/rischi**: tredici non hanno ancora regole: sono solo modelli.
+
 ### 2026-12-26 03:37 - Difendi o Muori: le difese si rompono (non ancora nel menu)
 - **Chi**: Nicholas (scelta) + Claude (regole dell'assedio, grafica)
 - **PR/commit**: branch `claude/armi`

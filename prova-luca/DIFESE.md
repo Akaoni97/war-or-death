@@ -1,7 +1,7 @@
 # Le difese di Difendi o Muori (modelli)
 
 Solo modelli e misure. Regole, costi, danni e nomi in gioco li scelgono Nicholas e Kael.
-Si fanno con `strumenti/difese.py`, stanno in `mappe/modelli/d_*_m.res`, li controlla `tests/prova_difese.gd`.
+Si fanno con `strumenti/difese.py` (primo gruppo) e `strumenti/difese2.py` (gli altri), stanno in `mappe/modelli/d_*_m.res`, li controlla `tests/prova_difese.gd`.
 
 ## Come si mettono in scena
 
@@ -21,6 +21,23 @@ Si fanno con `strumenti/difese.py`, stanno in `mappe/modelli/d_*_m.res`, li cont
 | Torretta | `d_torretta_base` + `d_torretta_testa` | | `d_torretta_giu` |
 | Ripetitore | `d_ripetitore` | | `d_ripetitore_giu` |
 | Mitragliatrice | `d_mitragliatrice_base` + `d_mitragliatrice_arma` | | `d_mitragliatrice_giu` |
+| Sacchi | `d_sacchi` | `d_sacchi_rovinati` | `d_sacchi_giu` |
+| Faro | `d_faro_base` + `d_faro_testa` | | `d_faro_giu` |
+| Recinzione elettrica | `d_recinzione` | | `d_recinzione_giu` |
+| Sirena | `d_sirena` | | `d_sirena_giu` |
+| Chiodi | `d_chiodi` | | `d_chiodi_rotti` |
+| Fossa coi pali | `d_fossa_pali` | | `d_fossa_pali_usata` |
+| Cavallo di Frisia | `d_cavallo_frisia` | | `d_cavallo_frisia_giu` |
+| Riccio anticarro | `d_riccio_anticarro` | | `d_riccio_anticarro_giu` |
+| Cancello rinforzato | `d_cancello`, aperto `d_cancello_aperto` | | `d_cancello_giu` |
+| Lanciafiamme | `d_lanciafiamme_base` + `d_lanciafiamme_testa` | | `d_lanciafiamme_giu` |
+| Mortaio | `d_mortaio` | | `d_mortaio_giu` |
+| Barile esplosivo | `d_barile_esplosivo` | | `d_barile_esplosivo_esploso` |
+| Carica a distanza | `d_carica_distanza` | | `d_carica_distanza_esplosa` |
+| Torre di guardia | `d_torre_guardia` | | `d_torre_guardia_giu` |
+| Cassa munizioni | `d_cassa_munizioni` | | `d_cassa_munizioni_vuota` |
+| Banco riparazioni | `d_banco_riparazioni` | | `d_banco_riparazioni_giu` |
+| Generatore | `p_generatore` | | `d_generatore_giu` |
 
 ## Le parti che girano
 
@@ -28,6 +45,10 @@ Si fanno con `strumenti/difese.py`, stanno in `mappe/modelli/d_*_m.res`, li cont
 |---|---|---|
 | `d_torretta_testa` | 0,60 | due canne: (±0,048, 0,115, 0,60) |
 | `d_mitragliatrice_arma` | 0,56 | (0, 0,105, 0,71) |
+| `d_lanciafiamme_testa` | 0,60 | (0, 0,115, 0,50) |
+| `d_faro_testa` | 1,40 | vetro: (0, 0,12, 0,12), guarda 16 gradi in giu |
+
+Il vetro del faro e spento: la luce la mette la scena, solo se c'e corrente. La piattaforma della torre di guardia e a 1,20, la scala sta dietro (-Z).
 
 Testa e arma si girano sull'asse Y senza muovere la base. Chi usa la mitragliatrice sta nella casella dietro, a -Z.
 Il filo spinato e la barricata occupano tutta la larghezza della casella: messi in fila si toccano.
@@ -42,6 +63,6 @@ Si costruisce dove si vuole; la corrente parte dal generatore e la portano i rip
 
 **Se una difesa chiude la casella o fa da riparo**, serve anche la sua taglia in `COSE` di `carte/tiro.gd` (vedi AGENTS.md, «Oggetto nuovo sulla mappa»).
 
-## Da fare, dopo l'ok di Nicholas sul primo gruppo
+## Cosa manca
 
-Carica a distanza, filo elettrico, chiodi, fossa coi pali, barile esplosivo, cavalli di Frisia, ricci anticarro, sacchi, cancello rinforzato, lanciafiamme, mortaio, torre di guardia, faro, sirena, generatore, cassa munizioni, banco riparazioni, base da difendere.
+Niente di quello chiesto. Il **generatore** intero e `p_generatore`, il **filo elettrico** e la recinzione elettrica, la **base da difendere** e la casa dell'Avamposto. Quali difese entrano nel gioco, con che regole e a che prezzo, lo scelgono Nicholas e Kael.

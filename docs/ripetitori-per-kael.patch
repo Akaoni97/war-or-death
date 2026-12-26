@@ -219,9 +219,18 @@ index 39f0b0f..7f1cb94 100644
  
  static func voce(q: int) -> Dictionary: return DIFESE[q]
 diff --git a/prova-luca/effetti/difese_vista.gd b/prova-luca/effetti/difese_vista.gd
-index c67961b..19d5b98 100644
+index c67961b..02d33c5 100644
 --- a/prova-luca/effetti/difese_vista.gd
 +++ b/prova-luca/effetti/difese_vista.gd
+@@ -1,7 +1,7 @@
+ class_name DifeseVista
+ extends Node3D
+ ## Le difese piazzate di Difendi o Muori sulla mappa: solo vista, le regole stanno in carte/difendi.gd.
+-## Modelli procedurali leggeri (niente asset esterni), materiali e mesh condivisi, ombre spente sui pezzi piccoli.
++## Modelli d_* (DIFESE.md); luci, scariche e barre sono pezzi leggeri con materiali e mesh condivisi.
+ ## Tipi: 0 barricata, 1 sacchi, 2 filo spinato, 3 mina, 4 torretta, 5 faro, 6 recinzione elettrica.
+ 
+ const BARRICATA := 0
 @@ -11,10 +11,15 @@ const MINA := 3
  const TORRETTA := 4
  const FARO := 5
@@ -232,13 +241,13 @@ index c67961b..19d5b98 100644
  
  var materiale: Material          # materiale dei modelli p_* (torretta), lo passa la partita come a GadgetVista
 +## Quello che resta per terra quando una difesa cade.
-+const MACERIE := {BARRICATA: "barricata_giu", FILO: "filo_spinato_rotto", MINA: "mina_pressione_esplosa", TORRETTA: "torretta_giu", RIPETITORE: "ripetitore_giu"}
++const MACERIE := {BARRICATA: "barricata_giu", FILO: "filo_spinato_rotto", MINA: "mina_pressione_esplosa", SACCHI: "sacchi_giu", FARO: "faro_giu", ELETTRICA: "recinzione_giu", TORRETTA: "torretta_giu", RIPETITORE: "ripetitore_giu"}
 +
 +var _macerie := {}               # casella -> nodo
  var _viste := {}                 # casella -> {nodo, tipo, hp, fase, led, archi, pivot, testa}
  var _gen: Node3D                 # anello + barra sopra il generatore
  var _gen_cella := Vector2i(-999, -999)
-@@ -58,40 +63,65 @@ static func _velo(c: Color) -> StandardMaterial3D:
+@@ -58,40 +63,73 @@ static func _velo(c: Color) -> StandardMaterial3D:
  ## Quello che c'e adesso secondo le regole: difese = casella -> {tipo, hp}. Aggiorna solo i cambiamenti.
  func mostra(difese: Dictionary) -> void:
  	for c in _viste.keys():
@@ -258,18 +267,21 @@ index c67961b..19d5b98 100644
  		if _viste.has(c): (_viste[c].nodo as Node3D).queue_free()
 +		if _macerie.has(c): _macerie[c].queue_free(); _macerie.erase(c)
  		var n := Node3D.new(); n.position = Mappa.at(c); add_child(n)
- 		var e := {nodo = n, tipo = tipo, hp = hp, base_y = n.position.y, fase = float(abs(hash(c)) % 628) / 100.0, led = null, archi = [], pivot = null, testa = null}
+-		var e := {nodo = n, tipo = tipo, hp = hp, base_y = n.position.y, fase = float(abs(hash(c)) % 628) / 100.0, led = null, archi = [], pivot = null, testa = null}
++		var e := {nodo = n, tipo = tipo, hp = hp, base_y = n.position.y, fase = float(abs(hash(c)) % 628) / 100.0, led = null, archi = [], accesi = [], pivot = null, testa = null}
  		match tipo:
 -			BARRICATA: _barricata(n)
-+			BARRICATA: e.corpo = _modello(n, "barricata")
- 			SACCHI: _sacchi(n)
+-			SACCHI: _sacchi(n)
 -			FILO: _filo(n)
 -			MINA: e.led = _mina(n)
 -			TORRETTA: e.testa = _torretta(n)
+-			FARO: e.pivot = _faro(n)
++			BARRICATA: e.corpo = _modello(n, "barricata")
++			SACCHI: e.corpo = _modello(n, "sacchi")
 +			FILO: _modello(n, "filo_spinato")
 +			MINA: _modello(n, "mina_pressione")
 +			TORRETTA: _cerchio(n, 0.60)   # il corpo e la testa che mira li mette gia GadgetVista
- 			FARO: e.pivot = _faro(n)
++			FARO: e.pivot = _faro(n, e.accesi)
  			ELETTRICA: e.archi = _elettrica(n)
 +			RIPETITORE: _modello(n, "ripetitore")
  		_viste[c] = e; _danno(e)
@@ -277,6 +289,14 @@ index c67961b..19d5b98 100644
  
 +## Le regole scrivono "vita"; filo e mina ce l'hanno a 0 perche si consumano da soli, ma finche sono in elenco ci sono.
 +func _hp(d: Dictionary) -> int: return maxi(int(d.vita), 2 if int(Difendi.voce(d.tipo).vita) == 0 else 0)
++
++
++## Chi non ha corrente sta fermo e al buio: niente fascio e niente scariche.
++func corrente(rete: Dictionary) -> void:
++	for c: Vector2i in _viste:
++		var e: Dictionary = _viste[c]; e.viva = rete.has(c)
++		for n: Node3D in e.accesi: n.visible = e.viva
++		if not e.viva: for a: Node3D in e.archi: a.visible = false
 +
 +
  func pulisci() -> void:
@@ -298,14 +318,14 @@ index c67961b..19d5b98 100644
 +	var n := Node3D.new(); n.position = Mappa.at(c); add_child(n); _modello(n, nome); _macerie[c] = n
 +
 +
-+## Piu ne prende, piu si piega e affonda. La barricata a meta vita perde le assi.
++## Piu ne prende, piu si piega e affonda. A meta vita la barricata perde le assi e il muretto i sacchi.
  func _danno(e: Dictionary) -> void:
 -	var n: Node3D = e.nodo; var rotta := int(e.hp) <= 1
 -	n.rotation.z = 0.07 if rotta else 0.0
 -	n.position.y = float(e.base_y) - (0.03 if rotta else 0.0)
 +	var n: Node3D = e.nodo; var tutta := int(Difendi.voce(e.tipo).vita); var k := 1.0 - clampf(float(e.hp) / maxi(tutta, 1), 0.0, 1.0) if tutta > 0 and int(e.tipo) != FILO else 0.0
 +	n.rotation.z = 0.13 * k * (1.0 if float(e.fase) > 3.0 else -1.0); n.position.y = float(e.base_y) - 0.05 * k
-+	if e.get("corpo") != null and k >= 0.5: (e.corpo as MeshInstance3D).mesh = load("res://mappe/modelli/d_barricata_rovinata_m.res")
++	if e.get("corpo") != null and k >= 0.5: (e.corpo as MeshInstance3D).mesh = load("res://mappe/modelli/d_%s_m.res" % ("barricata_rovinata" if int(e.tipo) == BARRICATA else "sacchi_rovinati"))
 +
 +
 +## La manata: la difesa trema.
@@ -316,10 +336,12 @@ index c67961b..19d5b98 100644
  
  
  ## Colpo o piazzamento: anello e bagliore brevi sulla casella.
-@@ -145,18 +175,6 @@ func _cerchio(su: Node3D, raggio: float) -> void:
+@@ -143,101 +181,26 @@ func _cerchio(su: Node3D, raggio: float) -> void:
+ 	_pezzo(su, _torus(raggio - 0.035, raggio), _mat.cerchio, Vector3(0, 0.03, 0), Vector3.ONE, false)
  
- # --- i sette modelli ---
  
+-# --- i sette modelli ---
+-
 -func _barricata(n: Node3D) -> void:
 -	for lato in [-0.38, 0.38]:
 -		_pezzo(n, _mesh.cubo, _mat.legno, Vector3(lato, 0.45, 0), Vector3(0.09, 0.90, 0.09))
@@ -332,13 +354,17 @@ index c67961b..19d5b98 100644
 -	diagonale.rotation.z = 0.58
 -
 -
- func _sacchi(n: Node3D) -> void:
- 	var file := [[-0.30, 0.0, 0.30], [-0.15, 0.15], [-0.28, 0.02, 0.30]]
- 	for r in 3:
-@@ -167,50 +185,6 @@ func _sacchi(n: Node3D) -> void:
- 			s.rotation.y = 0.18 * float((r * 3 + i) % 3 - 1)
+-func _sacchi(n: Node3D) -> void:
+-	var file := [[-0.30, 0.0, 0.30], [-0.15, 0.15], [-0.28, 0.02, 0.30]]
+-	for r in 3:
+-		for i in file[r].size():
+-			var s := _pezzo(n, _mesh.sfera, _mat.tela if (r + i) % 2 == 0 else _mat.tela_scura,
+-				Vector3(file[r][i], 0.10 + r * 0.155, (0.05 if r == 1 else -0.02) + (0.03 if i % 2 else -0.03)),
+-				Vector3(0.37, 0.19, 0.27))
+-			s.rotation.y = 0.18 * float((r * 3 + i) % 3 - 1)
++# --- faro e recinzione: modello piu le luci ---
  
- 
+-
 -func _filo(n: Node3D) -> void:
 -	for i in 3:
 -		var rotolo := _pezzo(n, _torus(0.24, 0.30), _mat.filo, Vector3(-0.29 + i * 0.29, 0.30, 0), Vector3.ONE, false)
@@ -383,12 +409,51 @@ index c67961b..19d5b98 100644
 -	return testa
 -
 -
- func _faro(n: Node3D) -> Node3D:
- 	_cerchio(n, 0.46)
- 	_pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(0, 0.06, 0), Vector3(0.34, 0.12, 0.34))
-@@ -249,9 +223,6 @@ func _process(_dt: float) -> void:
+-func _faro(n: Node3D) -> Node3D:
+-	_cerchio(n, 0.46)
+-	_pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(0, 0.06, 0), Vector3(0.34, 0.12, 0.34))
+-	_pezzo(n, _mesh.cil, _mat.metallo, Vector3(0, 0.78, 0), Vector3(0.07, 1.45, 0.07))
+-	var pivot := Node3D.new(); pivot.position.y = 1.52; n.add_child(pivot)
+-	_pezzo(pivot, _mesh.cubo, _mat.metallo_scuro, Vector3(0.10, 0, 0), Vector3(0.30, 0.05, 0.05), false)
+-	_pezzo(pivot, _mesh.cubo, _mat.metallo_scuro, Vector3(0.28, -0.03, 0), Vector3(0.20, 0.22, 0.26))
+-	_pezzo(pivot, _mesh.sfera, _mat.lente, Vector3(0.39, -0.03, 0), Vector3(0.08, 0.17, 0.20), false)
+-	var cono := _pezzo(pivot, _mesh.cono, _mat.cono, Vector3(0.28, -0.03, 0) + Vector3(0.85, -0.53, 0) * 0.72, Vector3.ONE, false)
++func _faro(n: Node3D, accesi: Array) -> Node3D:
++	_cerchio(n, 0.46); _modello(n, "faro_base")
++	var pivot := Node3D.new(); pivot.position.y = 1.40; n.add_child(pivot)
++	_modello(pivot, "faro_testa").rotation.y = PI / 2   # il fascio di qui guarda +X
++	var lente := _pezzo(pivot, _mesh.sfera, _mat.lente, Vector3(0.125, 0.118, 0), Vector3(0.03, 0.21, 0.21), false); lente.rotation.z = -0.28
++	var cono := _pezzo(pivot, _mesh.cono, _mat.cono, Vector3(0.08, 0.11, 0) + Vector3(0.85, -0.53, 0) * 0.72, Vector3.ONE, false)
+ 	cono.rotation.z = 1.01   # bocca larga in basso e in fuori, stretta sulla lente
+ 	var luce := OmniLight3D.new(); luce.light_color = Color(1.0, 0.82, 0.50); luce.light_energy = 1.15
+-	luce.omni_range = 3.4; luce.shadow_enabled = false; luce.position = Vector3(0.45, -0.05, 0); pivot.add_child(luce)
++	luce.omni_range = 3.4; luce.shadow_enabled = false; luce.position = Vector3(0.45, 0.10, 0); pivot.add_child(luce)
++	accesi.append_array([lente, cono, luce])
+ 	return pivot
+ 
+ 
+ func _elettrica(n: Node3D) -> Array:
+-	for lato in [-0.42, 0.42]:
+-		_pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(lato, 0.42, 0), Vector3(0.06, 0.84, 0.06))
+-		for i in 2:
+-			_pezzo(n, _mesh.cil, _mat.bianco, Vector3(lato, 0.42 + i * 0.32, 0), Vector3(0.11, 0.07, 0.11), false)
+-		_pezzo(n, _mesh.sfera, _mat.elettrico, Vector3(lato, 0.88, 0), Vector3.ONE * 0.07, false)
+-	for i in 2:
+-		var filo := _pezzo(n, _mesh.cil, _mat.elettrico, Vector3(0, 0.42 + i * 0.32, 0), Vector3(0.025, 0.86, 0.025), false)
+-		filo.rotation.z = PI / 2
++	_modello(n, "recinzione")
+ 	var archi: Array = []
+ 	for i in 3:
+-		var arco := _pezzo(n, _mesh.cubo, _mat.elettrico, Vector3(-0.26 + i * 0.26, 0.58, 0), Vector3(0.018, 0.34, 0.018), false)
++		var arco := _pezzo(n, _mesh.cubo, _mat.elettrico, Vector3(-0.26 + i * 0.26, 0.57, 0.07), Vector3(0.018, 0.34, 0.018), false)
+ 		arco.rotation.z = 0.65 if i % 2 == 0 else -0.65; archi.append(arco)
+ 	return archi
+ 
+@@ -248,10 +211,8 @@ func _process(_dt: float) -> void:
+ 	var t := Time.get_ticks_msec() / 1000.0
  	for c in _viste:
  		var e: Dictionary = _viste[c]; var fase := float(e.fase)
++		if not e.get("viva", true): continue
  		match int(e.tipo):
 -			MINA:
 -				var led: MeshInstance3D = e.led
@@ -396,7 +461,7 @@ index c67961b..19d5b98 100644
  			ELETTRICA:
  				var archi: Array = e.archi
  				for i in archi.size():
-@@ -261,6 +232,3 @@ func _process(_dt: float) -> void:
+@@ -261,6 +222,3 @@ func _process(_dt: float) -> void:
  			FARO:
  				var pivot: Node3D = e.pivot
  				if pivot != null: pivot.rotation.y = fase + t * 0.45
@@ -404,7 +469,7 @@ index c67961b..19d5b98 100644
 -				var testa: Node3D = e.testa
 -				if testa != null: testa.rotation.y = fase + sin(t * 0.55 + fase) * 0.95
 diff --git a/prova-luca/partita/partita_difendi.gd b/prova-luca/partita/partita_difendi.gd
-index c953ad1..dbabc13 100644
+index c953ad1..e6e5ba3 100644
 --- a/prova-luca/partita/partita_difendi.gd
 +++ b/prova-luca/partita/partita_difendi.gd
 @@ -5,6 +5,7 @@ extends "res://partita/partita_mana.gd"
@@ -436,7 +501,7 @@ index c953ad1..dbabc13 100644
  func _mostra_difese() -> void:
  	if _bd() == null: return
  	vista_difese.mostra(_bd().difese)
-+	cavi.mostra(_bd().rete(), _bd().generatore, _bd().ripetitori(), _bd().utenze())
++	vista_difese.corrente(_bd().rete()); cavi.mostra(_bd().rete(), _bd().generatore, _bd().ripetitori(), _bd().utenze())
  	vista_difese.generatore(_bd().generatore, _bd().generatore_vita, Difendi.GENERATORE_VITA)
  
  

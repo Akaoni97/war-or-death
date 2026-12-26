@@ -3,8 +3,11 @@ extends SceneTree
 ## Uso: godot --headless --path . -s res://tests/prova_difese.gd
 
 var errori := 0
-const INTERE := ["mina_pressione", "mina_pressione_esplosa", "mina_uomo", "mina_uomo_esplosa", "filo_spinato", "filo_spinato_rotto", "barricata", "barricata_rovinata", "barricata_giu", "torretta_base", "torretta_giu", "ripetitore", "ripetitore_giu", "mitragliatrice_base", "mitragliatrice_giu"]
-const GIREVOLI := {torretta_testa = 0.60, mitragliatrice_arma = 0.56}      # altezza del perno
+const INTERE := ["mina_pressione", "mina_pressione_esplosa", "mina_uomo", "mina_uomo_esplosa", "filo_spinato", "filo_spinato_rotto", "barricata", "barricata_rovinata", "barricata_giu", "torretta_base", "torretta_giu", "ripetitore", "ripetitore_giu", "mitragliatrice_base", "mitragliatrice_giu",
+	"sacchi", "sacchi_rovinati", "sacchi_giu", "faro_base", "faro_giu", "recinzione", "recinzione_giu", "carica_distanza", "carica_distanza_esplosa", "chiodi", "chiodi_rotti", "fossa_pali", "fossa_pali_usata", "barile_esplosivo", "barile_esplosivo_esploso", "cavallo_frisia", "cavallo_frisia_giu", "riccio_anticarro", "riccio_anticarro_giu", "cancello", "cancello_aperto", "cancello_giu",
+	"lanciafiamme_base", "lanciafiamme_giu", "mortaio", "mortaio_giu", "torre_guardia", "torre_guardia_giu", "sirena", "sirena_giu", "cassa_munizioni", "cassa_munizioni_vuota", "banco_riparazioni", "banco_riparazioni_giu", "generatore_giu"]
+const ALTE := {ripetitore = 1.62, faro_base = 1.45, sirena = 1.35, torre_guardia = 1.75}      # le altre restano sotto il metro
+const GIREVOLI := {torretta_testa = 0.60, mitragliatrice_arma = 0.56, faro_testa = 1.40, lanciafiamme_testa = 0.60}      # altezza del perno
 
 
 func ok(nome: String, cond: bool) -> void:
@@ -19,7 +22,7 @@ func _init() -> void:
 		if m == null: continue
 		var a := m.get_aabb()
 		if GIREVOLI.has(n): ok("%s: la bocca guarda +Z e la testa resta sopra i sacchi" % n, a.end.z > -a.position.z and a.position.y + GIREVOLI[n] > 0.3)
-		else: ok("%s sta in una casella %s" % [n, a.size.snappedf(0.01)], maxf(maxf(-a.position.x, a.end.x), maxf(-a.position.z, a.end.z)) <= 0.62 and a.position.y > -0.16 and a.position.y < 0.03 and a.end.y < (1.62 if n == "ripetitore" else 1.0))
+		else: ok("%s sta in una casella %s" % [n, a.size.snappedf(0.01)], maxf(maxf(-a.position.x, a.end.x), maxf(-a.position.z, a.end.z)) <= 0.62 and a.position.y > -0.16 and a.position.y < 0.03 and a.end.y < ALTE.get(n, 1.0))
 	var stanze := Rect2(0, 0, 18, 9)
 	for d in DettagliIncursione.ARREDO:
 		var g := (load("res://mappe/modelli/%s.res" % d[0]) as Mesh).get_aabb(); var giro := Transform3D(Basis(Vector3.UP, deg_to_rad(d[2])), d[1]); var q := giro * g
