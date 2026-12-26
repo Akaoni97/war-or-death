@@ -30,7 +30,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **File/aree**: nuovi `carte/{incursione,battaglia_incursione,cpu_incursione}.gd`, `mappe/{mappa_incursione.gd,incursione.gdshader}`, `partita/partita_incursione.*`, `effetti/porta_vista.gd`, `interfaccia/cartello_manche.gd`, `tests/prova_incursione*.gd`. Agganci in `interfaccia/{menu,selezione_squadra,riepilogo}.gd`, `operatori/libreria.gd`, `audio/musica.gd`
 - **Test**: tutta la suite; circa 470 manche simulate tra computer uguali: la stanza non conta, chi comincia vince tra il 49 e il 57%
 - **Da provare**: se la porta e una scelta vera o si finisce sempre con la granata; se 12 round bastano; se il computer si fa sorprendere troppo
-- **Note/rischi**: solo contro il computer, online dopo. Suona la canzone della mappa scelta nel menu. Il riquadro dei comandi scrive ancora "1-5": lo sistema chi ha `partita/partita.gd`
+- **Note/rischi**: solo contro il computer, online dopo. Suona la canzone della mappa scelta nel menu.
 
 ### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
 - **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude
