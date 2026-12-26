@@ -24,6 +24,7 @@ var over := Control.new()
 var cards: Array[Panel] = []
 var ecg_strips: Array[Control] = []   # striscia ECG sopra ogni placca: ridisegnata a ogni fotogramma
 var title := Control.new()    # barra del turno, disegnata
+var vestito: VestitoHud       # l'HUD della modalita (interfaccia/hud/). null: l'interfaccia di prima
 var info := Label.new()
 var fps := Label.new()
 var end_btn := Button.new()
@@ -68,7 +69,7 @@ static func make_cpu(t: int, pattuglia: Array = []) -> Cpu:
 	return Cpu.new(t, p)
 
 func _ready() -> void:
-	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; _atmosfera(); add_child(ui); _build_ui(); ui.add_child(impostazioni); decisivo.rig = rig; decisivo.mappa = map; decisivo.ui = ui; decisivo.aperto.connect(_scena); add_child(decisivo)
+	map.build_rules(); add_child(map); map.build_view(); rig.limiti = Vector2(map.dimensione); rig.goal = Vector3(map.partenze[0][0].x + 4, 0, map.partenze[0][0].y); rig.dist = 34.0 if map.dimensione.x > 24 else 26.0; add_child(rig); add_child(effetti); effetti.prima_del_lancio = _braccio; _atmosfera(); add_child(ui); _build_ui(); ui.add_child(impostazioni); VestitoHud.metti(self); decisivo.rig = rig; decisivo.mappa = map; decisivo.ui = ui; decisivo.aperto.connect(_scena); add_child(decisivo)
 	var t := TorusMesh.new(); t.inner_radius = 0.45; t.outer_radius = 0.49; t.rings = 40; t.ring_segments = 6; select_ring.mesh = t; select_ring.scale.y = 0.4; select_ring.material_override = Pedina.glow(Color.WHITE, 1.4); select_ring.visible = false; add_child(select_ring)
 	_online_collega()
 	var musica := get_node_or_null("/root/Musica")
@@ -659,7 +660,7 @@ func _refresh() -> void:
 	select_ring.visible = u != null and u.is_alive() and u.team == viewer
 	map.set_marks(marks); info.text = text; info.visible = text != ""; title.queue_redraw(); end_btn.disabled = not _my_turn(); end_btn.queue_redraw()
 	for i in cards.size():
-		var m := battle.get_unit(Battle.numero(viewer, i)); cards[i].offset_top = -SCHEDA.y - (28 if m.id == selected else 16); cards[i].offset_bottom = cards[i].offset_top + SCHEDA.y; cards[i].queue_redraw()
+		var m := battle.get_unit(Battle.numero(viewer, i)); if vestito == null: cards[i].offset_top = -SCHEDA.y - (28 if m.id == selected else 16); cards[i].offset_bottom = cards[i].offset_top + SCHEDA.y; cards[i].queue_redraw()
 	over.queue_redraw()
 
 ## I soldati fermi respirano e si guardano intorno. Pochi per fotogramma, a rotazione: 24 volte al secondo ognuno, a qualunque velocita vada il gioco.
@@ -716,9 +717,10 @@ func _process(_dt: float) -> void:
 	_ora += _dt; _respirano(_dt); _ecg_aggiorna(_dt); _avviso_aggiorna(_dt)
 	# Barra turno e placche a 11 fotogrammi al secondo; l'ECG sopra va a ogni fotogramma.
 	_hud_t += _dt
-	if _hud_t >= 0.09 and battle != null and not cover.visible:
+	if vestito == null and _hud_t >= 0.09 and battle != null and not cover.visible:
 		_hud_t = 0.0; title.queue_redraw()
 		for c in cards: c.queue_redraw()
+	if vestito != null: info.size.x = 0; fps.text = "%d FPS" % Engine.get_frames_per_second(); _segui(); return   # posti e misure li decide lui
 	var vw := get_viewport().get_visible_rect().size.x; var tw := clampf(vw - 620.0, 440.0, 940.0)
 	if absf(title.size.x - tw) > 1.0: title.offset_left = -tw / 2; title.offset_right = tw / 2; title.offset_bottom = 94.0 * tw / 940.0
 	# La barra allarme sta sotto la barra turno: dentro copriva la prima placca della coda ordini.
@@ -727,7 +729,10 @@ func _process(_dt: float) -> void:
 		barra_allarme.offset_left = -194.0; barra_allarme.offset_right = 194.0; barra_allarme.offset_top = title.offset_bottom + 2.0; barra_allarme.offset_bottom = title.offset_bottom + 20.0
 	if not end_btn.disabled and _finito(): end_btn.queue_redraw()   # pulsa
 	info.size.x = 0   # largo quanto il testo
-	fps.text = "%d FPS" % Engine.get_frames_per_second()
+	fps.text = "%d FPS" % Engine.get_frames_per_second(); _segui()
+
+
+func _segui() -> void:
 	if select_ring.visible: select_ring.position = pieces[selected].position * Vector3(1, 0, 1) + Vector3(0, 0.03, 0)
 	over.queue_redraw()
 
@@ -989,6 +994,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		var st := PackedVector2Array(); for k in 10: st.append(m + Vector2.UP.rotated(k * PI / 5) * (8.0 if k % 2 == 0 else 3.4))
 		riga.draw_colored_polygon(st, c))
 	if sub != "": _scritta_menu(sub, 18, Stile.GRIGIO)
+	if resume and vestito != null: _scritta_menu(vestito.tasti_pausa(), 16, Stile.GRIGIO)
 	var fine := battle != null and battle.is_over and not resume and not swap; _fila = null
 	_comandi_via(fine)
 	if fine: _riepilogo(); _fila = HBoxContainer.new(); _fila.alignment = BoxContainer.ALIGNMENT_CENTER; _fila.add_theme_constant_override("separation", 12); cover_box.add_child(_fila)

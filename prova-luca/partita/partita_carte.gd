@@ -403,6 +403,7 @@ func _build_ui() -> void:
 
 ## La mano sta in basso a destra, sopra FINE TURNO, e lascia libero il centro della mappa.
 func _disponi() -> void:
+	if vestito != null: vestito.disponi(); return   # i posti li da l'HUD della modalita
 	var v := get_viewport().get_visible_rect().size; var n := _scelto().mano.size() if _scelto() != null else Carte.MANO_MASSIMA
 	for i in mano.size(): mano[i].posto = Rect2(Vector2(v.x - 18 - (n - i) * (CARTA.x + 5) + 5, v.y - 100 - CARTA.y), CARTA); mano[i].disponi()
 	if in_mostra.size.x < 10: in_mostra.size = Vector2(270, 382)
@@ -506,6 +507,7 @@ func _draw_over() -> void:
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
 		var s := rig.cam.unproject_position(p.position + Vector3(0, p.testa(), 0)); var u := battle.get_unit(p.unit_id) as UnitaCarte; var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
+		if vestito != null: vestito.etichetta(p, u, s, scudi[u.id], _giubbotto(u)); continue
 		var n: String = Lingua.t(NAMES[u.role] + _effetti(u, "  ")); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var tot := u.max_hp + scudi[u.id]; var giub := _giubbotto(u); var lungo := tot * 8 + giub * 4; var x0 := s.x - lungo / 2.0
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 		_quadratini(u, s + Vector2(-w / 2, -6))
@@ -543,6 +545,7 @@ func _quadratini(u: Unit, nome: Vector2) -> void:
 
 
 func _scritta(t: String, dove: Vector2, col: Color, corpo: int) -> void:
+	if vestito != null: vestito.parola(t, dove, corpo, col); return
 	t = Lingua.t(t)
 	var f := ThemeDB.fallback_font; var q := dove - Vector2(f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x / 2, 0)
 	over.draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, 5, Color(0, 0, 0, 0.8)); over.draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, col)

@@ -1,0 +1,19 @@
+# L'HUD durante la partita
+
+Ogni modalita ha il suo aspetto, approvato da Nicholas il 26/12/2026. Lo schema e uno solo: stato in alto, squadra in basso a sinistra, armi e azioni in mezzo, carte e fine turno a destra.
+
+| Tema | Modalita | Aspetto |
+| --- | --- | --- |
+| `zombie` | Sopravvivenza Zombie | lamiera, foto col nastro, pennarello |
+| `dm` | DeathMatch, da soli e in due | sala operativa |
+| `inc` | Incursione | cemento e strisce di pericolo |
+| `dif` | Difendi o Muori | quadro elettrico: verde di giorno, rosso di notte |
+
+- `tema_hud.gd`: colori, caratteri, pezzi, icone. `vestito_hud.gd`: posti e disegno. `schede_hud.gd`: la squadra. `giorno_hud.gd`: Difendi o Muori.
+- Il vestito non decide niente: prende i comandi che i `partita_*.gd` hanno gia preparato, li sposta e li ridisegna. Tasti, regole e spiegazioni restano la.
+- **Una modalita nuova**: una riga in `TemaHud.SCENE` (nome della scena -> tema). Senza, tiene l'interfaccia di prima. Le scene che non hanno le carte non possono usarlo.
+- **Un comando nuovo**: una riga `_voce(...)` in `VestitoHud._tasti()`, con icona, nome e lettera. Con `false` in fondo compare solo quando serve.
+- **Uno striscione**: `vestito.striscione("TITOLO", "sotto", rosso, "icona")`. Dura due secondi e non ferma niente.
+- **Scritte nuove**: anche in `interfaccia/lingua_en.gd`.
+- `pezzi/*.png` sono al doppio della misura e hanno attorno il margine dell'ombra (`TemaHud.SPORGE`). Nessuna scritta dentro le immagini.
+- Pezzi e icone fatti da noi. Caratteri: SIL Open Font License, licenze in `interfaccia/font/OFL-*.txt`.

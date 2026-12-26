@@ -17,7 +17,7 @@ func _run() -> void:
 			root.content_scale_size = mis; root.size = mis
 			for i in 3: await process_frame
 			g.info.text = "SPARA A CECCHINO: 95%, danno 2, ha 3 di scudo (in copertura)"; await process_frame; await process_frame
-			var schermo := Rect2(Vector2.ZERO, g.over.size); var pezzi: Array = [g.title, g.info, g.end_btn, g.help] + g.cards
+			var schermo := Rect2(Vector2.ZERO, g.over.size); var pezzi: Array = [g.title, g.info, g.end_btn] + ([g.help] if g.vestito == null else []) + g.cards
 			if carte: g._disponi(); pezzi += g.mano; pezzi.append(g.in_mostra)
 			var fuori := pezzi.filter(func(c: Control) -> bool: return not schermo.encloses(r(c))); var urti := []
 			for i in pezzi.size(): for j in range(i + 1, pezzi.size()): if r(pezzi[i]).intersects(r(pezzi[j])): urti.append([i, j])
@@ -33,7 +33,7 @@ func _run() -> void:
 		# HUD radio ECG (concept C): coda ordini, chi tocca, battito
 		g._select(1); var dt: Dictionary = g._dati_turno()
 		ok("barra turno: tocca al secondo operatore", dt.mio and dt.corrente == 1 and dt.coda.size() == Battle.IN_SQUADRA and dt.coda[1].stato == "corrente" and dt.chi != "")
-		ok("coda ordini spaziata: barra larga, placche dentro, icona e numero separati", g.title.size.x >= 900 and g.title.size.y >= 90 and 588 + 4 * 68 + 60 <= 940 and 26 + 21 + 11 < 26 + 60 - 23)
+		ok("coda ordini spaziata: barra larga, placche dentro, icona e numero separati", g.vestito != null or g.title.size.x >= 900 and g.title.size.y >= 90 and 588 + 4 * 68 + 60 <= 940 and 26 + 21 + 11 < 26 + 60 - 23)
 		g.battle.units[0].ap = 0; ok("coda: chi ha finito e segnato fatto", g._dati_turno().coda[0].stato == "fatto"); g.battle.units[0].ap = Unit.MAX_AP
 		ok("ECG: sano stabile, ferito veloce, morto zero", Stile.bpm(6, 6) < 80 and Stile.bpm(1, 6) > 120 and Stile.bpm(0, 6) == 0 and Stile.ecg_y(0.375) < -0.8)
 		ok("ECG reattivo: picco al colpo, morto resta zero", Stile.bpm(6, 6, 1.0) > Stile.bpm(6, 6) + 40 and Stile.bpm(0, 6, 1.0) == 0 and Stile.bpm(6, 6, 0.5) > Stile.bpm(6, 6))

@@ -25,6 +25,7 @@ var _firma := []                 # cosa mostrano i comandi di notte: si rifanno 
 var _b: BattagliaFortezza
 var _mano := -1
 var _sopra := -1
+var fuori := false               # di giorno il vassoio e del vestito (interfaccia/hud/giorno_hud.gd): il pannello resta acceso ma fuori dallo schermo
 
 
 func _init() -> void:
@@ -75,7 +76,7 @@ func aggiorna(b: BattagliaFortezza, in_mano: int, soldato: UnitaCarte) -> void:
 
 ## Di giorno a sinistra, sotto l'elenco dei comandi. Di notte a destra, sotto l'ORDA: a sinistra c'e lo zaino.
 func _posto(giorno: bool) -> void:
-	reset_size(); position = Vector2(18, 212) if giorno or not is_inside_tree() else Vector2(get_viewport_rect().size.x - size.x - 26, 132)
+	reset_size(); position = Vector2(-2000, 212) if giorno and fuori else Vector2(18, 212) if giorno or not is_inside_tree() else Vector2(get_viewport_rect().size.x - size.x - 26, 132)
 
 
 func _scrivi() -> void:

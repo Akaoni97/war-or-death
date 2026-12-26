@@ -209,7 +209,9 @@ const SOPRA := 53.0                # la mano sale: sotto c'e la barra del mana
 
 ## Da destra: FINE TURNO, SUPER MOSSA, BENDA e gli altri (scelta di Luca). I tasti delle file sopra si stringono verso destra, accanto alle carte.
 func _posto_tasto(da: int) -> Rect2: var r := super(2 if da == 5 else da); r.position.x -= TastoPotere.MISURA.x + 4; return r
-func _disponi() -> void: super(); for b in mano: b.posto.position.y -= SOPRA; b.disponi()
+func _disponi() -> void:
+	super()
+	if vestito == null: for b in mano: b.posto.position.y -= SOPRA; b.disponi()
 
 func _build_ui() -> void:
 	super(); _place(barra_mana, 1, 1, Rect2(-18 - BarraMana.MISURA.x, -91 - BarraMana.MISURA.y, BarraMana.MISURA.x, BarraMana.MISURA.y)); barra_mana.guardata.connect(_spiega_barra); barra_mana.mouse_exited.connect(_refresh)

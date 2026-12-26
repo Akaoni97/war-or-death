@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 15:45 - HUD nuovo, uno per modalita (v0.116)
+- **Chi**: Nicholas + Claude
+- **Richiesta**: "Ti lascio in mano l'HUD", un aspetto per modalita. Nicholas ha scelto dai disegni: per Difendi il quadro elettrico (niente legno), e ha dato l'ok ai sei caratteri nuovi.
+- **Cosa**: stato in alto, squadra in basso a sinistra, armi e azioni in mezzo, carte e fine turno a destra; striscioni per turno, orda, porta e generatore; di giorno in Difendi un vassoio con le difese aperte. In due il nome sta sopra ogni soldato. Regole, tasti e carte sono quelli di prima. L'elenco dei tasti adesso sta nella PAUSA; negli Zombie zaino e ferite partono chiusi (I).
+- **Come**: tutto in `prova-luca/interfaccia/hud/`, spiegato in `HUD.md`. Una scena senza tema (Estrazione) tiene l'interfaccia di prima.
+- **Peso misurato qui, solo l'interfaccia**: Zombie da 915 a 307 chiamate alla scheda video, DeathMatch da 641 a 192. I fotogrammi sul PC di Nicholas non sono provati.
+- **Caratteri**: Teko, Barlow Condensed, Anton, Covered By Your Grace, Stick No Bills, Chakra Petch, tutti SIL Open Font License; le licenze sono in `interfaccia/font/OFL-*.txt` ed escono col gioco.
+- **Prove**: nuova `tests/prova_hud.gd` (temi, niente sovrapposto a quattro forme di schermo, clic, in due, inglese). Adattate alle posizioni nuove `prova_interfaccia`, `prova_mana_scena`, `prova_bottino_scena`.
+
 ### 2026-12-26 13:30 - In due online: Difendi non si blocca all'alba, le mosse svelte non si perdono (v0.115)
 - **Chi**: Nicholas + Claude
 - **Problema**: nella v0.112, se il quinto operatore abbatteva l'ultimo morto della notte si faceva giorno mentre lui agiva ancora, e continuava a passare: online chi ospita restava fermo per sempre, sullo stesso computer poteva chiudere il giorno da solo. Trovato dalle prove automatiche.
