@@ -32,6 +32,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: se 3 colpi bastano per divertirsi o si gira troppo di pistola; se le casse danno abbastanza; se la pistola di servizio e giusta
 - **Note/rischi**: numeri in prova, voce 46 di `SOSPESI.md`. Chi ha una versione precedente non gioca online con chi ha la v0.103.
 
+### 2026-12-26 02:00 - Controllo automatico della build Windows (solo strumenti)
+- **Chi**: Nicholas (richiesta: lavoro utile per il progetto) + OpenCode
+- **PR/commit**: branch `opencode/controllo-build-windows`, unito diretto su `main`
+- **Cosa e cambiato**: nuovo script `prova-luca/strumenti/controllo_build.ps1`. Apre il gioco esportato in una finestra vera, misura gli FPS di ogni pannello con `--print-fps --quit-after`, scatta la foto di ciascuno con `--pannello=... --screenshot=...` e scrive `riepilogo.md`. Si puo lanciare sulla build appena esportata o su una release scaricata; accetta soglie minime di fluidita (`-MinMedia`, `-MinMinimo`) e cartelle con spazi. Nessun file di gioco toccato: non cambia la versione.
+- **File/aree**: nuovo `prova-luca/strumenti/controllo_build.ps1`
+- **Test**: provato su Windows PowerShell 5.1 con la release v0.99 build-0044 (Radeon integrata, impostazioni grafiche predefinite): tutti i 9 pannelli misurati e fotografati, esito OK. Medie FPS: menu 49,4; gioca 49,9; deathmatch 54,7; zombie 57,1; coop 53,0; incursione 58,3; aiuto 52,2; opzioni 55,1; crediti 54,4. Provati anche i casi di errore: eseguibile mancante (codice 2), soglia non rispettata (codice 1), solo foto, solo FPS e percorsi con spazi.
+- **Da provare**: rilanciarlo su una build nuova quando serve, controllando `riepilogo.md` e le foto in `qa-windows`.
+- **Note/rischi**: e uno strumento di controllo, non una prova automatica del gioco. Gli errori di risorse non liberate all'uscita di Godot 4.8 restano ignorati apposta; gli altri `ERROR:`/`SCRIPT ERROR` vengono segnalati. `MODIFICHE.md` era ancora prenotato da Codex: la voce e stata aggiunta su indicazione di Nicholas senza toccare la prenotazione.
+
 ### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.101)
 - **Chi:** Claude di Nicholas (richiesta di Nicholas: "rifai anche quelle")
 - **PR/commit:** `claude/armi`, unito diretto su `main`
