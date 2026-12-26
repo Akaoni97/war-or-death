@@ -37,7 +37,15 @@ func _run() -> void:
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell); p.hp = b.units[p.unit_id].hp; p.rest(g.map.board)
 	g.scudi[3] = 0; g._show_side(true); g._select(0); g.rig.look(Vector3(10.5, 0, 8)); g.rig.dist = 20; for i in 60: await process_frame
 	ok("il corpo resta a terra", g.pieces[3].visible and uguali()); await move(cell(b.units[2].cell)); ok("anteprima: " + g.info.text, "DARDO" in g.info.text); await snap("medico")
-	await click(cell(b.units[2].cell)); await calm(); ok("dardo sul compagno col click", b.units[2].hp == 4 and b.units[0].dardi == 2 and uguali())
+	# Con due clic la camera centra il ferito, senza usare il dardo.
+	var ferito := cell(b.units[2].cell)
+	var prima: int = b.units[0].dardi
+	await click(ferito); await click(ferito)
+	await create_timer(0.35).timeout
+	ok("doppio clic centra senza curare", g.rig.goal.is_equal_approx(g.pieces[2].position + Vector3.UP * 0.45) and b.units[2].hp == 2 and b.units[0].dardi == prima)
+	g.rig.look(Vector3(10.5, 0, 8))
+	for i in 60: await process_frame
+	await click(cell(b.units[2].cell)); await create_timer(0.35).timeout; await calm(); ok("dardo sul compagno col click", b.units[2].hp == 4 and b.units[0].dardi == 2 and uguali())
 	await click(cell(b.units[3].cell)); await calm(); ok("rianimato col click", b.units[3].hp == 3 and g.pieces[3].visible and g.pieces[3].ring.visible and uguali())
 	g._select(1); await move(cell(Vector2i(12, 9))); ok("anteprima: " + g.info.text, "CERCA" in g.info.text); await click(cell(Vector2i(12, 9))); await calm(); ok("cassa aperta col click", b.units[1].mano.size() == 2 and not b.casse[Vector2i(12, 9)] and uguali())
 	for i in 40: await process_frame
