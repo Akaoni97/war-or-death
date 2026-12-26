@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.110 - 26/12/2026 - Fix FPS
+
+- Placche HUD dettagliate in cache: stesso disegno, meno lavoro ogni fotogramma.
+- Menu vivo fermo mentre una schermata lo copre.
+
 ## v0.109 - 26/12/2026 - L'albero delle difese
 
 - **DIFENDI O MUORI, albero di sblocco (U)**: ogni orda respinta vale un progetto, e i progetti aprono difese nuove.
