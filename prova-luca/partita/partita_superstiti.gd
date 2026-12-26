@@ -11,7 +11,7 @@ const DOVE := ["ALLA TESTA", "ALLE BRACCIA", "AL BUSTO", "ALLE GAMBE"]
 const PARATE := ["L'ELMETTO HA RETTO", "I GUANTI HANNO RETTO", "LA GIACCA HA RETTO", "GLI STIVALI HANNO RETTO"]
 const CEDUTO := ["ELMETTO ANDATO", "GUANTI ANDATI", "GIACCA ANDATA", "STIVALI ANDATI"]
 var vista: FinestreVista:          # la prepara la mappa, prima che cominci la partita
-	get: return (map as MappaSupermercato).vetrate
+	get: return map.vetrate if "vetrate" in map else null
 var zaino := ZainoZombie.new()
 var vetro_btn := Button.new()
 var scavalca_btn := Button.new()
@@ -20,7 +20,7 @@ var cosa := "colpi"            # cosa si passa al compagno
 
 
 func start(vs_cpu: bool) -> void:
-	super(vs_cpu); cosa = "colpi"; conti.merge({vetri = 0, trovate = 0}); vista.mostra(_tz())
+	super(vs_cpu); cosa = "colpi"; conti.merge({vetri = 0, trovate = 0}); if vista != null: vista.mostra(_tz())
 
 
 func _tz() -> TavolaZombie: return map.board as TavolaZombie
