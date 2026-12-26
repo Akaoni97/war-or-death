@@ -31,6 +31,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: se il quinto adesso vi sembra sensato giocando in due; se i morti che girano largo rendono le orde piu dure per voi
 - **Note/rischi**: le simulazioni usano giocatori finti, non persone. Online fra due PC veri NOT VERIFIED. Al Presidio il quinto fruga piu di prima, circa una volta ogni cinque turni, anche perche cerca bende quando sanguina
 
+### 2026-12-26 21:15 - Il Presidio sotto la pioggia (v0.132)
+- **Chi**: Claude, per Nicholas ("dettagli presidio, la voglio visivamente d'impatto").
+- **Cosa**: solo grafica e suono della pioggia. Asfalto bagnato con dieci luci che si specchiano (`MappaPresidio.SPECCHI`, `presidio.gdshader`), auto in fiamme sul ponte al posto del razzo, lampeggiante, fari, vapore, scintille, lampi e tuoni; filo spinato, pali, lampadine, linea elettrica, antenna, cartello dell'autostrada, coni, valigie, erba, edera, scritte. Niente occupa caselle.
+- **File**: nuovo `effetti/rilievi_presidio.gd` (cose ferme, restano anche con l'Atmosfera spenta); `effetti/ambiente_presidio.gd` (cose che si muovono); `mappe/mappa_presidio.gd` e `presidio.gdshader`; una riga in `audio/audio_gioco.gd`; foto del menu.
+- **Per chi ci rimette mano**: l'asfalto fa il conto dei riflessi solo dove c'e acqua, e i rilievi non fanno ombra: cosi pesa circa come il Supermercato (313 contro 301 millesimi a fotogramma sul computer delle prove, senza scheda video). `LUCI` si allunga solo in fondo: l'atmosfera usa i numeri.
+- **Provato**: tutte le prove, foto in partita in cinque punti della mappa. **Non provato**: FPS sul PC di Nicholas, partita intera a mano, il suono della pioggia ascoltato in partita.
+
 ### 2026-12-26 21:11 - Ferri di serie per operatore (v0.131)
 - **Chi**: Claude, per Luca.
 - **Cosa**: ascia di serie a Pesante e Assalto, piede di porco a Guastatore ed Esploratore, coltello agli altri. Col piede di porco porte a chiave e barricate costano 1 azione invece di 2. Vale in DeathMatch, Incursione e zombie, da soli, in due e online, avversari compresi. Estrazione esclusa. La scelta dell'ascia prima della partita non c'e piu: la schermata della squadra dice chi ha cosa.

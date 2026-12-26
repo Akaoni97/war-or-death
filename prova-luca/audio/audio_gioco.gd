@@ -222,8 +222,8 @@ func ambiente_avvia() -> void:
 	_ambiente_attivo = true
 	_ambiente_db = -12.0 if mappa == "magazzino" else -9.0
 	_loop_su(_ambiente, "ambiente_magazzino" if mappa == "magazzino" else "amb_vento_monte" if mappa == "trincee" else "amb_ospedale" if mappa == "ospedale" else "amb_avamposto" if mappa in ["avamposto", "presidio"] else "ambiente_citta_notte", _ambiente_db)
-	_pioggia_db = -13.0 if mappa == "magazzino" else -15.0 if mappa == "ospedale" else -11.0   # all'ospedale piove solo nel cortile
-	if mappa not in ["favela", "trincee", "avamposto", "presidio"]: _loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
+	_pioggia_db = -13.0 if mappa == "magazzino" else -15.0 if mappa in ["ospedale", "presidio"] else -11.0   # all'ospedale piove solo nel cortile
+	if mappa not in ["favela", "trincee", "avamposto"]: _loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
 	if mappa in ["magazzino", "ospedale"]:
 		_loop_su(_neon, "amb_neon", -16.0)
 	_prossimo_evento = randf_range(16.0, 34.0)

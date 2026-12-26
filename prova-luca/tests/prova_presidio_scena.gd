@@ -28,6 +28,7 @@ func _run() -> void:
 	ok("al Presidio con le sue regole", g.map is MappaPresidio and b is BattagliaPresidio and g.cpu is CpuOndate and get_nodes_in_group("atmosfera").any(func(n: Node) -> bool: return n is AmbientePresidio))
 	ok("i suoni sono i suoi", not root.has_node("AudioGioco") or root.get_node("AudioGioco").mappa == "presidio")
 	_luci()
+	_atmosfera()
 	ok("finestre e vetri ci sono", g.map.vetrate != null and not g.map.finestre.is_empty())
 	await _fermo(); var u: Unit = b.living(0)[0]; u.cell = Vector2i(13, 2); g.pieces[u.id].cell = u.cell; g.pieces[u.id].position = Mappa.at(u.cell); u.ap = 2
 	var ev: Array = b.apply({type = "move", unit = u.id, to = Vector2i(15, 2)}); ok("dal tetto si cammina sulla passerella", not ev.is_empty() and u.cell == Vector2i(15, 2)); await g._play(ev)
@@ -52,6 +53,17 @@ func _luci() -> void:
 			if l.visible and l.light_energy > 0.0 and l.global_position.distance_to(l.global_position.clamp(s.position, s.end)) < l.omni_range: q += 1
 		if q > 8 and s.end.y > 0.05: troppe.append([n.name, q])
 	ok("nessun pezzo della mappa prende piu di 8 lampade %s" % [troppe.slice(0, 4)], troppe.is_empty())
+
+
+## La notte di pioggia: si specchiano le luci, l'incendio non tocca nessuno, e spenta l'Atmosfera restano solo le cose ferme.
+func _atmosfera() -> void:
+	var a: AmbientePresidio = get_nodes_in_group("atmosfera").filter(func(n: Node) -> bool: return n is AmbientePresidio)[0]
+	ok("l'asfalto ha le sue dieci luci da specchiare", MappaPresidio.SPECCHI.size() == 10 and g.map.floor_mat.get_shader_parameter("specchi").size() == 10 and g.map.floor_mat.get_shader_parameter("specchi_tinta").size() == 10)
+	ok("l'auto che brucia sta su una casella chiusa", g.battle.board.is_crate(Vector2i(int(AmbientePresidio.ROGO.x), int(AmbientePresidio.ROGO.z))))
+	var luna: float = a._luna_forza; a.lampo(); a._process(0.2); var forte: float = a._luna.light_energy; for i in 40: a._process(0.1)
+	ok("il lampo schiarisce e poi torna tutto com'era", forte > luna * 1.5 and is_equal_approx(a._luna.light_energy, luna))
+	var prima := Ambiente.attiva; a.lampo(); a._process(0.2); Ambiente.attiva = false; a.aggiorna(); ok("Atmosfera spenta: niente pioggia, la luna e quella di sempre, i dettagli restano", not a.visible and is_equal_approx(a._luna.light_energy, luna) and g.map.has_node("RilieviPresidio"))
+	Ambiente.attiva = prima; a.aggiorna()
 
 
 func _menu() -> void:

@@ -10,6 +10,13 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **I morti non fanno più la fila**: se altri morti tappano la strada, girano largo.
 - Online serve la stessa versione su tutti e due i PC.
 
+## v0.132 - 26/12/2026 - Il Presidio sotto la pioggia
+
+- **Il Presidio adesso è una notte di pioggia**: asfalto bagnato, pozzanghere che specchiano le luci, lampi e tuoni lontani.
+- **Sul ponte brucia un'auto**, e la vedi da tutta la mappa. Lampeggiante blu sul furgone, fari accesi, vapore dai tombini, un cavo strappato che scintilla.
+- **La collina è una fortezza**: filo spinato, pali appuntiti, lampadine sul campo, antenna radio.
+- Solo da vedere: ripari, regole e numeri sono gli stessi. Se il PC fatica, spegni **Atmosfera** nelle opzioni.
+
 ## v0.131 - 26/12/2026 - Ognuno col suo ferro
 
 - **Pesante e Assalto** cominciano con l'**ascia** al posto del coltello: fa più male e spacca i mobili di legno (K).
