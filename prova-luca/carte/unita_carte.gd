@@ -29,6 +29,9 @@ var comandato := false        # ha gia dato il suo ordine in questo turno (Coman
 var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
 var altra := ""               # l'arma sulla schiena, trovata in una cassa o lasciata per quella (BattagliaArmi); vuoto = ne ha una sola
 var scambiato := false        # ha gia cambiato arma in questo turno
+var caricatore := 0           # colpi per i suoi fucili (BattagliaMunizioni)
+var pistola := ""             # quella nella fondina; vuoto = quella di servizio (Munizioni)
+var in_pugno := false         # ha in mano quella invece del fucile
 
 
 func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> void:
@@ -37,7 +40,11 @@ func _init(unit_id: int, unit_team: int, unit_role: Role, start: Vector2i) -> vo
 
 
 ## Finche ha colpi dell'arma speciale spara con quella.
-func imbracciata() -> Dictionary: return _arma if arma < 1 else Armeria.speciale(armamento, role)
+func imbracciata() -> Dictionary:
+	if arma > 0: return Armeria.speciale(armamento, role)
+	return Munizioni.pistola(pistola) if in_pugno else _arma
+
+func arma_nome() -> String: return Munizioni.modello(pistola) if in_pugno else super()
 
 
 func start_turn() -> void:

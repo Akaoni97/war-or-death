@@ -1,4 +1,4 @@
-extends "res://partita/partita_armi.gd"
+extends "res://partita/partita_munizioni.gd"
 ## IL GIOCO, coi punti strategici (idea di Luca, 25/12/2026). Regole: carte/battaglia_punti.gd, dove stanno: carte/punti.gd.
 ## Qui si vede: il colore e il simbolo di ogni genere di cassa, le cassette del pronto soccorso, il nascondiglio quando qualcuno gli passa accanto.
 
@@ -95,10 +95,10 @@ func _spiega_punto(b: BattagliaPunti, c: Vector2i) -> void:
 	if g == "" or b.vuote_note[viewer].has(c) or (b.sparsi.has(c) and not b.noto(viewer, c)): return
 	if b.incendi.any(func(i: Dictionary) -> bool: return c in i.o.celle): info.text += "   ·   " + Punti.VOCI[g].nome; return   # prima il pericolo
 	var a := _azione(c); var t := "%s: %s" % [Punti.VOCI[g].nome, Punti.VOCI[g].dentro]
-	if a.get("type", "") == "search": t = "CERCA, 1 azione   ·   " + t
+	if a.get("type", "") == "search": t = "CERCA, 1 azione   ·   " + t + ("   ·   mano piena: solo i colpi" if _solo_per_i_colpi(u, c) and not b.sparsi.has(c) else "")
 	elif not a.is_empty(): return
-	elif b.sparsi.has(c) and not b.serve(u, c): t += "   ·   " + ("%s sta bene, non serve" % NAMES[u.role] if g == Punti.BENDE else "ha già due armi")
-	elif g != Punti.ARMERIA and not b.sparsi.has(c) and u.mano.size() >= Carte.MANO_MASSIMA: t += "   ·   mano piena: gioca una carta"
+	elif b.sparsi.has(c) and not b.serve(u, c): t += "   ·   " + ("%s sta bene, non serve" % NAMES[u.role] if g == Punti.BENDE else "ha già la pistola d'oro")
+	elif g != Punti.ARMERIA and not b.sparsi.has(c) and u.mano.size() >= Carte.MANO_MASSIMA: t += "   ·   mano piena: %s" % ("solo i colpi, vai accanto" if _solo_per_i_colpi(u, c) else "gioca una carta")
 	else: t += "   ·   vai accanto"
 	var tav := map.board as TavolaCarte; info.text = t + ("   " + _riparo(tav.rompibili[c]) if tav.rompibili.has(c) else "")
 

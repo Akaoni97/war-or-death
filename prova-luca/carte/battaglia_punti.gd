@@ -1,5 +1,5 @@
 class_name BattagliaPunti
-extends BattagliaArmi
+extends BattagliaMunizioni
 ## I punti strategici (idea di Luca, 25/12/2026), sopra a tutte le altre regole. Dove stanno e cosa danno: Punti.
 ## Alcune casse della mappa hanno un genere e danno sempre quella roba. Fuori dalle casse ci sono le cassette del PRONTO SOCCORSO e un nascondiglio per parte.
 ## Senza punti (la tabella vuota) non cambia niente, nemmeno i dadi. Tutto si apre con l'azione di sempre: {type = "search", unit, to}, 1 azione, una volta sola.
@@ -42,8 +42,8 @@ func casse_vicine(u: UnitaCarte) -> Array[Vector2i]:
 func _ci_arriva(u: UnitaCarte, c: Vector2i) -> bool: return (c == u.cell or _accanto(u.cell, c)) and not units.any(func(x: Unit) -> bool: return x != u and x.is_alive() and x.cell == c)
 
 
-## Le bende a chi sta bene non servono; nel nascondiglio c'e un'arma, e se ne portano due al massimo.
-func serve(u: UnitaCarte, c: Vector2i) -> bool: return (u.hp < u.max_hp or u.sangue > 0) if sparsi.get(c, "") == Punti.BENDE else u.altra == "" and Armeria.puo(u.role, Punti.ORO)
+## Le bende a chi sta bene non servono; nel nascondiglio c'e una pistola: a chi ha gia quella non serve.
+func serve(u: UnitaCarte, c: Vector2i) -> bool: return (u.hp < u.max_hp or u.sangue > 0) if sparsi.get(c, "") == Punti.BENDE else u.pistola != Punti.ORO and Armeria.puo(u.role, Punti.ORO) and (ha_fucile(u) or u.altra == "")
 
 
 ## Nell'armeria niente pistole.
@@ -70,6 +70,11 @@ func _dentro(u: UnitaCarte, to: Vector2i) -> Array[Dictionary]:
 			var v := lunghe_per(u)
 			return _in_mano(u, Punti.ATTACCO[_dado_p.randi_range(0, Punti.ATTACCO.size() - 1)]) if v.is_empty() else _da_arma(u, v[_dado_p.randi_range(0, v.size() - 1)], to)
 	return super(u, to)
+
+
+## L'armeria: a mano piena un'arma ci sta lo stesso.
+func _ci_sta_lo_stesso(u: UnitaCarte, to: Vector2i) -> bool: return genere(to) == Punti.ARMERIA and not lunghe_per(u).is_empty()
+func quanti_colpi(to: Vector2i) -> int: return Munizioni.RICCA if genere(to) == Punti.ARMERIA else super(to)
 
 
 func _in_mano(u: UnitaCarte, id: int) -> Array[Dictionary]:

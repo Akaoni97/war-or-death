@@ -31,6 +31,12 @@ func _parti(b: BattagliaTattica) -> void:
 	b.board = vera
 
 
+## Chi difende tiene il posto solo finche aspetta: a porta aperta, o quando tocca a lui aprirla, avanza come gli altri. Se no due manche su tre finivano a tempo.
+func _turno(b: BattagliaTattica) -> void:
+	if _c("difende", 0.0) > 0 and (_ora(b) or not _in(b).porta_nota[team]): carattere = carattere.duplicate(); carattere.difende = 0.0; _posti.clear()
+	super(b)
+
+
 static func _aperta(b: Battle) -> TavolaCarte: var t := TavolaCarte.da(b.board); t._walls.erase(t._edge(MappaIncursione.PORTA[0], MappaIncursione.PORTA[1])); return t
 
 

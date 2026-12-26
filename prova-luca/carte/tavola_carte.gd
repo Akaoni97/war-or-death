@@ -10,12 +10,14 @@ var spenti: Dictionary[int, bool] = {}     # quadri staccati: posto nella lista 
 var fisica := false                        # contano i materiali: la accende BattagliaFisica
 var _senza_luce: Dictionary[Vector2i, bool] = {}   # caselle delle zone spente
 var _sguardo := false                      # si cerca una linea di vista: i vetri la lasciano passare
+var porte: Dictionary[Vector3i, Dictionary] = {}   # bordo -> {a, b, tipo, stato} (Porte). Chiusa, sta anche in _walls
 var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della stessa barricata, come coppie di caselle
 
 
 static func da(b: Board) -> TavolaCarte:
 	var t := TavolaCarte.new(b.size); t._crates = b._crates.duplicate(); t._walls = b._walls.duplicate(); t.barili = b.barili.duplicate(); t.quadri = b.quadri; t.quote = b.quote; t.ponti = b.ponti; t.muri_su = b.muri_su; t._salti = b._salti.duplicate(); t.feritoie = b.feritoie.duplicate(); t.cose = b.cose.duplicate(); t.suolo = b.suolo; t.pioggia = b.pioggia; t.finestre = b.finestre.duplicate()
 	for c in b.rompibili: if b.rompibili[c].celle[0] == c: var o: Dictionary = b.rompibili[c].duplicate(); for q: Vector2i in o.celle: t.rompibili[q] = o
+	if b is TavolaCarte: t.porte = b.porte.duplicate(true)
 	for k in b.corsie:
 		var o := b.corsie[k]
 		if k == t._edge(o.bordi[0][0], o.bordi[0][1]): var mia := o.duplicate(); for q: Array in o.bordi: t.corsie[t._edge(q[0], q[1])] = mia
@@ -148,18 +150,42 @@ func finestra(a: Vector2i, b: Vector2i) -> int: return finestre.get(_edge(a, b),
 func has_wall(a: Vector2i, b: Vector2i) -> bool:
 	var k := _edge(a, b)
 	if not _walls.has(k): return false
-	return finestre.is_empty() or not _attraverso(k)
+	return (finestre.is_empty() and porte.is_empty()) or not _attraverso(k)
 
 
 ## Quello che si sta cercando adesso passa da quel vetro?
-func _attraverso(k: Vector3i) -> bool: return (_sguardo or _mani) and finestre.has(k) and not barricate.has(k) and not (_mani and not Finestre.aperta(finestre[k]))
+func _attraverso(k: Vector3i) -> bool: return _vetrata(k) and _sguardo and not _mani or (_sguardo or _mani) and finestre.has(k) and not barricate.has(k) and not (_mani and not Finestre.aperta(finestre[k]))
 
 
 ## Anche un colpo che va oltre il bersaglio (Traiettoria), e sulle mappe con le quote.
 func _passa(a: Vector2i, b: Vector2i, h: int, den: int) -> bool:
 	if super(a, b, h, den): return true
-	if finestre.is_empty(): return false
-	var k := _edge(a, b); return finestre.has(k) and not barricate.has(k) and not (_mani and not Finestre.aperta(finestre[k])) and h >= maxi(quota(a), quota(b)) * den
+	if finestre.is_empty() and porte.is_empty(): return false
+	var k := _edge(a, b)
+	if _vetrata(k): return not _mani and h >= maxi(quota(a), quota(b)) * den
+	return finestre.has(k) and not barricate.has(k) and not (_mani and not Finestre.aperta(finestre[k])) and h >= maxi(quota(a), quota(b)) * den
+
+
+# --- porte (Porte): chiusa e un muro, aperta non c'e. Dall'oblo e dal vetro si guarda e si spara.
+
+func metti_porta(a: Vector2i, b: Vector2i, tipo: Porte.Tipo, stato: Porte.Stato) -> void:
+	var k := _edge(a, b); porte[k] = {a = a, b = b, tipo = tipo, stato = stato}
+	if Porte.chiusa(stato): _walls[k] = true
+	else: _walls.erase(k)
+
+
+## Vuoto se tra le due caselle non c'e una porta chiusa.
+func porta_chiusa(a: Vector2i, b: Vector2i) -> Dictionary:
+	if porte.is_empty() or (a - b).length_squared() != 1: return {}
+	var p: Dictionary = porte.get(_edge(a, b), {}); return p if not p.is_empty() and Porte.chiusa(p.stato) else {}
+
+
+func apri_porta(a: Vector2i, b: Vector2i, stato: Porte.Stato) -> void:
+	var k := _edge(a, b); porte[k].stato = stato
+	if not barricate.has(k): _walls.erase(k)
+
+
+func _vetrata(k: Vector3i) -> bool: return porte.has(k) and Porte.chiusa(porte[k].stato) and Porte.trasparente(porte[k].tipo)
 
 
 ## I due lati di un bordo.
@@ -181,7 +207,7 @@ func finestre_tra(from: Vector2i, to: Vector2i) -> Array[Vector3i]:
 			for i in s.size() - 1:
 				var k := _edge(s[i], s[i + 1])
 				if finestre.has(k): vetri.append(k)
-				elif _walls.has(k): libera_ = false
+				elif _walls.has(k) and not _vetrata(k): libera_ = false
 			if libera_ and (not trovata or vetri.size() < meglio.size()): meglio = vetri; trovata = true
 		out.append_array(meglio); var n: Vector2i = strade[0][-1]; fatti += (n - c).abs(); c = n
 	return out

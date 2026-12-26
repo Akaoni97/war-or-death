@@ -19,7 +19,7 @@ const RIQUADRI := {muro = Vector2(0, 0), legno = Vector2(1, 0), metallo = Vector
 const FATTO_DI := {p_cassa_m = "legno", p_scrivania_m = "legno", p_frutta_m = "legno", p_pallet_m = "sacco", p_sacchi_m = "sacco", p_jersey_m = "muro",
 	p_cubicolo_m = "legno", p_ribaltata_m = "legno", p_bancone_m = "legno", p_banconeA_m = "legno", p_tavolo_m = "legno", p_libreria_m = "legno", p_scatoloni_m = "legno", p_divano_m = "sacco", p_vaso_m = "muro", p_pilastro_m = "muro", p_scale_m = "muro", p_macerie_m = "muro",
 	p_bancarella_m = "legno", p_mattoni_m = "muro", p_gomme_m = "sacco",
-	p_munizioni_m = "legno", p_carretto_m = "legno", p_tronco_m = "legno", p_albero_m = "legno", p_masso_m = "muro",
+	p_munizioni_m = "legno", p_carretto_m = "legno", p_tronco_m = "legno", p_tavola_m = "legno", p_officina_m = "legno", p_cassapanca_m = "legno", p_letto_legno_m = "legno", p_albero_spoglio_m = "legno", p_fieno_m = "sacco", p_spaventapasseri_m = "sacco", p_albero_m = "legno", p_masso_m = "muro",
 	p_letto_m = "sacco", p_letto_giu_m = "sacco", p_tenda_m = "sacco", p_banco_farmacia_m = "legno", p_accettazione_m = "legno"}   # il resto e metallo
 const FORI := 320             # segni sulle superfici: oltre, il piu vecchio lascia il posto
 const SCAVI := 6              # buchi veri per cassa

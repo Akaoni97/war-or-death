@@ -23,7 +23,7 @@ signal snapshot_ricevuto(snapshot: Dictionary)
 signal desync(seq: int)
 
 const PORTA := 27815
-const PROTOCOLLO := 13   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80). 8: le armi nelle casse (v0.83). 9: primo turno corto e carte di chi comincia (v0.87). 10: punti strategici (v0.89). 11: vetri, ferri, torretta e adrenalina (v0.92). 12: tenuto per il mana di Morpheus. 13: tiro variabile (v0.98)
+const PROTOCOLLO := 16   # 2: con le squadre viaggiano anche le armi (v0.72). 3: colpi veri e onda d'urto (v0.73). 4: crolli (v0.77). 5: fuoco, acqua e corrente (v0.78). 6: cane e lanciagranate (v0.79). 7: chi sparisce e chi da ordini (v0.80). 8: le armi nelle casse (v0.83). 9: primo turno corto e carte di chi comincia (v0.87). 10: punti strategici (v0.89). 11: vetri, ferri, torretta e adrenalina (v0.92). 12: tenuto per il mana di Morpheus. 13: tiro variabile (v0.98). 14: tenuto per il mana di Morpheus. 15: colpi contati (v0.103). 16: armi di serie per tutti e due nel DeathMatch e numeri di quattro armi
 const ALFABETO := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 ## Relay stanze attivo su Render (deploy Nicholas 25/12/2026, gratis):
 ## codice stanza 6 caratteri, niente port forwarding. Vuoto = disattivato.

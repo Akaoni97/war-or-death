@@ -38,6 +38,7 @@ var _online_crea := true
 var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
 
 func _ready() -> void:
+	Sviluppatori.carica()
 	_ag().ambiente_ferma()
 	_build_ui()
 	Musica.in_menu()
@@ -55,9 +56,11 @@ func _ready() -> void:
 				"deathmatch": _show_deathmatch()
 				"incursione": _show_incursione()
 				"zombie": _show_zombie()
+				"difendi": _show_difendi()
 				"coop": _show_coop()
 				"aiuto": _show_help()
 				"opzioni": _show_options()
+				"sviluppatori": _show_sviluppatori()
 				"crediti": _show_credits()
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
@@ -120,6 +123,7 @@ func _build_ui() -> void:
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
 	radio.aggiungi("Crediti", "Chi ha fatto il gioco", _show_credits)
+	radio.aggiungi("Sviluppatori", "Le cose in prova, ON e OFF", _show_sviluppatori)
 	radio.aggiungi("Esci", "Si torna a casa", func() -> void: get_tree().quit())
 	placche = radio.placche
 	radio.sintonizzata.connect(vivo.scene.chiedi); radio.segui(vivo.scene.scena)
@@ -165,9 +169,10 @@ func _build_ui() -> void:
 	avversario.indietro.connect(func() -> void: _torna_incursione() if _modo_partenza == "incursione" else selezione.apri(selezione._modo.text))
 	ui.add_child(squadra)
 	squadra.pronta.connect(_parti)
-	squadra.indietro.connect(func() -> void: if _modo_partenza != "zombie": selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(_titolo_partenza()))
+	squadra.indietro.connect(func() -> void: if _modo_partenza not in ["zombie", "difendi"]: selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(_titolo_partenza()))
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza == "zombie": radio.visible = true; _show_zombie())
+	squadra.indietro.connect(func() -> void: if _modo_partenza == "difendi": radio.visible = true; _show_difendi())
 	stanza.avvia_richiesta.connect(_avvia_online)
 	stanza.chiusa.connect(func() -> void: first_btn.grab_focus())
 	var rete := get_node_or_null("/root/ReteOnline")
@@ -199,7 +204,7 @@ func _layout() -> void:
 	panel.size = Vector2(vp.x - radio_w - 88.0 * k, vp.y - 150 * k)
 
 func _open_panel(t: String, tema := "coop", sottotitolo := "") -> void:
-	banda.imposta(tema)
+	banda.imposta(tema); banda.visible = tema != "sviluppatori"
 	_accento = banda.colore("accento")
 	panel.add_theme_stylebox_override("panel", _style(banda.colore("fondo"), banda.colore("bordo"), 3))
 	panel_title.add_theme_color_override("font_color", banda.colore("titolo"))
@@ -233,6 +238,7 @@ func _show_gioca() -> void:
 	_open_panel("GIOCA", "gioca", "Scegli la modalita")
 	_button("DeathMatch", panel_body, _show_deathmatch)
 	_button("Sopravvivenza zombie", panel_body, _show_zombie)
+	_button("Difendi o Muori", panel_body, _show_difendi)
 	_button("Cooperativa", panel_body, _show_coop)
 	_button("Incursione", panel_body, _show_incursione)
 
@@ -276,6 +282,15 @@ func _show_zombie() -> void:
 	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; _apri_squadra("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
 
 
+## Difendi o Muori (Nicholas, 26/12/2026): tower defense all'Avamposto.
+func _show_difendi() -> void:
+	_ritorno_gioca = true
+	_open_panel("DIFENDI O MUORI", "difendi", "Avamposto  ·  dieci orde  ·  un generatore da tenere vivo")
+	_body_text("Di giorno costruite le difese con rottami ed energia, dove volete. Poi PRONTI: viene notte e i morti entrano dalle brecce.")
+	_body_text("Barricate, sacchi, filo spinato e mine coi rottami; torretta, faro e recinzione elettrica con l'energia del generatore, che i ripetitori portano lontano. I morti rompono tutto. Se il generatore cade, l'avamposto cade.")
+	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "difendi"; panel.visible = false; radio.visible = false; _apri_squadra("DIFENDI O MUORI  ·  Avamposto", false))
+
+
 func _show_coop() -> void:
 	_ritorno_gioca = true
 	_open_panel("COOPERATIVA", "coop", "In due, stessa squadra  ·  locale o online col codice")
@@ -316,7 +331,8 @@ func _show_help() -> void:
 	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
 	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
 	_body_text("DA SBLOCCARE: le armi di serie ci sono da subito, le altre si aprono vincendo contro il computer, anche in cooperativa. In %d vittorie le hai tutte. Quelle col lucchetto le puoi già provare nell'ARMERIA, e il nemico usa solo quelle che hai aperto tu." % Carriera.ARMI.size())
-	_body_text("ARMI NELLE CASSE: quelle che hai sbloccato si trovano anche in partita, circa una cassa armi ogni %d. Chi la trova la impugna subito e la sua gli resta addosso: N le scambia, gratis, una volta a turno. Due armi a testa, non di più. Le trova anche il nemico." % roundi(100.0 / BattagliaArmi.TROVA))
+	_body_text("ARMI NELLE CASSE: quelle che hai sbloccato si trovano anche in partita, circa una cassa armi ogni %d. Chi la trova la impugna subito e la sua gli resta sulla schiena: N le scambia, gratis, una volta a turno. Due fucili a testa, non di più: una pistola trovata va nella fondina. Le trova anche il nemico." % roundi(100.0 / BattagliaArmi.TROVA))
+	_body_text("COLPI CONTATI: la pistola non finisce mai, il fucile sì. In DeathMatch si comincia col fucile e %d colpi, gli altri stanno nelle casse armi. Contro gli zombie si comincia con la pistola, e ogni arma trovata ha da 4 a 6 colpi. I proiettili sopra ogni operatore dicono quanti ne restano. N, o un clic sulla targa delle armi, tira fuori la pistola: gratis." % Munizioni.FUCILE)
 	_body_text("PUNTI STRATEGICI: ogni mappa ha le sue casse sempre allo stesso posto, coi simboli anche sulla pianta. INFERMERIA verde: un Kit. ARMERIA arancione: un'arma lunga. VESTIARIO azzurro: Giubbotto o Piastra. Le cassette del PRONTO SOCCORSO sparse in giro ridanno %d vita e fermano il sangue. E da qualche parte qualcuno ha nascosto una pistola d'oro: la vede solo chi ci passa accanto." % Punti.BENDE_VITA)
 	_body_text("Le coperture riducono il danno: di quanto, dipende dall'arma. Vedi solo cio che vede la tua squadra: il resto e nebbia di guerra.")
 	_body_text("VISTA: un soldato vede solo davanti, nella direzione in cui ha camminato, piu chi gli e addosso. Il ventaglio a terra mostra dove guarda. GUARDATI ATTORNO (V, 1 azione) gli fa vedere tutto intorno finche resta li. Se ti sparano dal buio, un ? segna da dove.")
@@ -340,6 +356,13 @@ func _show_help() -> void:
 	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
+
+## Le cose in prova (sviluppatori.gd): finestra semplice, senza disegno proprio.
+func _show_sviluppatori() -> void:
+	_ritorno_gioca = false
+	_open_panel("SVILUPPATORI", "sviluppatori", "Le cose in prova di Luca e Nicholas. Si accendono e si spengono qui")
+	panel_body.add_child(Sviluppatori.new())
+
 
 func _show_options() -> void:
 	_ritorno_gioca = false
@@ -427,6 +450,10 @@ func _parti() -> void:
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()
 		Musica.vai_zombie()
+	elif _modo_partenza == "difendi":
+		var rete := get_node_or_null("/root/ReteOnline")
+		if rete != null: rete.chiudi()
+		Musica.vai_difendi()
 	elif _modo_partenza == "incursione":
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()

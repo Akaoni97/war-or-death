@@ -21,15 +21,25 @@ Il gioco vive nella cartella `gioco\` accanto al launcher.
 Niente installazione, niente admin, niente registro di sistema:
 per disinstallare tutto, cancella la cartella.
 
-## Immagine interattiva (22/12/2026)
+## Radio da campo (concept A, 26/12/2026)
 
-Arte approvata da Nicholas a tutto schermo (`assets/launcher-interattivo.jpg`,
-immagine intera senza ritagli): le placche **GIOCA** e **AGGIORNA ORA**
-disegnate sono i pulsanti veri (zone cliccabili invisibili sopra, luce
-calda al passaggio del mouse, placca spenta quando disabilitata).
-Versioni, stato e note della build sono testi veri nel pannello note
-disegnato; la barra di progresso vera copre i numeri finti dell'immagine.
-Finestra con aspect `keep`: le zone restano allineate a ogni dimensione.
+Radio gigante disegnata in codice: corpo oliva/gunmetal, viti, griglia
+altoparlante, display frequenza vero (cambia con lo stato), finestra
+scena squadra, placche **GIOCA** e **AGGIORNA ORA** cliccabili con luce
+calda al passaggio, pannello **NOVITA** con stato e note veri, versioni
+e barra di progresso veri, manopole, LED e cavo a spirale.
+
+## Aggiornamenti delta (26/12/2026)
+
+La build e' divisa in componenti con hash SHA-256 in `versione.json`:
+`WarOrDeath.exe`, `WarOrDeath.pck` (base codice/scene, pochi MB),
+`WarOrDeath-audio.pck`, `WarOrDeath-modelli.pck`,
+`WarOrDeath-texture.pck`. Il launcher confronta gli hash locali e
+scarica **solo i componenti cambiati**: una build di solo codice pesa
+pochi MB invece di tutto il gioco. Ogni pezzo scaricato viene verificato
+(hash) prima dell'installazione con backup; se qualcosa non torna si
+ripiega sullo zip completo `WarOrDeath-windows.zip`. Nel gioco
+l'autoload `Pacchi` carica i pacchi accanto all'exe all'avvio.
 
 ## Come funziona
 
@@ -56,16 +66,16 @@ zip del launcher. Le note vengono dalla prima voce di
 
 A mano, se serve: **Actions** -> **Pubblica build** -> **Run workflow**.
 
-Se cambia il launcher stesso, il suo zip nuovo va caricato a mano
-nell'ultima release: le build successive lo copiano da li'.
+Anche il launcher si esporta da solo in ogni release
+(`war-or-death-launcher-windows.zip`): chi ha il launcher vecchio lo
+scarica una volta dalla release, poi gli aggiornamenti del gioco sono
+delta come sopra.
 
 ## Sviluppo
 
 Progetto Godot 4.8 in questa cartella (`launcher/`), renderer
 Compatibility, finestra 1280x720. Logica pura in
-`scripts/aggiornamento.gd`, UI premium in `scripts/launcher.gd`
-(sfondo vivo disegnato in codice: diorama notturno blu/arancione,
-lampioni, polvere alla deriva).
+`scripts/aggiornamento.gd`, UI premium in `scripts/launcher.gd` (radio da campo disegnata in codice).
 
 Verifica headless:
 

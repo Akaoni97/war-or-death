@@ -24,8 +24,10 @@ func passi_dei_morti(mete: Array[Vector2i]) -> Dictionary[Vector2i, int]:
 				if not is_walkable(n): continue
 				var k := _edge(c, n); var v := giro + 1
 				if _walls.has(k):
-					if not finestre.has(k) or barricate.has(k): continue
-					v += Finestre.PESO[finestre[k]]
+					if barricate.has(k): continue
+					if finestre.has(k): v += Finestre.PESO[finestre[k]]
+					elif porte.has(k): v += Porte.PESO[porte[k].stato]
+					else: continue
 				if out.get(n, 9999) <= v: continue
 				out[n] = v; ultimo = maxi(ultimo, v)
 				if not file.has(v): file[v] = []

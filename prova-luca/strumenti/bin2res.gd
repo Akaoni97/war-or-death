@@ -34,6 +34,6 @@ func _init() -> void:
 			var g := b.slice(fine + m * 4).to_float32_array(); var gi := PackedVector3Array()
 			for i in g.size() / 3: gi.append(Vector3(g[i*3], g[i*3+1], g[i*3+2]))
 			mesh.set_meta("punti" if arma else "giunti", gi)
-		ResourceSaver.save(mesh, ("res://operatori/armi/" if arma else "res://mappe/modelli/" if f.begins_with("p_") or f.begins_with("r_") else "res://operatori/modelli/") + f.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
+		ResourceSaver.save(mesh, ("res://operatori/armi/" if arma else "res://mappe/modelli/" if f.begins_with("p_") or f.begins_with("r_") or f.begins_with("d_") else "res://operatori/modelli/") + f.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
 		print(f, " tri ", m / 3, " versioni leggere ", lods)
 	quit()

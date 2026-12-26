@@ -101,6 +101,10 @@ func _computer() -> void:
 		while not b.is_over and k < 2500: k += 1; var ev := b.apply(ai[b.current_team].choose(b)); vuote += int(ev.is_empty()); if ev.is_empty(): break
 		fine += int(b.is_over); aperte += int(not b.porta_chiusa())
 	ok("sei manche tra computer: finite %d, porta aperta in %d, mosse rifiutate %d" % [fine, aperte, vuote], fine == 6 and aperte == 6 and vuote == 0)
+	# chi difende aspetta al suo posto, ma quando e ora avanza
+	for id: String in ["gis", "delta"]:
+		seed(5); var q := pronta(); var d := CpuIncursione.new(q.current_team, Array(m.pattuglia[q.current_team], TYPE_VECTOR2I, "", null), id); d.choose(q); var prima: bool = not d._posti.is_empty() and d._c("difende", 0.0) > 0
+		q.round_number = d.quando; d.choose(q); ok(id + ": tiene il posto finche aspetta, poi avanza", prima and d._posti.is_empty() and d._c("difende", 0.0) == 0.0 and Avversari.voce(id).carattere.difende > 0)
 	# non sa quello che non ha visto
 	seed(3); var b := pronta({0: QUA}); b.apply({type = "porta", unit = 0, to = LA, modo = "piano"}); b.apply({type = "end_turn"}); var c := CpuIncursione.new(1, Array(m.pattuglia[1], TYPE_VECTOR2I, "", null), "spetsnaz"); c._parti(b); c.quando = 0; c.modo = Incursione.CALCIO
 	ok("aperta alle sue spalle: per il computer e ancora chiusa", b.porta_nota[1] and c._fumo(b).is_empty() and c._porta(b).get("type", "") in ["move", "porta"])

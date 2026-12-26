@@ -40,7 +40,7 @@ const ARMI := {
 		raffica = [2, 0.12], grosso = 1.0, ferita = "carabina", gesto = "medico", suono = "medico", dice = "La carabina del Medico: corta, sincera, fa tutto."},
 	calabrone = {nome = "CALABRONE", classe = Classe.MITRA, chi = [A, M, E, K, O, D], gittata = 6, passo = 1, mira = 70, danno = 2, coperto = 1, muta = false,
 		raffica = [5, 0.095], grosso = 0.9, ferita = "leggera", gesto = "caricatore", suono = "calabrone", dice = "Lamiera e molle: pesa poco e corre con te."},
-	locusta = {nome = "LOCUSTA", classe = Classe.MITRA, chi = [A, G, K, O], gittata = 4, passo = 0, mira = 95, danno = 2, coperto = 1, muta = false,
+	locusta = {nome = "LOCUSTA", classe = Classe.MITRA, chi = [A, G, K, O], gittata = 5, passo = 0, mira = 95, danno = 2, coperto = 1, muta = false,
 		raffica = [8, 0.066], grosso = 1.0, ferita = "pesante", gesto = "caricatore", lento = 1.2, suono = "locusta", dice = "Un tamburo pieno: da vicino è difficile mancarli."},
 	falena = {nome = "FALENA", classe = Classe.MITRA, chi = [M, E, K, O, D], gittata = 6, passo = 0, mira = 70, danno = 2, coperto = 1, muta = true,
 		raffica = [4, 0.08], grosso = 0.3, ferita = "leggera", gesto = "caricatore", lento = 1.05, suono = "falena", dice = "La canna è tutta silenziatore: colpisce e nessuno sente."},
@@ -52,8 +52,8 @@ const ARMI := {
 		raffica = [3, 0.1], grosso = 1.0, ferita = "leggera", gesto = "genio", suono = "genio", dice = "Lamiera, legno e nastro adesivo: non si rompe mai."},
 	volpe = {nome = "VOLPE", classe = Classe.ASSALTO, chi = [A, E, K, O, D], gittata = 5, passo = 0, mira = 85, danno = 2, coperto = 1, muta = false,
 		raffica = [3, 0.078], grosso = 1.0, ferita = "leggera", gesto = "caricatore", lento = 1.1, suono = "volpe", dice = "Corto e furbo: il peso sta dietro, la mira sta ferma."},
-	muflone = {nome = "MUFLONE", classe = Classe.ASSALTO, chi = [A], gittata = 8, passo = -1, mira = 65, danno = 2, coperto = 1, muta = false,
-		raffica = [2, 0.20], grosso = 1.4, ferita = "pesante", gesto = "caricatore", lento = 1.15, suono = "muflone", dice = "Calibro grosso e canna lunga: arriva lontano, ma pesa e scalcia."},
+	muflone = {nome = "MUFLONE", classe = Classe.ASSALTO, chi = [A], gittata = 8, passo = 0, mira = 65, danno = 2, coperto = 1, muta = false,
+		raffica = [2, 0.20], grosso = 1.4, ferita = "pesante", gesto = "caricatore", lento = 1.15, suono = "muflone", dice = "Calibro grosso e canna lunga: arriva lontano, ma scalcia."},
 	istrice = {nome = "ISTRICE", classe = Classe.POMPA, chi = [A, G, L, D], gittata = 4, passo = 0, mira = 85, danno = 3, coperto = 1, muta = false,
 		raffica = [1, 0.12], grosso = 1.9, ferita = "rosa", gesto = "pompa", suono = "istrice", dice = "Da vicino li alza da terra. I ripari però la fermano."},
 	talpa = {nome = "TALPA", classe = Classe.POMPA, chi = [G, L], gittata = 3, passo = 1, mira = 90, danno = 4, coperto = 2, muta = false,
@@ -64,7 +64,7 @@ const ARMI := {
 		raffica = [1, 0.12], grosso = 1.7, ferita = "precisa", gesto = "cecchino", suono = "cecchino", dice = "Il fucile del Cecchino: un colpo, dieci caselle."},
 	gheppio = {nome = "GHEPPIO", classe = Classe.PRECISIONE, chi = [C], gittata = 8, passo = 1, mira = 85, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.24], grosso = 1.3, ferita = "precisa", gesto = "caricatore", lento = 1.05, suono = "gheppio", dice = "Semiautomatico e leggero: meno lontano, ma più sicuro."},
-	nibbio = {nome = "NIBBIO", classe = Classe.PRECISIONE, chi = [C], gittata = 10, passo = -1, mira = 55, danno = 3, coperto = 2, muta = false,
+	nibbio = {nome = "NIBBIO", classe = Classe.PRECISIONE, chi = [C], gittata = 10, passo = -1, mira = 55, danno = 2, coperto = 2, muta = false,
 		raffica = [1, 0.12], grosso = 2.3, ferita = "precisa", gesto = "cecchino", lento = 1.35, suono = "nibbio", dice = "Calibro da blindati: passa i ripari. Ma pesa, e tenerlo fermo è un'impresa."},
 	orso = {nome = "ORSO", classe = Classe.MITRAGLIATRICE, chi = [P], gittata = 7, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [6, 0.08], grosso = 1.35, ferita = "pesante", gesto = "pesante", suono = "pesante", dice = "La mitragliatrice del Pesante, col nastro dallo zaino."},
@@ -91,13 +91,13 @@ static func di(ruolo: int) -> Array[String]:
 	for n: String in ARMI: if n != out[0] and ruolo in ARMI[n].chi and not nascosta(n): out.append(n)
 	return out
 
-## Chi ha raccolto l'ARMA SPECIALE: ogni numero e il migliore fra i suoi (danno), quelli di serie del ruolo e quelli dell'arma scelta. Prenderla non fa mai perdere niente.
+## Chi ha raccolto l'ARMA SPECIALE: il danno e sempre il suo, con qualunque arma (scelta di Luca, 26/12/2026: con la Talpa arrivava a 4). Mira e gittata sono le migliori fra quelle di serie del ruolo e quelle dell'arma scelta.
 static var _speciali := {}
 static func speciale(quale: String, ruolo: int) -> Dictionary:
 	var k := "%s%d" % [quale, ruolo]
 	if not _speciali.has(k):
 		var a: Dictionary = arma(quale, ruolo).duplicate(); var b: Dictionary = ARMI[DI_SERIE[ruolo]]
-		a.merge({nome = "ARMA SPECIALE", gittata = maxi(a.gittata, b.gittata), mira = maxi(a.mira, b.mira), danno = maxi(a.danno, Carte.ARMA_DANNO), coperto = maxi(a.coperto, Carte.ARMA_DANNO_COPERTO), muta = false}, true); _speciali[k] = a
+		a.merge({nome = "ARMA SPECIALE", gittata = maxi(a.gittata, b.gittata), mira = maxi(a.mira, b.mira), danno = Carte.ARMA_DANNO, coperto = Carte.ARMA_DANNO_COPERTO, muta = false}, true); _speciali[k] = a
 	return _speciali[k]
 
 ## Una a caso, fra quelle permesse: per le squadre del computer. La sua di serie esce piu spesso. senza: quelle che non puo usare ancora (Carriera.chiuse).

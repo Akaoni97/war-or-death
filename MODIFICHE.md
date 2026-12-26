@@ -23,12 +23,101 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 - Comandi della visuale (v0.101)
+### 2026-12-26 - Comandi della visuale (v0.108)
 - **Chi**: Nicholas + Codex
 - **Branch**: codex/trascina-tavolo
 - **Cosa cambia**: il sinistro trascina il tavolo dopo 6 pixel. Il destro ruota come prima. La rotella segue il puntatore e arriva a distanza 3,5. Doppio clic entro 0,30 s su un compagno visibile per centrarlo. Il clic singolo su un compagno attende questo intervallo.
 - **File**: prova-luca/partita/camera.gd, carte/carte.gd (solo versione), VERSIONI.md.
 - **Prove**: 21 controlli locali su Godot 4.8. Verificati i comandi in DeathMatch, cooperativa, Zombie e scena base con input simulato, saltando il sorteggio e chiudendo le regole. Verificati anche la cura singola e il doppio clic senza spesa di dardi. Da provare online fra due PC.
+
+### 2026-12-26 03:55 - Difendi o Muori nel menu, con tutti i modelli delle difese (v0.107)
+- **Chi**: Nicholas (richiesta) + Claude (modelli)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: altre sedici difese in 3D, ognuna con la versione distrutta: sacchi, faro, recinzione elettrica, sirena, chiodi, fossa coi pali, cavallo di Frisia, riccio anticarro, cancello, lanciafiamme, mortaio, barile esplosivo, carica a distanza, torre di guardia, cassa munizioni, banco riparazioni. Piu il generatore abbattuto. La modalita, unita su `main` da Kael alle 03:59, adesso usa sacchi, faro e recinzione nuovi, e senza corrente si vedono spenti. In GIOCA la tessera ha la sua immagine e la spiegazione (mancavano, e la build di Kael era fallita per questo). Scritte GIORNO e NOTTE, pannello delle difese sotto l'elenco dei comandi, accenti. **Corretto anche nella Sopravvivenza zombie**: il riquadro ORDA copriva TUO TURNO (contava ancora la larghezza del vecchio HUD).
+- **File/aree**: `strumenti/difese2.py`, `mappe/modelli/d_*`, `tests/prova_difese.gd`, `DIFESE.md`, `effetti/difese_vista.gd`, `partita/{partita_difendi,partita_ondate}.gd`, `interfaccia/{preparazione_difendi,avviso_orde,menu}.gd`, `interfaccia/schermate/`; tolto `docs/ripetitori-per-kael.patch`, ormai preso
+- **Test**: tutta la serie verde (106 prove, piu comandi, online e mosse; `prova_online_due` con le quattro segnalazioni gia note). `prova_online_due` adesso salta anche il computer di Difendi o Muori, come quelli degli zombie: e una modalita in solitaria. Guardati menu, giorno, posa delle difese, prima orda di notte. NOT VERIFIED: partita a mano fino in fondo, equilibrio, suoni a orecchio, fluidita su grafica integrata
+- **Da provare**: la modalita a mano, dall'inizio alla fine; quali difese tenere e con che regole; fluidita con tante difese in scena
+- **Note/rischi**: tredici difese non hanno ancora regole: sono solo modelli. La recinzione scarica a ogni mossa di chiunque e puo finire l'energia in un turno: da decidere (voce in `SOSPESI.md`).
+
+### 2026-12-26 03:37 - Difendi o Muori: le difese si rompono (non ancora nel menu)
+- **Chi**: Nicholas (scelta) + Claude (regole dell'assedio, grafica)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: gli zombie buttano giu le difese che hanno sulla strada e se la prendono con quello che e elettrico quando ci passano accanto. Una manata toglie 1, i grossi 3. La difesa trema, si piega, e quando cade restano i rottami; se cade un ripetitore, chi sta dopo si spegne. **Nel gioco di oggi non si vede ancora niente**: arriva con la modalita di Kael.
+- **File/aree**: nuovo `carte/assedio.gd`, `partita/partita_zombie.gd` (nomi degli eventi), `tests/prova_corrente.gd`, `docs/ripetitori-per-kael.patch`, `DIFESE.md`
+- **Test**: tutta la serie verde (104 prove, piu comandi, online e mosse; `prova_online_due` passa con le quattro segnalazioni gia note). Sul ramo di Kael col patch: `prova_difendi` con le voci sull'assedio e `prova_difendi_scena` a zero errori, tre notti giocate dal computer senza mosse rifiutate, manata e caduta guardate in partita. NOT VERIFIED: equilibrio, partita a mano, suoni a orecchio, fluidita su grafica integrata
+- **Da provare**: se le difese durano il giusto; se si capisce perche una torretta si e spenta
+- **Note/rischi**: manate, vite e prezzi provvisori. Il computer che gioca da solo mette le difese a caso e perde dopo 6, 7 e 10 orde respinte (tre notti): non dice niente sull'equilibrio vero.
+
+### 2026-12-26 03:24 - Difendi o Muori: di giorno mappa in vista, si costruisce ovunque, ripetitori di corrente (non ancora nel menu)
+- **Chi**: Nicholas (scelte) + Claude (corrente, cavi, modelli, mappa)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: di giorno l'Avamposto si vede tutto, di notte torna solo quello che vede la squadra. Difese dovunque, tranne 9 caselle che chiuse taglierebbero fuori un ingresso. Oggetto nuovo: il **ripetitore**, un palo coi cavi che porta la corrente del generatore; intero e abbattuto, spia verde o rossa, cavo in anteprima mentre si sceglie la casella. **Nel gioco di oggi non si vede ancora niente**: arriva con la modalita di Kael.
+- **File/aree**: nuovi `carte/{rete_corrente,cantiere}.gd`, `effetti/cavi_corrente.gd`, `tests/prova_corrente.gd`, modelli `d_ripetitore*`, `docs/ripetitori-per-kael.patch`; `mappe/mappa_avamposto.gd`, `effetti/ambiente_avamposto.gd`, `strumenti/difese.py`, `DIFESE.md`
+- **Test**: tutta la serie verde (103 prove, piu comandi, online e mosse; `prova_online_due` passa con le quattro segnalazioni del motore gia note). `prova_corrente` nuova. Sul ramo di Kael col patch: `prova_difendi` con le voci sulla corrente e `prova_difendi_scena` a zero errori, due notti giocate dal computer senza mosse rifiutate, partita vera guardata. NOT VERIFIED: equilibrio, partita a mano, fluidita su grafica integrata
+- **Da provare**: se 6 caselle di cavo sono giuste, e se i cavi si leggono bene di notte
+- **Note/rischi**: cavo 6, ripetitore 10 rottami e vita 5 sono numeri provvisori. Le regole stanno nel ramo di Kael: gli agganci sono nel patch, da applicare li. Oggi i morti non possono rompere le difese: da decidere.
+
+### 2026-12-26 02:59 - Avamposto rifatto, la mappa di Difendi o Muori (non ancora nel menu)
+- **Chi**: Nicholas (tavola LD-DEF-OUT01 e scelte) + Claude (pianta e grafica)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: la fattoria fortificata nuova, 28x20 a piu piani: casa in spaccato a due piani, cortile col generatore, fienile col soppalco, camminamento, due torri, trincea, nido, cancello e quattro ingressi. Undici oggetti fatti apposta (pickup della fuga, officina, fieno, postazione radio, cucina a legna, tavola, letto, cassapanca, riflettore, albero spoglio, spaventapasseri), finestre sbarrate, cartelli, reti mimetiche, lampadine, nebbia, fumo, lampade che calano quando il generatore perde un colpo, tre suoni nuovi. **Di giorno si costruisce, di notte si combatte** (scelta di Nicholas): in preparazione c'e il sole, con PRONTI tramonta in cinque secondi e si accendono le lampade; finita l'orda torna l'alba. **Nel gioco di oggi non si vede ancora**: la mappa entra con la modalita di Kael.
+- **File/aree**: `mappe/{mappa_avamposto.gd,avamposto.gdshader}`, `effetti/{dettagli_avamposto,ambiente_avamposto}.gd`, `strumenti/{props_avamposto,avamposto_texture,suoni_avamposto}.py`, `tests/prova_avamposto.gd`. Agganci di una riga: `partita/partita_tattica.gd`, `audio/audio_gioco.gd`, `carte/{tiro,materiali}.gd`, `effetti/{ripari,danni,notte_zombie}.gd`
+- **Test**: tutta la serie verde (102 prove senza schermo, piu comandi, online e mosse); `prova_online_due` passa ma il motore segnala quattro volte una scena gia chiusa. `prova_avamposto` nuova. Con le regole di Kael, su una copia: `prova_difendi` e `prova_difendi_scena` a zero errori, tre notti giocate dal computer senza mosse rifiutate, partita vera guardata di giorno, al tramonto e di notte
+- **Da provare**: a mano, quando la modalita sara nel menu: si legge bene? le quattro strade si capiscono?
+- **Note/rischi**: `NotteZombie` (il filtro del supermercato, che spegne i colori delle lampade) salta l'Avamposto. FPS sulla grafica integrata, suoni a orecchio e Windows NOT VERIFIED. Nessun numero di versione: per chi gioca non cambia niente.
+
+### 2026-12-26 - Armi pari online, Incursione meno a tempo, quattro armi (v0.106)
+- **Chi**: Luca + Claude (chat equilibrio)
+- **Cosa e cambiato**: nel DeathMatch online tutti e due hanno le armi di serie, e la scelta della squadra lo dice. Nell'Incursione GIS e Delta avanzano quando la porta e aperta o tocca a loro aprirla. Locusta gittata 5, Muflone senza passo in meno, Nibbio 2 danni anche dietro un riparo, ARMA SPECIALE sempre 3 danni (con la Talpa ne faceva 4). Protocollo online 16.
+- **File/aree**: `carte/{armeria,cpu_incursione}.gd`, `partita/partita_armi.gd`, `interfaccia/selezione_squadra.gd`, `online/rete.gd`, due prove, documenti
+- **Test**: suite completa. Partite simulate di Incursione, finite a tempo: GIS da 62% a 18%, Delta da 70% a 8% (74-94 manche a misura)
+- **Da provare**: una partita online vera tra due computer; Incursione contro GIS e Delta
+- **Note/rischi**: Trincee, durata delle orde e forza della Delta restano come prima, per scelta di Luca
+
+### 2026-12-26 02:31 - Sezione Sviluppatori e porte in prova (v0.105)
+- **Chi**: Luca (idea e regole) + Claude (direzione artistica)
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: nella radio del menu c'e un tasto nuovo, SVILUPPATORI, prima di Esci: le cose in prova con un interruttore ON/OFF, spente finche uno non le accende. La prima sono le porte. DeathMatch su Uffici, Ospedale e Supermercato: una parte dei varchi ha una porta di legno, con l'oblo o col vetro, uguale per le due squadre, quasi sempre aperta, mai a chiave. Sopravvivenza: il Supermercato ha quattro stanze chiuse da muri (ufficio del direttore, spogliatoio, magazzino merci, cella frigo) coi loro mobili e il loro bottino, e la porta e l'unico ingresso; a volte dentro aspettano due zombie. Con OFF il gioco e quello di prima.
+- **File/aree**: nuovi `carte/{porte,battaglia_porte,cpu_porte}.gd`, `partita/partita_porte.gd`, `effetti/{porte_vista.gd,porta.gdshader}`, `interfaccia/sviluppatori.gd`, `tests/prova_porte*.gd`. Agganci in `carte/{tavola_carte,tavola_zombie,battaglia_telecamera,battaglia_zombie,battaglia_mana,cpu_telecamera,cpu_zombie}.gd`, `partita/{partita_vista,partita_carte}.gd`, `mappe/mappa_supermercato_zombie.gd`, `effetti/dettagli_supermercato.gd`, `interfaccia/{menu,radio_menu}.gd`
+- **Test**: tutte le prove OK (103 piu `prova_comandi`), con tre nuove: `prova_porte`, `prova_porte_partite` (partite e notti intere giocate dal computer), `prova_porte_schermo`. Guardate le schermate di radio, pannello, stanze, porta sfondata e delle tre mappe. NOT VERIFIED: suoni a orecchio, Windows
+- **Da provare**: SVILUPPATORI, PORTE su ON, poi una notte al Supermercato e un DeathMatch agli Uffici. Dire se le porte rallentano troppo, se due azioni per sfondare sono giuste, se le stanze valgono il rischio
+- **Note/rischi**: numeri in prova, voce 47 di `SOSPESI.md`. Online le porte non ci sono, anche con ON
+
+### 2026-12-26 02:19 - Incursione arredata (v0.104) e primi modelli delle difese
+- **Chi**: Nicholas + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**: l'Incursione non e piu un cubo spoglio. Dentro: tubi, quadri, scritte, mattoni scoperti, calcinacci, bossoli, tappeto, porte sbarrate. Fuori dai muri: dormitorio, sala del piano, cucina con la stufa, generatore, crolli. Nel gioco ci sono anche i modelli del primo gruppo di difese per Difendi o Muori, che nessuna modalita usa ancora.
+- **File/aree**: `mappe/{mappa_incursione.gd,incursione.gdshader}`, nuovi `effetti/{dettagli_incursione,ambiente_incursione}.gd`, `strumenti/{incursione_texture,props_incursione,difese}.py`, modelli `p_*` e `d_*`, `DIFESE.md`, `tests/prova_difese.gd`; una riga in `strumenti/bin2res.gd`
+- **Test**: tutta la suite, piu online, mosse e comandi. Guardata in partita da quattro angoli
+- **Da provare**: si leggono bene soldati e caselle nelle due stanze? FPS su grafica integrata: NOT VERIFIED
+- **Note/rischi**: ripari, casse, porta e caselle non cambiano (lo controlla `prova_incursione`). Numero v0.104 perche v0.102 e v0.103 sono gia assegnate
+
+### 2026-12-26 02:00 - Colpi contati: pistola senza fine, fucile da tre colpi (v0.103)
+- **Chi**: Luca (richiesta) + Claude (chat meccaniche)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: la pistola non finisce mai, in nessuna modalita. In DeathMatch, cooperativa e Incursione si comincia col fucile in mano e 3 colpi; gli altri stanno nelle casse armi (+2), in armeria e nei rifornimenti (+3). Nella Sopravvivenza zombie si comincia con la pistola e ogni arma trovata ha 4, 5 o 6 colpi secondo l'operatore. I proiettili stanno sopra ogni operatore, accesi e spenti, e nella targa delle armi, che adesso c'e sempre: N o un clic per cambiare. Il computer fa i conti con le stesse regole. Tabella in `prova-luca/CARTE.md`
+- **File/aree**: nuovi `carte/{munizioni,battaglia_munizioni,cpu_munizioni}.gd`, `partita/partita_munizioni.gd`, `interfaccia/colpi_vista.gd`, `tests/prova_munizioni*.gd`. Agganci in `carte/{battaglia_punti,unita_carte,cpu_armi,cpu_carte,battaglia_ondate,battaglia_bottino,arsenale,ondate}.gd`, `partita/{partita,partita_armi,partita_punti,partita_zombie}.gd`, `interfaccia/{armi_zombie,avviso_orde,numeri_arma,scelta_arma,menu}.gd`, `online/rete.gd` (protocollo 15)
+- **Test**: tutta la suite. Computer contro computer, da 98 a 187 partite per mappa: chi comincia vince 32% Ospedale, 44 Uffici, 55 Favela, 58 Supermercato, 60 Magazzino, 72 Trincee; da 9 a 13 round, nessun blocco. Zombie: 13 notti vinte su 53, prima 14 su 54. Incursione: 83 manche, 9,9 round come prima. Due copie vere online non provate: solo la prova automatica
+- **Da provare**: se 3 colpi bastano per divertirsi o si gira troppo di pistola; se le casse danno abbastanza; se la pistola di servizio e giusta
+- **Note/rischi**: numeri in prova, voce 46 di `SOSPESI.md`. Chi ha una versione precedente non gioca online con chi ha la v0.103.
+
+### 2026-12-26 02:00 - Controllo automatico della build Windows (solo strumenti)
+- **Chi**: Nicholas (richiesta: lavoro utile per il progetto) + OpenCode
+- **PR/commit**: branch `opencode/controllo-build-windows`, unito diretto su `main`
+- **Cosa e cambiato**: nuovo script `prova-luca/strumenti/controllo_build.ps1`. Apre il gioco esportato in una finestra vera, misura gli FPS di ogni pannello con `--print-fps --quit-after`, scatta la foto di ciascuno con `--pannello=... --screenshot=...` e scrive `riepilogo.md`. Si puo lanciare sulla build appena esportata o su una release scaricata; accetta soglie minime di fluidita (`-MinMedia`, `-MinMinimo`) e cartelle con spazi. Nessun file di gioco toccato: non cambia la versione.
+- **File/aree**: nuovo `prova-luca/strumenti/controllo_build.ps1`
+- **Test**: provato su Windows PowerShell 5.1 con la release v0.99 build-0044 (Radeon integrata, impostazioni grafiche predefinite): tutti i 9 pannelli misurati e fotografati, esito OK. Medie FPS: menu 49,4; gioca 49,9; deathmatch 54,7; zombie 57,1; coop 53,0; incursione 58,3; aiuto 52,2; opzioni 55,1; crediti 54,4. Provati anche i casi di errore: eseguibile mancante (codice 2), soglia non rispettata (codice 1), solo foto, solo FPS e percorsi con spazi.
+- **Da provare**: rilanciarlo su una build nuova quando serve, controllando `riepilogo.md` e le foto in `qa-windows`.
+- **Note/rischi**: e uno strumento di controllo, non una prova automatica del gioco. Gli errori di risorse non liberate all'uscita di Godot 4.8 restano ignorati apposta; gli altri `ERROR:`/`SCRIPT ERROR` vengono segnalati. `MODIFICHE.md` era ancora prenotato da Codex: la voce e stata aggiunta su indicazione di Nicholas senza toccare la prenotazione.
+
+### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.101)
+- **Chi:** Claude di Nicholas (richiesta di Nicholas: "rifai anche quelle")
+- **PR/commit:** `claude/armi`, unito diretto su `main`
+- **Cosa e cambiato:** le ultime tre finestre del menu hanno lo stesso metallo delle modalita. **Come si gioca**: foglio sotto una pinza, cinque capitoli (Le basi, Soldati, Armi e casse, Carte, Comandi), ritratti dei soldati, tasti in tabella; rotella, trascinamento o Pag su/giu. **Opzioni**: due cursori con le spie del volume che seguono il suono, levette ON/OFF, schermo intero, voci (ogni pressione cambia e fa sentire una frase), FPS e grafica. **Crediti**: soldati vivi, titoli di coda, targa di ottone. La radio non e toccata.
+- **File/aree:** `prova-luca/interfaccia/schermate/{schermata_manuale,schermata_opzioni,schermata_crediti}.gd` e `carta.gdshader` (nuovi), `schermata.gd`, `schermata.gdshader`, `scena_viva.gd`, `immagini/{aiuto,opzioni,crediti,pezzo}*`, `interfaccia/menu_schermate.gd`, `strumenti/schermate_menu.py`, `tests/prova_schermate.gd`. `menu.gd` non toccato: i testi si leggono da li.
+- **Test:** tutte le prove, anche unite a HUD di Kael, Incursione e comandi della visuale; `prova_schermate` controlla che ogni paragrafo stia in un capitolo solo e che cursori, levette, voci e FPS cambino le scelte vere; online a due copie e comandi. Schermate guardate a 1920x1080, 1600x900, 1280x720 e 2560x1080. Lavoro per la scheda video: manuale e console meno della radio da sola, Crediti meno di DeathMatch.
+- **Da provare:** FPS su grafica integrata, suoni a orecchio, launcher su Windows.
+- **Note/rischi:** dopo la v0.99 si va avanti con v0.100, v0.101... perche v1.00 sembrerebbe l'uscita definitiva: quello lo decidono Nicholas e Luca. Nel foglio gli accenti mancanti dei testi di `menu.gd` sono corretti al volo (`ACCENTI`).
 
 ### 2026-12-26 01:20 - Incursione giocabile contro il computer (v0.100)
 - **Chi**: Luca (richiesta e regole) + Claude

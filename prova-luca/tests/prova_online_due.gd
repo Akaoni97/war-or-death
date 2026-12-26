@@ -28,7 +28,7 @@ func _run() -> void:
 func comandi() -> void:
 	var r := RegEx.create_from_string("\\btype = \"(\\w+)\""); var mancano := {}; var s: Script = load("res://partita/partita_coop.gd"); var testi: Array[String] = []
 	while s != null: testi.append(s.source_code); s = s.get_base_script()
-	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["zombie", "incursione", "orda", "ondate", "superstite", "razze", "infezione"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
+	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["zombie", "incursione", "orda", "ondate", "superstite", "razze", "infezione", "difendi"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
 	for t in testi: for m in r.search_all(t): if m.get_string(1) not in load("res://partita/partita.gd").ONLINE_AZIONI: mancano[m.get_string(1)] = true
 	ok("online passano tutti i comandi %s" % str(mancano.keys()), mancano.is_empty() and testi.size() > 20)
 
@@ -57,7 +57,7 @@ func insieme(modo: String) -> void:
 	# rientro: stesse regole, niente da guardare
 	rete.attivo = true; rete.avviata = true; rete.host = true; rete.connesso = true; rete.modo = modo; rete.giocatore = 1; rete.nomi.assign(["Anna", "Bruno"]); rete.config = snap.config; rete.ultimo_seq = 0; rete.registro = []; rete._rpc_snapshot(snap); await scena(modo)
 	await aspetta(func() -> bool: return g._online_seq_fatta >= seq, 30.0); await create_timer(0.2).timeout; ok("   chi rientra si ritrova allo stesso punto", g._online_seq_fatta == seq and g._online_hash() == stato)
-	ok("   con le armi giuste in mano e addosso", g.battle.units.all(func(u: UnitaCarte) -> bool: var p: Pedina = g.pieces[u.id]; return u is UnitaCane or p.arma.nome == u.arma_nome() and (p.addosso.nome if p.addosso != null else "") == u.altra))
+	ok("   con le armi giuste in mano e addosso", g.battle.units.all(func(u: UnitaCarte) -> bool: var p: Pedina = g.pieces[u.id]; return u is UnitaCane or p.arma.nome == u.arma_nome() and (p.addosso.nome if p.addosso != null else "") == g.battle.addosso(u)))
 	# chi si rimette pari: le mosse che arrivano prima del cambio di scena le rifa la scena nuova, quella vecchia non dice piu niente
 	var vecchia := g; var rifatte: int = rete.rifatte; var separati := snap.merged({"separati": seq + 1}); g._online_snapshot(separati); g._online_fatta(seq + 1); g._online_snapshot(separati)
 	ok("   chi si rimette pari lo fa una volta, e la scena vecchia tace", rete.rifatte == rifatte + 1 and not rete._hash_host.has(seq + 1))

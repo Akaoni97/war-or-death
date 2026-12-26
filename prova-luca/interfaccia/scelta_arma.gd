@@ -222,6 +222,7 @@ func _disegna_scheda() -> void:
 	var note: Array[String] = []
 	if a.muta: note.append("SILENZIATA: chi è lontano non sente da dove spari")
 	if ruolo in Passante.RUOLI: note.append("COLPO PASSANTE: %d danno a chi sta dietro il bersaglio" % Passante.DANNO)
+	if a.classe == Armeria.Classe.PISTOLA: note.append("NELLA FONDINA: colpi senza fine, si comincia col fucile di serie")
 	for t in note: Stile.tacca(c, Rect2(20, y - 9, 15, 9), Stile.ORO); Stile.scrivi(c, Stile.PIANO, t, Vector2(44, y), 15, Stile.CHIARO, 3); y += 26
 	Stile.scrivi(c, Stile.PIANO, "La tacca bianca è l'arma di serie: %s" % s.nome if n != Armeria.DI_SERIE[ruolo] else "È l'arma di serie: tutte le altre si confrontano con questa", Vector2(20, ALTA - 14), 13, Color(Stile.GRIGIO, 0.75), 3)
 

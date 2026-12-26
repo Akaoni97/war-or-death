@@ -2,11 +2,59 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.101 - 26/12/2026 - Comandi della visuale
+## v0.108 - 26/12/2026 - Comandi della visuale
 
 - **Trascina col sinistro** per spostare il tavolo. Il destro continua a ruotare la visuale.
 - **Rotella sul puntatore** per avvicinarti fino al doppio di prima.
 - **Doppio clic su un operatore della tua squadra** per centrarlo senza usare azioni.
+
+## v0.107 - 26/12/2026 - Difendi o Muori
+
+- **DIFENDI O MUORI**, modalità nuova in GIOCA: dieci orde all'Avamposto e un generatore da tenere vivo.
+- **Di giorno** si costruisce dove volete. **Di notte** si combatte.
+- **Corrente**: parte dal generatore, i **ripetitori** la portano lontano. Senza, torretta, faro e recinzione stanno spenti.
+- **Le difese si rompono**: gli zombie le buttano giù.
+- **Zombie**: ORDA non copre più TUO TURNO.
+
+Prima versione: prezzi, danni e vite sono da provare. Si gioca da soli contro il computer.
+
+## v0.106 - 26/12/2026 - Armi pari
+
+- **DeathMatch online**: armi di serie per tutti e due. Vince chi gioca meglio, non chi ha sbloccato di più.
+- **Incursione**: GIS e Delta non restano più fermi fino allo scadere. Tengono il posto, poi avanzano.
+- **Locusta** arriva a 5 caselle, **Muflone** non rallenta più, **Nibbio** fa 2 danni ma li fa anche dietro un riparo.
+- **Arma speciale**: sempre 3 danni, con qualunque arma.
+
+Scelte di Luca. Per giocare online aggiornate tutti e due.
+
+## v0.105 - 26/12/2026 - Sviluppatori, e le porte in prova
+
+- **SVILUPPATORI**: tasto nuovo nella radio, prima di Esci. Ci stanno le cose in prova, ognuna con ON e OFF. Si parte con tutto spento.
+- **PORTE**, la prima: di legno, con l'oblò o col vetro. Accostata, **1 azione** e nessuno sente. A chiave, **2 azioni** a calci e sentono tutti. Clic o **O**.
+- **Zombie**: il Supermercato ha quattro stanze vere, col bottino dentro. A volte non solo quello.
+
+DeathMatch: porte su Uffici, Ospedale e Supermercato, quasi tutte aperte, uguali per le due squadre, mai a chiave. Dall'oblò e dal vetro si vede e si spara. Una granata butta giù anche quelle a chiave. Le stanze del Supermercato sono ufficio del direttore, spogliatoio, magazzino merci e cella frigo: ogni notte almeno una aperta, una accostata e una a chiave. Le porte le apre anche il computer. Online restano spente. Idea di Luca, numeri in prova: voce 47 di `SOSPESI.md`.
+
+## v0.104 - 26/12/2026 - Incursione: il covo prende vita
+
+- **Le due stanze sono vissute**: tubi, piano dell'assalto al muro, mattoni scoperti, scritte, bossoli, porte sbarrate.
+- **Attorno c'è il covo**: dormitorio, sala col piano e le armi, cucina con la stufa accesa, generatore, crolli.
+- **Regole uguali**: stessi ripari, stesse casse, stessa porta.
+
+## v0.103 - 26/12/2026 - Colpi contati
+
+- **La pistola non finisce mai**, in nessuna modalità.
+- **DeathMatch, cooperativa e Incursione**: si parte col fucile in mano e **3 colpi**. Gli altri stanno nelle casse armi.
+- **Zombie**: si parte con la pistola. Ogni arma trovata ha **4, 5 o 6 colpi**, secondo l'operatore.
+- I **proiettili** si vedono sopra ogni operatore: accesi quelli rimasti, spenti quelli sparati.
+
+**N**, o un clic sulla targa delle armi, tira fuori la pistola: gratis. A secco la tira fuori da solo. Con la mano piena le casse si aprono lo stesso, se mancano colpi. La pistola di servizio è buona da vicino e scarsa da lontano. Vale anche per il computer. Idea di Luca, numeri in prova: tabella in `CARTE.md`. Per giocare online aggiornate tutti e due.
+
+## v0.101 - 26/12/2026 - Come si gioca, Opzioni e Crediti in 3D
+
+- **Come si gioca** è un manuale da campo: cinque capitoli, i soldati in foto, i tasti in ordine.
+- **Opzioni** è una console: cursori e levette veri, con le spie che si muovono a tempo di musica.
+- **Crediti**: la squadra in posa e i titoli di coda che salgono. Rotella per scorrere.
 
 ## v0.100 - 26/12/2026 - Incursione: due stanze, una porta
 

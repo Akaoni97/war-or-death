@@ -171,6 +171,10 @@ https://opengameart.org/content/50-rpg-sound-effects
 
 `mat_coccio_1..3` (schegge di vetro), `mat_bip` e `mat_monitor_piatto` (monitor), `amb_ospedale` (corridoi vuoti, 28 s, si richiude da solo), `amb_interfono` (annunci rotti), `amb_carrello` (barella lontana): creati da zero con `prova-luca/strumenti/suoni_ospedale.py`, nessun campione esterno.
 
+## Avamposto 26/12/2026
+
+`amb_avamposto` (vento nei campi, grilli, generatore lontano, 30 s, si richiude da solo), `amb_civetta`, `amb_lamiera` (un foglio che sbatte): creati da zero con `prova-luca/strumenti/suoni_avamposto.py`, nessun campione esterno.
+
 ## Spari, ricariche e voci 24/12/2026 (v0.66, richiesta Nicholas)
 
 Spari, ricariche, grida e voci inglesi sono registrazioni vere: niente sintesi. **Le voci italiane sono create** (scelta di Nicholas del 24/12/2026,

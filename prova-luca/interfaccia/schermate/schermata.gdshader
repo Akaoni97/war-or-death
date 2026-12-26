@@ -22,6 +22,8 @@ uniform float lume_forza = 1.0;
 uniform float lama = -2000.0;                   // riflesso che attraversa il metallo quando si apre
 uniform vec4 dischi = vec4(0.0);                // cooperativa: x del primo, passo, y, raggio
 uniform int tocca = 0;
+uniform vec4 fila[2];                          // opzioni: file di spie del volume (x, y, larga, alta), una per luce della scena
+uniform vec2 livello = vec2(1.0);
 uniform float presenza = 1.0;
 const float LONTANO = 2600.0;
 const float ALTO = 130.0;
@@ -52,6 +54,7 @@ void fragment() {
 	// le lampade
 	vec3 l1 = texture(luci1, uv).rgb; vec3 l2 = texture(luci2, uv).rgb; l1 *= l1 * 4.0; l2 *= l2 * 4.0;
 	if (dischi.w > 0.0 && abs(p.y - dischi.z) < dischi.w && p.x > dischi.x - dischi.w && p.x < dischi.x + dischi.y * 4.0 + dischi.w) { int k = int(round((p.x - dischi.x) / dischi.y)); if (abs(p.x - dischi.x - float(k) * dischi.y) < dischi.w) l2.gb *= k == tocca ? 1.25 : 0.16; }
+	for (int i = 0; i < 2; i++) { vec2 q = (p - fila[i].xy) / max(fila[i].zw, vec2(1.0)); if (fila[i].z > 0.0 && min(min(q.x, q.y), min(1.0 - q.x, 1.0 - q.y)) > 0.0 && q.x > livello[i]) { if (i == 0) l2.g *= 0.03; else l2.b *= 0.03; } }
 	vec3 l = l1.r * colore[0] * lampada[0] + l1.g * colore[1] * lampada[1] + l1.b * colore[2] * lampada[2] + l2.r * colore[3] * lampada[3] + l2.g * colore[4] * lampada[4] + l2.b * colore[5] * lampada[5];
 	// la luce del mouse, e la lama che passa quando si apre
 	vec3 r = texture(rilievo, uv).rgb; vec3 n = vec3(r.r * 2.0 - 1.0, 1.0 - r.g * 2.0, 0.0); n.z = sqrt(max(0.05, 1.0 - dot(n.xy, n.xy))); n = normalize(gira * n);

@@ -9,7 +9,7 @@ Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare
 | Punto | Cosa dà | Colore |
 |---|---|---|
 | **Infermeria** | sempre un Kit medico | verde |
-| **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi non può portarne altre trova una carta d'attacco | arancione |
+| **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi ne ha già due trova una carta d'attacco | arancione |
 | **Vestiario** | sempre un Giubbotto o una Piastra | azzurro |
 | **Pronto soccorso** | cassetta sopra un mobile: +1 vita e ferma il sangue. Solo a chi serve | verde |
 | **Nascondiglio** | la GAZZA, pistola d'oro. Uno a partita, fra due posti possibili | oro, solo quando ci si passa accanto |
@@ -36,7 +36,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 - **Pallini**: un colpo a segno col fucile a pompa toglie 1 anche a chi sta attaccato al bersaglio, **amici compresi**, se chi spara lo vede e non è al riparo. Si legge prima di sparare.
 - **Carta TORRETTA** (2 per mazzo, 1 azione): su una casella accanto, senza chiudere passaggi. A fine turno di chi l'ha messa spara un colpo al nemico più vicino entro 5 caselle: 60%, danno 2, 1 a chi è al riparo. Dopo 3 colpi se ne va. Vede per la squadra. Il nemico la toglie sparandole al posto del tiro, con uno scoppio, o da accanto con 1 azione (gratis il Genio). La vedono tutti.
 - **Carta ADRENALINA** (2 per mazzo, gratis): un'azione in più, finché ne resta almeno una. Mai più di tre.
-- **Rimasti solo agli zombie**: bende e ferite, colpi contati, protezioni, febbre, orde, radiosveglia. Sono cose da sopravvivenza.
+- **Rimasti solo agli zombie**: bende e ferite, protezioni, febbre, orde, radiosveglia. Sono cose da sopravvivenza.
 - L'onda d'urto degli scoppi qui c'è dalla v0.73; nella Sopravvivenza zombie dalla v0.95.
 - File: `carte/battaglia_vetri.gd` (regole), `carte/cpu_vetri.gd` (il computer), `partita/partita_vetri.gd` (comandi e scena), numeri in `carte/carte.gd`, `carte/arsenale.gd` (`IN_PARTITA`) e `carte/finestre.gd`.
 
@@ -64,6 +64,25 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: almeno 95%, qualunque cosa ci sia in mezzo.
 - Il **danno** dietro un riparo resta ridotto (colonna «Riparo» delle armi), deciso da Luca il 26/12.
 - Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
+
+## Colpi contati (v0.103, richiesta di Luca, in prova)
+
+La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da Claude dove Luca non li ha dati, voce 46 di `SOSPESI.md`.
+
+| | Si comincia | Colpi del fucile | Dove se ne trovano |
+|---|---|---|---|
+| **DeathMatch**, cooperativa, Incursione | col fucile in mano, pistola nella fondina | **3**, al massimo 6 | ogni cassa armi +2 oltre a quello che c'è già; armeria e rifornimenti +3; un fucile trovato ne porta 3 |
+| **Sopravvivenza zombie** | con la pistola | dentro l'arma trovata: **6** Assalto, Pesante, Comandante; **5** Medico, Genio, Esploratore, Cinofilo; **4** Cecchino, Granatiere, Ombra | casse militari, casse di legno, cadaveri: come prima |
+
+- **Cosa consuma un colpo**: ogni tiro col fucile, anche di guardia, di reazione, di soppressione, a barili, telecamere e torrette. Coltello, granate e mettersi di guardia no. L'ARMA SPECIALE ha i suoi colpi.
+- **A secco** tira fuori la pistola da solo; se trova colpi riprende il fucile da solo.
+- **N** passa da un'arma all'altra, gratis; oppure clic sulla targa sopra le carte. La pistola quando si vuole, da un fucile all'altro una volta per turno. Il passo resta quello del fucile: lo si porta lo stesso.
+- I colpi sono del soldato: chi ha due fucili li usa per tutti e due.
+- **Pistola di servizio** (DeathMatch): danno 2, 1 ai ripari, mira 65, gittata 4. A due passi è sicura, da 3 caselle in su è peggio di ogni fucile di serie. Una pistola scelta nell'ARMERIA o trovata prende il suo posto e tiene i numeri del roster.
+- **A mano piena** le casse si aprono lo stesso, se mancano colpi: si prendono solo quelli.
+- **A schermo**: sopra ogni operatore i proiettili accesi sono quelli rimasti, quelli spenti gli sparati. Il segno dell'infinito è la pistola.
+- Il computer segue le stesse regole: spara di pistola quando fa quasi lo stesso, e a secco va a cercare una cassa.
+- File: `carte/munizioni.gd` (numeri), `carte/battaglia_munizioni.gd` (regole), `carte/cpu_munizioni.gd`, `partita/partita_munizioni.gd` (targa e scena), `interfaccia/colpi_vista.gd` (i proiettili).
 
 ## Regole
 
@@ -201,7 +220,7 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - Guardia e reazione salgono o scendono quanto la mira dell'arma. PERFORANTE usa il suo danno pieno.
 - Il computer pesca le sue a caso fra quelle permesse a ogni ruolo e **già sbloccate da chi gioca**, un po' più spesso quella di serie: nelle prime partite ha solo armi di serie. Col mouse su un nemico si legge cosa imbraccia e fin dove arriva.
 - Sopravvivenza zombie (dalla v0.75): si parte tutti col GRILLO, che non finisce i colpi. Le altre stanno nelle casse militari (v0.86): ognuno quelle del suo ruolo, coi colpi contati.
-- Online le armi viaggiano con le squadre: chi crea la stanza usa le sue, chi si unisce per ora ha quelle di serie.
+- **DeathMatch online alla pari** (v0.106, scelta di Luca): armi di serie per tutti e due, qualunque cosa si sia sbloccata. In cooperativa online valgono quelle di chi crea la stanza.
 
 | Arma | Si apre | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
 |---|---|---|---|---|---|---|---|---|---|
@@ -212,19 +231,19 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 | **Raganella** | 4ª vittoria | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
 | **Furetto** (di serie) | da subito | Mitra | Medico | 6 | = | 75% | 2 | 1 | |
 | **Calabrone** | 2ª vittoria | Mitra | Assalto, Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | +1 | 70% | 2 | 1 | |
-| **Locusta** | 8ª vittoria | Mitra | Assalto, Genio, Cinofilo, Ombra | 4 | = | 95% | 2 | 1 | |
+| **Locusta** | 8ª vittoria | Mitra | Assalto, Genio, Cinofilo, Ombra | 5 | = | 95% | 2 | 1 | |
 | **Falena** | 6ª vittoria | Mitra | Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | = | 70% | 2 | 1 | silenziata |
 | **Mastino** (di serie) | da subito | Fucile d'assalto | Assalto | 6 | = | 75% | 2 | 1 | |
 | **Levriero** (di serie) | da subito | Fucile d'assalto | Esploratore, Cinofilo, Ombra | 6 | = | 75% | 2 | 1 | |
 | **Mulo** (di serie) | da subito | Fucile d'assalto | Genio, Granatiere, Comandante | 6 | = | 75% | 2 | 1 | |
 | **Volpe** | 5ª vittoria | Fucile d'assalto | Assalto, Esploratore, Cinofilo, Ombra, Comandante | 5 | = | 85% | 2 | 1 | |
-| **Muflone** | 7ª vittoria | Fucile d'assalto | Assalto | 8 | -1 | 65% | 2 | 1 | |
+| **Muflone** | 7ª vittoria | Fucile d'assalto | Assalto | 8 | = | 65% | 2 | 1 | |
 | **Istrice** | 3ª vittoria | Fucile a pompa | Assalto, Genio, Granatiere, Comandante | 4 | = | 85% | 3 | 1 | |
 | **Talpa** | 9ª vittoria | Fucile a pompa | Genio, Granatiere | 3 | +1 | 90% | 4 | 2 | |
 | **Bufalo** | 6ª vittoria | Fucile a pompa | Genio, Pesante, Granatiere, Comandante | 5 | = | 75% | 3 | 1 | |
 | **Airone** (di serie) | da subito | Fucile di precisione | Cecchino | 10 | = | 75% | 2 | 1 | |
 | **Gheppio** | 3ª vittoria | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
-| **Nibbio** | 9ª vittoria | Fucile di precisione | Cecchino | 10 | -1 | 55% | 3 | 2 | |
+| **Nibbio** | 9ª vittoria | Fucile di precisione | Cecchino | 10 | -1 | 55% | 2 | 2 | |
 | **Orso** (di serie) | da subito | Mitragliatrice | Pesante | 7 | = | 75% | 2 | 1 | |
 | **Molosso** | 4ª vittoria | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
 
@@ -251,7 +270,7 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 | Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
 | Barili | si colpiscono con la mira dell'arma: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
 | Rumore | chi si muove 2 volte nello stesso turno si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |
-| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se la tua arma ha un numero migliore vale quello: raccoglierla non fa mai perdere niente (v0.72). Se chi la porta cade, resta a terra con i colpi rimasti |
+| Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se la tua arma ha mira o gittata migliori valgono quelle, il danno è sempre questo (v0.106: con la Talpa arrivava a 4). Se chi la porta cade, resta a terra con i colpi rimasti |
 
 **Medico**
 
@@ -391,6 +410,8 @@ Per ogni mappa il margine è di 10 punti. A partita: 7,5 colpi mancati, 0,66 sol
 v0.80, stesso confronto (40 partite, margine 15 punti): con l'Ombra al posto dell'Assalto 23 vinte, col Comandante 24, con tutti e due al posto di Assalto e Genio 27.
 
 v0.79, computer contro computer, 40 partite tra Magazzino e Cittadina a parti alterne (margine 15 punti): una squadra con Cinofilo e Granatiere ne vince 25 contro la vecchia squadra di serie. Prima del fuoco vivo erano 23 su 40; provati uno alla volta, Granatiere 24 su 40, Cinofilo 17 su 40. Il cane di solito dura poco: il nemico gli spara volentieri, e sono colpi in meno sugli altri.
+
+v0.106, quattro armi ritoccate col tiro variabile. Danno atteso per tiro allo scoperto: il Nibbio batteva l'Airone a ogni distanza, la Locusta era uguale alla Raganella con un passo in meno, il Muflone era il peggiore. Adesso il Nibbio è il migliore solo contro chi è al riparo. Le percentuali qui sotto sono di prima.
 
 v0.72, roster di armi, computer contro computer, 60-70 partite per misura (margine 12 punti): una squadra di serie contro la stessa squadra con **un soldato** che cambia arma. Quante ne vince chi l'ha cambiata:
 

@@ -22,6 +22,7 @@ func _run() -> void:
 		"blu": [Color(0.35, 0.58, 1.0), [[R.HEAVY, -1.12, -0.75, 24], [R.SNIPER, 0.98, -0.80, 8], [R.MEDIC, -0.62, -0.18, 26], [R.ENGINEER, 0.50, -0.22, 14], [R.ASSAULT, 0.0, 0.42, 22]]],
 		"rosso": [Color(1.0, 0.22, 0.12), [[R.HEAVY, 1.12, -0.75, -20], [R.SNIPER, -0.98, -0.80, -40], [R.MEDIC, 0.62, -0.18, -16], [R.ENGINEER, -0.50, -0.22, -34], [R.ASSAULT, 0.0, 0.42, -26]]],
 		"coppia": [Color(0.45, 0.85, 1.0), [[R.ASSAULT, -0.30, 0.0, -48], [R.HEAVY, 0.34, -0.06, 62]]],
+		"difesa": [Color(1.0, 0.78, 0.25), [[R.HEAVY, 0.02, -0.50, 18], [R.ENGINEER, -0.60, -0.35, 26]], [["sacchi", -0.62, 0.22, 7, 0], ["sacchi", 0.32, 0.26, -4, 0], ["torretta_base", 0.72, -0.30, 0, 0], ["torretta_testa", 0.72, -0.30, 14, 0.60]]],
 		"fila": [Color(1.0, 0.55, 0.15), [[R.HEAVY, 1.05, 0.0, 78], [R.ASSAULT, 0.38, 0.12, 72], [R.ENGINEER, -0.30, -0.04, 74], [R.MEDIC, -0.98, 0.10, 66]]],
 		"orda": [Color(0.55, 1.0, 0.35), [["z", T.MACELLAIO, 0, 0.62, -2.6, -4], ["z", T.VAGANTE, 4, -2.05, -1.1, 18], ["z", T.URLATORE, 0, 1.75, -1.35, -14], ["z", T.VAGANTE, 2, -1.10, -1.1, 8], ["z", T.VAGANTE, 5, 0.95, -0.95, -10], ["z", T.CIECO, 0, -1.55, -0.15, 24], ["z", T.SPOROSO, 0, 1.55, -0.25, -22], ["z", T.VAGANTE, 1, 0.80, 0.05, -10], ["z", T.CORRIDORE, 1, -0.85, 0.10, 16], ["a", T.OSPITE, 0, -0.10, 0.10, 6]]]}
 	for nome in gruppi:
@@ -31,7 +32,9 @@ func _run() -> void:
 		e.environment.ambient_light_color = col.lerp(Color(0.5, 0.55, 0.65), 0.45); e.environment.ambient_light_energy = 0.34
 		if zo: e.environment.ambient_light_energy = 0.22
 		_luce(Vector3(-34, -28 if nome != "rosso" else 28, 0), Color(1.0, 0.93, 0.84), 0.75 if zo else 1.25, true); _luce(Vector3(-18, 150, 0), col, 4.2); _luce(Vector3(-14, 214, 0), col.lerp(Color.WHITE, 0.25) if not due else Color(1.0, 0.55, 0.15), 3.6); _luce(Vector3(-80, 0, 0), col, 0.8)
-		var pp := []
+		var pp := []; var cose := []
+		for x: Array in (gruppi[nome][2] if gruppi[nome].size() > 2 else []):   # le difese attorno: modello, x, z, giro, alto
+			var c := MeshInstance3D.new(); c.mesh = load("res://mappe/modelli/d_%s_m.res" % x[0]); c.material_override = blu; c.position = Vector3(x[1], x[4], x[2]); c.rotation_degrees.y = x[3]; v.add_child(c); cose.append(c)
 		for x in gruppi[nome][1]:
 			var p
 			if x[0] is String:
@@ -55,5 +58,5 @@ func _run() -> void:
 			var dove = pp.find(p); var x: Array = gruppi[nome][1][dove]; p.position = Vector3(x[x.size() - 3], 0, x[x.size() - 2]); p._yaw = deg_to_rad(x[x.size() - 1]); p._orienta(); if p.get("ring") != null: p.ring.visible = false
 		for k in 4: await process_frame
 		await RenderingServer.frame_post_draw; var im := v.get_texture().get_image(); print(nome, " ", im.get_used_rect()); im.save_png("%s/g_%s.png" % [a[0], nome])
-		for p in pp: p.visible = false
+		for p in pp + cose: p.visible = false
 	quit()

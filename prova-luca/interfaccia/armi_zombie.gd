@@ -61,7 +61,9 @@ func _disegna(i: int) -> void:
 	if lampo_ > 0: su.draw_rect(r, Color(1, 0.9, 0.6, 0.55 * lampo_))
 	su.draw_texture_rect(SceltaArma.immagine(nome), Rect2((POSTO.x - 92) / 2, 1, 92, 32), false, Color(1, 1, 1, a))
 	Stile.scrivi(su, Stile.PIANO, Armeria.ARMI[nome].nome.capitalize(), Vector2(6, POSTO.y - 6), 12, Color(c, a), 3)
-	var t := "senza fine" if colpi < 0 else ("scarica" if colpi == 0 else "%d colpi" % colpi); Stile.scrivi(su, Stile.PIANO, t, Vector2(POSTO.x - 6 - Stile.largo(Stile.PIANO, t, 11), POSTO.y - 6), 11, Stile.POCA if colpi == 0 else Color(c, 0.8 * a), 3)
+	if colpi > 0:   # a destra del nome, uno per uno
+		var posti_ := Munizioni.in_zombie(u.role); var k := 0.72; ColpiVista.fila(su, Vector2(POSTO.x - 5 - (ColpiVista.lunga(colpi, posti_, k) if colpi <= ColpiVista.TANTI else 28.0), POSTO.y - 10), colpi, posti_, k, 1.0 if mano else 0.8)
+	var t := "" if colpi > 0 else ("senza fine" if colpi < 0 else "scarica"); Stile.scrivi(su, Stile.PIANO, t, Vector2(POSTO.x - 6 - Stile.largo(Stile.PIANO, t, 11), POSTO.y - 6), 11, Stile.POCA if colpi == 0 else Color(c, 0.8 * a), 3)
 	su.draw_rect(r, Color(Stile.AMBRA, 0.95) if mano else Color(Stile.KAKI, 0.75 if puo else 0.35), false, 2.0 if mano else 1.0)
 
 

@@ -39,6 +39,7 @@ var salvi: Array[int] = []
 var uscita: Array[Vector2i] = []
 var abbattuti := 0
 var ultimo_rumore := NESSUNA
+var dormono: Dictionary[int, Vector3i] = {}          # morti che aspettano dietro una porta chiusa (Porte) -> quale
 
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_posti: Dictionary) -> void:
@@ -430,6 +431,30 @@ func _esplode(centro: Vector2i) -> Array[Dictionary]:
 	return ev
 
 
+# --- porte (Porte)
+
+## Aspetta fermo dietro la sua porta: non lo svegliano i rumori, solo la porta che si apre, una ferita o qualcuno che vede dal vetro.
+func addormenta(c: Vector2i, porta: Vector3i) -> void: if board.is_walkable(c) and not _is_occupied(c): dormono[_nuovo(Zombie.Tipo.VAGANTE, c).id] = porta
+
+
+func dorme(z: UnitaZombie) -> bool:
+	if not dormono.has(z.id): return false
+	if Porte.chiusa(_tav().porte[dormono[z.id]].stato) and z.hp == z.max_hp and vede_chi(z) == null: return true
+	dormono.erase(z.id); return false
+
+
+func svegli() -> int: return living(1).size() if dormono.is_empty() else living(1).filter(func(z: UnitaZombie) -> bool: return not dorme(z)).size()
+
+
+## A calci si riempie la barra dell'allarme. Chi dormiva di la sa subito dove andare.
+func _apre_porta(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
+	var ev := super(u, to)
+	if ev.is_empty(): return ev
+	for id: int in dormono.keys(): if dormono[id] == board._edge(u.cell, to): dormono.erase(id); zombie(id).meta = u.cell
+	if ev[0].calcio and u.team == 0: _baccano(Porte.ALLARME, ev)
+	return ev
+
+
 # --- frugare
 
 func _scaffale(c: Vector2i) -> bool: return posti.get(c, "") == "scaffale"
@@ -598,6 +623,7 @@ func _ascoltano(ev: Array[Dictionary]) -> void:
 		match e.type:
 			"shot", "suppress", "barrel": if not e.get("muto", false): c = units[e.unit].cell; raggio = Zombie.SENTE_SPARO
 			"smash": c = e.to; raggio = Finestre.SENTE
+			"battente": if e.calcio: c = e.from; raggio = Porte.SENTE
 			"boom": c = e.to; raggio = Zombie.SENTE_SCOPPIO
 			"card": if e.id == Carte.Id.GRANATA: c = e.to; raggio = Zombie.SENTE_SCOPPIO
 			"trap": if e.tipo == Carte.Id.CLAYMORE: c = e.to; raggio = Zombie.SENTE_SCOPPIO
@@ -615,7 +641,7 @@ func ingressi() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []; var visti: Array[Vector2i] = []; var miei := living(0)
 	for y in board.size.y: for x in board.size.x:
 		var c := Vector2i(x, y)
-		if (x > 0 and y > 0 and x < board.size.x - 1 and y < board.size.y - 1) or not board.is_walkable(c) or _is_occupied(c): continue
+		if (x > 0 and y > 0 and x < board.size.x - 1 and y < board.size.y - 1) or not board.is_walkable(c) or _is_occupied(c) or Porte.in_stanza(_tav(), c): continue
 		var d := 9999
 		for u in miei: d = mini(d, (u.cell - c).length_squared())
 		if d < Zombie.LONTANI ** 2: continue
@@ -634,7 +660,7 @@ func _nuovo(tipo: Zombie.Tipo, c: Vector2i) -> UnitaZombie:
 ## verso: dove si dirige appena entrato. Senza, va a curiosare in un posto a caso.
 func _entra(tipo: Zombie.Tipo, meta := NESSUNA) -> bool:
 	var dove := ingressi()
-	if dove.is_empty() or living(1).size() >= Zombie.MASSIMI: return false
+	if dove.is_empty() or svegli() >= Zombie.MASSIMI: return false
 	var z := _nuovo(tipo, dove[_rng.randi_range(0, dove.size() - 1)]); z.meta = meta if meta != NESSUNA else _fiuta(); return true
 
 
@@ -645,7 +671,7 @@ func _fiuta() -> Vector2i:
 
 
 func posto_a_caso() -> Vector2i:
-	var p := posti.keys(); return board.size / 2 if p.is_empty() else p[_rng.randi_range(0, p.size() - 1)]
+	var p := posti.keys().filter(func(c: Vector2i) -> bool: return not Porte.in_stanza(_tav(), c)); return board.size / 2 if p.is_empty() else p[_rng.randi_range(0, p.size() - 1)]
 
 
 func _cade(x: UnitaCarte) -> void:
@@ -709,7 +735,7 @@ func _apri(ev: Array[Dictionary]) -> void:
 		var su := Vector2i.DOWN if lato_ < 2 else Vector2i.RIGHT; var da: Vector2i = [Vector2i.ZERO, Vector2i(board.size.x - 1, 0), Vector2i.ZERO, Vector2i(0, board.size.y - 1)][lato_]
 		for i in (board.size.y if lato_ < 2 else board.size.x) - Zombie.USCITA_LARGA + 1:
 			var fila: Array[Vector2i] = []
-			for k in Zombie.USCITA_LARGA: var c := da + su * (i + k); if passi.has(c) and board.is_walkable(c): fila.append(c)
+			for k in Zombie.USCITA_LARGA: var c := da + su * (i + k); if passi.has(c) and board.is_walkable(c) and not Porte.in_stanza(_tav(), c): fila.append(c)
 			if fila.size() < Zombie.USCITA_LARGA: continue
 			var d: int = fila.map(func(c: Vector2i) -> int: return passi[c]).min(); lontane = maxi(lontane, d); buone.append([d, fila])
 	if buone.is_empty(): return
