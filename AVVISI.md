@@ -6,9 +6,14 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): in due, il quinto passa di mano (v0.138)
+Il primo giocatore che perde un operatore prende quello del computer.
+- **Per Morpheus**: il protocollo online adesso e **32**; il **29** resta tenuto per te, se esci dopo prendi il **33**.
+- **Chi lavora sulle partite in due**: `divisi` adesso cambia durante la partita. Per sapere di chi e un operatore usa `_di(id)`, non la scelta fatta nel menu.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.137)
 Cecchino, Esploratore e Ombra fanno due mosse zitte nello stesso turno. Regola in `carte/passo.gd`.
-- **Per Morpheus**: il protocollo online adesso e **31**; il **29** resta tenuto per te, se esci dopo prendi il **32**.
+- **Per Morpheus**: il protocollo online e salito ancora (v0.138, qui sopra).
 - **Chi fa cadere o affondare qualcosa sulla mappa**: l'altezza del pavimento e `Mappa.at(casella).y`, mai zero.
 
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): amici e lobby online (v0.136)

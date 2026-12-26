@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.138 - 26/12/2026 - In due, il quinto passa di mano
+
+- **Chi perde per primo un operatore prende quello del computer**, e lo comanda lui fino alla fine. Una scritta lo dice e il nome cambia sul ritratto.
+- Succede una volta sola: poi ognuno va avanti con quelli che gli restano.
+- Vale nella Sopravvivenza zombie e in tutte le altre modalità in due col quinto operatore. Chi è a terra e si può ancora rianimare non conta come perso.
+- Per giocare online serve la stessa versione.
+
 ## v0.137 - 26/12/2026 - Rifornimenti visibili e passi silenziosi
 
 - **Le casse dei rifornimenti adesso si vedono** anche al Presidio e su tutte le mappe a piani: finivano sotto il pavimento.

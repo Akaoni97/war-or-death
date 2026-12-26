@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 23:19 - In due, il quinto operatore passa a chi perde un uomo (v0.138)
+- **Chi**: Claude, per Luca (idea sua).
+- **Cosa**: il primo dei due giocatori che perde davvero un operatore prende quello guidato dal computer. Una volta sola. Vale in tutte le modalita in due col quinto.
+- **File**: nuovo `partita/eredita.gd`; aggancio in `partita/partita_coppia.gd`; menu e inglese.
+- **Test**: nuova `tests/prova_eredita.gd`; due copie online fino al passaggio, stesso stato anche per chi rientra; una schermata. Non provato: internet vero.
+- **Note**: protocollo online 32. Voce 57 di `SOSPESI.md`.
+
 ### 2026-12-26 23:10 - Rifornimenti visibili e passi silenziosi (v0.137)
 - **Chi**: Claude, per Luca (segnalazione e idea sue).
 - **Cosa**: le casse dei rifornimenti cadevano sempre fino a quota zero, quindi sulle mappe a piani finivano sotto il pavimento: ora si fermano al loro piano, negli zombie e nel DeathMatch. Cecchino, Esploratore e Ombra fanno due mosse in silenzio nello stesso turno, gli altri una come prima.

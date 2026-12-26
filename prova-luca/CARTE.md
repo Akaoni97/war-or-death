@@ -15,7 +15,7 @@ Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, t
 
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 
-- **Due operatori a testa e il quinto al computer.** Vale in Cooperativa, Sopravvivenza zombie, Difendi o Muori e Incursione (non ancora in Estrazione), sullo stesso computer e online. Nell'Incursione siete in quattro: due e due, senza computer.
+- **Due operatori a testa e il quinto al computer.** Il primo che perde un operatore prende il quinto (`partita/eredita.gd`, v0.138). Vale in Cooperativa, Sopravvivenza zombie, Difendi o Muori e Incursione (non ancora in Estrazione), sullo stesso computer e online. Nell'Incursione siete in quattro: due e due, senza computer.
 - **Chi comanda chi** si sceglie prima di partire. Online lo sceglie chi ospita, insieme alla squadra. Il nome sta sul ritratto di ogni operatore.
 - **L'ordine** (scelto da Luca, v0.117): il primo giocatore muove i suoi due, poi il secondo i suoi due, poi il quinto da solo, poi il nemico. A ogni round ricomincia il primo. Nel proprio turno si cambia fra i propri due quando si vuole; PASSA chiude quello scelto. Chi resta senza operatori lascia andare avanti il compagno.
 - **Difendi o Muori, di giorno**: niente turni, costruisce chi vuole con le stesse risorse, e PRONTI lo può dire uno qualunque dei due. Di notte un turno a testa.
