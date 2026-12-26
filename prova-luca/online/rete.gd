@@ -49,6 +49,8 @@ var ultimo_seq := 0
 var registro: Array = [] ## [{seq, giocatore, azione}]
 var rifatte := 0 ## quante volte questo computer ha rigiocato tutto perche si era separato da chi ospita
 var rifatta_fino := 0
+var occupata: Callable ## partita: func() -> bool, solo host: sta ancora facendo vedere una mossa
+var _in_attesa := {} ## la mossa del compagno arrivata prima che qui finisse quella di prima
 var valida: Callable ## partita: func(azione, giocatore) -> bool, solo host
 var ultimo_stato := "Radio spenta"
 var ultimo_snapshot: Dictionary = {}
@@ -129,7 +131,7 @@ func crea_stanza(nuovo_modo: String, nome: String, config_base: Dictionary = {},
 	config = config_base.duplicate(true)
 	registro.clear()
 	ultimo_seq = 0
-	_hash_host.clear()
+	_hash_host.clear(); _in_attesa = {}
 	_pronti = [true, false]
 	_pin = randi_range(0, 4095)
 	_token = _nuovo_token()
@@ -299,7 +301,7 @@ func avvia_partita(config_definitiva: Dictionary) -> bool:
 	avviata = true
 	registro.clear()
 	ultimo_seq = 0
-	_hash_host.clear()
+	_hash_host.clear(); _in_attesa = {}
 	_manda_a_client("avvia", [config])
 	_stato("Partita online in partenza.")
 	partita_da_avviare.emit(config.duplicate(true))
@@ -327,6 +329,13 @@ func invia_intento_cpu(azione: Dictionary) -> bool:
 	return _processa_intento(2, azione)
 
 
+## L'host ha finito la mossa che faceva vedere: adesso si guarda quella che aspettava.
+func riprendi_attesa() -> void:
+	if _in_attesa.is_empty(): return
+	var azione := _in_attesa; _in_attesa = {}
+	if connesso: _processa_intento(1, azione)
+
+
 func registra_hash(seq: int, hash_stato: int) -> void:
 	if host:
 		_hash_host[seq] = hash_stato
@@ -350,6 +359,9 @@ func _processa_intento(chi: int, azione: Dictionary) -> bool:
 	if chi != 2 and not connesso:
 		return false
 	if valida.is_valid() and not bool(valida.call(azione.duplicate(true), chi)):
+		if chi == 1 and occupata.is_valid() and bool(occupata.call()):   # il suo computer e piu svelto: si riguarda quando qui ho finito
+			_in_attesa = azione.duplicate(true)
+			return false
 		if chi == 1 and _peer_remoto > 0:
 			_manda_a_client("rifiuto", ["Azione rifiutata dall'host: non e il tuo turno o non e valida."])
 		elif chi == 0:
@@ -681,6 +693,7 @@ func _relay_compagno_evento(ruolo: String, nome: String, connesso_evento: bool) 
 		elif _trasporto_remoto == "relay" and connesso:
 			connesso = false
 			_pronti[1] = false
+			_in_attesa = {}
 			_stato("%s si e disconnesso. Partita in pausa: puo rientrare con lo stesso codice." % nomi[1])
 			connessione_cambiata.emit(false)
 		stanza_aggiornata.emit()
@@ -748,6 +761,7 @@ func _peer_disconnesso(id: int) -> void:
 		_peer_remoto = 0
 		connesso = false
 		_pronti[1] = false
+		_in_attesa = {}
 		_stato("%s si e disconnesso. Partita in pausa: puo rientrare con lo stesso codice." % nomi[1])
 		connessione_cambiata.emit(false)
 		stanza_aggiornata.emit()

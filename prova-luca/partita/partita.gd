@@ -232,7 +232,7 @@ func _online_tocca_a_me() -> bool: return true ## coop lo restringe
 func _online_collega() -> void:
 	var rete := _rete()
 	if rete == null: return
-	rete.valida = _online_valida
+	rete.valida = _online_valida; rete.occupata = func() -> bool: return _online_in_corso
 	for filo: Array in [[rete.conferma, _online_conferma], [rete.connessione_cambiata, _online_connessione], [rete.snapshot_ricevuto, _online_snapshot], [rete.rifiuto, _online_rifiuto]]:
 		var da: Signal = filo[0]; var a: Callable = filo[1]
 		if not da.is_connected(a): da.connect(a); tree_exiting.connect(func() -> void: da.disconnect(a), CONNECT_ONE_SHOT)
@@ -288,7 +288,7 @@ func _online_processa() -> void:
 	if battle != null and not battle.is_over and _rete().connesso:
 		busy = false; var u := battle.get_unit(selected)
 		if _my_turn() and not cambiata and (u == null or not u.is_alive() or u.ap < 1): _select_next()   # chi ha ancora azioni resta scelto
-	_refresh()
+	_refresh(); _rete().riprendi_attesa()
 ## Fin qui i due computer hanno fatto le stesse mosse: si confrontano. Quella che fa cominciare il nemico si chiude prima delle sue.
 func _online_fatta(seq: int) -> void:
 	if seq <= _online_seq_fatta or not is_inside_tree() or _online_vecchia: return

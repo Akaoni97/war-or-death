@@ -5,6 +5,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 ## v0.115 - 26/12/2026 - Difendi o Muori in due non si blocca più
 
 - **Corretto un blocco**: in due, se l'ultimo zombie della notte lo uccideva il quinto operatore, online la partita restava ferma. Sullo stesso PC il giorno poteva chiudersi da solo prima di costruire.
+- **Online le mosse svelte non si perdono più**: se il PC di chi ospita era più lento, la prima mossa del compagno poteva essere rifiutata anche se toccava a lui.
 
 ## v0.114 - 26/12/2026 - Pavimenti rifatti
 
