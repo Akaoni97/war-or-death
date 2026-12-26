@@ -15,6 +15,7 @@ extends BattagliaCarte
 ##   {type = "knife", unit, target}      nemico attaccato: una coltellata per turno, anche dopo lo sparo (vedi Coltello)
 ##   {type = "react", unit, modo}        si prepara a essere preso di mira: risponde al fuoco o si butta al riparo (vedi Reazione)
 ##   {type = "move", unit, to, verso}    verso (facoltativo, uno dei quattro lati): da che parte guarda quando arriva. Gratis
+##   {type = "gira", unit, verso}         da fermo si gira verso uno dei quattro lati (Vista.GIRA_COSTO)
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
 ##   volta {unit, verso}   arrivato, si gira dove gli e stato detto
@@ -89,6 +90,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"quadro": return _quadro(u, to)
 		"knife": return _coltellata(u, a.get("target"))
 		"react": return Reazione.prepara(self, u, a.get("modo"))
+		"gira": return _si_gira(_ready_unit(a.get("unit")) as UnitaCarte, a.get("verso"))
 		"look": return _guardati(get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null)
 	return super.apply(a)
 
@@ -116,6 +118,20 @@ func _volta(a: Dictionary, ev: Array[Dictionary]) -> void:
 	var u := get_unit(a.unit) as UnitaCarte
 	if is_over or u == null or u.cell != a.to or not _gira(u, u.cell + a.verso): return
 	ev.append({type = "volta", unit = u.id, verso = a.verso, seen_by = _chi_vede(u)}); ev.append_array(_refresh_sight())
+
+
+func puo_girarsi(u: UnitaCarte) -> bool:
+	return Vista.ATTIVA and u != null and not is_over and u.is_alive() and u.team == current_team and u.ap >= Vista.GIRA_COSTO and u.verso != Vector2i.ZERO
+
+
+## Guarda gia di la? Allora girarsi non e una mossa.
+static func gia_girato(u: UnitaCarte, v: Vector2i) -> bool: return u.verso.x * v.y == u.verso.y * v.x and u.verso.x * v.x + u.verso.y * v.y > 0
+
+
+func _si_gira(u: UnitaCarte, v: Variant) -> Array[Dictionary]:
+	if not puo_girarsi(u) or not v is Vector2i or not v in Board.DIRS or gia_girato(u, v): return []
+	u.ap -= Vista.GIRA_COSTO; u.verso = v
+	var ev: Array[Dictionary] = [{type = "volta", unit = u.id, verso = v, seen_by = _chi_vede(u)}]; ev.append_array(_refresh_sight()); return ev
 
 
 func puo_guardarsi(u: UnitaCarte) -> bool:

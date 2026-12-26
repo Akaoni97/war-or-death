@@ -89,7 +89,7 @@ func _run() -> void:
 		await apri(scena); g.regole.visible = true
 		for m in MISURE_FOGLIO:
 			root.size = m; for i in 4: await process_frame
-			var tasto: Button = g.regole.get_child(0).get_child(-1); ok("%s %s: il foglio delle regole sta nello schermo, col suo tasto" % [scena, m], tasto.text == "HO CAPITO" and g.ui.get_viewport_rect().encloses(g.regole.get_global_rect()))
+			var tasto: Button = g.regole.get_child(0).get_child(-1); ok("%s %s: il foglio delle regole sta nello schermo, col suo tasto" % [scena, m], tasto.text == "HO CAPITO" and root.get_visible_rect().encloses(g.regole.get_global_rect()))
 	root.size = Vector2i(1600, 900)
 	# in due: il nome sopra ogni scheda e di chi e il turno
 	await apri("partita_coop", true); var w: VestitoHud = g.vestito; ok("in due: due schede a testa e una al computer", range(5).map(func(i: int) -> String: return w.schede._di_chi(i)[0]).filter(func(s: String) -> bool: return s == "NICHOLAS").size() == 2 and w.schede._di_chi(4)[0] == "CPU"); ok("in due si legge a chi tocca %s" % [w._di_turno()], "NICHOLAS" in w._di_turno()[0] or "LUCA" in w._di_turno()[0]); await posti("in due")
