@@ -74,13 +74,13 @@ func _mappe() -> void:
 
 
 func _casse_() -> void:
-	var kit := 0; var vesti := {}; var armi := {}
+	var kit := {}; var vesti := {}; var armi := {}
 	for sd in 60:
-		var b := campo(Punti.INFERMERIA, sd); cerca(b); kit += int(un(b, 0).mano == ([Carte.Id.KIT] as Array[int]))
+		var b := campo(Punti.INFERMERIA, sd); cerca(b); var k: int = un(b, 0).mano[0]; kit[k] = kit.get(k, 0) + 1
 		b = campo(Punti.VESTIARIO, sd); cerca(b); vesti[un(b, 0).mano[0]] = true
 		b = campo(Punti.ARMERIA, sd); var e := uno(cerca(b), "arma_trovata"); armi[e.get("quale", "")] = true
-	ok("infermeria: sempre un Kit medico", kit == 60)
-	ok("vestiario: Giubbotto e Piastra, nient'altro", vesti.size() == 2 and vesti.has(Carte.Id.GIUBBOTTO) and vesti.has(Carte.Id.PIASTRA))
+	ok("infermeria: sempre un kit, quello chirurgico piu di rado %s" % kit, kit.size() == 2 and kit.get(Carte.Id.KIT, 0) > kit.get(Carte.Id.CHIRURGICO, 0) and kit.get(Carte.Id.CHIRURGICO, 0) > 0)
+	ok("vestiario: solo roba da mettersi, tutta", vesti.size() == Punti.VESTI.size() and vesti.keys().all(func(k: int) -> bool: return k in Punti.VESTI))
 	ok("armeria: sempre un'arma, mai una pistola, tutte quelle dell'Assalto %s" % [armi.keys()], armi.keys().all(func(n: String) -> bool: return Armeria.puo(Unit.Role.ASSAULT, n) and Armeria.ARMI[n].classe != Armeria.Classe.PISTOLA) and armi.size() == Armeria.di(Unit.Role.ASSAULT).filter(func(n: String) -> bool: return Armeria.ARMI[n].classe != Armeria.Classe.PISTOLA).size() - 1)
 	var b := campo(Punti.ARMERIA, 7, [] as Array[String]); cerca(b); ok("niente di sbloccato: una carta d'attacco", un(b, 0).mano.size() == 1 and un(b, 0).mano[0] in Punti.ATTACCO)
 	b = campo(Punti.ARMERIA); un(b, 0).altra = "volpe"; cerca(b); ok("chi ha gia due armi: una carta d'attacco", un(b, 0).mano.size() == 1 and un(b, 0).mano[0] in Punti.ATTACCO)

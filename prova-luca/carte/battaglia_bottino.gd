@@ -62,19 +62,76 @@ func _scaffale(c: Vector2i) -> bool: return super(c) or posti.get(c, "") == Bott
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
 	_posto = posto_
 	match posto_:
-		Bottino.MILITARE: _arma_da_fuoco(u, pulite + 1 + Bottino.GRADO, to, ev)
+		Bottino.MILITARE: _cassa_militare(u, to, ev)
 		Bottino.FARMACIA: _farmaco(u, to, ev)
-		Bottino.VESTIARIO: _corazza(u, to, ev)
+		Bottino.VESTIARIO: _corazza(u, to, ev); _altro_pezzo(u, to, ev)
 		Bottino.CAPO: pistole[u.id] = Punti.ORO; _impugna(u); _trovata(u, Arsenale.dal_roster(Punti.ORO), false, 1, to, ev)
-		_: super(u, posto_, to, ev)
+		_:
+			match Bottino.GENERI.get(posto_, ""):
+				Punti.CIBO: _da_mangiare(u, to, ev)
+				Punti.ATTREZZI: _attrezzi(u, to, ev)
+				_: super(u, posto_, to, ev)
 	_posto = ""
 
 
+## Una carta sola, se ci sta. Da mangiare, a chi e ferito, ci sta sempre: lo mangia subito.
+func _carta_o(u: UnitaCarte, id: int, altro: String, to: Vector2i, ev: Array[Dictionary]) -> void:
+	if id == Carte.Id.RAZIONE and u.hp < u.max_hp or u.mano.size() < Carte.MANO_MASSIMA and Scorte.ci_sta(u, id): ev.append_array(_trova_carta(u, id))
+	elif altro != "": _prende(u, altro, 1, to, ev)
+
+
 func _farmaco(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
-	var k := Bottino.farmaco(_rng.randi_range(1, 100))
-	if k == "kit" and u.mano.size() >= Carte.MANO_MASSIMA: k = "benda"
-	if k == "kit": u.mano.append(Carte.Id.KIT); ev.append({type = "drew", team = 0, unit = u.id, id = Carte.Id.KIT, seen_by = [0]})
+	var k := Bottino.pesca(Bottino.FARMACI, _rng.randi_range(1, 100))
+	if Bottino.CARTE_DI.has(k): _carta_o(u, Bottino.CARTE_DI[k], "benda", to, ev)
 	else: _prende(u, k, Bottino.FARMACI_QUANTI[k], to, ev)
+
+
+func _da_mangiare(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
+	var k := Bottino.pesca(Bottino.CIBO, _rng.randi_range(1, 100)); var prima := ev.size()
+	if k != "niente": _carta_o(u, Bottino.CARTE_DI[k], "", to, ev)
+	if ev.size() == prima: _niente(u, to, ev)
+
+
+func _attrezzi(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
+	var k := Bottino.pesca(Bottino.ATTREZZI, _rng.randi_range(1, 100))
+	match k:
+		"niente": _niente(u, to, ev)
+		"ferro": _ferro(u, to, ev)
+		"colpi": _prende(u, "colpi", Zombie.COLPI_TROVATI, to, ev)
+		"stecca": _prende(u, "stecca", 1, to, ev)
+		_: _carta_o(u, Bottino.CARTE_DI[k], "colpi", to, ev)
+
+
+func _niente(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void: ev.append({type = "found_item", unit = u.id, cosa = "niente", quanti = 0, to = to, seen_by = [0]})
+
+
+## Un'arma, oppure un bel po' di colpi per quella che ha. A volte anche una carta da tiro.
+func _cassa_militare(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
+	if armi[u.id].is_empty() or _rng.randi_range(1, 100) > Bottino.SOLO_COLPI: _arma_da_fuoco(u, pulite + 1 + Bottino.GRADO, to, ev)
+	else: _munizioni(u, Bottino.MUNIZIONI, to, ev)
+	if _rng.randi_range(1, 100) <= Bottino.TIRO: _carta_o(u, Bottino.DA_TIRO[_rng.randi_range(0, Bottino.DA_TIRO.size() - 1)], "", to, ev)
+
+
+func _munizioni(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) -> void:
+	if armi[u.id].is_empty(): _prende(u, "colpi", n, to, ev)
+	else: fianco[u.id].colpi += n; _trovata(u, fianco[u.id].quale, true, n, to, ev)
+
+
+## Negli armadietti, oltre al giubbotto: una protezione per braccia o gambe, un elmetto o gli scarponi.
+func _altro_pezzo(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
+	if _rng.randi_range(1, 100) > Bottino.ALTRO_PEZZO: return
+	match _rng.randi_range(0, 2):
+		0: _veste(u, to, ev)
+		1: _carta_o(u, Carte.Id.ELMETTO, "", to, ev)
+		2: if not u.scarponi and not u.mano.has(Carte.Id.SCARPONI): _carta_o(u, Carte.Id.SCARPONI, "", to, ev)
+
+
+# --- il nastro: qui i ferri reggono di piu, e il giubbotto si rattoppa
+
+func _da_nuovo(quale: int) -> int: return Arsenale.ARMI[quale].dura
+func _scudo_da_riparare(u: UnitaCarte) -> int:
+	var manca: int = Ondate.GIUBBOTTI[giubbotti[u.id]].punti - u.scudo if giubbotti.get(u.id, 0) > 0 else 0
+	return manca if manca > 0 else super(u)
 
 
 ## Fuori dalle casse si trovano solo ferri. Le casse della pausa contano come militari, ma senza anticipo.
@@ -100,9 +157,7 @@ func _arma_da_fuoco(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) 
 	var fuoco := Ondate.trovabili(u.role, n, "", false).filter(func(a: String) -> bool: return Ondate.DA_ORDA[a] > minimo and not sue.any(func(x: Dictionary) -> bool: return Arsenale.nome_roster(x.quale) == a))
 	var corte: Array[String] = []; if pistole[u.id] != Punti.ORO: corte = Ondate.trovabili(u.role, n, pistole[u.id], true)   # meglio di quella d'oro non c'e niente
 	if fuoco.is_empty() and corte.is_empty():   # niente di meglio
-		if sue.is_empty(): _prende(u, "colpi", Ondate.COLPI_DOPPIONE, to, ev)
-		else: fianco[u.id].colpi += Ondate.COLPI_DOPPIONE; _trovata(u, fianco[u.id].quale, true, Ondate.COLPI_DOPPIONE, to, ev)
-		return
+		_munizioni(u, Ondate.COLPI_DOPPIONE, to, ev); return
 	if fuoco.is_empty():
 		var p: String = corte[_rng.randi_range(0, corte.size() - 1)]; pistole[u.id] = p; _impugna(u); _trovata(u, Arsenale.dal_roster(p), false, 1, to, ev); return
 	var q := Arsenale.dal_roster(fuoco[_rng.randi_range(0, fuoco.size() - 1)]); var nuova := {quale = q, colpi = Munizioni.in_zombie(u.role) + colpi[u.id]}; colpi[u.id] = 0

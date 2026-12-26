@@ -37,7 +37,7 @@ func _init() -> void:
 	b = campo(io, Vector2i(7, 5)); var t := b.board as TavolaCarte; t._senza_luce[Vector2i(7, 5)] = true; ok("al buio 75", quanto(b) == 75); t._senza_luce.clear(); t._senza_luce[io] = true; ok("chi spara dal buio non ci perde", quanto(b) == 90)
 	b = campo(io, Vector2i(6, 5)); (b.board as TavolaCarte).fumo[io] = 2; ok("nel fumo 75", quanto(b) == 75)
 	# carte e fianchi
-	b = campo(io, lui, {suo: "p_scaffale_m"}); (b.units[0] as UnitaCarte).mira = true; ok("Mira stabile passa sopra a tutto", quanto(b) == Carte.MIRA_PERCENTO)
+	b = campo(io, lui, {suo: "p_scaffale_m"}); var secco := quanto(b); (b.units[0] as UnitaCarte).mira = Carte.MIRA_PIU; ok("Mira stabile: +15 anche contro un riparo grosso", quanto(b) == secco + 15)
 	b = campo(io, lui, {suo: "p_scaffale_m"}); (b.units[5] as UnitaCarte).tiri_da = [[1, Vector2i(12, 5)]]; var p := b.tiro_noto(b.units[0], b.units[5]); ok("fuoco incrociato: il riparo grosso non conta", p.incrociato and p.chance == 90)
 	b = campo(io, lui, {suo: "p_scaffale_m"}); b.units[0].cell = Vector2i(9, 9); b._refresh_sight(); ok("di fianco lo scaffale non lo copre", quanto(b) == 90)
 	# il dado segue la percentuale scritta

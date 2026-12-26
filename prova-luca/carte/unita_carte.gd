@@ -8,7 +8,11 @@ const SCUDO := {Role.HEAVY: 3}
 var mano: Array[int] = []      # le sue carte
 var max_hp: int
 var scudo: int
-var mira := false
+var mira: int = 0             # punti in piu sul prossimo tiro (Mira stabile, Occhio di falco)
+var danno_piu := 0            # danni in piu sul prossimo tiro (Colpo pesante)
+var portata := 0              # caselle di gittata in piu sul prossimo tiro (Canna lunga)
+var silenzio := false         # il prossimo tiro non si sente (Silenziatore)
+var scarponi := false         # una casella in piu a ogni movimento
 var perforante := false
 var scatto := 0
 var giubbotto := 0            # turni di squadra rimasti (2 per round)
@@ -45,6 +49,12 @@ func imbracciata() -> Dictionary:
 	return Munizioni.pistola(pistola) if in_pugno else _arma
 
 func arma_nome() -> String: return Munizioni.modello(pistola) if in_pugno else super()
+
+
+func gittata() -> int: return super() + portata
+func passo() -> int: return super() + (Carte.SCARPONI_CASELLE if scarponi else 0)
+## Il tiro e partito, o lui e caduto.
+func spegni() -> void: mira = 0; danno_piu = 0; portata = 0; silenzio = false
 
 
 func start_turn() -> void:

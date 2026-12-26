@@ -29,9 +29,14 @@ const ASPETTO := {
 	Carte.Id.PIASTRA: ["piastra", Tipo.DIFESA], Carte.Id.GIUBBOTTO: ["giubbotto", Tipo.DIFESA], Carte.Id.KIT: ["kit", Tipo.CURA],
 	Carte.Id.CLAYMORE: ["claymore", Tipo.ATTACCO], Carte.Id.FILO: ["filo", Tipo.ATTACCO], Carte.Id.MOLOTOV: ["molotov", Tipo.ATTACCO], Carte.Id.BARRICATA: ["barricata", Tipo.DIFESA], Carte.Id.COLPO: ["colpo", Tipo.ATTACCO],
 	Carte.Id.TORRETTA: ["torretta", Tipo.ATTACCO], Carte.Id.ADRENALINA: ["adrenalina", Tipo.TATTICA],
+	# immagini provvisorie, da strumenti/carte_stilizzate.py: quelle vere le fa Nicholas
+	Carte.Id.MIRA_FINE: ["mira_fine", Tipo.ATTACCO], Carte.Id.COLPO_FORTE: ["colpo_forte", Tipo.ATTACCO], Carte.Id.CANNA_LUNGA: ["canna_lunga", Tipo.ATTACCO], Carte.Id.SILENZIATORE: ["silenziatore", Tipo.TATTICA],
+	Carte.Id.PASTIGLIE: ["pastiglie", Tipo.CURA], Carte.Id.CHIRURGICO: ["chirurgico", Tipo.CURA], Carte.Id.RAZIONE: ["razione", Tipo.CURA], Carte.Id.BIBITA: ["bibita", Tipo.TATTICA],
+	Carte.Id.ELMETTO: ["elmetto", Tipo.DIFESA], Carte.Id.SCARPONI: ["scarponi", Tipo.TATTICA], Carte.Id.NASTRO: ["nastro", Tipo.DIFESA],
 }
 ## Da qui in su non e una carta: e un'arma del roster, da vedere girare aprendo una cassa (effetti/apertura_cassa.gd). In mano non ci va mai.
 const ARMA := 1000
+const ORO_RARO := Color(1.0, 0.80, 0.30)
 const ACCIAIO := Color(1.0, 0.70, 0.24)
 
 var id := -1                  # -1 = retro
@@ -82,6 +87,7 @@ func _draw() -> void:
 	draw_texture_rect(_art, Rect2(FINESTRA.position * k, FINESTRA.size * k), false, luce)
 	draw_texture_rect(CORNICE, Rect2(Vector2.ZERO, BASE * k), false, luce)
 	draw_rect(Rect2(8 * k, 412 * k, 284 * k, 4 * k), c)
+	if v.has("rara"): for i in 3: draw_rect(Rect2(FINESTRA.position * k, FINESTRA.size * k).grow((-1 - i * 3) * k), Color(ORO_RARO * luce, [1.0, 0.5, 0.2][i]), false, 3 * k)
 	# quanto e grande sullo schermo decide quanto raccontare
 	var esteso := clampf((k - 0.62) / 0.12, 0, 1); var su := lerpf(0.0, -22.0, esteso)
 	# costo: le stesse tacche azzurre delle azioni
@@ -91,11 +97,11 @@ func _draw() -> void:
 	var y := 270 + su
 	for lato in [-1, 1]: _sfuma(Vector2(150 + lato * 22, y), Vector2(150 + lato * 118, y), c, k)
 	_simbolo(Vector2(150, y) * k, 11 * k, ASPETTO[id][1], c)
-	var corpo := 34; var nome: String = v.nome.to_upper()
+	var corpo := 34; var nome := Lingua.t(v.nome.to_upper())   # si traduce prima di misurare e di andare a capo
 	while TITOLI.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x > 262: corpo -= 1
 	_centro(TITOLI, nome, Vector2(150, y + 27 + corpo * 0.36), corpo, CHIARO * luce, k)
 	# il numero che conta, con la sua unita accanto
-	var n := Carte.valore(id, ruolo); var g := 58; var u: String = v.unita; var ln := TITOLI.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
+	var n := Carte.valore(id, ruolo); var g := 58; var u := Lingua.t(v.unita); var ln := TITOLI.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x
 	var parole := u.split(" "); var righe: PackedStringArray = [parole[0]]
 	if parole.size() > 1: righe.append(" ".join(parole.slice(1)))
 	var cu := (21 if righe.size() > 1 else 25) + roundi(4 * (1 - esteso)); var lu := 0.0
@@ -105,7 +111,7 @@ func _draw() -> void:
 	_scrivi(TITOLI, n, Vector2(x, yn), g, c.lightened(0.12), k)
 	for i in righe.size(): _scrivi(PIANO, righe[i], Vector2(x + ln + 12, yn - g * 0.36 + cu * 0.36 + (i - (righe.size() - 1) / 2.0) * (cu + 3)), cu, CHIARO * luce, k)
 	if esteso > 0.0:
-		var testo := _a_capo(v.testo, 18, 250); var tre := testo.size() > 2; var yt := 362.0 if tre else 383 - (testo.size() - 1) * 9.0   # tre righe: piu strette, staccate dal bordo
+		var testo := _a_capo(Lingua.t(v.testo), 18, 250); var tre := testo.size() > 2; var yt := 362.0 if tre else 383 - (testo.size() - 1) * 9.0   # tre righe: piu strette, staccate dal bordo
 		for r in testo: _centro(PIANO, r, Vector2(150, yt), 17 if tre else 18, Color(0.86, 0.88, 0.90, esteso) * luce, k); yt += 19 if tre else 22
 
 

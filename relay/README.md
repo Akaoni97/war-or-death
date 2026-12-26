@@ -13,7 +13,7 @@ ruolo mittente, non falsificabile.
 - Zero dipendenze: Node >= 18, `PORT` da ambiente, `GET /health`.
 - Prova locale due client: `node prova_relay.mjs` (14 controlli).
 
-## Amici (v0.135)
+## Amici (v0.136)
 
 `amici.mjs`: chi e in linea e in che stanza sta. Tutto in memoria, niente account.
 

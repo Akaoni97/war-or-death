@@ -170,7 +170,7 @@ func _chi_vede(u: Unit) -> Array: return [u.team, 1 - u.team] if _visible[1 - u.
 ## Se cade nel turno della propria squadra (granata amica) quel turno non conta. Il medico non lo salva nessuno.
 func _cade(x: UnitaCarte) -> void:
 	scarti[x.team].append_array(x.mano); x.mano.clear()
-	x.scudo = 0; x.mira = false; x.perforante = false; x.scatto = 0; x.giubbotto = 0
+	x.scudo = 0; x.spegni(); x.perforante = false; x.scatto = 0; x.giubbotto = 0
 	x.a_terra = 0 if x.role == Unit.Role.MEDIC else Carte.A_TERRA_TURNI + (1 if x.team == current_team else 0)
 
 
@@ -214,7 +214,7 @@ func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	if (_visible[nemico].has(u.id) and id != Carte.Id.GIUBBOTTO) or id == Carte.Id.GRANATA or id == Carte.Id.FUMOGENO: visto.append(nemico)
 	var ev: Array[Dictionary] = [{type = "card", unit = u.id, id = id, to = to, seen_by = visto}]
 	match id:
-		Carte.Id.MIRA: u.mira = true
+		Carte.Id.MIRA: u.mira = Carte.MIRA_PIU
 		Carte.Id.PERFORANTE: u.perforante = true
 		Carte.Id.SCATTO: u.scatto = Carte.SCATTO_CASELLE
 		Carte.Id.PIASTRA: u.scudo += Carte.PIASTRA_SCUDO
@@ -299,13 +299,8 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	var p := super.preview_shot(unit, target)
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
-	if u.mira: p.chance = maxi(p.chance, Carte.MIRA_PERCENTO)   # Mira stabile passa sopra a riparo, buio e distanza
 	if u.perforante: p.damage = u.imbracciata().danno
 	return p
-
-
-func motivi_tiro(u: Unit, t: Unit) -> Array: return [["MIRA STABILE", 0]] if (u as UnitaCarte).mira else super(u, t)
-func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return maxi(super(u, da, t), Carte.MIRA_PERCENTO if (u as UnitaCarte).mira else 0)
 
 
 func _move(unit: Unit, to: Variant) -> Array[Dictionary]:

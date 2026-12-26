@@ -2,11 +2,20 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.135 - 26/12/2026 - Amici e lobby
+## v0.136 - 26/12/2026 - Amici e lobby
 - **AMICI**, in alto a destra nel menu: ognuno ha un codice amico, sempre lo stesso. Lo scambiate una volta e basta.
 - Si vede chi è in linea e a cosa gioca. Se un amico ha la stanza aperta premi **ENTRA**, senza codici. Dalla stanza puoi anche chiamarlo.
 - Finita la partita si torna insieme **nella stanza**: chi ospita cambia gioco o mappa e si riparte.
 - Se il gioco si chiude a metà partita, lo riapri e premi **RIENTRA**.
+
+## v0.135 - 26/12/2026 - Undici carte nuove e casse coi simboli
+
+- **Mira stabile adesso dà +15**: da 65 a 80, da 90 a 105. **Occhio di falco** dà +30, ed è una sola per squadra.
+- **Altre per sparare**: +1 danno, +3 gittata, tiro muto.
+- **Cure da 1, 2 e 3 di vita**, casco, scarponi, cibo, bibite e nastro per riparare: si trovano in giro.
+- **Ogni cassa ha il suo simbolo**: proiettili, croce, gilet, mela, chiave, cassa mista. Il nome esce passandoci sopra.
+- **Zombie**: il cibo sfama e non dà più medicine. Le casse militari danno un'arma o un bel po' di colpi.
+- Per giocare online serve la stessa versione. Le immagini delle carte nuove sono provvisorie, i numeri in prova.
 
 ## v0.134 - 26/12/2026 - Esplosioni, crolli e Magazzino vissuto
 

@@ -11,18 +11,26 @@ const ARMERIA := "armeria"
 const VESTIARIO := "vestiario"
 const BENDE := "bende"
 const NASCOSTO := "nascosto"
+# generi con un simbolo ma senza posti fissi: nella Sopravvivenza zombie (Bottino.GENERI); MISTO anche sulle altre casse del DeathMatch
+const CIBO := "cibo"
+const ATTREZZI := "attrezzi"
+const MISTO := "misto"
 
 const BENDE_VITA := 1          # la cassetta del pronto soccorso: cura chi la apre e ferma il sangue
 const ORO := "gazza"           # cosa c'e nel nascondiglio
-const VESTI: Array[int] = [Carte.Id.GIUBBOTTO, Carte.Id.PIASTRA]
-const ATTACCO: Array[int] = [Carte.Id.PERFORANTE, Carte.Id.GRANATA, Carte.Id.MIRA, Carte.Id.MOLOTOV]   # l'armeria, per chi non puo portare un'altra arma
+const VESTI: Array[int] = [Carte.Id.GIUBBOTTO, Carte.Id.PIASTRA, Carte.Id.ELMETTO, Carte.Id.SCARPONI]
+const CURE: Array[int] = [Carte.Id.KIT, Carte.Id.KIT, Carte.Id.KIT, Carte.Id.CHIRURGICO]   # uno su quattro e quello buono
+const ATTACCO: Array[int] = [Carte.Id.PERFORANTE, Carte.Id.GRANATA, Carte.Id.MIRA, Carte.Id.MOLOTOV, Carte.Id.MIRA_FINE, Carte.Id.COLPO_FORTE, Carte.Id.CANNA_LUNGA]   # l'armeria, per chi non puo portare un'altra arma
 
 const VOCI := {
-	INFERMERIA: {nome = "INFERMERIA", colore = Color(0.30, 1.0, 0.50), dentro = "sempre un Kit medico"},
+	INFERMERIA: {nome = "INFERMERIA", colore = Color(0.30, 1.0, 0.50), dentro = "un Kit medico, a volte quello chirurgico"},
 	ARMERIA: {nome = "ARMERIA", colore = Color(1.0, 0.42, 0.16), dentro = "sempre un'arma lunga, tra quelle sbloccate"},
-	VESTIARIO: {nome = "VESTIARIO", colore = Color(0.38, 0.70, 1.0), dentro = "sempre un Giubbotto o una Piastra"},
+	VESTIARIO: {nome = "VESTIARIO", colore = Color(0.38, 0.70, 1.0), dentro = "Giubbotto, Piastra, Casco o Scarponi"},
 	BENDE: {nome = "PRONTO SOCCORSO", colore = Color(0.30, 1.0, 0.50), dentro = "+%d vita e ferma il sangue" % BENDE_VITA},
-	NASCOSTO: {nome = "QUI C'È QUALCOSA", colore = Color(1.0, 0.84, 0.30), dentro = "qualcuno ci ha nascosto qualcosa"}}
+	NASCOSTO: {nome = "QUI C'È QUALCOSA", colore = Color(1.0, 0.84, 0.30), dentro = "qualcuno ci ha nascosto qualcosa"},
+	CIBO: {nome = "CIBO", colore = Color(1.0, 0.45, 0.42), dentro = "da mangiare e da bere"},
+	ATTREZZI: {nome = "ATTREZZI", colore = Color(0.45, 0.88, 0.92), dentro = "ferri, stecche, nastro e qualche colpo"},
+	MISTO: {nome = "CASSA", colore = Color(1.0, 0.80, 0.35), dentro = "un po' di tutto, a sorpresa"}}
 
 ## casse: il genere di alcune casse della mappa; le altre restano miste. bende: mobili con sopra una cassetta. nascosti: i nascondigli possibili, a ogni partita ne vale uno; con la frase di chi ci fruga, da una parte e dall'altra.
 const DOVE := {
@@ -80,7 +88,7 @@ static func forme(genere: String) -> Array[PackedVector2Array]:
 			return out
 		VESTIARIO: return [PackedVector2Array([Vector2(-0.68, 0.86), Vector2(-0.68, 0.02), Vector2(-0.46, -0.24), Vector2(-0.60, -0.88), Vector2(-0.26, -0.88), Vector2(-0.20, -0.42), Vector2(0.20, -0.42), Vector2(0.26, -0.88), Vector2(0.60, -0.88), Vector2(0.46, -0.24), Vector2(0.68, 0.02), Vector2(0.68, 0.86)])]
 		NASCOSTO: return [PackedVector2Array([Vector2(0, -0.95), Vector2(0.22, -0.22), Vector2(0, 0.0), Vector2(-0.22, -0.22)]), PackedVector2Array([Vector2(0.95, 0), Vector2(0.22, 0.22), Vector2(0, 0), Vector2(0.22, -0.22)]), PackedVector2Array([Vector2(0, 0.95), Vector2(-0.22, 0.22), Vector2(0, 0), Vector2(0.22, 0.22)]), PackedVector2Array([Vector2(-0.95, 0), Vector2(-0.22, -0.22), Vector2(0, 0), Vector2(-0.22, 0.22)])]
-	return []
+	return IconeBottino.forme(genere)
 
 
 static func _quadro(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array: return PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)])
