@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.137 - 26/12/2026 - Rifornimenti visibili e passi silenziosi
+
+- **Le casse dei rifornimenti adesso si vedono** anche al Presidio e su tutte le mappe a piani: finivano sotto il pavimento.
+- **Passo felpato** per Cecchino, Esploratore e Ombra: due movimenti nello stesso turno senza far rumore. Si sentono dal terzo.
+- **Tutti gli altri**, Pesante e Assalto compresi, fanno rumore già dal secondo. La riga in basso avvisa prima di muoversi.
+- Vale in tutte le modalità, anche per i nemici. Per giocare online serve la stessa versione.
+
 ## v0.136 - 26/12/2026 - Amici e lobby
 - **AMICI**, in alto a destra nel menu: ognuno ha un codice amico, sempre lo stesso. Lo scambiate una volta e basta.
 - Si vede chi è in linea e a cosa gioca. Se un amico ha la stanza aperta premi **ENTRA**, senza codici. Dalla stanza puoi anche chiamarlo.

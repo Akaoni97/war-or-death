@@ -291,7 +291,7 @@ func _move(unit: Unit, to: Variant) -> Array[Dictionary]:
 		if not _passo(u, from, ev): break
 	if is_over or not u.is_alive(): return ev
 	ev.append_array(_scopri(u))
-	if u.mosse >= 2:
+	if Passo.si_sente(u):
 		var sentito := not _visible[nemico].has(u.id) and living(nemico).any(func(x: Unit) -> bool: return (x.cell - u.cell).length_squared() <= Carte.RUMORE_RAGGIO ** 2)
 		if sentito: rumori[nemico][u.cell] = u.id
 		ev.append({type = "noise", unit = u.id, cell = u.cell, seen_by = [0, 1] if sentito else [u.team]})

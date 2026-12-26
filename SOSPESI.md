@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 55
+Ultimo numero usato: 56
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -52,3 +52,4 @@ Ultimo numero usato: 55
 53. [regole] Ferri di serie per operatore (v0.131, richiesta di Luca), in prova. Dati da Luca: certi operatori hanno l'ascia e certi il coltello, di serie o trovata in giro; piede di porco a chi sfonda; ovunque tranne l'Estrazione, dove si entra senza niente; più avanti forse altri attrezzi, come la chiave inglese che aggiusta. Scelti da Claude: ascia a Pesante e Assalto, piede di porco a Guastatore ed Esploratore, coltello agli altri; col piede di porco 1 azione invece di 2 su porte a chiave e barricate; via la scelta dell'ascia prima della partita; anche nel DeathMatch online, visto che è uguale per tutti.
 54. [regole] Il quinto operatore contro i morti (v0.133, richiesta di Luca), in prova. Dati da Luca: niente fuoco, ogni tanto fruga gli zombie, la cassa principale se e vicina, se no copre chi ha vicino. Scelti da Claude: cassa entro 6 passi nella pausa e 3 con l'orda, un cadavere ogni 2 round, sta a 2 passi dal compagno, non spara sotto il 30%. Morti: quando altri tappano la strada girano largo fino a 30 passi, e nessun numero e cambiato. (Luca e Nicholas)
 55. [regole] Carte che potenziano e contenuto delle casse (v0.135, richiesta di Luca), in prova. Dati da Luca: mira +15 e +30 anche oltre 100, +1 danno, piu portata, cure da 1, 2 e 3, simboli, cibo +1 vita, nastro che ripara. Scelti da Claude: Canna lunga +3, Silenziatore, Scarponi +1 per sempre, Bibita +2, Casco +1 scudo, costi in azioni, quante copie nel mazzo, tutte le percentuali delle casse, le due mire non si sommano. - `prova-luca/carte/carte.gd`, `prova-luca/carte/bottino.gd`, tabelle in `prova-luca/CARTE.md`
+56. [regole] Passi silenziosi (v0.137, idea di Luca), in prova. Dati da Luca: Cecchino ed Esploratore due movimenti senza rumore, Pesante e Assalto si sentono. Scelti da Claude: passo felpato anche all'Ombra; dalla terza mossa si sentono anche loro; tutti gli altri ruoli restano come prima; Pesante e Assalto non si sentono da piu lontano degli altri. Vanno bene? (Luca)

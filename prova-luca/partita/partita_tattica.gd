@@ -434,6 +434,7 @@ func _effetti(u: UnitaCarte, prima := "") -> String:
 	if u.guardia: t.append("GUARDIA")
 	if u.soppresso: t.append("SOPPRESSO")
 	if u.sangue > 0: t.append("SANGUINA %d" % u.sangue)
+	if prima != "" and u.team == viewer and u.ap > 0 and u.mosse > 0: t.append("SE SI MUOVE ANCORA FA RUMORE" if Passo.la_prossima(u) else "PASSO FELPATO")
 	return prima + " ".join(t) if not t.is_empty() else ""
 
 

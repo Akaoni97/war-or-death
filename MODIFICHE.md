@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 23:10 - Rifornimenti visibili e passi silenziosi (v0.137)
+- **Chi**: Claude, per Luca (segnalazione e idea sue).
+- **Cosa**: le casse dei rifornimenti cadevano sempre fino a quota zero, quindi sulle mappe a piani finivano sotto il pavimento: ora si fermano al loro piano, negli zombie e nel DeathMatch. Cecchino, Esploratore e Ombra fanno due mosse in silenzio nello stesso turno, gli altri una come prima.
+- **File**: nuovo `carte/passo.gd`; agganci in `carte/battaglia_tattica.gd`, `partita/partita_carte.gd`, `partita_ondate.gd`, `partita_tattica.gd`, `effetti/gadget_vista.gd` (stesso difetto della torretta che si smonta), `operatori/libreria.gd`, menu e inglese.
+- **Test**: nuova `tests/prova_passo.gd` (falliva sulle casse prima della correzione), schermate del Presidio e della squadra guardate. Non provato: una partita online vera.
+- **Note**: protocollo online 31. Voce 56 di `SOSPESI.md`.
+
 ### 2026-12-26 22:40 - Amici e lobby online (v0.136)
 - **Chi**: Claude, per Nicholas ("lista amici, aggiungi amici e lobby di gioco, senò ogni volta bisogna invitare").
 - **Server** (`relay/amici.mjs`): dice chi e in linea e passa le chiamate. Niente account e niente disco: la lista sta su ogni PC (`user://amici.cfg`). Si vedono solo due che si hanno in lista a vicenda. In `server.mjs` anche `leave` (chi esce libera il posto, chi ospita chiude per tutti). I giochi vecchi vanno come prima.

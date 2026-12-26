@@ -181,7 +181,7 @@ func _arrivi() -> void:
 	for c in _bw().posti:
 		if _bw().posti[c] != Ondate.CASSA or rifornite.has(c): continue
 		var m := map.put("p_militare_m", Mappa.at(c), 25.0 * (c.x % 3) - 20.0, map.mats[0]); rifornite[c] = m; _segna(c); segni[c].scale = Vector3.ONE * 0.5
-		m.position.y = 6.0; var tw := m.create_tween(); tw.tween_property(m, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); _pop(Mappa.at(c), "RIFORNIMENTI", OTTONE)
+		var piano := m.position.y; m.position.y += 6.0; var tw := m.create_tween(); tw.tween_property(m, "position:y", piano, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); _pop(Mappa.at(c), "RIFORNIMENTI", OTTONE)
 
 
 func _allinea() -> void:

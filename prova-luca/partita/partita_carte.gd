@@ -153,7 +153,7 @@ func _arrivi() -> void:
 	for c in b.rifornimenti:
 		if rifornite.has(c): continue
 		var m := map.put("p_militare_m", Mappa.at(c), 25.0 * (c.x % 3) - 20.0, map.mats[0]); rifornite[c] = m; _segna(c)
-		m.position.y = 5.0; var tw := m.create_tween(); tw.tween_property(m, "position:y", 0.0, 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		var piano := m.position.y; m.position.y += 5.0; var tw := m.create_tween(); tw.tween_property(m, "position:y", piano, 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		_pop(Mappa.at(c), "RIFORNIMENTI", Color(1, 0.8, 0.35))
 
 

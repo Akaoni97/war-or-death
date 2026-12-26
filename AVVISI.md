@@ -6,6 +6,11 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.137)
+Cecchino, Esploratore e Ombra fanno due mosse zitte nello stesso turno. Regola in `carte/passo.gd`.
+- **Per Morpheus**: il protocollo online adesso e **31**; il **29** resta tenuto per te, se esci dopo prendi il **32**.
+- **Chi fa cadere o affondare qualcosa sulla mappa**: l'altezza del pavimento e `Mappa.at(casella).y`, mai zero.
+
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): amici e lobby online (v0.136)
 In alto a destra nel menu c'e **AMICI**: ci si scambia il codice amico una volta, poi si entra nella stanza dell'altro con un tasto. Dopo la partita si torna nella stanza. **Per Luca**: scrivi il tuo nome nella finestra e scambia il codice con Nicholas.
 - **Per Morpheus**: il protocollo online adesso e **30**, il **29** resta tenuto per te; se esci dopo questa versione prendi il **31**.
