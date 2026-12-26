@@ -2,13 +2,19 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.123 - 26/12/2026 - Estrazione, la sesta modalità
+## v0.124 - 26/12/2026 - Estrazione, la sesta modalità
 
 - **GIOCA › ESTRAZIONE**, da soli: cinque operatori con la pistola di servizio entrano negli Uffici di notte. Frugate, trovate la chiave, uscite vivi.
 - **Chi esce tiene quello che ha addosso**, nel suo armadio, e lo riusa la volta dopo. Chi resta dentro perde tutto.
 - **I fucili stanno dietro le porte chiuse**, e lì c'è chi aspetta.
 - Undici nemici, quattro uscite, tre storie. Un fucile ha 5 colpi, gli altri nelle casse militari.
 - GIOCA ha sei riquadri. Numeri in prova: diteci se è divertente e se le porte valgono il rischio.
+
+## v0.123 - 26/12/2026 - I muri si scavano
+
+- **Muri**: i colpi scheggiano l'intonaco; al terzo nello stesso punto, o con una granata, si apre un buco vero, con mattoni, ferri e macerie a terra. Non ci si passa e non ci si spara attraverso: **copertura e regole non cambiano**.
+- **Mobili**: sedie, tavoli, letti, barelle, librerie e armadietti cedono pezzo per pezzo. Furgoni e ambulanze si ammaccano.
+- **Reazioni**: scintille dai quadri elettrici, acqua dai tubi, vetri, polvere, fiamma quando qualcosa prende fuoco.
 
 ## v0.122 - 26/12/2026 - In due online: creare la stanza funziona
 

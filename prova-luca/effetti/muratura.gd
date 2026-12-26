@@ -1,0 +1,306 @@
+extends RefCounted
+## Sostituzione locale dei soli pannelli pieni standard. Le feritoie e le mappe
+## con geometrie proprie mantengono le fratture superficiali.
+const MAX_PANNELLI := 24
+const X := 24
+const Y := 20
+var catalogo := {}
+var danni := {}
+var attivi := {}
+var attesa := {}
+var tolti := {}           # tratti aperti da un varco: qui non si disegna piu niente
+var in_coda := false
+var padre: Node3D
+var intonaco: Material
+var anima: Material
+var lavoro := -1          # il muro che si sta rifacendo su un altro filo
+var in_corso := {}
+
+func prepara(mappa: Node3D, radice: Node3D, parete: Material, interno: Material) -> void:
+	padre = radice
+	intonaco = parete
+	anima = interno
+	if parete == null: return
+	for oggetto in mappa.get_children():
+		if not oggetto is MultiMeshInstance3D or oggetto.material_override != parete: continue
+		var mm: MultiMesh = oggetto.multimesh
+		if mm == null or not mm.mesh is BoxMesh or mm.mesh.size != Vector3.ONE: continue
+		if not oggetto.transform.is_equal_approx(Transform3D.IDENTITY): continue
+		var originali: Array = oggetto.get_meta("pannelli_pieni", [])
+		if originali.size() != mm.instance_count: continue
+		var luogo := _ingombro(originali)
+		for i in mm.instance_count:
+			var t: Transform3D = originali[i]
+			var g := t.basis.get_scale()
+			if not t.basis.is_equal_approx(Basis.from_scale(g)): continue
+			if not (g.is_equal_approx(Vector3(1.12,0.92,0.12)) or g.is_equal_approx(Vector3(0.12,0.92,1.12))): continue
+			catalogo[chiave(t.origin)] = {mm=mm, indice=i, base=t, verticale=g.z > g.x, luogo=luogo}
+
+static func _ingombro(pannelli: Array) -> AABB:
+	var b := AABB()
+	for i in pannelli.size():
+		var uno: AABB = pannelli[i] * AABB(Vector3.ONE * -0.5, Vector3.ONE)
+		b = uno if i == 0 else b.merge(uno)
+	return b
+
+static func chiave(p: Vector3) -> Vector3i:
+	return Vector3i((p * 1000).round())
+
+func pulisci() -> void:
+	ferma()
+	for k in attivi:
+		var s: Dictionary = catalogo[k]
+		s.mm.set_instance_transform(s.indice, s.base)
+		attivi[k].queue_free()
+	danni.clear()
+	attivi.clear()
+	attesa.clear()
+	tolti.clear()
+
+## Il tratto non c'e piu (un varco): il pezzo scheggiato sparisce, fino a partita nuova.
+func togli(centro: Vector3) -> void:
+	var k := chiave(centro)
+	tolti[k] = true
+	attesa.erase(k)
+	if attivi.has(k): attivi[k].visible = false
+
+func colpo(r: Dictionary, scoppio: bool) -> bool:
+	if not r.has("limiti") or absf(r.normale.y) > 0.1: return false
+	var b: AABB = r.limiti
+	var k := chiave(b.get_center())
+	if not catalogo.has(k) or tolti.has(k): return false
+	var s: Dictionary = catalogo[k]
+	var verticale: bool = s.verticale
+	if not b.size.is_equal_approx(Vector3(0.12,0.92,1) if verticale else Vector3(1,0.92,0.12)): return false
+	var asse := Vector3.RIGHT if verticale else Vector3.BACK
+	var lato := asse.dot(r.normale)
+	if absf(lato) < 0.99: return false
+	if not danni.has(k): danni[k] = {centri=[], energia=0}
+	var q: Dictionary = danni[k]
+	var p: Vector3 = r.pos - b.get_center()
+	var centro := Vector2(-p.z if verticale else p.x, p.y)
+	var z := {}
+	var vicino := INF
+	for c in q.centri:
+		if c.lato != lato: continue
+		var d := centro.distance_to(c.p)
+		if d < vicino:
+			vicino = d
+			z = c
+	if vicino > 0.23 and q.centri.size() < 5:
+		z = {p=centro,lato=lato,forza=0,nero=false}
+		q.centri.append(z)
+	if z.is_empty() or vicino > 0.23 and z.forza > 0: return false
+	var prima: int = z.forza
+	z.forza = mini(8, prima + (4 if scoppio else 1))
+	var aggiungi_fumo: bool = scoppio and not z.nero
+	z.nero = z.nero or scoppio
+	q.energia += z.forza - prima
+	if q.energia < 3: return false
+	if not attivi.has(k):
+		if attivi.size() >= MAX_PANNELLI: return false
+		var n := MeshInstance3D.new()
+		n.transform = Transform3D(Basis(Vector3.UP, PI/2 if verticale else 0.0), s.base.origin)
+		# Il motore da a ogni oggetto al massimo 8 luci. Con l'ingombro di tutti i muri
+		# il pezzo rotto riceve le stesse luci dei vicini, se no diventa piu chiaro.
+		n.custom_aabb = n.transform.affine_inverse() * s.luogo
+		padre.add_child(n)
+		attivi[k] = n
+		r.prima_rottura = true
+	if prima != z.forza or aggiungi_fumo:
+		if not in_coda:
+			in_coda = true
+			pubblica.call_deferred()
+		attesa[k] = true
+	return true
+
+# Un solo pannello per volta, anche se una granata raggiunge un angolo. I conti li fa
+# un altro filo: qui costerebbero un fotogramma a ogni colpo.
+func pubblica() -> void:
+	in_coda = false
+	if not is_instance_valid(padre): return
+	if lavoro >= 0:
+		if WorkerThreadPool.is_task_completed(lavoro):
+			WorkerThreadPool.wait_for_task_completion(lavoro)
+			lavoro = -1
+			var k: Vector3i = in_corso.k
+			var s: Dictionary = catalogo[k]
+			attivi[k].mesh = _monta(in_corso.pezzi)
+			# Scala minima al centro della muratura, niente trasformazioni singolari.
+			s.mm.set_instance_transform(s.indice, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), s.base.origin))
+			in_corso = {}
+	if lavoro < 0 and not attesa.is_empty():
+		var k: Vector3i = attesa.keys()[0]
+		attesa.erase(k)
+		var q := {k=k, centri=danni[k].centri.duplicate(true), pezzi=[]}
+		in_corso = q
+		lavoro = WorkerThreadPool.add_task(func() -> void: q.pezzi = _calcola(q.centri, q.k), true)
+	if lavoro >= 0 and padre.is_inside_tree():
+		in_coda = true
+		var giro := padre.get_tree().process_frame
+		if not giro.is_connected(pubblica): giro.connect(pubblica,CONNECT_ONE_SHOT)
+
+## Partita nuova o uscita: si aspetta il filo e si butta quello che stava facendo.
+func ferma() -> void:
+	if lavoro >= 0: WorkerThreadPool.wait_for_task_completion(lavoro)
+	lavoro = -1
+	in_corso = {}
+
+func costruisci(centri: Array, k: Vector3i) -> ArrayMesh:
+	return _monta(_calcola(centri, k))
+
+func _monta(pezzi: Array) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	for p in pezzi:
+		if p[0].is_empty() or p[0][Mesh.ARRAY_VERTEX] == null or p[0][Mesh.ARRAY_VERTEX].is_empty(): continue
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, p[0])
+		m.surface_set_material(m.get_surface_count() - 1, p[1])
+	return m
+
+static func _tri(t: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, verso: Vector3, tinta: Color) -> void:
+	var normale := (c-a).cross(b-a).normalized()
+	var gira := normale.dot(verso) < 0.0
+	t.set_normal(-normale if gira else normale)
+	t.set_color(tinta)
+	t.add_vertex(a)
+	t.add_vertex(c if gira else b)
+	t.add_vertex(b if gira else c)
+
+static func _quad(t: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, verso: Vector3, colore: Color) -> void:
+	_tri(t,a,b,c,verso,colore)
+	_tri(t,c,d,a,verso,colore)
+
+func _calcola(centri: Array, k: Vector3i) -> Array:
+	var pelle := SurfaceTool.new()
+	var scavo := SurfaceTool.new()
+	pelle.begin(Mesh.PRIMITIVE_TRIANGLES)
+	scavo.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(k)
+	var bordo := PackedFloat32Array()
+	for i in X+1:
+		var x := 1.12 * i / X - 0.56
+		var morso := 0.0
+		for c in centri:
+			var raggio := 0.10 + 0.046 * float(c.forza)
+			var d := Vector2(x,0.46).distance_to(c.p)
+			morso = maxf(morso, (raggio * 1.22 - d) * 0.58)
+		bordo.append(clampf(morso * rng.randf_range(0.58,1.28),0.0,0.22))
+	for i: int in [0,X]:
+		var passo := 1 if i == 0 else -1
+		if bordo[i] > 0.02: bordo[i] = maxf(bordo[i],bordo[i+passo]*0.94)
+	var facce := []
+	for lato: float in [-1.0, 1.0]:
+		var punti := PackedVector3Array()
+		var bruciato := PackedFloat32Array()
+		for j in Y+1:
+			for i in X+1:
+				var p := Vector2(1.12 * i / X - 0.56, 0.92 * j / Y - 0.46)
+				p.y -= bordo[i] * smoothstep(0.0,0.46,p.y)
+				if i>0 and i<X and j>0 and j<Y:
+					p.x += rng.randf_range(-0.013,0.013)
+					p.y += rng.randf_range(-0.009,0.009) * (1.0-bordo[i]*3.0)
+				var rumore := rng.randf_range(0.78,1.19)
+				var forza := 0.0
+				var nero := 0.0
+				for z in centri:
+					if z.lato != lato: continue
+					var raggio := (0.068 + 0.039 * float(z.forza)) * rumore
+					var d := p.distance_to(z.p)
+					forza = maxf(forza, smoothstep(0.0,0.54,1.0-d/raggio))
+					if z.nero: nero = maxf(nero,clampf(1.3-d/raggio,0.0,1.0))
+				var prof := forza * rng.randf_range(0.032,0.049) if j>0 else 0.0
+				punti.append(Vector3(p.x,p.y,lato * (0.06-prof)))
+				bruciato.append(nero)
+		facce.append(punti)
+		for j in Y:
+			for i in X:
+				var a := j*(X+1)+i
+				var b := a+X+1
+				var minimo := minf(absf(punti[a].z),absf(punti[b+1].z))
+				minimo = minf(minimo,minf(absf(punti[b].z),absf(punti[a+1].z)))
+				var rotto := minimo < 0.059 or (j == Y-1 and bordo[i] > 0.01)
+				var tinta := Color("6f675b") if minimo > 0.035 else Color("695f51")
+				tinta = tinta.darkened(clampf(rng.randf_range(0.0,0.28)+bruciato[a]*0.55,0.0,0.83))
+				tinta.a = 0.0
+				var t := scavo if rotto else pelle
+				# Il canale UV distingue i corsi di laterizio dal fondo e dai ferri.
+				if rotto:
+					var blocco := minimo < 0.041 and j < Y-1
+					scavo.set_uv(Vector2(2,0) if blocco else Vector2.ZERO)
+					if blocco: tinta = Color(0.94,0.87,0.79,0).darkened(0.19*rng_blocco(k,i,j)+bruciato[a]*0.55)
+				_tri(t,punti[a],punti[a+1],punti[b+1],Vector3.BACK*lato,tinta)
+				_tri(t,punti[b+1],punti[b],punti[a],Vector3.BACK*lato,tinta.darkened(rng.randf_range(0.0,0.23)))
+		scavo.set_uv(Vector2.ZERO)
+		# Una sola gabbia per faccia. Le estremità restano sotto la superficie.
+		var scoperto := false
+		for z in centri:
+			if z.lato == lato and z.forza >= 5: scoperto = true
+		if scoperto:
+			for i in 4:
+				var u := -0.36 + i * 0.24
+				var x := roundi((u+0.56)*X/1.12)
+				_ferro(scavo,Vector3(u,-0.44,0.029*lato),Vector3(u,0.44-bordo[x],0.029*lato))
+			for j in 3:
+				var y := -0.27 + j * 0.235
+				_ferro(scavo,Vector3(-0.55,y,0.043*lato),Vector3(0.55,y,0.043*lato))
+	var dietro: PackedVector3Array = facce[0]
+	var fronte: PackedVector3Array = facce[1]
+	for i in X:
+		var a := Y*(X+1)+i
+		var t := scavo if bordo[i]+bordo[i+1]>0.01 else pelle
+		_quad(t,fronte[a],fronte[a+1],dietro[a+1],dietro[a],Vector3.UP,Color(0.42,0.39,0.33,0))
+		_quad(pelle,fronte[i],fronte[i+1],dietro[i+1],dietro[i],Vector3.DOWN,Color.WHITE)
+	for j in Y:
+		for i: int in [0,X]:
+			var a := j*(X+1)+i
+			var b := a+X+1
+			var scheggia := absf(fronte[a].z) < 0.059 or absf(dietro[a].z) < 0.059 or absf(fronte[b].z) < 0.059 or absf(dietro[b].z) < 0.059
+			_quad(scavo if scheggia else pelle,fronte[a],fronte[b],dietro[b],dietro[a],Vector3.LEFT if i==0 else Vector3.RIGHT,Color(0.43,0.35,0.26,0))
+	return [[pelle.commit_to_arrays(), intonaco], [scavo.commit_to_arrays(), anima], [_depositi(centri,k), anima]]
+
+static func _ferro(t: SurfaceTool, da: Vector3, a: Vector3) -> void:
+	var d := (a-da).normalized()
+	var colore := Color(0.32,0.16,0.075,0.68)
+	for h in 5:
+		var f := Vector3.BACK.rotated(d,TAU*h/5.0)*0.007
+		var g := Vector3.BACK.rotated(d,TAU*(h+1)/5.0)*0.007
+		_quad(t,da+f,da+g,a+g,a+f,f+g,colore)
+
+static func rng_blocco(k: Vector3i, i: int, j: int) -> float:
+	return float(hash(Vector3i(k.x+i,k.y+j,k.z)) & 255) / 255.0
+
+# Una sola superficie aggiuntiva per pannello. Ogni zona ha una sequenza
+# stabile, cosi i pezzi gia caduti restano fermi al colpo successivo.
+static func _depositi(centri: Array, k: Vector3i) -> Array:
+	var t := SurfaceTool.new()
+	t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var totale := 0
+	for z in centri:
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([k,z.p,z.lato])
+		var lato: float = z.lato
+		var quanti := mini(16, 2 * int(z.forza))
+		for i in quanti:
+			var lastra := i % 4 == 0
+			var x := clampf(z.p.x + r.randf_range(-0.175,0.175),-0.50,0.50)
+			var d := r.randf_range(0.122,0.244)
+			var origine := Vector3(x,-0.459,d*lato)
+			var largo := r.randf_range(0.042,0.057) if lastra else r.randf_range(0.014,0.036)
+			var alto := r.randf_range(0.006,0.013) if lastra else largo*r.randf_range(0.55,1.3)
+			var tinta := Color(0.43,0.39,0.33,0) if lastra else (Color(0.39,0.16,0.083,0) if i%3==0 else Color(0.33,0.29,0.24,0))
+			tinta = tinta.darkened(r.randf_range(0.0,0.32))
+			var giro := r.randf_range(0.0,TAU)
+			var base := PackedVector3Array()
+			var cima := PackedVector3Array()
+			for j in 5:
+				var a := giro + TAU*j/5.0
+				var v := Vector3(cos(a),0,sin(a))*largo*r.randf_range(0.65,1.0)
+				base.append(origine+v)
+				cima.append(origine+v*(0.89 if lastra else 0.49)+Vector3.UP*alto*(1.0+v.x*7.0))
+			for j in 5:
+				var b := (j+1)%5
+				_quad(t,base[j],base[b],cima[b],cima[j],base[j]-origine,tinta.darkened(0.26))
+				_tri(t,cima[j],cima[b],origine+Vector3.UP*alto,Vector3.UP,tinta)
+			totale += 1
+	return t.commit_to_arrays() if totale > 0 else []

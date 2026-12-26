@@ -28,6 +28,11 @@ const LONTANO := 8.0          # quanto prosegue un colpo a vuoto
 const SCOPPIO := 2.6
 const CADUTA := 0.42          # quanto ci mette una cosa alta ad andare giu
 
+var reazioni := preload("res://effetti/reazioni.gd").new()
+var muratura := preload("res://effetti/muratura.gd").new()
+var _pareti := {}
+var mezzi := preload("res://effetti/cedimenti.gd").new()
+var fratture := preload("res://effetti/fratture.gd").new()
 var mappa: Mappa
 var fori := 0
 var rottami := Rottami.new()
@@ -47,6 +52,11 @@ var _caso := RandomNumberGenerator.new()
 
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
+	add_child(reazioni)
+	reazioni.prepara(m.fog_tex,Vector2(m.dimensione),func() -> bool: return Ambiente.attiva)
+	fratture.prepara(self, m.fog_tex, Vector2(m.dimensione))
+	muratura.prepara(m, self, m.wall_mat, fratture.materiale)
+	traccia.connect(_impianti)
 	_muri = muri_di(m); _cose = cose_di(m)
 	var rotta: ShaderMaterial
 	for x in _cose:
@@ -99,11 +109,21 @@ func _tanti(mesh: Mesh, quanti: int, sh: Shader) -> MultiMesh:
 	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.custom_aabb = AABB(Vector3(-1, -0.5, -1), Vector3(mappa.dimensione.x + 2, 4, mappa.dimensione.y + 2)); add_child(n); return mm
 
 
+func _exit_tree() -> void: muratura.ferma()
+
+
 ## Partita nuova: tutto torna intero.
 func pulisci() -> void:
+	reazioni.pulisci()
+	muratura.pulisci()
+	_pareti.clear()
+	fratture.pulisci()
 	for n in _dondola: n.transform = _dondola[n].fermo
 	fori = 0; _dondola.clear(); _scoppiati.clear(); set_process(false); _fori.visible_instance_count = 0; rottami.pulisci()
 	_su.fill(null)
+	for n in mezzi.stato:
+		if is_instance_valid(n): _forma(n, mezzi.stato[n].base)
+	mezzi.stato.clear()
 	for n in _cadono: _cadono[n].kill()
 	_cadono.clear()
 	for n in ripari: if ripari[n].has("casa"): var c: Dictionary = ripari[n]; c.base = c.casa[0]; c.centro = c.casa[1]; c.resti.transform = c.casa[0]; c.erase("casa")
@@ -124,7 +144,7 @@ static func tra(da: Vector3, a: Vector3, muri: Array[AABB], cose: Array) -> Dict
 		var p: Variant = b.intersects_segment(da, a)
 		if p == null or b.has_point(da): continue
 		var d := da.distance_squared_to(p)
-		if d < meglio: meglio = d; r = {pos = p, normale = _faccia(b, p), cosa = "muro", nodo = null, giu = b.position.y, su = b.end.y}
+		if d < meglio: meglio = d; r = {pos = p, normale = _faccia(b, p), cosa = "muro", nodo = null, giu = b.position.y, su = b.end.y, limiti = b}
 	for c in cose:
 		if not c[0].visible or c[2].intersects_segment(da, a) == null: continue
 		if c[1] == null: c[1] = c[0].mesh.generate_triangle_mesh()
@@ -134,7 +154,7 @@ static func tra(da: Vector3, a: Vector3, muri: Array[AABB], cose: Array) -> Dict
 		if d < meglio:
 			var n: Vector3 = (t.basis * h.normal).normalized()
 			if n.dot(a - da) > 0.0: n = -n
-			meglio = d; r = {pos = p, normale = n, cosa = FATTO_DI.get(c[3], "metallo"), nodo = c[0], nome = c[3]}
+			meglio = d; r = {pos = p, normale = n, cosa = FATTO_DI.get(c[3], "metallo"), nodo = c[0], nome = c[3], triangoli = c[1]}
 	return r
 
 
@@ -167,34 +187,109 @@ func scoppio(pos: Vector3) -> void:
 		var b: Node3D = mappa.barili_vista[c]
 		if not b.visible and not _scoppiati.has(b): _scoppiati[b] = true; _fusti(b.position); saltato.emit(b.position)
 	var frana := false; var trema := false
+	var investiti := {}
 	for i in 26:
 		var g := TAU * (i + _caso.randf() * 0.7) / 26.0; var r := ostacolo(da, da + Vector3(cos(g), _caso.randf_range(-0.12, 0.14), sin(g)) * SCOPPIO)
 		if r.is_empty(): continue
 		var vicino := 1.0 - da.distance_to(r.pos) / SCOPPIO; r.nero = clampf(vicino * 1.3, 0.0, 0.8)
 		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; trema = trema or r.cosa == "metallo"; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
+		if r.get("nome", "") in mezzi.MEZZI: investiti[r.nodo] = r
+		_superficie(r, 1.2, true)
 		if r.cosa == "muro" and i % 3 == 0: frana = true; _foro(r, "muro_rotto" if i % 2 == 0 else "muro_rotto2", _caso.randf_range(0.40, 0.62) * (0.7 + 0.5 * vicino)); _schizza(r, "maceria", 2, 1.3); _schizza(r, "muro", 4, 1.5)
 		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino); _schizza(r, "legno", 4, 1.7)
-		else: _segna(r, 1.2)
+		else: _segna(r, 1.2, true)
+	for colpito_mezzo in investiti.values(): _ammacca(colpito_mezzo, true)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
 
 
 # --- cosa resta
 
-func _segna(r: Dictionary, grosso: float) -> void:
+# I tubi e le cassette sono dettagli, non ostacoli. Prendi il primo toccato
+# dal segmento visivo, solo se non è dietro a un riparo più vicino.
+func _impianti(da: Vector3, a: Vector3) -> void:
+	if not Ambiente.attiva or mappa.impianti.is_empty() or da.is_equal_approx(a): return
+	var minore := INF
+	var scelto := {}
+	var p := Vector3.ZERO
+	for q in mappa.impianti:
+		if (a-da).dot(q.verso) >= 0.0: continue
+		var punto: Variant = q.box.intersects_segment(da,a)
+		if punto == null: continue
+		var distanza := da.distance_squared_to(punto)
+		if distanza < minore:
+			minore = distanza
+			p = punto
+			scelto = q
+	if scelto.is_empty(): return
+	var ost := ostacolo(da,p)
+	if not ost.is_empty() and ost.pos.distance_to(p)>0.025: return
+	reazioni.impatto({nodo=null, limiti=scelto.box, pos=p, normale=scelto.verso},false,mappa.suolo(p),scelto.tipo)
+
+
+## Chi apre un varco vero in un muro chiama questa con il suo ingombro (vedi muri_di): via
+## il pezzo scheggiato, le crepe e i fori, che se no resterebbero in aria.
+func varco(limiti: AABB) -> void:
+	muratura.togli(limiti.get_center())
+	_ripulisci(limiti)
+
+
+func _ripulisci(limiti: AABB) -> void:
+	fratture.stacca_parete(limiti)
+	for i in _pareti.keys():
+		if _pareti[i] == limiti:
+			_fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+			_pareti.erase(i)
+
+
+func _superficie(r: Dictionary, forza: float, esplosione: bool) -> void:
+	var tipo := reazioni.famiglia_parete(r,mappa.rivestimenti,mappa.impianti)
+	if tipo != "" or r.has("nome"):
+		reazioni.impatto(r,esplosione,mappa.suolo(r.pos),tipo)
+	if tipo in ["legno","lamiera"]:
+		var superficie := r.duplicate()
+		superficie.cosa = "legno" if tipo=="legno" else "metallo"
+		fratture.incidi(superficie,forza,esplosione)
+		r.rivestimento = superficie.cosa
+		return
+	if not muratura.colpo(r, esplosione):
+		fratture.incidi(r, forza, esplosione)
+		return
+	r.scavato = true
+	if r.get("prima_rottura", false): _ripulisci(r.limiti)
+
+
+func _segna(r: Dictionary, grosso: float, esplosione := false) -> void:
+	if not esplosione: _superficie(r, grosso, false)
 	if r.get("nome", "") == "p_barile_m": return   # il barile sparisce quando esplode: un foro resterebbe in aria
 	if r.nodo != null and casse.has(r.nodo): _rompi(r, 0.055 + 0.022 * grosso); _scuoti(r.nodo, -r.normale, 0.16 * grosso); _schizza(r, "legno", 1 + int(_caso.randf() < 0.5), 1.0); return
 	var m: float = {muro = 0.20, legno = 0.11, metallo = 0.075, sacco = 0.13, terra = 0.17}[r.cosa]
 	_foro(r, r.cosa, m * _caso.randf_range(0.8, 1.25) * (0.75 + 0.25 * grosso))
 	if r.cosa in ["muro", "terra"]: _schizza(r, "muro", 1 + int(_caso.randf() < 0.4), 0.9)
 
+	if not esplosione: _ammacca(r, false)
+
+
+func _ammacca(r: Dictionary, scoppio: bool) -> void:
+	if not mezzi.impatto(r, scoppio): return
+	var n: MeshInstance3D = r.nodo
+	_stacca_fori(n)
+	_forma(n, mezzi.forma(n))
+
 
 func _foro(r: Dictionary, disegno: String, misura: float) -> void:
+	if r.has("rivestimento"):
+		disegno = r.rivestimento
+		misura = minf(misura,0.14)
 	var n: Vector3 = r.normale; var su := Vector3.UP if absf(n.y) < 0.8 else Vector3.RIGHT; var x := su.cross(n).normalized(); var y := n.cross(x); var p: Vector3 = r.pos
+	if r.nodo == null and r.has("su") and absf(n.y) < 0.5: misura = minf(misura, (r.su - r.giu) * 1.15)   # sui cordoli bassi il segno resterebbe in aria
 	if r.cosa == "muro" and r.nodo == null and absf(n.y) < 0.5:   # il segno non deve uscire dal muro
 		p.y = clampf(p.y, r.giu + misura * 0.42, maxf(r.giu + misura * 0.42, r.su - misura * 0.42))
 	var g := _caso.randf() * TAU if r.cosa != "legno" else (PI if _caso.randf() < 0.5 else 0.0)
 	var b := Basis(x, y, n) * Basis(Vector3.BACK, g) * Basis.from_scale(Vector3(misura, misura, 1)); var i := fori % FORI
+	_pareti.erase(i)
+	if r.has("limiti"): _pareti[i] = r.limiti
+	if r.get("scavato",false): b = Basis.from_scale(Vector3.ZERO)
 	_fori.set_instance_transform(i, Transform3D(b, p + n * (0.009 + 0.0004 * (fori % 8)))); var c: Vector2 = RIQUADRI[disegno]; _fori.set_instance_custom_data(i, Color(c.x, c.y, r.get("nero", 0.0)))
 	_su[i] = r.nodo; fori += 1; _fori.visible_instance_count = mini(fori, FORI)
 
@@ -265,6 +360,8 @@ func _sdraiata(base: Transform3D, forma: AABB, nuove: Array, asse: Vector3) -> T
 
 
 func _stacca_fori(n: MeshInstance3D) -> void:   # la superficie si e mossa: i fori resterebbero in aria
+	reazioni.stacca(n)
+	fratture.stacca(n)
 	for i in FORI: if _su[i] == n: _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 
 

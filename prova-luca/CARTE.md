@@ -2,7 +2,7 @@
 
 Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch** (Nicholas) e nel menu e la prima voce. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
 
-## Estrazione (v0.123, idea di Luca, in prova)
+## Estrazione (v0.124, idea di Luca, in prova)
 
 Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
 

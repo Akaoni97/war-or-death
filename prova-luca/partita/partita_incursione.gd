@@ -26,6 +26,17 @@ func _init() -> void:
 	modo = "Incursione"; map.free(); map = MappaIncursione.new(); _case = map.partenze; _ronde = map.pattuglia; scelta_squadra.quanti = Incursione.POSTI
 
 
+## Il covo 18x9 non passa da Ambiente.adatta del Magazzino. Registra le superfici
+## prima che la scena base colleghi sangue e suoni. La porta resta di PortaVista.
+func _atmosfera() -> void:
+	if effetti.danni == null and map is MappaIncursione:
+		effetti.danni = Danni.new()
+		map.add_child(effetti.danni)
+		effetti.danni.prepara(map)
+		effetti.danni.rottami.gente = func() -> Array: return pieces
+	super()
+
+
 func _ready() -> void: add_child(porta); porta.prepara(Mappa.at(MappaIncursione.PORTA[0]), Mappa.at(MappaIncursione.PORTA[1])); super()
 
 

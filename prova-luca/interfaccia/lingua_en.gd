@@ -2485,7 +2485,7 @@ const EN := {
 	"secondo posto": "second slot",
 	"si tiene quello che ha addosso": "keeps everything they carry",
 	"arrivateci e uscite: 1 azione a testa": "get there and leave: 1 action each",
-	# Estrazione (v0.123)
+	# Estrazione (v0.124)
 	"Sciacallo": "Jackal",
 	"Guardiano": "Guardian",
 	"Predone": "Raider",

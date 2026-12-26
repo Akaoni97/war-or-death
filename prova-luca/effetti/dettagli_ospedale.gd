@@ -253,7 +253,9 @@ func _tubi() -> void:
 	for lato in 2:
 		var g := func(p: Vector3) -> Vector3: return p if lato == 0 else Vector3(24.0 - p.x, p.y, 16.0 - p.z)
 		for x: float in [8.12, 13.02, 15.86]:
-			_scatola(g.call(Vector3(x, 1.74, 3.96)), Vector3(0.07, 1.06, 0.07), 0, FERRO.darkened(0.2), 0.55, 0.5, 0.9); for y in [1.42, 1.98]: _scatola(g.call(Vector3(x, y, 3.955)), Vector3(0.12, 0.03, 0.09), 0, SCURO, 0.6, 0.5, 0.6)
+			var tubo: Vector3 = g.call(Vector3(x, 1.74, 3.96))
+			_m.impianti.append({tipo="tubo", box=AABB(tubo-Vector3(0.065,0.53,0.065),Vector3(0.13,1.06,0.13)), verso=Vector3.FORWARD if lato==0 else Vector3.BACK})
+			_scatola(tubo, Vector3(0.07, 1.06, 0.07), 0, FERRO.darkened(0.2), 0.55, 0.5, 0.9); for y in [1.42, 1.98]: _scatola(g.call(Vector3(x, y, 3.955)), Vector3(0.12, 0.03, 0.09), 0, SCURO, 0.6, 0.5, 0.6)
 			_scatola(g.call(Vector3(x, 1.235, 4.01)), Vector3(0.075, 0.07, 0.15), 0, FERRO.darkened(0.2), 0.55, 0.5, 0.9)
 		_scatola(g.call(Vector3(9.5, 2.13, 3.94)), Vector3(2.7, 0.028, 0.03), 0, SCURO, 0.7, 0.2, 0.5); _scatola(g.call(Vector3(14.4, 2.13, 3.94)), Vector3(2.7, 0.028, 0.03), 0, SCURO, 0.7, 0.2, 0.5)
 		for z in [[6.0, 8.0], [9.0, 11.0]]: for k in 2: _scatola(g.call(Vector3(5.095, MuraturaOspedale.G + 0.20 + k * 0.055, (z[0] + z[1]) / 2)), Vector3(0.036, 0.036, z[1] - z[0] - 0.1), 0, [TUBO, BIANCO][k], 0.5, 0.5, 0.8)

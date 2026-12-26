@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.123)
+### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.124)
 - **Chi**: Luca (idea, regole, "Porta online Estrazione") + Claude; interfaccia di Nicholas + Claude (v0.119)
 - **Cosa e cambiato**: sesta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (tre storie), si aprono quattro uscite e si esce. Chi esce vivo tiene tutto nell'armadio di casa, chi resta perde tutto. Undici nemici: sette dietro porte chiuse, due imboscati, due che cercano
 - **Riallineata al gioco di oggi**: colpi contati (5 a fucile, 2 per cassa militare, anche ai nemici), pistola nella fondina, pallini del pompa, interfaccia nuova, manuale e inglese. GIOCA ha sei riquadri: il disegno `gioca6` nasce da quello a cinque con `strumenti/gioca6.py`
@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: suite completa nella verifica della PR; prove di Estrazione, menu e schermate rifatte dopo l'ultima unione; 60 partite del computer per ogni modo di giocarla; schermate guardate in italiano e inglese. NOT VERIFIED: una partita intera giocata da una persona, fluidita e suoni a orecchio
 - **Da provare**: se e divertente, se le porte chiuse valgono il rischio, se la strada facile e troppo facile
 - **Note/rischi**: numeri in prova, voce 50 di `SOSPESI.md`. Fuori da questa versione: in due (locale e online), mappe piu difficili, tre o due uscite
+
+### 2026-12-26 17:40 - I muri si scavano, i mobili cedono (v0.123)
+- **Chi**: Nicholas + Codex (sistema BE-007), integrato e corretto da Claude
+- **Cosa cambia**: buchi veri nei muri pieni standard (mattoni, ferri, macerie), mobili che si rompono per pezzi, mezzi ammaccati, scintille, acqua, vetri e polvere. Anche l'Incursione adesso conserva i danni. Solo aspetto: copertura, passaggi, tiri, computer e online sono come prima; ogni PC disegna i suoi.
+- **File**: nuovi `effetti/{muratura,fratture,cedimenti,reazioni}.gd` e due shader; agganci in `effetti/{danni,ripari,quadri_vista,dettagli_ospedale}.gd`, `mappe/{mappa,mappa_avamposto,mappa_trincee}.gd`, `partita/{partita_elementi,partita_incursione}.gd`.
+- **Corretto rispetto al pacchetto**: (1) il pezzo rotto era piu chiaro dei muri vicini, perche il motore da al massimo 8 luci a oggetto: ora riceve le stesse; (2) il muro si ricalcola su un altro filo: erano 8-11 ms a colpo, cioe uno scatto; (3) in ombra e fuori vista scuro come i muri interi; (4) orli e schegge meno bianchi: sembravano fiori; (5) letto e barella quasi distrutti pendono, si leggono da lontano; (6) i segni sui cordoli bassi non restano piu in aria (succedeva gia prima).
+- **Prove**: tutte le `prova_*`, comprese le quattro nuove. Guardato in partita vera in Magazzino, Uffici, Supermercato, Favela, Ospedale, Trincee, Zombie, Incursione e Avamposto.
+- **Dove i buchi non ci sono**: Ospedale, Trincee e Avamposto hanno muri con forme proprie: li restano scheggiature e crepe.
+- **Da provare**: fluidita sul PC di Nicholas dopo tante granate (NOT VERIFIED).
 
 ### 2026-12-26 17:40 - Creare la stanza online non si ferma piu (v0.122)
 - **Chi**: Nicholas + Claude

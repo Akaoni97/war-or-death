@@ -117,6 +117,9 @@ func _rogo(c: Vector2i, nome: String) -> Node3D:
 
 
 func _nuovo(e: Dictionary, seen: bool) -> void:
+	if seen and effetti.danni != null and e.type in ["prende","spento","allaga","scossa"]:
+		var punto_fx: Vector3 = Mappa.at(e.to) if e.type == "allaga" else _centro(e)
+		effetti.danni.reazioni.evento(e.type,e.to,punto_fx)
 	match e.type:
 		"prende":
 			var d := _centro(e); rig.look(d); suoni.suona("mat_vampata", d, -4.0); _fog(); _pop(d + Vector3(0, 0.5, 0), "PRENDE FUOCO", BRACE); await _aspetta(0.6)

@@ -6,10 +6,15 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.123)
+## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.124)
 Sesta voce di GIOCA, con la tua interfaccia. Per ora **solo da soli**: in due va ancora fatta (voce 50 di `SOSPESI.md`). Numeri in prova.
 - **Chi tiene le schermate del menu**: GIOCA a sei riquadri usa il disegno `gioca6`, ricavato dal tuo a cinque con `strumenti/gioca6.py`. Se vuoi rifarlo in Blender, basta sostituire le quattro immagini `gioca6_*`.
 - **Per la chat del Guastatore**: nell'Estrazione i ruoli sono solo aspetto, le sue cariche li non servono.
+
+## 26/12/2026 - per tutti - da Nicholas (con Claude): i muri si scavano, solo da vedere (v0.123)
+I colpi aprono buchi nei muri, ma non ci si passa e la copertura resta quella. Il lavoro e di Codex.
+- **Per il Guastatore**: quando la C4 apre un varco vero chiama anche `effetti.danni.varco(ingombro)`, con l'ingombro che da `Danni.muri_di` per quel tratto: toglie il pezzo scheggiato, le crepe e i fori, se no restano in aria. A partita nuova torna tutto da solo.
+- **Chi fa una mappa con muri propri**: scrivere in `rivestimenti` di che materiale e il tratto (`legno`, `lamiera`, `cemento`, `sassi`).
 
 ## 26/12/2026 - per tutti - da Luca (con Claude): si sceglie dove guarda chi si muove (v0.120)
 Tenendo premuto su una casella dove si puo andare e trascinando si decide da che parte guarda l'operatore quando arriva. Il clic normale non cambia.
