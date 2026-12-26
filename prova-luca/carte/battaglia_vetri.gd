@@ -15,7 +15,7 @@ extends BattagliaPunti
 ##   turret_up {to, team, verso}   turret {to, team, target, hit, damage, absorbed, colpi}   turret_shot {unit, to, hit}   turret_out {to, team, perche}
 ##   perche: "secco", "colpita", "spenta"   e hurt porta causa = "pallini"
 
-var lame: Dictionary[int, Dictionary] = {}            # soldato -> {quale, dura}: il ferro che ha trovato
+var lame: Dictionary[int, Dictionary] = {}            # soldato -> {quale, dura}: il ferro di serie o quello trovato
 var torrette: Dictionary[Vector2i, Dictionary] = {}   # casella -> {team, colpi}
 var ferri := Carte.FERRO_PERCENTO                     # le prove che contano le carte lo mettono a 0
 var _dado_v := RandomNumberGenerator.new()            # suo: tutto il resto esce come prima
@@ -82,11 +82,12 @@ func ferro(u: Unit) -> int: return lame.get(u.id, {}).get("quale", -1)
 
 
 func ha_ascia(u: Unit) -> bool: return ferro(u) == Arsenale.Arma.ASCIA
+func ha_piede(u: Unit) -> bool: return ferro(u) == Arsenale.Arma.PIEDE
 
 
 func _sfascia(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in fragili(u): return []
-	u.ap -= 1; var s: int = Finestre.Stato.PULITA if ferro(u) == Arsenale.Arma.PIEDE else Finestre.Stato.SCHEGGE; board.finestre[board._edge(u.cell, to)] = s
+	u.ap -= 1; var s: int = Finestre.Stato.PULITA if ha_piede(u) else Finestre.Stato.SCHEGGE; board.finestre[board._edge(u.cell, to)] = s
 	if soglia > 0: allarme = mini(soglia, allarme + Finestre.ALLARME)
 	var ev: Array[Dictionary] = [{type = "smash", unit = u.id, from = u.cell, to = to, stato = s, seen_by = [0, 1]}]
 	var nemico := 1 - u.team   # chi non lo vede sa almeno da dove viene il rumore

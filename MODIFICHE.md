@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 21:11 - Ferri di serie per operatore (v0.131)
+- **Chi**: Claude, per Luca.
+- **Cosa**: ascia di serie a Pesante e Assalto, piede di porco a Guastatore ed Esploratore, coltello agli altri. Col piede di porco porte a chiave e barricate costano 1 azione invece di 2. Vale in DeathMatch, Incursione e zombie, da soli, in due e online, avversari compresi. Estrazione esclusa. La scelta dell'ascia prima della partita non c'e piu: la schermata della squadra dice chi ha cosa.
+- **Computer**: adesso conta il danno del ferro che ha in mano quando decide se colpire da vicino.
+- **File**: `carte/arsenale.gd`, `battaglia_tattica.gd`, `battaglia_porte.gd`, `battaglia_vetri.gd`, `battaglia_zombie.gd`, `cpu_tattica.gd`, `cpu_squadra.gd`, `partita/partita_varchi.gd`, `interfaccia/selezione_squadra.gd`, `operatori/libreria.gd`, `online/rete.gd`. Prova nuova `tests/prova_ferri.gd`.
+- **Test**: suite completa, 132 prove tutte OK, compresa la nuova `prova_ferri`, piu la prova dei comandi. Schermata della squadra guardata. 192 notti del computer al Supermercato: 103 vinte coi ferri, 116 senza, differenza dentro il caso. Non provato: online fra due computer veri.
+- **Da provare**: se l'ascia del Pesante e dell'Assalto fa troppo male da vicino nel DeathMatch.
+- **Note**: protocollo online 25, Morpheus prende il 26. Assegnazioni in prova (SOSPESI.md 53). Corretta l'ora della voce v0.129: era una stima sbagliata.
+
 ### 2026-12-26 21:40 - Il Presidio, seconda mappa zombie (v0.130)
 - **Chi**: Claude, per Nicholas (tavola LD-ZMB-MAP01, "Costruisci la mappa").
 - **Cosa**: mappa 28x20 a piani, in piu oltre al Supermercato, con gli otto moduli della tavola. Scelta della mappa nel giro degli zombie (da soli, in due, online). Regole e numeri invariati; niente finestre da barricare: sarebbe una regola nuova.
@@ -30,7 +39,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Dove si fruga**: `Zombie.DOVE` e `Bottino.FISSI`, voce "Presidio".
 - **Provato**: tutte le prove, partite intere computer contro computer (26 al Presidio, 13 vinte; 14 al Supermercato, 9 vinte), foto in partita, due giochi online veri sullo stesso computer che aprono il Presidio con lo stesso stato. I conti delle notti sono di prima delle scorte (v0.129). **Non provato**: FPS sul PC di Nicholas, partita intera a mano, online fra due case.
 
-### 2026-12-26 21:30 - Scorte per operatore e lanciagranate negli zombie (v0.129)
+### 2026-12-26 20:05 - Scorte per operatore e lanciagranate negli zombie (v0.129)
 - **Chi**: Luca (idea e numeri principali) + Claude (il resto del bilanciamento)
 - **Cosa e cambiato**: negli zombie il Granatiere spara una granata col lanciagranate invece della molotov (4 mana, 3 granate, massimo 5). Ogni operatore comincia con una scorta e ha un massimo, piu alto per chi e del mestiere: cariche delle super mosse, bende (1, massimo 3; Medico 3 e 5), dardi, C4, carte forti in mano. Nel DeathMatch il Cecchino comincia con una carta Perforante in piu
 - **Si trovano**: casse militari, rifornimenti e frugando negli zombie; armeria, rifornimenti, cassa speciale e 30% delle casse comuni nel DeathMatch. Quello che non ci sta va a un compagno
