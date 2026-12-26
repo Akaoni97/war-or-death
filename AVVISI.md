@@ -6,6 +6,11 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Nicholas (con Claude): i muri si scavano, solo da vedere (v0.123)
+I colpi aprono buchi nei muri, ma non ci si passa e la copertura resta quella. Il lavoro e di Codex.
+- **Per il Guastatore**: quando la C4 apre un varco vero chiama anche `effetti.danni.varco(ingombro)`, con l'ingombro che da `Danni.muri_di` per quel tratto: toglie il pezzo scheggiato, le crepe e i fori, se no restano in aria. A partita nuova torna tutto da solo.
+- **Chi fa una mappa con muri propri**: scrivere in `rivestimenti` di che materiale e il tratto (`legno`, `lamiera`, `cemento`, `sassi`).
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): si sceglie dove guarda chi si muove (v0.120)
 Tenendo premuto su una casella dove si puo andare e trascinando si decide da che parte guarda l'operatore quando arriva. Il clic normale non cambia.
 - **Per Morpheus**: il protocollo online adesso e **22** (v0.121, girarsi da fermo). Il 19 era tenuto per te ma queste escono prima: tu prendi il **23** (21 al Guastatore, 22 a girarsi da fermo).

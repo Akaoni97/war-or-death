@@ -68,6 +68,8 @@ static func mesh(nome: String, m: Mesh, stadio: int) -> Mesh:
 		else: v[i] = t * v[i]; n[i] = (giri[di[i]] * n[i]).normalized(); col[i].a = maxf(col[i].a, 0.72)   # quello che era coperto ora prende luce
 	for i in range(0, a[Mesh.ARRAY_INDEX].size(), 3): if dove[di[a[Mesh.ARRAY_INDEX][i]]] != null: for j in 3: ix.append(a[Mesh.ARRAY_INDEX][i + j])
 	if nome == "p_cassa_m" and stadio < 3: _svuota(a, v, n, col, ix, s, stadio)
+	if stadio < 3 and nome in ["p_scrivania_m", "p_scaffale_m", "p_scaffale_corto_m"]:
+		_cedimento(nome, stadio, a, v, n, col, ix, s)
 	a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_COLOR] = col; a[Mesh.ARRAY_INDEX] = ix; a[Mesh.ARRAY_TANGENT] = null
 	var nuova := ArrayMesh.new(); nuova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); _montati[k] = nuova; return nuova
 
@@ -159,6 +161,67 @@ static func _posto_ufficio(nome: String, b: AABB, c: Vector3, stadio: int, i: in
 		if nome == "p_scatoloni_m" and g.y > 0.15: return Transform3D(Basis(Vector3.UP, giro * 0.3) * Basis.from_scale(Vector3(1.05, 0.3, 1.05)), Vector3(c.x * 1.1, g.y * 0.15 + 0.01, c.z * 1.1) - Basis(Vector3.UP, giro * 0.3) * Basis.from_scale(Vector3(1.05, 0.3, 1.05)) * c) if c.y < 0.3 else null
 		if nome == "p_vaso_m" and c.y < 0.4: return Transform3D(Basis.from_scale(Vector3(1.15, 0.8, 1.15)), Vector3(0, -0.20, 0)) if g.x > 0.5 and g.z > 0.5 and c.y > 0.1 else _steso(b, Vector2(c.x, c.z) * 1.05 + caso * 0.05, giro * 0.15, 0.05)
 		return _steso(b, Vector2(c.x, c.z) * 0.5 + caso * 0.16, giro * (0.25 if lungo > 0.7 else 1.0), 0.05 + 0.03 * sorte if pannello else 0.09, 0.95)
+	# Gli accessori restano solidali con i supporti. A terra valgono i resti originali.
+	if nome == "p_sedie_m" and c.x < 0:
+		if c.y > 0.39 and g.y > 0.19:
+			var angolo := 0.76 if stadio == 1 else 1.38
+			if c.x > -0.35: angolo *= -0.76
+			if c.x < -0.65 and stadio == 1: return Transform3D.IDENTITY
+			return _gira(Vector3(c.x,0.28,-0.26),Vector3.RIGHT,angolo)
+		if c.y > 0.30 and stadio == 2: return null
+		return Transform3D.IDENTITY
+	# Letto e barella quasi distrutti pendono da un lato, con le gambe di la spezzate: si deve
+	# vedere da lontano che coprono meno.
+	var cede := _gira(Vector3(-0.36, 0.0, 0), Vector3.BACK, -0.24) if stadio == 2 else Transform3D.IDENTITY
+	if nome in ["p_barella_m", "p_letto_m"] and stadio == 2 and c.x > 0.12 and c.y < 0.30: return null
+	if nome == "p_barella_m":
+		if c.y > 0.61 and c.x > 0.13 and g.y>0.50:
+			return cede * _gira(Vector3(0.21,0.42,-0.55),Vector3.RIGHT,0.53 if stadio == 1 else 1.30)
+		if c.y > 0.61 and c.x>0.13: return null
+		if c.y > 0.50 and c.z < -0.23:
+			return cede * _gira(Vector3(0,0.47,-0.28),Vector3.RIGHT,0.26 if stadio == 1 else 0.54)
+		if c.y > 0.43 and stadio==2 and g.y<0.035: return null
+		return cede
+	if nome == "p_letto_m":
+		if c.x < -0.52: return Transform3D.IDENTITY   # il comodino accanto resta in piedi
+		if c.z < -0.70: return cede * _gira(Vector3(0,0.21,-0.73),Vector3.RIGHT,-0.28 if stadio == 1 else -0.87)
+		if c.z > 0.61 and c.y>0.24: return cede * _gira(Vector3(0,0.20,0.63),Vector3.RIGHT,0.14 if stadio == 1 else 0.89)
+		if c.y > 0.34 and c.z < -0.23 and c.x> -0.21:
+			return cede * _gira(Vector3(0,0.39,-0.27),Vector3.RIGHT,0.14 if stadio==1 else 0.32)
+		if c.y>0.42 and stadio == 2 and g.y<0.03: return null
+		return cede
+	if nome == "p_tavolo_m":
+		var lato := _gira(Vector3(-0.22,0.43,0), Vector3.BACK,-0.06 if stadio==1 else -0.44)
+		if c.y > 0.48 and c.z > -0.27 and c.z < 0.27 and c.x > 0.1:
+			if stadio == 2: return null
+			return lato * _gira(Vector3(0.22,0.47,-0.07), Vector3.RIGHT,1.35)
+		if c.y > 0.41 and absf(c.z)<0.28 and c.x > -0.39:
+			if stadio == 2 and g.y<0.04 and g.x<0.66: return null
+			return lato
+		if c.z>0.28 and c.y>0.36: return _gira(Vector3(0.18,0.26,0.46),Vector3.RIGHT,0.53 * stadio)
+		return Transform3D.IDENTITY
+	if nome == "p_libreria_m":
+		var base := _gira(Vector3(-0.44,0,0),Vector3.BACK,0.0 if stadio == 1 else 0.105)
+		if c.y>1.21 and stadio==2: return null
+		if c.y>0.59 and c.y<1.17 and g.y<0.32 and c.z> -0.2:
+			var alto_ripiano := c.y>0.88
+			var di_lato := 1.0 if alto_ripiano else -1.0
+			var quota := 0.91 if alto_ripiano else 0.62
+			if g.x<0.22 and (c.x * di_lato>0.09 or stadio==2 and i%3==0): return null
+			return base * _gira(Vector3(-di_lato*0.42,quota,0),Vector3.BACK,-di_lato*(0.095 if stadio==1 else 0.255))
+		return base
+	# Cerniere del mobile sanitario. Sportello e maniglia ruotano sullo stesso perno.
+	if nome == "p_armadio_m" and c.z > 0.01 and c.z < 0.26:
+		var telaio := Transform3D.IDENTITY if stadio == 1 else _gira(Vector3(-0.38,0,0), Vector3.BACK, 0.18)
+		if c.y < 0.42 and c.y > 0.05:
+			var lato := signf(c.x)
+			var fulcro := Vector3(lato * 0.38, 0.4, 0.02)
+			var apertura := _gira(fulcro, Vector3.UP, lato * (0.32 if stadio == 1 else 1.18))
+			return telaio * apertura * _gira(fulcro, Vector3.BACK, lato * (0.035 if stadio == 1 else 0.135))
+		if c.x > 0.38 and g.y > 0.5:
+			return telaio * _gira(Vector3(0.39, 1.10, 0.02), Vector3.RIGHT, 0.11 if stadio == 1 else 0.38)
+		if c.x < 0 and c.y > 0.43:
+			return telaio * _gira(Vector3(-0.38, 1.1, 0.02), Vector3.UP, -0.24 if stadio == 1 else -0.93)
 	var cassetto := nome == "p_schedario_m" and c.z > 0.2 and g.y > 0.2
 	if cassetto: return Transform3D(Basis(Vector3.RIGHT, 0.10 * sorte), Vector3(0, -0.02 * sorte, 0.0 if c.z > 0.4 else (0.03 + 0.10 * sorte) * stadio)) if stadio == 1 or sorte > 0.3 else null
 	if (piccolo or alto and lungo < 0.45 and fine < 0.12) and c.y > 0.15 and sorte < 0.45 + 0.4 * (stadio - 1): return null
@@ -243,7 +306,7 @@ static func _posto(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: Ra
 			if merce:
 				if ripiano == 2 and (stadio == 2 or c.x > 0.0): return null
 				if ripiano == 1 and stadio == 2 and c.x < 0.1: return null
-				if ripiano == 2: return _gira(Vector3(0, 1.16, 0), Vector3.BACK, 0.07)
+				if ripiano == 2: return _gira(Vector3(-0.94 if nome == "p_scaffale_m" else -0.44, 1.16, 0), Vector3.BACK, -0.095)
 				return io
 			if montante: return _gira(Vector3(c.x, 0, 0), Vector3.BACK, 0.05 * (stadio - 1))
 			var piega := (0.07 if stadio == 1 else 0.17) if ripiano == 2 else (-0.10 if ripiano == 1 and stadio == 2 else 0.0)
@@ -272,3 +335,52 @@ static func _posto(nome: String, b: AABB, c: Vector3, stadio: int, i: int, r: Ra
 			if testa and c.x < 0.0: return null if stadio == 2 else _gira(Vector3(-0.15, 1.27, 0), Vector3.RIGHT, 1.0, Vector3(0, -0.05, 0.05))
 			return piega2
 	return io
+
+## Rifà solo le travi alte e il piano della scrivania. Restano i materiali e gli altri
+## pezzi originali. Le due estremità poggiano sui montanti anche quando il centro cede.
+static func _cedimento(nome: String, stadio: int, a: Array, v: PackedVector3Array, n: PackedVector3Array, col: PackedColorArray, ix: PackedInt32Array, s: Dictionary) -> void:
+	var legno := nome == "p_scrivania_m"
+	if legno and stadio == 1: return
+	var caso := RandomNumberGenerator.new()
+	caso.seed = 713
+	var t := [v, n, col, ix, a[Mesh.ARRAY_TEX_UV].duplicate(), a[Mesh.ARRAY_TEX_UV2].duplicate(), caso]
+	var cambia := {}
+	for i in s.box.size():
+		var b: AABB = s.box[i]
+		var c := b.get_center()
+		if legno:
+			if b.size.x < 0.89 or b.size.z < 0.54 or b.size.y > 0.07: continue
+		elif b.size.x < 0.8 or b.size.y > 0.09 or c.y < 1.08: continue
+		cambia[i] = true
+	if cambia.is_empty(): return
+	var altri := PackedInt32Array()
+	for i in range(0, ix.size(), 3):
+		if not cambia.has(s.di[ix[i]]):
+			for k in 3: altri.append(ix[i+k])
+	ix.clear()
+	ix.append_array(altri)
+	for i in cambia:
+		var b: AABB = s.box[i]
+		var c := b.get_center()
+		var meta := b.size.x * 0.5
+		for lato: float in [-1.0, 1.0]:
+			var da := c + Vector3.RIGHT * meta * lato
+			var a_terra := 0.0
+			if legno:
+				a_terra = 0.412 if lato > 0 else 0.02
+			else:
+				da.x -= 0.05 * c.y * (stadio - 1)
+			da.y -= a_terra
+			var calo := meta * (0.095 if stadio == 1 else 0.31)
+			if legno: calo = 0.13 if lato < 0 else -0.21
+			var verso := Vector3(-lato * meta, -calo, 0)
+			if legno:
+				for fila in 5:
+					var parte := da + Vector3.BACK * (fila - 2) * b.size.z / 5.0
+					_tavola(t, parte, verso.normalized(), Vector3.FORWARD, 0.0, verso.length() - caso.randf_range(0.055, 0.115), b.size.z / 5.0 - 0.002, b.size.y, s.colore[i], false, true)
+			else:
+				var asse := verso.normalized()
+				var su := Vector3(asse.y * lato, -asse.x * lato, 0)
+				_tavola(t, da, asse, su, 0.0, verso.length(), b.size.y, b.size.z, s.colore[i], false, false)
+	a[Mesh.ARRAY_TEX_UV] = t[4]
+	a[Mesh.ARRAY_TEX_UV2] = t[5]

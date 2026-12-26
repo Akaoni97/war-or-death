@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.123 - 26/12/2026 - I muri si scavano
+
+- **Muri**: i colpi scheggiano l'intonaco; al terzo nello stesso punto, o con una granata, si apre un buco vero, con mattoni, ferri e macerie a terra. Non ci si passa e non ci si spara attraverso: **copertura e regole non cambiano**.
+- **Mobili**: sedie, tavoli, letti, barelle, librerie e armadietti cedono pezzo per pezzo. Furgoni e ambulanze si ammaccano.
+- **Reazioni**: scintille dai quadri elettrici, acqua dai tubi, vetri, polvere, fiamma quando qualcosa prende fuoco.
+
 ## v0.122 - 26/12/2026 - In due online: creare la stanza funziona
 
 - **Corretto**: in due online, dopo INIZIA restava solo lo sfondo del menu e la stanza non si apriva. Succedeva a chi la creava in Zombie, Difendi o Muori, Incursione e Cooperativa.
