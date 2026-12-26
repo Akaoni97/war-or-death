@@ -27,6 +27,7 @@ var _accento := AMBRA
 var panel_body: VBoxContainer
 var first_btn: Button
 var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
+var notte := SelezioneNotte.new()      ## dove si passa la notte: dopo in quanti si e, prima della squadra
 var selezione := SelezioneMappa.new() ## scelta mappa prima di DeathMatch e Cooperativa Locale
 var avversario := SelezioneAvversario.new() ## poi contro chi
 var squadra := SelezioneSquadra.new() ## poi la squadra
@@ -168,6 +169,7 @@ func _build_ui() -> void:
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop") if _coppia == "" else _prepara())
 	nomi.annullata.connect(func() -> void: if _coppia != "": _torna_ai_giocatori())
 	ui.add_child(giocatori); giocatori.scelta.connect(_quanti); giocatori.indietro.connect(func() -> void: radio.visible = true; {"zombie": _show_zombie, "difendi": _show_difendi, "incursione": _show_incursione}[_modo_partenza].call())
+	ui.add_child(notte); notte.visibility_changed.connect(func() -> void: radio.visible = not notte.visible); notte.indietro.connect(_torna_ai_giocatori); notte.scelta.connect(func(id: String) -> void: _apri_squadra("SOPRAVVIVENZA ZOMBIE  ·  " + CampiZombie.nome(id), false))
 	ui.add_child(selezione)
 	selezione.visibility_changed.connect(func() -> void: radio.visible = not selezione.visible)
 	selezione.scelta.connect(func(_id: String) -> void: _apri_squadra(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
@@ -183,7 +185,7 @@ func _build_ui() -> void:
 	spedizione.pronta.connect(func() -> void: Musica.vai_estrazione())
 	spedizione.indietro.connect(func() -> void: radio.visible = true; _show_estrazione())
 	ui.add_child(stanza)
-	squadra.indietro.connect(func() -> void: if _modo_partenza in ["zombie", "difendi"]: _torna_ai_giocatori())
+	squadra.indietro.connect(_torna_da_squadra)
 	stanza.avvia_richiesta.connect(_avvia_online)
 	stanza.chiusa.connect(func() -> void: radio.visible = true; first_btn.grab_focus())
 	var rete := get_node_or_null("/root/ReteOnline")
@@ -299,10 +301,10 @@ func _show_deathmatch() -> void:
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
 	_ritorno_gioca = true
-	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato di notte  ·  dieci orde, una via di fuga")
-	_body_text("Supermercato di notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
+	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato o Presidio  ·  dieci orde, una via di fuga")
+	_body_text("Scegliete dove passare la notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
-	_button("Scegli la squadra", panel_body, func() -> void: _chiedi_quanti("zombie", "SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte"))
+	_button("Scegli la squadra", panel_body, func() -> void: _chiedi_quanti("zombie", _titolo_modo()))
 
 
 ## Difendi o Muori (Nicholas, 26/12/2026): tower defense all'Avamposto.
@@ -329,7 +331,7 @@ func _apri_stanza(modo_online: String, crea: bool) -> void:
 
 
 func _config_online_base(modo_online: String) -> Dictionary:
-	return {"modo": modo_online, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(), "gioco": _gioco_online(modo_online)}
+	return {"modo": modo_online, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(), "gioco": _gioco_online(modo_online), "campo": CampiZombie.scelto()}
 
 
 ## Quale modalita si gioca in due online: "" e la Cooperativa sulle mappe.
@@ -353,7 +355,7 @@ func _avvia_online() -> void:
 		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
 		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online, "asce": asce_online,
 		"sbloccate": sbloccate, "trovabili": Carriera.trovabili(), "versione": Carte.VERSIONE,
-		"gioco": gioco, "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
+		"campo": str(rete.config.get("campo", CampiZombie.scelto())), "gioco": gioco, "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
 	})
 
 func _show_help() -> void:
@@ -508,10 +510,16 @@ func _quanti(come: String) -> void:
 		_: _prepara()
 
 
+func _torna_da_squadra() -> void:
+	if _modo_partenza == "zombie": notte.apri(_titolo_modo())
+	elif _modo_partenza == "difendi": _torna_ai_giocatori()
+
+
 func _torna_ai_giocatori() -> void: giocatori.apri(_titolo_modo())
-func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro"}.get(_modo_partenza, "")
+func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  dieci orde", "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro"}.get(_modo_partenza, "")
 func _prepara() -> void:
 	if _modo_partenza == "incursione": avversario.apri(_titolo_partenza())
+	elif _modo_partenza == "zombie": notte.apri(_titolo_modo())
 	else: _apri_squadra(_titolo_modo(), false)
 
 

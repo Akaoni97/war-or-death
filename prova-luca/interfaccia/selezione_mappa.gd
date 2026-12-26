@@ -126,9 +126,9 @@ func _sotto() -> void:
 	var azioni := HBoxContainer.new(); azioni.add_theme_constant_override("separation", 14); azioni.alignment = BoxContainer.ALIGNMENT_END; azioni.anchor_left = 1; azioni.anchor_right = 1; azioni.anchor_top = 1; azioni.anchor_bottom = 1
 	azioni.offset_left = -RIENTRO - 620; azioni.offset_right = -RIENTRO; azioni.offset_top = -304; azioni.offset_bottom = -240; azioni.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(azioni)
 	_bottone(btn_indietro, "INDIETRO", azioni, _indietro, false); btn_indietro.custom_minimum_size = Vector2(180, 64)
-	_bottone(btn_gioca, "GIOCA QUI  ▸", azioni, func() -> void: _scegli(MAPPE[mostrata].id), true); btn_gioca.custom_minimum_size = Vector2(330, 64)
+	_bottone(btn_gioca, "GIOCA QUI  ▸", azioni, func() -> void: _scegli(_elenco()[mostrata].id), true); btn_gioca.custom_minimum_size = Vector2(330, 64)
 	var fila := HBoxContainer.new(); fila.add_theme_constant_override("separation", 14); fila.alignment = BoxContainer.ALIGNMENT_CENTER; fila.anchor_right = 1; fila.anchor_top = 1; fila.anchor_bottom = 1; fila.offset_left = 20; fila.offset_right = -20; fila.offset_top = -218; fila.offset_bottom = -46; fila.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(fila)
-	for i in MAPPE.size(): fila.add_child(_carta(i))
+	for i in _elenco().size(): fila.add_child(_carta(i))
 	_casuale_vista(fila)
 	var aiuto := _testo(self, "Click su una foto per vederla, ancora per giocarci   ·   Trascina per girare la mappa, rotella per avvicinarti   ·   Frecce e Invio   ·   Esc indietro", 15, Color(KHAKI, 0.8))
 	aiuto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; aiuto.anchor_right = 1; aiuto.anchor_top = 1; aiuto.anchor_bottom = 1; aiuto.offset_top = -34; aiuto.offset_bottom = -10; aiuto.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -158,8 +158,8 @@ func _bottone(b: Button, t: String, parent: Node, f: Callable, forte: bool) -> v
 
 ## Una foto della fila. Quella mostrata si alza e prende il bordo ambra.
 func _carta(i: int) -> Button:
-	var d: Dictionary = MAPPE[i]; var b := _riquadro(d.nome); b.tooltip_text = d.nome + ": " + d.misura
-	var foto := TextureRect.new(); foto.texture = AnteprimeMappa.texture(d.id); foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; foto.position = Vector2(4, 4); foto.size = FOTO; foto.clip_contents = true; b.add_child(foto)
+	var d: Dictionary = _elenco()[i]; var b := _riquadro(d.nome); b.tooltip_text = d.nome + ": " + d.misura
+	var foto := TextureRect.new(); foto.texture = _foto(d.id); foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; foto.position = Vector2(4, 4); foto.size = FOTO; foto.clip_contents = true; b.add_child(foto)
 	var nome := _testo(b, d.nome, 19, CHIARO, true); nome.position = Vector2(4, FOTO.y + 7); nome.size = Vector2(FOTO.x, 26); nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var badge := _testo(b, "ULTIMA SCELTA", 13, Color(0.10, 0.06, 0.02), true); badge.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0)); var p := _stile(AMBRA, AMBRA, 0); p.shadow_size = 0; p.content_margin_left = 8; p.content_margin_right = 8; p.content_margin_top = 2; p.content_margin_bottom = 2; badge.add_theme_stylebox_override("normal", p); badge.position = Vector2(4, 4); badge.visible = false
 	distintivi.append(badge); _senza_mouse(foto); _senza_mouse(nome); _senza_mouse(badge)
@@ -185,8 +185,8 @@ func _riquadro(t: String) -> Button:
 
 func _casuale_vista(fila: Node) -> void:
 	var b := _riquadro("CASUALE"); btn_casuale = b; b.tooltip_text = "Una mappa a sorpresa"
-	for i in MAPPE.size():   # una striscia per mappa
-		var f := TextureRect.new(); var a := AtlasTexture.new(); a.atlas = AnteprimeMappa.texture(MAPPE[i].id); var l := FOTO.x / MAPPE.size(); a.region = Rect2(290, 0, 402.0 * l / FOTO.y, 402); f.texture = a; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.position = Vector2(4 + i * l, 4); f.size = Vector2(l, FOTO.y); f.modulate = Color(0.42, 0.42, 0.45); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(f)
+	for i in _elenco().size():   # una striscia per mappa
+		var f := TextureRect.new(); var a := AtlasTexture.new(); a.atlas = _foto(_elenco()[i].id); var l := FOTO.x / _elenco().size(); a.region = Rect2(290, 0, 402.0 * l / FOTO.y, 402); f.texture = a; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.position = Vector2(4 + i * l, 4); f.size = Vector2(l, FOTO.y); f.modulate = Color(0.42, 0.42, 0.45); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(f)
 	var q := _testo(b, "?", 84, AMBRA, true); q.position = Vector2(4, 8); q.size = FOTO; q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; q.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var n := _testo(b, "CASUALE", 19, AMBRA, true); n.position = Vector2(4, FOTO.y + 7); n.size = Vector2(FOTO.x, 26); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.pressed.connect(_casuale); fila.add_child(b)
@@ -201,7 +201,7 @@ func _senza_mouse(n: Node) -> void:
 
 func mostra(i: int) -> void:
 	if i == mostrata: return
-	mostrata = i; var d: Dictionary = MAPPE[i]; _nome.text = d.nome; _misura.text = d.misura.to_upper(); _desc.text = d.desc
+	mostrata = i; var d: Dictionary = _elenco()[i]; _nome.text = d.nome; _misura.text = d.misura.to_upper(); _desc.text = d.desc
 	var corpo := 66; while Stile.largo(Stile.TITOLI, d.nome, corpo) > 540: corpo -= 2
 	_nome.add_theme_font_size_override("font_size", corpo)
 	for c in _tattica.get_children(): c.queue_free()
@@ -216,15 +216,28 @@ func mostra(i: int) -> void:
 static func nuova(id: String) -> Mappa: return {"supermercato": MappaSupermercato, "uffici": MappaUffici, "favela": MappaFavela, "trincee": MappaTrincee, "ospedale": MappaOspedale}.get(id, Mappa).new()
 
 
+# --- quello che cambia per chi la estende (SelezioneNotte): quali mappe, dove si salva la scelta, come si vestono
+
+func _elenco() -> Array: return MAPPE
+func _salvata() -> String: return Mappa.scelta()
+func _salva(id: String) -> void: Mappa.imposta_scelta(id)
+func _crea(id: String) -> Mappa: return nuova(id)
+func _foto(id: String) -> Texture2D: return AnteprimeMappa.texture(id)
+
+
+func _vesti(m: Mappa, tutto: Node3D) -> void:
+	for a: GDScript in [Ambiente, AmbienteSupermercato, AmbienteUffici, AmbienteFavela, AmbienteTrincee, AmbienteOspedale]:
+		if (a == Ambiente and Ambiente.adatta(m)) or (a == AmbienteSupermercato and m is MappaSupermercato) or (a == AmbienteUffici and m is MappaUffici) or (a == AmbienteFavela and m is MappaFavela) or (a == AmbienteTrincee and m is MappaTrincee) or (a == AmbienteOspedale and m is MappaOspedale): var n: Node3D = a.new(); tutto.add_child(n); n.prepara(m)
+
+
 ## Costruisce la mappa vera, tutta in vista, con la sua atmosfera. Le altre gia viste restano pronte ma staccate.
 func _costruisci() -> void:
-	var id: String = MAPPE[mostrata].id
+	var id: String = _elenco()[mostrata].id
 	for k: String in _pronte: if _pronte[k].is_inside_tree(): _vista.remove_child(_pronte[k])
 	if _pronte.has(id): _vista.add_child(_pronte[id])
 	else:
-		var m := nuova(id); var tutto := Node3D.new(); m.build_rules(); tutto.add_child(m); _vista.add_child(tutto); m.build_view(); m._fog_now.fill(1.0); m._fog_goal.fill(1.0); m.fog_tex.update(m._fog_image()); tutto.set_meta("mappa", m); _pronte[id] = tutto
-		for a: GDScript in [Ambiente, AmbienteSupermercato, AmbienteUffici, AmbienteFavela, AmbienteTrincee, AmbienteOspedale]:
-			if (a == Ambiente and Ambiente.adatta(m)) or (a == AmbienteSupermercato and m is MappaSupermercato) or (a == AmbienteUffici and m is MappaUffici) or (a == AmbienteFavela and m is MappaFavela) or (a == AmbienteTrincee and m is MappaTrincee) or (a == AmbienteOspedale and m is MappaOspedale): var n: Node3D = a.new(); tutto.add_child(n); n.prepara(m)
+		var m := _crea(id); var tutto := Node3D.new(); m.build_rules(); tutto.add_child(m); _vista.add_child(tutto); m.build_view(); m._fog_now.fill(1.0); m._fog_goal.fill(1.0); m.fog_tex.update(m._fog_image()); tutto.set_meta("mappa", m); _pronte[id] = tutto
+		_vesti(m, tutto)
 	var m: Mappa = _pronte[id].get_meta("mappa"); _dim = Vector2(m.dimensione); pianta.leggi(m); _zoom = 1.0
 	_numeri[0].text = "%d×%d" % [m.dimensione.x, m.dimensione.y]; _numeri[1].text = str(PiantaMappa.casse(m).size()); _numeri[2].text = str(m._props().size()); _tavolo.position = Vector3(_dim.x / 2, -0.4, _dim.y / 2); _tavolo.scale = Vector3.ONE * _dim[_dim.max_axis_index()]; (_tavolo.material_override as ShaderMaterial).set_shader_parameter("misura", _dim)
 
@@ -261,20 +274,20 @@ func _process(dt: float) -> void:
 
 ## Apre la scelta per la modalita data, gia sull'ultima mappa giocata: Invio riparte da li.
 func apri(modo: String) -> void:
-	_modo.text = modo; _ultima = Mappa.scelta(); var indice := 0; visible = true; modulate.a = 0.0; create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
-	for i in MAPPE.size(): distintivi[i].visible = MAPPE[i].id == _ultima; if distintivi[i].visible: indice = i
+	_modo.text = modo; _ultima = _salvata(); var indice := 0; visible = true; modulate.a = 0.0; create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
+	for i in _elenco().size(): distintivi[i].visible = _elenco()[i].id == _ultima; if distintivi[i].visible: indice = i
 	carte[indice].grab_focus(); mostra(indice); _appena = false
 
 
 func _scegli(id: String) -> void:
 	if _ag(): _ag().ui_click()
-	Mappa.imposta_scelta(id)
+	_salva(id)
 	visible = false
 	scelta.emit(id)
 
 
 func _casuale() -> void:
-	_scegli(MAPPE.filter(func(m: Dictionary) -> bool: return not m.has("prova")).pick_random().id)   # le piante in prova si scelgono apposta
+	_scegli(_elenco().filter(func(m: Dictionary) -> bool: return not m.has("prova")).pick_random().id)   # le piante in prova si scelgono apposta
 
 
 func _indietro() -> void:

@@ -11,7 +11,8 @@ const SICURI := [MILITARE, FARMACIA, VESTIARIO, CAPO]   # qui dentro c'e sempre 
 
 # --- punti strategici (idea di Luca, 25/12/2026): ogni notte allo stesso posto, cosi c'e un motivo per attraversare la mappa. L'infermeria e lo scaffale dei farmaci (Zombie.DOVE).
 ## Mappa nuova: una voce qui, in proporzione al posto. In una mappa arida: poche righe, o nessuna. Chi e qui vince su Zombie.DOVE.
-const FISSI := {"Supermercato": {Vector2i(9, 1): MILITARE, Vector2i(14, 16): MILITARE, Vector2i(8, 15): VESTIARIO, Vector2i(15, 2): VESTIARIO, Vector2i(5, 0): CAPO}}
+const FISSI := {"Supermercato": {Vector2i(9, 1): MILITARE, Vector2i(14, 16): MILITARE, Vector2i(8, 15): VESTIARIO, Vector2i(15, 2): VESTIARIO, Vector2i(5, 0): CAPO},
+	"Presidio": {Vector2i(25, 4): MILITARE, Vector2i(20, 12): MILITARE, Vector2i(0, 5): VESTIARIO, Vector2i(26, 15): VESTIARIO, Vector2i(0, 2): CAPO}}
 const NOMI := {VESTIARIO: "ARMADIETTI", CAPO: "SCRIVANIA DEL CAPO"}   # gli altri: Zombie.POSTI
 
 # --- casse militari: basse e lunghe, ogni notte in posti diversi

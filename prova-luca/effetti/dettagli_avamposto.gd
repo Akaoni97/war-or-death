@@ -27,7 +27,7 @@ const A_TERRA_AVAMPOSTO := [
 const LUCI := [[Vector3(7.5, 2.62, 11.9), 2.3, 4.6], [Vector3(12.0, 2.62, 11.9), 2.3, 4.6], [Vector3(10.0, 3.85, 7.7), 2.2, 4.8], [Vector3(19.0, 3.0, 4.0), 2.6, 5.2], [Vector3(15.6, 3.7, 3.5), 1.4, 3.4], [Vector3(17.2, 3.05, 8.6), 2.6, 5.6],
 	[Vector3(23.4, 1.9, 9.6), 1.6, 3.8], [Vector3(3.6, 2.6, 15.6), 1.8, 4.2], [Vector3(10.4, 2.55, 14.7), 1.7, 4.0], [Vector3(14.0, 3.0, 17.3), 2.4, 5.0], [Vector3(4.2, 2.5, 10.6), 1.5, 4.0], [Vector3(20.0, 2.7, 13.4), 1.8, 4.6]]
 
-var _m: MappaAvamposto
+var _m: MappaCostruita
 
 
 func prepara(m: Mappa) -> void:
@@ -216,7 +216,7 @@ func _cortile_e_trincea() -> void:
 		var a: Vector2i = w[0]; var b: Vector2i = w[1]; var n := Vector3(b.x - a.x, 0, b.y - a.y); var l := Vector3(absf(n.z), 0, absf(n.x)); var c := Vector3(a.x + b.x, 0, a.y + b.y) / 2 + Vector3(0.5, Y - 0.02, 0.5)
 		for lato in [[a, -1.0], [b, 1.0]]: if _m.board.quota(lato[0]) == 2: for i in _caso.randi_range(1, 4): _ciuffo(c + n * lato[1] * _caso.randf_range(0.17, 0.30) + l * _caso.randf_range(-0.48, 0.48), _caso.randf_range(0.14, 0.34))
 	# due stracci bianchi al vento sulle punte del filo, perche si veda da lontano
-	for f in _m.fili: var c := (Mappa.at(f[0]) + Mappa.at(f[1])) / 2; for s in [-0.3, 0.22]: _asse(c + Vector3(0.02, 0.44, s), c + Vector3(0.05, 0.27, s + 0.02), 0.01, 0.07, _tinta(Color(0.44, 0.40, 0.33)), 0.95)
+	for f in (_m as MappaAvamposto).fili: var c := (Mappa.at(f[0]) + Mappa.at(f[1])) / 2; for s in [-0.3, 0.22]: _asse(c + Vector3(0.02, 0.44, s), c + Vector3(0.05, 0.27, s + 0.02), 0.01, 0.07, _tinta(Color(0.44, 0.40, 0.33)), 0.95)
 
 
 ## Sei fili d'erba secca, visti dai due lati.

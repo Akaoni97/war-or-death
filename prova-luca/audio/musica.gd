@@ -247,6 +247,7 @@ func vai_online() -> void:
 	if rete == null: return
 	nomi = rete.nomi.duplicate(); Porte.spente = true
 	if rete.config.has("mappa"): Mappa.imposta_scelta(str(rete.config.mappa))
+	if rete.config.has("campo"): CampiZombie.imposta(str(rete.config.campo))   # la mappa della notte la sceglie chi ospita
 	in_due = rete.modo == "coop"
 	if in_due:   # in due si gioca ogni modalita: la sceglie chi ospita
 		match str(rete.config.get("gioco", "")):

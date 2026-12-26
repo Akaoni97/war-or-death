@@ -10,7 +10,7 @@ const SPORCO := 34
 
 
 func prepara(m: Mappa) -> void:
-	if m is MappaAvamposto: return   # ha gia la sua notte: lampade calde, sangue e sporco stanno in DettagliAvamposto
+	if m is MappaAvamposto or m is MappaPresidio: return   # hanno gia la loro notte: lampade, sangue e sporco stanno nei loro dettagli
 	for n in m.get_children():
 		if n is WorldEnvironment: _aria(n.environment)
 		elif n is DirectionalLight3D: n.light_color = Color(0.74, 0.82, 0.90); n.light_energy *= 0.95

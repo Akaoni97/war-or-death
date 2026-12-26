@@ -1,5 +1,5 @@
 class_name MappaAvamposto
-extends Mappa
+extends MappaCostruita
 ## Avamposto 28x20 (tavola di Nicholas LD-DEF-OUT01, 26/12/2026): la fattoria fortificata di DIFENDI O MUORI. Regole dei piani: mappe/quota.gd.
 ## Tre linee: fuori mura, cancello, trincea e breccia; in mezzo cortile col generatore e fienile; dietro la casa a due piani, in spaccato.
 ## I moduli della tavola: A casa, B cortile, C cancello, D torri, E trincea, F fienile, G nido, H camminamento.
@@ -29,7 +29,6 @@ const PIANTA := [
 	"2222222222222222222222222222",
 	"2222222222222222222222222222"]
 const TRINCEA := 1
-const TERRA := 2
 const SU := 4
 const FORTE := Rect2i(2, 2, 24, 16)
 const CASA := Rect2i(6, 6, 8, 8)
@@ -46,9 +45,6 @@ const BRECCHE: Array = [[Vector2i(12, 18), Vector2i(12, 17)], [Vector2i(13, 18),
 ## Dove si scende e si sale dalla trincea; dal resto si vede e si spara, ma non si passa.
 const SCALETTE := [[Vector2i(24, 7), Vector2i(25, 7)], [Vector2i(23, 12), Vector2i(24, 12)], [Vector2i(24, 6), Vector2i(23, 6)], [Vector2i(22, 10), Vector2i(21, 10)], [Vector2i(23, 13), Vector2i(22, 13)]]
 
-var finestre := []       # tutti i bordi con la finestra: [casella, casella]
-var vetrate: FinestreVista
-var muri := []           # [casella, casella, stile, come]: per la grafica
 var fili := []           # i bordi col filo spinato
 
 
@@ -81,27 +77,6 @@ func dove(c: Vector2i) -> String:
 	if NIDO.has_point(c): return "NEL NIDO"
 	if CANCELLO.has_point(c): return "AL CANCELLO"
 	return "IN CORTILE" if CORTILE.has_point(c) else ""
-
-
-const SEGNI := {"#": "muro", "P": "porta", "F": "feritoia", "V": "finestra", "S": "su", "O": "feritoia su", "R": "rotto"}
-
-func _riga(y: int, x0: int, come: String, stile: String) -> void:   # tra la riga y e la y+1, da x0 in la. Il punto: niente
-	for i in come.length(): if come[i] != ".": _bordo(Vector2i(x0 + i, y), Vector2i(x0 + i, y + 1), SEGNI[come[i]], stile)
-
-
-func _colonna(x: int, y0: int, come: String, stile: String) -> void:   # tra la colonna x e la x+1, da y0 in giu
-	for i in come.length(): if come[i] != ".": _bordo(Vector2i(x, y0 + i), Vector2i(x + 1, y0 + i), SEGNI[come[i]], stile)
-
-
-## porta: niente muro. finestra: muro per i passi, vetro per vista e colpi. "su": il muro poggia sul piano alto. rotto: parete crollata, resta il dislivello.
-func _bordo(a: Vector2i, b: Vector2i, come: String, stile: String) -> void:
-	muri.append([a, b, stile, come])
-	match come:
-		"porta": doors.append([a, b])
-		"finestra": finestre.append([a, b]); board.add_finestra(a, b)
-		"muro", "su": board.add_wall(a, b); walls.append([a, b])
-		"feritoia", "feritoia su": board.add_feritoia(a, b); fessure.append([a, b, Vector2(0.40, 0.74)])
-	if come in ["su", "feritoia su"]: board.muri_su[board._edge(a, b)] = true
 
 
 func _layout() -> void:
@@ -154,59 +129,14 @@ func _props() -> Array:
 		# fuori
 		["p_albero_m", [Vector2i(5, 0)], 0], ["p_albero_spoglio_m", [Vector2i(24, 0)], 70], ["p_spaventapasseri_m", [Vector2i(0, 16)], -40], ["p_albero_spoglio_m", [Vector2i(22, 19)], 200], ["p_albero_spoglio_m", [Vector2i(0, 7)], 130], ["p_albero_m", [Vector2i(27, 15)], 250],
 		["p_fusca_m", [Vector2i(5, 19), Vector2i(6, 19)], 0], ["p_tronco_m", [Vector2i(10, 0), Vector2i(11, 0)], 0], ["p_gomme_m", [Vector2i(27, 3)], 200], ["p_frisia_m", [Vector2i(27, 9)], 70]]
-	var out := []
-	for p in l:
-		var centro := Vector3.ZERO; var o := {celle = p[1], nome = p[0], colpi = 0}
-		for q: Vector2i in p[1]:
-			board.add_crate(q, p[0]); centro += Vector3(q.x + 0.5, board.quota(q) * Quota.MEZZO, q.y + 0.5)
-			if Ripari.PEZZO.has(p[0]): board.rompibili[q] = o
-		out.append([p[0], centro / p[1].size(), p[2], p[1]])
-	return out
+	return _posa(l)
 
 
 # --- vista
 
-const M := Quota.MEZZO
-const G := TERRA * M              # il piano terra
 ## I riflettori delle torri: da dove, verso dove. Il fascio lo disegna AmbienteAvamposto.
 const RIFLETTORI := [[Vector3(2.5, 4.42, 3.6), Vector3(1.4, 1.2, 11.5)], [Vector3(25.4, 3.22, 16.55), Vector3(14.0, 1.2, 18.9)]]
-const FITTO := 8                  # punti del terreno per casella
 enum Z {ERBA, STRADA, TRINCEA, CORTILE, CASA, FIENILE, ASSI}
-enum T {TERRENO, TAGLIO, PALI, LAMIERA, INTONACO, MATTONI, ASSI, FERRO, SACCO, PALIZZATA, ROSSO, GRIGIO}   # COLOR.r * 16 (avamposto.gdshader)
-var _pezzi := {}                  # quadro da 7x5 caselle -> [punti, normali, colori, indici]: ogni oggetto prende al massimo 8 luci
-var _rumore := FastNoiseLite.new()
-
-
-func _arch(w: bool) -> ShaderMaterial:
-	var m := super(w); m.shader = load("res://mappe/avamposto.gdshader")
-	m.set_shader_parameter("grana", _grana()); m.set_shader_parameter("piede", _piede()); return m
-
-
-## I numeri a caso del materiale, gia pronti: leggerli costa molto meno che rifarli per ogni punto dello schermo.
-func _grana() -> ImageTexture:
-	var r := RandomNumberGenerator.new(); r.seed = 41; var d := PackedByteArray(); d.resize(256 * 256)
-	for i in d.size(): d[i] = r.randi() % 256
-	return ImageTexture.create_from_image(Image.create_from_data(256, 256, false, Image.FORMAT_R8, d))
-
-
-## Lo sporco e l'ombra al piede di muri, staccionate e costruzioni: staccano dal terreno. 1 lontano, 0 contro il muro.
-const PIEDE := 8
-func _piede() -> ImageTexture:
-	var g := dimensione * PIEDE; var d := PackedByteArray(); d.resize(g.x * g.y); d.fill(255)
-	for w in muri:
-		if w[3] == "porta" or w[2] == "cancello": continue
-		var a := (Vector2(w[0]) + Vector2(w[1])) / 2.0 + Vector2(0.5, 0.5); var l := Vector2(0.5, 0) if w[0].x == w[1].x else Vector2(0, 0.5)
-		for y in range(maxi(int((a.y - 1.0) * PIEDE), 0), mini(int((a.y + 1.0) * PIEDE), g.y)): for x in range(maxi(int((a.x - 1.0) * PIEDE), 0), mini(int((a.x + 1.0) * PIEDE), g.x)):
-			var q := Vector2(x + 0.5, y + 0.5) / PIEDE; var v := clampf((q.distance_to(Geometry2D.get_closest_point_to_segment(q, a - l, a + l)) - 0.06) / 0.42, 0, 1)
-			d[y * g.x + x] = mini(d[y * g.x + x], int(v * 255))
-	return ImageTexture.create_from_image(Image.create_from_data(g.x, g.y, false, Image.FORMAT_R8, d))
-
-
-## r zona, g evidenziata, a quota (mezzi piani x 40).
-func _cell_image(marks: Dictionary) -> Image:
-	var img := Image.create(dimensione.x, dimensione.y, false, Image.FORMAT_RGBA8)
-	for y in dimensione.y: for x in dimensione.x: var c := Vector2i(x, y); img.set_pixel(x, y, Color8(_zona(c), marks.get(c, 0), 0, board.quota(c) * 40))
-	return img
 
 
 func _zona(c: Vector2i) -> int:
@@ -216,67 +146,6 @@ func _zona(c: Vector2i) -> int:
 	if FIENILE.has_point(c): return Z.FIENILE
 	if c.x in range(12, 14) and c.y >= 14: return Z.STRADA
 	return Z.CORTILE if CORTILE.has_point(c) or (FORTE.has_point(c) and c.y >= 14 and c.x in range(6, 22)) else Z.ERBA
-
-
-func build_view() -> void:
-	_fog_now.resize(dimensione.x * dimensione.y); _fog_goal.resize(dimensione.x * dimensione.y)
-	fog_tex = ImageTexture.create_from_image(_fog_image()); cell_tex = ImageTexture.create_from_image(_cell_image({}))
-	floor_mat = _arch(false); wall_mat = floor_mat
-	_terreno(); _costruzioni(); _build_base()
-	var m := make_material(BLUE)
-	for p in _props():
-		var n := put(p[0], p[1], p[2], m)
-		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n
-	for f in fili: put("d_filo_spinato_m", (at(f[0]) + at(f[1])) / 2, 90, m)
-	vetrate = FinestreVista.new(); add_child(vetrate); vetrate.prepara(self)
-	_lights()
-
-
-## Di giorno si vede tutta la mappa, per scegliere dove costruire (Nicholas, 26/12/2026). Lo accende AmbienteAvamposto con la luce.
-var scoperta := false:
-	set(v):
-		if scoperta and not v: _guarda_tutto()
-		scoperta = v; _scopri()
-var _squadra := PackedFloat32Array()      # quello che vede la squadra, per quando torna la notte
-
-## La vista a quote costa cara (20 ms in un colpo, uno scatto a ogni passo): qui si calcola un pezzetto per quadro, e la nebbia intanto sfuma.
-## Di giorno non serve: si tiene da parte la domanda e si risponde quando viene notte.
-const VISTA_US := 2000            # quanto tempo per quadro
-var _domanda: Array = []          # l'ultima chiesta: [chi, versi, occhi]
-var _conto: Array = []            # quella che si sta calcolando
-var _trovate := PackedFloat32Array()
-var _punto := 0
-
-func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i] = [], occhi: Array[Callable] = []) -> void:
-	_domanda = [viewers.duplicate(), versi.duplicate(), occhi.duplicate()]
-	if scoperta and not instant: return
-	if instant: _conto = []; _guarda_tutto(); _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
-
-func _guarda_tutto() -> void:
-	while not (_domanda.is_empty() and _conto.is_empty()): _guarda_un_po(1 << 30)
-
-func _guarda_un_po(tempo: int) -> void:
-	if _conto.is_empty():
-		if _domanda.is_empty(): return
-		_conto = _domanda; _domanda = []; _punto = 0; _trovate.resize(dimensione.x * dimensione.y); _trovate.fill(0.0)
-	var fine := Time.get_ticks_usec() + tempo; var chi: Array = _conto[0]; var versi: Array = _conto[1]; var occhi: Array = _conto[2]
-	while _punto < _trovate.size():
-		var c := Vector2i(_punto % dimensione.x, _punto / dimensione.x); var ok := false
-		for i in chi.size():
-			var v: Vector2i = chi[i]
-			if (versi.is_empty() or Vista.guarda(v, versi[i], c)) and board.si_distingue(v, c) and board.has_line_of_sight(v, c): ok = true; break
-		for o: Callable in occhi: ok = ok or o.call(c)
-		_trovate[_punto] = 1.0 if ok else 0.0; _punto += 1
-		if Time.get_ticks_usec() > fine: return
-	_conto = []; _squadra = _trovate.duplicate(); _scopri()
-
-func _process(dt: float) -> void:
-	if not scoperta: _guarda_un_po(VISTA_US)
-	super(dt)
-
-func _scopri() -> void:
-	if scoperta: _fog_goal.fill(1.0)
-	elif _squadra.size() == _fog_goal.size(): _fog_goal = _squadra.duplicate()
 
 
 func suolo(p: Vector3) -> float: return at(Vector2i(floori(p.x), floori(p.z))).y
@@ -298,61 +167,6 @@ func _altezza(p: Vector2) -> float:
 	if in_trincea(c): return TRINCEA * M - 0.03 + 0.03 * gr
 	if _zona(c) == Z.CASA or _zona(c) == Z.FIENILE: return G - 0.01
 	return G - 0.012 + minf(gr, 0.0) * 0.05
-
-
-func _terreno() -> void:
-	_rumore.seed = 9; _rumore.frequency = 0.1; _rumore.fractal_octaves = 3
-	var nx := dimensione.x * FITTO + 1; var ny := dimensione.y * FITTO + 1; var h := PackedFloat32Array(); h.resize(nx * ny)
-	for y in ny: for x in nx: h[y * nx + x] = _altezza(Vector2(x + 0.02, y + 0.02) / FITTO)
-	var passo := lastra * FITTO
-	for by in dimensione.y / lastra: for bx in dimensione.x / lastra:
-		var v := PackedVector3Array(); var n := PackedVector3Array(); var k := PackedColorArray(); var t := PackedInt32Array()
-		for y in range(by * passo, (by + 1) * passo + 1): for x in range(bx * passo, (bx + 1) * passo + 1):
-			v.append(Vector3(float(x) / FITTO, h[y * nx + x], float(y) / FITTO)); k.append(Color(0, 0, 0))
-			n.append(Vector3(h[y * nx + maxi(x - 1, 0)] - h[y * nx + mini(x + 1, nx - 1)], 2.0 / FITTO, h[maxi(y - 1, 0) * nx + x] - h[mini(y + 1, ny - 1) * nx + x]).normalized())
-		for y in passo: for x in passo:
-			var i := y * (passo + 1) + x; var j := i + passo + 1
-			if absf(v[i].y - v[j + 1].y) < absf(v[i + 1].y - v[j].y): t.append_array([i, i + 1, j + 1, i, j + 1, j])
-			else: t.append_array([i, i + 1, j, i + 1, j + 1, j])
-		_nodo([v, n, k, t]).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# il taglio del diorama
-	var l := Vector3(dimensione.x, 0, dimensione.y); var alto := G - 0.03
-	for q in [[Vector3(l.x / 2, alto / 2, 0.02), Vector3(l.x, alto, 0.05)], [Vector3(l.x / 2, alto / 2, l.z - 0.02), Vector3(l.x, alto, 0.05)], [Vector3(0.02, alto / 2, l.z / 2), Vector3(0.05, alto, l.z)], [Vector3(l.x - 0.02, alto / 2, l.z / 2), Vector3(0.05, alto, l.z)]]: _blocco(q[0], q[1], T.TAGLIO)
-
-
-func _nodo(q: Array) -> MeshInstance3D:
-	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = q[0]; a[Mesh.ARRAY_NORMAL] = q[1]; a[Mesh.ARRAY_COLOR] = q[2]; a[Mesh.ARRAY_INDEX] = q[3]
-	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mi := MeshInstance3D.new(); mi.mesh = am; mi.material_override = floor_mat; add_child(mi); return mi
-
-
-func _quadro(p: Vector3) -> Array:
-	var k := Vector2i(clampi(int(p.x / 7), 0, 3), clampi(int(p.z / 5), 0, 3))
-	if not _pezzi.has(k): _pezzi[k] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedInt32Array()]
-	return _pezzi[k]
-
-
-## caso: una tinta diversa per ogni pezzo.
-func _blocco(centro: Vector3, g: Vector3, tipo: int, b := Basis.IDENTITY) -> void:
-	var q := _quadro(centro); var col := Color(tipo / 16.0, fposmod(centro.x * 7.31 + centro.z * 3.17 + centro.y * 5.7, 1.0), 0)
-	for n: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.BACK, Vector3.FORWARD, Vector3.DOWN]:
-		var x := Vector3.RIGHT if absf(n.y) > 0.5 else Vector3.UP.cross(n); var y := n.cross(x); var k: int = q[0].size()
-		for a in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]: q[0].append(centro + b * ((n + x * a.x + y * a.y) * g / 2)); q[1].append(b * n); q[2].append(col)
-		q[3].append_array([k, k + 2, k + 1, k, k + 3, k + 2])
-
-
-## Una trave da un punto all'altro.
-func _trave(a: Vector3, z: Vector3, s: float, tipo := T.PALI) -> void:
-	var d := (z - a).normalized(); var su := Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT; var x := su.cross(d).normalized()
-	_blocco((a + z) / 2, Vector3(s, s, a.distance_to(z)), tipo, Basis(x, d.cross(x), d))
-
-
-## Un sacco di sabbia: un cuscino tondo, lungo da una parte.
-func _sacco(p: Vector3, giro: float, s := 1.0) -> void:
-	var q := _quadro(p); var b := Basis(Vector3.UP, giro); var k: int = q[0].size(); var col := Color(T.SACCO / 16.0, fposmod(p.x * 7.3 + p.z * 3.1, 1.0), 0)
-	for i in 6: for j in 9:
-		var f := PI * i / 5.0; var t := TAU * j / 8.0; var n := Vector3(sin(f) * cos(t), cos(f), sin(f) * sin(t)); var u := Vector3(signf(n.x) * pow(absf(n.x), 0.6), n.y, signf(n.z) * pow(absf(n.z), 0.6))
-		q[0].append(p + b * (u * Vector3(0.185, 0.065, 0.105) * s)); q[1].append(b * n); q[2].append(col)
-	for i in 5: for j in 8: var a := k + i * 9 + j; q[3].append_array([a, a + 10, a + 1, a, a + 9, a + 10])
 
 
 # --- le costruzioni
@@ -399,11 +213,6 @@ func _parete(w: Array, r: RandomNumberGenerator) -> void:
 	if latta and come == "muro": for k in [-1, 1]: _blocco(p + s * 0.14 * k + Vector3(0, 0.55, 0), l * 0.94 + s * 0.02 + Vector3(0, 0.90, 0), T.LAMIERA, Basis(s, r.randf_range(-0.05, 0.05)))
 
 
-## La porta va avanti nella casella accanto? Allora li non c'e lo stipite.
-func _porta_accanto(w: Array, _c: Vector2i, k: int) -> bool:
-	var d := Vector2i(0, k) if w[0].y == w[1].y else Vector2i(k, 0); return [w[0] + d, w[1] + d] in doors
-
-
 func _rialzo(c: Vector2i) -> void:
 	var q := board.quota(c); var o := Vector3(c.x + 0.5, 0, c.y + 0.5); var y := q * M
 	if q % 2 == 1: _scala(c); return
@@ -420,26 +229,6 @@ func _rialzo(c: Vector2i) -> void:
 			else: _trave(o + n * 0.47 + l * 0.44 + Vector3(0, giu + 0.05, 0), o + n * 0.47 - l * 0.44 + Vector3(0, y - 0.12, 0), 0.06)
 			_blocco(o + n * 0.10 + Vector3(0, (y + giu) / 2 - 0.05, 0), l + n.abs() * 0.05 + Vector3(0, y - giu - 0.10, 0), T.TAGLIO)
 		if board._salti.has(board._edge(c, c + d)): _parapetto(o + n * 0.46 + Vector3(0, y, 0), l, q == 6 or TORRI[1].has_point(c))
-
-
-func _parapetto(p: Vector3, l: Vector3, pieno: bool) -> void:
-	var s := Vector3(1, 0, 1) - l
-	for k in [-1, 1]: _blocco(p + l * 0.46 * k + Vector3(0, 0.22, 0), Vector3(0.07, 0.44, 0.07), T.PALI)
-	for y in ([0.10, 0.24, 0.38] if pieno else [0.40]): _blocco(p + Vector3(0, y, 0), l + s * 0.04 + Vector3(0, 0.12 if pieno else 0.06, 0), T.GRIGIO)
-
-
-## Da che parte sale una scala.
-func sale(c: Vector2i) -> Vector2i:
-	for d in Board.DIRS: if board.quota(c + d) == board.quota(c) + 1 and board.quota(c - d) == board.quota(c) - 1: return d
-	return Vector2i.ZERO
-
-
-func _scala(c: Vector2i) -> void:
-	var d := sale(c); var su := Vector3(d.x, 0, d.y); var lato := su.cross(Vector3.UP).abs(); var o := Vector3(c.x + 0.5, (board.quota(c) - 1) * M, c.y + 0.5) - su * 0.5
-	var pezzi := [[-0.27, 0.2], [-0.12, 0.4], [0.03, 0.6], [0.18, 1.0], [0.72, 1.33], [0.82, 1.66], [0.92, 2.0]]   # come nella Favela: in mezzo il pianerottolo dove si sta
-	for i in pezzi.size():
-		var a: float = pezzi[i][0]; var z: float = pezzi[i + 1][0] if i + 1 < pezzi.size() else 1.0; var h: float = pezzi[i][1] * M
-		_blocco(o + su * (a + z) / 2 + Vector3(0, h - 0.03, 0), su.abs() * (z - a + 0.03) + lato * 0.94 + Vector3(0, 0.06, 0), T.ASSI); _blocco(o + su * (a + z) / 2 + Vector3(0, h / 2 - 0.03, 0), su.abs() * (z - a) + lato * 0.86 + Vector3(0, h - 0.06, 0), T.PALI)
 
 
 ## Il fianco della trincea: assi in piedi, e sopra due file di sacchi. Dove si passa, una scaletta.
@@ -484,6 +273,9 @@ func _ruderi(r: RandomNumberGenerator) -> void:
 		for k in [-1, 1]: for i in 3: var h := 0.75 - 0.24 * i; _blocco(p + l * k * (1.0 - 0.13 * i) + Vector3(0, h / 2, 0), Vector3(0.14, h, 0.14), T.PALI, Basis(s, 0.10 * k * i))
 		for i in 16: var g := r.randf_range(0.06, 0.17); _blocco(p + l * r.randf_range(-0.95, 0.95) + s * r.randf_range(-0.5, 0.5) + Vector3(0, g * 0.25, 0), Vector3(g * 1.6, g * 0.6, g), T.MATTONI if i % 3 == 0 else T.PALI, Basis(Vector3.UP, r.randf() * PI))
 		for i in 3: var e := r.randf() * PI; _blocco(p + l * r.randf_range(-0.7, 0.7) + s * r.randf_range(-0.3, 0.3) + Vector3(0, 0.05, 0), Vector3(0.8, 0.05, 0.13), T.ASSI, Basis(Vector3.UP, e))
+
+
+func _altri_oggetti(m: Material) -> void: for f in fili: put("d_filo_spinato_m", (at(f[0]) + at(f[1])) / 2, 90, m)
 
 
 ## Notte senza luna piena: freddo e buio fuori, lampade calde in casa, nel fienile e in cortile, due riflettori verso gli ingressi.

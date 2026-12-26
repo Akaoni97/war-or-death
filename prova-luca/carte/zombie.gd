@@ -84,7 +84,14 @@ const DOVE := {"Supermercato": {
 	Vector2i(9, 5): "farmacia", Vector2i(10, 6): "farmacia", Vector2i(14, 12): "farmacia", Vector2i(13, 11): "farmacia",
 	Vector2i(8, 7): "cibo", Vector2i(15, 13): "cibo", Vector2i(15, 2): "cibo",   # i banchi della frutta
 	Vector2i(9, 9): "scaffale", Vector2i(9, 12): "scaffale", Vector2i(9, 14): "scaffale", Vector2i(11, 8): "scaffale",
-	Vector2i(14, 8): "scaffale", Vector2i(14, 5): "scaffale", Vector2i(14, 3): "scaffale", Vector2i(12, 9): "scaffale"}}
+	Vector2i(14, 8): "scaffale", Vector2i(14, 5): "scaffale", Vector2i(14, 3): "scaffale", Vector2i(12, 9): "scaffale"},
+	# Presidio (26/12/2026): sulla collina poco e da mangiare; i farmaci a destra, ferri e taniche a sinistra
+	"Presidio": {
+	Vector2i(10, 3): "cibo", Vector2i(12, 3): "scaffale", Vector2i(13, 5): "ufficio", Vector2i(16, 5): "cibo",
+	Vector2i(4, 2): "scaffale", Vector2i(3, 2): "scaffale", Vector2i(4, 9): "veicolo", Vector2i(1, 9): "veicolo", Vector2i(3, 13): "veicolo",
+	Vector2i(18, 12): "veicolo", Vector2i(24, 13): "veicolo", Vector2i(24, 2): "veicolo", Vector2i(8, 18): "scaffale", Vector2i(9, 15): "cibo",
+	Vector2i(20, 17): "farmacia", Vector2i(20, 18): "farmacia", Vector2i(24, 16): "farmacia", Vector2i(24, 17): "farmacia",
+	Vector2i(22, 17): "scaffale", Vector2i(22, 16): "cibo", Vector2i(23, 18): "registratore"}}
 
 
 static func arrivi(giro: int) -> int: return ARRIVI[clampi(giro - 1, 0, ARRIVI.size() - 1)]
