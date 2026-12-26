@@ -178,7 +178,7 @@ func _disegna_arma(i: int) -> void:
 	b.draw_texture_rect(SceltaArma.immagine(Armeria.nome_di(_scelta(squadra[i]), squadra[i])), Rect2(25, -3, 194, 67.9), false)
 	Stile.scrivi(b, Stile.TITOLI, a.nome, Vector2(9, 72), 16, Stile.CHIARO, 4)
 	if _alla_pari: Stile.scrivi(b, Stile.PIANO, "DI SERIE", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "DI SERIE", 12), 71), 12, Stile.GRIGIO, 3)
-	elif _nuove.any(func(n: String) -> bool: return Armeria.puo(squadra[i], n)): var m := Stile.largo(Stile.TITOLI, "ARMA NUOVA", 12); b.draw_rect(Rect2(r.size.x - m - 18, 58, m + 12, 18), Stile.ORO); b.draw_string(Stile.TITOLI, Vector2(r.size.x - m - 12, 71), "ARMA NUOVA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.08, 0.07, 0.04))
+	elif _nuove.any(func(n: String) -> bool: return Armeria.puo(squadra[i], n)): var m := Stile.largo(Stile.TITOLI, "ARMA NUOVA", 12); b.draw_rect(Rect2(r.size.x - m - 18, 58, m + 12, 18), Stile.ORO); b.draw_string(Stile.TITOLI, Vector2(r.size.x - m - 12, 71), Lingua.t("ARMA NUOVA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.08, 0.07, 0.04))
 	else: Stile.scrivi(b, Stile.PIANO, "CAMBIA", Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, "CAMBIA", 12), 71), 12, Stile.ORO if sopra else Color(Stile.ORO, 0.75), 3)
 	var t := "danno %d   mira %d%%   gittata %d" % [a.danno, a.mira, a.gittata] + ("   muta" if a.muta else ""); Stile.scrivi(b, Stile.PIANO, t, Vector2(9, 88), 12, Stile.GRIGIO, 3)
 

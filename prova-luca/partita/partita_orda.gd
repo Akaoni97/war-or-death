@@ -179,7 +179,7 @@ func _process(dt: float) -> void: super(dt); avviso.visible = not cover.visible 
 ## Lo stemma sta a sinistra del nome, dove gli operatori hanno i pallini delle azioni.
 func _targhetta(p: Pedina) -> void:
 	var u := battle.get_unit(p.unit_id) as UnitaZombie; var capo := u.boss(); var s := _su(p.position + Vector3(0, (p as PedinaMorto).alto(), 0)); var c := IconeMorti.colore(u)
-	var t := u.nome() + _effetti(u, "  "); var corpo := 17 if capo else 14; var f := ThemeDB.fallback_font; var l := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x; var passo := 13.0 if capo else 11.0; var lato := 40.0 if capo else 30.0
+	var t := Lingua.t(u.nome() + _effetti(u, "  ")); var corpo := 17 if capo else 14; var f := ThemeDB.fallback_font; var l := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x; var passo := 13.0 if capo else 11.0; var lato := 40.0 if capo else 30.0
 	var largo := maxf(l, u.max_hp * passo); var x := s.x - (lato + 4 + largo) / 2; IconeMorti.disegna(over, u, Vector2(x + lato / 2, s.y - 7), lato); x += lato + 4
 	over.draw_string_outline(f, Vector2(x, s.y - 6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, 6, Color(0.05, 0.0, 0.09, 0.9)); over.draw_string(f, Vector2(x, s.y - 6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, c); IconeMorti.vita(over, Vector2(x + 1, s.y), passo, 6 if capo else 5, p.hp, u.max_hp, c)
 
