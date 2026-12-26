@@ -2,13 +2,19 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.124 - 26/12/2026 - Estrazione, la sesta modalità
+## v0.125 - 26/12/2026 - Estrazione, la sesta modalità
 
 - **GIOCA › ESTRAZIONE**, da soli: cinque operatori con la pistola di servizio entrano negli Uffici di notte. Frugate, trovate la chiave, uscite vivi.
 - **Chi esce tiene quello che ha addosso**, nel suo armadio, e lo riusa la volta dopo. Chi resta dentro perde tutto.
 - **I fucili stanno dietro le porte chiuse**, e lì c'è chi aspetta.
 - Undici nemici, quattro uscite, tre storie. Un fucile ha 5 colpi, gli altri nelle casse militari.
 - GIOCA ha sei riquadri. Numeri in prova: diteci se è divertente e se le porte valgono il rischio.
+
+## v0.124 - 26/12/2026 - Audio cinema
+
+- **Interfaccia radio militare**: hover, clic, conferma fine turno, vittoria e sconfitta suonano come una radio da campo, non piu suoni generici.
+- **Corpi veri**: impatti sul corpo, cadute, urto contro le coperture, equipaggiamento e respiro in movimento, scivolata sui detriti.
+- **Esplosioni da cinema**: quando scoppia una granata la musica si abbassa un attimo e risale.
 
 ## v0.123 - 26/12/2026 - I muri si scavano
 

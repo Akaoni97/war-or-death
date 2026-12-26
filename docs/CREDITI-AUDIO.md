@@ -325,3 +325,7 @@ SoundBiterSFX vieta di copiare le sue voci con l'intelligenza artificiale: qui s
 ## Morti nuovi 25/12/2026 (v0.96)
 
 `morti_ospite`, `morti_schiude`, `morti_spina`, `morti_frusta` (Ospite), `morti_cieco` (Cieco), `morti_spore` (Sporoso) e la tosse dei soldati, `tosse_1..3`: creati da zero con `suoni_morti.py CARTELLA infezione`, nessun campione esterno.
+
+## Audio cinema, pacchetto A 26/12/2026 (v0.124)
+
+`ui_radio_hover`, `ui_radio_click`, `ui_radio_conferma`, `ui_radio_vittoria`, `ui_radio_sconfitta`, `impatto_corpo_1..2`, `caduta_corpo`, `urto_copertura`, `scivolata_detriti`, `equip_movimento_1..3`, `respiro_1..2`: derivati dai sorgenti CC0 gia creditati sopra (Kenney Impact/Interface/RPG, TinyWorlds passi, statica/vento del progetto); beep roger UI sintesi originale. Attacchi UI/impatti misurati <=6 ms.
