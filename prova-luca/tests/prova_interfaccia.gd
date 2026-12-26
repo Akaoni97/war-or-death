@@ -52,4 +52,7 @@ func _run() -> void:
 		g._menu("PAUSA", "", true); g.impostazioni.apri(); ok("impostazioni sopra al menu", g.impostazioni.visible and g.impostazioni.z_index > g.cover.z_index and g.impostazioni.get_index() > g.cover.get_index()); g.impostazioni.visible = false
 		g.battle.is_over = true; g.battle.winner = 0; g._finish(); await process_frame
 		ok("fine partita: pannello dentro lo schermo", Rect2(Vector2.ZERO, g.over.size).encloses(r(g.cover_box))); g.queue_free(); await process_frame
+	# FPS: le placche HUD dettagliate si disegnano una volta e si riusano come texture
+	for i in 4: await process_frame
+	ok("HUD in cache: placche riusate, non ridisegnate a tratti", Stile._placche.size() > 0 and Stile._placche.size() <= 48)
 	print("ERRORI %d" % bad); quit(bad)
