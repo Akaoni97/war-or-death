@@ -6,12 +6,19 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.131)
+## 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.132)
 Mira stabile adesso somma 15 punti e si puo passare 100; le altre carte e cosa c'e in ogni cassa sono in cima a `prova-luca/CARTE.md`.
 - **Per Nicholas**: mancano le immagini vere di undici carte: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore, Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita energetica, Nastro e attrezzi. Per ora ci sono disegni semplici: basta sostituire i jpg 640x904 in `carte/immagini/`, i nomi sono in `carte/carta_vista.gd`.
-- **Per Morpheus**: il protocollo online adesso e **25**, tu prendi il **26**.
+- **Per Morpheus**: il protocollo online adesso e **26**, tu prendi il **27**.
 - **Chi fa mappe zombie**: un tipo di posto nuovo va aggiunto anche a `Bottino.GENERI`, se no non ha il simbolo.
 - **Chi scrive prove**: `u.mira` adesso e un numero di punti, non vero o falso. Per colpire sempre: `u.mira = 100`.
+
+## 26/12/2026 - per tutti - da Luca (con Claude): ferri di serie per operatore (v0.131)
+Pesante e Assalto cominciano con l'ascia, Guastatore ed Esploratore col piede di porco, gli altri col coltello. Tabella `DI_SERIE` in `carte/arsenale.gd`.
+- **Per Morpheus**: il protocollo e salito ancora (v0.132, qui sopra).
+- **Attrezzo nuovo**: una voce in `Arma`, `ARMI` e `IN_PARTITA`, chi lo porta in `DI_SERIE`, e icona e nome in `selezione_squadra.gd`.
+- **Chi conta le azioni per sfondare**: `battle.costo_sfonda(u)` e `battle.costo_porta(u, stato)`, non le costanti: col piede di porco costa 1.
+- **Non ci sono piu** `Libreria.ascia`, `asce` e `da_ascia`, ne la voce `asce` nella stanza online.
 
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.130)
 Oltre al Supermercato c'e il **Presidio**. Regole e numeri sono gli stessi. Per Luca: provalo e dicci se e troppo duro.

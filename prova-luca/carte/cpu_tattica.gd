@@ -186,7 +186,7 @@ func _zaino(b: BattagliaTattica) -> Dictionary:
 ## Coltello se ha gia sparato, se resta una sola azione, se il nemico e girato o se basta a metterlo a terra. Altrimenti prima spara.
 func _coltello(b: BattagliaTattica) -> Dictionary:
 	for u: UnitaCarte in b.living(team): for x: UnitaCarte in b.accoltellabili(u):
-		if u.has_shot or u.ap == 1 or Coltello.di_sorpresa(u, x) or Coltello.danno(u, x) >= x.hp + x.scudo: return {type = "knife", unit = u.id, target = x.id}
+		if u.has_shot or u.ap == 1 or Coltello.di_sorpresa(u, x) or (Battle.DAMAGE_COVERED if x.giubbotto > 0 else b.lama_piena(u, x)) >= x.hp + x.scudo: return {type = "knife", unit = u.id, target = x.id}
 	return {}
 
 
@@ -228,7 +228,7 @@ func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 		if u.sangue > 0: return {type = "bandage", unit = u.id}
 		var luce := _luce(b, u)
 		if not luce.is_empty(): return luce
-		if u.ap >= Carte.SFONDA_COSTO:
+		if u.ap >= b.costo_sfonda(u):
 			var mete: Array[Vector2i] = []; mete.assign(b.visible_enemies(team).map(func(f: Unit) -> Vector2i: return f.cell) + _last_seen.values())
 			if mete.is_empty(): mete.append(patrol[_leg])
 			var passi := _passi(b, mete)

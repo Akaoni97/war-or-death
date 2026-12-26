@@ -497,15 +497,24 @@ func _esplode(centro: Vector2i) -> Array[Dictionary]:
 	return ev
 
 
+## Col piede di porco si fa leva: porte a chiave e barricate vengono giu prima.
+func ha_piede(_u: Unit) -> bool: return false
+func costo_sfonda(u: Unit) -> int: return Arsenale.FORZA if ha_piede(u) else Carte.SFONDA_COSTO
+
+
+## Quanto fa da vicino con quello che ha in mano, se niente lo ferma.
+func lama_piena(u: UnitaCarte, t: UnitaCarte) -> int: return Coltello.pieno(u, t)
+
+
 func sfondabili(u: UnitaCarte) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if _puo(u) and u.ap >= Carte.SFONDA_COSTO: for d in Board.DIRS: if not _tav().barricata(u.cell, u.cell + d).is_empty(): out.append(u.cell + d)
+	if _puo(u) and u.ap >= costo_sfonda(u): for d in Board.DIRS: if not _tav().barricata(u.cell, u.cell + d).is_empty(): out.append(u.cell + d)
 	return out
 
 
 func _sfonda(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in sfondabili(u): return []
-	u.ap -= Carte.SFONDA_COSTO; _tav().libera(_tav().barricata(u.cell, to))
+	u.ap -= costo_sfonda(u); _tav().libera(_tav().barricata(u.cell, to))
 	var ev: Array[Dictionary] = [{type = "force", unit = u.id, to = to, seen_by = [0, 1]}]; ev.append_array(_refresh_sight()); return ev
 
 

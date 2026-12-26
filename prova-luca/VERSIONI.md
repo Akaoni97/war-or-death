@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.131 - 26/12/2026 - Undici carte nuove e casse coi simboli
+## v0.132 - 26/12/2026 - Undici carte nuove e casse coi simboli
 
 - **Mira stabile adesso dà +15**: da 65 a 80, da 90 a 105. **Occhio di falco** dà +30, ed è una sola per squadra.
 - **Altre per sparare**: +1 danno, +3 gittata, tiro muto.
@@ -10,6 +10,14 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Ogni cassa ha il suo simbolo**: proiettili, croce, gilet, mela, chiave, cassa mista. Il nome esce passandoci sopra.
 - **Zombie**: il cibo sfama e non dà più medicine. Le casse militari danno un'arma o un bel po' di colpi.
 - Per giocare online serve la stessa versione. Le immagini delle carte nuove sono provvisorie, i numeri in prova.
+
+## v0.131 - 26/12/2026 - Ognuno col suo ferro
+
+- **Pesante e Assalto** cominciano con l'**ascia** al posto del coltello: fa più male e spacca i mobili di legno (K).
+- **Guastatore ed Esploratore** cominciano col **piede di porco**: porte a chiave, barricate e vetri con un'azione sola. Non si rompe.
+- **Gli altri** hanno il coltello. Ascia, piede di porco e mazza si trovano ancora in giro.
+- Vale in tutte le modalità, anche online e per il nemico. **Nell'Estrazione no**: si entra senza niente.
+- L'ascia non si sceglie più prima della partita: la scheda della squadra dice chi ha cosa.
 
 ## v0.130 - 26/12/2026 - Il Presidio, la seconda mappa degli zombie
 

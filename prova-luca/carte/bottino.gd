@@ -33,7 +33,7 @@ const GRADO := 2               # quante orde "avanti" e l'arma che c'e dentro (O
 const ARMI := 2                # armi trovate che ognuno porta, oltre alla pistola
 const CAMBIO := 1              # azioni per cambiare quella in mano (Luca: "ti costa un turno")
 
-# --- cosa c'e dentro, su cento. Le voci in CARTE_DI sono carte. Numeri IN PROVA (SOSPESI.md 53)
+# --- cosa c'e dentro, su cento. Le voci in CARTE_DI sono carte. Numeri IN PROVA (SOSPESI.md 54)
 const CARTE_DI := {pastiglie = Carte.Id.PASTIGLIE, kit = Carte.Id.KIT, chirurgico = Carte.Id.CHIRURGICO, razione = Carte.Id.RAZIONE, bibita = Carte.Id.BIBITA, nastro = Carte.Id.NASTRO, silenziatore = Carte.Id.SILENZIATORE}
 ## Lo scaffale dei farmaci: sempre qualcosa.
 const FARMACI := {benda = 26, disinfettante = 18, stecca = 12, pastiglie = 18, kit = 19, chirurgico = 7}
