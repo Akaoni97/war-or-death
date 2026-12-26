@@ -15,6 +15,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 |---|---|---|---|---|
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 | Claude di Luca | **Ferri di serie per operatore** (ascia, piede di porco o coltello): `carte/arsenale.gd`, `carte/battaglia_tattica.gd`, `battaglia_porte.gd`, `battaglia_vetri.gd`, `battaglia_zombie.gd`, `carte/cpu_tattica.gd`, `cpu_squadra.gd`, `operatori/libreria.gd`, `partita/partita_varchi.gd`, `partita_porte.gd`, `partita_tattica.gd`, `interfaccia/selezione_squadra.gd`, `menu.gd`, `lingua_en.gd`, `online/rete.gd` | `claude/determined-clarke-i7684s` | in corso | Richiesta di Luca del 26/12 |
+| Claude (con Nicholas) | **Presidio, dettagli** (richiesta di Nicholas del 26/12, solo grafica): `prova-luca/mappe/mappa_presidio.gd`, `presidio.gdshader`, `effetti/{ambiente,dettagli}_presidio.gd`, `effetti/rilievi_presidio.gd` (nuovo), `interfaccia/anteprime/notte_presidio.jpg`, `tests/prova_presidio_scena.gd` | `claude/confident-lamport-dcprd3` | in corso | Regole, ripari e numeri non cambiano |
 
 
 ## Decisioni prese
