@@ -23,13 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 22:30 - Undici carte nuove e casse coi simboli (v0.133)
+### 2026-12-26 22:30 - Undici carte nuove e casse coi simboli (v0.134)
 - **Chi**: Claude, per Luca (idee, +15 e +30 di mira, cure da 1, 2 e 3; scaletta dei contenuti approvata da lui).
 - **Cosa**: Mira stabile somma 15 punti invece di portare a 95 fisso, e si puo passare 100. Carte nuove: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore (nei mazzi), Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita, Nastro e attrezzi (solo nelle casse). Sopra le casse c'e il simbolo di quello che c'e dentro, il nome solo col puntatore sopra. Negli zombie il contenuto segue il simbolo; prima la frutta dava kit medici piu spesso dei farmaci.
 - **File**: nuovi `carte/{battaglia_potenziata,potenziamenti,icone_bottino}.gd`, `strumenti/carte_stilizzate.py`, `tests/prova_potenziamenti.gd`; tabelle in `carte/bottino.gd` e `Zombie.MISTO`. `CARTE.md`, prima sezione nuova.
 - **Sistemato intanto**: in inglese il testo delle carte andava a capo prima di essere tradotto e restava in italiano.
 - **Test**: tutte le prove, schermate di carte, DeathMatch, Supermercato e Presidio zombie. Online provato solo con le prove automatiche.
-- **Note**: protocollo online **26**. Numeri in prova, voce 54 di `SOSPESI.md`. Le sei icone nell'Estrazione vanno ancora messe.
+- **Note**: protocollo online **28**. Numeri in prova, voce 55 di `SOSPESI.md`. Le sei icone nell'Estrazione vanno ancora messe.
+
+### 2026-12-26 21:20 - Il quinto operatore ragiona, i morti non fanno la fila (v0.133)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: contro i morti il quinto operatore ha una testa sua. Prima usava quella del giocatore finto delle prove: andava alla cassa piena piu vicina e non sapeva cosa fosse il fuoco. Adesso evita fuoco, acido e spore, spara prima a chi sta per mordere, prende la cassa dei rifornimenti se e vicina, fruga un cadavere ogni tanto quando e tranquillo, se no copre il compagno piu vicino e fa la guardia. I morti, se altri morti tappano la strada, girano largo invece di restare fermi. Nessun numero dei morti e cambiato
+- **File/aree**: `prova-luca/carte/cpu_compagno.gd`, `cpu_ondate.gd`, `online/rete.gd` (protocollo 27), nuovi `strumenti/notti_finte.gd` e `tests/prova_compagno.gd`
+- **Test**: tutte le prove. Notti simulate, quattro soldati al computer piu il quinto. Turni finiti nel fuoco, acido o spore: da 1,6-1,8% a 0-0,1%. Turni lontano da tutti: da 13% a 1% al Supermercato, da 3% a 1% al Presidio. Spari ogni 100 turni: da 20 a 28 e da 19 a 35. **Notti vinte e volte che cade: uguali a prima** entro l'errore (30-50 notti per misura). Morti fermi in fila al Presidio: da 14% a 2,4% dei turni; orde respinte coi morti nuovi 9,1 e 9,7, coi vecchi 9,0 e 9,5
+- **Da provare**: se il quinto adesso vi sembra sensato giocando in due; se i morti che girano largo rendono le orde piu dure per voi
+- **Note/rischi**: le simulazioni usano giocatori finti, non persone. Online fra due PC veri NOT VERIFIED. Al Presidio il quinto fruga piu di prima, circa una volta ogni cinque turni, anche perche cerca bende quando sanguina
 
 ### 2026-12-26 21:15 - Il Presidio sotto la pioggia (v0.132)
 - **Chi**: Claude, per Nicholas ("dettagli presidio, la voglio visivamente d'impatto").

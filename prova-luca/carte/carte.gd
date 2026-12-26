@@ -8,7 +8,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.133"
+const VERSIONE := "v0.134"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -78,7 +78,7 @@ const ADRENALINA_AZIONI := 1
 const PALLINI := 1             # danno del pompa a chi sta attaccato al bersaglio, allo scoperto
 const FERRO_PERCENTO := 15     # quante casse miste danno un'arma da mischia, a chi non ne ha
 
-## Potenziamenti, cure e roba da indossare o da mangiare (richiesta di Luca, 26/12/2026). Regole: BattagliaPotenziata. A parte i due della mira, numeri IN PROVA (SOSPESI.md 54)
+## Potenziamenti, cure e roba da indossare o da mangiare (richiesta di Luca, 26/12/2026). Regole: BattagliaPotenziata. A parte i due della mira, numeri IN PROVA (SOSPESI.md 55)
 const MIRA_FINE_PIU := 30
 const COLPO_FORTE_PIU := 1
 const CANNA_LUNGA_CASELLE := 3
