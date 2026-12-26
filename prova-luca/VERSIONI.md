@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.132 - 26/12/2026 - Undici carte nuove e casse coi simboli
+## v0.133 - 26/12/2026 - Undici carte nuove e casse coi simboli
 
 - **Mira stabile adesso dà +15**: da 65 a 80, da 90 a 105. **Occhio di falco** dà +30, ed è una sola per squadra.
 - **Altre per sparare**: +1 danno, +3 gittata, tiro muto.
@@ -10,6 +10,13 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Ogni cassa ha il suo simbolo**: proiettili, croce, gilet, mela, chiave, cassa mista. Il nome esce passandoci sopra.
 - **Zombie**: il cibo sfama e non dà più medicine. Le casse militari danno un'arma o un bel po' di colpi.
 - Per giocare online serve la stessa versione. Le immagini delle carte nuove sono provvisorie, i numeri in prova.
+
+## v0.132 - 26/12/2026 - Il Presidio sotto la pioggia
+
+- **Il Presidio adesso è una notte di pioggia**: asfalto bagnato, pozzanghere che specchiano le luci, lampi e tuoni lontani.
+- **Sul ponte brucia un'auto**, e la vedi da tutta la mappa. Lampeggiante blu sul furgone, fari accesi, vapore dai tombini, un cavo strappato che scintilla.
+- **La collina è una fortezza**: filo spinato, pali appuntiti, lampadine sul campo, antenna radio.
+- Solo da vedere: ripari, regole e numeri sono gli stessi. Se il PC fatica, spegni **Atmosfera** nelle opzioni.
 
 ## v0.131 - 26/12/2026 - Ognuno col suo ferro
 

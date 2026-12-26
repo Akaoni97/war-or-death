@@ -23,13 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 22:30 - Undici carte nuove e casse coi simboli (v0.132)
+### 2026-12-26 22:30 - Undici carte nuove e casse coi simboli (v0.133)
 - **Chi**: Claude, per Luca (idee, +15 e +30 di mira, cure da 1, 2 e 3; scaletta dei contenuti approvata da lui).
 - **Cosa**: Mira stabile somma 15 punti invece di portare a 95 fisso, e si puo passare 100. Carte nuove: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore (nei mazzi), Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita, Nastro e attrezzi (solo nelle casse). Sopra le casse c'e il simbolo di quello che c'e dentro, il nome solo col puntatore sopra. Negli zombie il contenuto segue il simbolo; prima la frutta dava kit medici piu spesso dei farmaci.
 - **File**: nuovi `carte/{battaglia_potenziata,potenziamenti,icone_bottino}.gd`, `strumenti/carte_stilizzate.py`, `tests/prova_potenziamenti.gd`; tabelle in `carte/bottino.gd` e `Zombie.MISTO`. `CARTE.md`, prima sezione nuova.
 - **Sistemato intanto**: in inglese il testo delle carte andava a capo prima di essere tradotto e restava in italiano.
 - **Test**: tutte le prove, schermate di carte, DeathMatch, Supermercato e Presidio zombie. Online provato solo con le prove automatiche.
 - **Note**: protocollo online **26**. Numeri in prova, voce 54 di `SOSPESI.md`. Le sei icone nell'Estrazione vanno ancora messe.
+
+### 2026-12-26 21:15 - Il Presidio sotto la pioggia (v0.132)
+- **Chi**: Claude, per Nicholas ("dettagli presidio, la voglio visivamente d'impatto").
+- **Cosa**: solo grafica e suono della pioggia. Asfalto bagnato con dieci luci che si specchiano (`MappaPresidio.SPECCHI`, `presidio.gdshader`), auto in fiamme sul ponte al posto del razzo, lampeggiante, fari, vapore, scintille, lampi e tuoni; filo spinato, pali, lampadine, linea elettrica, antenna, cartello dell'autostrada, coni, valigie, erba, edera, scritte. Niente occupa caselle.
+- **File**: nuovo `effetti/rilievi_presidio.gd` (cose ferme, restano anche con l'Atmosfera spenta); `effetti/ambiente_presidio.gd` (cose che si muovono); `mappe/mappa_presidio.gd` e `presidio.gdshader`; una riga in `audio/audio_gioco.gd`; foto del menu.
+- **Per chi ci rimette mano**: l'asfalto fa il conto dei riflessi solo dove c'e acqua, e i rilievi non fanno ombra: cosi pesa circa come il Supermercato (313 contro 301 millesimi a fotogramma sul computer delle prove, senza scheda video). `LUCI` si allunga solo in fondo: l'atmosfera usa i numeri.
+- **Provato**: tutte le prove, foto in partita in cinque punti della mappa. **Non provato**: FPS sul PC di Nicholas, partita intera a mano, il suono della pioggia ascoltato in partita.
 
 ### 2026-12-26 21:11 - Ferri di serie per operatore (v0.131)
 - **Chi**: Claude, per Luca.

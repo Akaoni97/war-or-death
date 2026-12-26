@@ -23,7 +23,7 @@ Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, t
 - **Online**: le regole sono quelle di ogni modalità. I morti non viaggiano sulla rete: i due computer hanno lo stesso seme e li muovono uguali, e a ogni mossa si confrontano. Il quinto operatore e i soldati nemici li muove chi ospita. Le porte in prova online restano spente.
 - **Dove**: turni in `partita/partita_coppia.gd`, sotto a tutte le modalità; finestre `interfaccia/scelta_giocatori.gd` e `interfaccia/divisione.gd`. Una modalità nuova che estende la catena di `partita_carriera.gd` li ha già: le serve solo passare da `Musica.in_due`. Se rifà battaglia e pezzi da sola, `_prepara_da_se()` deve dire di sì.
 
-## Carte che potenziano e simboli del bottino (v0.132, richiesta di Luca, 26/12/2026, in prova)
+## Carte che potenziano e simboli del bottino (v0.133, richiesta di Luca, 26/12/2026, in prova)
 
 Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata, cure da 1, 2 e 3, simboli al posto dei nomi. Gli altri numeri li ha scelti Claude (`SOSPESI.md` 54).
 
@@ -65,9 +65,9 @@ Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare
 
 | Punto | Cosa dà | Colore |
 |---|---|---|
-| **Infermeria** | sempre un Kit, uno su quattro chirurgico (v0.132) | verde |
+| **Infermeria** | sempre un Kit, uno su quattro chirurgico (v0.133) | verde |
 | **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi ne ha già due trova una carta d'attacco | arancione |
-| **Vestiario** | Giubbotto, Piastra, Casco o Scarponi (v0.132) | azzurro |
+| **Vestiario** | Giubbotto, Piastra, Casco o Scarponi (v0.133) | azzurro |
 | **Pronto soccorso** | cassetta sopra un mobile: +1 vita e ferma il sangue. Solo a chi serve | verde |
 | **Nascondiglio** | la GAZZA, pistola d'oro. Uno a partita, fra due posti possibili | oro, solo quando ci si passa accanto |
 
@@ -118,7 +118,7 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - **Chi spara appoggiato a un riparo**: +10. Per questo lo stesso scontro non vale uguale per tutti e due.
 - **Bersaglio in una zona buia** -15, **fumo** -15, **da un piano sopra** +5.
 - **Guardia, reazione e torrette** partono dalla loro percentuale: chi corre allo scoperto non regala il +15, a due passi +20, al limite -15.
-- **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: +15 su tutto il conto, anche oltre 100 (v0.132; prima era 95% fisso).
+- **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: +15 su tutto il conto, anche oltre 100 (v0.133; prima era 95% fisso).
 - Il **danno** dietro un riparo resta ridotto (colonna «Riparo» delle armi), deciso da Luca il 26/12.
 - Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
 
@@ -377,7 +377,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 | Carta | Effetto |
 |---|---|
-| Mira stabile | +15 di probabilità al prossimo tiro, con qualunque arma (v0.132) |
+| Mira stabile | +15 di probabilità al prossimo tiro, con qualunque arma (v0.133) |
 | Perforante | il prossimo tiro ignora coperture e giubbotto |
 | Granata | 2 danni in 3x3, amici compresi. Lancio 5 caselle, i muri riparano |
 | Fumogeno | blocca la vista in 3x3 per 2 round, **4 se lo lancia il Genio**; da vicino ci si vede. Lancio 5 caselle |
@@ -426,10 +426,10 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 - **Come finisce:** si resiste 15 round, poi si apre un'uscita larga 3 caselle sul bordo della mappa. Chi ci arriva e salvo, basta uno per vincere, chi resta indietro e perso. Limite a 30 round.
 - **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA c'e sempre. Le vittorie qui non sbloccano mosse.
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
-- **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il simbolo dice cosa c'e (v0.132). Gli scaffali si frugano stando nella loro casella, il resto da accanto.
+- **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il simbolo dice cosa c'e (v0.133). Gli scaffali si frugano stando nella loro casella, il resto da accanto.
 - **Bottino (v0.86, richiesta di Luca; numeri scelti da Claude, in prova: `carte/bottino.gd`, pesi in `Zombie.POSTI`):**
-  - **casse militari**, basse e verdi: 4 a partita in posti sempre diversi, ad almeno 5 passi dalla partenza. Dentro un'arma da fuoco adatta a chi apre, due orde piu avanti del normale, oppure colpi (v0.132). Sono l'unico posto con armi da fuoco, insieme alla cassa della pausa
-  - **scaffale dei farmaci**, uno per meta mappa, croce verde. Mai vuoto. Dalla v0.132 cosa c'e in ogni posto sta nella tabella dei simboli, in cima
+  - **casse militari**, basse e verdi: 4 a partita in posti sempre diversi, ad almeno 5 passi dalla partenza. Dentro un'arma da fuoco adatta a chi apre, due orde piu avanti del normale, oppure colpi (v0.133). Sono l'unico posto con armi da fuoco, insieme alla cassa della pausa
+  - **scaffale dei farmaci**, uno per meta mappa, croce verde. Mai vuoto. Dalla v0.133 cosa c'e in ogni posto sta nella tabella dei simboli, in cima
   - **equipaggiamento**: pistola, due armi trovate, un ferro. L'arma trovata non va in mano da sola: **cambiarla costa 1 azione**, col clic sul riquadro ARMI o con N. Scarica, si torna alla pistola gratis. A posti pieni la nuova prende il posto della piu debole che non si ha in mano, e ne tiene i colpi
 - **Onda d'urto (v0.95, richiesta di Luca):** regole e numeri del DeathMatch (`carte/urto.gd`) per granate, super mossa GRANATA e barili, sui morti e sui nostri. Bestione, Macellaio e Vedova non si spostano, e chi ci sbatte contro fa 1 danno a tutti e due. Il cane robot conta come uno in mezzo. Chi atterra su trappole, fuoco o acido li prende, sull'uscita e salvo; le guardie non sparano a chi vola. Il Carrellista spostato si rifà la corsia dalla casella nuova, il Finto morto ucciso dalla botta non finge. Lo scoppio del Gonfio non spinge. Regole in `carte/battaglia_scossa.gd`, scena in `partita/partita_scossa.gd`.
 - **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5. I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
