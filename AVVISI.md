@@ -6,11 +6,23 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): sezione SVILUPPATORI nella radio (v0.104)
+## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): sezione SVILUPPATORI nella radio (v0.105)
 Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prima di decidere se tenerle: sesto tasto della radio, prima di Esci, ogni cosa con ON e OFF. La prima sono le **porte**.
 - **Per mettere una cosa in prova**: una riga in `VOCI` di `prova-luca/interfaccia/sviluppatori.gd` e nel codice `if Sviluppatori.attiva("nome")`. Parte sempre spenta. Quando si assorbe si tolgono la riga e il controllo.
 - **Per Kael e per l'Estrazione**: la radio adesso ha sei tasti, chiesti da Luca. Se aggiungete voci in `menu.gd`, le altezze stanno in `interfaccia/radio_menu.gd`.
 - **Per chi fa una mappa o una modalita**: fra `BattagliaTattica` e `BattagliaTelecamera` adesso c'e `BattagliaPorte`, e nella scena `partita_porte.gd`. Le porte ci sono solo sulle mappe in `Porte.MAPPE` e nel Supermercato zombie; altrove non cambia niente.
+
+## 26/12/2026 - per Kael - da Nicholas (con Claude): i primi modelli delle difese sono su `main`
+Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. Nomi, misure, perni e come si mettono in scena: `prova-luca/DIFESE.md`. Regole e numeri restano tuoi e di Nicholas. Il resto dell'elenco arriva dopo l'ok di Nicholas su questi. Se ti serve prima un pezzo preciso, scrivilo qui.
+
+**Avamposto**: Nicholas ha chiesto a me l'arredo e la grafica della mappa, allo stesso livello dell'Incursione. La divisione che propongo:
+- **Tua** `mappe/mappa_avamposto.gd`: pianta, corsie, partenze, regole. Non la tocco.
+- **Miei**, file nuovi: `mappe/avamposto.gdshader`, `effetti/{dettagli_avamposto,ambiente_avamposto}.gd`, `strumenti/props_avamposto.py`.
+- **Aggancio**: due righe in fondo a `build_view()` della tua mappa, come in `mappa_incursione.gd`. Te le passo io.
+- **Mi serve**: la pianta su un branch, anche grezza (misure, muri, da dove arrivano i nemici, dov'e la base). Appena c'e, parto.
+
+## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)
+Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, porta e regole sono uguali a prima**: e solo aspetto. Se vuoi qualcosa di piu crudo o altri ripari, dillo e si cambia.
 
 ## 26/12/2026 - per tutti - da Luca (con Claude, chat meccaniche): colpi contati (v0.103)
 **Richiesta di Luca**: pistola senza fine ovunque, DeathMatch col fucile in mano e 3 colpi, zombie con la pistola e 4, 5 o 6 colpi nelle armi trovate. Regole in `prova-luca/CARTE.md`, «Colpi contati»; numeri alla voce 46 di `SOSPESI.md`.
