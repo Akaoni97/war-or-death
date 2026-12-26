@@ -129,7 +129,7 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Comandante**: vita 6, passo 3. **ORDINE**, 1 azione, una volta per turno: un compagno entro 3 caselle, anche dietro un muro, ha un'azione in piu in quel turno, quindi puo arrivare a tre. Vale anche per chi ha gia finito. Il tiro resta uno per turno. Non vale per il cane.
 - Nella Sopravvivenza zombie non sparisce e non da ordini nessuno; il coltello dell'Ombra resta quello.
 
-**Guastatore e ascia** (v0.123, idee di Luca, 26/12/2026; numeri in `carte/cariche.gd` e `carte/legno.gd`)
+**Guastatore e ascia** (v0.125, idee di Luca, 26/12/2026; numeri in `carte/cariche.gd` e `carte/legno.gd`)
 
 - **Guastatore**: vita 7, passo 3, Mulo di serie. **C4** (M), 1 azione: la attacca al muro che ha accanto, in silenzio. Due a partita. **FAI SALTARE** (Y), 1 azione, anche nei turni dopo e da qualunque distanza: il muro sparisce, resta un varco da una casella e chi sta nelle due caselle a ridosso prende 3 danni, amici compresi. Lo sentono tutti.
 - La fa saltare solo chi l'ha messa: se cade, resta attaccata e non scoppia più.

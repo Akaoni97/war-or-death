@@ -21,6 +21,15 @@ var _duck_tween: Tween
 var mappa := "magazzino" ## magazzino | citta | tavola: ambiente, passi e spari coerenti
 var _ambiente_db := -10.0
 var bossoli_veri := false ## li fa suonare SuoniMateriali, quando toccano terra
+## Pacchetto A audio cinema (Nicholas, 26/12/2026): i nomi vecchi suonano i
+## campioni nuovi (UI radio militare, impatti corpo, caduta) senza toccare
+## chi li chiama. Derivati CC0 gia creditati, attacchi misurati <=6 ms.
+const ALIAS_CINEMA := {"vittoria": "ui_radio_vittoria", "sconfitta": "ui_radio_sconfitta",
+	"fine_turno": "ui_radio_conferma", "selezione": "ui_radio_click", "caduta": "caduta_corpo"}
+var _passi_contati := 0
+var _ultimo_suonato_armi := ""
+var _musica_db_base := 0.0
+var _sidechain_tween: Tween
 var armi := SuoniArmi.new()
 var voci := VociOperatori.new()
 
@@ -97,7 +106,10 @@ func _stream(nome: String) -> AudioStream:
 ## Suona un effetto. pos/rif: posizione sorgente e punto guardato dalla camera;
 ## la distanza attenua il volume. Senza posizioni suona pieno (UI/radio).
 func suona(nome: String, pos := Vector3.INF, rif := Vector3.INF, extra_db := 0.0, variazione := 0.06) -> bool:
+	if nome == "impatto_operatore": nome = "impatto_corpo_%d" % randi_range(1, 2)
+	elif ALIAS_CINEMA.has(nome): nome = str(ALIAS_CINEMA[nome])
 	var s := _stream(nome)
+	if s == null and nome.begins_with("ui_radio_"): s = _stream("ui_click") ## mai UI muta se manca un campione
 	if s == null: return false
 	var p: AudioStreamPlayer = null
 	for q in _players:
@@ -151,20 +163,43 @@ func passo(pos: Vector3, rif: Vector3, superficie := "") -> void:
 			_: sup = "legno" if h == 9 else "cemento"
 	if not suona("passo_%s_%d" % [sup, randi_range(1, 3)], pos, rif, -2.0):
 		suona("passo_%d" % randi_range(1, 3), pos, rif, -2.0)
+	## Strati cinema: equipaggiamento che si muove col soldato, respiro raro
+	## e basso, scivolata sui detriti. Mai sopra il passo vero.
+	_passi_contati += 1
+	if _passi_contati % 2 == 0:
+		suona("equip_movimento_%d" % randi_range(1, 3), pos, rif, -15.0, 0.1)
+	if _passi_contati % 7 == 0:
+		suona("respiro_%d" % randi_range(1, 2), pos, rif, -17.0, 0.05)
+	if sup in ["detriti", "ghiaia"] and randf() < 0.35:
+		suona("scivolata_detriti", pos, rif, -11.0, 0.1)
 
 ## Impatto sul materiale colpito: cemento, metallo, legno, terra.
 func impatto(materiale: String, pos: Vector3, rif: Vector3) -> void:
 	if not suona("impatto_" + materiale, pos, rif, -3.0):
 		suona("impatto_copertura", pos, rif, -3.0)
+		suona("urto_copertura", pos, rif, -9.0, 0.1) ## il corpo contro il riparo
 
 func ui_hover() -> void:
 	var ora := Time.get_ticks_msec() / 1000.0
 	if ora - _ultimo_hover < 0.07: return
 	_ultimo_hover = ora
-	suona("ui_hover", Vector3.INF, Vector3.INF, -4.0)
+	suona("ui_radio_hover", Vector3.INF, Vector3.INF, -4.0)
 
 func ui_click() -> void:
-	suona("ui_click", Vector3.INF, Vector3.INF, -2.0)
+	suona("ui_radio_click", Vector3.INF, Vector3.INF, -2.0)
+
+## Colpo grosso (granata/esplosione): la musica si abbassa un attimo e
+## risale, come al cinema. Solo bus Musica, musica.gd non si tocca.
+func colpo_grosso() -> void:
+	var i := AudioServer.get_bus_index("Musica")
+	if i < 0: return
+	if _sidechain_tween: _sidechain_tween.kill()
+	else: _musica_db_base = AudioServer.get_bus_volume_db(i)
+	AudioServer.set_bus_volume_db(i, _musica_db_base - 9.0)
+	_sidechain_tween = create_tween()
+	_sidechain_tween.tween_interval(0.35)
+	_sidechain_tween.tween_method(func(db: float) -> void: AudioServer.set_bus_volume_db(i, db), _musica_db_base - 9.0, _musica_db_base, 1.1)
+	_sidechain_tween.tween_callback(func() -> void: _sidechain_tween = null)
 
 ## Ambiente in loop per mappa: magazzino notturno, citta/cittadina vento e
 ## grilli. Basso sotto musica ed effetti, si abbassa sotto gli spari.
@@ -199,6 +234,11 @@ func ambiente_ferma() -> void:
 	_neon.stop()
 
 func _process(delta: float) -> void:
+	## Sidechain: armi.gd registra gli ultimi suoni; una granata nuova
+	## abbassa la musica. Cosi non si tocca armi.gd (prenotato).
+	if not armi.suonati.is_empty() and armi.suonati[-1] != _ultimo_suonato_armi:
+		_ultimo_suonato_armi = armi.suonati[-1]
+		if _ultimo_suonato_armi.begins_with("granata"): colpo_grosso()
 	if not _ambiente_attivo: return
 	_prossimo_evento -= delta
 	if _prossimo_evento > 0.0: return
@@ -252,6 +292,7 @@ func campioni_presenti() -> Array[String]:
 	for sup in ["cemento", "asfalto", "ghiaia", "erba", "terra", "legno", "detriti", "vetro", "neve"]:
 		for v in 3: attesi.append("passo_%s_%d" % [sup, v + 1])
 	attesi.append_array(["ambiente_citta_notte", "ambiente_vento", "amb_pioggia_tetto", "amb_pioggia_asfalto", "amb_tuono_lontano", "amb_corvo", "amb_sirena_lontana", "amb_artiglieria_lontana", "amb_spari_lontani", "amb_scricchiolio", "amb_neon", "amb_gocce", "amb_raffica_vento", "impatto_cemento", "impatto_metallo", "impatto_legno", "impatto_terra"])
+	attesi.append_array(["ui_radio_hover", "ui_radio_click", "ui_radio_conferma", "ui_radio_vittoria", "ui_radio_sconfitta", "impatto_corpo_1", "impatto_corpo_2", "caduta_corpo", "urto_copertura", "scivolata_detriti", "equip_movimento_1", "equip_movimento_2", "equip_movimento_3", "respiro_1", "respiro_2"])
 	var presenti: Array[String] = []
 	for n in attesi:
 		if _stream(n) != null: presenti.append(n)

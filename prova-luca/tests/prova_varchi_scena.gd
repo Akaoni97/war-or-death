@@ -50,8 +50,13 @@ func _run() -> void:
 	await tasto(KEY_M); ok("M la attacca: 1 azione", b.c4_poste.size() == 1 and u.ap == 1 and b.cariche_di(u) == Cariche.QUANTE - 1); g._refresh(); ok("adesso si puo far saltare", g.salta_btn.visible)
 	g._spiega_salta(); ok("e avvisa che ci sta attaccato lui: " + g.info.text, "ATTENTO" in g.info.text)
 	metti(0, Vector2i(1, 1)); g._refresh()
+	# un muro gia scheggiato dalle granate: dopo il varco non resta niente in aria
+	var parete: AABB = g.effetti.danni._muri.filter(func(m: AABB) -> bool: return VarchiVista.volume(l[0], l[1]).has_point(m.get_center()))[0]; var dal := Vector3(l[0].x - l[1].x, 0, l[0].y - l[1].y)
+	var colpito := {pos = parete.get_center() + dal * 0.06, normale = dal, limiti = parete, cosa = "muro", nodo = null}; g.effetti.danni.muratura.colpo(colpito, true); for i in 20: await process_frame
+	var pezzo: Vector3i = g.effetti.danni.muratura.chiave(parete.get_center()); ok("il muro si era scheggiato", g.effetti.danni.muratura.attivi.has(pezzo))
 	await tasto(KEY_Y); ok("Y la fa saltare da lontano", b.c4_poste.is_empty() and u.ap == 0 and not b.board.has_wall(l[0], l[1]))
 	ok("e il varco si vede", g.varchi.aperti.size() == 1)
+	ok("e il pezzo scheggiato non resta in aria", not g.effetti.danni.muratura.attivi[pezzo].visible and parete not in g.effetti.danni._muri)
 	for i in 10: ok("vita al passo", g.pieces[i].hp == un(i).hp) if g.pieces[i].hp != un(i).hp else null
 	# l'ascia sul legno
 	var c := BattagliaTattica.NESSUNA; var qua := c
@@ -62,7 +67,7 @@ func _run() -> void:
 	await tasto(KEY_K); ok("K lo spacca e si passa", b.board.is_walkable(c) and u.ap == 1 and b.lame[0].dura == Arsenale.IN_PARTITA[Arsenale.Arma.ASCIA].dura)
 	# partita nuova: tutto in piedi
 	g.start(false); await fermo(); b = g.battle
-	ok("a partita nuova il muro e intero", b.board.has_wall(l[0], l[1]) and g.varchi.aperti.is_empty() and b.varchi.is_empty()); ok("e il mobile e tornato", not b.board.is_walkable(c))
+	ok("a partita nuova il muro e intero", b.board.has_wall(l[0], l[1]) and g.varchi.aperti.is_empty() and b.varchi.is_empty()); ok("e il mobile e tornato", not b.board.is_walkable(c)); ok("e anche la parete per i colpi", parete in g.effetti.danni._muri and g.effetti.danni.muratura.attivi.is_empty())
 	g.queue_free(); await process_frame
 	# il taglio vero
 	var m := MappaOspedale.new(); m.build_rules(); root.add_child(m); m.build_view(); var vv := VarchiVista.new(); root.add_child(vv); vv.prepara(m); var t := TavolaCarte.da(m.board); var visti := 0; var giu := 0

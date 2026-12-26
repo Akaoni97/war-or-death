@@ -34,6 +34,8 @@ var fog_tex: ImageTexture
 var cell_tex: ImageTexture
 var floor_mat: ShaderMaterial
 var wall_mat: ShaderMaterial
+var rivestimenti := {}   # centro del tratto in mezze caselle -> materiale a vista
+var impianti: Array = [] # volumi a ridosso della parete, mai ostacoli di gioco
 var mats: Array[ShaderMaterial] = []
 var _fog_now := PackedFloat32Array()
 var _fog_goal := PackedFloat32Array()
@@ -246,6 +248,7 @@ func _build_walls() -> void:
 		var m2 := MultiMesh.new(); m2.transform_format = MultiMesh.TRANSFORM_3D; m2.mesh = b; m2.instance_count = sel.size()
 		for i in sel.size(): m2.set_instance_transform(i, sel[i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = m2; mi.material_override = wall_mat; add_child(mi)
+		mi.set_meta("pannelli_pieni", sel)   # posizioni originali anche senza scheda video
 	var fr := StandardMaterial3D.new(); fr.albedo_color = stipiti; fr.roughness = 0.5; fr.metallic = 0.3
 	for d in doors:
 		var p := (at(d[0]) + at(d[1])) / 2; p.y = minf(at(d[0]).y, at(d[1]).y); var vert: bool = d[0].y == d[1].y

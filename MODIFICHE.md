@@ -23,13 +23,29 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.123)
+### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.125)
 - **Chi**: Luca (idea e scelte) + Claude
 - **Cosa e cambiato**: undicesimo operatore, il Guastatore: attacca la C4 a un muro (1 azione), la fa saltare quando vuole anche da lontano (1 azione), e li resta un varco da una casella che si vede davvero, su tutte le mappe. 2 cariche, 3 danni a chi e a ridosso. Il nemico che la vede la stacca. L'ascia adesso fa a pezzi i mobili di legno (1 azione, fa rumore, non si consuma) e prima della partita la si puo dare a un operatore al posto del coltello. Vale in DeathMatch, Incursione, zombie e Difendi, in due e online. Anche il computer usa tutte e due
 - **File/aree**: nuovi `carte/{cariche,legno,battaglia_varchi,cpu_varchi}.gd`, `partita/partita_varchi.gd`, `effetti/varchi_vista.gd`, `tests/prova_{varchi,legno,varchi_scena}.gd`, modello, ritratti e icone; agganci in `operatori/{unit,libreria,arma_addosso}.gd`, `interfaccia/{selezione_squadra,menu,lingua_en}.gd`, `carte/{armeria,arsenale,mana,tavola_carte,tavola_zombie}.gd`, `effetti/{danni,rottami,sangue}.gd`, `partita/{partita_tattica,partita_carriera,partita_zombie}.gd`, `online/rete.gd` (protocollo 23)
 - **Test**: tutte le prove (122 su 122, tre nuove) e `prova_comandi` con la finestra vera; schermate del varco guardate su nove mappe e modalita
 - **Da provare**: se 2 cariche e 3 danni sono giusti, se il computer apre muri al momento buono, e l'online fra due PC veri (NOT VERIFIED)
 - **Note/rischi**: sulle mappe di oggi un varco accorcia la strada di pochi passi, quindi il computer mina per colpire chi sta dietro il muro o per aprirsi una linea di tiro: 160 partite computer contro computer col Guastatore al posto dell'Assalto, 87 vinte. Numeri non scelti da Luca in `SOSPESI.md` 50. Nella Citta distrutta non c'e legno da spaccare
+
+### 2026-12-26 17:45 - Audio cinema pacchetto A (v0.124)
+- **Chi**: Nicholas + Kael
+- **Cosa cambia**: UI radio militare (hover/clic/conferma/vittoria/sconfitta), impatti corpo e cadute nuovi, urto copertura, equipaggiamento/respiro in movimento, scivolata detriti, sidechain musica su granata. I nomi vecchi suonano i campioni nuovi via alias in `audio_gioco.gd`: nessun chiamante toccato, `armi.gd`/`musica.gd` intatti.
+- **File**: `prova-luca/audio/audio_gioco.gd`, 15 campioni nuovi in `prova-luca/audio/effetti/`, `tests/prova_audio.gd`, crediti/versioni.
+- **Test**: prova_audio OK (79 campioni, alias, sidechain abbassa e risale). Ascolto/mix MANUAL TEST REQUIRED sul PC di Nicholas.
+- **Note**: campioni come file .ogg, non base64 negli script (regola AGENTS.md).
+
+### 2026-12-26 17:40 - I muri si scavano, i mobili cedono (v0.123)
+- **Chi**: Nicholas + Codex (sistema BE-007), integrato e corretto da Claude
+- **Cosa cambia**: buchi veri nei muri pieni standard (mattoni, ferri, macerie), mobili che si rompono per pezzi, mezzi ammaccati, scintille, acqua, vetri e polvere. Anche l'Incursione adesso conserva i danni. Solo aspetto: copertura, passaggi, tiri, computer e online sono come prima; ogni PC disegna i suoi.
+- **File**: nuovi `effetti/{muratura,fratture,cedimenti,reazioni}.gd` e due shader; agganci in `effetti/{danni,ripari,quadri_vista,dettagli_ospedale}.gd`, `mappe/{mappa,mappa_avamposto,mappa_trincee}.gd`, `partita/{partita_elementi,partita_incursione}.gd`.
+- **Corretto rispetto al pacchetto**: (1) il pezzo rotto era piu chiaro dei muri vicini, perche il motore da al massimo 8 luci a oggetto: ora riceve le stesse; (2) il muro si ricalcola su un altro filo: erano 8-11 ms a colpo, cioe uno scatto; (3) in ombra e fuori vista scuro come i muri interi; (4) orli e schegge meno bianchi: sembravano fiori; (5) letto e barella quasi distrutti pendono, si leggono da lontano; (6) i segni sui cordoli bassi non restano piu in aria (succedeva gia prima).
+- **Prove**: tutte le `prova_*`, comprese le quattro nuove. Guardato in partita vera in Magazzino, Uffici, Supermercato, Favela, Ospedale, Trincee, Zombie, Incursione e Avamposto.
+- **Dove i buchi non ci sono**: Ospedale, Trincee e Avamposto hanno muri con forme proprie: li restano scheggiature e crepe.
+- **Da provare**: fluidita sul PC di Nicholas dopo tante granate (NOT VERIFIED).
 
 ### 2026-12-26 17:40 - Creare la stanza online non si ferma piu (v0.122)
 - **Chi**: Nicholas + Claude

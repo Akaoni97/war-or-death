@@ -39,6 +39,12 @@ func _modello(q: Dictionary) -> void:
 	var n := Node3D.new(); add_child(n)
 	if q.su == Vector2i.ZERO: n.position = Mappa.at(q.cella) + Vector3(0.42, 0, 0.42); n.rotation.y = PI / 4; _pezzo(n, Vector3(0.05, ALTO, 0.05), Vector3(0, ALTO / 2, -0.07), Color(0.12, 0.12, 0.13))   # su un paletto, accanto al generatore
 	else: n.position = Mappa.at(q.cella) + Vector3(q.su.x, 0, q.su.y) * 0.37; n.rotation.y = atan2(-q.su.x, -q.su.y)
+	if q.su == Vector2i.ZERO:
+		_mappa.impianti.append({tipo="corrente", box=AABB(n.position+Vector3(-0.15,ALTO-0.23,-0.15),Vector3(0.30,0.46,0.30)), verso=n.basis.z})
+	else:
+		var verso := Vector3(q.su.x,0,q.su.y)
+		var ingombro := Vector3(0.36,0.46,0.36) - verso.abs()*0.10
+		_mappa.impianti.append({tipo="corrente", box=AABB(n.position+Vector3.UP*ALTO-ingombro/2.0,ingombro), verso=-verso})
 	_pezzo(n, Vector3(0.36, 0.46, 0.12), Vector3(0, ALTO, 0), Color(0.30, 0.33, 0.35)); _pezzo(n, Vector3(0.31, 0.41, 0.02), Vector3(0, ALTO, 0.065), Color(0.42, 0.45, 0.46))
 	if q.su != Vector2i.ZERO: for x in [-0.09, 0.09]: _pezzo(n, Vector3(0.035, 0.22, 0.035), Vector3(x, ALTO + 0.33, -0.03), Color(0.16, 0.17, 0.18))   # i tubi dei cavi
 	# triangolo giallo di pericolo, leva e spia

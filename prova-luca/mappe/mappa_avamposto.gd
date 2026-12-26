@@ -389,6 +389,7 @@ func _parete(w: Array, r: RandomNumberGenerator) -> void:
 	# palizzata o fienile: tronchi o assi in piedi, traverse e rattoppi di lamiera
 	var dentro := alto == SU and stile == "mura"; var h0 := 1.62 if dentro else (1.98 if alto == SU else (1.70 if stile == "fienile" else 1.22)); if alto == 6 or alto == 5: h0 = 1.30
 	var quanti := 5; var tipo := T.PALIZZATA if stile == "mura" else T.ROSSO; var latta := stile == "mura" and r.randf() < 0.42
+	rivestimenti[a + z + Vector2i.ONE] = "lamiera" if latta and come == "muro" else "legno"
 	for i in quanti:
 		var x := -0.4 + 0.2 * i; var h := h0 + r.randf_range(-0.10, 0.10); var spesso := 0.15 if stile == "mura" else 0.07
 		if come == "feritoia" and i in [1, 2, 3]:

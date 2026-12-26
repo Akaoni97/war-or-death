@@ -292,6 +292,7 @@ func _muratura() -> void:
 ## Un muro del bunker (cemento, dritto) o del rudere (pietra, mangiato in cima). Con la fessura si vede dall'altra parte.
 func _muro(a: Vector2i, b: Vector2i, aperto: bool, r: RandomNumberGenerator) -> void:
 	var p := (at(a) + at(b)) / 2; p.y = minf(at(a).y, at(b).y); var bunker := BUNKER.has_point(a) or BUNKER.has_point(b) or BUNKER.has_point(_specchio(a)) or BUNKER.has_point(_specchio(b)); p.y = CIMA * M if bunker else TERRA * M
+	rivestimenti[a + b + Vector2i.ONE] = "cemento" if bunker else "sassi"
 	var lungo := Vector3(0, 0, 1) if a.y == b.y else Vector3(1, 0, 0); var spesso := Vector3.ONE - Vector3.UP - lungo
 	if bunker:
 		if not aperto: _blocco(p + Vector3(0, WALL_H / 2, 0), lungo + spesso * LARGO + Vector3(0, WALL_H, 0), 0.5); return
