@@ -15,6 +15,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Chi**: Nicholas + Claude
 - **Problema**: nella v0.112, se il quinto operatore abbatteva l'ultimo morto della notte si faceva giorno mentre lui agiva ancora, e continuava a passare: online chi ospita restava fermo per sempre, sullo stesso computer poteva chiudere il giorno da solo. Trovato dalle prove automatiche.
 - **Corretto**: `_gioca_bot` in `partita/partita_coppia.gd` si ferma quando il giro non c'e piu; `_online_cpu` in `partita/partita_carte.gd` non segna per fatta una mossa ancora in coda. Prova nuova in `tests/prova_coppia_difendi.gd`.
+- **Prove**: `prova_mappa_ospedale` ogni tanto fermava la build perche una mano si posava sulla pensilina accanto al ballatoio, che e piena: adesso controlla il bacino e che niente vada sotto. Il gioco non cambia.
 
 ### AAAA-MM-GG HH:MM - Titolo breve della modifica
 - **Chi**: referente (Nicholas/Luca) + AI o persona

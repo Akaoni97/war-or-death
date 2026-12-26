@@ -82,9 +82,9 @@ func _schermo() -> void:
 		g.rig.position = Mappa.at(c); g.rig.pitch = 70.0; g.rig.dist = 20.0; g.rig._place(); var preso: Vector2i = g._pick(g.rig.cam.unproject_position(Mappa.at(c))); if preso != c: sbagliate.append([c, preso])
 	ok("click giusto in corsia, sale operatorie, scale, cratere e tunnel %s" % [sbagliate], sbagliate.is_empty())
 	ok("il pavimento sotto un punto", is_equal_approx(m.suolo(Vector3(9.5, 2.0, 2.5)), 2.4) and is_equal_approx(m.suolo(Vector3(3.5, 1.0, 7.5)), 1.2) and is_equal_approx(m.suolo(Vector3(12.5, 0.4, 7.5)), 0.6))
-	# chi cade sul ballatoio ci resta
+	# chi cade sul ballatoio ci resta: il bacino non passa il bordo e niente va sotto. Una mano puo posarsi sulla pensilina accanto, che e piena e alta uguale
 	var p: Pedina = g.pieces[0]; p.visible = true; p.step(Vector2i(9, 3), false); ok("al primo piano sta all'altezza del primo piano", is_equal_approx(p.position.y, 2.4))
-	p.steso(g.sangue.ingombri(p.position)); var fuori := 0; for q in p.corpo.x: var w: Vector3 = p.position + q; fuori += int(w.z > 4.12 or w.y < 2.3)
+	p.steso(g.sangue.ingombri(p.position)); var fuori := 0; for i in p.corpo.x.size(): var w: Vector3 = p.position + p.corpo.x[i]; fuori += int(w.y < (2.5 if w.z > 4.12 else 2.3) or i <= Corpo.PANCIA and w.z > 4.12)
 	ok("steso resta sul ballatoio", fuori == 0)
 	# una vetrata: sopra il muretto i colpi passano, piu bassi si piantano
 	var muri := Danni.muri_di(m); var libero := func(y: float) -> bool: var da := Vector3(6.5, 1.2 + y, 7.5); return not muri.any(func(x: AABB) -> bool: return x.intersects_segment(da, da + Vector3(1, 0, 0)) != null)
