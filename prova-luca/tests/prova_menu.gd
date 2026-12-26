@@ -73,19 +73,36 @@ func _init() -> void:
 	# Incursione: spiegazione, avversario, quattro operatori. Niente mappa: il campo e uno
 	menu._show_incursione(); await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
-	assert(menu.avversario.visible and not menu.selezione.visible and menu._modo_partenza == "incursione", "Incursione passa dritta all'avversario")
+	assert(menu.giocatori.visible and not menu.radio.visible and menu._modo_partenza == "incursione", "Incursione chiede in quanti siete")
+	menu.giocatori.tasti.solo.pressed.emit()
+	assert(menu.avversario.visible and not menu.selezione.visible and menu._in_coppia() == "", "Incursione passa dritta all'avversario")
 	menu.avversario.visible = false; menu.avversario.scelta.emit("swat"); await process_frame
 	assert(menu.squadra.visible and menu.squadra.quanti == 4 and menu.squadra.squadra.size() == 4 and menu.squadra.piena(), "nell'Incursione si scelgono in quattro")
 	assert(menu.squadra.posti.filter(func(b: Control) -> bool: return b.is_visible_in_tree()).size() == 4, "si vedono quattro posti")
 	menu.squadra.visible = false; menu.squadra.indietro.emit(); await process_frame
 	assert(menu.avversario.visible, "dalla squadra si torna all'avversario")
 	menu.avversario.visible = false; menu.avversario.indietro.emit(); await process_frame
-	assert(menu.panel.visible and menu.radio.visible and menu.banda.tema == "incursione", "e dall'avversario alla spiegazione")
+	assert(menu.giocatori.visible, "e dall'avversario a quanti siete"); menu.giocatori.btn_indietro.pressed.emit(); await process_frame
+	assert(menu.panel.visible and menu.radio.visible and menu.banda.tema == "incursione", "e da li alla spiegazione")
 	menu._show_zombie()
 	await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
+	menu.giocatori.tasti.solo.pressed.emit()
 	assert(menu.squadra.visible and menu._modo_partenza == "zombie", "gli zombie passano dritti alla squadra")
-	menu.squadra.visible = false; menu.squadra.indietro.emit()
+	menu.squadra.visible = false; menu.squadra.indietro.emit(); assert(menu.giocatori.visible, "dalla squadra si torna a quanti siete")
+	# in due sullo stesso computer: nomi, squadra, chi comanda chi
+	menu.giocatori.tasti.locale.pressed.emit(); assert(menu.nomi.visible, "in due si chiedono i nomi")
+	menu.nomi.annullata.emit(); menu.nomi.visible = false; assert(menu.giocatori.visible, "indietro dai nomi torna a quanti siete"); menu.giocatori.tasti.locale.pressed.emit(); menu.nomi.visible = false
+	menu.nomi.pronti.emit(["Luca", "Nicholas"] as Array[String]); assert(menu.squadra.visible and menu._in_coppia() == "locale", "dai nomi alla squadra")
+	menu.squadra.visible = false; menu._parti(); var d: Divisione = menu.divisione; await process_frame
+	assert(d.visible and d.divisi == [0, 1, 0, 1, 2] and d.tasti[0][1].text == "NICHOLAS", "poi chi comanda chi: due, due e il computer")
+	d.tasti[4][0].pressed.emit(); assert(d.divisi[4] == 0 and d.divisi.count(0) == 2 and d.divisi.count(1) == 2 and d.divisi.count(2) == 1, "dando il quinto a uno i conti tornano")
+	d.tasti[2][1].pressed.emit(); d.tasti[1][2].pressed.emit(); assert(Divisione.valida(d.divisi, 5) and d.divisi[1] == 2, "e tornano sempre")
+	d.btn_indietro.pressed.emit(); assert(menu.squadra.visible, "indietro torna alla squadra"); menu.squadra.visible = false
+	d.apri([0, 1, 2, 3], ["Luca", "Nicholas"] as Array[String], [0, 1, 0, 1, 2]); assert(d.divisi == [0, 1, 0, 1] and not d.tasti[0][2].visible, "nell'Incursione due e due, senza computer"); d.hide()
+	menu.giocatori.apri(""); menu.giocatori.tasti.unisciti.pressed.emit(); assert(menu.stanza.visible, "in due online: la stanza"); menu.stanza._chiudi()
+	menu.giocatori.apri(""); menu.giocatori.tasti.crea.pressed.emit(); assert(menu.squadra.visible and menu._in_coppia() == "online" and menu._config_online_base("coop").gioco == "zombie", "chi crea sceglie la squadra"); menu.squadra.visible = false
+	menu.giocatori.apri(""); menu.giocatori.btn_indietro.pressed.emit()
 	assert(menu.panel.visible and menu.radio.visible, "indietro torna alla spiegazione degli zombie")
 	# finestre destre tematiche (Nicholas 25/12): ogni voce il suo tema, radio intoccabile
 	for voce in [["gioca", menu._show_gioca], ["incursione", menu._show_incursione], ["deathmatch", menu._show_deathmatch], ["zombie", menu._show_zombie], ["coop", menu._show_coop], ["aiuto", menu._show_help], ["opzioni", menu._show_options], ["crediti", menu._show_credits]]:

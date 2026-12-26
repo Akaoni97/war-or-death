@@ -61,7 +61,10 @@ func _click(c: Vector2i) -> void:
 
 func _pronti() -> void:
 	if not _my_turn() or _bw() == null or not _bw().puo_chiudere(): return
-	_chiudo = true; await end_turn()
+	await _tutti_insieme({type = "pronti"})   # in due chi dice PRONTI chiude il giro per tutti
+
+
+func _chiude_insieme(a: Dictionary) -> void: _chiudo = a.type == "pronti"; await _chiude_giro()
 
 
 func _applica(a: Dictionary) -> Array[Dictionary]:

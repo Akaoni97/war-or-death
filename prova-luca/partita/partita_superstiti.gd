@@ -23,6 +23,13 @@ func start(vs_cpu: bool) -> void:
 	super(vs_cpu); cosa = "colpi"; conti.merge({vetri = 0, trovate = 0}); if vista != null: vista.mostra(_tz())
 
 
+## Chi rientra online: i vetri rotti finche non c'era.
+func _online_sincronizza_pedine() -> void:
+	if vista != null: vista.mostra(_tz())
+	for p in pieces: if p is PedinaSuperstite and p.hp > 0: _in_mano(p)
+	super()
+
+
 func _tz() -> TavolaZombie: return map.board as TavolaZombie
 func _pronto() -> bool: return _z() != null and _my_turn() and _scelto() != null and _scelto().team == viewer
 

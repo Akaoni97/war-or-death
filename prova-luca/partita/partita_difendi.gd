@@ -19,6 +19,7 @@ func _init() -> void:
 
 func _bd() -> BattagliaFortezza: return battle as BattagliaFortezza
 func _notte(seme: int) -> void: battle = BattagliaFortezza.crea(map, map.board, seme, squadre[0]); cpu = CpuDifendi.new(seme)
+func _giro_fermo() -> bool: return _bd() != null and _bd().preparazione()   # di giorno si costruisce insieme
 func _saluto() -> String: return "È giorno: costruite le difese"
 
 
@@ -39,6 +40,13 @@ func _build_ui() -> void:
 	ui.add_child(albero); albero.sblocca.connect(func(q: int) -> void: await _act({type = "sblocca", quale = q}))
 	for i in 2: _bottone(scelte[i], Rect2(0, 0, 138, 54), _scegli.bind(i), _disegna_scelta.bind(i), _spiega_scelta.bind(i)); scelte[i].set_anchors_preset(Control.PRESET_TOP_LEFT); scelte[i].size = Vector2(138, 54); scelte[i].visible = false
 	ui.move_child(regole, -1); ui.move_child(cover, -1)
+
+
+func _online_hash() -> int: return [super(), _bd().rottami, _bd().energia, _bd().progetti, _bd().generatore_vita, _bd().difese.keys()].hash()
+func _online_azioni() -> Array: return super() + ["usa_difesa"]
+## Di giorno costruisce chi vuole, e chiunque dei due puo dire che si va a dormire.
+func _online_liberi() -> Array: return super() + (["sblocca", "difesa", "end_turn"] if _giro_fermo() else [])
+func _online_sincronizza_pedine() -> void: super(); _mostra_difese()
 
 
 func _apri_albero() -> void:

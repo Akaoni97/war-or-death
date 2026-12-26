@@ -36,8 +36,10 @@ func start(_vs_cpu: bool) -> void:
 	vinte = [0, 0]; nulle = 0; comincia_lui = -1
 	var loro := Libreria.a_caso() if Libreria.sorteggio else Battle.SQUAD
 	_schiere = [Libreria.quattro.duplicate(), loro.slice(0, Incursione.POSTI)]
+	if _online(): _schiere = super._online_squadre()   # le ha decise chi ospita
 	for s: Array in _schiere: s.append(Unit.Role.ASSAULT)      # il posto in panchina
 	await _manche()
+	if _online(): await _online_replay_registro()
 
 
 func _online_squadre() -> Array: return _schiere   # le stesse a ogni manche
@@ -48,15 +50,18 @@ func _scambiate() -> bool: return (vinte[0] + vinte[1] + nulle) % 2 == 1
 func _quale() -> int: return vinte[0] + vinte[1] + 1
 
 
-func _manche() -> void:
+func _manche() -> void: _prepara_manche(); await _chi_comincia(Sorteggio.attivo and not _online())
+
+
+func _prepara_manche() -> void:
 	var storia := cronaca if comincia_lui >= 0 else null; cartello.visible = false
 	map.partenze = [_case[1], _case[0]] if _scambiate() else _case; map.pattuglia = [_ronde[1], _ronde[0]] if _scambiate() else _ronde
 	# la partita normale prepara la scena, poi si rifanno battaglia e pezzi
 	var radio := Sorteggio.attivo; Sorteggio.attivo = false; super.start(true); Sorteggio.attivo = radio; busy = true
 	for p in pieces: p.queue_free()
 	pieces.clear(); scudi.clear(); _indietro.clear()
-	battle = BattagliaIncursione.crea(tavola_pulita, randi(), map.partenze, map.casse_carte, squadre); map.board = battle.board; _arma_tutti(); round_max = Incursione.ROUND
-	cpu = CpuIncursione.new(1, Array(map.pattuglia[1], TYPE_VECTOR2I, "", null), Avversari.scelto()); for t in 2: _b().sbloccate[t] = Carriera.sbloccate()
+	battle = BattagliaIncursione.crea(tavola_pulita, hash([_online_seme(), vinte, nulle]) if _online() else randi(), map.partenze, map.casse_carte, squadre); map.board = battle.board; _arma_tutti(); round_max = Incursione.ROUND
+	cpu = CpuIncursione.new(1, Array(map.pattuglia[1], TYPE_VECTOR2I, "", null), _nemico()); for t in 2: _b().sbloccate[t] = _aperte()
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u in battle.units.slice(0, Battle.IN_SQUADRA * 2):
 		var p := _nuova_pedina(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); pieces.append(p)
@@ -64,7 +69,37 @@ func _manche() -> void:
 	_altri_pezzi(); while cronaca.soldati.size() < battle.units.size(): cronaca.soldati.append(Cronaca.VOCI.duplicate())
 	for u: UnitaCarte in battle.units: pieces[u.id].hp = u.hp; scudi.append(u.scudo)
 	porta.chiudi(); terreno.pulisci(); punteggio.queue_redraw(); selected = -1; _show_side(true)
-	await _chi_comincia(radio)
+
+
+# --- online (in due): le stanze, i dadi e chi comincia sono di chi ospita; si cambia manche insieme
+
+func _prepara_da_se() -> bool: return true
+func _online_azioni() -> Array: return super() + ["porta"]
+func _online_hash() -> int: return [super(), vinte, nulle, _in().porta_giu if _in() != null else {}].hash()
+func _nemico() -> String: return str(_online_config().get("avversario", Avversari.SERIE)) if _online() else Avversari.scelto()
+func _aperte() -> Dictionary:
+	if not _online(): return Carriera.sbloccate()
+	var out := {}; for id in _online_config().get("sbloccate", []): out[str(id)] = true
+	return out
+
+
+func _altra_manche() -> void:
+	if _online(): cartello.visible = false; _rete().invia_intento({type = "manche"})
+	else: await _manche()
+func _online_valida(a: Dictionary, chi: int) -> bool:
+	if a.get("type") == "manche": return battle != null and battle.is_over and vinte.max() < Incursione.VITTORIE and chi in [0, 1]
+	return super(a, chi)
+func _online_esegui_azione(a: Dictionary) -> void:
+	if a.get("type") != "manche": await super(a); return
+	if _finita != game: _segna_manche()
+	await _manche()
+func _online_rigioca(a: Dictionary) -> void:
+	if a.get("type") != "manche": super(a); return
+	if _finita != game: _segna_manche()
+	_prepara_manche(); comincia_lui = _primo_online(); Inizio.applica(_b(), map.nome, comincia_lui); busy = true
+func _primo_online() -> int:
+	if comincia_lui < 0: return int(_online_config().get("primo", 0))
+	return 1 - comincia_lui if vinte.min() < Incursione.VITTORIE - 1 else absi(hash([_online_seme(), "bella", nulle])) % 2
 
 
 ## La prima e la bella si sorteggiano; in mezzo comincia chi non ha cominciato.
@@ -73,6 +108,7 @@ func _chi_comincia(radio: bool) -> void:
 	if radio and (comincia_lui < 0 or vinte.min() == Incursione.VITTORIE - 1):
 		busy = true; _refresh(); sorteggio.apri(true, _parti(), Inizio.spiega(map.nome), "Manche %d" % _quale()); primo = await sorteggio.deciso
 		if g != game: return
+	if _online(): primo = _primo_online()
 	comincia_lui = primo; await _comincia(primo)
 	if g != game: return
 	rig.look(Vector3(4.5 if not _scambiate() else map.dimensione.x - 4.5, 0, map.dimensione.y / 2.0))   # tutta la propria stanza, con la porta
@@ -81,9 +117,7 @@ func _chi_comincia(radio: bool) -> void:
 
 func _finish() -> void:
 	if _finita == game: return
-	_finita = game; var w := battle.winner
-	if w < 0: nulle += 1
-	else: vinte[w] += 1
+	_segna_manche(); var w := battle.winner
 	punteggio.queue_redraw()
 	if vinte.max() >= Incursione.VITTORIE: await super(); return
 	busy = true; selected = -1; _refresh(); _ag().suona("radio_statica" if w < 0 else ("vittoria" if w == viewer else "sconfitta"))
@@ -91,6 +125,12 @@ func _finish() -> void:
 	var g := game; await _aspetta(1.5)
 	if g != game: return
 	cartello.mostra("MANCHE NULLA" if w < 0 else "MANCHE AL " + TEAM[w], _come(w), "Si cambia stanza: vite e carte tornano intere", vinte, Stile.CHIARO if w < 0 else Stile.SQUADRA[w])
+
+
+func _segna_manche() -> void:
+	_finita = game
+	if battle.winner < 0: nulle += 1
+	else: vinte[battle.winner] += 1
 
 
 func _come(w: int) -> String:
@@ -174,7 +214,7 @@ func _build_ui() -> void:
 	r = _posto_tasto(3); r.position.y -= 124; _bottone(calcio_btn, r, _apro.bind(Incursione.CALCIO), func() -> void: _targa(calcio_btn, "CALCIO", "X", LEGNO, false), _spiega_porta.bind(Incursione.CALCIO))
 	piano_btn.visible = false; calcio_btn.visible = false
 	punteggio.mouse_filter = Control.MOUSE_FILTER_IGNORE; punteggio.draw.connect(_disegna_punteggio); _place(punteggio, 0.5, 0, Rect2(-194, 74, 388, 30))
-	ui.add_child(cartello); cartello.avanti.connect(_manche); ui.move_child(cover, -1)
+	ui.add_child(cartello); cartello.avanti.connect(_altra_manche); ui.move_child(cover, -1)
 
 
 func _spiega_porta(come: String) -> void: _ag().ui_hover(); info.visible = true; info.text = _dice_porta(come)

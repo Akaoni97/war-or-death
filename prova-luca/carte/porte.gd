@@ -39,7 +39,8 @@ const PIAZZALI_APERTE := 40
 const PIAZZALI_CHIAVE := 20
 
 
-static func attive() -> bool: return Sviluppatori.attiva(VOCE)
+static var spente := false     # online no: ognuno ha i suoi interruttori, e i due computer devono giocare la stessa mappa
+static func attive() -> bool: return not spente and Sviluppatori.attiva(VOCE)
 static func chiusa(s: int) -> bool: return s == Stato.ACCOSTATA or s == Stato.CHIAVE
 static func trasparente(t: int) -> bool: return t != Tipo.LEGNO
 

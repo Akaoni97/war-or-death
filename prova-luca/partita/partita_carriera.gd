@@ -16,7 +16,7 @@ func start(vs_cpu: bool) -> void:
 		else:
 			_b().sbloccate[t] = Carriera.sbloccate()
 	_refresh()
-	if _online():
+	if _online() and not _prepara_da_se():
 		busy = true; _refresh()
 		await _comincia(int(_online_config().get("primo", 0)))
 		await _online_replay_registro()
@@ -27,13 +27,17 @@ func start(vs_cpu: bool) -> void:
 	if g == game: await _comincia(primo)
 
 
+## Chi rifa battaglia e pezzi dopo questo start (zombie, Incursione): online comincia e recupera le mosse da se.
+func _prepara_da_se() -> bool: return false
+
+
 ## Come si chiamano le due parti nel sorteggio.
 func _parti() -> Array: return ["LA TUA SQUADRA" if cpu != null else "SQUADRA BLU", "IL NEMICO" if cpu != null else "SQUADRA ROSSA"]
 
 
 func _comincia(primo: int) -> void:
 	var g := game; Inizio.applica(_b(), map.nome, primo); busy = false; selected = -1; _show_side(true)
-	if _online() and not _rete().registro.is_empty():
+	if _online() and _rete().registro.any(func(v: Dictionary) -> bool: return int(v.seq) > _online_ultima):
 		busy = true; _refresh(); return ## rientro: rigioca il registro, niente CPU doppia
 	if primo == viewer: _tocca_ora("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _si_parte(); _refresh(); return
 	busy = true; _refresh()

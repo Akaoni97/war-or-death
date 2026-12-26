@@ -37,6 +37,8 @@ var volume := 0.7 ## 0..1, dal menu opzioni
 var muto := false
 var pending := -1 ## -1 nessuna, 1 vs CPU, 0 due giocatori (dal menu alla partita)
 var nomi: Array[String] = [] ## i due giocatori della cooperativa
+var divisi: Array = [] ## in due: chi comanda ogni posto della squadra (0, 1, 2 = computer)
+var in_due := false ## la prossima partita si gioca in due: qualunque modalita
 var mappa_corrente := ""
 var modalita_zombie := false ## la prossima partita e Sopravvivenza Zombie
 var _zombie_indice := 0 ## quale delle due canzoni Zombie sta girando
@@ -203,13 +205,14 @@ func _cambia(percorso: String) -> void:
 	get_tree().change_scene_to_file(percorso)
 
 func vai_partita(vs_cpu: bool) -> void:
+	in_due = false
 	modalita_zombie = false
 	pending = 1 if vs_cpu else 0
 	cambia_scena("res://partita/partita.tscn")
 
 func vai_coop(due: Array[String]) -> void:
 	modalita_zombie = false
-	nomi = due
+	nomi = due; in_due = true
 	pending = 1
 	cambia_scena("res://partita/partita_coop.tscn")
 
@@ -235,15 +238,21 @@ func vai_online() -> void:
 	modalita_zombie = false
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete == null: return
-	nomi = rete.nomi.duplicate()
+	nomi = rete.nomi.duplicate(); Porte.spente = true
 	if rete.config.has("mappa"): Mappa.imposta_scelta(str(rete.config.mappa))
-	pending = 1 if rete.modo == "coop" else 0   # in DeathMatch di la c'e una persona, non il computer
-	cambia_scena("res://partita/partita_coop.tscn" if rete.modo == "coop" else "res://partita/partita.tscn")
+	in_due = rete.modo == "coop"
+	if in_due:   # in due si gioca ogni modalita: la sceglie chi ospita
+		match str(rete.config.get("gioco", "")):
+			"zombie": vai_zombie(); return
+			"difendi": vai_difendi(); return
+			"incursione": vai_incursione(); return
+	pending = 1 if in_due else 0   # in DeathMatch di la c'e una persona, non il computer
+	cambia_scena("res://partita/partita_coop.tscn" if in_due else "res://partita/partita.tscn")
 
 
 func torna_menu() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete != null: rete.chiudi()
-	pending = -1
+	pending = -1; in_due = false; Porte.spente = false
 	in_menu()
 	cambia_scena("res://interfaccia/menu.tscn")

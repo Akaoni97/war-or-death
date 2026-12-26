@@ -28,7 +28,7 @@ func _run() -> void:
 func comandi() -> void:
 	var r := RegEx.create_from_string("\\btype = \"(\\w+)\""); var mancano := {}; var s: Script = load("res://partita/partita_coop.gd"); var testi: Array[String] = []
 	while s != null: testi.append(s.source_code); s = s.get_base_script()
-	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["zombie", "incursione", "orda", "ondate", "superstite", "razze", "infezione", "difendi"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
+	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["compagno", "zombie", "incursione", "orda", "ondate", "superstite", "razze", "infezione", "difendi"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
 	for t in testi: for m in r.search_all(t): if m.get_string(1) not in load("res://partita/partita.gd").ONLINE_AZIONI: mancano[m.get_string(1)] = true
 	ok("online passano tutti i comandi %s" % str(mancano.keys()), mancano.is_empty() and testi.size() > 20)
 
@@ -80,13 +80,14 @@ func gioca(modo: String) -> void:
 	while Time.get_ticks_msec() < fine:
 		await process_frame
 		if not is_instance_valid(g) or g != current_scene: g = null; await aspetta(func() -> bool: return current_scene != null and current_scene.is_node_ready()); g = current_scene; continue   # si e rimessa pari: la scena e nuova
-		if g.battle.is_over or g._online_seq_fatta >= MOSSE: break
+		if g.battle.is_over or g._online_seq_fatta >= MOSSE and (modo != "coop" or g.tocca != 2 or g.battle.current_team != 0): break   # il quinto lo muove chi ospita: non si resta a meta
 		if not g._my_turn(): continue
 		if guasta and g._online_seq_fatta > 25: guasta = false; g.battle.units[0].dardi += 1
 		var b: BattagliaArmi = g.battle; var x: Dictionary = g.crea_cpu(b.current_team).choose(b); var chi: int = x.get("unit", -1)
-		if modo == "coop":   # uno alla volta: chi e in campo, o uno che non ha ancora agito
-			if g.in_campo >= 0 and chi != g.in_campo: x = {}
-			elif g.in_campo < 0 and (chi < 0 or g.fatti.has(chi)): g._select_next(); x = {type = "guard", unit = g.selected} if randf() < 0.5 else {}
+		if modo == "coop":   # uno alla volta: chi e in campo, o uno dei suoi che non ha ancora agito
+			var suoi: Array = g.liberi(g.tocca); var u: Unit = b.get_unit(g.in_campo) if g.in_campo >= 0 else (suoi[randi() % suoi.size()] if not suoi.is_empty() else null)
+			if u == null: continue
+			g._select(u.id); x = g._mossa_bot(u)
 		var prima: int = g._online_seq_fatta; var scena_di_ora := g.get_instance_id(); chi = -1
 		if x.is_empty() or x.type == "end_turn": g.end_turn()
 		else:

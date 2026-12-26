@@ -99,7 +99,7 @@ func apri(nuovo_modo: String, crea: bool, config_base: Dictionary = {}) -> void:
 	modo = nuovo_modo
 	_config_base = config_base.duplicate(true)
 	visible = true
-	_titolo.text = "COOPERATIVA ONLINE" if modo == "coop" else "DEATHMATCH ONLINE"
+	_titolo.text = {"zombie": "ZOMBIE IN DUE", "difendi": "DIFENDI O MUORI IN DUE", "incursione": "INCURSIONE IN DUE"}.get(str(config_base.get("gioco", "")), "COOPERATIVA ONLINE") if modo == "coop" else "DEATHMATCH ONLINE"
 	_aggiorna()
 	if crea:
 		_crea()
@@ -146,7 +146,7 @@ func _aggiorna() -> void:
 	_codice.visible = not sono_host
 	if rete == null or not rete.attivo:
 		_giocatori.text = "Crea una stanza o unisciti con un codice."
-		_stato.text = "Cooperativa: insieme contro il computer. DeathMatch: uno contro l'altro."
+		_stato.text = "In due: insieme contro il computer, nella modalità scelta da chi crea la stanza. DeathMatch: uno contro l'altro."
 		_codice_mio.text = ""
 		_btn_pronto.disabled = true
 		_btn_avvia.disabled = true

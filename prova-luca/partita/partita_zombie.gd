@@ -1,4 +1,4 @@
-extends "res://partita/partita_carriera.gd"
+extends "res://partita/partita_coppia.gd"
 ## SOPRAVVIVENZA ZOMBIE (Luca, 24/12/2026): la schermata. Regole: carte/battaglia_zombie.gd, numeri: carte/zombie.gd, morti: operatori/pedina_zombie.gd.
 ## Comandi, mappa ed effetti sono quelli del DeathMatch; qui solo cio che cambia. Non c'e sorteggio, non c'e avversario da scegliere,
 ## e le vittorie non sbloccano mosse: quelle si guadagnano in DeathMatch.
@@ -48,10 +48,10 @@ func _nome(u: Unit) -> String: return (u as UnitaZombie).nome() if u is UnitaZom
 func start(_vs_cpu: bool) -> void:
 	passa = false; regole.visible = false; _visti.clear(); _code.clear(); salvi_vita.clear(); conti = {orde = 0, frugati = 0}
 	if _porta != null: _porta.queue_free(); _porta = null
-	var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima
+	var g := game + 1; var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima
 	busy = true
 	for p in pieces: p.queue_free()
-	pieces.clear(); scudi.clear(); _materiali.clear(); map.board = map.tavola(tavola_pulita) if map.has_method("tavola") else TavolaZombie.nuova(tavola_pulita, []); var seme := randi()
+	pieces.clear(); scudi.clear(); _materiali.clear(); map.board = map.tavola(tavola_pulita) if map.has_method("tavola") else TavolaZombie.nuova(tavola_pulita, []); var seme := _online_seme()
 	_notte(seme); _b().sbloccate[0] = {guardia = true}
 	if _modelli.is_empty(): for m in PedinaZombie.MODELLI.values(): _modelli.append(load("res://operatori/modelli/%s_m.res" % m))
 	var mat := map.make_material(Mappa.BLUE, 0.16)
@@ -61,6 +61,8 @@ func start(_vs_cpu: bool) -> void:
 		if not segni.has(c): _segna(c); segni[c].scale = Vector3.ONE * 0.5
 		segni[c].visible = true
 	busy = false; selected = -1; _show_side(true); _allinea(); _select_next(); _avvisa(_saluto()); _presenta()
+	if _online(): await _online_replay_registro()
+	if in_due and g == game: _tocca_a()
 
 
 func _saluto() -> String: return "Resistete %d round. Meno fate rumore, meglio è" % Zombie.ROUND_USCITA
@@ -196,8 +198,8 @@ func _spiega_tasto(i: int) -> void:
 
 # --- il turno dei morti: camminano tutti insieme, i morsi si vedono uno alla volta
 
-func end_turn() -> void:
-	if not _my_turn(): return
+func _chiude_giro() -> void:
+	if not _posso_chiudere(): return
 	_annulla(); _scelta_aperta = false; in_uso = -1; sopprime = false; _ag().suona("fine_turno"); _suona("lamento", Vector3.INF, -7.0)
 	selected = -1; busy = true; var g := game; var ev := _applica({type = "end_turn"}); _refresh(); await _play(ev)
 	while g == game and not battle.is_over and battle.current_team == 1:
@@ -222,6 +224,27 @@ func end_turn() -> void:
 	await _play([] as Array[Dictionary]); busy = false
 	if battle.is_over: _finish()
 	else: _select_next(); _refresh()
+
+
+## Le stesse mosse di _chiude_giro, senza guardarle: per chi rientra online.
+func _chiude_in_fretta(a := {type = "end_turn"}) -> void:
+	_applica(a)
+	while not battle.is_over and battle.current_team == 1:
+		var x := cpu.choose(battle)
+		if _applica(x).is_empty():
+			if x.get("unit", -1) < 0: break
+			_z().zombie(x.unit).fermo = true
+
+
+## Online i morti non passano dalla rete: stesso seme e stesse mosse dei giocatori, e i due computer li muovono uguali.
+func _prepara_da_se() -> bool: return true
+func _online_azioni() -> Array: return super() + ["give", "swap", "finish", "gadget", "potere", "scarta"]
+func _online_liberi() -> Array: return ["pronti"]
+func _online_sincronizza_pedine() -> void: super(); await _play([] as Array[Dictionary])   # finestre, corpi e armi: quello che c'e adesso
+func _online_hash() -> int: return [super(), battle._rng.state, battle.units.size()].hash()
+
+
+func _crea_bot() -> Cpu: return CpuCompagno.new()
 
 
 func _tutti_fermi() -> void:

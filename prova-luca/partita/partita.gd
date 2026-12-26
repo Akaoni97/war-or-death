@@ -245,11 +245,12 @@ func _online_intercetta(a: Dictionary) -> bool:
 	return true
 ## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
 const ONLINE_AZIONI := ["move", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "end_turn", "passa"]
+func _online_azioni() -> Array: return ONLINE_AZIONI   # chi aggiunge comandi li mette qui
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if battle == null or battle.is_over or not _online(): return false
 	var rete := _rete()
 	var tipo := str(a.get("type", ""))
-	if tipo not in ONLINE_AZIONI: return false
+	if tipo not in _online_azioni(): return false
 	if a.has("to") and not a.to is Vector2i: return false
 	if a.has("verso") and not a.verso is Vector2i: return false
 	if a.has("target") and (not a.target is int or a.target < 0 or a.target >= battle.units.size()): return false
@@ -789,6 +790,8 @@ func _build_ui() -> void:
 	cover.add_child(scelta_squadra); scelta_squadra.pronta.connect(func() -> void: start(true)); cover.add_child(scelta_avversario); scelta_avversario.scelta.connect(func(_id: String) -> void: start(true))
 
 ## Il giocatore non ha piu azioni da spendere.
+## Tocca a uno dei nostri, ma non a chi guarda: [nome, colore]. Vuoto = tocca al nemico (partita_coppia.gd).
+func _tocca_altri() -> Array: return []
 func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
 
 ## Azioni rimaste a tutta la squadra di chi guarda: si leggono sul pulsante di fine turno.
@@ -869,14 +872,15 @@ func _draw_title() -> void:
 	Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 44) + 6, 70), 17, Stile.GRIGIO, 3)
 	for i in 6: title.draw_line(Vector2(190 + i * 6, 24), Vector2(190 + i * 6, 30), Color(Stile.KAKI, 0.45), 1.4, true)
 	# a chi tocca
-	if d.mio:
+	var altri := _tocca_altri()
+	if d.mio and altri.is_empty():
 		Stile.scrivi(title, Stile.PIANO, "TUO TURNO", Vector2(244, 28), 16, Stile.KAKI, 3)
 		var chi: String = d.chi if d.chi != "" else "SCEGLI UN OPERATORE"; var corpo := 32
 		while Stile.largo(Stile.TITOLI, chi, corpo) > 216: corpo -= 1
 		Stile.scrivi(title, Stile.TITOLI, chi, Vector2(244, 60), corpo, Stile.AMBRA)
 	else:
-		Stile.scrivi(title, Stile.PIANO, "ATTENZIONE", Vector2(244, 28), 16, Stile.KAKI, 3)
-		Stile.scrivi(title, Stile.TITOLI, "TURNO NEMICO", Vector2(244, 60), 30, Stile.POCA)
+		Stile.scrivi(title, Stile.PIANO, "ATTENZIONE" if altri.is_empty() else "TOCCA A", Vector2(244, 28), 16, Stile.KAKI, 3)
+		Stile.scrivi(title, Stile.TITOLI, "TURNO NEMICO" if altri.is_empty() else altri[0], Vector2(244, 60), 30, Stile.POCA if altri.is_empty() else altri[1])
 	for i in 8: title.draw_rect(Rect2(246 + i * 24, 86, 15, 4), Color(c, 0.55 if i % 2 == 0 else 0.22))
 	# grande numero d'ordine dell'operatore corrente: anello hardware con tacche
 	var centro := Vector2(523, 47)

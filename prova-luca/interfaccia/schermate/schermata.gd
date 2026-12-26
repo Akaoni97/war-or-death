@@ -46,7 +46,7 @@ static func targhe(tema: String) -> Array:
 ## Come si chiama sul pannello un tasto di menu.gd. Uno nuovo, che qui non c'e, si legge col suo nome.
 const NOMI := {
 	"DeathMatch vs CPU": ["CONTRO IL COMPUTER", "Cinque squadre nemiche, dalla più facile alla più dura"], "DeathMatch Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "DeathMatch Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
-	"Cooperativa Locale": ["STESSO COMPUTER", "Un mouse in due: un soldato a testa, a ruota"], "Cooperativa Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "Cooperativa Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
+	"Cooperativa Locale": ["STESSO COMPUTER", "Un mouse in due: due operatori a testa, il quinto al computer"], "Cooperativa Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "Cooperativa Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
 	"zombie/Scegli la squadra": ["SCEGLI LA SQUADRA", "Supermercato di notte  ·  gli spari chiamano i morti, il coltello no"], "Scegli la squadra": ["SCEGLI LA SQUADRA", "Contro il computer"],
 	"Incursione · in preparazione": ["IN PREPARAZIONE", "La stiamo costruendo: si gioca presto"], "Prepara la spedizione": ["PREPARA LA SPEDIZIONE", "Scegli chi va e cosa porta: chi non torna perde tutto"],
 	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Difendi o Muori": ["DIFENDI O MUORI", "Costruisci, poi resisti"], "Cooperativa": ["COOPERATIVA", "In due nella stessa squadra"], "Incursione": ["INCURSIONE", "Una porta da sfondare"], "Estrazione": ["ESTRAZIONE", "Entra, fruga, esci vivo"],
