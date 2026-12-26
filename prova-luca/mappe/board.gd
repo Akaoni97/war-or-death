@@ -23,6 +23,7 @@ var quadri: Array = []
 var _walls: Dictionary[Vector3i, bool] = {}
 ## Altezze (vedi Quota): casella -> mezzi piani. Vuoto = tutta in piano, e allora qui non cambia niente.
 var quote: Dictionary[Vector2i, int] = {}
+var vedette: Dictionary[Vector2i, bool] = {}      # caselle con una torre di guardia costruita in partita: chi ci sta e in alto (Difendi o Muori)
 var suolo := 0                                    # la quota del terreno: da qui in su sono piani, sotto e scavato
 var ponti: Dictionary[Vector2i, bool] = {}        # caselle alte sotto cui passa la vista
 var _salti: Dictionary[Vector3i, bool] = {}       # bordi chiusi solo dal dislivello: stanno anche in _walls, ma non sono muri
@@ -91,7 +92,7 @@ func quota(cell: Vector2i) -> int: return quote.get(cell, 0)
 
 
 ## Chi sta in `da` e almeno un piano sopra `a`?
-func dall_alto(da: Vector2i, a: Vector2i) -> bool: return not quote.is_empty() and quota(da) - quota(a) >= Quota.PIANO
+func dall_alto(da: Vector2i, a: Vector2i) -> bool: return (vedette.has(da) and not vedette.has(a) and quota(da) >= quota(a)) or not quote.is_empty() and quota(da) - quota(a) >= Quota.PIANO
 
 
 func a_gittata(da: Vector2i, a: Vector2i, gittata: int) -> bool:

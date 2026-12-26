@@ -8,13 +8,16 @@ extends CpuOndate
 func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 	var d := b as BattagliaDifendi
 	if d == null or z.finge or z.accoltellato or z.carica != Vector2i.ZERO or not d.mordibili(z).is_empty(): return super(b, z)
-	for c in Assedio.accanto(d.board, z.cell, d.chiuse()):
+	for c in Assedio.accanto(d.board, z.cell, d.chiuse_per(z)):
+		if d.board.vedette.has(c) and d._is_occupied(c): return {type = "abbatte", unit = z.id, to = c}   # c'e qualcuno sopra: giu la torre
 		if d.difese[c].tipo == Difendi.Difesa.RIPETITORE or d.difese[c].tipo in Difendi.ELETTRICHE: return {type = "abbatte", unit = z.id, to = c}
+	var f := b as BattagliaFortezza
+	if f != null and f.sente(z): z.meta = f.sirena.to; return _verso(b, z)   # la sirena: accanto ci pensa gia il giro qui sopra
 	return super(b, z)
 
 
 func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
-	var d := b as BattagliaDifendi; var chiuse := d.chiuse() if d != null else {}
+	var d := b as BattagliaDifendi; var chiuse := d.chiuse_per(z) if d != null else {}
 	if chiuse.is_empty() or z.meta == BattagliaTattica.NESSUNA: return super(b, z)
 	var mira: Array[Vector2i] = [z.meta]; var passi := Assedio.strada(d._tz(), mira, chiuse); var qui: int = passi.get(z.cell, 999)
 	if qui == 999: return super(b, z)

@@ -11,7 +11,6 @@ var energia := Difendi.ENERGIA_INIZIO
 var generatore := Vector2i(-1, -1)
 var generatore_vita := Difendi.GENERATORE_VITA
 var difese: Dictionary[Vector2i, Dictionary] = {}   # casella -> {tipo, vita}
-var _morti_contati := 0
 var _morsi := Vector2i(-1, 0)   # round, e quanto ha gia perso il generatore in quel turno
 
 
@@ -43,7 +42,7 @@ func dove_difesa(q: int) -> Array[Vector2i]:
 		if c == generatore or difese.has(c) or torrette.has(c) or sveglie.has(c): continue
 		if _is_occupied(c) or posti.has(c) or corpi.has(c): continue
 		var libera := board.is_walkable(c) and not board.is_crate(c)
-		if q == Difendi.Difesa.FILO or q == Difendi.Difesa.MINA:
+		if q in Difendi.TERRA:
 			if libera: out.append(c)   # a terra, ci si passa sopra: e il punto
 		elif libera and not strette.has(c): out.append(c)
 	return out
@@ -59,12 +58,15 @@ func utenze() -> Array: return _di_tipo(Difendi.ELETTRICHE)
 ## Le difese che chiudono la casella, con la vita che resta: sono quelle che i morti prendono a manate.
 func chiuse() -> Dictionary:
 	var out := {}
-	for c in difese: if difese[c].tipo not in [Difendi.Difesa.FILO, Difendi.Difesa.MINA]: out[c] = difese[c].vita
+	for c in difese: if difese[c].tipo not in Difendi.TERRA: out[c] = difese[c].vita
 	return out
 
 
+func chiuse_per(_z: UnitaZombie) -> Dictionary: return chiuse()
+
+
 func _abbatte(z: UnitaZombie, to: Variant) -> Array[Dictionary]:
-	if z == null or z.accoltellato or not to is Vector2i or to not in Assedio.accanto(board, z.cell, chiuse()): return []
+	if z == null or z.accoltellato or not to is Vector2i or to not in Assedio.accanto(board, z.cell, chiuse_per(z)): return []
 	z.ap -= 1; var ev: Array[Dictionary] = []; _colpita(to, Assedio.manata(z), z.id, ev); return ev
 
 
@@ -99,9 +101,7 @@ func _sparano_le_torrette(ev: Array[Dictionary]) -> void:
 func _applica(a: Dictionary) -> Array[Dictionary]:
 	if a.get("type") == "difesa": return _piazza_difesa(a.get("quale"), a.get("to"))
 	if a.get("type") == "abbatte": return _abbatte(_ready_unit(a.get("unit")) as UnitaZombie, a.get("to")) if not is_over else [] as Array[Dictionary]
-	var prima := living(1).size()
 	var ev := super(a)
-	_conta_morti(prima, ev)
 	_trappole(ev)
 	return ev
 
@@ -112,23 +112,27 @@ func _piazza_difesa(q: Variant, to: Variant) -> Array[Dictionary]:
 	difese[to] = {tipo = q, vita = v.vita}
 	if q == Difendi.Difesa.TORRETTA:
 		torrette[to] = Difendi.TORRETTA_COLPI; board.add_crate(to)
-	elif q not in [Difendi.Difesa.FILO, Difendi.Difesa.MINA]:
+	elif q not in Difendi.TERRA:
 		board.add_crate(to)
 	return [{type = "difesa", quale = q, to = to, rottami = rottami, energia = energia, seen_by = [0, 1]}]
 
 
-## I morti abbattuti lasciano rottami; l'orda respinta paga e ricarica.
-func _conta_morti(prima: int, ev: Array[Dictionary]) -> void:
-	var caduti := maxi(0, prima - living(1).size())
-	if caduti > 0 and fase == Fase.ORDA:
+## I morti abbattuti lasciano rottami, chiunque li abbatta; l'orda respinta paga e ricarica. Si guarda a mossa finita: "cleared" arriva per ultimo.
+func apply(a: Dictionary) -> Array[Dictionary]:
+	var ev := super(a); _incassa(ev); return ev
+
+
+func _incassa(ev: Array[Dictionary]) -> void:
+	var caduti := ev.filter(func(e: Dictionary) -> bool: return e.type == "eliminated" and units[e.unit].team == 1).size()
+	if caduti > 0:
 		rottami += caduti * Difendi.ROTTAMI_MORTO
 		ev.append({type = "rottami", quanto = rottami, piu = caduti * Difendi.ROTTAMI_MORTO, seen_by = [0]})
-	for e in ev:
+	for e in ev.duplicate():
 		if e.type == "cleared":
 			rottami += Difendi.premio_orda(e.numero)
 			if generatore_vivo(): energia = mini(Difendi.ENERGIA_MASSIMA, energia + Difendi.ENERGIA_ORDA)
 			riposo = 99   # preparazione lunga quanto serve, poi PRONTI
-			ev.append({type = "rottami", quanto = rottami, piu = Difendi.premio_orda(e.numero), seen_by = [0]})
+			ev.append({type = "rottami", quanto = rottami, piu = Difendi.premio_orda(e.numero), orda = true, seen_by = [0]})
 
 
 ## Le torrette restano tra le orde: la pausa delle orde le smonta, qui si rimontano.
@@ -144,9 +148,10 @@ func _respinta(ev: Array[Dictionary]) -> void:
 
 ## Meta dei morti: i grossi e uno su due vanno dritti al generatore, gli altri alla squadra.
 func _meta_di(z: UnitaZombie) -> Vector2i:
-	if generatore_vivo() and generatore != Vector2i(-1, -1) and (z.boss() or z.tipo in [Zombie.Tipo.BESTIONE, Zombie.Tipo.CORAZZATO] or z.id % 2 == 0):
-		return generatore
-	return super(z)
+	return generatore if punta_generatore(z) else super(z)
+
+
+func punta_generatore(z: UnitaZombie) -> bool: return generatore_vivo() and generatore != Vector2i(-1, -1) and (z.boss() or z.tipo in [Zombie.Tipo.BESTIONE, Zombie.Tipo.CORAZZATO] or z.id % 2 == 0)
 
 
 ## Trappole e generatore, dopo ogni azione: filo, mine, recinzione, morsi al generatore.
@@ -158,27 +163,31 @@ func _trappole(ev: Array[Dictionary]) -> void:
 		for c: Vector2i in difese.keys():
 			if not difese.has(c) or not z.is_alive(): continue
 			var q: int = difese[c].tipo
-			if q == Difendi.Difesa.FILO and z.cell == c:
-				if difese[c].get("presi", {}).get(z.id, -1) == round_number: continue
-				if not difese[c].has("presi"): difese[c].presi = {}
-				difese[c].presi[z.id] = round_number
-				_ferisci(z, Difendi.FILO_DANNO, ev); z.ap = maxi(0, z.ap - 1)
-				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
-				difese[c].vita -= 1
-				if difese[c].vita < 1: _cade_difesa(c, ev)
+			if z.cell == c and q != Difendi.Difesa.MINA: _calpesta(z, ev)   # chi ci e finito sopra senza camminare: spinto, o appena entrato
 			elif q == Difendi.Difesa.MINA and maxi(absi(z.cell.x - c.x), absi(z.cell.y - c.y)) <= Difendi.MINA_RAGGIO:
 				difese.erase(c)
 				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
 				for x: UnitaZombie in living(1).duplicate():
 					if maxi(absi(x.cell.x - c.x), absi(x.cell.y - c.y)) <= Difendi.MINA_RAGGIO: _ferisci(x, Difendi.MINA_DANNO, ev)
-			elif q == Difendi.Difesa.RECINZIONE and accese.has(c) and energia >= Difendi.RECINZIONE_ENERGIA and maxi(absi(z.cell.x - c.x), absi(z.cell.y - c.y)) <= 1 and z.cell != c:
+			elif q == Difendi.Difesa.RECINZIONE and accese.has(c) and energia >= Difendi.RECINZIONE_ENERGIA and maxi(absi(z.cell.x - c.x), absi(z.cell.y - c.y)) <= 1 and z.cell != c and _tocca_a(difese[c], z):
 				energia -= Difendi.RECINZIONE_ENERGIA
 				_ferisci(z, Difendi.RECINZIONE_DANNO, ev); z.ap = 0
 				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
 	_generatore_sotto_attacco(ev)
 
 
-func _ferisci(z: UnitaZombie, danno: int, ev: Array[Dictionary]) -> void:
+## Una volta a turno per morto: vero, e se lo segna.
+func _tocca_a(d: Dictionary, z: UnitaZombie) -> bool:
+	if not d.has("presi"): d.presi = {}
+	if d.presi.get(z.id, -1) == round_number: return false
+	d.presi[z.id] = round_number; return true
+
+
+## Di qui solo il filo; le altre trappole in BattagliaFortezza.
+func _calpesta(_z: UnitaZombie, _ev: Array[Dictionary]) -> bool: return true
+
+
+func _ferisci(z: UnitaCarte, danno: int, ev: Array[Dictionary]) -> void:
 	var d := z.subisci(danno)
 	ev.append({type = "hurt", unit = z.id, damage = d.vita, seen_by = [0, 1]})
 	if not z.is_alive(): _muoiono([z], ev)

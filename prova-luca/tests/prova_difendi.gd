@@ -4,7 +4,7 @@ var m := MappaAvamposto.new(); var bad := 0
 func ok(n: String, v: bool) -> void:
 	print("OK      " if v else "ERRORE  ", n)
 	if not v: bad += 1
-func nuova(s := 1) -> BattagliaDifendi: return BattagliaDifendi.crea(m, m.tavola(m.board), s, Battle.SQUAD)
+func nuova(s := 1) -> BattagliaFortezza: return BattagliaFortezza.crea(m, m.tavola(m.board), s, Battle.SQUAD)
 func di(ev: Array, tipo: String) -> Array: return ev.filter(func(e: Dictionary) -> bool: return e.type == tipo)
 
 
@@ -53,7 +53,7 @@ func _init() -> void:
 	b.apply({type = "pronti"})
 	var r1 := b.rottami; b.in_arrivo.clear(); b._capi_ora = 0
 	for x in b.living(1): x.hp = 0
-	ev = []; b._refresh_sight(); b._respinta(ev); b._conta_morti(0, ev)
+	ev = []; b._refresh_sight(); b._respinta(ev); b._incassa(ev)
 	ok("orda respinta: premio rottami, preparazione, torretta resta", di(ev, "cleared").size() == 1 and b.preparazione() and b.rottami == r1 + Difendi.premio_orda(1) and b.torrette.size() == 1)
 	ok("dieci orde come le altre", Difendi.ORDE == 10 and Ondate.QUANTE == 10)
 	# corrente

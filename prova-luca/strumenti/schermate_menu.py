@@ -12,7 +12,7 @@ import carte_arte as CA
 from PIL import Image, ImageFilter
 D = ARG[0]; NOME = ARG[1]; CAMPIONI = int(ARG[2]) if len(ARG) > 2 and ARG[2].isdigit() else 96; FILI = int(ARG[3]) if len(ARG) > 3 else 4; SOLO = ARG[4].split(",") if len(ARG) > 4 else []
 TIT = os.path.join(QUI, "../interfaccia/font/BlackOpsOne-Regular.ttf")
-QUADRO = (675, 30, 1215, 1000); SCALA = int(os.environ.get("SCALA", 125))          # che pezzo di schermo, e quanto piu fitto di 1920x1080
+QUADRO = (675, 30, 1215, 1000) if NOME != "albero" else (0, 0, 1920, 1080); SCALA = int(os.environ.get("SCALA", 125))          # che pezzo di schermo, e quanto piu fitto di 1920x1080
 rg = np.random.default_rng(5)
 X = lambda x: (x - 960) / 100
 Z = lambda y: (540 - y) / 100
@@ -267,6 +267,40 @@ def crediti():
     ot = mat((.62, .38, .13), .9, .34, 1.0, .006, 30, bordo=(1, .80, .45)); inc = mat((.035, .020, .008), .2, .7); smusso(860, 738, 840, 126, 20, .20, M["buio"], .22, .02); smusso(870, 746, 820, 110, 16, .16, ot, .34, .04); cornice(890, 762, 780, 78, 2, .01, inc, .35)
     scritta("UN GIOCO DI", 1280, 780, 14, inc, .346, .004, spazio=1.3); scritta("NICHOLAS & LUCA", 1280, 817, 36, inc, .346, .006, largo=720, spazio=1.06); [bullone(a, 801, 9, M["ferro"], .34) for a in (882 - 0, 1678)]
     indietro(782, 906, 250, 62, AMB); strisce(1060, 930, 758, 20, .18)
+NODI = {(0, 0): 0, (2, 0): 0, (3, 0): 0, (0, 1): 0, (2, 1): 0, (4, 1): 0, (0, 2): 1, (1, 2): 1, (4, 2): 1, (0, 3): 1, (2, 3): 1, (4, 3): 1, (0, 4): 2, (1, 4): 2, (2, 4): 2, (0, 5): 2, (1, 5): 2, (5, 5): 2, (0, 6): 3, (4, 6): 3, (5, 6): 3}   # come carte/albero_difese.gd
+def albero():
+    """L'albero di sblocco di Difendi o Muori: a tutto schermo, solo il pannello. Foto, corrente e scritte le mette interfaccia/schermata_albero.gd, con le stesse misure."""
+    olio(); luci(AMB, AMB, 1.25); luce(350, -200, 6, (1, .90, .76), 620, 3, (500, 420)); luce(300, 1300, 6, (.55, .68, 1), 130, 4, (500, 800))
+    smusso(26, 22, 1868, 1036, 50, .5, M["telaio"], .0, .06); smusso(40, 36, 1840, 1008, 44, .3, M["corpo"], .16, .05); graffi(40, 36, 1840, 1008, .161, 170)
+    for a in (72,): [(cil(.24, .05, M["buio"], (X(a), -.17, Z(b)), (90, 0, 0)), bullone(a, b, 13, M["ferro"], .19)) for b in (68, 1012)]
+    scritta("ALBERO DELLE DIFESE", 756, 92, 56, M["acc"], .24, .07, bordo=.014, largo=1120, spazio=1.03)
+    col = [(1.0, .34, .03), (1.0, .06, .03), (.05, .46, 1.0), (.16, 1.0, .06)]; cavo = mat((.016, .016, .018), 0, .55, .3, .004, 60); vano = mat((.010, .010, .011), .2, .75, .5, .006, 40, bordo=(.09, .09, .085)); PX, PY = lambda c: 236 + 198 * c, lambda q: 206 + 116 * q
+    def canala(x0, y0, x1, y1):
+        a, b = min(x0, x1), min(y0, y1); w, h = abs(x1 - x0), abs(y1 - y0); oriz = w > h
+        q = (a, b - 11, w, 22) if oriz else (a - 11, b, 22, h); R(*q, .04, vano, .178, .004)
+        for e in (-1, 1): R(*((a, b + e * 12 - 2, w, 4) if oriz else (a + e * 12 - 2, b, 4, h)), .06, M["telaio"], .20, .006)
+        tubo([(X(x0), -.205, Z(y0)), (X(x1), -.205, Z(y1))], .050, cavo); n = int(max(w, h) // 74)
+        for k in range(1, n + 1):
+            t = k / (n + 1); u, v = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; R(*((u - 5, v - 14, 10, 28) if oriz else (u - 14, v - 5, 28, 10)), .11, M["ferro"], .275, .01)
+    # le bande dei giorni, appena piu scure
+    for k, (c0, n, t) in enumerate(((0, 2, "GIORNO 1"), (2, 2, "GIORNO 3"), (4, 1, "GIORNO 5"), (5, 1, "GIORNO 7"))):
+        x, w = PX(c0) - 13, 198 * n - 4; smusso(x, 150, w, 38, 9, .07, M["telaio"], .215, .015); scritta(t, x + w / 2, 169, 17, M["crema"], .222, .010); [bullone(a, 169, 3.4, M["ferro"], .215) for a in (x + 14, x + w - 14)]
+        if k: [R(x - 3, 196 + q * 27, 2.5, 15, .012, M["grigia"], .168, .001) for q in range(30)]
+    # tronco: dal generatore ai quattro rami
+    canala(62, 236, 62, 958)
+    for k, (r0, n) in enumerate(((0, 2), (2, 2), (4, 2), (6, 1))):
+        y0, h = PY(r0), 116 * n - 20; my = y0 + h / 2; canala(62, my, 92, my); smusso(86, y0, 118, h, 12, .14, M["tasto"], .27, .025); smusso(94, y0 + 8, 102, h - 16, 8, .03, M["buio"], .276, .008); [bullone(a, b, 3.6, M["ferro"], .27) for a in (93, 197) for b in (y0 + 7, y0 + h - 7)]
+        R(104, y0 + h - 22, 82, 6, .04, mat(col[k], luce=1.0), .30, .006); [canala(204, PY(r0 + q) + 48, 232, PY(r0 + q) + 48) for q in range(n)]
+    cil(.27, .30, M["telaio"], (X(62), -.28, Z(206)), (90, 0, 0)); anello(.25, .05, M["ferro"], (X(62), -.44, Z(206)), (90, 0, 0)); cil(.19, .05, mat((.05, .52, 1), luce=.9), (X(62), -.43, Z(206)), (90, 0, 0))
+    for a, b in (((0, 0), (2, 0)), ((2, 0), (3, 0)), ((0, 1), (2, 1)), ((2, 1), (4, 1)), ((0, 2), (1, 2)), ((1, 2), (4, 2)), ((0, 3), (2, 3)), ((2, 3), (4, 3)), ((0, 4), (1, 4)), ((1, 4), (2, 4)), ((0, 5), (1, 5)), ((1, 5), (5, 5)), ((0, 6), (4, 6)), ((4, 6), (5, 6))):
+        canala(PX(a[0]) + 172, PY(a[1]) + 48, PX(b[0]), PY(b[1]) + 48)
+    for (c, q), k in NODI.items():
+        x, y = PX(c), PY(q); smusso(x - 9, y - 9, 190, 114, 11, .20, M["tasto"], .33, .03); R(x, y, 172, 96, .05, M["buio"], .336, .006); cornice(x, y, 172, 96, 2.5, .03, M["ferro"], .35); [bullone(a, b, 3.0, M["ferro"], .33) for a in (x - 4.5, x + 176.5) for b in (y - 4.5, y + 100.5)]
+    # a destra: progetti, foto, scheda, i due tasti
+    smusso(1446, 58, 408, 82, 12, .14, M["telaio"], .26, .025); smusso(1454, 66, 392, 66, 8, .04, M["buio"], .266, .008)
+    smusso(1446, 158, 408, 660, 16, .16, M["telaio"], .28, .03); R(1460, 172, 380, 284, .05, M["buio"], .286, .006); cornice(1460, 172, 380, 284, 4, .05, M["ferro"], .33); smusso(1460, 470, 380, 334, 8, .04, mat((.010, .011, .010), .1, .5, .4, .004, 40, bordo=(.08, .08, .075)), .286, .008); [bullone(a, b, 5, M["ferro"], .28) for a in (1453, 1847) for b in (165, 463, 811)]
+    for y, h in ((838, 92), (948, 58)): R(1448, y - 6, 404, h + 12, .10, M["buio"], .26, .02); smusso(1454, y, 392, h, 12, .16, M["tasto"], .36); [bullone(a, b, 4, M["ferro"], .36) for a in (1467, 1833) for b in (y + 13, y + h - 13)]
+    strisce(236, 1016, 1168, 12, .18)
 def pezzi():
     """I pezzi che si muovono, su fondo trasparente: cursore del volume e levetta su e giu."""
     olio(); luci(AMB, AMB, 1.15); smusso(978, 268, 44, 64, 8, .34, mat((.05, .05, .052), .3, .45, .8, .006, 40, bordo=(.42, .42, .40)), .60, .05); R(981, 297, 38, 6, .03, M["crema"], .62, .004); [R(984, b, 32, 2.6, .02, M["ferro"], .612, .002) for b in (278, 285, 313, 320)]
@@ -293,7 +327,7 @@ def gira():
     ca = bpy.data.cameras.new("c"); ca.sensor_fit = "HORIZONTAL"; ca.sensor_width = 36; ca.lens = 36 * 34 / 19.2; o = bpy.data.objects.new("c", ca); bpy.context.collection.objects.link(o); o.location = (0, -34, 0); o.rotation_euler = (math.pi / 2, 0, 0); s.camera = o
     globals()[NOME](); tutti = [k for g in quali(NOME) for k in g if any(s_ == k for s_, *_ in LAMPADE)]
     if not SOLO or "base" in SOLO: _accendi("base"); _spara("base")
-    if NOME == "pezzi": return
+    if NOME in ("pezzi", "albero"): return
     s.view_settings.view_transform = "Raw"; s.view_settings.exposure = -2; r.image_settings.color_depth = "16"; s.cycles.samples = max(16, CAMPIONI // 2)
     for k in tutti:
         if not SOLO or k in SOLO: _accendi(k); _spara(k, ZONE.get(k))
@@ -306,6 +340,9 @@ def monta():
     k = SCALA / 100; x, y, w, h = [round(v * k) for v in QUADRO]; ap = lambda n: Image.open(os.path.join(D, "%s_%s.png" % (NOME, n))); FUORI = os.path.join(QUI, "../interfaccia/schermate/immagini"); os.makedirs(FUORI, exist_ok=True); taglia = lambda i: i.crop((x, y, x + w, y + h))
     if NOME == "pezzi":
         for n, (a, b_, c_, d) in RITAGLI.items(): ap("base").convert("RGBA").crop([round(v * k) for v in (a, b_, a + c_, b_ + d)]).save(os.path.join(FUORI, "pezzo_%s.webp" % n), lossless=True, method=6)
+        return
+    if NOME == "albero":
+        i = ap("base").convert("RGBA"); a = np.asarray(i, float); al = a[..., 3:] / 255; Image.fromarray(np.clip(np.dstack([a[..., :3] * 1.0, al * 255]) + .5, 0, 255).astype("u1")).save(os.path.join(FUORI, "albero_base.webp"), quality=93, method=6)
         return
     b = taglia(ap("base").convert("RGBA")); a = np.asarray(b.split()[3], float) / 255; pieno = Image.fromarray((np.maximum(a, 0) * 255).astype("u1")); piena = np.asarray(taglia(ap("rilievo").convert("RGBA")).split()[3], float) / 255
     om = np.asarray(Image.fromarray((piena * 255).astype("u1")).filter(ImageFilter.GaussianBlur(30)), float) / 255; om = np.roll(np.roll(om, 18, 0), 8, 1) * .80 * (1 - piena); by, bx = np.mgrid[0:h, 0:w]; om *= np.clip(np.minimum(np.minimum(bx, w - 1 - bx), np.minimum(by, h - 1 - by)) / (26 * k), 0, 1)   # ombra intorno, mai dentro la finestra
