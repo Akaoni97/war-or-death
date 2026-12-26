@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.117 - 26/12/2026 - Scelta soldati B: diorama e dossier
+
+- **La squadra si sceglie nel Magazzino**: i cinque operatori veri in 3D in formazione nel diorama, con le armi scelte.
+- **Dossier a destra**: ritratto, mestiere, vita, movimento, gittata, danno, mira, specialita e arma dell'operatore guardato.
+- **Roster sotto**: i dieci operatori in schede grandi; sotto ogni posto la sua arma, click per l'ARMERIA come prima.
+
 ## v0.116 - 26/12/2026 - Interfaccia nuova, una per ogni modalità
 
 - **Ogni modalità ha il suo aspetto**: Zombie con foto e pennarello, DeathMatch da sala operativa, Incursione cemento e strisce gialle, Difendi o Muori quadro elettrico, verde di giorno e rosso di notte.
