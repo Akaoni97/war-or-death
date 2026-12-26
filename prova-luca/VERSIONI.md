@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.116 - 26/12/2026 - Scelta soldati B: diorama e dossier
+
+- **La squadra si sceglie nel Magazzino**: i cinque operatori veri in 3D in formazione nel diorama, con le armi scelte.
+- **Dossier a destra**: ritratto, mestiere, vita, movimento, gittata, danno, mira, specialita e arma dell'operatore guardato.
+- **Roster sotto**: i dieci operatori in schede grandi; sotto ogni posto la sua arma, click per l'ARMERIA come prima.
+
 ## v0.115 - 26/12/2026 - Difendi o Muori in due non si blocca più
 
 - **Corretto un blocco**: in due, se l'ultimo zombie della notte lo uccideva il quinto operatore, online la partita restava ferma. Sullo stesso PC il giorno poteva chiudersi da solo prima di costruire.

@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 15:03 - Scelta soldati B: diorama + dossier (v0.116)
+- **Chi**: Nicholas (scelta B) + Kael
+- **Cosa e cambiato**: la pagina SCEGLI LA SQUADRA e rifatta come il concetto B approvato da Nicholas: squadra vera in 3D in formazione nel diorama del Magazzino, dossier dell'operatore guardato a destra (ritratto, mestiere, numeri veri, specialita, arma), roster dei dieci sotto in schede grandi. Targhette posto e arma sotto il diorama; click operatore entra/esce, click arma apre l'ARMERIA, zombie senza scelta armi e DeathMatch online alla pari invariati.
+- **File/aree**: `prova-luca/interfaccia/selezione_squadra.gd`, `prova-luca/tests/prova_squadra.gd`, versione v0.116
+- **Test**: prova_squadra ERRORI 0, prova_armeria OK, prova_carriera e prova_menu OK in italiano pulito; screenshot 1600x900 guardato
+- **Da provare**: giudizio Nicholas/Luca su diorama, dossier e roster; FPS su grafica integrata (MANUAL TEST REQUIRED)
+- **Note/rischi**: radio e HUD di Claude non toccati; la scena 3D si monta solo aprendo la pagina e si ferma chiudendola
+
 ### 2026-12-26 13:30 - In due online: Difendi non si blocca all'alba, le mosse svelte non si perdono (v0.115)
 - **Chi**: Nicholas + Claude
 - **Problema**: nella v0.112, se il quinto operatore abbatteva l'ultimo morto della notte si faceva giorno mentre lui agiva ancora, e continuava a passare: online chi ospita restava fermo per sempre, sullo stesso computer poteva chiudere il giorno da solo. Trovato dalle prove automatiche.
