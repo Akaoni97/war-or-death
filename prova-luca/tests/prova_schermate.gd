@@ -54,8 +54,10 @@ func _scritte(t: String, s: SchermataModalita) -> void:
 		for k in 2:
 			var alto: float = [27.0, 13.0][k] if s.tema == "gioca" else h * [0.27, 0.14][k]; var f := Stile.TITOLI if k == 0 else SchermataModalita.piano(); if k == 0 and s.tema == "gioca": largo = s.largo_nome(i)
 			else: largo = r.size.x - (118.0 if s.tema == "gioca" else h * 2.3)
-			var l := f.get_string_size(n[k], HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(alto / (0.648 if k == 0 else 0.714))).x
-			if alto * minf(1.0, largo / l) < [17.0, 10.0][k]: basse += "%s (%.1f) " % [n[k], alto * minf(1.0, largo / l)]
+			var righe: PackedStringArray = s.righe_nome(i) if k == 0 and s.tema == "gioca" else PackedStringArray([n[k]]); if righe.size() > 1: alto = 23.0
+			for riga in righe:
+				var l := f.get_string_size(riga, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(alto / (0.648 if k == 0 else 0.714))).x
+				if alto * minf(1.0, largo / l) < [17.0, 10.0][k]: basse += "%s (%.1f) " % [riga, alto * minf(1.0, largo / l)]
 	ok("%s: le scritte ci stanno %s" % [t, basse], basse == "")
 
 
@@ -79,10 +81,11 @@ func _percorsi(menu: Node, nitido: float) -> void:
 	menu.nomi.visible = false; await _giri(2); ok("chiusa quella, la tastiera torna alla schermata", s.bottoni[0].has_focus())
 
 
-## Il quinto riquadro (Estrazione) entra da solo; con un tasto in piu che nessuno ha disegnato, il pannello di prima.
+## Un riquadro per ogni modalita; con un tasto in piu che nessuno ha disegnato, il pannello di prima.
 func _ripiego(menu: Node) -> void:
 	menu._chiudi_panel(); await _giri(2); menu._show_gioca(); var n: int = menu.panel_body.get_children().filter(func(b: Node) -> bool: return b is Button and not b.is_queued_for_deletion()).size(); menu._chiudi_panel(); await _giri(2)
-	if n == 4: var s := await _apri(menu, "gioca", ["Estrazione"]); ok("GIOCA con cinque riquadri", s != null and s.nome == "gioca5" and s.bottoni.size() == 6); if s: _scritte("gioca5", s); await _misura("gioca5", s, Vector2i(1600, 900)); s.bottoni[4].pressed.emit(); ok("il quinto si preme", _premuto == "Estrazione")
+	var s := await _apri(menu, "gioca"); ok("GIOCA: ogni modalita ha il suo riquadro", s != null and s.nome == "gioca%d" % n and s.bottoni.size() == n + 1)
+	if s: ok("ogni tasto la sua lampada", range(n + 1).all(func(i: int) -> bool: return s._canale.count(s._canale[i]) == 1)); s.bottoni[n - 1].pressed.emit(); await _giri(3); ok("l'ultimo apre l'Estrazione", menu.schermata != null and menu.schermata.nome == "estrazione")
 	var u := await _apri(menu, "coop", ["Tasto nuovo"]); ok("un tasto che non ha posto: pannello di prima, con tutti i tasti", u == null and menu.panel.visible and menu.panel.get_child(0).visible)
 	menu._chiudi_panel(); await _giri(2); menu._open_panel("ESTRAZIONE", "estrazione", ""); menu._button("Prepara la spedizione", menu.panel_body, func() -> void: pass); await _giri(3); ok("la schermata dell'Estrazione e pronta", menu.schermata != null and menu.schermata.nome == "estrazione")
 	if menu.schermata: _scritte("estrazione", menu.schermata)
