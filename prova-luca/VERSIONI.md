@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.106 - 26/12/2026 - Armi pari
+
+- **DeathMatch online**: armi di serie per tutti e due. Vince chi gioca meglio, non chi ha sbloccato di più.
+- **Incursione**: GIS e Delta non restano più fermi fino allo scadere. Tengono il posto, poi avanzano.
+- **Locusta** arriva a 5 caselle, **Muflone** non rallenta più, **Nibbio** fa 2 danni ma li fa anche dietro un riparo.
+- **Arma speciale**: sempre 3 danni, con qualunque arma.
+
+Scelte di Luca. Per giocare online aggiornate tutti e due.
+
 ## v0.105 - 26/12/2026 - Sviluppatori, e le porte in prova
 
 - **SVILUPPATORI**: tasto nuovo nella radio, prima di Esci. Ci stanno le cose in prova, ognuna con ON e OFF. Si parte con tutto spento.

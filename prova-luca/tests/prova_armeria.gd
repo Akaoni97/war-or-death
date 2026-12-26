@@ -61,8 +61,8 @@ func _init() -> void:
 		ok("%s: %s" % [n, "non la sente nessuno" if a.muta else "fa rumore"], spari.size() == 1 and e.allarme == (0 if a.muta else Allarme.SPARO))
 	var g1 := duello(R.ASSAULT, "raganella", 3); ok("guardia e reazione seguono la mira", g1.units[0].mano_ferma(Carte.GUARDIA_PERCENTO) == 65 and duello(R.ASSAULT, "cinghiale", 3).units[0].mano_ferma(Reazione.PERCENTO) == 20)
 	var g2 := duello(R.ASSAULT, "cinghiale", 3, true); (g2.units[0] as UnitaCarte).perforante = true; ok("PERFORANTE: il danno pieno di quell'arma", g2.preview_shot(g2.units[0], g2.units[5]).damage == 3)
-	# l'arma speciale: mai peggio di quella che si ha in mano, e solo finche ha colpi
-	for w: Array in [["mastino", R.ASSAULT, 6, 75, 3, 2], ["talpa", R.ENGINEER, 6, 90, 4, 2], ["civetta", R.SNIPER, 10, 75, 3, 2], ["nibbio", R.SNIPER, 10, 75, 3, 2], ["locusta", R.ASSAULT, 6, 95, 3, 2]]:
+	# l'arma speciale: 3 danni con qualunque arma, mira e gittata mai peggio di quella che si ha in mano, e solo finche ha colpi
+	for w: Array in [["mastino", R.ASSAULT, 6, 75, 3, 2], ["talpa", R.ENGINEER, 6, 90, 3, 2], ["civetta", R.SNIPER, 10, 75, 3, 2], ["nibbio", R.SNIPER, 10, 75, 3, 2], ["locusta", R.ASSAULT, 6, 95, 3, 2]]:
 		var d := duello(w[1], w[0], w[2]); var du: UnitaCarte = d.units[0]; du.arma = 1; var dp := d.preview_shot(du, d.units[5]); var dr := duello(w[1], w[0], w[2], true); (dr.units[0] as UnitaCarte).arma = 1; var rp := dr.preview_shot(dr.units[0], dr.units[5])
 		d.apply({type = "shoot", unit = 0, target = 5})
 		ok("arma speciale con %s sulle spalle: %d%%, danno %d e %d, %d caselle, si sente; poi torna la sua" % [w[0], w[3], w[4], w[5], w[2]], dp.get("chance") == in_fondo(w[3]) and dp.get("damage") == w[4] and rp.get("damage") == w[5] and d.allarme == Allarme.SPARO and du.arma == 0 and du.imbracciata() == Armeria.ARMI[w[0]])
@@ -90,8 +90,13 @@ func _init() -> void:
 	var prima: int = g._online_hash(); var era: String = g.battle.units[1].armamento; g.battle.units[1].armamento = "volpe"; var dopo: int = g._online_hash(); g.battle.units[1].armamento = era; ok("il controllo online vede un'arma diversa", prima != dopo and g._online_hash() == prima)
 	var rete: Node = root.get_node_or_null("ReteOnline")
 	if rete != null:
-		var c0: Dictionary = rete.config; var attiva: bool = rete.attivo; rete.attivo = true; rete.avviata = true; rete.config = {"armi": [["civetta", "volpe", "", "nibbio", "nibbio"], []], "squadre": [Libreria.blu, Battle.SQUAD]}; g.squadre = [Libreria.blu, Battle.SQUAD]; var v: Array = g._online_armi(); rete.config = c0; rete.attivo = attiva; rete.avviata = false
-		ok("online valgono quelle di chi crea la stanza, le vietate tornano di serie: %s" % [v], v == [["civetta", "volpe", "", "", "nibbio"], ["", "", "", "", ""]])
+		var c0: Dictionary = rete.config; var m0: String = rete.modo; rete.modo = "coop"; var attiva: bool = rete.attivo; rete.attivo = true; rete.avviata = true; rete.config = {"armi": [["civetta", "volpe", "", "nibbio", "nibbio"], []], "squadre": [Libreria.blu, Battle.SQUAD]}; g.squadre = [Libreria.blu, Battle.SQUAD]; var v: Array = g._online_armi(); rete.modo = "deathmatch"; var pari: Array = g._online_armi(); rete.modo = m0; rete.config = c0; rete.attivo = attiva; rete.avviata = false
+		ok("DeathMatch online: armi di serie per tutti e due", pari == [["", "", "", "", ""], ["", "", "", "", ""]])
+		ok("in cooperativa online valgono quelle di chi crea la stanza, le vietate tornano di serie: %s" % [v], v == [["civetta", "volpe", "", "", "nibbio"], ["", "", "", "", ""]])
+	var sq := SelezioneSquadra.new(); root.add_child(sq); await process_frame; Libreria.scegli([R.MEDIC, R.ASSAULT, R.ENGINEER, R.HEAVY, R.SNIPER]); Carriera.sbloccate(); Libreria.impugna(R.SNIPER, "nibbio")
+	sq.apri("DEATHMATCH  ·  tu contro il computer"); Libreria.armi = {R.SNIPER: "nibbio"}; var sua: String = sq._arma(R.SNIPER).nome
+	sq.apri("DEATHMATCH ONLINE  ·  uno contro l'altro"); Libreria.armi = {R.SNIPER: "nibbio"}; sq._apri_armi(4); ok("la scelta della squadra online mostra le armi di serie e non apre l'ARMERIA", sua == "NIBBIO" and sq._arma(R.SNIPER).nome == "AIRONE" and not sq.armeria.visible and "armi di serie" in sq._testo.text)
+	sq.queue_free()
 	g.queue_free(); await process_frame
 	await _quadro()
 	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))

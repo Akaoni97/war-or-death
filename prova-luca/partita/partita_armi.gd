@@ -27,6 +27,12 @@ func _trovabili() -> Array[String]:
 	return out
 
 
+## DeathMatch online alla pari (scelta di Luca, 26/12/2026): armi di serie per tutti e due. In cooperativa restano quelle di chi crea la stanza.
+func _online_armi() -> Array:
+	if _online() and _rete().modo == "deathmatch": return squadre.map(func(s: Array) -> Array: return s.map(func(_r: int) -> String: return ""))
+	return super()
+
+
 # --- comandi
 
 func _puo_cambiare() -> bool: return _ar() != null and _my_turn() and _ar().puo_scambiare(_scelto())
