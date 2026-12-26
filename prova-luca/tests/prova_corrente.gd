@@ -56,6 +56,11 @@ func _mappa() -> void:
 	m.scoperta = true; ok("di giorno si vede tutta la mappa", viste < m._fog_goal.size() and m._fog_goal.count(1.0) == m._fog_goal.size())
 	m.set_seen(chi); ok("e resta scoperta anche se la squadra si muove", m._fog_goal.count(1.0) == m._fog_goal.size())
 	m.scoperta = false; ok("di notte torna solo quello che vede la squadra", m._fog_goal.count(1.0) == viste)
+	# di notte la vista si calcola un pezzetto per quadro: alla fine deve dare le stesse caselle del conto tutto intero
+	var altri: Array[Vector2i] = [Vector2i(14, 10), Vector2i(24, 9), Vector2i(3, 2)]; m.set_seen(altri, true); var intera := m._fog_goal.duplicate(); m.set_seen(chi, true); m.set_seen(altri)
+	var giri := 0
+	while giri < 5000 and not (m._domanda.is_empty() and m._conto.is_empty()): m._guarda_un_po(50); giri += 1
+	ok("la vista a pezzetti (%d) e uguale a quella intera" % giri, giri > 1 and m._fog_goal == intera)
 	var v := CaviCorrente.new(); root.add_child(v); var g := MappaAvamposto.GENERATORE; var a := g - Vector2i(5, 0); var u := a - Vector2i(4, 0); var sola := Vector2i(2, 11)
 	v.mostra(ReteCorrente.rete(g, true, [a], [u, sola]), g, [a], [u, sola]); v._process(0.1)
 	ok("un cavo per chi e acceso, una spia per tutti, rossa per chi e al buio", v.cavi.size() == 2 and v.spie.size() == 3 and v.spie[sola].material_override == v._rosso and v.spie[u].material_override == v._verde)

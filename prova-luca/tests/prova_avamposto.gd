@@ -55,7 +55,7 @@ func _vista() -> void:
 		var q := n.transform * n.get_aabb(); if q.size.x > 20.0 and q.size.z > 15.0: continue   # il basamento nero del diorama
 		var quante := omni.filter(func(l: OmniLight3D) -> bool: return l.position.distance_to(l.position.clamp(q.position, q.end)) < l.omni_range).size()
 		if quante > 8: troppe.append([n.name, quante])
-	ok("nessun oggetto prende piu di 8 luci %s" % [troppe], troppe.is_empty() and omni.size() == DettagliAvamposto.LUCI.size())
+	ok("nessun oggetto prende piu di 8 luci %s" % [troppe], troppe.is_empty() and omni.size() == DettagliAvamposto.LUCI.size() + MappaAvamposto.RIFLETTORI.size())
 	a._tra = 0.0; a._process(0.01); a._process(0.05); ok("ogni tanto il generatore perde un colpo", a.cali == 1 and omni[0].light_energy < DettagliAvamposto.LUCI[0][1])
 	Ambiente.attiva = false; a.aggiorna(); ok("con l'atmosfera spenta le lampade stanno ferme e i dettagli restano", not a.visible and is_equal_approx(omni[0].light_energy, DettagliAvamposto.LUCI[0][1]) and d.visible); Ambiente.attiva = true
 	var sole: DirectionalLight3D = m.find_children("*", "DirectionalLight3D", true, false)[0]; var luna := sole.light_energy

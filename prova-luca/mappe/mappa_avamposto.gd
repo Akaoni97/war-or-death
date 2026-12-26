@@ -172,12 +172,34 @@ const G := TERRA * M              # il piano terra
 const RIFLETTORI := [[Vector3(2.5, 4.42, 3.6), Vector3(1.4, 1.2, 11.5)], [Vector3(25.4, 3.22, 16.55), Vector3(14.0, 1.2, 18.9)]]
 const FITTO := 8                  # punti del terreno per casella
 enum Z {ERBA, STRADA, TRINCEA, CORTILE, CASA, FIENILE, ASSI}
-enum T {TERRENO, TAGLIO, PALI, LAMIERA, INTONACO, MATTONI, ASSI, FERRO, SACCO}   # COLOR.r * 16 (avamposto.gdshader)
+enum T {TERRENO, TAGLIO, PALI, LAMIERA, INTONACO, MATTONI, ASSI, FERRO, SACCO, PALIZZATA, ROSSO, GRIGIO}   # COLOR.r * 16 (avamposto.gdshader)
 var _pezzi := {}                  # quadro da 7x5 caselle -> [punti, normali, colori, indici]: ogni oggetto prende al massimo 8 luci
 var _rumore := FastNoiseLite.new()
 
 
-func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = load("res://mappe/avamposto.gdshader"); return m
+func _arch(w: bool) -> ShaderMaterial:
+	var m := super(w); m.shader = load("res://mappe/avamposto.gdshader")
+	m.set_shader_parameter("grana", _grana()); m.set_shader_parameter("piede", _piede()); return m
+
+
+## I numeri a caso del materiale, gia pronti: leggerli costa molto meno che rifarli per ogni punto dello schermo.
+func _grana() -> ImageTexture:
+	var r := RandomNumberGenerator.new(); r.seed = 41; var d := PackedByteArray(); d.resize(256 * 256)
+	for i in d.size(): d[i] = r.randi() % 256
+	return ImageTexture.create_from_image(Image.create_from_data(256, 256, false, Image.FORMAT_R8, d))
+
+
+## Lo sporco e l'ombra al piede di muri, staccionate e costruzioni: staccano dal terreno. 1 lontano, 0 contro il muro.
+const PIEDE := 8
+func _piede() -> ImageTexture:
+	var g := dimensione * PIEDE; var d := PackedByteArray(); d.resize(g.x * g.y); d.fill(255)
+	for w in muri:
+		if w[3] == "porta" or w[2] == "cancello": continue
+		var a := (Vector2(w[0]) + Vector2(w[1])) / 2.0 + Vector2(0.5, 0.5); var l := Vector2(0.5, 0) if w[0].x == w[1].x else Vector2(0, 0.5)
+		for y in range(maxi(int((a.y - 1.0) * PIEDE), 0), mini(int((a.y + 1.0) * PIEDE), g.y)): for x in range(maxi(int((a.x - 1.0) * PIEDE), 0), mini(int((a.x + 1.0) * PIEDE), g.x)):
+			var q := Vector2(x + 0.5, y + 0.5) / PIEDE; var v := clampf((q.distance_to(Geometry2D.get_closest_point_to_segment(q, a - l, a + l)) - 0.06) / 0.42, 0, 1)
+			d[y * g.x + x] = mini(d[y * g.x + x], int(v * 255))
+	return ImageTexture.create_from_image(Image.create_from_data(g.x, g.y, false, Image.FORMAT_R8, d))
 
 
 ## r zona, g evidenziata, a quota (mezzi piani x 40).
@@ -212,12 +234,45 @@ func build_view() -> void:
 
 ## Di giorno si vede tutta la mappa, per scegliere dove costruire (Nicholas, 26/12/2026). Lo accende AmbienteAvamposto con la luce.
 var scoperta := false:
-	set(v): scoperta = v; _scopri()
+	set(v):
+		if scoperta and not v: _guarda_tutto()
+		scoperta = v; _scopri()
 var _squadra := PackedFloat32Array()      # quello che vede la squadra, per quando torna la notte
 
+## La vista a quote costa cara (20 ms in un colpo, uno scatto a ogni passo): qui si calcola un pezzetto per quadro, e la nebbia intanto sfuma.
+## Di giorno non serve: si tiene da parte la domanda e si risponde quando viene notte.
+const VISTA_US := 2000            # quanto tempo per quadro
+var _domanda: Array = []          # l'ultima chiesta: [chi, versi, occhi]
+var _conto: Array = []            # quella che si sta calcolando
+var _trovate := PackedFloat32Array()
+var _punto := 0
+
 func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i] = [], occhi: Array[Callable] = []) -> void:
-	super(viewers, instant, versi, occhi); _squadra = _fog_goal.duplicate(); _scopri()
-	if instant and scoperta: _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
+	_domanda = [viewers.duplicate(), versi.duplicate(), occhi.duplicate()]
+	if scoperta and not instant: return
+	if instant: _conto = []; _guarda_tutto(); _fog_now = _fog_goal.duplicate(); fog_tex.update(_fog_image())
+
+func _guarda_tutto() -> void:
+	while not (_domanda.is_empty() and _conto.is_empty()): _guarda_un_po(1 << 30)
+
+func _guarda_un_po(tempo: int) -> void:
+	if _conto.is_empty():
+		if _domanda.is_empty(): return
+		_conto = _domanda; _domanda = []; _punto = 0; _trovate.resize(dimensione.x * dimensione.y); _trovate.fill(0.0)
+	var fine := Time.get_ticks_usec() + tempo; var chi: Array = _conto[0]; var versi: Array = _conto[1]; var occhi: Array = _conto[2]
+	while _punto < _trovate.size():
+		var c := Vector2i(_punto % dimensione.x, _punto / dimensione.x); var ok := false
+		for i in chi.size():
+			var v: Vector2i = chi[i]
+			if (versi.is_empty() or Vista.guarda(v, versi[i], c)) and board.si_distingue(v, c) and board.has_line_of_sight(v, c): ok = true; break
+		for o: Callable in occhi: ok = ok or o.call(c)
+		_trovate[_punto] = 1.0 if ok else 0.0; _punto += 1
+		if Time.get_ticks_usec() > fine: return
+	_conto = []; _squadra = _trovate.duplicate(); _scopri()
+
+func _process(dt: float) -> void:
+	if not scoperta: _guarda_un_po(VISTA_US)
+	super(dt)
 
 func _scopri() -> void:
 	if scoperta: _fog_goal.fill(1.0)
@@ -259,15 +314,15 @@ func _terreno() -> void:
 			var i := y * (passo + 1) + x; var j := i + passo + 1
 			if absf(v[i].y - v[j + 1].y) < absf(v[i + 1].y - v[j].y): t.append_array([i, i + 1, j + 1, i, j + 1, j])
 			else: t.append_array([i, i + 1, j, i + 1, j + 1, j])
-		_nodo([v, n, k, t])
+		_nodo([v, n, k, t]).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# il taglio del diorama
 	var l := Vector3(dimensione.x, 0, dimensione.y); var alto := G - 0.03
 	for q in [[Vector3(l.x / 2, alto / 2, 0.02), Vector3(l.x, alto, 0.05)], [Vector3(l.x / 2, alto / 2, l.z - 0.02), Vector3(l.x, alto, 0.05)], [Vector3(0.02, alto / 2, l.z / 2), Vector3(0.05, alto, l.z)], [Vector3(l.x - 0.02, alto / 2, l.z / 2), Vector3(0.05, alto, l.z)]]: _blocco(q[0], q[1], T.TAGLIO)
 
 
-func _nodo(q: Array) -> void:
+func _nodo(q: Array) -> MeshInstance3D:
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = q[0]; a[Mesh.ARRAY_NORMAL] = q[1]; a[Mesh.ARRAY_COLOR] = q[2]; a[Mesh.ARRAY_INDEX] = q[3]
-	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mi := MeshInstance3D.new(); mi.mesh = am; mi.material_override = floor_mat; add_child(mi)
+	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var mi := MeshInstance3D.new(); mi.mesh = am; mi.material_override = floor_mat; add_child(mi); return mi
 
 
 func _quadro(p: Vector3) -> Array:
@@ -333,7 +388,7 @@ func _parete(w: Array, r: RandomNumberGenerator) -> void:
 		return
 	# palizzata o fienile: tronchi o assi in piedi, traverse e rattoppi di lamiera
 	var dentro := alto == SU and stile == "mura"; var h0 := 1.62 if dentro else (1.98 if alto == SU else (1.70 if stile == "fienile" else 1.22)); if alto == 6 or alto == 5: h0 = 1.30
-	var quanti := 5; var tipo := T.PALI if stile == "mura" else T.ASSI; var latta := stile == "mura" and r.randf() < 0.42
+	var quanti := 5; var tipo := T.PALIZZATA if stile == "mura" else T.ROSSO; var latta := stile == "mura" and r.randf() < 0.42
 	for i in quanti:
 		var x := -0.4 + 0.2 * i; var h := h0 + r.randf_range(-0.10, 0.10); var spesso := 0.15 if stile == "mura" else 0.07
 		if come == "feritoia" and i in [1, 2, 3]:
@@ -353,11 +408,11 @@ func _rialzo(c: Vector2i) -> void:
 	if q % 2 == 1: _scala(c); return
 	var casa := CASA.has_point(c); var fien := FIENILE.has_point(c)
 	if casa: _blocco(o + Vector3(0, y - 0.04, 0), Vector3(1, 0.08, 1), T.ASSI)
-	else: for i in 4: _blocco(o + Vector3(0, y - 0.03, -0.375 + 0.25 * i), Vector3(1.0, 0.06, 0.235), T.ASSI)
+	else: for i in 4: _blocco(o + Vector3(0, y - 0.03, -0.375 + 0.25 * i), Vector3(1.0, 0.06, 0.235), T.GRIGIO)
 	for d in Board.DIRS:
 		var g := board.quota(c + d); if g >= q or (g % 2 == 1 and g > TERRA): continue
 		var n := Vector3(d.x, 0, d.y); var l := Vector3(absf(n.z), 0, absf(n.x)); var giu := maxi(g, TERRA) * M
-		if casa or fien: _blocco(o + n * 0.46 + Vector3(0, (y - 0.08 + giu) / 2, 0), l + n.abs() * 0.08 + Vector3(0, y - 0.08 - giu, 0), T.INTONACO if casa and not CASA.has_point(c + d) else T.ASSI)
+		if casa or fien: _blocco(o + n * 0.46 + Vector3(0, (y - 0.08 + giu) / 2, 0), l + n.abs() * 0.08 + Vector3(0, y - 0.08 - giu, 0), T.INTONACO if casa and not CASA.has_point(c + d) else (T.ROSSO if fien else T.ASSI))
 		else:   # torre e camminamento: pali, controventi e ombra
 			for k in [-1, 1]: _blocco(o + n * 0.45 + l * 0.45 * k + Vector3(0, (y + giu) / 2, 0), Vector3(0.11, y - giu, 0.11), T.PALI)
 			if (c.x + c.y) % 2 == 0: _trave(o + n * 0.47 - l * 0.44 + Vector3(0, giu + 0.05, 0), o + n * 0.47 + l * 0.44 + Vector3(0, y - 0.12, 0), 0.06)
@@ -369,7 +424,7 @@ func _rialzo(c: Vector2i) -> void:
 func _parapetto(p: Vector3, l: Vector3, pieno: bool) -> void:
 	var s := Vector3(1, 0, 1) - l
 	for k in [-1, 1]: _blocco(p + l * 0.46 * k + Vector3(0, 0.22, 0), Vector3(0.07, 0.44, 0.07), T.PALI)
-	for y in ([0.10, 0.24, 0.38] if pieno else [0.40]): _blocco(p + Vector3(0, y, 0), l + s * 0.04 + Vector3(0, 0.12 if pieno else 0.06, 0), T.ASSI)
+	for y in ([0.10, 0.24, 0.38] if pieno else [0.40]): _blocco(p + Vector3(0, y, 0), l + s * 0.04 + Vector3(0, 0.12 if pieno else 0.06, 0), T.GRIGIO)
 
 
 ## Da che parte sale una scala.
@@ -404,7 +459,7 @@ func _portone() -> void:
 		_blocco(Vector3(x, G + 1.05, 18.0), Vector3(0.24, 2.10, 0.24), T.PALI); _blocco(Vector3(x, G + 0.10, 18.0), Vector3(0.44, 0.20, 0.44), T.MATTONI)
 	_blocco(Vector3(14, G + 2.08, 18.0), Vector3(4.5, 0.16, 0.20), T.PALI); _blocco(Vector3(14, G + 0.02, 17.86), Vector3(4.0, 0.05, 0.08), T.FERRO)
 	var o := Vector3(14.98, G, 17.86)
-	for i in 8: _blocco(o + Vector3(-0.875 + 0.25 * i, 0.70, 0), Vector3(0.235, 1.30, 0.06), T.ASSI)
+	for i in 8: _blocco(o + Vector3(-0.875 + 0.25 * i, 0.70, 0), Vector3(0.235, 1.30, 0.06), T.PALIZZATA)
 	for q in [[-0.5, 0.95, 0.9, 0.7], [0.45, 0.45, 1.0, 0.65]]: _blocco(o + Vector3(q[0], q[1], 0.05), Vector3(q[2], q[3], 0.02), T.LAMIERA); _blocco(o + Vector3(-q[0], q[1], -0.05), Vector3(q[2], q[3], 0.02), T.LAMIERA)
 	for z in [-0.05, 0.05]: _trave(o + Vector3(-0.95, 0.12, z), o + Vector3(0.95, 1.28, z), 0.07, T.FERRO); for y in [0.10, 1.30]: _blocco(o + Vector3(0, y, z), Vector3(2.0, 0.08, 0.05), T.FERRO)
 
@@ -436,7 +491,8 @@ func _lights() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.50, 0.55, 0.70); e.ambient_light_energy = 0.40
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.32; e.glow_enabled = true; e.glow_intensity = 0.5; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 40, 0); s.light_color = Color(0.66, 0.75, 1.0); s.light_energy = 0.95; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.4; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 40, 0); s.light_color = Color(0.66, 0.75, 1.0); s.light_energy = 0.95; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.4; add_child(s)
 	var caldo := Color(1.0, 0.66, 0.33)
 	for d in DettagliAvamposto.LUCI: _omni(d[0], caldo, d[1], d[2])
-	for r in RIFLETTORI: _spot(r[0], r[1], Color(1, 0.94, 0.80), 12, 13, 24)
+	# dove battono i riflettori: una luce semplice, senza ombra. I fari veri rifacevano le ombre a ogni passo e toglievano il sole ai riquadri accanto
+	for r in RIFLETTORI: _omni(r[1] + Vector3(0, 1.4, 0), Color(1, 0.94, 0.80), 3.2, 3.4)

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 12:20 - Avamposto piu cupo, leggibile e veloce (v0.113)
+- **Chi**: Nicholas + Claude
+- **PR/commit**: diretto su `main` da `claude/armi`
+- **Cosa e cambiato**: Nicholas, giocando a Difendi o Muori: cala di FPS quando ci si muove, troppo chiaro e marrone, staccionate che si confondono. (1) Quello che vede la squadra si calcolava tutto a ogni passo, 20 ms in un colpo: adesso un pezzetto per quadro, stesso risultato, e di giorno niente. (2) Materiale della mappa con i numeri a caso gia pronti, ombra del sole in un passaggio solo, riflettori senza ombre, lampade spente di giorno. (3) Colori nuovi: mura incatramate col taglio chiaro in cima, fienile rosso scrostato, passerelle e torri grigie, cortile di ghiaia, erba spenta, piu venature e nodi, ombra al piede dei muri, giorno coperto
+- **File/aree**: `mappe/mappa_avamposto.gd`, `mappe/avamposto.gdshader`, `effetti/{ambiente,dettagli}_avamposto.gd`, `tests/prova_{avamposto,corrente}.gd`
+- **Test**: tutte le prove; misurato prima e dopo sulla stessa macchina: scatto piu lungo camminando da 30 a 12 ms, lavoro della scheda video circa -40%
+- **Da provare**: FPS sul PC di Nicholas (NOT VERIFIED: qui la grafica e simulata)
+- **Note/rischi**: pianta, ripari e regole uguali. Le altre mappe a quote (Favela, Trincee, Ospedale) fanno ancora il conto della vista in un colpo solo
+
 ### 2026-12-26 11:40 - In due in ogni modalita, due operatori a testa e il quinto al computer (v0.112)
 - **Chi**: Nicholas + Claude (la divisione 2 + 2 + 1 l'hanno decisa Nicholas e Luca)
 - **PR/commit**: diretto su `main` da `claude/armi`

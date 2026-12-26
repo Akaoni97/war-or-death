@@ -77,18 +77,18 @@ func _segui() -> void:
 	if a: a.suona("amb_corvo" if pausa else "amb_sirena_lontana", Vector3.INF, Vector3.INF, -6.0)
 
 
-## Sole alto e caldo, tramonto arancione, poi luna fredda e lampade accese.
+## Giorno coperto e freddo (Nicholas, 26/12/2026: piu cupa), tramonto arancione, poi luna fredda e lampade accese.
 func _luce(calo := 1.0) -> void:
-	var buio := 1.0 - smoothstep(0.35, 0.80, giorno); var acceso := lerpf(0.12, 1.0, buio)
-	for l in _luci: l[0].light_energy = l[1] * acceso * (calo * (1.0 + 0.03 * sin(_t * 2.1 + l[2])) if Ambiente.attiva else 1.0)
+	var buio := 1.0 - smoothstep(0.35, 0.80, giorno); var acceso := buio
+	for l in _luci: l[0].visible = buio > 0.0; l[0].light_energy = l[1] * acceso * (calo * (1.0 + 0.03 * sin(_t * 2.1 + l[2])) if Ambiente.attiva else 1.0)
 	for f in _fasci: f.set_shader_parameter("forza", 0.13 * buio)
 	for f in _falene: f.visible = buio > 0.5
 	if _sole == null or _aria == null: return
 	if giorno >= 0.5:
-		var k := (giorno - 0.5) * 2.0; _sole.rotation_degrees = Vector3(lerpf(-9.0, -50.0, k), lerpf(-62.0, -34.0, k), 0); _sole.light_color = Color(1.0, 0.46, 0.20).lerp(Color(1.0, 0.93, 0.80), smoothstep(0.1, 0.8, k)); _sole.light_energy = 1.40 * smoothstep(0.0, 0.4, k)
+		var k := (giorno - 0.5) * 2.0; _sole.rotation_degrees = Vector3(lerpf(-9.0, -50.0, k), lerpf(-62.0, -34.0, k), 0); _sole.light_color = Color(1.0, 0.46, 0.20).lerp(Color(0.92, 0.94, 0.94), smoothstep(0.1, 0.8, k)); _sole.light_energy = 1.25 * smoothstep(0.0, 0.4, k)
 	else: _sole.rotation_degrees = Vector3(-50, 40, 0); _sole.light_color = Color(0.66, 0.75, 1.0); _sole.light_energy = 0.95 * smoothstep(0.5, 0.0, giorno)
 	var alba := 1.0 - absf(giorno - 0.5) * 2.0
-	_aria.ambient_light_color = Color(0.50, 0.55, 0.70).lerp(Color(0.70, 0.73, 0.74), giorno).lerp(Color(0.80, 0.56, 0.52), alba * 0.7); _aria.ambient_light_energy = lerpf(0.40, 0.62, giorno) + 0.12 * alba
+	_aria.ambient_light_color = Color(0.50, 0.55, 0.70).lerp(Color(0.60, 0.67, 0.74), giorno).lerp(Color(0.80, 0.56, 0.52), alba * 0.7); _aria.ambient_light_energy = lerpf(0.40, 0.52, giorno) + 0.12 * alba
 
 
 func _process(dt: float) -> void:

@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.113 - 26/12/2026 - Avamposto più cupo e più fluido
+
+- **Difendi o Muori va più veloce**: via gli scatti quando un soldato cammina, e molto meno lavoro per la scheda video.
+- **Mappa più cupa e leggibile**: mura scure col bordo chiaro, fienile rosso, passerelle grigie, erba e cortile di colori diversi, più trama sul legno.
+
 ## v0.112 - 26/12/2026 - In due, in ogni modalità
 
 - **Zombie, Difendi o Muori e Incursione adesso anche in due**: sullo stesso computer o online col codice.

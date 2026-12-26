@@ -8,7 +8,7 @@ const TEX_FATTORIA := preload("res://effetti/texture/avamposto.png")
 const NUOVI_AVAMPOSTO := {morto = Rect2(0, 17, 2, 1), ultima = Rect2(2, 17, 2, 1), non_aprite = Rect2(0, 18, 2, 0.5), testa = Rect2(0, 18.5, 2, 0.5), tacche = Rect2(2, 18, 1, 1), graffi = Rect2(3, 18, 1, 1),
 	solchi = Rect2(0, 19, 2, 1), paglia0 = Rect2(2, 19, 1, 1), paglia1 = Rect2(3, 19, 1, 1), avviso = Rect2(0, 20, 1, 1), disperso = Rect2(1, 20, 1, 1), orme = Rect2(2, 20, 2, 1)}
 const Y := MappaAvamposto.G
-const LEGNO_A := Color(0.33, 0.24, 0.15); const LEGNO_B := Color(0.24, 0.17, 0.11); const FERRO_A := Color(0.30, 0.31, 0.32); const NERO_A := Color(0.07, 0.07, 0.075); const RUGGINE_A := Color(0.36, 0.18, 0.10)
+const LEGNO_A := Color(0.235, 0.215, 0.19); const LEGNO_B := Color(0.15, 0.135, 0.12); const FERRO_A := Color(0.30, 0.31, 0.32); const NERO_A := Color(0.07, 0.07, 0.075); const RUGGINE_A := Color(0.36, 0.18, 0.10)
 
 ## Per terra: cosa, centro, misura, gradi, quanto si vede. L'altezza la da la casella.
 const A_TERRA_AVAMPOSTO := [
