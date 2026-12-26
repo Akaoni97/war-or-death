@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.112 - 26/12/2026 - In due, in ogni modalità
+
+- **Zombie, Difendi o Muori e Incursione adesso anche in due**: sullo stesso computer o online col codice.
+- **Due operatori a testa**, il quinto lo guida il computer. Chi comanda chi lo scegliete prima di partire.
+- Ci si alterna, poi tocca al nemico. Di giorno, in Difendi o Muori, costruite insieme.
+
 ## v0.111 - 26/12/2026 - Italiano / English
 
 - Selezione lingua al primo avvio, cambio in Opzioni.

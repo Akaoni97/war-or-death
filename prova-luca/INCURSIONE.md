@@ -1,6 +1,6 @@
 # Incursione
 
-Idea di Luca (25/12/2026). Quattro contro quattro, due stanze crude, una porta chiusa in mezzo. Contro il computer dalla v0.100; online dopo, quando regole e numeri convincono.
+Idea di Luca (25/12/2026). Quattro contro quattro, due stanze crude, una porta chiusa in mezzo. Contro il computer dalla v0.100; anche in due, sullo stesso computer o online, dalla v0.112: due operatori a testa. Online uno contro l'altro dopo, quando regole e numeri convincono.
 
 ## Regole
 Scelte da Luca:

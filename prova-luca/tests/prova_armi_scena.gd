@@ -77,6 +77,6 @@ func _run() -> void:
 	b = pronti(c, 1, ["istrice"]); r = b.units[6]; r.role = Unit.Role.ASSAULT; r.armamento = "mastino"; r.mano = [] as Array[int]; vicino(b, r, c); b.units[1].cell = Vector2i(1, 1); b.current_team = 1; b._refresh_sight(); g._show_side(true); g._avviso.text = ""; ev = g._applica({type = "search", unit = 6, to = c}); await g._play(ev); ok("se nessuno lo vede non si sa niente", r.altra != "" and not a.attiva and g._avviso.text == "" and not g.pieces[6].visible)
 	g.queue_free(); await process_frame
 	# cooperativa: cambiare arma non comincia e non finisce il turno del soldato
-	g = load("res://partita/partita_coop.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(true); await create_timer(0.5).timeout; await fermi(); b = g.battle; u = b.units[1]; u.altra = "istrice"; g._select(1); g._refresh(); ok("in cooperativa la targa c'e", g.cambio.visible and not g.cambio.disabled)
+	g = load("res://partita/partita_coop.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(true); await create_timer(0.5).timeout; await fermi(); b = g.battle; u = b.units[0]; u.altra = "istrice"; g._select(0); g._refresh(); ok("in cooperativa la targa c'e", g.cambio.visible and not g.cambio.disabled)
 	var tocca: int = g.tocca; await tasto(KEY_N); ok("cambiare non lo impegna", u.arma_nome() == "istrice" and g.in_campo < 0 and g.tocca == tocca and g.fatti.is_empty())
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_impostazioni.cfg")); print("ERRORI %d" % bad); quit(bad)

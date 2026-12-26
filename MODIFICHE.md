@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 11:40 - In due in ogni modalita, due operatori a testa e il quinto al computer (v0.112)
+- **Chi**: Nicholas + Claude (la divisione 2 + 2 + 1 l'hanno decisa Nicholas e Luca)
+- **PR/commit**: diretto su `main` da `claude/armi`
+- **Cosa e cambiato**: Sopravvivenza zombie, Difendi o Muori e Incursione si giocano da soli, in due sullo stesso computer o in due online col codice. "Scegli la squadra" chiede prima in quanti siete. In due, prima di partire, si sceglie chi comanda chi. Ci si alterna, poi si muove il quinto da solo, poi il nemico; di giorno in Difendi o Muori si costruisce insieme. Anche la Cooperativa di prima segue la regola nuova. Il nome di chi comanda sta sul ritratto, e in alto si legge a chi tocca. Corretto anche: cinque oggetti dell'Avamposto, quando si rompevano, davano un errore invece del suono
+- **File/aree**: nuovi `partita/partita_coppia.gd`, `interfaccia/{scelta_giocatori,divisione}.gd`, `carte/cpu_compagno.gd`, prove `prova_coppia_{zombie,difendi,incursione}` e `prova_online_modi`; agganci in `partita/*.gd`, `menu.gd`, `musica.gd`, `stanza.gd`, `nomi.gd`, `porte.gd`, `lingua_en.gd`; protocollo online 17
+- **Test**: tutte le prove senza finestra; partite in due sullo stesso computer in ogni modalita; online con due copie vere del gioco sulla stessa macchina, compreso chi rientra; menu e partita guardati in schermata
+- **Da provare**: online fra due case (NOT VERIFIED); se il quinto aiuta abbastanza; se l'alternanza uno a uno piace
+- **Note/rischi**: l'ordine dei turni l'ha scelto Claude, voce 8 di `SOSPESI.md`. Chi ha versioni diverse non si collega: aggiornare tutti e due
+
 ### 2026-12-26 11:00 - Traduzione IT/EN (v0.111)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #154 (sostituisce #151)
