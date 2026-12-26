@@ -14,6 +14,7 @@ const POSTO := Vector2(244, 334)      # immagine, didascalia e riquadro
 const PICCOLA := Vector2(94, 133)
 const ARMA := Vector2(244, 94)        # la striscia con l'arma
 
+var quanti := Battle.IN_SQUADRA   # i posti da riempire: nell'Incursione sono quattro
 var squadra: Array = []        # per posto: ruolo, o -1 se vuoto
 var posti: Array[Button] = []
 var griglia: Array[Button] = []
@@ -81,11 +82,12 @@ func _casella(su: Node, mis: Vector2, disegna: Callable, premi: Callable, ruolo:
 ## con_armi: false dove il roster non si usa. La libreria allora mostra due file, altrimenti una e il resto scorre.
 func apri(modo: String, con_armi := true) -> void:
 	_con_armi = con_armi; for b in armi: b.visible = con_armi
+	for i in posti.size(): (posti[i].get_parent() as Control).visible = i < quanti
 	_scorri.custom_minimum_size = Vector2(COLONNE * (PICCOLA.x + 10) + 12, (1 if con_armi else 2) * (PICCOLA.y + 10) + 4)
-	_modo.text = modo; squadra = Libreria.ricorda(); Libreria.ricorda_armi(); _nuove = Carriera.nuove(); visible = true; _mostra(-1); inizia.grab_focus()
+	_modo.text = modo; squadra = Libreria.ricorda(quanti); Libreria.ricorda_armi(); _nuove = Carriera.nuove(); visible = true; _mostra(-1); inizia.grab_focus()
 
 
-func piena() -> bool: return Libreria.valida(squadra)
+func piena() -> bool: return Libreria.valida(squadra, quanti)
 
 
 func _scegli(i: int) -> void:

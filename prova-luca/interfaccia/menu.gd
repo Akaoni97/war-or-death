@@ -158,14 +158,14 @@ func _build_ui() -> void:
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop"))
 	ui.add_child(selezione)
 	selezione.visibility_changed.connect(func() -> void: radio.visible = not selezione.visible)
-	selezione.scelta.connect(func(_id: String) -> void: squadra.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
+	selezione.scelta.connect(func(_id: String) -> void: _apri_squadra(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
 	selezione.indietro.connect(_torna_da_selezione)
 	ui.add_child(avversario)
-	avversario.scelta.connect(func(_id: String) -> void: squadra.apri(selezione._modo.text))
-	avversario.indietro.connect(func() -> void: selezione.apri(selezione._modo.text))
+	avversario.scelta.connect(func(_id: String) -> void: _apri_squadra(_titolo_partenza()))
+	avversario.indietro.connect(func() -> void: _torna_incursione() if _modo_partenza == "incursione" else selezione.apri(selezione._modo.text))
 	ui.add_child(squadra)
 	squadra.pronta.connect(_parti)
-	squadra.indietro.connect(func() -> void: if _modo_partenza != "zombie": selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
+	squadra.indietro.connect(func() -> void: if _modo_partenza != "zombie": selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(_titolo_partenza()))
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza == "zombie": radio.visible = true; _show_zombie())
 	stanza.avvia_richiesta.connect(_avvia_online)
@@ -244,8 +244,18 @@ func _show_incursione() -> void:
 	_ritorno_gioca = true
 	_open_panel("INCURSIONE", "incursione", "Quattro operatori  ·  due stanze  ·  una porta da sfondare")
 	_body_text("Due stanze crude, niente arredamento: la tua squadra da una parte, l'altra dall'altra, e in mezzo una porta da sfondare. Come entri decide la partita: fumogeno e granate ce li ha gia ogni operatore.")
-	var presto := _button("Incursione · in preparazione", panel_body, func() -> void: pass)
-	presto.disabled = true
+	_body_text("La porta si apre in tre modi. PIANO: in silenzio, e se non la guardano non lo sanno. A CALCI: fa rumore, ma chi ci sta attaccato dietro perde un'azione. Con una GRANATA: salta, e ferisce chi e vicino da tutte e due le parti.")
+	_body_text("Si gioca al meglio di tre: la manche e di chi fa fuori tutta l'altra squadra, poi si cambia stanza e si riparte con vite e carte intere. Dopo %d round la manche va a chi ha piu vita." % Incursione.ROUND)
+	_button("Incursione vs CPU", panel_body, func() -> void: _modo_partenza = "incursione"; panel.visible = false; radio.visible = false; avversario.apri(_titolo_partenza()))
+
+
+## Un campo solo: dalla spiegazione si va dritti a scegliere contro chi.
+func _titolo_partenza() -> String: return "INCURSIONE  ·  tu contro il computer, al meglio di tre" if _modo_partenza == "incursione" else selezione._modo.text
+func _torna_incursione() -> void: radio.visible = true; _show_incursione()
+
+
+func _apri_squadra(titolo: String, con_armi := true) -> void:
+	squadra.quanti = Incursione.POSTI if _modo_partenza == "incursione" else Battle.IN_SQUADRA; squadra.apri(titolo, con_armi)
 
 
 func _show_deathmatch() -> void:
@@ -263,7 +273,7 @@ func _show_zombie() -> void:
 	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato di notte  ·  dieci orde, una via di fuga")
 	_body_text("Supermercato di notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
-	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; squadra.apri("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
+	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; _apri_squadra("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
 
 
 func _show_coop() -> void:
@@ -416,6 +426,10 @@ func _parti() -> void:
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()
 		Musica.vai_zombie()
+	elif _modo_partenza == "incursione":
+		var rete := get_node_or_null("/root/ReteOnline")
+		if rete != null: rete.chiudi()
+		Musica.vai_incursione()
 	else:
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()

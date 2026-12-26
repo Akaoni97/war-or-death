@@ -34,6 +34,7 @@ const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Rol
 
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
+static var quattro: Array = Battle.SQUAD.slice(0, 4)   # quella dell'Incursione, che si ricorda a parte
 static var sorteggio := false                      # avversario a caso: lo accende la schermata
 static var armi := {}                              # ruolo -> arma scelta da chi gioca (carte/armeria.gd). Chi non c'e ha quella di serie
 
@@ -69,22 +70,29 @@ static func speciali(r: int) -> Array[String]:
 
 
 ## Giusta: tutti i posti pieni, solo operatori della libreria, nessun doppione.
-static func valida(s: Array) -> bool:
-	return s.size() == Battle.IN_SQUADRA and range(s.size()).all(func(i: int) -> bool: return not voce(s[i]).is_empty() and s.find(s[i]) == i)
+static func valida(s: Array, quanti := Battle.IN_SQUADRA) -> bool:
+	return s.size() == quanti and range(s.size()).all(func(i: int) -> bool: return not voce(s[i]).is_empty() and s.find(s[i]) == i)
 
 
 ## L'ultima squadra usata, o quella di serie. Nel file ci sono i nomi: i numeri dei ruoli possono cambiare.
-static func ricorda() -> Array:
+## Con quattro posti e la squadra dell'Incursione.
+static func ricorda(quanti := Battle.IN_SQUADRA) -> Array:
 	var c := ConfigFile.new(); c.load(file); var s := []
-	for n in Array(c.get_value("squadra", "operatori", [])):
+	for n in Array(c.get_value("squadra", _chiave(quanti), [])):
 		for v in ELENCO: if v.nome == n: s.append(v.ruolo)
-	return s if valida(s) else Battle.SQUAD.duplicate()
+	return s if valida(s, quanti) else Battle.SQUAD.slice(0, quanti)
+
+
+static func _chiave(quanti: int) -> String: return "operatori" if quanti == Battle.IN_SQUADRA else "incursione"
 
 
 static func scegli(s: Array) -> void:
-	if not valida(s): return
-	blu = s.duplicate(); sorteggio = true
-	var c := ConfigFile.new(); c.load(file); c.set_value("squadra", "operatori", s.map(func(r: int) -> String: return voce(r).nome)); c.save(file)   # carica-modifica-salva: il file e di tutti
+	var mia := valida(s)
+	if not mia and not valida(s, quattro.size()): return
+	if mia: blu = s.duplicate()
+	else: quattro = s.duplicate()
+	sorteggio = true
+	var c := ConfigFile.new(); c.load(file); c.set_value("squadra", _chiave(s.size()), s.map(func(r: int) -> String: return voce(r).nome)); c.save(file)   # carica-modifica-salva: il file e di tutti
 
 
 static func a_caso() -> Array:

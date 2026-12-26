@@ -218,6 +218,12 @@ func vai_zombie() -> void:
 	pending = 1
 	cambia_scena("res://partita/partita_zombie.tscn")
 
+## Incursione: due stanze, una porta, al meglio di tre manche.
+func vai_incursione() -> void:
+	modalita_zombie = false
+	pending = 1
+	cambia_scena("res://partita/partita_incursione.tscn")
+
 func vai_online() -> void:
 	modalita_zombie = false
 	var rete := get_node_or_null("/root/ReteOnline")
