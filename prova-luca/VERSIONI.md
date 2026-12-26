@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.108 - 26/12/2026 - Comandi della visuale
+
+- **Trascina col sinistro** per spostare il tavolo. Il destro continua a ruotare la visuale.
+- **Rotella sul puntatore** per avvicinarti fino al doppio di prima.
+- **Doppio clic su un operatore della tua squadra** per centrarlo senza usare azioni.
+
 ## v0.107 - 26/12/2026 - Difendi o Muori
 
 - **DIFENDI O MUORI**, modalità nuova in GIOCA: dieci orde all'Avamposto e un generatore da tenere vivo.
