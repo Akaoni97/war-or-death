@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.104 - 26/12/2026 - Incursione: il covo prende vita
+
+- **Le due stanze sono vissute**: tubi, piano dell'assalto al muro, mattoni scoperti, scritte, bossoli, porte sbarrate.
+- **Attorno c'è il covo**: dormitorio, sala col piano e le armi, cucina con la stufa accesa, generatore, crolli.
+- **Regole uguali**: stessi ripari, stesse casse, stessa porta.
+
 ## v0.101 - 26/12/2026 - Come si gioca, Opzioni e Crediti in 3D
 
 - **Come si gioca** è un manuale da campo: cinque capitoli, i soldati in foto, i tasti in ordine.

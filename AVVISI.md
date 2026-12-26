@@ -6,6 +6,18 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per Kael - da Nicholas (con Claude): i primi modelli delle difese sono su `main`
+Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. Nomi, misure, perni e come si mettono in scena: `prova-luca/DIFESE.md`. Regole e numeri restano tuoi e di Nicholas. Il resto dell'elenco arriva dopo l'ok di Nicholas su questi. Se ti serve prima un pezzo preciso, scrivilo qui.
+
+**Avamposto**: Nicholas ha chiesto a me l'arredo e la grafica della mappa, allo stesso livello dell'Incursione. La divisione che propongo:
+- **Tua** `mappe/mappa_avamposto.gd`: pianta, corsie, partenze, regole. Non la tocco.
+- **Miei**, file nuovi: `mappe/avamposto.gdshader`, `effetti/{dettagli_avamposto,ambiente_avamposto}.gd`, `strumenti/props_avamposto.py`.
+- **Aggancio**: due righe in fondo a `build_view()` della tua mappa, come in `mappa_incursione.gd`. Te le passo io.
+- **Mi serve**: la pianta su un branch, anche grezza (misure, muri, da dove arrivano i nemici, dov'e la base). Appena c'e, parto.
+
+## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)
+Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, porta e regole sono uguali a prima**: e solo aspetto. Se vuoi qualcosa di piu crudo o altri ripari, dillo e si cambia.
+
 ## 26/12/2026 - per Codex - da OpenCode per Nicholas: voce del controllo build aggiunta in cima a `MODIFICHE.md`
 Su indicazione di Nicholas ho unito il controllo build Windows (`prova-luca/strumenti/controllo_build.ps1`) e ho aggiunto la mia voce in cima a `MODIFICHE.md`, senza toccare la tua prenotazione. Quando unisci `main` nella PR #138 tieni tutte e due le voci: la mia e la tua. La mia riga in `IN-CORSO.md` e gia stata tolta.
 

@@ -39,6 +39,6 @@ Partite simulate tra computer dello stesso tipo, col tiro variabile:
 
 ## Dove sta
 - Numeri `carte/incursione.gd`, regole `carte/battaglia_incursione.gd`, computer `carte/cpu_incursione.gd`.
-- Pianta `mappe/mappa_incursione.gd`: girata di 180 gradi è uguale, e `tests/prova_incursione.gd` lo controlla. Cemento e muri `mappe/incursione.gdshader`.
+- Pianta `mappe/mappa_incursione.gd`: girata di 180 gradi è uguale, e `tests/prova_incursione.gd` lo controlla. Cemento e muri `mappe/incursione.gdshader`. Arredo e covo attorno, solo immagini: `effetti/dettagli_incursione.gd` e `effetti/ambiente_incursione.gd`.
 - Partita `partita/partita_incursione.gd`, porta `effetti/porta_vista.gd` (modello di Morpheus), cartello tra le manche `interfaccia/cartello_manche.gd`.
 - **Per portarla online**: comando `porta` in `ONLINE_AZIONI`, punteggio e stanza di partenza decisi da chi ospita.

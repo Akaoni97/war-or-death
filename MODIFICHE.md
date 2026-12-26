@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 02:19 - Incursione arredata (v0.104) e primi modelli delle difese
+- **Chi**: Nicholas + Claude
+- **PR/commit**: su `main` da `claude/armi`
+- **Cosa e cambiato**: l'Incursione non e piu un cubo spoglio. Dentro: tubi, quadri, scritte, mattoni scoperti, calcinacci, bossoli, tappeto, porte sbarrate. Fuori dai muri: dormitorio, sala del piano, cucina con la stufa, generatore, crolli. Nel gioco ci sono anche i modelli del primo gruppo di difese per Difendi o Muori, che nessuna modalita usa ancora.
+- **File/aree**: `mappe/{mappa_incursione.gd,incursione.gdshader}`, nuovi `effetti/{dettagli_incursione,ambiente_incursione}.gd`, `strumenti/{incursione_texture,props_incursione,difese}.py`, modelli `p_*` e `d_*`, `DIFESE.md`, `tests/prova_difese.gd`; una riga in `strumenti/bin2res.gd`
+- **Test**: tutta la suite, piu online, mosse e comandi. Guardata in partita da quattro angoli
+- **Da provare**: si leggono bene soldati e caselle nelle due stanze? FPS su grafica integrata: NOT VERIFIED
+- **Note/rischi**: ripari, casse, porta e caselle non cambiano (lo controlla `prova_incursione`). Numero v0.104 perche v0.102 e v0.103 sono gia assegnate
+
 ### 2026-12-26 02:00 - Controllo automatico della build Windows (solo strumenti)
 - **Chi**: Nicholas (richiesta: lavoro utile per il progetto) + OpenCode
 - **PR/commit**: branch `opencode/controllo-build-windows`, unito diretto su `main`
