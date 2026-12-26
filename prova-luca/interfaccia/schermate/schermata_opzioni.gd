@@ -61,6 +61,10 @@ func apri(da_zero: bool, tastiera := true) -> void:
 func _tacca(i: int) -> void: if _t - _trilla > 0.05: _trilla = _t; _suona("ui_hover" if i == 0 else "radio_click", -8.0)
 
 
+## La spia dello schermo intero resta accesa a mezza luce finche e attivo.
+func _quanto(i: int) -> float: return 1.0 if i == acceso else (0.5 if i == 1 and _mu().schermo_intero() else 0.0)
+
+
 func etichetta(i: int) -> Array:
 	match i:
 		0: return ["FPS E GRAFICA", "Limite FPS, ombre, nitidezza: per i PC più lenti"]

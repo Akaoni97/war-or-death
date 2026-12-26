@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.100 - 26/12/2026 - Come si gioca, Opzioni e Crediti in 3D
+
+- **Come si gioca** è un manuale da campo: cinque capitoli, i soldati in foto, i tasti in ordine.
+- **Opzioni** è una console: cursori e levette veri, con le spie che si muovono a tempo di musica.
+- **Crediti**: la squadra in posa e i titoli di coda che salgono. Rotella per scorrere.
+
 ## v0.99 - 26/12/2026 - Le schermate delle modalità, in 3D
 
 - **GIOCA, DeathMatch, Zombie, Cooperativa e Incursione** rifatte: pannelli di metallo che si inclinano col mouse, come la radio.
