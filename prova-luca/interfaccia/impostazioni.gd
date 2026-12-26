@@ -8,7 +8,7 @@ extends ColorRect
 const FPS_MIN := 30
 const FPS_MAX := 180
 const FPS_RAPIDI := [30, 60, 90, 120, 144, 180]
-const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100, atmosfera = true, sangue = true}
+const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100, atmosfera = true, sangue = true, caselle = 0, caselle_colore = 0, caselle_forza = 1}
 const OMBRE := ["Spente", "Basse", "Alte"]
 const BORDI := ["Spento", "2x", "4x"]
 const RISOLUZIONI := [50, 75, 100]
@@ -20,12 +20,13 @@ var numero := SpinBox.new()
 var cursore := HSlider.new()
 var _rapidi: Array[Button] = []
 var _voci := {}
+var caselle := PannelloCaselle.new(self)
 var _prima: Control   # chi aveva il fuoco della tastiera
 
 
 func _ready() -> void:
 	color = Color(0.03, 0.04, 0.055); set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); visible = false
-	carica(); _leggi_finestra(); _costruisci(); applica()
+	carica(); _leggi_finestra(); _costruisci(); add_child(caselle); applica()
 
 
 func apri() -> void: _prima = get_viewport().gui_get_focus_owner(); visible = true; _leggi_finestra(); _mostra(); _voci.fine.grab_focus()
@@ -58,6 +59,9 @@ func _valido(voce: String, v: Variant) -> Variant:
 		"ombre": return clampi(v, 0, OMBRE.size() - 1)
 		"bordi": return clampi(v, 0, BORDI.size() - 1)
 		"risoluzione": return clampi(v, RISOLUZIONI[0], RISOLUZIONI[-1])
+		"caselle": return clampi(v, 0, Caselle.STILI.size() - 1)
+		"caselle_colore": return clampi(v, 0, Caselle.COLORI.size() - 1)
+		"caselle_forza": return clampi(v, 0, Caselle.FORZE.size() - 1)
 	return v
 
 
@@ -85,6 +89,7 @@ func applica() -> void:
 		l.shadow_enabled = l.get_meta("ombra") and valori.ombre > 0
 	Ambiente.attiva = valori.atmosfera; get_tree().call_group("atmosfera", "aggiorna")
 	Sangue.attivo = valori.sangue; get_tree().call_group("sangue", "aggiorna")
+	Caselle.scegli(valori.caselle, valori.caselle_colore, valori.caselle_forza, get_tree())
 	if DisplayServer.get_name() == "headless": return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if valori.vsync else DisplayServer.VSYNC_DISABLED)
 	var pieno := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -113,6 +118,7 @@ func _costruisci() -> void:
 	_scelta(col, "risoluzione", "Risoluzione 3D", RISOLUZIONI.map(func(x: int) -> String: return "%d%%" % x), RISOLUZIONI)
 	_spunta(col, "atmosfera", "Atmosfera (polvere, fumo, fuoco, luci che tremano)")
 	_spunta(col, "sangue", "Sangue")
+	var cm := Button.new(); cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cm.text = "Caselle di movimento: stile e colore"; cm.pressed.connect(caselle.apri); _riga(col, "Caselle").add_child(cm); _voci["caselle"] = cm
 	var rl := _riga(col, "Lingua / Language")
 	for coppia in [["it", "ITALIANO"], ["en", "ENGLISH"]]:
 		var bl := Button.new(); bl.text = coppia[1]; bl.toggle_mode = true; bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -143,3 +149,4 @@ func _mostra() -> void:
 	for voce in ["vsync", "schermo_intero", "atmosfera", "sangue"]: _voci[voce].set_pressed_no_signal(valori[voce])
 	for voce in ["ombre", "bordi", "risoluzione"]: _voci[voce].select(_voci[voce].get_item_index(valori[voce]))
 	for c in ["it", "en"]: _voci["lingua_" + c].set_pressed_no_signal(Lingua.codice == c)
+	if caselle.visible: caselle.mostra()
