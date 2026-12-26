@@ -21,6 +21,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 26/12/2026 Luca (in chat a Claude), **danno dietro un riparo**: resta ridotto, anche adesso che il riparo abbassa pure la probabilita di essere colpiti (tiro variabile, v0.98).
+
 - 25/12/2026 Nicholas (in chat a Claude), **chi comincia**: Supermercato e Ospedale si pareggiano. Il primo turno è corto per tutte e due le squadre, una sola azione a soldato. I numeri per arrivarci li mette Claude, in prova (voce 37 di `SOSPESI.md`).
 
 - 25/12/2026 Nicholas (in chat a Claude), **armi e casse**: due cose nuove a vittoria va bene. Le armi sbloccate si possono trovare anche nelle casse durante la partita. Il contenitore da aprire non è più la cassa di legno, che resta sulle mappe solo come riparo.

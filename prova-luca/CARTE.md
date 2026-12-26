@@ -62,7 +62,7 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - **Bersaglio in una zona buia** -15, **fumo** -15, **da un piano sopra** +5.
 - **Guardia, reazione e torrette** partono dalla loro percentuale: chi corre allo scoperto non regala il +15, a due passi +20, al limite -15.
 - **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: almeno 95%, qualunque cosa ci sia in mezzo.
-- Il **danno** dietro un riparo resta quello di prima (colonna «Riparo» delle armi).
+- Il **danno** dietro un riparo resta ridotto (colonna «Riparo» delle armi), deciso da Luca il 26/12.
 - Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
 
 ## Regole
