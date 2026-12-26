@@ -185,7 +185,7 @@ func _build_ui() -> void:
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza in ["zombie", "difendi"]: _torna_ai_giocatori())
 	stanza.avvia_richiesta.connect(_avvia_online)
-	stanza.chiusa.connect(func() -> void: first_btn.grab_focus())
+	stanza.chiusa.connect(func() -> void: radio.visible = true; first_btn.grab_focus())
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete != null:
 		rete.partita_da_avviare.connect(func(_c: Dictionary) -> void: Musica.vai_online())
@@ -471,7 +471,9 @@ func _apri_selezione(modo: String) -> void:
 ## In due, prima di partire si decide chi comanda chi. Online lo fa chi ospita.
 func _parti() -> void:
 	if _in_coppia() == "": _via(); return
-	divisione.apri(Libreria.quattro if _modo_partenza == "incursione" else Libreria.blu, _nomi_coop if _in_coppia() == "locale" else ["Tu", "Compagno"] as Array[String], Musica.divisi, "INIZIA" if _in_coppia() == "locale" else "APRI LA STANZA")
+	var due: Array[String] = ["Tu", "Compagno"]   # dentro un "if ... else" la lista perde il tipo e la finestra non si apre
+	if _in_coppia() == "locale": due = _nomi_coop
+	divisione.apri(Libreria.quattro if _modo_partenza == "incursione" else Libreria.blu, due, Musica.divisi, "INIZIA" if _in_coppia() == "locale" else "APRI LA STANZA")
 
 
 func _via() -> void:

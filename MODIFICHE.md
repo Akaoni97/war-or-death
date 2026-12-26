@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.122)
+### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.123)
 - **Chi**: Luca (idea, regole, "Porta online Estrazione") + Claude; interfaccia di Nicholas + Claude (v0.119)
 - **Cosa e cambiato**: sesta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (tre storie), si aprono quattro uscite e si esce. Chi esce vivo tiene tutto nell'armadio di casa, chi resta perde tutto. Undici nemici: sette dietro porte chiuse, due imboscati, due che cercano
 - **Riallineata al gioco di oggi**: colpi contati (5 a fucile, 2 per cassa militare, anche ai nemici), pistola nella fondina, pallini del pompa, interfaccia nuova, manuale e inglese. GIOCA ha sei riquadri: il disegno `gioca6` nasce da quello a cinque con `strumenti/gioca6.py`
@@ -31,6 +31,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: suite completa nella verifica della PR; prove di Estrazione, menu e schermate rifatte dopo l'ultima unione; 60 partite del computer per ogni modo di giocarla; schermate guardate in italiano e inglese. NOT VERIFIED: una partita intera giocata da una persona, fluidita e suoni a orecchio
 - **Da provare**: se e divertente, se le porte chiuse valgono il rischio, se la strada facile e troppo facile
 - **Note/rischi**: numeri in prova, voce 50 di `SOSPESI.md`. Fuori da questa versione: in due (locale e online), mappe piu difficili, tre o due uscite
+
+### 2026-12-26 17:40 - Creare la stanza online non si ferma piu (v0.122)
+- **Chi**: Nicholas + Claude
+- **Richiesta**: Nicholas crea la stanza degli zombie, preme INIZIA e resta solo lo sfondo del menu.
+- **Causa**: in `interfaccia/menu.gd`, `_parti()` passava a "Chi comanda chi" una lista senza tipo: errore, e la finestra non si apriva. C'era dalla v0.112, per chi crea in ogni modalita in due online. `prova_online_modi` partiva dalla stanza gia aperta e non lo vedeva.
+- **Anche**: chiusa la stanza torna la radio; il foglio delle regole di Zombie e Difendi sta sempre nello schermo (HO CAPITO finiva sotto il bordo).
+- **Prove**: `prova_menu` crea la stanza in tutte e quattro le modalita passando dai tasti; `prova_hud` guarda il foglio in quattro misure. Rifatto anche con due copie vere del gioco e il server delle stanze in locale: click, codice, PRONTO, AVVIA, tutti e due dentro.
+- **Da provare**: due case vere, col server su internet.
+- `menu.gd` era prenotato per altre righe: toccate solo `_parti()` e la chiusura della stanza.
 
 ### 2026-12-26 17:02 - Girarsi da fermo, 1 azione (v0.121)
 - **Chi**: Luca (scelta) + Claude

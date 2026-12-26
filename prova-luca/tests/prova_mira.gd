@@ -95,6 +95,7 @@ func _scena() -> void:
 		g = load("res://partita/%s.tscn" % nome).instantiate(); root.add_child(g); for i in 5: await process_frame
 		if g.battle == null or g.cover.visible: g.start(true)
 		for i in 5: await process_frame
+		if "regole" in g: g.regole.visible = false   # il foglio della prima volta sta in mezzo: chi gioca lo chiude
 		var fatto := false; var t0 := Time.get_ticks_msec()
 		while not g._my_turn() and Time.get_ticks_msec() - t0 < 9000: await process_frame
 		for id: int in Battle.IN_SQUADRA:

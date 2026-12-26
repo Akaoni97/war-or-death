@@ -2,13 +2,19 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.122 - 26/12/2026 - Estrazione, la sesta modalità
+## v0.123 - 26/12/2026 - Estrazione, la sesta modalità
 
 - **GIOCA › ESTRAZIONE**, da soli: cinque operatori con la pistola di servizio entrano negli Uffici di notte. Frugate, trovate la chiave, uscite vivi.
 - **Chi esce tiene quello che ha addosso**, nel suo armadio, e lo riusa la volta dopo. Chi resta dentro perde tutto.
 - **I fucili stanno dietro le porte chiuse**, e lì c'è chi aspetta.
 - Undici nemici, quattro uscite, tre storie. Un fucile ha 5 colpi, gli altri nelle casse militari.
 - GIOCA ha sei riquadri. Numeri in prova: diteci se è divertente e se le porte valgono il rischio.
+
+## v0.122 - 26/12/2026 - In due online: creare la stanza funziona
+
+- **Corretto**: in due online, dopo INIZIA restava solo lo sfondo del menu e la stanza non si apriva. Succedeva a chi la creava in Zombie, Difendi o Muori, Incursione e Cooperativa.
+- **Corretto**: negli Zombie il foglio delle regole usciva dallo schermo e il tasto HO CAPITO non si vedeva.
+- Chiudendo la stanza si torna sempre al menu. Per giocare insieme servono tutti e due questa versione.
 
 ## v0.121 - 26/12/2026 - Girarsi da fermo
 
