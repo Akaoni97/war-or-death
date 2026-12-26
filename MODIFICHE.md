@@ -28,7 +28,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **PR/commit**: branch `claude/armi`
 - **Cosa e cambiato**: gli zombie buttano giu le difese che hanno sulla strada e se la prendono con quello che e elettrico quando ci passano accanto. Una manata toglie 1, i grossi 3. La difesa trema, si piega, e quando cade restano i rottami; se cade un ripetitore, chi sta dopo si spegne. **Nel gioco di oggi non si vede ancora niente**: arriva con la modalita di Kael.
 - **File/aree**: nuovo `carte/assedio.gd`, `partita/partita_zombie.gd` (nomi degli eventi), `tests/prova_corrente.gd`, `docs/ripetitori-per-kael.patch`, `DIFESE.md`
-- **Test**: @TEST@
+- **Test**: tutta la serie verde (104 prove, piu comandi, online e mosse; `prova_online_due` passa con le quattro segnalazioni gia note). Sul ramo di Kael col patch: `prova_difendi` con le voci sull'assedio e `prova_difendi_scena` a zero errori, tre notti giocate dal computer senza mosse rifiutate, manata e caduta guardate in partita. NOT VERIFIED: equilibrio, partita a mano, suoni a orecchio, fluidita su grafica integrata
 - **Da provare**: se le difese durano il giusto; se si capisce perche una torretta si e spenta
 - **Note/rischi**: manate, vite e prezzi provvisori. Il computer che gioca da solo mette le difese a caso e perde dopo 6, 7 e 10 orde respinte (tre notti): non dice niente sull'equilibrio vero.
 
