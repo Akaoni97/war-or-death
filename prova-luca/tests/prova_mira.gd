@@ -34,6 +34,13 @@ func _regole() -> void:
 	ok("fermato da una trappola: niente giro", un(b, 0).cell == Q + DX and un(b, 0).verso == DX and di(ev, "volta").is_empty())
 	# guardia dalla parte scelta
 	b = campo(); b.apply({type = "move", unit = 0, to = Q + DX, verso = GIU}); b.apply({type = "guard", unit = 0}); ok("poi la guardia tiene quel lato", un(b, 0).guardia and b._sorveglia(un(b, 0), Q + DX + GIU * 4) and not b._sorveglia(un(b, 0), Q + DX * 5))
+	# da fermo
+	b = campo(); ev = b.apply({type = "gira", unit = 0, verso = SU}); ok("da fermo: si gira, 1 azione, il tiro resta", un(b, 0).cell == Q and un(b, 0).verso == SU and un(b, 0).ap == 1 and not un(b, 0).has_shot and di(ev, "volta").size() == 1)
+	b = campo(); ok("guarda gia di la: rifiutato e non costa", b.apply({type = "gira", unit = 0, verso = DX}).is_empty() and un(b, 0).ap == 2)
+	bene = true
+	for v: Variant in [Vector2i(1, 1), Vector2i.ZERO, "su", null]: bene = bene and b.apply({type = "gira", unit = 0, verso = v}).is_empty() and un(b, 0).ap == 2
+	un(b, 0).ap = 0; ok("lati inventati, senza azioni o del nemico: rifiutati", bene and b.apply({type = "gira", unit = 0, verso = SU}).is_empty() and b.apply({type = "gira", unit = 5, verso = SU}).is_empty())
+	b = campo(); un(b, 5).cell = Vector2i(10, 3); un(b, 5).verso = SU; b._refresh_sight(); ev = b.apply({type = "gira", unit = 0, verso = SU}); ok("girandosi da fermo scopre chi e li", un(b, 5) in b.visible_enemies(0) and not di(ev, "spotted").is_empty())
 	# computer
 	b = campo(); un(b, 5).cell = Vector2i(11, 3); un(b, 5).verso = GIU; un(b, 1).cell = Vector2i(11, 5); un(b, 1).verso = SU; b._refresh_sight()
 	ok("il computer si gira verso chi vede la squadra", CpuVerso.scegli(b, {type = "move", unit = 0, to = Q + DX}).get("verso") == SU)
@@ -62,6 +69,13 @@ func _scena() -> void:
 		var visto: bool = g.ventaglio.aperto and g.ventaglio.verso == d and g.ventaglio.sagoma.verso == d and a.cell != c; await snap("lato_%d_%d" % [d.x, d.y])
 		vista = g.rig.goal; await premi(verso(c, d), false); await calm()
 		ok("trascino verso %s: ventaglio, arriva, guarda di la" % d, visto and a.cell == c and a.verso == d and g.pieces[1].verso == d and a.ap == 1 and not g.ventaglio.aperto and uguali())
+	# da fermo, partendo dall'operatore scelto
+	b = await prepara(); a = un(b, 1); var qui := a.cell; await move(cell(qui)); ok("  " + g.info.text, "da fermo" in g.info.text); await premi(cell(qui), true); await porta(verso(qui, SU, 1.0)); await porta(verso(qui, SU)); await aspetta(0.6)
+	var gira_: bool = g.ventaglio.aperto and g.ventaglio.sagoma == null and g.pieces[1].verso == SU and a.verso == DX; ok("  " + g.info.text, "1 azione" in g.info.text); await snap("fermo"); await premi(verso(qui, SU), false); await calm()
+	ok("da fermo col mouse: si gira e spende 1 azione", gira_ and a.cell == qui and a.verso == SU and a.ap == 1 and g.pieces[1].verso == SU and uguali())
+	b = await prepara(); a = un(b, 1); await premi(cell(qui), true); await porta(verso(qui, SU)); await tasto(KEY_ESCAPE); await premi(verso(qui, SU), false); await calm(); ok("Esc: torna com'era", a.verso == DX and a.ap == 2 and g.pieces[1].verso == DX and not g.cover.visible)
+	await premi(cell(qui), true); await porta(verso(qui, DX)); await premi(verso(qui, DX), false); await calm(); ok("verso dove guarda gia: non spende", a.ap == 2 and a.verso == DX and not g.ventaglio.aperto)
+	await click(cell(qui)); await aspetta(2.5); ok("clic su di lui: niente di nuovo", a.ap == 2 and g.selected == 1)
 	# clic semplice, tieni e lascia, ripensarci
 	b = await prepara(); a = un(b, 1); await click(cell(c)); await calm(); ok("clic e basta: come sempre", a.cell == c and a.verso in Board.DIRS and not g.ventaglio.aperto)
 	b = await prepara(); a = un(b, 1); await apre(c); await aspetta(0.3); var aperto: bool = g.ventaglio.aperto; await snap("tieni"); await premi(cell(c), false); await calm(); ok("tengo fermo: si apre, e se lascio e un clic", aperto and a.cell == c)
@@ -94,6 +108,17 @@ func _scena() -> void:
 				await apre(q); await porta(verso(q, d, 1.0)); await porta(verso(q, d)); await premi(verso(q, d), false); await calm()
 				fatto = g.battle.units[id].cell == q and g.battle.units[id].verso == d; break
 		ok("%s: trascino e guarda di la" % nome, fatto)
+		var girato := false
+		for id: int in Battle.IN_SQUADRA:
+			var x := g.battle.units[id] as UnitaCarte
+			if girato or not g._my_turn() or x.ap < 1 or not x.is_alive(): continue
+			g._select(id); g.rig.look(Mappa.at(x.cell)); await aspetta(1.0)
+			if g.selected != id or not g._si_volta(x.cell) or g._pick(cell(x.cell)) != x.cell: continue
+			var d := Vector2i.ZERO; var prima := x.ap
+			for y: Vector2i in Board.DIRS: if not BattagliaTattica.gia_girato(x, y): d = y
+			await premi(cell(x.cell), true); await porta(verso(x.cell, d, 1.0)); await porta(verso(x.cell, d)); await premi(verso(x.cell, d), false); await calm()
+			girato = x.verso == d and x.ap == prima - 1
+		ok("%s: si gira da fermo" % nome, girato)
 		g.queue_free(); for i in 3: await process_frame
 
 
