@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 23:24 - Le immagini vere delle carte nuove (v0.137)
+- **Chi**: Claude, per Nicholas ("fai le immagini").
+- **Cosa**: le undici carte della v0.135 e il Colpo speciale avevano disegni provvisori. Ora sono modelli 3D resi con Blender, con luci, fondo e materiali delle altre carte. Stessi nomi di file, stesso formato. Nessun asset esterno e nessuna marca vera.
+- **File**: nuovo `strumenti/carte_arte2.py`; `carte/immagini/*.jpg` (dodici). `carte_stilizzate.py` e `carta_colpo.py` restano ma sono superati.
+- **Provato**: tutte le prove, online comprese; le dodici carte guardate nel gioco accanto a quelle vecchie.
+
 ### 2026-12-26 22:40 - Amici e lobby online (v0.136)
 - **Chi**: Claude, per Nicholas ("lista amici, aggiungi amici e lobby di gioco, senò ogni volta bisogna invitare").
 - **Server** (`relay/amici.mjs`): dice chi e in linea e passa le chiamate. Niente account e niente disco: la lista sta su ogni PC (`user://amici.cfg`). Si vedono solo due che si hanno in lista a vicenda. In `server.mjs` anche `leave` (chi esce libera il posto, chi ospita chiude per tutti). I giochi vecchi vanno come prima.

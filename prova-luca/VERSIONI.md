@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.137 - 26/12/2026 - Le immagini vere delle carte nuove
+
+- **Dodici carte ridisegnate** nello stile delle altre: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore, Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita energetica, Nastro e attrezzi, Colpo speciale.
+- Non ci sono più disegni provvisori. Regole e numeri delle carte sono gli stessi.
+
 ## v0.136 - 26/12/2026 - Amici e lobby
 - **AMICI**, in alto a destra nel menu: ognuno ha un codice amico, sempre lo stesso. Lo scambiate una volta e basta.
 - Si vede chi è in linea e a cosa gioca. Se un amico ha la stanza aperta premi **ENTRA**, senza codici. Dalla stanza puoi anche chiamarlo.

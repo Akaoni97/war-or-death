@@ -14,7 +14,7 @@ In alto a destra nel menu c'e **AMICI**: ci si scambia il codice amico una volta
 
 ## 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.135)
 Mira stabile adesso somma 15 punti e si puo passare 100; le altre carte e cosa c'e in ogni cassa sono in cima a `prova-luca/CARTE.md`.
-- **Per Nicholas**: mancano le immagini vere di undici carte: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore, Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita energetica, Nastro e attrezzi. Per ora ci sono disegni semplici: basta sostituire i jpg 640x904 in `carte/immagini/`, i nomi sono in `carte/carta_vista.gd`.
+- **Immagini**: fatte, tutte e undici, piu il Colpo speciale (v0.137, Nicholas con Claude). Una carta nuova si disegna con una funzione in `strumenti/carte_arte2.py`.
 - **Per Morpheus**: il protocollo online adesso e **28**; il **26** resta tenuto per te, se esci dopo questa versione prendi il **29**.
 - **Chi fa mappe zombie**: un tipo di posto nuovo va aggiunto anche a `Bottino.GENERI`, se no non ha il simbolo.
 - **Chi scrive prove**: `u.mira` adesso e un numero di punti, non vero o falso. Per colpire sempre: `u.mira = 100`.

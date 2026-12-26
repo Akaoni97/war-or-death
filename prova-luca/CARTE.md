@@ -56,7 +56,7 @@ Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata,
 | Cassa | casse di legno, scaffali, carrelli, scrivanie, casse del negozio | un po' di tutto, uguale per tutti: `Zombie.MISTO` |
 
 - **DeathMatch**: infermeria Kit medico, uno su quattro chirurgico; vestiario anche casco e scarponi; armeria e rifornimenti anche le carte da tiro; il 35% delle carte trovate nelle casse miste è roba sparsa (antidolorifici, razione, bibita, nastro, casco).
-- Le immagini delle carte nuove sono provvisorie (`strumenti/carte_stilizzate.py`): quelle vere le fa Nicholas.
+- Le immagini vere ci sono dalla v0.137 (`strumenti/carte_arte2.py`, stesse luci e materiali di `carte_arte.py`), anche per il Colpo speciale.
 - File: `carte/battaglia_potenziata.gd` (regole), `carte/potenziamenti.gd` (il computer), `carte/bottino.gd` (cosa c'è dove), `carte/icone_bottino.gd` e `carte/punti.gd` (simboli). Mappa zombie con un posto nuovo: una voce in `Bottino.GENERI`.
 
 ## Punti strategici (v0.89, in prova)
