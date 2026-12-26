@@ -32,6 +32,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: a mano, quando la modalita sara nel menu: si legge bene? le quattro strade si capiscono?
 - **Note/rischi**: `NotteZombie` (il filtro del supermercato, che spegne i colori delle lampade) salta l'Avamposto. FPS sulla grafica integrata, suoni a orecchio e Windows NOT VERIFIED. Nessun numero di versione: per chi gioca non cambia niente.
 
+### 2026-12-26 - Armi pari online, Incursione meno a tempo, quattro armi (v0.106)
+- **Chi**: Luca + Claude (chat equilibrio)
+- **Cosa e cambiato**: nel DeathMatch online tutti e due hanno le armi di serie, e la scelta della squadra lo dice. Nell'Incursione GIS e Delta avanzano quando la porta e aperta o tocca a loro aprirla. Locusta gittata 5, Muflone senza passo in meno, Nibbio 2 danni anche dietro un riparo, ARMA SPECIALE sempre 3 danni (con la Talpa ne faceva 4). Protocollo online 16.
+- **File/aree**: `carte/{armeria,cpu_incursione}.gd`, `partita/partita_armi.gd`, `interfaccia/selezione_squadra.gd`, `online/rete.gd`, due prove, documenti
+- **Test**: suite completa. Partite simulate di Incursione, finite a tempo: GIS da 62% a 18%, Delta da 70% a 8% (74-94 manche a misura)
+- **Da provare**: una partita online vera tra due computer; Incursione contro GIS e Delta
+- **Note/rischi**: Trincee, durata delle orde e forza della Delta restano come prima, per scelta di Luca
+
 ### 2026-12-26 02:31 - Sezione Sviluppatori e porte in prova (v0.105)
 - **Chi**: Luca (idea e regole) + Claude (direzione artistica)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

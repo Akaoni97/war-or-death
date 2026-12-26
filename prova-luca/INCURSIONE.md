@@ -35,7 +35,12 @@ Partite simulate tra computer dello stesso tipo, col tiro variabile:
 | SWAT | 143 | 49% | 52% | 17 |
 
 - Con gli Spetsnaz chi apre la porta vince due manche su tre: conviene entrare. Una manche dura 6-8 round.
-- Le squadre che difendono (GIS, Delta) arrivano più spesso allo scadere: fino a una manche su quattro.
+- Le squadre che difendono restavano ferme anche a porta aperta. Dalla v0.106 tengono il posto finché aspettano, poi avanzano. Con i colpi contati, manche finite a tempo:
+
+| | Prima | v0.106 |
+|---|---|---|
+| GIS | 62% ±11 (80) | 18% ±8 (94) |
+| Delta | 70% ±10 (74) | 8% ±5 (93) |
 
 ## Dove sta
 - Numeri `carte/incursione.gd`, regole `carte/battaglia_incursione.gd`, computer `carte/cpu_incursione.gd`.

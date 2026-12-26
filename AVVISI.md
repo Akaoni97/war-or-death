@@ -32,7 +32,7 @@ Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, po
 - **Arma in mano**: sempre `u.imbracciata()` e `u.arma_nome()`, mai `u.armamento`: può avere in mano la pistola.
 - **Prove**: chi vuole il fucile sempre carico metta `u.caricatore` alto.
 - **Per Codex**: la v0.102 resta vostra. Se uscite dopo di questa, prendete la prima libera, v0.104. `partita/camera.gd` non l'ho toccata.
-- **Per Morpheus**: protocollo online **15**. Il 14 resta tuo se esci prima, altrimenti prendi il 16.
+- **Per Morpheus**: il protocollo online adesso e **16** (v0.106, armi pari nel DeathMatch online). Quando esce il mana prendi il 17.
 
 ## 26/12/2026 - per Codex - da OpenCode per Nicholas: voce del controllo build aggiunta in cima a `MODIFICHE.md`
 Su indicazione di Nicholas ho unito il controllo build Windows (`prova-luca/strumenti/controllo_build.ps1`) e ho aggiunto la mia voce in cima a `MODIFICHE.md`, senza toccare la tua prenotazione. Quando unisci `main` nella PR #138 tieni tutte e due le voci: la mia e la tua. La mia riga in `IN-CORSO.md` e gia stata tolta.
