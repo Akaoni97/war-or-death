@@ -23,7 +23,12 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_p
 
 
 static func crea(m: Mappa, tavola: TavolaCarte, sd: int, ruoli: Array) -> BattagliaMana:
-	return BattagliaMana.new(tavola, squadra(m, tavola, ruoli), sd, m.casse_carte, Bottino.dove(m))
+	var b := BattagliaMana.new(tavola, squadra(m, tavola, ruoli), sd, m.casse_carte, (m as MappaSupermercatoZombie).dove_si_fruga() if m is MappaSupermercatoZombie else Bottino.dove(m))
+	Porte.abita(b, sd); return b
+
+
+## Chi aspetta dietro una porta chiusa non fa parte dell'orda.
+func rimasti() -> int: return super() - living(1).size() + svegli()
 
 
 static func _piene(u: Unit) -> int: return Mana.ELENCO[Mana.di(u.role)].cariche if Mana.di(u.role) >= 0 else 0

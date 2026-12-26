@@ -13,7 +13,7 @@ func choose(battle: Battle) -> Dictionary:
 	var b := battle as BattagliaZombie
 	if b.is_over or b.current_team != team: return {type = "end_turn"}
 	for z: UnitaZombie in b.living(team):
-		if z.ap < 1 or z.fermo: continue
+		if z.ap < 1 or z.fermo or b.dorme(z): continue
 		var a := _pensa(b, z)
 		if not a.is_empty(): return a
 		z.fermo = true
@@ -56,6 +56,7 @@ func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 ## La strada piu corta passa da una finestra che ha accanto? Cosa farle, se si.
 static func finestra(b: BattagliaZombie, u: UnitaCarte, passi: Dictionary) -> Dictionary:
 	var f := b.finestre_vicine(u); var qui: int = passi.get(u.cell, 999)
+	for c in b.apribili(u): if passi.get(c, 999) + 1 + Porte.PESO[b._tav().porta_chiusa(u.cell, c).stato] <= qui: return Porte.mossa(u, c)   # e una porta chiusa e come una finestra
 	for c in f:
 		if passi.get(c, 999) + 1 + Finestre.PESO[f[c]] > qui: continue
 		if not Finestre.aperta(f[c]): return {type = "smash", unit = u.id, to = c}

@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): sezione SVILUPPATORI nella radio (v0.105)
+Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prima di decidere se tenerle: sesto tasto della radio, prima di Esci, ogni cosa con ON e OFF. La prima sono le **porte**.
+- **Per mettere una cosa in prova**: una riga in `VOCI` di `prova-luca/interfaccia/sviluppatori.gd` e nel codice `if Sviluppatori.attiva("nome")`. Parte sempre spenta. Quando si assorbe si tolgono la riga e il controllo.
+- **Per Kael e per l'Estrazione**: la radio adesso ha sei tasti, chiesti da Luca. Se aggiungete voci in `menu.gd`, le altezze stanno in `interfaccia/radio_menu.gd`.
+- **Per chi fa una mappa o una modalita**: fra `BattagliaTattica` e `BattagliaTelecamera` adesso c'e `BattagliaPorte`, e nella scena `partita_porte.gd`. Le porte ci sono solo sulle mappe in `Porte.MAPPE` e nel Supermercato zombie; altrove non cambia niente.
+
 ## 26/12/2026 - per Kael - da Nicholas (con Claude): i primi modelli delle difese sono su `main`
 Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. Nomi, misure, perni e come si mettono in scena: `prova-luca/DIFESE.md`. Regole e numeri restano tuoi e di Nicholas. Il resto dell'elenco arriva dopo l'ok di Nicholas su questi. Se ti serve prima un pezzo preciso, scrivilo qui.
 

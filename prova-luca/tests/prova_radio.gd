@@ -18,15 +18,15 @@ func _init() -> void:
 	var menu: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(menu)
 	for i in 4: await process_frame
 	var r: RadioMenu = menu.radio
-	ok("cinque tasti coi loro nomi, GIOCA prima", r.placche.map(func(b: Button) -> String: return b.text) == ["GIOCA", "Come si gioca", "Opzioni", "Crediti", "Esci"])
+	ok("sei tasti coi loro nomi, GIOCA prima", r.placche.map(func(b: Button) -> String: return b.text) == ["GIOCA", "Come si gioca", "Opzioni", "Crediti", "Sviluppatori", "Esci"])
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura; for i in 3: await process_frame
 		var dentro := true; var sopra := -1.0; var tutto := r.get_global_rect()
 		for b in r.placche: var q := b.get_global_rect(); dentro = dentro and tutto.encloses(q) and q.position.y >= sopra - 2.0 and q.size.y > 24.0; sopra = q.end.y
 		for k: String in r.zone: dentro = dentro and tutto.grow(2.0).encloses((r.zone[k] as Control).get_global_rect())
 		ok("pulsanti sopra i tasti a %s" % misura, dentro)
-	for i in 5: r.placche[i].grab_focus(); await process_frame; if r.scelto() != i: ok("tasto scelto %d" % i, false)
-	await create_timer(0.4).timeout; ok("la spia del tasto scelto si accende", r._tasti[4].fuoco > 0.8 and r._tasti[0].fuoco < 0.2)
+	for i in 6: r.placche[i].grab_focus(); await process_frame; if r.scelto() != i: ok("tasto scelto %d" % i, false)
+	await create_timer(0.4).timeout; ok("la spia del tasto scelto si accende", r._tasti[5].fuoco > 0.8 and r._tasti[0].fuoco < 0.2)
 	musica.set_volume(0.5); r.ruota("musica", 0.2); ok("manopola MUSICA", absf(musica.volume - 0.7) < 0.03)
 	audio.set_volume(0.5); r.ruota("effetti", -0.2); ok("manopola EFFETTI", absf(audio.volume - 0.3) < 0.03)
 	musica.set_muto(false); r.leva(); var spenta: bool = musica.muto; r.leva(); ok("levetta spegne e riaccende la musica", spenta and not musica.muto)
