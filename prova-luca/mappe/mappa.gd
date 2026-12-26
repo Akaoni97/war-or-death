@@ -105,7 +105,9 @@ func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i]
 
 
 ## marks: casella -> 1 movimento, 2 verde, 3 arancio, 4 bersaglio
-func set_marks(marks: Dictionary) -> void: cell_tex.update(_cell_image(marks))
+func set_marks(marks: Dictionary) -> void:
+	if not has_meta("caselle_mat"): Caselle.vesti(self)
+	cell_tex.update(_cell_image(marks))
 
 
 func _process(dt: float) -> void:

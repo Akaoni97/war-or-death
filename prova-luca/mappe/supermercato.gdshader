@@ -7,6 +7,7 @@ uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(24.0, 18.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
+#include "res://mappe/caselle.gdshaderinc"
 varying vec3 wp; varying vec3 wn;
 #include "res://mappe/superfici.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
@@ -57,7 +58,8 @@ void fragment() {
 		c = mix(c, vec3(0.060, 0.052, 0.042) * (0.7 + 0.6 * g2), 0.62 * sporco); r = mix(r, 0.95, sporco); c *= mix(0.55, 1.0, muro);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed);
 		c = mix(c, c * 0.35 + vec3(0.03), gl * 0.65 * grid);
-		if (mark > 0) {
+		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
+		else if (mark > 0) {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed));
 			float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
