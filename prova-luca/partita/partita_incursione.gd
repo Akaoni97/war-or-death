@@ -40,6 +40,9 @@ func start(_vs_cpu: bool) -> void:
 	await _manche()
 
 
+func _online_squadre() -> Array: return _schiere   # le stesse a ogni manche
+
+
 ## A ogni manche si cambia stanza.
 func _scambiate() -> bool: return (vinte[0] + vinte[1] + nulle) % 2 == 1
 func _quale() -> int: return vinte[0] + vinte[1] + 1
@@ -71,6 +74,9 @@ func _chi_comincia(radio: bool) -> void:
 		busy = true; _refresh(); sorteggio.apri(true, _parti(), Inizio.spiega(map.nome), "Manche %d" % _quale()); primo = await sorteggio.deciso
 		if g != game: return
 	comincia_lui = primo; await _comincia(primo)
+	if g != game: return
+	rig.look(Vector3(4.5 if not _scambiate() else map.dimensione.x - 4.5, 0, map.dimensione.y / 2.0))   # tutta la propria stanza, con la porta
+	if _quale() == 1 and nulle == 0: _avvisa("Fate fuori tutta l'altra squadra. La porta si apre piano, a calci o con una granata")
 
 
 func _finish() -> void:
@@ -180,7 +186,7 @@ func _dice_porta(come: String) -> String:
 
 
 func _refresh() -> void:
-	super(); var b := _in()
+	super(); var b := _in(); punteggio.offset_top = title.offset_bottom - 2.0; punteggio.offset_bottom = punteggio.offset_top + 30.0   # attaccato sotto la barra del turno
 	if b == null: return
 	var davanti := _porta_qui() != BattagliaTattica.NESSUNA; var libero := davanti and not cover.visible and not _scelta_aperta and tipo_scelto < 0
 	for t: Button in [piano_btn, calcio_btn]: t.visible = libero; t.queue_redraw()
@@ -195,7 +201,8 @@ func _draw_over() -> void:
 	super()
 	if _in() == null or cover.visible or cartello.visible or decisivo.attivo or apertura.attiva or not _in().porta_nota[viewer]: return
 	var d := porta.position + Vector3(0, PortaVista.ALTA + 0.25, 0)
-	if not rig.cam.is_position_behind(d): _scritta("PORTA CHIUSA", rig.cam.unproject_position(d), LEGNO, 13)
+	if not rig.cam.is_position_behind(d) and not pieces.any(func(p: Pedina) -> bool: return p.visible and p.cell in MappaIncursione.PORTA):   # il nome di chi ci sta davanti conta di piu
+		_scritta("PORTA CHIUSA", rig.cam.unproject_position(d), LEGNO, 13)
 
 
 func _disegna_punteggio() -> void:

@@ -246,7 +246,7 @@ func _show_incursione() -> void:
 	_body_text("Due stanze crude, niente arredamento: la tua squadra da una parte, l'altra dall'altra, e in mezzo una porta da sfondare. Come entri decide la partita: fumogeno e granate ce li ha gia ogni operatore.")
 	_body_text("La porta si apre in tre modi. PIANO: in silenzio, e se non la guardano non lo sanno. A CALCI: fa rumore, ma chi ci sta attaccato dietro perde un'azione. Con una GRANATA: salta, e ferisce chi e vicino da tutte e due le parti.")
 	_body_text("Si gioca al meglio di tre: la manche e di chi fa fuori tutta l'altra squadra, poi si cambia stanza e si riparte con vite e carte intere. Dopo %d round la manche va a chi ha piu vita." % Incursione.ROUND)
-	_button("Incursione vs CPU", panel_body, func() -> void: _modo_partenza = "incursione"; panel.visible = false; radio.visible = false; avversario.apri(_titolo_partenza()))
+	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "incursione"; panel.visible = false; radio.visible = false; avversario.apri(_titolo_partenza()))
 
 
 ## Un campo solo: dalla spiegazione si va dritti a scegliere contro chi.
@@ -336,6 +336,7 @@ func _show_help() -> void:
 	_body_text("ARMA SPECIALE: dal round %d, una sola, al centro. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
 	_body_text("SOPRAVVIVENZA ZOMBIE: %d orde, un round di pausa tra una e l'altra. Si parte con la pistola: armi, giubbotti e gadget (H e J) si trovano frugando (C), e tante cose si passano al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Respinta l'ultima orda si scappa." % [Ondate.QUANTE, Zombie.RIALZA])
+	_body_text("INCURSIONE: quattro contro quattro, due stanze e una porta chiusa in mezzo, al meglio di tre manche. Davanti alla porta si apre PIANO (Z, %d azione): chi non la guarda non lo sa. A CALCI (X, %d azione): la sentono tutti, e chi ci sta attaccato dietro ha un'azione in meno. Con una GRANATA: salta, %d danni anche a chi sta dietro. Ognuno ha una granata e un fumogeno. Dopo %d round la manche va a chi ha piu vita." % [Incursione.COSTO, Incursione.COSTO, Incursione.SCOPPIO, Incursione.ROUND])
 	_body_text("COOPERATIVA: in due nella stessa squadra, un soldato a testa a ruota. Il computer gioca dopo tutti e cinque.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
