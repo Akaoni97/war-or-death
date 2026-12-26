@@ -24,7 +24,7 @@ func choose(battle: Battle) -> Dictionary:
 	match a.type:
 		"shoot": meglio = _invece_di_sparare(b, a)
 		"end_turn": meglio = _prima_di_finire(b)
-	return a if meglio.is_empty() else meglio
+	return CpuVerso.scegli(b, a if meglio.is_empty() else meglio)
 
 
 func _idee() -> Array: return [_cambia, _medico, _medica, _benda, _genio, _crollo, _barile, _vetri, _carta, _carta_tattica, _riaccendi, _attorno, _arma, _zaino, _aggira, _casse]

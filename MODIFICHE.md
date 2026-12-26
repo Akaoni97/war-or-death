@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 16:48 - Scegli dove guarda chi si muove (v0.120)
+- **Chi**: Luca (richiesta) + Claude (gesto e disegno, lasciati a lui)
+- **Cosa e cambiato**: tenendo premuto su una casella raggiungibile e trascinando si sceglie uno dei quattro lati; l'operatore arriva e guarda di la, gratis. Sagoma, frecce e caselle che vedra si accendono sulla mappa. Clic semplice come prima. Vale in tutte le modalita e online. Il computer si gira verso il nemico piu vicino visto o ricordato dalla sua squadra; gli zombie no. Chi viene fermato per strada resta girato verso la strada
+- **File/aree**: nuovi `partita/partita_mira.gd`, `effetti/{ventaglio.gd,ventaglio.gdshader,sagoma.gdshader}`, `carte/cpu_verso.gd`, `tests/prova_mira.gd`; agganci in `partita/{camera,partita_telecamera}.gd`, `carte/{battaglia_tattica,cpu_tattica,cpu_superstite}.gd`, `online/rete.gd` (protocollo 20), `interfaccia/{menu,lingua_en}.gd`
+- **Test**: tutte le prove (118 su 118) prima dell'ultima unione, dopo l'unione le 8 che toccano queste parti e `prova_comandi` con la finestra vera; schermate guardate su Magazzino e Supermercato
+- **Da provare**: la mano col mouse vero, e una partita online fra due computer
+- **Note/rischi**: partendo da una casella raggiungibile il tasto sinistro non sposta piu la mappa (WASD e tasto centrale si)
+
 ### 2026-12-26 16:45 - Caselle di movimento a scelta e interfaccia dell'Estrazione (v0.119)
 - **Chi**: Nicholas + Claude (interfaccia dell'Estrazione approvata da Luca)
 - **Richiesta**: a Nicholas le caselle blu del movimento non piacciono: vuole piu scelte, e chi preferisce quelle di prima le tiene.

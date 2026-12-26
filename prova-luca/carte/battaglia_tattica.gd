@@ -14,8 +14,10 @@ extends BattagliaCarte
 ##   {type = "quadro", unit, to}         accanto a un quadro elettrico: spegne o riaccende la sua zona (vedi Quadri)
 ##   {type = "knife", unit, target}      nemico attaccato: una coltellata per turno, anche dopo lo sparo (vedi Coltello)
 ##   {type = "react", unit, modo}        si prepara a essere preso di mira: risponde al fuoco o si butta al riparo (vedi Reazione)
+##   {type = "move", unit, to, verso}    verso (facoltativo, uno dei quattro lati): da che parte guarda quando arriva. Gratis
 ##   {type = "look", unit}               si guarda attorno: vede in tutte le direzioni (vedi Vista)
 ## Eventi nuovi:
+##   volta {unit, verso}   arrivato, si gira dove gli e stato detto
 ##   look {unit}   medica {unit, target, amount}   quadro {unit, to, quale, acceso}   knife {unit, target, damage, absorbed, spalle}
 ##   trap {unit, to, tipo, celle, damage, absorbed}   found {cells}   disarm {unit, to}   guard {unit}
 ##   suppress {unit, targets}   barrel {unit, to, hit}   boom {to}   force {unit, to}   broken {to}
@@ -60,8 +62,10 @@ func accorcia() -> void:
 
 
 func apply(a: Dictionary) -> Array[Dictionary]:
+	if a.get("type") == "move" and a.has("verso") and not (a.verso is Vector2i and a.verso in Board.DIRS): return []
 	var ev := _applica(a)
 	Allarme.ascolta(self, ev)
+	if a.get("type") == "move" and a.has("verso") and not ev.is_empty(): _volta(a, ev)
 	if ev.is_empty() or is_over or a.get("type") in ["move", "look", "react", "ordine", "end_turn"]: return ev
 	# chi fa qualcosa si gira verso quello che fa
 	var u := get_unit(a.unit) as UnitaCarte; var t: Variant = a.get("to"); var chi: Variant = a.get("target")
@@ -105,6 +109,13 @@ func vede(unit: Unit, cell: Vector2i) -> bool:
 func _gira(u: UnitaCarte, c: Vector2i) -> bool:
 	if not Vista.ATTIVA or u.verso == Vector2i.ZERO or c == u.cell or not u.is_alive() or c - u.cell == u.verso: return false
 	u.verso = c - u.cell; return true
+
+
+## Finito il movimento guarda dove gli e stato detto. Chi e stato fermato per strada resta girato verso cio che lo ha fermato.
+func _volta(a: Dictionary, ev: Array[Dictionary]) -> void:
+	var u := get_unit(a.unit) as UnitaCarte
+	if is_over or u == null or u.cell != a.to or not _gira(u, u.cell + a.verso): return
+	ev.append({type = "volta", unit = u.id, verso = a.verso, seen_by = _chi_vede(u)}); ev.append_array(_refresh_sight())
 
 
 func puo_guardarsi(u: UnitaCarte) -> bool:
