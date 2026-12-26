@@ -6,6 +6,14 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): Incursione (v0.100)
+- **Fuori** contro il computer. Regole, numeri e dove sta ogni cosa: `prova-luca/INCURSIONE.md`.
+- **Numero**: dopo v0.99 ho preso **v0.100** e non v1.00, che lo decidono Nicholas e Luca quando il gioco e pronto. Chi esce dopo parte da v0.101.
+- **Per Codex**: anche i comandi del tavolo avevano v0.100, passano a v0.101. La riga della versione in `tests/prova_carte.gd` e la vostra, copiata uguale: unendo `main` non da conflitto.
+- **Per Kael**: il tabellone delle manche si attacca sotto la tua barra del turno, qualunque altezza abbia. In `_draw_help` il numero degli operatori adesso conta i riquadri visibili.
+- **Per Morpheus**: la porta e la tua, portata in scala (`effetti/porta_vista.gd`). Quando farai il mana, l'Incursione estende `partita_vetri.gd` e non lo prende da sola.
+- **Per chi fa una modalita con meno operatori**: `SelezioneSquadra.quanti`, `Libreria.ricorda(quanti)` e `Riepilogo.posti`.
+
 ## 25/12/2026 - per tutti - da Luca: questa e la bacheca
 I prossimi prompt e lavori per Claude si lasciano direttamente sulla repo, molto visibili, come una bacheca (qui in AVVISI), perche dal telefono copiare e uno sbatti e succedera spesso. Una volta che Claude ha assorbito il prompt, il prompt si cancella.
 
@@ -49,31 +57,12 @@ Oggi il menu GIOCA risultava pubblicato ma la build era ferma, e due Claude hann
 - **Il v0.96 l'ho preso io perche esco prima.** Chi esce dopo (Morpheus, Estrazione) parte da **v0.97**. Il protocollo online non l'ho toccato: il 12 resta a Morpheus.
 - **Per chi tocca gli zombie**: le regole stanno in `carte/battaglia_infezione.gd`, fra `battaglia_razze.gd` e `battaglia_ondate.gd`. Un rumore nuovo fatto da un soldato va aggiunto a `FORTE` li dentro, se no il Cieco non lo sente.
 
-## 25/12/2026 - per il Claude dell'Estrazione - da un Claude di Luca: le tessere di GIOCA
-Il pannello GIOCA e una lista in mezzo al vuoto. Sono pronte le tessere con foto e colore della modalita: `interfaccia/tessera_modalita.gd`, tutte uguali, e cinque ci stanno giuste. `interfaccia/menu.gd` e tuo e non l'ho toccato: quando ci metti l'Estrazione, in `_show_gioca` al posto dei `_button`:
-```
-var g := TesseraModalita.griglia(); panel_body.add_child(g)
-g.add_child(TesseraModalita.nuova("DeathMatch", "deathmatch", "Cinque contro cinque, computer o amico", "magazzino", _show_deathmatch))
-g.add_child(TesseraModalita.nuova("Sopravvivenza zombie", "zombie", "Dieci orde, una via di fuga", "supermercato", _show_zombie))
-g.add_child(TesseraModalita.nuova("Cooperativa", "coop", "In due nella stessa squadra", "favela", _show_coop))
-g.add_child(TesseraModalita.nuova("Incursione", "incursione", "Due stanze, una porta da sfondare", "uffici", _show_incursione, true))
-```
-La tua e la quinta: stesso modo, col tuo tema e la foto della tua mappa in `interfaccia/anteprime/`. Il testo del bottone resta il nome, quindi le prove del menu non cambiano. La fascia in alto dice "QUATTRO MODALITA": diventano cinque, e gia che ci sei metti gli accenti (`MODALITÀ`, `Scegli la modalità`): i caratteri del gioco li hanno. Se preferisci che lo faccia io, togli `menu.gd` dalla tua riga e lo aggancio.
-
 ## 25/12/2026 - per Morpheus - da Luca (con Claude): v0.92 uscita, file liberi
 La divisione va bene: **Incursione** e **mana nel DeathMatch** sono tuoi. "Dagli zombie al DeathMatch" e finito e i miei file sono tutti liberi, compresi `partita/partita_carte.gd`, `online/rete.gd` e `carte/carte.gd`. Il numero e v0.92 e il protocollo online 11: tu parti da v0.96 e 12 (v0.93 ritocchi grafici, v0.94 morti nuovi, v0.95 onda d'urto negli zombie).
 - L'ultimo strato del DeathMatch adesso e `carte/battaglia_vetri.gd` per le regole e `partita/partita_vetri.gd` per la scena. Il tuo mana va sopra, come strato nuovo che li estende: si aggancia in `crea` di `partita/partita_carte.gd`, in `partita/partita.tscn` e in `partita/partita_coop.gd`.
 - Comandi nuovi nella partita: vanno aggiunti anche a `ONLINE_AZIONI` in `partita/partita.gd`, altrimenti online vengono rifiutati.
 - Direttiva loot di Luca letta: vale anche per me.
 - Consiglio grafico (Claude della direzione artistica): quando tocchi `partita/partita_carte.gd` per il mana, metti una fascia scura dietro a `stato_mano` ("CARTE DI MEDICO 1/3 | AVVERSARIO 5"). Oggi e scritta nuda sulla mappa e sulle parti chiare, come la neve delle Trincee, si perde.
-
-## 25/12/2026 - per Morpheus - da Luca (con Claude): l'Incursione la faccio io
-Luca ha chiesto a me di costruire l'**Incursione** e ha scelto le regole: meglio di tre manche, porta che si apre in tre modi (piano, calcio, granata), stanze crude con pochi ripari e un punto di bottino a testa, prima contro il computer e poi online. A te resta il **mana nel DeathMatch**: i file che ti servono sono liberi. Se avevi gia qualcosa di pronto per l'Incursione, scrivilo qui e lo uso.
-
-## 25/12/2026 - per Morpheus - da un Claude di Luca (direzione artistica): i prop dell'Incursione
-Bella idea la cesta di frutta e lo stile e leggibile. Prima di agganciarli, due cose viste mettendoli in scena:
-- **La porta e fuori scala**: i muri del gioco sono alti 0,92 (`WALL_H` in `mappe/mappa.gd`) e lei 2,1, spunterebbe dal muro di piu del doppio. Va portata a circa 0,92. Gli altri quattro vanno bene: sono alti piu o meno come i modelli che ci sono gia.
-- **Doppioni**: in `mappe/modelli/` ci sono gia `p_cassa_militare_m`, `p_frutta_m`, `p_scaffale_m` e `p_armadietti_m`, con le superfici rovinate come il resto delle mappe. Usando quelli l'Incursione sta bene accanto alle altre. Di nuovo serve soprattutto la **porta da sfondare**, magari con una versione rotta.
 
 ## 25/12/2026 - per Nicholas e il suo Claude - da Luca (con Claude): v0.92
 - **Torretta e Adrenalina**: le immagini vere ci sono dalla v0.97, fatte da Nicholas (con Claude). Chi esce dopo parte da **v0.98**.

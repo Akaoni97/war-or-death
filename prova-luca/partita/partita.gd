@@ -924,7 +924,7 @@ func _draw_help() -> void:
 	Stile.fascia(help, Rect2(0, 0, 118, 20), Stile.AMBRA, 8.0, Color(0.07, 0.075, 0.05, 0.94), false)
 	Stile.centro(help, Stile.TITOLI, "CONTROLLI", Vector2(59, 15), 12, Stile.CHIARO, 3)
 	var y := 24.0
-	for r in [["CLICK", "scegli, muovi, spara"], ["1-%d" % Battle.IN_SQUADRA, "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
+	for r in [["CLICK", "scegli, muovi, spara"], ["1-%d" % cards.filter(func(c: Control) -> bool: return c.visible).size(), "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
 		var w := Stile.largo(Stile.PIANO, r[0], 11) + 14
 		help.draw_polygon(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17)]), PackedColorArray([Color(0.10, 0.11, 0.08, 0.92), Color(0.08, 0.09, 0.07, 0.92), Color(0.04, 0.045, 0.035, 0.92), Color(0.05, 0.055, 0.04, 0.92)]))
 		help.draw_polyline(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17), Vector2(0, y)]), Color(Stile.OTTONE, 0.55), 1.0, true)

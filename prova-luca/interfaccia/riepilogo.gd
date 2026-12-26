@@ -7,6 +7,7 @@ const MISURA := Vector2(1440, 548)
 const CARTA := Vector2(300, 424)
 const PREMI := [["danni", "PIÙ DANNI", "danni fatti"], ["mira", "MIRA MIGLIORE", ""], ["ripari", "DEMOLITORE", "ripari distrutti"], ["rialzati", "SALVAVITA", "compagni rialzati"]]
 const X := 336.0             # dove comincia la parte destra
+var posti := Battle.IN_SQUADRA   # quanti per squadra nella fila in basso: nell'Incursione sono quattro
 var _t := -0.2
 var _suonati := 0
 var _schede: Array = []
@@ -148,7 +149,7 @@ func _stella(p: Vector2, r: float, a: float) -> void:
 
 ## Chi e rimasto in piedi.
 func _squadre() -> void:
-	var n := Battle.IN_SQUADRA; var salto := 28.0; var passo := (MISURA.x - X - salto + 6.0) / (n * 2); var m := Vector2(minf(91.0, passo - 6.0), 0); m.y = m.x * 128.6 / 91.0
+	var n := posti; var salto := 28.0; var passo := (MISURA.x - X - salto + 6.0) / (n * 2); var m := Vector2(minf(91.0, passo - 6.0), 0); m.y = m.x * 128.6 / 91.0
 	for i in n * 2:
 		var su := _su(2.3 + (i % n) * 0.06, 0.25)
 		if su <= 0: continue
