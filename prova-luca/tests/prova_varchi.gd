@@ -109,6 +109,10 @@ func _computer() -> void:
 	ok("senza farsi male", f.hp == f.max_hp and not b.board.has_wall(QUA, LA))
 	b = campo(Vector2i(3, 5)); b.apply({type = "c4", unit = 0, to = LA}); s(b, 0).cell = Vector2i(12, 0); b.apply({type = "end_turn"});
 	cpu = CpuTelecamera.new(1, [Vector2i(0, 4)] as Array[Vector2i]); var a := cpu.choose(b); ok("e stacca quella che vede: %s" % a, a.type == "disarm" and not b.apply(a).is_empty() and b.c4_poste.is_empty())
+	# un nemico ricordato dietro il muro: ci va e la attacca proprio li
+	b = campo(); f = s(b, 5); s(b, 0).role = Unit.Role.ASSAULT; f.role = Unit.Role.BREACHER; f.cell = LA + Vector2i(2, LA.y - QUA.y); f.ap = 2; s(b, 0).cell = QUA; b._refresh_sight(); b.apply({type = "end_turn"})
+	cpu = CpuTelecamera.new(1, [Vector2i(0, 4)] as Array[Vector2i]); cpu._last_seen[0] = QUA; var va := CpuVarchi.idea(cpu, b); b.apply(va); var poi := CpuVarchi.idea(cpu, b)
+	ok("cerca il muro dietro cui sa che c'e un nemico: %s, %s" % [va, poi], va.get("type") == "move" and va.to == LA and poi.get("type") == "c4" and poi.to == QUA)
 
 
 ## Ogni mappa ha muri da sfondare, e ognuno porta da qualche parte.

@@ -29,7 +29,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **File/aree**: nuovi `carte/{cariche,legno,battaglia_varchi,cpu_varchi}.gd`, `partita/partita_varchi.gd`, `effetti/varchi_vista.gd`, `tests/prova_{varchi,legno,varchi_scena}.gd`, modello, ritratti e icone; agganci in `operatori/{unit,libreria,arma_addosso}.gd`, `interfaccia/{selezione_squadra,menu,lingua_en}.gd`, `carte/{armeria,arsenale,mana,tavola_carte,tavola_zombie}.gd`, `effetti/{danni,rottami,sangue}.gd`, `partita/{partita_tattica,partita_carriera,partita_zombie}.gd`, `online/rete.gd` (protocollo 23)
 - **Test**: @@TEST@@
 - **Da provare**: se 2 cariche e 3 danni sono giusti, se il computer apre muri al momento buono, e l'online fra due PC veri (NOT VERIFIED)
-- **Note/rischi**: numeri non scelti da Luca in `SOSPESI.md` 50. Nella Citta distrutta non c'e legno da spaccare
+- **Note/rischi**: sulle mappe di oggi un varco accorcia la strada di pochi passi, quindi il computer mina per colpire chi sta dietro il muro o per aprirsi una linea di tiro: 160 partite computer contro computer col Guastatore al posto dell'Assalto, 87 vinte. Numeri non scelti da Luca in `SOSPESI.md` 50. Nella Citta distrutta non c'e legno da spaccare
 
 ### 2026-12-26 17:40 - Creare la stanza online non si ferma piu (v0.122)
 - **Chi**: Nicholas + Claude
