@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.124 - 26/12/2026 - Audio cinema
+
+- **Interfaccia radio militare**: hover, clic, conferma fine turno, vittoria e sconfitta suonano come una radio da campo, non piu suoni generici.
+- **Corpi veri**: impatti sul corpo, cadute, urto contro le coperture, equipaggiamento e respiro in movimento, scivolata sui detriti.
+- **Esplosioni da cinema**: quando scoppia una granata la musica si abbassa un attimo e risale.
+
 ## v0.123 - 26/12/2026 - I muri si scavano
 
 - **Muri**: i colpi scheggiano l'intonaco; al terzo nello stesso punto, o con una granata, si apre un buco vero, con mattoni, ferri e macerie a terra. Non ci si passa e non ci si spara attraverso: **copertura e regole non cambiano**.

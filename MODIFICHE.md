@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 17:45 - Audio cinema pacchetto A (v0.124)
+- **Chi**: Nicholas + Kael
+- **Cosa cambia**: UI radio militare (hover/clic/conferma/vittoria/sconfitta), impatti corpo e cadute nuovi, urto copertura, equipaggiamento/respiro in movimento, scivolata detriti, sidechain musica su granata. I nomi vecchi suonano i campioni nuovi via alias in `audio_gioco.gd`: nessun chiamante toccato, `armi.gd`/`musica.gd` intatti.
+- **File**: `prova-luca/audio/audio_gioco.gd`, 15 campioni nuovi in `prova-luca/audio/effetti/`, `tests/prova_audio.gd`, crediti/versioni.
+- **Test**: prova_audio OK (79 campioni, alias, sidechain abbassa e risale). Ascolto/mix MANUAL TEST REQUIRED sul PC di Nicholas.
+- **Note**: campioni come file .ogg, non base64 negli script (regola AGENTS.md).
+
 ### 2026-12-26 17:40 - I muri si scavano, i mobili cedono (v0.123)
 - **Chi**: Nicholas + Codex (sistema BE-007), integrato e corretto da Claude
 - **Cosa cambia**: buchi veri nei muri pieni standard (mattoni, ferri, macerie), mobili che si rompono per pezzi, mezzi ammaccati, scintille, acqua, vetri e polvere. Anche l'Incursione adesso conserva i danni. Solo aspetto: copertura, passaggi, tiri, computer e online sono come prima; ogni PC disegna i suoi.
