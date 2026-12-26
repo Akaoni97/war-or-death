@@ -92,7 +92,7 @@ func _barile() -> void:
 	b = seme(cose, bucato); b._tav().fuoco[Vector2i(13, 10)] = 4; ev = fine(b); ok("si accende anche da una fiamma accanto", di(ev, "vampa").size() == 1 and di(ev, "boom").size() == 1)
 	b = seme(cose, bucato); ev = b._esplode(Vector2i(11, 7)); b._elementi(ev); ok("e da uno scoppio li vicino no, se non la tocca", di(ev, "vampa").is_empty())
 	ev = b._esplode(Vector2i(11, 8)); b._elementi(ev); ok("se la tocca si", di(ev, "vampa").size() == 1)
-	b = seme(cose, bucato); un(b, 1).cell = Vector2i(15, 5); un(b, 1).mira = true; ev = []
+	b = seme(cose, bucato); un(b, 1).cell = Vector2i(15, 5); un(b, 1).mira = 100; ev = []
 	for sd in 40: b._rng.seed = sd; un(b, 1).ap = 2; un(b, 1).has_shot = false; ev = b.apply({type = "barrel", unit = 1, to = k}); if ev[0].hit: break
 	ok("FAI SALTARE su un barile bucato accende anche la scia", di(ev, "boom").size() == 1 and di(ev, "vampa").size() == 1)
 	b = campo(cose, func(t: TavolaCarte) -> void: t.add_wall(Vector2i(13, 9), Vector2i(12, 9))); ok("la benzina non passa i muri", Array(b.bucabile(un(b, 0), k)).size() <= 2)

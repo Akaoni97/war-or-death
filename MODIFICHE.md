@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 22:30 - Undici carte nuove e casse coi simboli (v0.135)
+- **Chi**: Claude, per Luca (idee, +15 e +30 di mira, cure da 1, 2 e 3; scaletta dei contenuti approvata da lui).
+- **Cosa**: Mira stabile somma 15 punti invece di portare a 95 fisso, e si puo passare 100. Carte nuove: Occhio di falco, Colpo pesante, Canna lunga, Silenziatore (nei mazzi), Antidolorifici, Kit chirurgico, Casco balistico, Scarponi, Razione, Bibita, Nastro e attrezzi (solo nelle casse). Sopra le casse c'e il simbolo di quello che c'e dentro, il nome solo col puntatore sopra. Negli zombie il contenuto segue il simbolo; prima la frutta dava kit medici piu spesso dei farmaci.
+- **File**: nuovi `carte/{battaglia_potenziata,potenziamenti,icone_bottino}.gd`, `strumenti/carte_stilizzate.py`, `tests/prova_potenziamenti.gd`; tabelle in `carte/bottino.gd` e `Zombie.MISTO`. `CARTE.md`, prima sezione nuova.
+- **Sistemato intanto**: in inglese il testo delle carte andava a capo prima di essere tradotto e restava in italiano.
+- **Test**: tutte le prove, schermate di carte, DeathMatch, Supermercato e Presidio zombie. Online provato solo con le prove automatiche.
+- **Note**: protocollo online **28**. Numeri in prova, voce 55 di `SOSPESI.md`. Le sei icone nell'Estrazione vanno ancora messe.
+
 ### 2026-12-26 21:27 - Tre pacchetti di Codex: assestamenti, esplosioni, Magazzino (v0.134)
 - **Chi**: Nicholas + Codex (BE-013R, BE-015, BE-016), integrati e corretti da Claude.
 - **Cosa**: code sonore dopo i cedimenti (`audio/assestamenti.gd`), onda di polvere che si ferma ai muri (`effetti/pressione.gd`) col boato aperto o chiuso (`audio/boato.gd`), materiali del solo Magazzino (`mappe/magazzino.gdshaderinc`, accesi da `deposito`). Regole, ripari e numeri invariati.

@@ -26,7 +26,7 @@ func _run() -> void:
 	for p in g.pieces: p.cell = b.units[p.unit_id].cell; p.position = Mappa.at(p.cell); p.rest(g.map.board)
 	g._show_side(true); g._select(1); g.rig.look(Vector3(10, 0, 8)); g.rig.dist = 20; for i in 60: await process_frame
 	await click(ctr(g.mano[0])); await calm(); ok("mira giocata col click", b.units[1].mira and b.units[1].mano.size() == 2)
-	await move(cell(b.units[6].cell)); ok("anteprima: " + g.info.text, "95%" in g.info.text); await snap("mira")
+	await move(cell(b.units[6].cell)); ok("anteprima: " + g.info.text, "85%" in g.info.text); await snap("mira")
 	g._select(3); await click(ctr(g.mano[0])); ok("granata aspetta il bersaglio", g.in_uso == 0); await move(cell(Vector2i(11, 7))); await snap("granata")
 	await click(ctr(g.mano[0])); ok("secondo click annulla", g.in_uso < 0 and b.units[3].mano.size() == 2)
 	await click(ctr(g.mano[0])); await click(cell(Vector2i(11, 7))); await calm(); ok("granata lanciata col click", b.units[3].mano.size() == 1 and b.units[6].hp == 4 and uguali())

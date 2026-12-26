@@ -1,6 +1,12 @@
 class_name Bottino
 ## Cosa si trova e dove, nella SOPRAVVIVENZA ZOMBIE (idea di Luca, 25/12/2026): il posto dice cosa c'e dentro.
-## Farmaci nello scaffale con la croce verde, armi da fuoco solo nelle casse militari, ferri nei furgoni e tra gli attrezzi. I pesi degli altri posti sono in Zombie.POSTI.
+## Sei simboli (richiesta di Luca, 26/12/2026), gli stessi del DeathMatch:
+##   ARMERIA    casse militari     un'arma, oppure un bel po' di colpi. A volte anche una carta da tiro
+##   INFERMERIA farmaci            bende, disinfettante, stecche e tre cure: +1, +2, +3
+##   VESTIARIO  armadietti         sempre un giubbotto, meta delle volte anche un altro pezzo
+##   CIBO       frutta e frighi    da mangiare e da bere, mai medicine
+##   ATTREZZI   veicoli            ferri, nastro, stecche, colpi, silenziatori
+##   MISTO      tutto il resto     un po' di tutto e a sorpresa: i pesi, uguali per tutti, sono in Zombie.MISTO
 ## Le regole sono in battaglia_bottino.gd. Tutti i numeri sono qui.
 
 const MILITARE := "militare"
@@ -13,6 +19,8 @@ const SICURI := [MILITARE, FARMACIA, VESTIARIO, CAPO]   # qui dentro c'e sempre 
 ## Mappa nuova: una voce qui, in proporzione al posto. In una mappa arida: poche righe, o nessuna. Chi e qui vince su Zombie.DOVE.
 const FISSI := {"Supermercato": {Vector2i(9, 1): MILITARE, Vector2i(14, 16): MILITARE, Vector2i(8, 15): VESTIARIO, Vector2i(15, 2): VESTIARIO, Vector2i(5, 0): CAPO},
 	"Presidio": {Vector2i(25, 4): MILITARE, Vector2i(20, 12): MILITARE, Vector2i(0, 5): VESTIARIO, Vector2i(26, 15): VESTIARIO, Vector2i(0, 2): CAPO}}
+const GENERI := {FARMACIA: Punti.INFERMERIA, MILITARE: Punti.ARMERIA, VESTIARIO: Punti.VESTIARIO, "cibo": Punti.CIBO, "veicolo": Punti.ATTREZZI,
+	"cassa": Punti.MISTO, "ufficio": Punti.MISTO, "registratore": Punti.MISTO, "scaffale": Punti.MISTO, "carrelli": Punti.MISTO, CAPO: Punti.MISTO}   # posto -> simbolo. Mappa nuova con un posto nuovo: una voce qui
 const NOMI := {VESTIARIO: "ARMADIETTI", CAPO: "SCRIVANIA DEL CAPO"}   # gli altri: Zombie.POSTI
 
 # --- casse militari: basse e lunghe, ogni notte in posti diversi
@@ -25,9 +33,20 @@ const GRADO := 2               # quante orde "avanti" e l'arma che c'e dentro (O
 const ARMI := 2                # armi trovate che ognuno porta, oltre alla pistola
 const CAMBIO := 1              # azioni per cambiare quella in mano (Luca: "ti costa un turno")
 
-## Lo scaffale dei farmaci: sempre qualcosa. Pesi: benda, disinfettante, stecca, kit medico.
-const FARMACI := {benda = 40, disinfettante = 27, stecca = 18, kit = 15}
-const FARMACI_QUANTI := {benda = 2, disinfettante = 1, stecca = 1, kit = 1}
+# --- cosa c'e dentro, su cento. Le voci in CARTE_DI sono carte. Numeri IN PROVA (SOSPESI.md 55)
+const CARTE_DI := {pastiglie = Carte.Id.PASTIGLIE, kit = Carte.Id.KIT, chirurgico = Carte.Id.CHIRURGICO, razione = Carte.Id.RAZIONE, bibita = Carte.Id.BIBITA, nastro = Carte.Id.NASTRO, silenziatore = Carte.Id.SILENZIATORE}
+## Lo scaffale dei farmaci: sempre qualcosa.
+const FARMACI := {benda = 26, disinfettante = 18, stecca = 12, pastiglie = 18, kit = 19, chirurgico = 7}
+const FARMACI_QUANTI := {benda = 2, disinfettante = 1, stecca = 1}
+const CIBO := {razione = 55, bibita = 27, niente = 18}
+const ATTREZZI := {ferro = 32, nastro = 20, colpi = 18, stecca = 14, silenziatore = 12, niente = 4}
+## Casse militari: chi non ha ancora un'arma trovata la trova sempre.
+const SOLO_COLPI := 40
+const MUNIZIONI := 6           # il bel po' di colpi
+const TIRO := 30               # quante volte c'e anche una di queste carte
+const DA_TIRO: Array[int] = [Carte.Id.MIRA, Carte.Id.MIRA_FINE, Carte.Id.COLPO_FORTE, Carte.Id.CANNA_LUNGA]
+## Armadietti: quante volte c'e un pezzo oltre al giubbotto.
+const ALTRO_PEZZO := 50
 
 
 ## Dove si fruga in quella mappa, oltre alle casse di legno.
@@ -37,8 +56,8 @@ static func dove(m: Mappa) -> Dictionary: var out: Dictionary = Zombie.DOVE.get(
 static func nome(posto: String) -> String: return NOMI[posto] if NOMI.has(posto) else Zombie.POSTI[posto].nome
 
 
-static func farmaco(dado: int) -> String:
-	for k: String in FARMACI:
-		dado -= FARMACI[k]
+static func pesca(roba: Dictionary, dado: int) -> String:
+	for k: String in roba:
+		dado -= roba[k]
 		if dado <= 0: return k
-	return "benda"
+	return roba.keys()[0]

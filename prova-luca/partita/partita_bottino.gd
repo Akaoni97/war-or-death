@@ -2,7 +2,6 @@ extends "res://partita/partita_ondate.gd"
 ## Il bottino con un senso nella SOPRAVVIVENZA ZOMBIE (Luca, 25/12/2026), la schermata: casse militari, scaffale dei farmaci, equipaggiamento delle armi a sinistra.
 ## Regole: BattagliaBottino, numeri: Bottino. La cassa: CassaMilitare. Il riquadro: ArmiZombie.
 
-const SIMBOLI := {Bottino.FARMACIA: Punti.INFERMERIA, Bottino.MILITARE: Punti.ARMERIA, Bottino.VESTIARIO: Punti.VESTIARIO}   # gli stessi del DeathMatch
 var rastrelliera := ArmiZombie.new()
 
 
@@ -86,13 +85,13 @@ func _spiega_arma(posto_: int) -> void:
 
 func _refresh() -> void:
 	super(); if _bo() == null: return
-	for c in segni: if SIMBOLI.has(_bo().posti.get(c, "")): segni[c].material_override = PuntiVista.anello(SIMBOLI[_bo().posti[c]])
+	for c in segni: if Bottino.GENERI.has(_bo().posti.get(c, "")): segni[c].material_override = PuntiVista.anello(Bottino.GENERI[_bo().posti[c]])
 	rastrelliera.mostra(_bo(), selected if selected >= 0 and selected < Battle.IN_SQUADRA else -1); rastrelliera.visible = rastrelliera.visible and (zaino.visible or vestito != null and not cover.visible)
 
 
-## Da lontano si capisce gia cosa vale la strada: croce verde i farmaci, un caricatore le casse militari.
+## Da lontano si capisce gia cosa vale la strada: ogni posto ha il simbolo di quello che c'e dentro (Bottino.GENERI).
 func _segno_posto(tipo: String, s: Vector2) -> void:
-	if SIMBOLI.has(tipo): _simbolo(SIMBOLI[tipo], s)
+	if Bottino.GENERI.has(tipo): _simbolo(Bottino.GENERI[tipo], s)
 	else: super(tipo, s)
 
 
@@ -104,12 +103,16 @@ func _simbolo(genere: String, s: Vector2) -> void:
 
 func _indizio(posto_: String) -> String:
 	match posto_:
-		Bottino.MILITARE: return "c'è un'arma, adatta a chi la apre"
-		Bottino.FARMACIA: return "bende, disinfettante, stecche o un kit medico. Mai vuoto"
-		Bottino.VESTIARIO: return "sempre un giubbotto antiproiettile: para i morsi"
+		Bottino.MILITARE: return "un'arma adatta a chi la apre, oppure un bel po' di colpi"
+		Bottino.FARMACIA: return "bende, disinfettante, stecche, antidolorifici o un kit. Mai vuoto"
+		Bottino.VESTIARIO: return "sempre un giubbotto antiproiettile, a volte anche altro da mettersi"
 		Bottino.CAPO: return "un cassetto è chiuso a chiave. Chissà perché"
+	match Bottino.GENERI.get(posto_, ""):
+		Punti.CIBO: return "da mangiare e da bere: +1 vita, o due caselle in più"
+		Punti.ATTREZZI: return "ferri, nastro, stecche, colpi, a volte un silenziatore"
+		Punti.MISTO: return "un po' di tutto, a sorpresa"
 	return super(posto_)
 
 
 func _v_colpi() -> Array: return ["colpo", "ARMI", "N", "Partite con la pistola, che non finisce mai i colpi. Le altre stanno nelle casse militari, basse e verdi. Imbracciarle costa %s." % _costo(), OTTONE]
-func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Croce verde: farmaci. Furgoni: ferri. Casse di legno: colpi. Banchi: cibo. Armadietti: giubbotti. Due casse militari non cambiano mai posto.", VERDE]
+func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Il simbolo dice cosa c'è: croce i farmaci, proiettili le armi, gilet i giubbotti, mela il cibo, chiave gli attrezzi, cassa un po' di tutto.", VERDE]

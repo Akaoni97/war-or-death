@@ -18,7 +18,7 @@ func campo(posti := {}, tav: TavolaCarte = null, sd := 7) -> BattagliaTattica:
 	for u: UnitaCarte in b.units: u.mano.clear(); u.verso = Vector2i.ZERO; u.scudo = 0
 	b._refresh_sight(); return b
 func un(b: BattagliaTattica, i: int) -> UnitaCarte: return b.units[i] as UnitaCarte
-func spara(b: BattagliaTattica, da: int, a: int) -> Array[Dictionary]: un(b, da).mira = true; return b.apply({type = "shoot", unit = da, target = a})
+func spara(b: BattagliaTattica, da: int, a: int) -> Array[Dictionary]: un(b, da).mira = 100; return b.apply({type = "shoot", unit = da, target = a})
 func passati(ev: Array[Dictionary]) -> Array: return ev.filter(func(e: Dictionary) -> bool: return e.get("trapassa", false))
 func ruolo(r: Unit.Role) -> int: return Battle.SQUAD.find(r)
 ## Primo semino con cui il colpo va a segno: cosi la prova non dipende dalla fortuna.

@@ -60,7 +60,7 @@ func _tiro(b: Battle, u: Unit, f: Unit) -> Dictionary: return (b as BattagliaCar
 
 func _shot(danno: int, f: Unit, mira := Battle.HIT_CHANCE) -> float:
 	var x := f as UnitaCarte
-	return mira / 100.0 * (danno + (3.0 if danno >= x.hp + x.scudo else 0.0)) + (x.max_hp - x.hp) * 0.15
+	return mini(mira, 100) / 100.0 * (danno + (3.0 if danno >= x.hp + x.scudo else 0.0)) + (x.max_hp - x.hp) * 0.15
 
 
 func _carta(b: BattagliaCarte) -> Dictionary:
@@ -74,7 +74,6 @@ func _carta(b: BattagliaCarte) -> Dictionary:
 			var minacciato := nemici.any(func(f: Unit) -> bool: return b.board.has_line_of_sight(u.cell, f.cell))
 			var dove := Vector2i(-1, -1)
 			match id:
-				Carte.Id.MIRA: if u.ap >= 2 and not tiri.is_empty(): dove = u.cell
 				Carte.Id.PERFORANTE: if u.ap >= 2 and not tiri.is_empty() and tiri.all(func(p: Dictionary) -> bool: return p.damage < u.imbracciata().danno): dove = u.cell
 				Carte.Id.SCATTO: if nemici.is_empty() and u.ap >= 2: dove = u.cell
 				Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: if minacciato and u.has_shot: dove = u.cell
@@ -88,5 +87,6 @@ func _carta(b: BattagliaCarte) -> Dictionary:
 						for f: UnitaCarte in nemici: if f.cell in zona: punti += 5 if f.hp + f.scudo <= Carte.GRANATA_DANNO else 2
 						for x in b.living(team): if x.cell in zona: punti -= 4
 						if punti > maxi(migliore, 2): migliore = punti; dove = c
+			if id == Carte.Id.MIRA or id >= Carte.Id.MIRA_FINE: dove = Potenziamenti.dove(b as BattagliaPotenziata, u, id, tiri, nemici)
 			if dove in ok: return {type = "card", unit = u.id, card = pos, to = dove}
 	return {}

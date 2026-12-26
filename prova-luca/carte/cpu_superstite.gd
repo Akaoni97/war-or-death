@@ -121,6 +121,9 @@ func _potere(b: BattagliaMana, u: UnitaCarte) -> Dictionary:
 func _carta(b: BattagliaZombie, u: UnitaCarte, i: int) -> Dictionary:
 	var id: int = u.mano[i]
 	if id in [Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO] and u.cell in b.bersagli(u, id): return {type = "card", unit = u.id, card = i, to = u.cell}
+	if id == Carte.Id.MIRA or id >= Carte.Id.MIRA_FINE:
+		var visti := b.visible_enemies(team); var tiri := visti.map(func(f: Unit) -> Dictionary: return b.tiro_noto(u, f)).filter(func(p: Dictionary) -> bool: return not p.is_empty())
+		var dove := Potenziamenti.dove(b, u, id, tiri, visti); return {type = "card", unit = u.id, card = i, to = dove} if dove.x >= 0 else {}
 	if id not in [Carte.Id.GRANATA, Carte.Id.MOLOTOV]: return {}
 	var meglio := {}; var quanti := 2
 	for c in b.bersagli(u, id):
