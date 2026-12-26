@@ -12,9 +12,9 @@ func _run() -> void:
 			manche += 1; giro = -1; g.cartello.visible = false; g.cartello.avanti.emit(); await process_frame; continue
 		visti[g.battle.living(0).size()] = true
 		if g.battle.round_number != giro: giro = g.battle.round_number
-		elif g.tocca == ultimo and not g.liberi(1 - ultimo).is_empty(): storti.append("due volte %d al round %d" % [ultimo, giro])
+		elif ultimo in [0, 1] and g.tocca != ultimo and not g.liberi(ultimo).is_empty(): storti.append("%d interrotto al round %d" % [ultimo, giro])
 		ultimo = g.tocca; if ultimo == 2: storti.append("in quattro il computer non comanda nessuno")
 		await un_turno()
 	print("manche %d, vinte %s, nulle %d, turni %s, mosse %d, storti %s" % [manche, g.vinte, g.nulle, turni, mosse, storti.slice(0, 5)])
-	ok("i turni si alternano, due e due", storti.is_empty() and turni[0] > 3 and turni[1] > 3); ok("si arriva in fondo al meglio di tre", g.vinte.max() == Incursione.VITTORIE and g.cover.visible)
+	ok("ognuno finisce i suoi due prima dell'altro", storti.is_empty() and turni[0] > 3 and turni[1] > 3); ok("si arriva in fondo al meglio di tre", g.vinte.max() == Incursione.VITTORIE and g.cover.visible)
 	print("ERRORI %d" % bad); quit(bad)

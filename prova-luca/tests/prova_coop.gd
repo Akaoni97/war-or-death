@@ -1,5 +1,5 @@
 extends SceneTree
-## Cooperativa Locale: finestra dei nomi, due operatori a testa alternati, il quinto al computer, il nemico solo dopo tutti. Poi partite intere. Senza schermo.
+## Cooperativa Locale: finestra dei nomi, ognuno muove i suoi due di fila, il quinto al computer, il nemico solo dopo tutti. Poi partite intere. Senza schermo.
 var bad := 0; var g: Node
 func ok(n: String, v: bool) -> void:
 	print("OK      " if v else "ERRORE  ", n)
@@ -21,24 +21,27 @@ func _run() -> void:
 	ok("due operatori a testa e uno al computer", g.divisi == [0, 1, 0, 1, 2])
 	g._select(1); ok("quelli dell'altro non si toccano", g.selected != 1 and "NICHOLAS" in g._annuncio.text.to_upper()); g._select(4); ok("e nemmeno quello del computer", g.selected != 4 and "computer" in g._annuncio.text)
 	g._select(2); ok("fra i suoi due si cambia, prima di agire", g.selected == 2); g._select(0)
-	await g._click(g.reach.keys()[0]); ok("dopo un'azione il soldato e in campo", g.in_campo == 0 and g.tocca == 0); g._select(2); ok("e non si cambia piu", g.selected == 0)
-	g.end_turn(); ok("PASSA: tocca all'altro", g.tocca == 1 and g.fatti == {0: 0} and g.in_campo == -1 and g.selected == 1); g._select(3); ok("anche lui sceglie fra i suoi", g.selected == 3); g._select(1)
+	await g._click(g.reach.keys()[0]); ok("dopo un'azione il soldato e in campo", g.in_campo == 0 and g.tocca == 0); g._select(2); ok("e si puo ancora passare all'altro suo", g.selected == 2); g._select(0); ok("e tornare", g.selected == 0); g._select(1); ok("a quelli dell'altro no", g.selected == 0)
+	g.end_turn(); ok("PASSA: resta a lui, col suo secondo", g.tocca == 0 and g.fatti == {0: 0} and g.in_campo == -1 and g.selected == 2)
 	ok("chi ha agito resta spento", g._scheda(g.battle.units[0]).azioni == 0 and g._scheda(g.battle.units[0]).velo)
-	await g._click(g.reach.keys()[0]); await g._click(g.reach.keys()[0]); ok("finite le 2 azioni si passa da soli", g.tocca == 0 and g.fatti == {0: 0, 1: 1} and g.selected == 2)
-	g.end_turn(); ok("l'ultimo dell'altro", g.tocca == 1 and g.selected == 3); var prima: Vector2i = g.battle.units[4].cell; g.end_turn()
+	await g._click(g.reach.keys()[0]); await g._click(g.reach.keys()[0]); ok("finiti i suoi due tocca all'altro, da solo", g.tocca == 1 and g.fatti == {0: 0, 2: 0} and g.selected == 1 and g._annuncio.text == "TOCCA A NICHOLAS")
+	var barra := InputEventKey.new(); barra.keycode = KEY_SPACE; barra.pressed = true; g._unhandled_input(barra); g.end_btn.pressed.emit(); ok("SPAZIO premuto per abitudine non brucia il soldato dell'altro", g.fatti == {0: 0, 2: 0} and g.tocca == 1)
+	g._select(3); ok("anche lui sceglie fra i suoi", g.selected == 3); g._select(1)
+	while Time.get_ticks_msec() < g._tregua: await process_frame
+	g._unhandled_input(barra); ok("e finisce i suoi", g.tocca == 1 and g.selected == 3); var prima: Vector2i = g.battle.units[4].cell; g.end_turn()
 	ok("poi il quinto: lo muove il computer, noi si aspetta", g.tocca == 2 and g.battle.current_team == 0 and not g._my_turn() and "COMPUTER" in g._testo_turno()[0])
 	var t := 0; while g.battle.current_team == 0 and t < 20000: t += 1; await process_frame
 	ok("il quinto ha fatto la sua parte e tocca al nemico", g.battle.current_team == 1 and (g.battle.units[4].cell != prima or g.battle.units[4].ap < Unit.MAX_AP)); await calmo()
-	ok("round 2: comincia l'altro, tutti liberi", g.battle.round_number == 2 and g.tocca == 1 and g.fatti.is_empty() and g.liberi().size() == g.battle.living(0).size())
+	ok("round 2: ricomincia il primo, tutti liberi", g.battle.round_number == 2 and g.tocca == 0 and g.fatti.is_empty() and g.liberi().size() == g.battle.living(0).size())
 	# l'ordine del Comandante rimette in gioco chi aveva gia agito
 	var solita := Libreria.blu.duplicate(); Libreria.blu = [Unit.Role.COMMANDER, Unit.Role.MEDIC, Unit.Role.HEAVY, Unit.Role.SNIPER, Unit.Role.SCOUT]; g.start(true); while g.busy: await process_frame
 	if g.battle.current_team == 0:
-		g._select(2); g.end_turn(); g._select(1); g.end_turn(); while g.busy: await process_frame
-		g.battle.units[1].cell = g.battle.units[0].cell + Vector2i(0, 1); g.battle.units[1].ap = 0; var usato: bool = g.fatti.has(1); g._select(0); await g._act({type = "ordine", unit = 0, target = 1})
-		ok("chi ha agito e riceve l'ordine torna nel giro", usato and not g.fatti.has(1) and g.battle.units[1].ap == 1 and g.liberi().any(func(u: Unit) -> bool: return u.id == 1))
+		g._select(2); g.end_turn(); g._select(0); while g.busy: await process_frame
+		g.battle.units[2].cell = g.battle.units[0].cell + Vector2i(1, 0); g.battle.units[2].ap = 0; var usato: bool = g.fatti.has(2); await g._act({type = "ordine", unit = 0, target = 2})
+		ok("chi ha agito e riceve l'ordine torna nel giro", usato and not g.fatti.has(2) and g.battle.units[2].ap == 1 and g.liberi().any(func(u: Unit) -> bool: return u.id == 2))
 	Libreria.blu = solita
 	g._menu("PAUSA", "", true); var testi: Array = g.cover_box.get_children().filter(func(c: Node) -> bool: return c is Button and not c.is_queued_for_deletion()).map(func(c: Button) -> String: return c.text); ok("pausa: ricomincia la cooperativa", "Ricomincia Cooperativa" in testi); g.cover.visible = false
-	# partite intere con mosse a caso: i turni devono sempre alternarsi
+	# partite intere con mosse a caso: ognuno deve finire i suoi prima che tocchi all'altro
 	for k in 2:
 		g.start(true); var ultimo := -1; var giro := 0; var storti := 0; var mosse := 0; var suoi := 0; var dove: Vector2i = g.battle.units[4].cell
 		while not g.battle.is_over and mosse < 1500:
@@ -51,7 +54,7 @@ func _run() -> void:
 				giro = -1; continue
 			mosse += 1
 			if g.battle.round_number != giro: giro = g.battle.round_number
-			elif g.in_campo < 0 and g.fatti.size() > 0 and g.tocca == g.fatti.values()[-1] and not g.liberi(1 - g.tocca).is_empty(): storti += 1
+			elif g.in_campo < 0 and g.fatti.size() > 0 and g.fatti.values()[-1] < 2 and g.tocca != g.fatti.values()[-1] and not g.liberi(g.fatti.values()[-1]).is_empty(): storti += 1
 			if g.divisi[maxi(0, g.selected)] != g.tocca: storti += 1
 			if g.battle.current_team != 0 or g.selected < 0 or g.fatti.has(g.selected): storti += 1; g._select_next()
 			var u: Unit = g.battle.get_unit(g.selected); var bersagli: Array = g.battle.visible_enemies(0).filter(func(n: Unit) -> bool: return not g.battle.preview_shot(u, n).is_empty())

@@ -6,7 +6,7 @@ extends BattagliaInfezione
 ##   {type = "gadget", unit, quale, to}   Ondate.Gadget. La sveglia e la torretta costano 1 azione, l'adrenalina niente
 ##   {type = "pronti"}                    chiude la pausa: l'orda entra a fine turno
 ## Eventi nuovi:
-##   wave {numero, quanti}   cleared {numero}: ognuno riprende Ondate.RESPIRO vita   crate {cell}   found_item con cosa = "giubbotto" o "gadget": quale
+##   wave {numero, quanti}   cleared {numero}: ognuno riprende Ondate.RESPIRO vita   crate {cell}   found_item con cosa = "giubbotto", "gadget" o "carta": quale; compagno = dalla cassa aperta da un altro
 ##   gadget {unit, quale, to}   turret {to, target, hit, damage}   turret_out {to}   alarm_out {to}
 
 enum Fase { PAUSA, ORDA, FUGA }
@@ -172,18 +172,32 @@ func _lascia_cassa(ev: Array[Dictionary]) -> void:
 	board.add_crate(c); casse[c] = true; posti[c] = Ondate.CASSA; ev.append({type = "crate", cell = c, seen_by = [0, 1]})
 
 
-## Nella cassa: colpi, una benda, e a turno un'arma o un giubbotto con un gadget. Dopo un boss, tutto.
+## Nella cassa: colpi, una benda, e a turno un'arma o un giubbotto con un gadget. Dopo un boss, tutto. Uno la apre, ognuno ha la sua parte (Luca, 26/12/2026).
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
 	if posto_ == Ondate.CASSA:
 		var grossa := Ondate.orda(pulite).has("capi")
-		_prende(u, "colpi", Ondate.CASSA_COLPI, to, ev); _prende(u, "benda", Ondate.CASSA_BENDE, to, ev)
-		if grossa or pulite % 2 == 1: _arma(u, to, ev)
-		if grossa or pulite % 2 == 0: _corazza(u, to, ev); _da_gadget(u, to, ev)
+		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _prende(x, "colpi", Ondate.CASSA_COLPI, to, suoi))
+		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _prende(x, "benda", Ondate.CASSA_BENDE, to, suoi))
+		if grossa or pulite % 2 == 1: _a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _arma(x, to, suoi))
+		if grossa or pulite % 2 == 0:
+			_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _corazza(x, to, suoi))
+			_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _da_gadget(x, to, suoi))
 		return
 	var dado := _rng.randi_range(1, 100)
 	if dado <= Ondate.TROVA_GIUBBOTTO: _corazza(u, to, ev)
 	elif dado <= Ondate.TROVA_GIUBBOTTO + Ondate.TROVA_GADGET: _da_gadget(u, to, ev)
 	else: super(u, posto_, to, ev)
+
+
+## La stessa cosa a tutti quelli in piedi. I compagni prima, con "compagno": la scena li mostra insieme a chi ha aperto, che viene per ultimo. La loro carta e un found_item, cosi la cassa gira una volta sola.
+func _a_ognuno(u: UnitaCarte, ev: Array[Dictionary], da: Callable) -> void:
+	for x: UnitaCarte in living(0):
+		if x == u: continue
+		var suoi: Array[Dictionary] = []; da.call(x, suoi)
+		for e in suoi:
+			if e.type == "drew": e = {type = "found_item", unit = x.id, cosa = "carta", quale = e.id, quanti = 1, to = u.cell, seen_by = [0]}
+			e.compagno = true; ev.append(e)
+	da.call(u, ev)
 
 
 ## Colpi: servono solo per le armi trovate. Vanno a quella che ha, se no restano in tasca per la prossima.

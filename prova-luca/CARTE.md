@@ -6,8 +6,8 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 - **Due operatori a testa e il quinto al computer.** Vale in Cooperativa, Sopravvivenza zombie, Difendi o Muori e Incursione, sullo stesso computer e online. Nell'Incursione siete in quattro: due e due, senza computer.
 - **Chi comanda chi** si sceglie prima di partire. Online lo sceglie chi ospita, insieme alla squadra. Il nome sta sul ritratto di ogni operatore.
-- **L'ordine** (scelto da Claude, in prova): uno tuo, uno suo, uno tuo, uno suo, poi il quinto da solo, poi il nemico. A ogni round comincia l'altro. Chi resta senza operatori lascia andare avanti il compagno.
-- **Difendi o Muori, di giorno**: niente turni, costruisce chi vuole con le stesse risorse, e PRONTI lo può dire uno qualunque dei due. Di notte ci si alterna.
+- **L'ordine** (scelto da Luca, v0.117): il primo giocatore muove i suoi due, poi il secondo i suoi due, poi il quinto da solo, poi il nemico. A ogni round ricomincia il primo. Nel proprio turno si cambia fra i propri due quando si vuole; PASSA chiude quello scelto. Chi resta senza operatori lascia andare avanti il compagno.
+- **Difendi o Muori, di giorno**: niente turni, costruisce chi vuole con le stesse risorse, e PRONTI lo può dire uno qualunque dei due. Di notte un turno a testa.
 - **Il quinto** nelle partite contro i soldati ragiona come il computer nemico; contro i morti soccorre, spara e fruga vicino agli altri (`carte/cpu_compagno.gd`), e all'Avamposto torna verso il generatore.
 - **Online**: le regole sono quelle di ogni modalità. I morti non viaggiano sulla rete: i due computer hanno lo stesso seme e li muovono uguali, e a ogni mossa si confrontano. Il quinto operatore e i soldati nemici li muove chi ospita. Le porte in prova online restano spente.
 - **Dove**: turni in `partita/partita_coppia.gd`, sotto a tutte le modalità; finestre `interfaccia/scelta_giocatori.gd` e `interfaccia/divisione.gd`. Una modalità nuova che estende la catena di `partita_carriera.gd` li ha già: le serve solo passare da `Musica.in_due`. Se rifà battaglia e pezzi da sola, `_prepara_da_se()` deve dire di sì.

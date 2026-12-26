@@ -21,7 +21,7 @@ func _ready() -> void:
 	var centro := CenterContainer.new(); centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(centro)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); centro.add_child(v)
 	_riga(v, "IN DUE, STESSO COMPUTER", 44, Stile.CHIARO, true)
-	_riga(v, "Stessa squadra: due operatori a testa, uno per volta.\nIl nemico gioca quando avete mosso tutti.", 18, Stile.GRIGIO)
+	_riga(v, "Same squad: two operators each, one full turn each.\nThe enemy plays once everyone has moved." if Lingua.inglese() else "Stessa squadra: due operatori a testa, un turno intero per uno.\nIl nemico gioca quando avete mosso tutti.", 18, Stile.GRIGIO)
 	for i in 2:
 		_riga(v, "GIOCATORE %d" % (i + 1), 20, preload("res://partita/partita_coop.gd").COLORI[i], true)
 		var c := LineEdit.new(); c.max_length = LUNGO; c.placeholder_text = "Scrivi il nome"; c.alignment = HORIZONTAL_ALIGNMENT_CENTER; c.custom_minimum_size = Vector2(420, 54); c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

@@ -102,7 +102,10 @@ func _cane() -> void:
 func _cariche() -> void:
 	var b := campo(R.ASSAULT); var u := b.units[0] as UnitaCarte; var ev: Array[Dictionary] = []; ok("tutti pieni: niente ricarica", not b._ricarica(u, 1, u.cell, ev) and ev.is_empty()); b.cariche[0] = 1; b.cariche[2] = 0
 	b._ricarica(u, 3, u.cell, ev); ok("prima a chi la trova, poi a chi ne ha meno", b.cariche[0] == 3 and b.cariche[2] == 1 and di(ev, "found_item").all(func(e: Dictionary) -> bool: return e.cosa == "carica")); b.cariche[0] = 0; ev = []; b._trova(u, Ondate.CASSA, u.cell, ev)
-	ok("i rifornimenti ne danno %d" % Mana.NEI_RIFORNIMENTI, b.cariche[0] == Mana.NEI_RIFORNIMENTI)
+	ok("i rifornimenti ne danno %d a chi apre" % Mana.NEI_RIFORNIMENTI, b.cariche[0] == Mana.NEI_RIFORNIMENTI)
+	for x in b.living(0): b.cariche[x.id] = 0
+	b.cariche[3] = b._piene(b.units[3]); ev = []; b._trova(u, Ondate.CASSA, u.cell, ev)
+	ok("e a ogni compagno, se non e pieno", b.living(0).all(func(x: UnitaCarte) -> bool: return b.cariche[x.id] == (b._piene(x) if x.id == 3 else Mana.NEI_RIFORNIMENTI)) and di(ev, "found_item").filter(func(e: Dictionary) -> bool: return e.cosa == "carica").size() == 4 * Mana.NEI_RIFORNIMENTI)
 	var viste := 0
 	for i in 300: b.cariche[0] = 0; ev = []; b._trova(u, "scaffale", u.cell, ev); viste += int(ev.any(func(e: Dictionary) -> bool: return e.get("cosa", "") == "carica"))
 	ok("frugando capita di rado (%d su 300)" % viste, viste > 5 and viste < 60)
