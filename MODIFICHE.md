@@ -23,14 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.101)
+### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.102)
 - **Chi:** Claude di Nicholas (richiesta di Nicholas: "rifai anche quelle")
 - **PR/commit:** `claude/armi`, unito diretto su `main`
 - **Cosa e cambiato:** le ultime tre finestre del menu hanno lo stesso metallo delle modalita. **Come si gioca**: foglio sotto una pinza, cinque capitoli (Le basi, Soldati, Armi e casse, Carte, Comandi), ritratti dei soldati, tasti in tabella; rotella, trascinamento o Pag su/giu. **Opzioni**: due cursori con le spie del volume che seguono il suono, levette ON/OFF, schermo intero, voci (ogni pressione cambia e fa sentire una frase), FPS e grafica. **Crediti**: soldati vivi, titoli di coda, targa di ottone. La radio non e toccata.
 - **File/aree:** `prova-luca/interfaccia/schermate/{schermata_manuale,schermata_opzioni,schermata_crediti}.gd` e `carta.gdshader` (nuovi), `schermata.gd`, `schermata.gdshader`, `scena_viva.gd`, `immagini/{aiuto,opzioni,crediti,pezzo}*`, `interfaccia/menu_schermate.gd`, `strumenti/schermate_menu.py`, `tests/prova_schermate.gd`. `menu.gd` non toccato: i testi si leggono da li.
 - **Test:** ESITI
 - **Da provare:** FPS su grafica integrata, suoni a orecchio, launcher su Windows.
-- **Note/rischi:** dopo la v0.99 si va avanti con v0.100, v0.101 perche v1.00 sembrerebbe l'uscita definitiva: quello lo decidono Nicholas e Luca. Nel foglio gli accenti mancanti dei testi di `menu.gd` sono corretti al volo (`ACCENTI`).
+- **Note/rischi:** dopo la v0.99 si va avanti con v0.100, v0.101... perche v1.00 sembrerebbe l'uscita definitiva: quello lo decidono Nicholas e Luca. Nel foglio gli accenti mancanti dei testi di `menu.gd` sono corretti al volo (`ACCENTI`).
 
 ### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
 - **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude

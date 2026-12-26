@@ -94,8 +94,8 @@ func _comandi(t: String) -> void:
 	for riga in t.split("\n"):
 		for pezzo in riga.split("•"):
 			var p := pezzo.strip_edges().split(": ", true, 1); if p.size() < 2: continue
-			testo.push_cell(); testo.set_cell_padding(Rect2(12 * k, 5 * k, 12 * k, 5 * k)); testo.set_cell_row_background_color(Color(0.16, 0.16, 0.12), Color(0.16, 0.16, 0.12)); testo.set_cell_border_color(Color(0.80, 0.74, 0.58)); testo.push_font(Stile.TITOLI, roundi(17 * k)); testo.push_color(CREMA); testo.add_text(p[0]); testo.pop(); testo.pop(); testo.pop()
-			testo.push_cell(); testo.set_cell_padding(Rect2(16 * k, 5 * k, 4 * k, 5 * k)); testo.add_text(p[1].left(1).to_upper() + p[1].substr(1)); testo.pop()
+			testo.push_cell(); testo.set_cell_padding(Rect2(12 * k, 3.5 * k, 12 * k, 3.5 * k)); testo.set_cell_row_background_color(Color(0.16, 0.16, 0.12), Color(0.16, 0.16, 0.12)); testo.set_cell_border_color(Color(0.80, 0.74, 0.58)); testo.push_font(Stile.TITOLI, roundi(17 * k)); testo.push_color(CREMA); testo.add_text(p[0]); testo.pop(); testo.pop(); testo.pop()
+			testo.push_cell(); testo.set_cell_padding(Rect2(16 * k, 3.5 * k, 4 * k, 3.5 * k)); testo.add_text(p[1].left(1).to_upper() + p[1].substr(1)); testo.pop()
 	testo.pop()
 
 
