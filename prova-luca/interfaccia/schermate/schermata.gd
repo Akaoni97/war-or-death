@@ -22,6 +22,8 @@ const DATI := {
 		indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 210, 1076, 654), scritte = [["P", "SCEGLI LA MODALITÀ", 1280, 176, 14, ARANCIO, 0, 700]]},
 	"gioca5": {tasti = [[Rect2(742, 210, 516, 308), AMB], [Rect2(1302, 210, 516, 308), Color(0.35, 1, 0.10)], [Rect2(742, 556, 336, 308), Color(0.05, 0.52, 1)], [Rect2(1112, 556, 336, 308), Color(1, 0.25, 0.03)], [Rect2(1482, 556, 336, 308), Color(0.10, 1, 0.55)]],
 		indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 210, 1076, 654), scritte = [["P", "SCEGLI LA MODALITÀ", 1280, 176, 14, ARANCIO, 0, 700]]},
+	"gioca6": {tasti = [[Rect2(742, 210, 336, 308), AMB], [Rect2(1112, 210, 336, 308), Color(0.35, 1, 0.10)], [Rect2(1482, 210, 336, 308), Color(1, 0.80, 0.08)], [Rect2(742, 556, 336, 308), Color(0.05, 0.52, 1)], [Rect2(1112, 556, 336, 308), Color(1, 0.25, 0.03)], [Rect2(1482, 556, 336, 308), Color(0.10, 1, 0.55)]],
+		indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 210, 1076, 654), scritte = [["P", "SCEGLI LA MODALITÀ", 1280, 176, 14, ARANCIO, 0, 700]]},
 	"deathmatch": {tasti = [[Rect2(742, 584, 1076, 92), AMB], [Rect2(742, 706, 526, 92), AMB], [Rect2(1292, 706, 526, 92), AMB]], indietro = Rect2(1534, 838, 284, 112), vano = Rect2(742, 212, 1076, 330), lati = [Color(0.06, 0.28, 1), Color(1, 0.05, 0.03)],
 		scritte = [["P", "ELIMINA LA SQUADRA NEMICA", 1280, 183, 14, ARANCIO, 0, 320], ["T", "LA TUA SQUADRA", 880, 507, 15, Color(0.46, 0.69, 1.0), 0, 216], ["T", "SQUADRA NEMICA", 1680, 507, 15, Color(1.0, 0.42, 0.32), 0, 216],
 			["P", "DOPO SCEGLI", 772, 862, 11, GRIGIA, -1, 300], ["T", "MAPPA", 828, 908, 19, CREMA, -1, 165], ["T", "AVVERSARIO", 1064, 908, 19, CREMA, -1, 165], ["T", "SQUADRA", 1300, 908, 19, CREMA, -1, 165]]},
@@ -117,12 +119,13 @@ func prepara(quale: String, voci: Array, mappa: Mappa) -> void:
 	else: viva.prepara(quale, mappa, v.size.x / v.size.y)
 	_mat.shader = preload("res://interfaccia/schermate/schermata.gdshader"); var f := file(nome); for i in 4: _mat.set_shader_parameter(["base", "rilievo", "luci1", "luci2"][i], _prendi(f[i]))
 	_mat.set_shader_parameter("scritte", _foglio.get_texture()); _mat.set_shader_parameter("finestra", viva.get_texture()); _mat.set_shader_parameter("quadro", QUADRO.size); _mat.set_shader_parameter("tela", TELA); _mat.set_shader_parameter("vano", _vec(v)); _mat.set_shader_parameter("fondo_vano", 18.0 if quale == "gioca" else 55.0)
+	if voci.size() == 6: _mat.set_shader_parameter("settima", 890.0 - CENTRO.y)
 	if quale == "coop": _mat.set_shader_parameter("dischi", Vector4(1010 - CENTRO.x, 104, 906 - CENTRO.y, 34))
 	_tela.material = _mat; _tela.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_tela)
-	var col := []; for i in 6: col.append(Vector3.ZERO)
-	var zone := []; for i in 6: zone.append(Vector4.ZERO)
+	var col := []; for i in 7: col.append(Vector3.ZERO)
+	var zone := []; for i in 7: zone.append(Vector4.ZERO)
 	for i in voci.size() + 1:
-		var ultimo := i == voci.size(); var r: Rect2 = _d.indietro if ultimo else _d.tasti[i][0]; var c: Color = AMB if ultimo else _d.tasti[i][1]; var ch := 3 if ultimo else (i if i < 3 else i + 1)
+		var ultimo := i == voci.size(); var r: Rect2 = _d.indietro if ultimo else _d.tasti[i][0]; var c: Color = AMB if ultimo else _d.tasti[i][1]; var ch := (6 if voci.size() == 6 else 3) if ultimo else (i if i < 3 or voci.size() == 6 else i + 1)
 		_canale.append(ch); _fuoco.append(0.0); _giu.append(0.0); col[ch] = Vector3(c.r, c.g, c.b); zone[ch] = _vec(r); bottoni.append(_bottone(i, "INDIETRO" if ultimo else voci[i][0], ultimo, not ultimo and voci[i][2]))
 	for i in 2: if _d.has("lati"): var c: Color = _d.lati[i]; col[4 + i] = Vector3(c.r, c.g, c.b)
 	_mat.set_shader_parameter("colore", col); _mat.set_shader_parameter("tasti", zone); _fuoco[0] = 1.0
@@ -239,7 +242,7 @@ func _process(dt: float) -> void:
 	var e := _entra * _entra * (3.0 - 2.0 * _entra); var molla := sin(_entra * PI) * 0.9; _base = Basis(Vector3.UP, deg_to_rad(_giro.x - 24.0 * e + 2.2 * molla)) * Basis(Vector3.RIGHT, deg_to_rad(-_giro.y - 3.0 * e))
 	_tela.pivot_offset = _tela.size * 0.5; _tela.scale = Vector2.ONE * (1.0 - 0.10 * e); viva.mouse = viva.mouse.lerp(m, piano_); _lume = _lume.lerp((topo - _mezzo) / _k, 1.0 - exp(-dt * 12.0)); _buio.modulate.a = 1.0 - e
 	_mat.set_shader_parameter("gira", _base); _mat.set_shader_parameter("lume", _lume); _mat.set_shader_parameter("presenza", smoothstep(0.0, 0.45, 1.0 - _entra)); _mat.set_shader_parameter("lama", lerpf(-900.0, 1500.0, clampf((_t - 0.25) / 0.9, 0.0, 1.0)))
-	var luci := PackedFloat32Array([0, 0, 0, 0, 0, 0]); var premuti := PackedFloat32Array([0, 0, 0, 0, 0, 0])
+	var luci := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0]); var premuti := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0])
 	for i in bottoni.size():
 		var b := bottoni[i]; _fuoco[i] = move_toward(_fuoco[i], 0.0 if b.disabled else _quanto(i), dt * 6.0); var tiene := b.button_pressed; _giu[i] = 1.0 if tiene else move_toward(_giu[i], 0.0, dt * 6.0)
 		luci[_canale[i]] = _fuoco[i] * (0.95 + 0.05 * sin(_t * 2.4)) + 0.7 * _giu[i]; premuti[_canale[i]] = _giu[i]

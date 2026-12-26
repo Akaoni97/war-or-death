@@ -12,7 +12,7 @@ var _nitido := 0.0                   # la risoluzione scelta nelle opzioni, da r
 func _build_ui() -> void:
 	super(); panel.visibility_changed.connect(func() -> void: if not panel.visible: _togli())
 	nomi.visibility_changed.connect(func() -> void: if not nomi.visible and schermata != null: schermata.scegli())
-	SchermataModalita.scalda("gioca4")
+	SchermataModalita.scalda("gioca6")
 
 
 func _open_panel(t: String, tema := "coop", sottotitolo := "") -> void:

@@ -7,7 +7,7 @@ func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 ## A sinistra la radio da campo in 3D (radio_menu.gd): cinque tasti veri, volumi, sintonia
 ## che cambia la scena dietro, levetta della musica, microfono. Mouse, frecce + Invio.
 ## GIOCA (Luca, 25/12/2026) apre le modalita: DeathMatch, Sopravvivenza zombie,
-## Cooperativa e Incursione. Poi aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
+## Cooperativa, Incursione ed Estrazione. Poi aiuto, opzioni, crediti, esci. Musica dall'autoload Musica.
 const AMBRA := Color(1.0, 0.62, 0.25)
 const KHAKI := Color(0.87, 0.80, 0.62)
 const CHIARO := Color(0.93, 0.91, 0.84)
@@ -30,6 +30,7 @@ var nomi := FinestraNomi.new() ## chiede i nomi prima della cooperativa
 var selezione := SelezioneMappa.new() ## scelta mappa prima di DeathMatch e Cooperativa Locale
 var avversario := SelezioneAvversario.new() ## poi contro chi
 var squadra := SelezioneSquadra.new() ## poi la squadra
+var spedizione := PreparazioneEstrazione.new() ## Estrazione: armadio ed equipaggiamento
 var _modo_partenza := "" ## "deathmatch" o "coop": cosa parte dopo la carta mappa
 var _nomi_coop: Array[String] = []
 var impostazioni := Impostazioni.new()
@@ -60,6 +61,8 @@ func _ready() -> void:
 				"incursione": _show_incursione()
 				"zombie": _show_zombie()
 				"difendi": _show_difendi()
+				"estrazione": _show_estrazione()
+				"armadio": _apri_armadio()
 				"coop": _show_coop()
 				"aiuto": _show_help()
 				"opzioni": _show_options()
@@ -122,7 +125,7 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(radio)
-	first_btn = radio.aggiungi("GIOCA", "DeathMatch, zombie, cooperativa, incursione", _show_gioca)
+	first_btn = radio.aggiungi("GIOCA", "DeathMatch, zombie, incursione, estrazione", _show_gioca)
 	radio.aggiungi("Come si gioca", "Regole, carte e comandi", _show_help)
 	radio.aggiungi("Opzioni", "Volumi, grafica e FPS", _show_options)
 	radio.aggiungi("Crediti", "Chi ha fatto il gioco", _show_credits)
@@ -176,6 +179,9 @@ func _build_ui() -> void:
 	squadra.pronta.connect(_parti)
 	squadra.indietro.connect(func() -> void: if _modo_partenza not in ["zombie", "difendi"]: selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(_titolo_partenza()))
 	ui.add_child(divisione); divisione.pronta.connect(func(d: Array) -> void: Musica.divisi = d; _via()); divisione.indietro.connect(func() -> void: _apri_squadra(squadra._modo.text, squadra._con_armi))
+	ui.add_child(spedizione)
+	spedizione.pronta.connect(func() -> void: Musica.vai_estrazione())
+	spedizione.indietro.connect(func() -> void: radio.visible = true; _show_estrazione())
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza in ["zombie", "difendi"]: _torna_ai_giocatori())
 	stanza.avvia_richiesta.connect(_avvia_online)
@@ -246,6 +252,7 @@ func _show_gioca() -> void:
 	_button("Difendi o Muori", panel_body, _show_difendi)
 	_button("Cooperativa", panel_body, _show_coop)
 	_button("Incursione", panel_body, _show_incursione)
+	_button("Estrazione", panel_body, _show_estrazione)
 
 
 ## Incursione (Luca, 25/12/2026): quattro operatori, due stanze crude e una
@@ -266,6 +273,18 @@ func _titolo_partenza() -> String: return "INCURSIONE  ·  tu contro il computer
 
 func _apri_squadra(titolo: String, con_armi := true) -> void:
 	squadra.quanti = Incursione.POSTI if _modo_partenza == "incursione" else Battle.IN_SQUADRA; squadra.apri(titolo, con_armi)
+
+
+## Estrazione (Luca, 25/12/2026): si entra, si fruga, si trova la chiave e si esce. Chi torna vivo tiene quello che ha addosso.
+func _show_estrazione() -> void:
+	_ritorno_gioca = true
+	_open_panel("ESTRAZIONE", "estrazione", "Uffici di notte  ·  una chiave, quattro uscite")
+	_body_text("Cinque operatori senza specialità: li fai tu con quello che trovi. Si parte con le pistole di servizio, si fruga, si trova la chiave e si esce. Quello che un operatore ha addosso quando esce vivo finisce nel tuo armadio, e lo riusi la volta dopo.")
+	_body_text("Il rischio è vero: chi non torna perde tutto quello che aveva, fucile buono compreso. Le armi lunghe stanno dietro le porte chiuse, e dietro le porte chiuse c'è qualcuno che aspetta.")
+	_button("Prepara la spedizione", panel_body, _apri_armadio)
+
+
+func _apri_armadio() -> void: panel.visible = false; radio.visible = false; spedizione.apri(Armadio.apri())
 
 
 func _show_deathmatch() -> void:
@@ -364,7 +383,8 @@ func _show_help() -> void:
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
 	_body_text("SOPRAVVIVENZA ZOMBIE: %d orde, un round di pausa tra una e l'altra. Si parte con la pistola: armi, giubbotti e gadget (H e J) si trovano frugando (C), e tante cose si passano al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Respinta l'ultima orda si scappa." % [Ondate.QUANTE, Zombie.RIALZA])
 	_body_text("INCURSIONE: quattro contro quattro, due stanze e una porta chiusa in mezzo, al meglio di tre manche. Davanti alla porta si apre PIANO (Z, %d azione): chi non la guarda non lo sa. A CALCI (X, %d azione): la sentono tutti, e chi ci sta attaccato dietro ha un'azione in meno. Con una GRANATA: salta, %d danni anche a chi sta dietro. Ognuno ha una granata e un fumogeno. Dopo %d round la manche va a chi ha piu vita." % [Incursione.COSTO, Incursione.COSTO, Incursione.SCOPPIO, Incursione.ROUND])
-	_body_text("COOPERATIVA: in due nella stessa squadra, sullo stesso computer o online, in ogni modalità. Due operatori a testa e il quinto al computer: ci si alterna, poi tocca al nemico. Nell'Incursione siete in quattro: due e due.")
+	_body_text("ESTRAZIONE: da soli, negli Uffici di notte. Cinque operatori uguali con la pistola di servizio: si fruga nei mobili (1 azione), si trova la chiave o il codice vicino al centro, si aprono le quattro uscite e si esce (X, 1 azione). Chi esce vivo porta nell'armadio due armi e tre oggetti, chi resta dentro perde tutto. Le armi lunghe stanno dietro le porte chiuse, col nemico che aspetta. Un fucile ha %d colpi, gli altri si trovano nelle casse militari." % Estrazione.COLPI)
+	_body_text("COOPERATIVA: in due nella stessa squadra, sullo stesso computer o online, in ogni modalità tranne l'Estrazione, per ora da soli. Due operatori a testa e il quinto al computer: ci si alterna, poi tocca al nemico. Nell'Incursione siete in quattro: due e due.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTieni premuto su una casella e trascina: arrivi e guardi da quella parte\nTab o 1-5: cambia operatore\nSpazio: fine turno\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 
