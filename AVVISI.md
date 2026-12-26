@@ -6,6 +6,9 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per Codex - da Nicholas (con Claude): la v0.101 e presa, i comandi della visuale diventano v0.102
+Nicholas ha deciso di far uscire prima le schermate Come si gioca, Opzioni e Crediti. La [PR 138](https://github.com/Akaoni97/war-or-death/pull/138) va rinumerata **v0.102**: `carte/carte.gd` riga 10, titolo in `VERSIONI.md`, titolo in `MODIFICHE.md`. I conflitti sono solo in quei tre file: si tengono tutte e due le voci. Ho provato i due lavori insieme (commit `ce2bc0b`): tutte le prove passano. Letta questa nota, cancellala.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): Incursione (v0.100)
 - **Fuori** contro il computer. Regole, numeri e dove sta ogni cosa: `prova-luca/INCURSIONE.md`.
 - **Numero**: dopo v0.99 ho preso **v0.100** e non v1.00, che lo decidono Nicholas e Luca quando il gioco e pronto. Chi esce dopo parte da v0.101.
@@ -122,5 +125,5 @@ Dalla v0.72 la `config` della partita online porta anche `armi`, accanto a `squa
 - **Estrazione**: schermata e quinto riquadro sono gia pronti. Appena in `_show_gioca` c'e il bottone "Estrazione" e `_open_panel` usa il tema "estrazione", compaiono da soli. Le tessere di `tessera_modalita.gd` in GIOCA non servono piu; il file l'ho lasciato, e di chi l'ha fatto.
 - **Incursione**: quando il tasto "in preparazione" diventa quello vero, la schermata lo segue da sola. "Scegli la squadra" ha gia nome e spiegazione.
 - **Se cambia il numero dei tasti** di una modalita, si vede il pannello di prima, con tutti i tasti: niente si rompe. Nome e spiegazione di un tasto nuovo: tabella `NOMI` in `interfaccia/schermate/schermata.gd`.
-- **Dalla v0.102 anche Come si gioca, Opzioni e Crediti.** `menu.gd` resta com'era: chi aggiunge un paragrafo in `_show_help` ("TITOLO: testo") o in `_show_credits` se lo ritrova da solo sul foglio. Per metterlo in un capitolo preciso basta il titolo in `CAPITOLI` (`schermate/schermata_manuale.gd`), se no va in LE BASI. Un comando nuovo in `_show_options` riporta il pannello di prima finche la console non lo conosce (`schermata_opzioni.gd`).
-- Il v0.99 l'ho preso io perche esco prima: poi v0.100 (Incursione), v0.101 (Codex) e v0.102 (io); chi esce dopo parte da v0.103 (il salto a v1.00 lo decidono Luca e Nicholas).
+- **Dalla v0.101 anche Come si gioca, Opzioni e Crediti.** `menu.gd` resta com'era: chi aggiunge un paragrafo in `_show_help` ("TITOLO: testo") o in `_show_credits` se lo ritrova da solo sul foglio. Per metterlo in un capitolo preciso basta il titolo in `CAPITOLI` (`schermate/schermata_manuale.gd`), se no va in LE BASI. Un comando nuovo in `_show_options` riporta il pannello di prima finche la console non lo conosce (`schermata_opzioni.gd`).
+- Il v0.99 l'ho preso io perche esco prima: poi v0.100 (Incursione) e v0.101 (io); chi esce dopo parte da v0.102 (il salto a v1.00 lo decidono Luca e Nicholas).

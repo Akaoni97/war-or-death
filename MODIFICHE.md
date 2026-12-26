@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.102)
+### 2026-12-26 01:10 - Come si gioca, Opzioni e Crediti in 3D (v0.101)
 - **Chi:** Claude di Nicholas (richiesta di Nicholas: "rifai anche quelle")
 - **PR/commit:** `claude/armi`, unito diretto su `main`
 - **Cosa e cambiato:** le ultime tre finestre del menu hanno lo stesso metallo delle modalita. **Come si gioca**: foglio sotto una pinza, cinque capitoli (Le basi, Soldati, Armi e casse, Carte, Comandi), ritratti dei soldati, tasti in tabella; rotella, trascinamento o Pag su/giu. **Opzioni**: due cursori con le spie del volume che seguono il suono, levette ON/OFF, schermo intero, voci (ogni pressione cambia e fa sentire una frase), FPS e grafica. **Crediti**: soldati vivi, titoli di coda, targa di ottone. La radio non e toccata.
