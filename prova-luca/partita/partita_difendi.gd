@@ -201,7 +201,7 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			if e.spente > 0: _avvisa("%s GIÙ: %s senza corrente" % [Difendi.voce(e.quale).nome.to_upper(), "una difesa" if e.spente == 1 else "%d difese" % e.spente])
 			await _aspetta(0.5)
 		"generatore":
-			rig.scossa(0.45); _avvisa("GENERATORE COLPITO: %d/%d" % [e.vita, Difendi.GENERATORE_VITA])
+			rig.scossa(0.45); vestito.striscione("GENERATORE COLPITO", "%d su %d" % [e.vita, Difendi.GENERATORE_VITA], true, "generatore")
 			_mostra_difese(); await _aspetta(0.5)
 		"generatore_giu":
 			rig.scossa(0.8); _avvisa("GENERATORE DISTRUTTO. L'AVAMPOSTO E CADUTO")

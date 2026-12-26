@@ -5,6 +5,7 @@ extends Button
 
 const MISURA := Vector2(150, 70)
 const TAGLIO := 14.0
+var vesti := Callable()          # chi lo disegna al posto suo (interfaccia/hud/vestito_hud.gd)
 var quale := -1                    # -1 = nessuno scelto
 var mana := 0
 var cariche := 0
@@ -35,6 +36,7 @@ func _forma(x0: float, x1: float, y0: float, y1: float) -> PackedVector2Array:  
 
 
 func _draw() -> void:
+	if vesti.is_valid(): vesti.call(self); return
 	var w := size.x; var h := size.y; var tutta := _forma(0, w, 0, h); var bordo := tutta.duplicate(); bordo.append(bordo[0])
 	if quale < 0:
 		draw_colored_polygon(tutta, Stile.FONDO); draw_polyline(bordo, Color(0.42, 0.45, 0.48, 0.55), 1.0, true); BarraMana.gemma(self, Vector2(w / 2, 26), 13, BarraMana.LUCE, 0.35); Stile.centro(self, Stile.PIANO, "SUPER MOSSA", Vector2(w / 2, 56), 12, Color(0.55, 0.57, 0.60), 3); return

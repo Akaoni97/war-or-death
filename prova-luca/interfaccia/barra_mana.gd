@@ -9,6 +9,7 @@ const VIOLA := Color(0.66, 0.50, 1.0)
 const TESTA := 110.0               # gemma e numero
 const PENDE := 7.0                 # quanto sono inclinate le celle
 signal guardata
+var vesti := Callable()          # chi lo disegna al posto suo (interfaccia/hud/vestito_hud.gd)
 var ora := 0                      # quello vero
 var _vista := 0.0                 # quello disegnato: sale una cella alla volta
 var costo := 0                    # 0 = nessun potere sotto gli occhi
@@ -50,6 +51,7 @@ func _cella(k: int, su := 0.0) -> PackedVector2Array:
 
 
 func _draw() -> void:
+	if vesti.is_valid(): vesti.call(self); return
 	var n := Mana.MASSIMO; var piena := ora >= n; var basta := costo > 0 and ora >= costo; var batte := 0.5 + 0.5 * sin(_t * 3.2)
 	var fondo := PackedVector2Array([Vector2(12, 0), Vector2(size.x, 0), Vector2(size.x - 8, size.y), Vector2(0, size.y), Vector2(0, 12)])
 	draw_colored_polygon(fondo, Color(0.025, 0.045, 0.065, 0.95)); fondo.append(fondo[0])

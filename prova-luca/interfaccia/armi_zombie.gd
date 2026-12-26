@@ -10,6 +10,7 @@ const MISURA := Vector2(LARGO, TITOLO + 2 * 54.0)
 const FERRO := 3                   # l'ultimo riquadro: non si imbraccia, si usa con K
 signal premuto(posto: int)         # -1 la pistola, 0 e 1 le trovate
 signal guardato(posto: int)        # come sopra, 2 il ferro
+var vesti := Callable()          # chi lo disegna al posto suo (interfaccia/hud/vestito_hud.gd)
 var posti: Array[Button] = []
 var _b: BattagliaBottino
 var _id := -1
@@ -42,6 +43,7 @@ func _process(dt: float) -> void:
 
 
 func _draw() -> void:
+	if vesti.is_valid(): vesti.call(self); return
 	if _b == null or not _b.armi.has(_id): return
 	draw_rect(Rect2(Vector2.ZERO, MISURA), Color(0.045, 0.05, 0.042, 0.94)); draw_rect(Rect2(Vector2.ZERO, MISURA), Color(Stile.KAKI, 0.45), false, 1.0); draw_rect(Rect2(0, 0, LARGO, 4), Stile.AMBRA)
 	Stile.scrivi(self, Stile.TITOLI, "ARMI", Vector2(12, 19), 12, Stile.CHIARO, 3); var t := "cambiare: %d azion%s" % [Bottino.CAMBIO, "e" if Bottino.CAMBIO == 1 else "i"]

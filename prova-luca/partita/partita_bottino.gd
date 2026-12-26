@@ -87,7 +87,7 @@ func _spiega_arma(posto_: int) -> void:
 func _refresh() -> void:
 	super(); if _bo() == null: return
 	for c in segni: if SIMBOLI.has(_bo().posti.get(c, "")): segni[c].material_override = PuntiVista.anello(SIMBOLI[_bo().posti[c]])
-	rastrelliera.mostra(_bo(), selected if selected >= 0 and selected < Battle.IN_SQUADRA else -1); rastrelliera.visible = rastrelliera.visible and zaino.visible
+	rastrelliera.mostra(_bo(), selected if selected >= 0 and selected < Battle.IN_SQUADRA else -1); rastrelliera.visible = rastrelliera.visible and (zaino.visible or vestito != null and not cover.visible)
 
 
 ## Da lontano si capisce gia cosa vale la strada: croce verde i farmaci, un caricatore le casse militari.

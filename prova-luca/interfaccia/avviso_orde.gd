@@ -9,6 +9,7 @@ const SCHEDA_DURA := 4.2
 const OTTONE := Color(0.96, 0.76, 0.34)
 const VIOLA := Color(0.82, 0.56, 1.0)
 const VERDE := Color(0.45, 1.0, 0.60)
+var vesti := Callable()          # chi lo disegna al posto suo (interfaccia/hud/vestito_hud.gd)
 var ondata := 0
 var pulite := 0
 var restano := 0
@@ -53,6 +54,7 @@ func _process(dt: float) -> void:
 
 
 func _draw() -> void:
+	if vesti.is_valid(): vesti.call(self); return
 	_conto()
 	if _t_arma < SCHEDA_DURA: _scheda()
 	if _t < DURA: _scritta()

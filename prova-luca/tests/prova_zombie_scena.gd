@@ -48,7 +48,7 @@ func _run() -> void:
 	# armi trovate, zaino, ferite
 	b.fianco[1] = {quale = Arsenale.Arma.POMPA, colpi = 4}; b.lame[1] = {quale = Arsenale.Arma.ASCIA, dura = 2}; g._refresh(); ok("c'e il tasto ARMA", g.cambia_btn.visible); await tasto(KEY_N); ok("N impugna il fucile trovato, gratis, e si vede in mano", not b.in_uso(u).is_empty() and g.pieces[1].quale == Arsenale.Arma.POMPA and u.ap == 1)
 	await tasto(KEY_N); ok("e N rimette la sua", b.in_uso(u).is_empty() and g.pieces[1].quale < 0)
-	ok("lo zaino si vede", g.zaino.visible); await tasto(KEY_I); ok("I lo chiude", not g.zaino.visible); await tasto(KEY_I); ok("e lo riapre", g.zaino.visible)
+	ok("lo zaino parte chiuso", not g.zaino.visible); await tasto(KEY_I); ok("I lo apre", g.zaino.visible); await tasto(KEY_I); ok("e lo richiude", not g.zaino.visible)
 	var fe: Array[Dictionary] = []; b._apre(u, Ferite.Parte.BRACCIA, Ferite.Tipo.MORSO, fe); g.busy = true; await g._play(fe); g.busy = false; u.ap = 2; b.bende[1] = 1; b.disinfettanti[1] = 1; g._refresh(); ok("la ferita alle braccia si legge sulla scheda e nella riga in basso", g._scheda(u).nota != "" and "MIRA -" in g._acciacchi(u))
 	await tasto(KEY_B); ok("B fascia il morso, che resta sporco", b.ferite[1][Ferite.Parte.BRACCIA].chiusa and b.bende[1] == 0 and u.sangue == 0); await tasto(KEY_B); ok("B col disinfettante lo guarisce", b.ferite[1].is_empty() and b.disinfettanti[1] == 0)
 	# un morso mortale, e chi e morso si rialza
