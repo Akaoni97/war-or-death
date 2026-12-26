@@ -33,6 +33,7 @@ func _monta(tema: String, da_zero: bool) -> void:
 	schermata = PROPRIE[tema].new() if tema in PROPRIE else SchermataModalita.new(); if tema in ["aiuto", "crediti"]: schermata.testi = _testi()
 	panel.get_parent().add_child(schermata); panel.get_parent().move_child(schermata, panel.get_index() + 1); schermata.prepara(tema, voci, vivo.mappa); schermata.indietro.connect(func() -> void: close_btn.pressed.emit()); schermata.apri(da_zero, not _coperta())
 	vivo.scene.visible = false   # dietro al pannello non si vedono: non si disegnano
+	vivo.process_mode = Node.PROCESS_MODE_DISABLED   # e non si animano: camera, pedine e polvere fermi finche la schermata e aperta (FPS)
 	if _nitido == 0.0: _nitido = get_viewport().scaling_3d_scale; get_viewport().scaling_3d_scale = _nitido * SFONDO
 
 
@@ -55,7 +56,7 @@ func _voci_di(tema: String) -> Array:
 
 
 func _togli() -> void:
-	if vivo != null: vivo.scene.visible = true
+	if vivo != null: vivo.scene.visible = true; vivo.process_mode = Node.PROCESS_MODE_INHERIT
 	if schermata != null: schermata.visible = false; schermata.queue_free(); schermata = null
 	if _nitido > 0.0 and is_inside_tree(): get_viewport().scaling_3d_scale = _nitido; _nitido = 0.0
 

@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 10:50 - Fix FPS placche HUD (v0.110)
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #152 (sostituisce #150)
+- **Cosa e cambiato**: placche HUD in cache texture, menu vivo fermo sotto schermate; grafica identica.
+- **File/aree**: interfaccia/stile.gd, menu_schermate.gd, tests/prova_interfaccia.gd
+- **Test**: CI PR
+- **Da provare**: FPS PC grafica integrata Nicholas/Luca
+
+
 ### 2026-12-26 10:37 - Difendi o Muori: albero di sblocco e tredici difese nuove (v0.109)
 - **Chi**: Nicholas + Claude (chat architettura e grafica)
 - **Cosa e cambiato**: di giorno, tasto ALBERO (U): un pannello di metallo con ventuno difese su quattro rami, collegate dai cavi del generatore. Ogni orda respinta vale un progetto; aprire una difesa manda la corrente lungo il cavo e fa saltare il lucchetto. Il pannello del giorno adesso ha le foto e mostra solo le difese aperte. Di notte, in alto a destra, quelle che il soldato scelto puo usare. Tutte e tredici le difese nuove hanno regole, modello, suoni ed effetti. La recinzione scarica una volta a turno per zombie; filo, chiodi e fossa scattano anche su chi ci passa senza fermarsi.
