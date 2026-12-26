@@ -17,7 +17,7 @@ func choose(battle: Battle) -> Dictionary:
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1: continue
 		var a := _pensa(b, u)
-		if not a.is_empty(): return a
+		if not a.is_empty(): return CpuVerso.scegli(b, a)
 	return {type = "end_turn"}
 
 

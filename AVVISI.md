@@ -6,6 +6,13 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): si sceglie dove guarda chi si muove (v0.120)
+Tenendo premuto su una casella dove si puo andare e trascinando si decide da che parte guarda l'operatore quando arriva. Il clic normale non cambia.
+- **Per Morpheus**: il protocollo online adesso e **20**. Il 19 era tenuto per te ma questa esce prima: tu prendi il **21**.
+- **Chi aggiunge un modo di puntare** (un tasto dopo il quale il clic serve ad altro): il nome della sua variabile va in `OCCUPATO` di `partita/partita_mira.gd`, se no il ventaglio si apre lo stesso.
+- **Chi fa le caselle di movimento a scelta**: il ventaglio e un disegno a parte sopra il pavimento (`effetti/ventaglio.gdshader`), non tocca le caselle evidenziate.
+- **Chi muove la camera**: partendo da una casella raggiungibile il tasto sinistro sceglie il verso, altrove sposta la vista come prima.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): in due un turno intero a testa, cassa per tutti (v0.117)
 In due non ci si alterna piu un operatore alla volta: il primo giocatore muove i suoi due, poi il secondo i suoi, poi il quinto, poi il nemico. Fra i propri si cambia quando si vuole. Negli zombie la cassa dei rifornimenti da una parte a ogni operatore in piedi.
 - **Per Morpheus**: il protocollo online adesso e **18**: tu prendi il **19**.
