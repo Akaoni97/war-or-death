@@ -40,19 +40,22 @@ static func _freccia() -> ArrayMesh:
 	return s.commit()
 
 
-func apri(board: Board, u: UnitaCarte, c: Vector2i, v: Vector2i) -> void:
+func apri(board: Board, u: UnitaCarte, c: Vector2i, v: Vector2i, con_sagoma := true) -> void:
 	aperto = true; visible = true; position = Mappa.at(c); verso = v; scelto = false; _nato = 0.0; _forza = 0.0; _gira = _angolo(v)
 	_luce.mesh = _caselle(board, c)
-	if sagoma != null: sagoma.queue_free()
+	if sagoma != null: sagoma.queue_free(); sagoma = null
+	_aggiorna(0.0); set_process(true)
+	if not con_sagoma: return   # chi si gira da fermo e gia li: si gira lui
 	sagoma = Pedina.new(); add_child(sagoma); sagoma.setup(u, _mat_sagoma, TINTA); sagoma._base.visible = false; sagoma.ring.visible = false; sagoma.position = Vector3.ZERO; sagoma.cell = c
 	for m: MeshInstance3D in sagoma.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sagoma.rest(board); sagoma.face(v); sagoma._yaw = sagoma._yaw_meta; sagoma._orienta(); _aggiorna(0.0); set_process(true)
+	sagoma.rest(board); sagoma.face(v); sagoma._yaw = sagoma._yaw_meta; sagoma._orienta()
 
 
 func punta(v: Vector2i, deciso: bool) -> void:
 	scelto = deciso
 	if not aperto or v == Vector2i.ZERO: return
-	verso = v; sagoma.face(v)
+	verso = v
+	if sagoma != null: sagoma.face(v)
 
 
 func chiudi() -> void:

@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 17:02 - Girarsi da fermo, 1 azione (v0.121)
+- **Chi**: Luca (scelta) + Claude
+- **Cosa e cambiato**: stesso gesto della v0.120 partendo dall'operatore scelto: si gira verso uno dei quattro lati per 1 azione. Se guarda gia di la non spende. Comando nuovo "gira", numero in `Vista.GIRA_COSTO`. Il computer non lo usa: ha GUARDATI ATTORNO
+- **File/aree**: `carte/{vista,battaglia_tattica}.gd`, `partita/{partita_mira,partita}.gd`, `effetti/ventaglio.gd`, `online/rete.gd` (protocollo 22), `interfaccia/{menu,lingua_en}.gd`, `tests/prova_mira.gd`
+- **Test**: tutte le prove (119 su 119) e `prova_comandi` con la finestra vera; schermata guardata
+- **Da provare**: la mano col mouse vero, e una partita online fra due computer
+- **Note/rischi**: partendo dall'operatore scelto il tasto sinistro non sposta piu la mappa; il doppio clic su di lui centra la vista come prima
+
 ### 2026-12-26 16:48 - Scegli dove guarda chi si muove (v0.120)
 - **Chi**: Luca (richiesta) + Claude (gesto e disegno, lasciati a lui)
 - **Cosa e cambiato**: tenendo premuto su una casella raggiungibile e trascinando si sceglie uno dei quattro lati; l'operatore arriva e guarda di la, gratis. Sagoma, frecce e caselle che vedra si accendono sulla mappa. Clic semplice come prima. Vale in tutte le modalita e online. Il computer si gira verso il nemico piu vicino visto o ricordato dalla sua squadra; gli zombie no. Chi viene fermato per strada resta girato verso la strada
