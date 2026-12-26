@@ -1,6 +1,6 @@
 class_name CameraTavolo
 extends Node3D
-## WASD o frecce o tasto centrale spostano, Q/E o tasto destro ruotano, rotella zoom.
+## WASD o frecce o trascinamento sinistro/centrale spostano, Q/E o tasto destro ruotano, rotella zoom.
 var cam := Camera3D.new()
 var dist := 26.0
 var yaw := -28.0
@@ -33,7 +33,79 @@ func _place() -> void:
 	cam.position = d * dist; cam.basis = Basis.looking_at(-d)
 	if _scossa > 0: var k := _scossa * _scossa * dist * 0.012 + _scossa * 0.03; cam.position += cam.basis.x * randf_range(-k, k) + cam.basis.y * randf_range(-k, k)
 
+# Il figlio riceve _unhandled_input prima della partita. I controlli HUD hanno
+# gia consumato le pressioni sui pulsanti. Solo un clic confermato arriva al gioco.
+const SOGLIA := 6.0
+var _pressione: InputEventMouseButton
+var _trascina := false
+var _prima := Vector2.ZERO
+var _partita: Node
+var _turno := 0
+var _valido := false
+
+func _annulla() -> void:
+	_pressione = null
+	_trascina = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_annulla()
+
+func _input(ev: InputEvent) -> void:
+	if _pressione == null: return
+	if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
+		_annulla()
+	elif ev is InputEventMouseButton:
+		if ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
+			# Anche se il rilascio viene consumato da un Control.
+			_fine_gui.call_deferred(_pressione)
+		elif ev.pressed: _annulla()
+	elif ev is InputEventMouseMotion:
+		if not (ev.button_mask & MOUSE_BUTTON_MASK_LEFT) or ev.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+			_annulla()
+		else:
+			_sposta(ev.position)
+			if _trascina: get_viewport().set_input_as_handled()
+
+func _fine_gui(inizio: InputEventMouseButton) -> void:
+	if _pressione == inizio: _annulla()
+
+func _sposta(p: Vector2) -> void:
+	if _partita.game != _turno or _partita.cover.visible:
+		_annulla()
+		return
+	if not _trascina and p.distance_squared_to(_prima) < SOGLIA * SOGLIA: return
+	_trascina = true
+	var piano := Plane(Vector3.UP, 0)
+	var a: Variant = piano.intersects_ray(cam.project_ray_origin(_prima),cam.project_ray_normal(_prima))
+	var b: Variant = piano.intersects_ray(cam.project_ray_origin(p),cam.project_ray_normal(p))
+	_prima = p
+	if a == null or b == null: return
+	goal = (position + Vector3(a - b)).clamp(Vector3.ZERO,Vector3(limiti.x,0,limiti.y))
+	position = goal
+
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed:
+			var padre := get_parent()
+			if not ("rig" in padre and padre.rig == self and "battle" in padre and "cover" in padre and "game" in padre and "busy" in padre): return
+			if padre.battle == null or padre.cover.visible: return
+			_partita = padre
+			_turno = padre.game
+			_valido = not padre.busy
+			_pressione = ev.duplicate()
+			_prima = ev.position
+			_trascina = false
+			get_viewport().set_input_as_handled()
+		elif _pressione != null:
+			get_viewport().set_input_as_handled()
+			if ev.canceled: _annulla(); return
+			_sposta(ev.position)
+			var clic := _pressione
+			var invia: bool = clic != null and not _trascina and _valido and not _partita.busy and not _partita.cover.visible
+			_annulla()
+			if invia: _partita._unhandled_input(clic)
+		return
 	if ev is InputEventMouseButton and ev.pressed:
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP: dist = maxf(7, dist * 0.9)
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_DOWN: dist = minf(90, dist / 0.9)
