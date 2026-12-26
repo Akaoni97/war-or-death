@@ -32,12 +32,13 @@ func _casse(b: BattagliaCarte) -> Dictionary:
 	var calmo := b.visible_enemies(team).is_empty(); var p := CpuPunti.idea(self, b, calmo)
 	if not p.is_empty(): return p
 	for u: UnitaCarte in b.living(team):
-		if u.ap < 1 or not (calmo or u.has_shot) or u.mano.size() >= Carte.MANO_MASSIMA: continue
+		if u.ap < 1 or not (calmo or u.has_shot) or (u.mano.size() >= Carte.MANO_MASSIMA and not CpuMunizioni.serve(b, u)): continue
 		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
 		if not calmo or u.ap < 2: continue
 		var vie := b.reachable(u)
 		for c in b.casse: if not b.vuote_note[team].has(c) and not b.living(team).any(func(x: Unit) -> bool: return x.cell == c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
-	return _rifornimento(b) if calmo else {}
+	if not calmo: return {}
+	var m := CpuMunizioni.cerca(self, b); return m if not m.is_empty() else _rifornimento(b)
 
 
 ## Il piu vicino va a prendere il rifornimento, se non e troppo lontano.
@@ -45,7 +46,7 @@ func _rifornimento(b: BattagliaCarte) -> Dictionary:
 	for c in b.rifornimenti:
 		if b.vuote_note[team].has(c): continue
 		var meta: Array[Vector2i] = [c]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null
-		for u: UnitaCarte in b.living(team): if u.mano.size() < Carte.MANO_MASSIMA and passi.get(u.cell, 99) <= 10 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
+		for u: UnitaCarte in b.living(team): if (u.mano.size() < Carte.MANO_MASSIMA or CpuMunizioni.serve(b, u)) and passi.get(u.cell, 99) <= 10 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
 		if chi == null or chi.ap < 1: continue
 		var dove := chi.cell
 		for v: Vector2i in b.reachable(chi): if passi.get(v, 99) < passi[dove]: dove = v

@@ -85,7 +85,7 @@ func _casse_() -> void:
 	var b := campo(Punti.ARMERIA, 7, [] as Array[String]); cerca(b); ok("niente di sbloccato: una carta d'attacco", un(b, 0).mano.size() == 1 and un(b, 0).mano[0] in Punti.ATTACCO)
 	b = campo(Punti.ARMERIA); un(b, 0).altra = "volpe"; cerca(b); ok("chi ha gia due armi: una carta d'attacco", un(b, 0).mano.size() == 1 and un(b, 0).mano[0] in Punti.ATTACCO)
 	b = campo(Punti.ARMERIA); un(b, 0).mano.assign([0, 0, 0]); ok("a mano piena l'arma si prende lo stesso", CASSA in b.casse_vicine(un(b, 0)) and not uno(cerca(b), "arma_trovata").is_empty())
-	b = campo(Punti.INFERMERIA); un(b, 0).mano.assign([0, 0, 0]); ok("a mano piena il Kit no", b.casse_vicine(un(b, 0)).is_empty())
+	b = campo(Punti.INFERMERIA); un(b, 0).mano.assign([0, 0, 0]); var senza := cerca(b); ok("a mano piena il Kit no: solo i colpi", uno(senza, "drew").is_empty() and not uno(senza, "colpi").is_empty() and un(b, 0).mano.size() == 3)
 	b = campo(Punti.INFERMERIA); cerca(b); un(b, 0).ap = 2; ok("una volta sola, e chi l'ha vista lo sa", cerca(b).is_empty() and b.vuote_note[0].has(CASSA) and not b.vuote_note[1].has(CASSA))
 	b = campo(Punti.INFERMERIA); b.rifornimenti[CASSA] = Carte.Id.MIRA; cerca(b); ok("un rifornimento caduto li resta un rifornimento", un(b, 0).mano == ([Carte.Id.MIRA] as Array[int]) and b.genere(CASSA) == "")
 
@@ -103,8 +103,8 @@ func _bende() -> void:
 func _nascosto() -> void:
 	var b := campo(Punti.NASCOSTO); var u := un(b, 0)
 	ok("lo scopre chi ci passa accanto, l'altra squadra no", b.noto(0, CASSA) and not b.noto(1, CASSA))
-	var e := uno(cerca(b), "arma_trovata"); ok("dentro c'e la pistola d'oro: in mano lei, la sua addosso", e.get("quale") == Punti.ORO and u.arma_nome() == Punti.ORO and u.altra == "mastino" and u.ap == 1)
-	b = campo(Punti.NASCOSTO); un(b, 0).altra = "volpe"; ok("chi ha gia due armi non puo portarla", b.casse_vicine(un(b, 0)).is_empty())
+	var e := uno(cerca(b), "arma_trovata"); ok("dentro c'e la pistola d'oro: va nella fondina, il fucile resta in mano", e.get("quale") == Punti.ORO and u.pistola == Punti.ORO and u.arma_nome() == "mastino" and u.altra == "" and u.ap == 1)
+	b = campo(Punti.NASCOSTO); un(b, 0).pistola = Punti.ORO; ok("a chi ne ha gia una d'oro non serve", b.casse_vicine(un(b, 0)).is_empty())
 	b = campo(Punti.NASCOSTO, 7, [] as Array[String]); ok("c'e anche per chi non ha sbloccato niente", uno(cerca(b), "arma_trovata").get("quale") == Punti.ORO)
 	ok("la pistola d'oro non si sceglie, non si sblocca, non sta nelle altre casse", Armeria.nascosta(Punti.ORO) and Armeria.ARMI.keys()[-1] == Punti.ORO and Libreria.NOMI.keys().all(func(r: int) -> bool: return Punti.ORO not in Armeria.di(r)) and Punti.ORO not in tutte() and not Ondate.DA_ORDA.has(Punti.ORO))
 	var m := MappaUffici.new(); m.build_rules(); var usciti := {}
@@ -119,7 +119,7 @@ func _come_prima() -> void:
 	for quale in 2:
 		var us: Array[Unit] = []; seed(4)
 		for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], m.partenze[Battle.lato(id)][Battle.posto(id)]))
-		Vista.schiera(us); var tav := TavolaCarte.da(m.board); var b: BattagliaArmi = BattagliaArmi.new(tav, us, 11, 0, casse(m)) if quale == 0 else BattagliaPunti.new(tav, us, 11, 0, casse(m)); b.trovabili = tutte()
+		Vista.schiera(us); var tav := TavolaCarte.da(m.board); var b: BattagliaArmi = BattagliaMunizioni.new(tav, us, 11, 0, casse(m)) if quale == 0 else BattagliaPunti.new(tav, us, 11, 0, casse(m)); b.trovabili = tutte()
 		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var storia := []
 		for k in 400:
 			if b.is_over: break
