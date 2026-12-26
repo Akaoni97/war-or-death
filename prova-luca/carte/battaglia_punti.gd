@@ -68,13 +68,14 @@ func _dentro(u: UnitaCarte, to: Vector2i) -> Array[Dictionary]:
 		Punti.VESTIARIO: return _in_mano(u, Punti.VESTI[_dado_p.randi_range(0, Punti.VESTI.size() - 1)])
 		Punti.ARMERIA:
 			var v := lunghe_per(u)
-			return _in_mano(u, Punti.ATTACCO[_dado_p.randi_range(0, Punti.ATTACCO.size() - 1)]) if v.is_empty() else _da_arma(u, v[_dado_p.randi_range(0, v.size() - 1)], to)
+			var a := Punti.ATTACCO.filter(func(k: int) -> bool: return Scorte.ci_sta(u, k)); return _in_mano(u, a[_dado_p.randi_range(0, a.size() - 1)]) if v.is_empty() else _da_arma(u, v[_dado_p.randi_range(0, v.size() - 1)], to)
 	return super(u, to)
 
 
 ## L'armeria: a mano piena un'arma ci sta lo stesso.
 func _ci_sta_lo_stesso(u: UnitaCarte, to: Vector2i) -> bool: return genere(to) == Punti.ARMERIA and not lunghe_per(u).is_empty()
 func quanti_colpi(to: Vector2i) -> int: return Munizioni.RICCA if genere(to) == Punti.ARMERIA else super(to)
+func quanta_scorta(to: Vector2i) -> int: return Scorte.RICCA if genere(to) == Punti.ARMERIA else super(to)
 
 
 func _in_mano(u: UnitaCarte, id: int) -> Array[Dictionary]:

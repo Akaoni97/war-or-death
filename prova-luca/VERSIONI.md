@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.129 - 26/12/2026 - Scorte per operatore
+
+- **Granatiere, zombie**: niente più molotov, spara col lanciagranate. 3 granate, al massimo 5.
+- **Cecchino**: 5 perforanti negli zombie, al massimo 7. Nel DeathMatch comincia con una carta Perforante.
+- **Bende**: si parte con 1 a testa, al massimo 3. Il Medico 3 e 5.
+- **Ognuno ha il suo massimo**, più alto per chi è del mestiere: lo dice il numero, 3/5.
+- **Casse e rifornimenti** danno granate, perforanti, dardi e C4 a chi li usa.
+- Numeri in prova: diteci cosa finisce troppo presto e cosa mai.
+
 ## v0.128 - 26/12/2026 - I pezzi rotti restano sul pavimento
 
 - Assi, lamiere e schegge non affondano più nel pavimento quando si fermano: prima qualcuna restava mezza sepolta. Cambia solo quello che si vede, le regole sono le stesse.

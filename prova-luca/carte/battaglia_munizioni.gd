@@ -9,14 +9,18 @@ extends BattagliaArmi
 ##                                       da un fucile all'altro una volta per turno, la pistola quando si vuole. Il passo resta quello del fucile: lo porta lo stesso
 ## Eventi nuovi:
 ##   colpi {unit, amount, to, seen_by}   colpi trovati
+##   scorta {unit, cosa}                 roba del suo mestiere trovata nella cassa: cosa = "dardo" o "c4". Al Granatiere: colpo (BattagliaOperatori)
 ##   a_secco {unit, seen_by}             l'ultimo colpo e andato: ha tirato fuori la pistola
 ##   arma_trovata con fondina = true     una pistola: prende il posto di quella che aveva
+
+var _dado_s := RandomNumberGenerator.new()     # suo: il resto esce come prima
 
 const SPARI := ["shot", "suppress", "barrel", "camera_shot", "turret_shot"]
 
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Array = Carte.CASSE) -> void:
 	for u: UnitaCarte in us: if not u is UnitaCane: u.caricatore = Munizioni.FUCILE
+	_dado_s.seed = hash([sd, "scorte"])
 	super(b, us, sd, first, casse_mappa)
 
 
@@ -78,7 +82,33 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 		u.ap -= 1; casse[to] = false; ev.append({type = "search", unit = u.id, to = to, seen_by = _chi_vede(u)}); ev.append_array(_refresh_sight())
 	else: ev = super(u, to)
 	if not ev.any(func(e: Dictionary) -> bool: return e.type == "arma_trovata" and not e.get("fondina", false)): _ricarica_fucile(u, quanti_colpi(to), to, ev)
-	return ev
+	_scorta(u, to, ev); return ev
+
+
+# --- la roba del mestiere (Scorte)
+
+## Quante volte su cento c'e, in quella cassa.
+func quanta_scorta(to: Vector2i) -> int: return Scorte.RICCA if rifornimenti.has(to) else Scorte.CASSA
+
+
+func _scorta(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
+	var ci_sta := false
+	match u.role:
+		Unit.Role.GRENADIER: ci_sta = Lanciagranate.ci_sta(u)
+		Unit.Role.MEDIC: ci_sta = u.dardi < Scorte.DARDI_MASSIMI
+		Unit.Role.BREACHER: ci_sta = cariche_di(u) < Cariche.MASSIMO
+	if not ci_sta or _dado_s.randi_range(1, 100) > quanta_scorta(to): return
+	match u.role:
+		Unit.Role.GRENADIER: var k := _dado_s.randi_range(0, 2); u.colpi[k] += 1; ev.append({type = "colpo", unit = u.id, tipo = k, seen_by = [u.team]})
+		Unit.Role.MEDIC: u.dardi += 1; ev.append({type = "scorta", unit = u.id, cosa = "dardo", seen_by = [u.team]})
+		Unit.Role.BREACHER: c4[u.id] = cariche_di(u) + 1; ev.append({type = "scorta", unit = u.id, cosa = "c4", seen_by = [u.team]})
+
+
+## Al Cecchino capitano piu spesso i perforanti: se nel mazzo ce n'e ancora uno, e quello.
+func _dentro(u: UnitaCarte, to: Vector2i) -> Array[Dictionary]:
+	var id: int = Scorte.IN_DOTE.get(u.role, -1)
+	if id < 0 or not Scorte.ci_sta(u, id) or u.mano.size() >= Carte.MANO_MASSIMA or id not in mazzi[u.team] or _dado_s.randi_range(1, 100) > quanta_scorta(to): return super(u, to)
+	mazzi[u.team].erase(id); u.mano.append(id); return [{type = "drew", team = u.team, unit = u.id, id = id, seen_by = [u.team]}]
 
 
 ## Una pistola si trova solo se nella fondina c'e ancora quella di servizio.

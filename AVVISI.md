@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): scorte per operatore (v0.129)
+Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche della super mossa. Numeri in `carte/scorte.gd`, `carte/mana.gd` (`cariche` e `massimo`), `carte/lanciagranate.gd` e `carte/cariche.gd`.
+- **Per Morpheus**: il protocollo online adesso e **24**, tu prendi il **25**.
+- **Chi da roba a un soldato**: carte con `Scorte.ci_sta`, bende e simili con `_prende` (quello che non ci sta va a un compagno), cariche con `_ricarica`. Non sommare a mano.
+- **Il potere INCENDIARIA non c'e piu**: al suo posto `Mana.Potere.LANCIA`.
+
 ## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.127)
 Sesta voce di GIOCA, con la tua interfaccia. Per ora **solo da soli**: in due va ancora fatta (voce 51 di `SOSPESI.md`). Numeri in prova.
 - **Chi tiene le schermate del menu**: GIOCA a sei riquadri usa il disegno `gioca6`, ricavato dal tuo a cinque con `strumenti/gioca6.py`. Se vuoi rifarlo in Blender, basta sostituire le quattro immagini `gioca6_*`.

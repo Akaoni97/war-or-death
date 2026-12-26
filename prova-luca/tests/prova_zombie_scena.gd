@@ -32,6 +32,7 @@ func _run() -> void:
 	b.posti[u.cell] = "scaffale"; b.casse[u.cell] = true; g._refresh(); ok("c'e il tasto FRUGA", g.fruga_btn.visible); await tasto(KEY_C); ok("C fruga: un'azione, e il posto resta vuoto", u.ap == 1 and not b.casse[u.cell] and g.conti.frugati == 1 and uguali())
 	# passare i colpi con F
 	for x: UnitaCarte in b.living(0): if x.id > 1: x.cell = Vector2i(x.id, 0); g.pieces[x.id].cell = x.cell
+	b.bende[1] = 0; b.disinfettanti[1] = 0; b.stecche[1] = 0   # con altro in tasca F fa scegliere
 	b._refresh_sight(); g._refresh(); var miei: int = b.colpi[1]; var suoi: int = b.colpi[0]; u.ap = 2; g._refresh(); await tasto(KEY_F)
 	ok("F passa due colpi al compagno accanto", b.colpi[1] == miei - Zombie.COLPI_PASSATI and b.colpi[0] == suoi + Zombie.COLPI_PASSATI and u.ap == 1)
 	# bende: si trovano, si mettono con B a se stessi e col clic al compagno

@@ -32,6 +32,7 @@ func rimasti() -> int: return super() - living(1).size() + svegli()
 
 
 static func _piene(u: Unit) -> int: return Mana.ELENCO[Mana.di(u.role)].cariche if Mana.di(u.role) >= 0 else 0
+static func massime(u: Unit) -> int: return Mana.ELENCO[Mana.di(u.role)].massimo if Mana.di(u.role) >= 0 else 0
 func _c_e_il_cane(c: Vector2i) -> bool: return not cane.is_empty() and cane.cell == c
 
 
@@ -57,6 +58,7 @@ func manca(u: UnitaCarte) -> String:
 	var q := Mana.di(u.role) if u != null else -1
 	if q < 0 or u.team != 0 or not u.is_alive() or current_team != 0 or is_over: return "adesso no"
 	if cariche[u.id] < 1: return "cariche finite: si trovano nei rifornimenti"
+	if q == Mana.Potere.C4 and cariche_di(u) >= Cariche.MASSIMO: return "ne porta già %d" % Cariche.MASSIMO
 	if mana < Mana.ELENCO[q].mana: return "mancano %d di mana" % (Mana.ELENCO[q].mana - mana)
 	return "serve un'azione" if u.ap < 1 else ""
 
@@ -66,8 +68,8 @@ func bersagli_potere(u: UnitaCarte) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if u == null or manca(u) != "": return out
 	match Mana.di(u.role):
-		Mana.Potere.GRANATA, Mana.Potere.INCENDIARIA:
-			var g := Carte.LANCIO if Mana.di(u.role) == Mana.Potere.GRANATA else Mana.INCENDIO_GITTATA
+		Mana.Potere.GRANATA, Mana.Potere.LANCIA:
+			var g := Carte.LANCIO if Mana.di(u.role) == Mana.Potere.GRANATA else Mana.LANCIA_GITTATA
 			for c in Carte.area(u.cell, g, board): if (c - u.cell).length_squared() <= g * g and board.has_line_of_sight(u.cell, c): out.append(c)
 		Mana.Potere.TORRETTA: for c in Carte.area(u.cell, 1, board): if _libera_per_posare(u, c) and _non_chiude(c): out.append(c)
 		Mana.Potere.CANE: if cane.is_empty(): for c in Carte.area(u.cell, 1, board): if _libera_per_posare(u, c): out.append(c)
@@ -134,8 +136,7 @@ func _potere(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	u.ap -= 1; mana -= Mana.ELENCO[q].mana; cariche[u.id] -= 1; _gira(u, to)
 	var ev: Array[Dictionary] = [{type = "potere", unit = u.id, quale = q, to = to, chi = chi, danni = {}, voli = [], seen_by = [0, 1]}]
 	match q:
-		Mana.Potere.GRANATA: _vetri(u, to, ev, 1); ev.append({type = "boom", to = to, seen_by = [0, 1]}); ev.append_array(_esplode(to))
-		Mana.Potere.INCENDIARIA: _vetri(u, to, ev, 1); for c in caselle_fuoco(to): _tav().fuoco[c] = Carte.MOLOTOV_ROUND * 2
+		Mana.Potere.GRANATA, Mana.Potere.LANCIA: _vetri(u, to, ev, 1); ev.append({type = "boom", to = to, seen_by = [0, 1]}); ev.append_array(_esplode(to))
 		Mana.Potere.TORRETTA: torrette[to] = Ondate.TORRETTA_COLPI; board.add_crate(to)
 		Mana.Potere.CANE: cane = {cell = to, vita = Mana.CANE_VITA, dura = Mana.CANE_ROUND, di = u.id}
 		Mana.Potere.CURA:
@@ -284,8 +285,8 @@ func _cade(x: UnitaCarte) -> void: x.nascosto = false; sparita.erase(x.id); supe
 func _ricarica(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) -> bool:
 	var date := 0
 	for i in n:
-		var x := u if cariche[u.id] < _piene(u) else null
-		if x == null: for y in living(0): if cariche[y.id] < _piene(y) and (x == null or cariche[y.id] < cariche[x.id]): x = y as UnitaCarte
+		var x := u if cariche[u.id] < massime(u) else null
+		if x == null: for y in living(0): if cariche[y.id] < massime(y) and (x == null or cariche[y.id] < cariche[x.id]): x = y as UnitaCarte
 		if x == null: break
 		_una_carica(x, to, ev); date += 1
 	return date > 0
@@ -297,7 +298,8 @@ func _una_carica(x: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void: ca
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
 	if posto_ == Ondate.CASSA:
 		super(u, posto_, to, ev)
-		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: for i in Mana.NEI_RIFORNIMENTI: if cariche[x.id] < _piene(x): _una_carica(x, to, suoi))
+		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: for i in Mana.NEI_RIFORNIMENTI: if cariche[x.id] < massime(x): _una_carica(x, to, suoi))
 		return
 	if posto_ not in Bottino.SICURI and _rng.randi_range(1, 100) <= Mana.TROVA and _ricarica(u, 1, to, ev): return
 	super(u, posto_, to, ev)
+	if posto_ == Bottino.MILITARE: _ricarica(u, Mana.NELLE_MILITARI, to, ev)

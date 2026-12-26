@@ -57,7 +57,7 @@ func _run() -> void:
 	# la carta e la cassa
 	await prepara({GRA: o, MED: o + Vector2i(0, 1), CIN: o + Vector2i(0, 2)}); un(MED).mano.append(Carte.Id.COLPO); un(GRA).colpi = [0, 0, 0] as Array[int]; g._select(MED); await g._act({type = "card", unit = MED, card = 0, to = un(MED).cell}); ok("la carta del Medico carica il Granatiere", un(GRA).colpi.reduce(func(s: int, x: int) -> int: return s + x) == 1)
 	var c := o + Vector2i(1, 1); b().speciale = c; b().board.add_crate(c); ev = [{type = "cassa_speciale", to = c, seen_by = [0, 1]}] as Array[Dictionary]; g.busy = true; await g._play(ev); g.busy = false; un(MED).dardi = 0; g._select(MED); await guarda(c); ok("cassa: " + g.info.text, "CASSA SPECIALE" in g.info.text and "dardi" in g.info.text and g._azione(c).type == "ricarica"); await snap("7_cassa")
-	await g._click(c); ok("ricarica tutti", un(MED).dardi == Carte.DARDI and un(GRA).colpi.min() == 1 and b().speciale == b().NESSUNA and c in b().speciali_vuote and g._cassa_nota == b().NESSUNA); await snap("8_aperta")
+	await g._click(c); ok("ricarica tutti", un(MED).dardi == Scorte.DARDI_CASSA and un(GRA).colpi.min() == 1 and b().speciale == b().NESSUNA and c in b().speciali_vuote and g._cassa_nota == b().NESSUNA); await snap("8_aperta")
 	g.start(false); await process_frame; ok("partita nuova: niente cassa, cani spenti", g._cassa_nota == b().NESSUNA and g.pieces.size() == 12 and not g.pieces[10].visible)
 	# senza Cinofilo non ci sono cani e niente cambia
 	Libreria.blu = Battle.SQUAD.duplicate(); g.start(false); await process_frame; ok("squadra di serie: dieci pezzi", g.pieces.size() == 10 and g.battle.units.size() == 10 and g.speciale != null and not g.speciale.visible)

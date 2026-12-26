@@ -54,13 +54,13 @@ func _run() -> void:
 	# granata
 	campo(R.ASSAULT); var a := morto(T.VAGANTE, Vector2i(8, 5), 9); var c := morto(T.VAGANTE, Vector2i(9, 5), 1); g._premi_potere(); ok("T aspetta una casella", g.mira_potere and g.info.text.begins_with("GRANATA")); g._premi_potere(); ok("premuto di nuovo annulla", not g.mira_potere)
 	g._premi_potere(); g.hover = Vector2i(9, 5); g._refresh(); await foto("granata"); await g._click(Vector2i(9, 5)); ok("granata: via, e i conti tornano", uguali() and a.hp < 9 and not c.is_alive() and g.barra_mana.ora == Mana.MASSIMO - 6 and "GRANATA" in scritte)
-	ok("chi l'ha tirata ne ha il merito", g.cronaca.soldati[0].giu == 1 and g.cronaca.soldati[0].danni >= 2); ok("le cariche sulla scheda", g._scheda(b.units[0]).nota == "GRANATA ×2")
+	ok("chi l'ha tirata ne ha il merito", g.cronaca.soldati[0].giu == 1 and g.cronaca.soldati[0].danni >= 2); ok("le cariche sulla scheda", g._scheda(b.units[0]).nota == "GRANATA 1/3")
 	# scarto
 	b.mana = 3; b.units[0].mano = [Carte.Id.SCATTO, Carte.Id.FUMOGENO] as Array[int]; g._refresh(); ok("sotto ogni carta c'e SCARTA", g.scarta_btn[0].visible and g.scarta_btn[1].visible and not g.scarta_btn[2].visible)
 	await g._butta(0); ok("scartata: +%d" % Mana.SCARTO, b.mana == 3 + Mana.SCARTO and g.barra_mana.ora == b.mana and b.units[0].mano == ([Carte.Id.FUMOGENO] as Array[int]) and "+%d MANA" % Mana.SCARTO in scritte and g.selected == 0)
 	b.mana = Mana.MASSIMO; g._refresh(); ok("a barra piena non si scarta", not g.scarta_btn[0].visible)
-	# incendiaria, torretta, sveglia
-	campo(R.GRENADIER); g._premi_potere(); await g._click(Vector2i(8, 5)); ok("incendiaria: il fuoco c'e", b._tav().fuoco.has(Vector2i(8, 5)) and uguali())
+	# lanciagranate, torretta, sveglia
+	campo(R.GRENADIER); a = morto(T.VAGANTE, Vector2i(10, 5), 9); g._premi_potere(); g.hover = Vector2i(10, 5); g._refresh(); await foto("lancia"); await g._click(Vector2i(10, 5)); ok("lanciagranate: scoppia lontano, niente fuoco, e lo rimette sulla schiena", a.hp == 9 - Carte.GRANATA_DANNO and b._tav().fuoco.is_empty() and uguali() and g._in_volo != null and g._scheda(b.units[0]).nota == "GRANATA 2/5")
 	campo(R.ENGINEER); g._premi_potere(); var d: Vector2i = b.bersagli_potere(b.units[0])[0]; await g._click(d); ok("torretta: sta dove dicono le regole", b.torrette.has(d) and g.oggetti._torrette.has(d) and uguali())
 	campo(R.SCOUT); g._premi_potere(); d = b.bersagli_potere(b.units[0])[-1]; await g._click(d); ok("radiosveglia lanciata", b.sveglie.has(d) and g.oggetti._sveglie.has(d) and uguali())
 	# cura e ordine

@@ -29,7 +29,7 @@ func morto(b: BattagliaZombie, c: Vector2i, tipo := Zombie.Tipo.VAGANTE) -> Unit
 
 func _colpi() -> void:
 	var b := campo(); var z := morto(b, Vector2i(4, 0)); z.hp = 90; z.max_hp = 90
-	ok("si parte con %d colpi e senza bende" % Zombie.COLPI, b.colpi[0] == Zombie.COLPI and b.bende[0] == 0)
+	ok("si parte con %d colpi e una benda" % Zombie.COLPI, b.colpi[0] == Zombie.COLPI and b.bende[0] == Scorte.BENDE)
 	b.apply({type = "shoot", unit = 0, target = z.id}); ok("sparare costa un colpo", b.colpi[0] == Zombie.COLPI - 1)
 	b = campo(); z = morto(b, Vector2i(4, 0)); b.colpi[0] = 0
 	ok("a secco non si spara, non si fa la guardia, non si sopprime", b.apply({type = "shoot", unit = 0, target = z.id}).is_empty() and b.apply({type = "guard", unit = 0}).is_empty() and b.sopprimibili(s(b, 0)).is_empty())
@@ -48,7 +48,7 @@ func _colpi() -> void:
 func _roba() -> void:
 	var cosa := {}; var N := 400
 	for sd in N:
-		var b := campo(sd, [Vector2i(1, 0)], {Vector2i(1, 2): "farmacia"}); b.apply({type = "search", unit = 0, to = Vector2i(1, 0)}); b.apply({type = "search", unit = 1, to = Vector2i(1, 2)})
+		var b := campo(sd, [Vector2i(1, 0)], {Vector2i(1, 2): "farmacia"}); b.bende[1] = 0; b.apply({type = "search", unit = 0, to = Vector2i(1, 0)}); b.apply({type = "search", unit = 1, to = Vector2i(1, 2)})
 		cosa.militare = cosa.get("militare", 0) + int(b.colpi[0] == Zombie.COLPI + Zombie.COLPI_TROVATI); cosa.farmaci = cosa.get("farmaci", 0) + int(b.bende[1] + b.disinfettanti[1] + b.stecche[1] + (b.units[1] as UnitaCarte).mano.count(Carte.Id.KIT) > 0)
 	ok("nelle casse di legno soprattutto colpi (%d%%), piu del doppio di ogni altra cosa; ai farmaci solo roba medica (%d%%)" % [100 * cosa.militare / N, 100 * cosa.farmaci / N], cosa.militare > N * 2 / 5 and Zombie.POSTI.cassa.pesi.all(func(x: int) -> bool: return x == Zombie.POSTI.cassa.pesi[Zombie.Roba.COLPI] or x * 2 < Zombie.POSTI.cassa.pesi[Zombie.Roba.COLPI]) and cosa.farmaci == N)
 	var b := campo(1, [], {Vector2i(0, 0): "scaffale", Vector2i(1, 2): "ufficio"}); s(b, 0).mano.assign([Carte.Id.PIASTRA, Carte.Id.PIASTRA, Carte.Id.PIASTRA])
@@ -59,7 +59,7 @@ func _roba() -> void:
 
 
 func _morsi() -> void:
-	var b := campo(); b.apply({type = "end_turn"}); var z := morto(b, Vector2i(1, 0)); var vita := s(b, 0).hp; var ev := b.apply({type = "bite", unit = z.id, target = 0})
+	var b := campo(); b.bende[0] = 0; b.apply({type = "end_turn"}); var z := morto(b, Vector2i(1, 0)); var vita := s(b, 0).hp; var ev := b.apply({type = "bite", unit = z.id, target = 0})
 	ok("il morso toglie vita e apre una ferita", di(ev, "bite").size() == 1 and s(b, 0).hp == vita - 2 and s(b, 0).sangue > 0)
 	ok("un morso solo per turno", b.apply({type = "bite", unit = z.id, target = 0}).is_empty())
 	z.cell = LONTANO; vita = s(b, 0).hp; s(b, 0).max_hp = 30; s(b, 0).hp = 30

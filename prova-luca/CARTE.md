@@ -128,9 +128,9 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 **Cinofilo, Granatiere e cassa speciale** (v0.79, in prova, numeri scelti da Claude: `carte/cane.gd`, `carte/lanciagranate.gd`)
 
 - **Cane robot**: il Cinofilo lo mette a terra accanto con 1 azione. Vita 4. Non si comanda: a fine turno della sua squadra fa 5 caselle verso l'ultimo nemico a cui il Cinofilo ha sparato, se lo si vede ancora, altrimenti verso il più vicino in vista, e morde (75%, 2 danni). Senza nemici segue il Cinofilo. Fa scattare le trappole, non sanguina, non si cura con dardi e kit. Distrutto, ne arriva un altro dopo 3 round. Se resta in piedi solo lui la squadra ha perso.
-- **Lanciagranate**: 1 azione al posto del tiro, gittata 7 in linea libera, anche dove non si vede nessuno. Un colpo per tipo all'inizio, al massimo 3. Esplosivo come la granata; incendiario come la molotov; stordente, 3x3: chi è dentro ha 1 azione in meno e perde guardia e reazione. Colpiscono anche i compagni.
+- **Lanciagranate**: 1 azione al posto del tiro, gittata 7 in linea libera, anche dove non si vede nessuno. Un colpo per tipo all'inizio, al massimo 5 in tutto (v0.129). Esplosivo come la granata; incendiario come la molotov; stordente, 3x3: chi è dentro ha 1 azione in meno e perde guardia e reazione. Colpiscono anche i compagni.
 - **Carta COLPO SPECIALE**: gratis, un colpo a caso al Granatiere ovunque sia. Quattro nel mazzo, solo se la squadra ha il Granatiere.
-- **Cassa speciale**: dal round 3, una sola, in un punto alla pari per le due squadre; la successiva 5 round dopo che qualcuno l'ha aperta. Con 1 azione ricarica tutta la squadra: un colpo per tipo al Granatiere, i dardi al Medico, la telecamera persa all'Esploratore, il cane al Cinofilo (vita piena, o subito uno nuovo).
+- **Cassa speciale**: dal round 3, una sola, in un punto alla pari per le due squadre; la successiva 5 round dopo che qualcuno l'ha aperta. Con 1 azione ricarica tutta la squadra: un colpo per tipo al Granatiere finché ci stanno, 2 dardi al Medico, una C4 al Guastatore, la telecamera persa all'Esploratore, il cane al Cinofilo (vita piena, o subito uno nuovo).
 - Nella Sopravvivenza zombie il cane e il lanciagranate non ci sono ancora.
 
 **Ombra e Comandante** (v0.80, in prova, numeri scelti da Claude: `carte/ombra.gd`, `carte/comando.gd`)
@@ -140,9 +140,26 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Comandante**: vita 6, passo 3. **ORDINE**, 1 azione, una volta per turno: un compagno entro 3 caselle, anche dietro un muro, ha un'azione in piu in quel turno, quindi puo arrivare a tre. Vale anche per chi ha gia finito. Il tiro resta uno per turno. Non vale per il cane.
 - Nella Sopravvivenza zombie non sparisce e non da ordini nessuno; il coltello dell'Ombra resta quello.
 
+**Scorte** (v0.129, richiesta di Luca, 26/12/2026; numeri scelti da Claude, in prova: `carte/scorte.gd`)
+
+Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più. Nel DeathMatch:
+
+| Cosa | All'inizio | Massimo |
+|---|---|---|
+| Granate del lanciagranate | 3, una per tipo | 5 in tutto |
+| Carta Perforante in mano | 1 garantita al Cecchino | Cecchino 3, gli altri 1 |
+| Carta Granata in mano | - | Assalto e Granatiere 2, gli altri 1 |
+| Carta Molotov in mano | - | 1 |
+| Dardi del Medico | 3 | 5 |
+| C4 del Guastatore | 2 | 3 |
+
+- **Nelle casse**, oltre a quello che c'è dentro: nel 30% di quelle comuni, e sempre nell'armeria e nei rifornimenti, chi apre trova roba del suo mestiere. Granata al Granatiere, dardo al Medico, C4 al Guastatore, e al Cecchino la carta è un Perforante, finché ce n'è nel mazzo.
+- Chi ha già il massimo di una carta pesca quella dopo; nel mazzo quella resta. Se è nel rifornimento, al suo posto c'è una piastra.
+- In Estrazione e in Incursione le casse non danno scorte.
+
 **Guastatore e ascia** (v0.125, idee di Luca, 26/12/2026; numeri in `carte/cariche.gd` e `carte/legno.gd`)
 
-- **Guastatore**: vita 7, passo 3, Mulo di serie. **C4** (M), 1 azione: la attacca al muro che ha accanto, in silenzio. Due a partita. **FAI SALTARE** (Y), 1 azione, anche nei turni dopo e da qualunque distanza: il muro sparisce, resta un varco da una casella e chi sta nelle due caselle a ridosso prende 3 danni, amici compresi. Lo sentono tutti.
+- **Guastatore**: vita 7, passo 3, Mulo di serie. **C4** (M), 1 azione: la attacca al muro che ha accanto, in silenzio. Due all'inizio, al massimo 3. **FAI SALTARE** (Y), 1 azione, anche nei turni dopo e da qualunque distanza: il muro sparisce, resta un varco da una casella e chi sta nelle due caselle a ridosso prende 3 danni, amici compresi. Lo sentono tutti.
 - La fa saltare solo chi l'ha messa: se cade, resta attaccata e non scoppia più.
 - Il nemico che la vede la **stacca** da accanto: 1 azione, gratis per il Genio.
 - Non si sfondano i muri esterni, le porte, le vetrine, le barricate, i dislivelli e gli scaffali del Supermercato.
@@ -369,7 +386,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
   - **equipaggiamento**: pistola, due armi trovate, un ferro. L'arma trovata non va in mano da sola: **cambiarla costa 1 azione**, col clic sul riquadro ARMI o con N. Scarica, si torna alla pistola gratis. A posti pieni la nuova prende il posto della piu debole che non si ha in mano, e ne tiene i colpi
 - **Onda d'urto (v0.95, richiesta di Luca):** regole e numeri del DeathMatch (`carte/urto.gd`) per granate, super mossa GRANATA e barili, sui morti e sui nostri. Bestione, Macellaio e Vedova non si spostano, e chi ci sbatte contro fa 1 danno a tutti e due. Il cane robot conta come uno in mezzo. Chi atterra su trappole, fuoco o acido li prende, sull'uscita e salvo; le guardie non sparano a chi vola. Il Carrellista spostato si rifà la corsia dalla casella nuova, il Finto morto ucciso dalla botta non finge. Lo scoppio del Gonfio non spinge. Regole in `carte/battaglia_scossa.gd`, scena in `partita/partita_scossa.gd`.
 - **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5. I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
-- **Morso:** apre una ferita che sanguina, -1 vita a turno, e non smette da sola, salvo che una protezione lo pari. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Il Medico parte con 2 bende.
+- **Morso:** apre una ferita che sanguina, -1 vita a turno, e non smette da sola, salvo che una protezione lo pari. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Si parte con 1 benda, il Medico con 3; al massimo 3 a testa, il Medico 5 (v0.129).
 - **Ferite (v0.69):** testa: mira -20. Braccia: mira -25 e 1 danno in meno da vicino. Busto: 2 caselle in meno al secondo movimento del turno. Gambe: 1 casella in meno, 2 se rotte, e con la gamba rotta non si scavalca. Il **taglio** guarisce con una benda. Il **morso** fasciato resta sporco: senza disinfettante dopo 4 turni viene la febbre, un'azione in meno. La **frattura** la fa il corridore che travolge (40%) e vuole una stecca. Il Medico che fascia un morso lo disinfetta; il kit guarisce tutto.
 - **Finestre (v0.69):** 14. Coprono come un muretto e ci si vede attraverso. ROMPI (X, 1 azione, rumore a 7 caselle, +1 alla barra), PULISCI (X, 1 azione, muto), SCAVALCA (Z, 1 azione). Con le schegge ci si taglia le braccia 75 volte su 100, coi guanti mai. Un colpo che ci passa le rompe. Da rotte ci entrano e ci mordono i morti; una barricata le chiude.
 - **Armi trovate (v0.69):** piede di porco (danno 3, non si rompe, apre un vetro pulito in una volta), mazza chiodata (3, stordisce, 8 colpi), ascia (5, 6 colpi), al posto del coltello con K. Fucile a pompa (4 entro 3 caselle, 2 a chi sta attaccato al bersaglio, 4 colpi) e mitraglietta silenziata (2 entro 5, muta, 6 colpi): si impugnano con N, gratis fino alla v0.85, 1 azione dalla v0.86.

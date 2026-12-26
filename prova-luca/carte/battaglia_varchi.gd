@@ -25,7 +25,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 
 # --- la C4
 
-func cariche_di(u: Unit) -> int: return 0 if u == null or u.role != Unit.Role.BREACHER else c4.get(u.id, Cariche.QUANTE)
+func cariche_di(u: Unit) -> int: return 0 if u == null or u.role != Unit.Role.BREACHER else c4.get(u.id, mini(Cariche.QUANTE, Cariche.MASSIMO))
 
 
 ## Le caselle di la dei muri che puo minare adesso.

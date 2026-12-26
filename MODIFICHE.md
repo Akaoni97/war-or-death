@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 21:30 - Scorte per operatore e lanciagranate negli zombie (v0.129)
+- **Chi**: Luca (idea e numeri principali) + Claude (il resto del bilanciamento)
+- **Cosa e cambiato**: negli zombie il Granatiere spara una granata col lanciagranate invece della molotov (4 mana, 3 granate, massimo 5). Ogni operatore comincia con una scorta e ha un massimo, piu alto per chi e del mestiere: cariche delle super mosse, bende (1, massimo 3; Medico 3 e 5), dardi, C4, carte forti in mano. Nel DeathMatch il Cecchino comincia con una carta Perforante in piu
+- **Si trovano**: casse militari, rifornimenti e frugando negli zombie; armeria, rifornimenti, cassa speciale e 30% delle casse comuni nel DeathMatch. Quello che non ci sta va a un compagno
+- **File/aree**: nuovo `carte/scorte.gd`; `carte/{mana,cariche,lanciagranate}.gd` e le regole che danno roba; scena e scritte; icona `lancia` al posto di `incendio`; protocollo online 24
+- **Test**: suite completa 129 su 129, nuova `prova_scorte`; foto del tiro negli zombie. Notti giocate dal computer: 105 vinte su 192 prima, 90 su 192 con la granata a 5 mana. A 4 mana, solo le due squadre col Granatiere: 42 su 96, prima 49
+- **Da provare**: cosa finisce troppo presto e cosa non finisce mai; se la granata del Granatiere vale il posto della molotov
+- **Note/rischi**: in due online non provato con due computer veri. Estrazione e Incursione non danno scorte nelle casse. Numeri in prova, voce 52 di `SOSPESI.md`
+
 ### 2026-12-26 18:40 - I pezzi rotti fermi non affondano nel pavimento (v0.128)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR #172
