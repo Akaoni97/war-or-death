@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.121 - 26/12/2026 - In due online: creare la stanza funziona
+
+- **Corretto**: in due online, dopo INIZIA restava solo lo sfondo del menu e la stanza non si apriva. Succedeva a chi la creava in Zombie, Difendi o Muori, Incursione e Cooperativa.
+- **Corretto**: negli Zombie il foglio delle regole usciva dallo schermo e il tasto HO CAPITO non si vedeva.
+- Chiudendo la stanza si torna sempre al menu. Per giocare insieme servono tutti e due questa versione.
+
 ## v0.120 - 26/12/2026 - Scegli dove guarda chi si muove
 
 - **Tieni premuto su una casella dove può andare e trascina**: avanti, indietro, destra o sinistra. Lasci, e l'operatore arriva e guarda da quella parte. Non costa niente in più.

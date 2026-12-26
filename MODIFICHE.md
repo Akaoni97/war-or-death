@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 17:40 - Creare la stanza online non si ferma piu (v0.121)
+- **Chi**: Nicholas + Claude
+- **Richiesta**: Nicholas crea la stanza degli zombie, preme INIZIA e resta solo lo sfondo del menu.
+- **Causa**: in `interfaccia/menu.gd`, `_parti()` passava a "Chi comanda chi" una lista senza tipo: errore, e la finestra non si apriva. C'era dalla v0.112, per chi crea in ogni modalita in due online. `prova_online_modi` partiva dalla stanza gia aperta e non lo vedeva.
+- **Anche**: chiusa la stanza torna la radio; il foglio delle regole di Zombie e Difendi sta sempre nello schermo (HO CAPITO finiva sotto il bordo).
+- **Prove**: `prova_menu` crea la stanza in tutte e quattro le modalita passando dai tasti; `prova_hud` guarda il foglio in quattro misure. Rifatto anche con due copie vere del gioco e il server delle stanze in locale: click, codice, PRONTO, AVVIA, tutti e due dentro.
+- **Da provare**: due case vere, col server su internet.
+- `menu.gd` era prenotato per altre righe: toccate solo `_parti()` e la chiusura della stanza.
+
 ### 2026-12-26 16:48 - Scegli dove guarda chi si muove (v0.120)
 - **Chi**: Luca (richiesta) + Claude (gesto e disegno, lasciati a lui)
 - **Cosa e cambiato**: tenendo premuto su una casella raggiungibile e trascinando si sceglie uno dei quattro lati; l'operatore arriva e guarda di la, gratis. Sagoma, frecce e caselle che vedra si accendono sulla mappa. Clic semplice come prima. Vale in tutte le modalita e online. Il computer si gira verso il nemico piu vicino visto o ricordato dalla sua squadra; gli zombie no. Chi viene fermato per strada resta girato verso la strada
