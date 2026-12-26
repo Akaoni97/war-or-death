@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.138 - 26/12/2026 - In due, il quinto passa di mano
+## v0.139 - 26/12/2026 - In due, il quinto passa di mano
 
 - **Chi perde per primo un operatore prende quello del computer**, e lo comanda lui fino alla fine. Una scritta lo dice e il nome cambia sul ritratto.
 - Succede una volta sola: poi ognuno va avanti con quelli che gli restano.
