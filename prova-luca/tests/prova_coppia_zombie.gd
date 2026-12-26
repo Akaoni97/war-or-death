@@ -9,7 +9,9 @@ func _run() -> void:
 	while not g.battle.is_over and Time.get_ticks_msec() < fine:
 		if not await attesa(pronto): storti.append("fermo al round %d, tocca %d" % [g.battle.round_number, g.tocca]); break
 		if g.battle.is_over: break
-		if g.battle.round_number != round_: round_ = g.battle.round_number; giri += 1; if g.tocca != 0 and not g.liberi(0).is_empty(): storti.append("al round %d non comincia il primo" % round_)
+		if g.battle.round_number != round_:
+			round_ = g.battle.round_number; giri += 1
+			if g.tocca != 0 and not g.liberi(0).is_empty(): storti.append("al round %d non comincia il primo" % round_)
 		elif ultimo in [0, 1] and g.tocca != ultimo and not g.liberi(ultimo).is_empty(): storti.append("%d interrotto al round %d" % [ultimo, round_])
 		ultimo = g.tocca; var u: Unit = g.battle.units[2]; var c := u.cell; await un_turno(); if u.cell != c or not u.is_alive(): quinto += 1
 	print("round %d, turni %s, mosse %d, quinto %d, vince %d, storti %s" % [g.battle.round_number, turni, mosse, quinto, g.battle.winner, storti.slice(0, 5)])

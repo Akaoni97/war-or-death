@@ -146,7 +146,7 @@ func _act(a: Dictionary) -> void:
 	elif prima == [u.ap, u.mano.size()]: in_campo = era   # azione non valida: niente e cominciato
 
 
-## Finite le azioni si passa da soli: chi preme SPAZIO lo stesso, per abitudine, toglierebbe il turno al soldato dopo, magari del compagno. Per un attimo il comando non sente.
+## Finite le azioni si passa da soli: chi preme SPAZIO lo stesso, per abitudine, toglierebbe il turno al soldato dopo, magari del compagno. Per un attimo il comando non sente, e lo stesso quando la mano passa a un altro.
 func _premo_passa() -> void: if not _a_ruota() or Time.get_ticks_msec() >= _tregua: end_turn()
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.keycode == KEY_SPACE and _a_ruota() and Time.get_ticks_msec() < _tregua: return
@@ -250,7 +250,7 @@ func _tocca_a() -> void:
 	if not _a_ruota() or battle.current_team != 0: return
 	var chi := tocca
 	var ora := [battle.round_number, chi]
-	if ora != _tocca_detto: _tocca_detto = ora; _annuncia(("TOCCA A " + nomi[chi].to_upper()) if chi < 2 else "IL COMPUTER MUOVE %s" % _nome_bot(), 46 if chi < 2 else 30)
+	if ora != _tocca_detto: _tocca_detto = ora; _tregua = Time.get_ticks_msec() + TREGUA; _annuncia(("TOCCA A " + nomi[chi].to_upper()) if chi < 2 else "IL COMPUTER MUOVE %s" % _nome_bot(), 46 if chi < 2 else 30)
 	if chi == COMPUTER: await _gioca_bot()
 	elif selected < 0: _select_next()
 

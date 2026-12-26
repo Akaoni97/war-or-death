@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.117 - 26/12/2026 - In due un turno intero a testa, e la cassa è di tutti
+
+- **In due si gioca un turno per uno**: tu muovi i tuoi due operatori, poi il tuo amico i suoi, poi il computer. Vale in ogni modalità, sullo stesso PC e online.
+- **Fra i tuoi due cambi quando vuoi**: muovi uno, passa all'altro, torna al primo e spara.
+- **Zombie, cassa dei rifornimenti**: chi la apre la apre per tutti. Ogni operatore in piedi riceve la sua parte.
+- **SPAZIO premuto di troppo** non fa più saltare il soldato successivo.
+
 ## v0.116 - 26/12/2026 - Interfaccia nuova, una per ogni modalità
 
 - **Ogni modalità ha il suo aspetto**: Zombie con foto e pennarello, DeathMatch da sala operativa, Incursione cemento e strisce gialle, Difendi o Muori quadro elettrico, verde di giorno e rosso di notte.
