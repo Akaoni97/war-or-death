@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.118 - 26/12/2026 - Scelta soldati B: diorama e dossier
+
+- **La squadra si sceglie nel Magazzino**: i cinque operatori veri in 3D in formazione nel diorama, con le armi scelte.
+- **Dossier a destra**: ritratto, mestiere, vita, movimento, gittata, danno, mira, specialita e arma dell'operatore guardato.
+- **Roster sotto**: i dieci operatori in schede grandi; sotto ogni posto la sua arma, click per l'ARMERIA come prima.
+
+
 ## v0.117 - 26/12/2026 - In due un turno intero a testa, e la cassa è di tutti
 
 - **In due si gioca un turno per uno**: tu muovi i tuoi due operatori, poi il tuo amico i suoi, poi il computer. Vale in ogni modalità, sullo stesso PC e online.

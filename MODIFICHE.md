@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 15:03 - Scelta soldati B: diorama + dossier (v0.118)
+- **Chi**: Nicholas (scelta B) + Kael
+- **Cosa e cambiato**: la pagina SCEGLI LA SQUADRA e rifatta come il concetto B approvato da Nicholas: squadra vera in 3D in formazione nel diorama del Magazzino, dossier dell'operatore guardato a destra (ritratto, mestiere, numeri veri, specialita, arma), roster dei dieci sotto in schede grandi. Targhette posto e arma sotto il diorama; click operatore entra/esce, click arma apre l'ARMERIA, zombie senza scelta armi e DeathMatch online alla pari invariati.
+- **File/aree**: `prova-luca/interfaccia/selezione_squadra.gd`, `prova-luca/tests/prova_squadra.gd`, versione v0.118
+- **Test**: prova_squadra ERRORI 0, prova_armeria OK, prova_carriera e prova_menu OK in italiano pulito; screenshot 1600x900 guardato
+- **Da provare**: giudizio Nicholas/Luca su diorama, dossier e roster; FPS su grafica integrata (MANUAL TEST REQUIRED)
+- **Note/rischi**: radio e HUD di Claude non toccati; la scena 3D si monta solo aprendo la pagina e si ferma chiudendola
+
+
 ### 2026-12-26 15:55 - In due un turno intero a testa, cassa dei rifornimenti per tutti (v0.117)
 - **Chi**: Luca + Claude
 - **Richiesta**: in due i turni attaccati (muovo i miei due, poi l'amico i suoi, poi il computer) e liberta di passare fra i propri due operatori; la cassa di fine orda da qualcosa a ogni operatore. Piu una segnalazione: il Pesante del fratello faceva un'azione e il gioco cambiava operatore da solo.
