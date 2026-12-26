@@ -28,9 +28,11 @@ const ELENCO := [
 		esperto = "Esperto in lame e silenzio"},
 	{ruolo = Unit.Role.COMMANDER, nome = "Comandante", fa = "Passa un'azione a un compagno vicino: quello può averne tre.",
 		esperto = "Esperto in ordini"},
+	{ruolo = Unit.Role.BREACHER, nome = "Guastatore", fa = "Attacca la C4 ai muri e apre un varco dove serve a lui.",
+		esperto = "Esperto in muri di troppo"},
 ]
 const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore",
-	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante"}
+	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante", Unit.Role.BREACHER: "Guastatore"}
 
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
@@ -65,6 +67,7 @@ static func speciali(r: int) -> Array[String]:
 		Unit.Role.GRENADIER: out = ["Lanciagranate: 3 tipi, gittata %d" % Lanciagranate.GITTATA, "Altri colpi: carte e cassa"]
 		Unit.Role.SHADOW: out = ["Sparisce fino al turno dopo", "Coltello: %d danni" % (Coltello.DANNO + Ombra.LAMA)]
 		Unit.Role.COMMANDER: out = ["Dà un'azione a un compagno", "Entro %d caselle, 1 volta per turno" % Comando.ENTRO]
+		Unit.Role.BREACHER: out = ["%d cariche di C4: sfonda i muri" % Cariche.QUANTE, "Scoppio: %d danni a chi è attaccato" % Cariche.DANNO]
 	if r in Passante.RUOLI: out.append("Colpo passante: %d a chi è dietro" % Passante.DANNO)
 	return out
 

@@ -75,6 +75,7 @@ func bersagli_potere(u: UnitaCarte) -> Array[Vector2i]:
 		Mana.Potere.SPALLATA: for c in Carte.area(u.cell, 1, board): if c != u.cell and not davanti(u, c).is_empty(): out.append(c)
 		Mana.Potere.TRAPASSO: for z in visible_enemies(0): if z.cell in linea(u.cell, z.cell): out.append(z.cell)
 		Mana.Potere.SPARISCI: if not u.nascosto: out.append(u.cell)
+		Mana.Potere.C4: out.append(u.cell)
 		Mana.Potere.ORDINE: for x in living(0): if x != u and (x.cell - u.cell).length_squared() <= Mana.ORDINE_ENTRO ** 2: out.append(x.cell)
 		Mana.Potere.RICHIAMO:
 			for c in Carte.area(u.cell, Carte.LANCIO, board):
@@ -148,8 +149,9 @@ func _potere(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 			_caduti(ev[0], ev)
 		Mana.Potere.SPARISCI: u.nascosto = true; sparita[u.id] = Mana.SPARITA; u.guardia = false
 		Mana.Potere.ORDINE: var x := units[chi[0]] as UnitaCarte; x.ap += 1; x.has_shot = false; x.accoltellato = false
+		Mana.Potere.C4: c4[u.id] = cariche_di(u) + 1
 		Mana.Potere.RICHIAMO: sveglie[to] = Ondate.SVEGLIA_TURNI
-	if u.is_alive() and q not in [Mana.Potere.SPARISCI, Mana.Potere.CURA]: _ricompare(u, "attacco", ev)
+	if u.is_alive() and q not in [Mana.Potere.SPARISCI, Mana.Potere.CURA, Mana.Potere.C4]: _ricompare(u, "attacco", ev)
 	if not is_over: ev.append_array(_refresh_sight())
 	return ev
 

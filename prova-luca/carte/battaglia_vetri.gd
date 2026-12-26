@@ -71,6 +71,9 @@ func _con_stato(u: UnitaCarte, buono: Callable) -> Array[Vector2i]:
 func ferro(u: Unit) -> int: return lame.get(u.id, {}).get("quale", -1)
 
 
+func ha_ascia(u: Unit) -> bool: return ferro(u) == Arsenale.Arma.ASCIA
+
+
 func _sfascia(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in fragili(u): return []
 	u.ap -= 1; var s: int = Finestre.Stato.PULITA if ferro(u) == Arsenale.Arma.PIEDE else Finestre.Stato.SCHEGGE; board.finestre[board._edge(u.cell, to)] = s

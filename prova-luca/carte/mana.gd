@@ -10,7 +10,7 @@ const SCARTO := 2              # per ogni carta buttata. Buttare non costa azion
 const NEI_RIFORNIMENTI := 1    # cariche nella cassa della pausa, a ognuno, se gliene mancano
 const TROVA := 8               # su cento cose trovate frugando, quante sono una carica
 
-enum Potere { GRANATA, INCENDIARIA, TORRETTA, CANE, CURA, SPALLATA, TRAPASSO, SPARISCI, ORDINE, RICHIAMO }
+enum Potere { GRANATA, INCENDIARIA, TORRETTA, CANE, CURA, SPALLATA, TRAPASSO, SPARISCI, ORDINE, RICHIAMO, C4 }
 const ELENCO := {
 	Potere.GRANATA: {nome = "Granata", corto = "GRANATA", mana = 6, cariche = 3, dice = "2 danni in 3x3, anche ai tuoi"},
 	Potere.INCENDIARIA: {nome = "Incendiaria", corto = "INCENDIO", mana = 6, cariche = 3, dice = "3x3 di fuoco per 2 round: brucia chi ci entra o ci resta"},
@@ -21,12 +21,13 @@ const ELENCO := {
 	Potere.TRAPASSO: {nome = "Trapassa", corto = "TRAPASSA", mana = 4, cariche = 3, dice = "3 danni a tutti i morti in fila: non sbaglia"},
 	Potere.SPARISCI: {nome = "Sparisci", corto = "SPARISCI", mana = 4, cariche = 3, dice = "i morti non la vedono e non la mordono per 2 round, se non attacca"},
 	Potere.ORDINE: {nome = "Ordine", corto = "ORDINE", mana = 4, cariche = 3, dice = "un compagno entro 5 caselle ha un'azione in più e può sparare di nuovo"},
-	Potere.RICHIAMO: {nome = "Radiosveglia", corto = "SVEGLIA", mana = 3, cariche = 3, dice = "lanciala: per 2 turni i morti vanno da lei"}}
+	Potere.RICHIAMO: {nome = "Radiosveglia", corto = "SVEGLIA", mana = 3, cariche = 3, dice = "lanciala: per 2 turni i morti vanno da lei"},
+	Potere.C4: {nome = "Un'altra carica", corto = "+1 C4", mana = 6, cariche = 2, dice = "prepara un'altra carica di C4, da attaccare a un muro"}}
 const DI_CHI := {
 	Unit.Role.ASSAULT: Potere.GRANATA, Unit.Role.GRENADIER: Potere.INCENDIARIA, Unit.Role.ENGINEER: Potere.TORRETTA, Unit.Role.HANDLER: Potere.CANE,
 	Unit.Role.MEDIC: Potere.CURA, Unit.Role.HEAVY: Potere.SPALLATA, Unit.Role.SNIPER: Potere.TRAPASSO, Unit.Role.SHADOW: Potere.SPARISCI,
-	Unit.Role.COMMANDER: Potere.ORDINE, Unit.Role.SCOUT: Potere.RICHIAMO}
-const SUBITO: Array[int] = [Potere.CURA, Potere.SPARISCI]   # non serve scegliere una casella
+	Unit.Role.COMMANDER: Potere.ORDINE, Unit.Role.SCOUT: Potere.RICHIAMO, Unit.Role.BREACHER: Potere.C4}
+const SUBITO: Array[int] = [Potere.CURA, Potere.SPARISCI, Potere.C4]   # non serve scegliere una casella
 
 const INCENDIO_GITTATA := 6
 const CURA_VITA := 2
