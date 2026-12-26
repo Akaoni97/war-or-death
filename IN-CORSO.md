@@ -22,6 +22,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 ## Decisioni prese
 
+- 26/12/2026 Nicholas (in chat a Claude), **chi comanda chi in cooperativa**: due operatori a un giocatore, due all'altro, il quinto lo guida il computer. Era gia la regola di Luca del 25/12 per l'online (il quinto lo sceglie chi ospita). Vale in tutte le modalita, anche sullo stesso PC, e sostituisce il giro a cinque del 22/12.
+
 - 26/12/2026 Nicholas (in chat a Claude), **tutte le modalita anche in due**: ogni modalita si deve poter giocare da soli contro il computer, in cooperativa locale e in cooperativa online.
 
 - 26/12/2026 Nicholas, **Difendi o Muori**: ok a Claude per il resto dei modelli difese; numeri confermati cavo lungo 6 caselle, ripetitore 10 rottami e vita 5; gli zombie possono rompere le difese (si').
