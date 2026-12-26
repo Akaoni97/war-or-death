@@ -24,6 +24,8 @@ MAPPE = [
     ("citta", (0.135, 0.08, 0.885, 0.84), 1.80),
     ("tavola", (0.06, 0.03, 0.97, 0.80), 1.12),
 ]
+# le mappe della Sopravvivenza zombie (CampiZombie): solo con --solo
+NOTTI = [("notte_supermercato", (0.13, 0.13, 0.87, 0.87), 1.10), ("notte_presidio", (0.10, 0.08, 0.90, 0.88), 1.10)]
 
 
 DEST = Path(__file__).resolve().parent.parent / "interfaccia" / "anteprime"
@@ -44,7 +46,7 @@ def anteprima(mid: str, path: str, ritaglio, luce: float) -> None:
 
 def main() -> None:
     if len(sys.argv) == 4 and sys.argv[1] == "--solo":
-        anteprima(sys.argv[2], sys.argv[3], *next(m[1:] for m in MAPPE if m[0] == sys.argv[2]))
+        anteprima(sys.argv[2], sys.argv[3], *next(m[1:] for m in MAPPE + NOTTI if m[0] == sys.argv[2]))
         return
     if len(sys.argv) != len(MAPPE) + 1:
         raise SystemExit(__doc__)

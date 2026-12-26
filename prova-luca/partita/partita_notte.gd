@@ -3,7 +3,6 @@ extends "res://partita/partita_mana.gd"
 
 
 func _init() -> void: super(); map.free(); map = CampiZombie.nuova()
-func _vetrate() -> FinestreVista: return map.vetrate if map is MappaCostruita else super()
 
 
 func _notte(seme: int) -> void:

@@ -117,7 +117,7 @@ func _computer() -> void:
 
 ## Ogni mappa ha muri da sfondare, e ognuno porta da qualche parte.
 func _mappe() -> void:
-	for m: Mappa in [Mappa.new(), MappaFavela.new(), MappaUffici.new(), MappaSupermercato.new(), MappaAvamposto.new(), MappaTrincee.new(), MappaOspedale.new(), MappaCitta.new(), MappaIncursione.new(), MappaSupermercatoZombie.new()]:
+	for m: Mappa in [Mappa.new(), MappaFavela.new(), MappaUffici.new(), MappaSupermercato.new(), MappaAvamposto.new(), MappaPresidio.new(), MappaTrincee.new(), MappaOspedale.new(), MappaCitta.new(), MappaIncursione.new(), MappaSupermercatoZombie.new()]:
 		m.build_rules(); var n := m.nome; var t := TavolaCarte.da(m.board); var quanti := 0; var chiusi := 0; var passi := Cpu.distances(t, [m.partenze[0][0]] as Array[Vector2i])
 		for y in t.size.y: for x in t.size.x: for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
 			var a := Vector2i(x, y)

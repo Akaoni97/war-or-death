@@ -46,7 +46,7 @@ func _regole() -> void:
 ## Ogni nome dell'elenco e un modello vero, e le mappe ne hanno.
 func _modelli() -> void:
 	ok("i mobili di legno esistono tutti", Legno.COSE.all(func(n: String) -> bool: return ResourceLoader.exists("res://mappe/modelli/%s.res" % n)))
-	for m: Mappa in [Mappa.new(), MappaFavela.new(), MappaUffici.new(), MappaSupermercato.new(), MappaAvamposto.new(), MappaTrincee.new(), MappaOspedale.new(), MappaCitta.new(), MappaIncursione.new(), MappaSupermercatoZombie.new()]:
+	for m: Mappa in [Mappa.new(), MappaFavela.new(), MappaUffici.new(), MappaSupermercato.new(), MappaAvamposto.new(), MappaPresidio.new(), MappaTrincee.new(), MappaOspedale.new(), MappaCitta.new(), MappaIncursione.new(), MappaSupermercatoZombie.new()]:
 		m.build_rules(); var visti := {}; for c in m.board.rompibili: if Legno.di_legno(m.board.rompibili[c].nome): visti[m.board.rompibili[c].celle[0]] = true
 		ok("%s: %d cose di legno" % [m.nome, visti.size()], not visti.is_empty() or m.board.rompibili.is_empty()); m.free()   # nella Citta distrutta non si rompe niente
 

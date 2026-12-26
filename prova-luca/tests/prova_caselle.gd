@@ -36,7 +36,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(F))
 	# tutte le mappe hanno un pavimento che ascolta
 	Caselle.stile = 1
-	for m: Mappa in [Mappa.new(), MappaTavola.new(), MappaSupermercato.new(), MappaUffici.new(), MappaFavela.new(), MappaTrincee.new(), MappaOspedale.new(), MappaIncursione.new(), MappaAvamposto.new(), MappaSupermercatoZombie.new()]:
+	for m: Mappa in [Mappa.new(), MappaPresidio.new(), MappaTavola.new(), MappaSupermercato.new(), MappaUffici.new(), MappaFavela.new(), MappaTrincee.new(), MappaOspedale.new(), MappaIncursione.new(), MappaAvamposto.new(), MappaSupermercatoZombie.new()]:
 		m.build_rules(); root.add_child(m); m.build_view(); m.set_marks({}); var nome: String = m.get_script().get_global_name()
 		ok(nome + ": il pavimento cambia", not stili(m).is_empty() and stili(m).all(func(x: int) -> bool: return x == 1)); m.free()
 	for t: String in Caselle.STILI + Caselle.COLORI.map(func(x: Array) -> String: return x[0]) + Caselle.FORZE.map(func(x: Array) -> String: return x[0]) + ["CASELLE DI MOVIMENTO", "Rimetti la Base", "Caselle di movimento: stile e colore", "Dove può andare il soldato scelto. Vale solo su questo computer.", "Colore", "Forza", "Caselle"]:
