@@ -25,7 +25,16 @@ func _init() -> void:
 	ok("un varco solo: le sue due caselle restano libere, le altre no", s.has(Vector2i(3, 2)) and s.has(Vector2i(4, 2)) and not s.has(Vector2i(2, 2)) and not s.has(Vector2i(5, 1)))
 	piano = Board.new(Vector2i(7, 5)); for y in [0, 1, 4]: piano.add_wall(Vector2i(3, y), Vector2i(4, y))
 	ok("due varchi: se ne puo chiudere uno", not Cantiere.strette(piano, Vector2i(6, 2), [Vector2i(0, 0)]).has(Vector2i(3, 2)))
-	_mappa(); print("ERRORI: ", errori); quit(1 if errori else 0)
+	_assedio(); _mappa(); print("ERRORI: ", errori); quit(1 if errori else 0)
+
+
+func _assedio() -> void:
+	var tz := TavolaZombie.nuova(Board.new(Vector2i(5, 3)), []); for y in 3: tz.add_crate(Vector2i(2, y))
+	var muro := {Vector2i(2, 0): 6, Vector2i(2, 1): 2, Vector2i(2, 2): 6}; var mete: Array[Vector2i] = [Vector2i(4, 1)]; var strada := Assedio.strada(tz, mete, muro)
+	ok("strada chiusa: i morti passano dalla difesa piu debole", Assedio.davanti(tz, Vector2i(1, 1), muro, strada) == Vector2i(2, 1) and Assedio.davanti(tz, Vector2i(1, 0), muro, strada) == Vector2i(1, 0))
+	tz._crates.erase(Vector2i(2, 0)); muro.erase(Vector2i(2, 0)); muro[Vector2i(2, 1)] = 8; strada = Assedio.strada(tz, mete, muro)
+	ok("col varco accanto girano intorno", Assedio.davanti(tz, Vector2i(1, 1), muro, strada) == Vector2i(1, 1))
+	tz.add_wall(Vector2i(1, 2), Vector2i(2, 2)); ok("attraverso un muro non le toccano", Assedio.accanto(tz, Vector2i(1, 2), muro).is_empty() and Assedio.accanto(tz, Vector2i(1, 1), muro) == [Vector2i(2, 1)])
 
 
 func _mappa() -> void:

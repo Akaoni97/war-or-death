@@ -37,6 +37,7 @@ Il filo spinato e la barricata occupano tutta la larghezza della casella: messi 
 Si costruisce dove si vuole; la corrente parte dal generatore e la portano i ripetitori.
 - `ReteCorrente.rete(generatore, vivo, ripetitori, utenze)`: ogni casella accesa -> quella da cui le arriva il cavo. Un cavo e lungo al massimo `PORTATA` caselle.
 - `CaviCorrente.mostra(rete, generatore, ripetitori, utenze)`: cavi, paletti e spie, verde accesa e rossa senza corrente. `prova(...)` disegna il cavo mentre si sceglie la casella.
+- `Assedio`: le difese si rompono. Strada dei morti che passa anche dalle difese, e quanto toglie una manata.
 - `Cantiere.strette(tavola, generatore, ingressi)`: le caselle da non chiudere.
 
 **Se una difesa chiude la casella o fa da riparo**, serve anche la sua taglia in `COSE` di `carte/tiro.gd` (vedi AGENTS.md, «Oggetto nuovo sulla mappa»).

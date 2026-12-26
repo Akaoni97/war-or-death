@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 03:37 - Difendi o Muori: le difese si rompono (non ancora nel menu)
+- **Chi**: Nicholas (scelta) + Claude (regole dell'assedio, grafica)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: gli zombie buttano giu le difese che hanno sulla strada e se la prendono con quello che e elettrico quando ci passano accanto. Una manata toglie 1, i grossi 3. La difesa trema, si piega, e quando cade restano i rottami; se cade un ripetitore, chi sta dopo si spegne. **Nel gioco di oggi non si vede ancora niente**: arriva con la modalita di Kael.
+- **File/aree**: nuovo `carte/assedio.gd`, `partita/partita_zombie.gd` (nomi degli eventi), `tests/prova_corrente.gd`, `docs/ripetitori-per-kael.patch`, `DIFESE.md`
+- **Test**: @TEST@
+- **Da provare**: se le difese durano il giusto; se si capisce perche una torretta si e spenta
+- **Note/rischi**: manate, vite e prezzi provvisori. Il computer che gioca da solo mette le difese a caso e perde dopo 6, 7 e 10 orde respinte (tre notti): non dice niente sull'equilibrio vero.
+
 ### 2026-12-26 03:24 - Difendi o Muori: di giorno mappa in vista, si costruisce ovunque, ripetitori di corrente (non ancora nel menu)
 - **Chi**: Nicholas (scelte) + Claude (corrente, cavi, modelli, mappa)
 - **PR/commit**: branch `claude/armi`

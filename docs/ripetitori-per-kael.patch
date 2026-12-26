@@ -1,13 +1,31 @@
 diff --git a/prova-luca/carte/battaglia_difendi.gd b/prova-luca/carte/battaglia_difendi.gd
-index cd4772a..9257103 100644
+index cd4772a..eaa25c3 100644
 --- a/prova-luca/carte/battaglia_difendi.gd
 +++ b/prova-luca/carte/battaglia_difendi.gd
-@@ -35,19 +35,37 @@ func dove_difesa(q: int) -> Array[Vector2i]:
+@@ -3,7 +3,8 @@ extends BattagliaMana
+ ## DIFENDI O MUORI: BattagliaMana (orde, gadget, poteri) con la preparazione tower defense.
+ ## Azioni nuove: {type = "difesa", unit, quale, to} solo in preparazione (Fase.PAUSA), gratis di azioni.
+ ## Eventi nuovi: difesa {quale,to,rottami,energia} trappola {quale,to} generatore {vita,damage}
+-##   generatore_giu {} rottami {quanto,piu} difesa_giu {quale,to}
++##   generatore_giu {} rottami {quanto,piu} colpo_difesa {unit,quale,to,vita,damage} difesa_giu {quale,to,spente}
++## I morti hanno {type = "abbatte", unit, to}: 1 azione, una manata alla difesa accanto (Assedio).
+ 
+ var rottami := Difendi.ROTTAMI_INIZIO
+ var energia := Difendi.ENERGIA_INIZIO
+@@ -11,6 +12,7 @@ var generatore := Vector2i(-1, -1)
+ var generatore_vita := Difendi.GENERATORE_VITA
+ var difese: Dictionary[Vector2i, Dictionary] = {}   # casella -> {tipo, vita}
+ var _morti_contati := 0
++var _morsi := Vector2i(-1, 0)   # round, e quanto ha gia perso il generatore in quel turno
+ 
+ 
+ func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_posti: Dictionary) -> void:
+@@ -35,21 +37,68 @@ func dove_difesa(q: int) -> Array[Vector2i]:
  	if not preparazione() or current_team != 0 or q not in Difendi.DIFESE: return out
  	var v := Difendi.voce(q)
  	if rottami < v.rottami or energia < v.energia: return out
 -	if q in [Difendi.Difesa.TORRETTA, Difendi.Difesa.FARO, Difendi.Difesa.RECINZIONE] and not generatore_vivo(): return out
-+	var strette := Cantiere.strette(board, generatore, _ingressi())
++	var strette := Cantiere.strette(board, generatore, _ingressi() + living(0).map(func(u: Unit) -> Vector2i: return u.cell))
  	for y in board.size.y: for x in board.size.x:
  		var c := Vector2i(x, y)
  		if c == generatore or difese.has(c) or torrette.has(c) or sveglie.has(c): continue
@@ -28,6 +46,32 @@ index cd4772a..9257103 100644
 +func _di_tipo(quali: Array) -> Array: return difese.keys().filter(func(c: Vector2i) -> bool: return difese[c].tipo in quali)
 +func ripetitori() -> Array: return _di_tipo([Difendi.Difesa.RIPETITORE])
 +func utenze() -> Array: return _di_tipo(Difendi.ELETTRICHE)
++## Le difese che chiudono la casella, con la vita che resta: sono quelle che i morti prendono a manate.
++func chiuse() -> Dictionary:
++	var out := {}
++	for c in difese: if difese[c].tipo not in [Difendi.Difesa.FILO, Difendi.Difesa.MINA]: out[c] = difese[c].vita
++	return out
++
++
++func _abbatte(z: UnitaZombie, to: Variant) -> Array[Dictionary]:
++	if z == null or z.accoltellato or not to is Vector2i or to not in Assedio.accanto(board, z.cell, chiuse()): return []
++	z.ap -= 1; var ev: Array[Dictionary] = []; _colpita(to, Assedio.manata(z), z.id, ev); return ev
++
++
++func _colpita(c: Vector2i, danno: int, chi: int, ev: Array[Dictionary]) -> void:
++	var d := difese[c]; d.vita = maxi(0, d.vita - danno)
++	ev.append({type = "colpo_difesa", unit = chi, quale = d.tipo, to = c, vita = d.vita, damage = danno, seen_by = [0, 1]})
++	if d.vita < 1: _cade_difesa(c, ev)
++
++
++## Giu: la casella si riapre. Se era un ripetitore, chi resta senza corrente si ferma subito.
++func _cade_difesa(c: Vector2i, ev: Array[Dictionary]) -> void:
++	var q: int = difese[c].tipo; var prima := rete()
++	difese.erase(c); torrette.erase(c); (board as TavolaCarte)._crates.erase(c)
++	var ora := rete(); var spente := utenze().filter(func(u: Vector2i) -> bool: return prima.has(u) and not ora.has(u)).size()
++	ev.append({type = "difesa_giu", quale = q, to = c, spente = spente, seen_by = [0, 1]}); ev.append_array(_refresh_sight())
++
++
 +func rete() -> Dictionary[Vector2i, Vector2i]: return ReteCorrente.rete(generatore, generatore_vivo(), ripetitori(), utenze())
 +
 +
@@ -37,13 +81,18 @@ index cd4772a..9257103 100644
 +	for c: Vector2i in torrette.keys():
 +		if difese.has(c) and not accese.has(c): ferme[c] = torrette[c]; torrette.erase(c)
 +	super(ev)
++	for c in _di_tipo([Difendi.Difesa.TORRETTA]):
++		if not torrette.has(c) and not ferme.has(c): difese.erase(c)   # finiti i colpi: se n'e andata con la sua casella
 +	for c in ferme: torrette[c] = ferme[c]
 +
 +
  func _applica(a: Dictionary) -> Array[Dictionary]:
  	if a.get("type") == "difesa": return _piazza_difesa(a.get("quale"), a.get("to"))
++	if a.get("type") == "abbatte": return _abbatte(_ready_unit(a.get("unit")) as UnitaZombie, a.get("to")) if not is_over else [] as Array[Dictionary]
  	var prima := living(1).size()
-@@ -103,6 +121,7 @@ func _meta_di(z: UnitaZombie) -> Vector2i:
+ 	var ev := super(a)
+ 	_conta_morti(prima, ev)
+@@ -103,20 +152,26 @@ func _meta_di(z: UnitaZombie) -> Vector2i:
  ## Trappole e generatore, dopo ogni azione: filo, mine, recinzione, morsi al generatore.
  func _trappole(ev: Array[Dictionary]) -> void:
  	if is_over: return
@@ -51,7 +100,18 @@ index cd4772a..9257103 100644
  	for z: UnitaZombie in living(1).duplicate():
  		if not z.is_alive(): continue
  		for c: Vector2i in difese.keys():
-@@ -116,7 +135,7 @@ func _trappole(ev: Array[Dictionary]) -> void:
+ 			if not difese.has(c) or not z.is_alive(): continue
+ 			var q: int = difese[c].tipo
+ 			if q == Difendi.Difesa.FILO and z.cell == c:
++				if difese[c].get("presi", {}).get(z.id, -1) == round_number: continue
++				if not difese[c].has("presi"): difese[c].presi = {}
++				difese[c].presi[z.id] = round_number
+ 				_ferisci(z, Difendi.FILO_DANNO, ev); z.ap = maxi(0, z.ap - 1)
+ 				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
++				difese[c].vita -= 1
++				if difese[c].vita < 1: _cade_difesa(c, ev)
+ 			elif q == Difendi.Difesa.MINA and maxi(absi(z.cell.x - c.x), absi(z.cell.y - c.y)) <= Difendi.MINA_RAGGIO:
+ 				difese.erase(c)
  				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
  				for x: UnitaZombie in living(1).duplicate():
  					if maxi(absi(x.cell.x - c.x), absi(x.cell.y - c.y)) <= Difendi.MINA_RAGGIO: _ferisci(x, Difendi.MINA_DANNO, ev)
@@ -60,7 +120,19 @@ index cd4772a..9257103 100644
  				energia -= Difendi.RECINZIONE_ENERGIA
  				_ferisci(z, Difendi.RECINZIONE_DANNO, ev); z.ap = 0
  				ev.append({type = "trappola", quale = q, to = c, target = z.id, seen_by = [0, 1]})
-@@ -155,8 +174,9 @@ func _finish(t: int) -> Dictionary:
+@@ -135,7 +190,10 @@ func _generatore_sotto_attacco(ev: Array[Dictionary]) -> void:
+ 	for z: UnitaZombie in living(1):
+ 		if maxi(absi(z.cell.x - generatore.x), absi(z.cell.y - generatore.y)) <= 1: addosso += 1
+ 	if addosso == 0: return
+-	var danno := mini(addosso, Difendi.GENERATORE_MASSIMO) * Difendi.GENERATORE_DANNO
++	if _morsi.x != round_number: _morsi = Vector2i(round_number, 0)
++	var danno := mini(addosso, Difendi.GENERATORE_MASSIMO) * Difendi.GENERATORE_DANNO - _morsi.y   # si passa di qui a ogni mossa: il conto e a turno
++	if danno < 1: return
++	_morsi.y += danno
+ 	generatore_vita = maxi(0, generatore_vita - danno)
+ 	ev.append({type = "generatore", vita = generatore_vita, damage = danno, to = generatore, seen_by = [0, 1]})
+ 	if generatore_vita <= 0:
+@@ -155,8 +213,9 @@ func _finish(t: int) -> Dictionary:
  ## Il faro rivela: i morti nel suo raggio si vedono anche nel buio.
  func _refresh_sight() -> Array[Dictionary]:
  	var ev := super()
@@ -71,8 +143,39 @@ index cd4772a..9257103 100644
  		for z: UnitaZombie in living(1):
  			if (z.cell - c).length() <= Difendi.FARO_RAGGIO and not _visible[0].has(z.id):
  				_visible[0][z.id] = true
+diff --git a/prova-luca/carte/cpu_difendi.gd b/prova-luca/carte/cpu_difendi.gd
+index f15eb1f..cab299f 100644
+--- a/prova-luca/carte/cpu_difendi.gd
++++ b/prova-luca/carte/cpu_difendi.gd
+@@ -2,3 +2,26 @@ class_name CpuDifendi
+ extends CpuOndate
+ ## La testa dei morti in DIFENDI O MUORI: come nelle orde, ma chi ha il generatore
+ ## come meta ci va dritto e lo morde quando ci arriva (il danno lo conta la battaglia).
++## Le difese si rompono: quella sulla strada la buttano giu se girarle intorno e lungo (Assedio), e chi passa accanto a qualcosa di elettrico se la prende con quello.
++
++
++func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
++	var d := b as BattagliaDifendi
++	if d == null or z.finge or z.accoltellato or z.carica != Vector2i.ZERO or not d.mordibili(z).is_empty(): return super(b, z)
++	for c in Assedio.accanto(d.board, z.cell, d.chiuse()):
++		if d.difese[c].tipo == Difendi.Difesa.RIPETITORE or d.difese[c].tipo in Difendi.ELETTRICHE: return {type = "abbatte", unit = z.id, to = c}
++	return super(b, z)
++
++
++func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
++	var d := b as BattagliaDifendi; var chiuse := d.chiuse() if d != null else {}
++	if chiuse.is_empty() or z.meta == BattagliaTattica.NESSUNA: return super(b, z)
++	var mira: Array[Vector2i] = [z.meta]; var passi := Assedio.strada(d._tz(), mira, chiuse); var qui: int = passi.get(z.cell, 999)
++	if qui == 999: return super(b, z)
++	var vetro := finestra(b, z, passi)
++	if not vetro.is_empty(): return vetro
++	var c := Assedio.davanti(d.board, z.cell, chiuse, passi)
++	if c != z.cell: return {type = "abbatte", unit = z.id, to = c}
++	var meglio := z.cell; var meno := qui
++	for x: Vector2i in b.reachable(z): if passi.get(x, 999) < meno: meno = passi[x]; meglio = x
++	return super(b, z) if meglio == z.cell else {type = "move", unit = z.id, to = meglio}
 diff --git a/prova-luca/carte/difendi.gd b/prova-luca/carte/difendi.gd
-index 39f0b0f..98c0287 100644
+index 39f0b0f..7f1cb94 100644
 --- a/prova-luca/carte/difendi.gd
 +++ b/prova-luca/carte/difendi.gd
 @@ -4,7 +4,7 @@ class_name Difendi
@@ -84,16 +187,28 @@ index 39f0b0f..98c0287 100644
  
  const ORDE := Ondate.QUANTE
  const ROTTAMI_INIZIO := 60
-@@ -17,7 +17,7 @@ const ROTTAMI_ORDA := 25           # orda respinta: base piu bonus per numero
+@@ -17,8 +17,8 @@ const ROTTAMI_ORDA := 25           # orda respinta: base piu bonus per numero
  const ROTTAMI_ORDA_BONUS := 5
  const ROTTAMI_MORTO := 2           # ogni morto abbattuto lascia rottami
  const ENERGIA_ORDA := 12           # ricarica tra un'orda e l'altra, generatore vivo
 -const RAGGIO_BASE := 9             # le difese si piazzano entro tante caselle dal generatore
+-const FILO_DANNO := 1
 +const ELETTRICHE := [Difesa.TORRETTA, Difesa.FARO, Difesa.RECINZIONE]   # senza corrente stanno ferme
- const FILO_DANNO := 1
++const FILO_DANNO := 1              # una volta a turno per morto; ogni morto che ci passa lo consuma
  const MINA_DANNO := 4
  const MINA_RAGGIO := 1             # esplode 3x3
-@@ -34,7 +34,8 @@ const DIFESE := {
+ const RECINZIONE_DANNO := 2
+@@ -26,15 +26,16 @@ const RECINZIONE_ENERGIA := 2      # a scarica
+ const FARO_RAGGIO := 5             # rivela i morti e li fa sparare per primi alle torrette
+ const TORRETTA_COLPI := 24        # resta tra le orde finche ha colpi
+ 
+-## nome, rottami, energia, vita (0 = non si rompe a colpi: filo e mina si consumano da soli)
++## nome, rottami, energia, vita: le manate dei morti (Assedio). Filo: quanti morti ferisce prima di rompersi. Mina 0: scoppia e basta
+ const DIFESE := {
+ 	Difesa.BARRICATA: {nome = "Barricata", rottami = 10, energia = 0, vita = 6, dice = "chiude un passaggio, i morti devono buttarla giu"},
+ 	Difesa.SACCHI: {nome = "Sacchi di sabbia", rottami = 8, energia = 0, vita = 8, dice = "copertura bassa per chi ci sta dietro"},
+-	Difesa.FILO: {nome = "Filo spinato", rottami = 12, energia = 0, vita = 0, dice = "chi ci entra si ferisce e perde un'azione"},
++	Difesa.FILO: {nome = "Filo spinato", rottami = 12, energia = 0, vita = 4, dice = "chi ci entra si ferisce e perde un'azione"},
  	Difesa.MINA: {nome = "Mina", rottami = 15, energia = 0, vita = 0, dice = "esplode 3x3 sul primo morto che si avvicina"},
  	Difesa.TORRETTA: {nome = "Torretta sentinella", rottami = 30, energia = 10, vita = 8, dice = "spara da sola, resta tra le orde finche ha colpi"},
  	Difesa.FARO: {nome = "Faro", rottami = 15, energia = 5, vita = 4, dice = "rivela i morti intorno e guida le torrette"},
@@ -104,10 +219,10 @@ index 39f0b0f..98c0287 100644
  
  static func voce(q: int) -> Dictionary: return DIFESE[q]
 diff --git a/prova-luca/effetti/difese_vista.gd b/prova-luca/effetti/difese_vista.gd
-index c67961b..3e614fd 100644
+index c67961b..19d5b98 100644
 --- a/prova-luca/effetti/difese_vista.gd
 +++ b/prova-luca/effetti/difese_vista.gd
-@@ -11,6 +11,7 @@ const MINA := 3
+@@ -11,10 +11,15 @@ const MINA := 3
  const TORRETTA := 4
  const FARO := 5
  const ELETTRICA := 6
@@ -115,13 +230,24 @@ index c67961b..3e614fd 100644
  const TESTA_TORRETTA := 0.545    # perno della testa, come in GadgetVista
  const AZZURRO := Color(0.35, 0.80, 1.0)
  
-@@ -58,11 +59,11 @@ static func _velo(c: Color) -> StandardMaterial3D:
+ var materiale: Material          # materiale dei modelli p_* (torretta), lo passa la partita come a GadgetVista
++## Quello che resta per terra quando una difesa cade.
++const MACERIE := {BARRICATA: "barricata_giu", FILO: "filo_spinato_rotto", MINA: "mina_pressione_esplosa", TORRETTA: "torretta_giu", RIPETITORE: "ripetitore_giu"}
++
++var _macerie := {}               # casella -> nodo
+ var _viste := {}                 # casella -> {nodo, tipo, hp, fase, led, archi, pivot, testa}
+ var _gen: Node3D                 # anello + barra sopra il generatore
+ var _gen_cella := Vector2i(-999, -999)
+@@ -58,40 +63,65 @@ static func _velo(c: Color) -> StandardMaterial3D:
  ## Quello che c'e adesso secondo le regole: difese = casella -> {tipo, hp}. Aggiorna solo i cambiamenti.
  func mostra(difese: Dictionary) -> void:
  	for c in _viste.keys():
 -		if not difese.has(c) or int((difese[c] as Dictionary).get("hp", 0)) <= 0:
+-			(_viste[c].nodo as Node3D).queue_free(); _viste.erase(c)
 +		if not difese.has(c) or _hp(difese[c]) <= 0:
- 			(_viste[c].nodo as Node3D).queue_free(); _viste.erase(c)
++			(_viste[c].nodo as Node3D).queue_free()
++			if MACERIE.has(int(_viste[c].tipo)): _maceria(c, MACERIE[int(_viste[c].tipo)])
++			_viste.erase(c)
  	for c: Vector2i in difese:
 -		var d: Dictionary = difese[c]; var tipo := int(d.get("tipo", -1)); var hp := int(d.get("hp", 0))
 -		if hp <= 0 or tipo < BARRICATA or tipo > ELETTRICA: continue
@@ -130,11 +256,22 @@ index c67961b..3e614fd 100644
  		if _viste.has(c) and int(_viste[c].tipo) == tipo:
  			_viste[c].hp = hp; _danno(_viste[c]); continue
  		if _viste.has(c): (_viste[c].nodo as Node3D).queue_free()
-@@ -76,9 +77,14 @@ func mostra(difese: Dictionary) -> void:
- 			TORRETTA: e.testa = _torretta(n)
++		if _macerie.has(c): _macerie[c].queue_free(); _macerie.erase(c)
+ 		var n := Node3D.new(); n.position = Mappa.at(c); add_child(n)
+ 		var e := {nodo = n, tipo = tipo, hp = hp, base_y = n.position.y, fase = float(abs(hash(c)) % 628) / 100.0, led = null, archi = [], pivot = null, testa = null}
+ 		match tipo:
+-			BARRICATA: _barricata(n)
++			BARRICATA: e.corpo = _modello(n, "barricata")
+ 			SACCHI: _sacchi(n)
+-			FILO: _filo(n)
+-			MINA: e.led = _mina(n)
+-			TORRETTA: e.testa = _torretta(n)
++			FILO: _modello(n, "filo_spinato")
++			MINA: _modello(n, "mina_pressione")
++			TORRETTA: _cerchio(n, 0.60)   # il corpo e la testa che mira li mette gia GadgetVista
  			FARO: e.pivot = _faro(n)
  			ELETTRICA: e.archi = _elettrica(n)
-+			RIPETITORE: _pezzo(n, load("res://mappe/modelli/d_ripetitore_m.res"), materiale, Vector3.ZERO, Vector3.ONE)
++			RIPETITORE: _modello(n, "ripetitore")
  		_viste[c] = e; _danno(e)
  
  
@@ -145,8 +282,129 @@ index c67961b..3e614fd 100644
  func pulisci() -> void:
  	for c in _viste: (_viste[c].nodo as Node3D).queue_free()
  	_viste.clear()
++	for c in _macerie: _macerie[c].queue_free()
++	_macerie.clear()
+ 	for n in _lampi: if is_instance_valid(n): n.queue_free()
+ 	_lampi.clear()
+ 	if _gen != null: _gen.queue_free(); _gen = null; _gen_cella = Vector2i(-999, -999)
+ 
+ 
+-## Quasi rotta si vede: si piega e affonda un filo.
++func _modello(n: Node3D, nome: String) -> MeshInstance3D: return _pezzo(n, load("res://mappe/modelli/d_%s_m.res" % nome), materiale, Vector3.ZERO, Vector3.ONE)
++
++
++func _maceria(c: Vector2i, nome: String) -> void:
++	if _macerie.has(c): _macerie[c].queue_free()
++	var n := Node3D.new(); n.position = Mappa.at(c); add_child(n); _modello(n, nome); _macerie[c] = n
++
++
++## Piu ne prende, piu si piega e affonda. La barricata a meta vita perde le assi.
+ func _danno(e: Dictionary) -> void:
+-	var n: Node3D = e.nodo; var rotta := int(e.hp) <= 1
+-	n.rotation.z = 0.07 if rotta else 0.0
+-	n.position.y = float(e.base_y) - (0.03 if rotta else 0.0)
++	var n: Node3D = e.nodo; var tutta := int(Difendi.voce(e.tipo).vita); var k := 1.0 - clampf(float(e.hp) / maxi(tutta, 1), 0.0, 1.0) if tutta > 0 and int(e.tipo) != FILO else 0.0
++	n.rotation.z = 0.13 * k * (1.0 if float(e.fase) > 3.0 else -1.0); n.position.y = float(e.base_y) - 0.05 * k
++	if e.get("corpo") != null and k >= 0.5: (e.corpo as MeshInstance3D).mesh = load("res://mappe/modelli/d_barricata_rovinata_m.res")
++
++
++## La manata: la difesa trema.
++func trema(c: Vector2i) -> void:
++	if not _viste.has(c) or not is_inside_tree(): return
++	var n: Node3D = _viste[c].nodo; var p := Mappa.at(c); var tw := n.create_tween()
++	for i in 4: tw.tween_property(n, "position:x", p.x + [0.07, -0.05, 0.03, 0.0][i], 0.05)
+ 
+ 
+ ## Colpo o piazzamento: anello e bagliore brevi sulla casella.
+@@ -145,18 +175,6 @@ func _cerchio(su: Node3D, raggio: float) -> void:
+ 
+ # --- i sette modelli ---
+ 
+-func _barricata(n: Node3D) -> void:
+-	for lato in [-0.38, 0.38]:
+-		_pezzo(n, _mesh.cubo, _mat.legno, Vector3(lato, 0.45, 0), Vector3(0.09, 0.90, 0.09))
+-		var gamba := _pezzo(n, _mesh.cubo, _mat.legno, Vector3(lato, 0.28, -0.20), Vector3(0.07, 0.72, 0.07)); gamba.rotation.x = 0.62
+-	for i in 3:
+-		var asse := _pezzo(n, _mesh.cubo, _mat.legno_chiaro if i == 1 else _mat.legno,
+-			Vector3(0, 0.24 + i * 0.26, 0.045), Vector3(0.94, 0.17, 0.045))
+-		asse.rotation.z = [0.035, -0.025, 0.02][i]
+-	var diagonale := _pezzo(n, _mesh.cubo, _mat.legno_chiaro, Vector3(0, 0.48, 0.085), Vector3(0.98, 0.11, 0.035))
+-	diagonale.rotation.z = 0.58
+-
+-
+ func _sacchi(n: Node3D) -> void:
+ 	var file := [[-0.30, 0.0, 0.30], [-0.15, 0.15], [-0.28, 0.02, 0.30]]
+ 	for r in 3:
+@@ -167,50 +185,6 @@ func _sacchi(n: Node3D) -> void:
+ 			s.rotation.y = 0.18 * float((r * 3 + i) % 3 - 1)
+ 
+ 
+-func _filo(n: Node3D) -> void:
+-	for i in 3:
+-		var rotolo := _pezzo(n, _torus(0.24, 0.30), _mat.filo, Vector3(-0.29 + i * 0.29, 0.30, 0), Vector3.ONE, false)
+-		rotolo.rotation.z = PI / 2
+-		var dentro := _pezzo(n, _torus(0.13, 0.17), _mat.filo, rotolo.position, Vector3.ONE, false)
+-		dentro.rotation.z = PI / 2; dentro.rotation.y = 0.5
+-	for i in 8:   # spine corte sui rotoli
+-		var a := float(i) * TAU / 8.0
+-		var spina := _pezzo(n, _mesh.cubo, _mat.filo,
+-			Vector3(-0.29 + (i % 3) * 0.29, 0.30 + sin(a) * 0.29, cos(a) * 0.29), Vector3(0.015, 0.11, 0.015), false)
+-		spina.rotation.x = a + 0.7
+-	for lato in [-1.0, 1.0]:   # paletti incrociati alle estremita
+-		var palo := _pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(lato * 0.44, 0.24, 0), Vector3(0.045, 0.55, 0.045), false)
+-		palo.rotation.z = lato * 0.35
+-
+-
+-func _mina(n: Node3D) -> MeshInstance3D:
+-	_pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(0, 0.045, 0), Vector3(0.62, 0.09, 0.62))
+-	_pezzo(n, _mesh.cil, _mat.metallo, Vector3(0, 0.115, 0), Vector3(0.40, 0.05, 0.40), false)
+-	_pezzo(n, _torus(0.34, 0.38), _mat.rosso, Vector3(0, 0.025, 0), Vector3.ONE, false)
+-	for i in 4:
+-		var a := float(i) * TAU / 4.0 + 0.4
+-		_pezzo(n, _mesh.sfera, _mat.ottone, Vector3(cos(a) * 0.24, 0.10, sin(a) * 0.24), Vector3.ONE * 0.055, false)
+-	return _pezzo(n, _mesh.sfera, _mat.led, Vector3(0, 0.17, 0), Vector3.ONE * 0.09, false)
+-
+-
+-func _torretta(n: Node3D) -> Node3D:
+-	_cerchio(n, 0.60)
+-	var mat: Material = materiale if materiale != null else _mat.metallo
+-	if ResourceLoader.exists("res://mappe/modelli/p_torretta_base_m.res"):
+-		var base := MeshInstance3D.new(); base.mesh = load("res://mappe/modelli/p_torretta_base_m.res")
+-		base.material_override = mat; n.add_child(base)
+-		var testa := MeshInstance3D.new(); testa.mesh = load("res://mappe/modelli/p_torretta_testa_m.res")
+-		testa.material_override = mat; testa.position.y = TESTA_TORRETTA; n.add_child(testa)
+-		n.scale = Vector3.ONE * 1.08; return testa
+-	_pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(0, 0.16, 0), Vector3(0.55, 0.32, 0.55))
+-	var testa := Node3D.new(); testa.position.y = TESTA_TORRETTA; n.add_child(testa)
+-	_pezzo(testa, _mesh.cubo, _mat.metallo, Vector3.ZERO, Vector3(0.34, 0.24, 0.42))
+-	var canna := _pezzo(testa, _mesh.cil, _mat.gomma, Vector3(0, 0.03, 0.36), Vector3(0.07, 0.42, 0.07), false)
+-	canna.rotation.x = PI / 2
+-	_pezzo(testa, _mesh.sfera, _mat.led, Vector3(0.12, 0.10, 0.16), Vector3.ONE * 0.05, false)
+-	return testa
+-
+-
+ func _faro(n: Node3D) -> Node3D:
+ 	_cerchio(n, 0.46)
+ 	_pezzo(n, _mesh.cil, _mat.metallo_scuro, Vector3(0, 0.06, 0), Vector3(0.34, 0.12, 0.34))
+@@ -249,9 +223,6 @@ func _process(_dt: float) -> void:
+ 	for c in _viste:
+ 		var e: Dictionary = _viste[c]; var fase := float(e.fase)
+ 		match int(e.tipo):
+-			MINA:
+-				var led: MeshInstance3D = e.led
+-				if led != null: led.scale = Vector3.ONE * (0.09 + 0.05 * pow(maxf(sin(t * 3.2 + fase), 0.0), 6.0))
+ 			ELETTRICA:
+ 				var archi: Array = e.archi
+ 				for i in archi.size():
+@@ -261,6 +232,3 @@ func _process(_dt: float) -> void:
+ 			FARO:
+ 				var pivot: Node3D = e.pivot
+ 				if pivot != null: pivot.rotation.y = fase + t * 0.45
+-			TORRETTA:
+-				var testa: Node3D = e.testa
+-				if testa != null: testa.rotation.y = fase + sin(t * 0.55 + fase) * 0.95
 diff --git a/prova-luca/partita/partita_difendi.gd b/prova-luca/partita/partita_difendi.gd
-index c953ad1..3f43a69 100644
+index c953ad1..dbabc13 100644
 --- a/prova-luca/partita/partita_difendi.gd
 +++ b/prova-luca/partita/partita_difendi.gd
 @@ -5,6 +5,7 @@ extends "res://partita/partita_mana.gd"
@@ -182,7 +440,27 @@ index c953ad1..3f43a69 100644
  	vista_difese.generatore(_bd().generatore, _bd().generatore_vita, Difendi.GENERATORE_VITA)
  
  
-@@ -89,12 +91,19 @@ func _refresh() -> void:
+@@ -72,6 +74,19 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
+ 			vista_difese.lampo(e.to, Color(1.0, 0.45, 0.2)); rig.scossa(0.3)
+ 			_pop(Mappa.at(e.to), Difendi.voce(e.quale).nome.to_upper() + "!", Color(1.0, 0.55, 0.25))
+ 			_mostra_difese(); await _aspetta(0.5)
++		"colpo_difesa":
++			var p := pieces[e.unit]; var d := Mappa.at(e.to); p.face(e.to - p.cell)
++			if p.visible: _guarda(d); (p as PedinaZombie).morde(); await _aspetta(PedinaZombie.MORSO)
++			_suona({Difendi.Difesa.BARRICATA: "mat_crepa", Difendi.Difesa.SACCHI: "mat_sacco", Difendi.Difesa.RIPETITORE: "mat_crepa"}.get(e.quale, "mat_lamiera"), d, 0.0)
++			vista_difese.trema(e.to); effetti.polvere(d, 0.6); rig.scossa(0.2)
++			if e.vita > 0: _pop(d, "%s %d/%d" % [Difendi.voce(e.quale).nome.to_upper(), e.vita, Difendi.voce(e.quale).vita], Color(1.0, 0.55, 0.25)); _mostra_difese()
++			await _aspetta(0.25)
++		"difesa_giu":
++			var d := Mappa.at(e.to); _guarda(d); _suona("mat_asse_1", d, 1.0); _suona("mat_sacco" if e.quale == Difendi.Difesa.SACCHI else "mat_lamiera", d, 0.0)
++			effetti.polvere(d, 1.6); rig.scossa(0.45); oggetti.via_torretta(e.to); _mostra_difese()
++			_pop(d, Difendi.voce(e.quale).nome.to_upper() + " GIÙ", ROSSO)
++			if e.spente > 0: _avvisa("%s GIÙ: %s senza corrente" % [Difendi.voce(e.quale).nome.to_upper(), "una difesa" if e.spente == 1 else "%d difese" % e.spente])
++			await _aspetta(0.5)
+ 		"generatore":
+ 			rig.scossa(0.45); _avvisa("GENERATORE COLPITO: %d/%d" % [e.vita, Difendi.GENERATORE_VITA])
+ 			_mostra_difese(); await _aspetta(0.5)
+@@ -89,16 +104,24 @@ func _refresh() -> void:
  	if _bd() == null: return
  	pannello.aggiorna(_bd(), in_mano)
  	pannello.visible = pannello.visible and not cover.visible
@@ -203,8 +481,23 @@ index c953ad1..3f43a69 100644
  	elif _bd().difese.has(hover):
  		var d: Dictionary = _bd().difese[hover]
  		info.visible = true
+-		info.text = "%s: %s" % [Difendi.voce(d.tipo).nome.to_upper(), Difendi.voce(d.tipo).dice]
++		info.text = "%s%s: %s" % [Difendi.voce(d.tipo).nome.to_upper(), " %d/%d" % [d.vita, Difendi.voce(d.tipo).vita] if Difendi.voce(d.tipo).vita > 0 else "", Difendi.voce(d.tipo).dice]
++		if d.tipo in Difendi.ELETTRICHE + [Difendi.Difesa.RIPETITORE] and not _bd().rete().has(hover): info.text += "   SENZA CORRENTE"
+ 	elif hover == _bd().generatore:
+ 		info.visible = true
+ 		info.text = "GENERATORE: %d/%d. Se cade, l'avamposto cade" % [_bd().generatore_vita, Difendi.GENERATORE_VITA]
+@@ -115,7 +138,7 @@ func _regole() -> Array:
+ 		["Dieci orde all'Avamposto. In mezzo c'e il generatore: se i morti lo buttano giu, avete perso.", 17, Stile.CHIARO],
+ 		["Prima di ogni orda, PREPARAZIONE: rottami per barricate, sacchi, filo e mine; energia per torretta, faro e recinzione elettrica. Poi PRONTI (P).", 17, OTTONE],
+ 		["I morti abbattuti lasciano rottami, l'orda respinta paga e ricarica l'energia. Le torrette restano tra le orde finche hanno colpi.", 17, Stile.CHIARO],
+-		["I grossi vanno dritti al generatore. Il filo ferisce e rallenta, la mina esplode 3x3, la recinzione scarica chi la tocca, il faro rivela nel buio.", 17, MARCIO],
++		["I grossi vanno dritti al generatore. Le difese si rompono: se cade un ripetitore, chi sta dopo resta senza corrente. Il filo ferisce e rallenta, la mina esplode 3x3, la recinzione scarica chi la tocca, il faro rivela nel buio.", 17, MARCIO],
+ 		["Respinta la decima orda si scappa col pickup. O si difende, o si muore.", 17, VIA]]
+ 
+ 
 diff --git a/prova-luca/tests/prova_difendi.gd b/prova-luca/tests/prova_difendi.gd
-index dbc242f..112b7d8 100644
+index dbc242f..c7cff26 100644
 --- a/prova-luca/tests/prova_difendi.gd
 +++ b/prova-luca/tests/prova_difendi.gd
 @@ -14,7 +14,7 @@ func _init() -> void:
@@ -216,7 +509,17 @@ index dbc242f..112b7d8 100644
  	var r0 := b.rottami
  	var ev := b.apply({type = "difesa", unit = 0, quale = Difendi.Difesa.BARRICATA, to = dove[0]})
  	ok("piazzare costa rottami e chiude la casella", di(ev, "difesa").size() == 1 and b.rottami == r0 - Difendi.voce(Difendi.Difesa.BARRICATA).rottami and b.board.is_crate(dove[0]))
-@@ -55,4 +55,15 @@ func _init() -> void:
+@@ -45,7 +45,8 @@ func _init() -> void:
+ 	var g0 := b.generatore_vita
+ 	z.cell = b.generatore + Vector2i(1, 0); ev = []; b._trappole(ev)
+ 	ok("il morto addosso morde il generatore", b.generatore_vita == g0 - Difendi.GENERATORE_DANNO and di(ev, "generatore").size() == 1)
+-	b.generatore_vita = 1; ev = []; b._trappole(ev)
++	ev = []; b._trappole(ev); ok("e una volta sola a turno, non a ogni mossa", di(ev, "generatore").is_empty())
++	b.round_number += 1; b.generatore_vita = 1; ev = []; b._trappole(ev)
+ 	ok("generatore giu: avamposto caduto, partita persa", not b.generatore_vivo() and b.is_over and b.winner == 1 and di(ev, "generatore_giu").size() == 1)
+ 	# premio orda e torretta che resta
+ 	b = nuova(2); b.apply({type = "difesa", unit = 0, quale = Difendi.Difesa.TORRETTA, to = b.dove_difesa(Difendi.Difesa.TORRETTA)[0]})
+@@ -55,4 +56,31 @@ func _init() -> void:
  	ev = []; b._refresh_sight(); b._respinta(ev); b._conta_morti(0, ev)
  	ok("orda respinta: premio rottami, preparazione, torretta resta", di(ev, "cleared").size() == 1 and b.preparazione() and b.rottami == r1 + Difendi.premio_orda(1) and b.torrette.size() == 1)
  	ok("dieci orde come le altre", Difendi.ORDE == 10 and Ondate.QUANTE == 10)
@@ -231,4 +534,20 @@ index dbc242f..112b7d8 100644
 +	var ponte: Array = b.dove_difesa(Difendi.Difesa.RIPETITORE).filter(func(c: Vector2i) -> bool: return ReteCorrente.arriva(g, c) and ReteCorrente.arriva(c, t))
 +	b.apply({type = "difesa", unit = 0, quale = Difendi.Difesa.RIPETITORE, to = ponte[0]}); ok("il ripetitore la accende", b.rete().get(t) == ponte[0])
 +	ev = []; b._sparano_le_torrette(ev); ok("con la corrente spara", not di(ev, "turret").is_empty())
++	# assedio: le difese si rompono
++	for x in b.living(1): x.hp = 0
++	b.fase = b.Fase.ORDA; b.current_team = 1; var r: Vector2i = ponte[0]; var cpu := CpuDifendi.new(1)
++	var v := b._nuovo(Zombie.Tipo.VAGANTE, r); for d in Board.DIRS: if b.board.is_walkable(r + d) and not b.board.has_wall(r, r + d): v.cell = r + d
++	v.hp = 90; v.ap = 2; v.meta = g; var mossa := cpu._pensa(b, v)
++	ok("chi passa accanto a un ripetitore lo prende a manate", mossa.get("type") == "abbatte" and mossa.to == r)
++	ev = b._applica(mossa); ok("una manata toglie 1 e costa un'azione", b.difese[r].vita == Difendi.voce(Difendi.Difesa.RIPETITORE).vita - 1 and v.ap == 1 and di(ev, "colpo_difesa").size() == 1)
++	b.difese[r].vita = 1; ev = b._applica(mossa); var giu := di(ev, "difesa_giu")
++	ok("ripetitore giu: casella libera e torretta senza corrente", not b.difese.has(r) and b.board.is_walkable(r) and giu.size() == 1 and giu[0].spente == 1 and not b.rete().has(t) and b.torrette.has(t))
++	v.ap = 0; ok("senza azioni non colpisce", b._applica({type = "abbatte", unit = v.id, to = t}).is_empty())
++	var grosso := b._nuovo(Zombie.Tipo.BESTIONE, r); ok("i grossi fanno piu male", Assedio.manata(grosso) > Assedio.manata(v))
++	var p := Board.new(Vector2i(5, 3)); var tz := TavolaZombie.nuova(p, []); for y in 3: tz.add_crate(Vector2i(2, y))
++	var muro := {Vector2i(2, 0): 6, Vector2i(2, 1): 2, Vector2i(2, 2): 6}; var mete: Array[Vector2i] = [Vector2i(4, 1)]; var strada := Assedio.strada(tz, mete, muro)
++	ok("strada chiusa: passano dalla difesa piu debole", Assedio.davanti(tz, Vector2i(1, 1), muro, strada) == Vector2i(2, 1) and Assedio.davanti(tz, Vector2i(1, 0), muro, strada) == Vector2i(1, 0))
++	tz._crates.erase(Vector2i(2, 0)); muro.erase(Vector2i(2, 0)); muro[Vector2i(2, 1)] = 8; strada = Assedio.strada(tz, mete, muro)
++	ok("col varco accanto le girano intorno", Assedio.davanti(tz, Vector2i(1, 1), muro, strada) == Vector2i(1, 1))
  	print("ERRORI: ", bad); quit(1 if bad else 0)
