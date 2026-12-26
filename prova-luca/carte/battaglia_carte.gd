@@ -91,7 +91,9 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in casse_vicine(u): return []
 	u.ap -= 1; casse[to] = false
 	var ev: Array[Dictionary] = [{type = "search", unit = u.id, to = to, seen_by = _chi_vede(u)}]
-	if rifornimenti.has(to): u.mano.append(rifornimenti[to]); ev.append({type = "drew", team = u.team, unit = u.id, id = rifornimenti[to], seen_by = [u.team]})
+	if rifornimenti.has(to):
+		var id: int = rifornimenti[to] if Scorte.ci_sta(u, rifornimenti[to]) else Carte.Id.PIASTRA   # ne ha gia quante ne porta
+		u.mano.append(id); ev.append({type = "drew", team = u.team, unit = u.id, id = id, seen_by = [u.team]})
 	else: ev.append_array(_dentro(u, to))
 	ev.append_array(_refresh_sight()); return ev
 
@@ -251,7 +253,10 @@ func _pesca(u: UnitaCarte) -> Array[Dictionary]:
 	if not u.is_alive() or u.mano.size() >= Carte.MANO_MASSIMA: return []
 	if mazzi[t].is_empty(): mazzi[t] = scarti[t]; scarti[t] = []; _mescola(mazzi[t])
 	if mazzi[t].is_empty(): return []
-	var id: int = mazzi[t].pop_back(); u.mano.append(id)
+	var quale := mazzi[t].size() - 1   # la prima che puo portare (Scorte): le altre restano nel mazzo
+	while quale >= 0 and not Scorte.ci_sta(u, mazzi[t][quale]): quale -= 1
+	if quale < 0: return []
+	var id: int = mazzi[t].pop_at(quale); u.mano.append(id)
 	return [{type = "drew", team = t, unit = u.id, id = id, seen_by = [t]}]
 
 

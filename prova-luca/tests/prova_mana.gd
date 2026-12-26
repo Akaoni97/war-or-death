@@ -29,7 +29,7 @@ func _init() -> void:
 
 func _barra() -> void:
 	ok("ogni ruolo della squadra ha un potere suo", Mana.DI_CHI.size() == Mana.ELENCO.size() and Mana.DI_CHI.values().all(func(q: int) -> bool: return Mana.ELENCO.has(q)))
-	ok("nessun potere costa piu di quanto tiene la barra", Mana.ELENCO.values().all(func(v: Dictionary) -> bool: return v.mana <= Mana.MASSIMO and v.cariche > 0))
+	ok("nessun potere costa piu di quanto tiene la barra", Mana.ELENCO.values().all(func(v: Dictionary) -> bool: return v.mana <= Mana.MASSIMO and v.cariche > 0 and v.massimo >= v.cariche))
 	var b := BattagliaMana.crea(m, m.tavola(m.board), 3, Battle.SQUAD); ok("il primo round il mana e a zero, le cariche piene", b.mana == 0 and b.living(0).all(func(u: Unit) -> bool: return b.cariche[u.id] == Mana.ELENCO[Mana.di(u.role)].cariche))
 	ok("a zero nessuno puo niente", b.living(0).all(func(u: UnitaCarte) -> bool: return b.bersagli_potere(u).is_empty() and b.manca(u).begins_with("mancano")))
 	var ev := passa(b); ok("nel turno dei morti non sale", b.mana == 0 and di(ev, "mana").is_empty()); ev = passa(b); ok("al round dopo sale di %d" % Mana.A_ROUND, b.mana == Mana.A_ROUND and di(ev, "mana")[0].piu == Mana.A_ROUND and di(ev, "mana")[0].seen_by == [0])
@@ -48,11 +48,12 @@ func _scarto() -> void:
 func _bombe() -> void:
 	var b := campo(R.ASSAULT); var u := b.units[0] as UnitaCarte; var a := morto(b, T.VAGANTE, Vector2i(8, 5), 9); var c := morto(b, T.VAGANTE, Vector2i(9, 5), 9)
 	var t: Vector2i = b.bersagli_potere(u).filter(func(x: Vector2i) -> bool: return a.cell in b.area_granata(x) and c.cell in b.area_granata(x) and u.cell not in b.area_granata(x))[0]
-	var ev := b.apply({type = "potere", unit = 0, to = t}); ok("granata: mana, carica e azione", b.mana == Mana.MASSIMO - 6 and b.cariche[0] == 2 and u.ap == 1); ok("e scoppia su tutti e due", a.hp < 9 and c.hp < 9 and di(ev, "potere")[0].quale == P.GRANATA and di(ev, "boom").size() == 1)
+	var ev := b.apply({type = "potere", unit = 0, to = t}); ok("granata: mana, carica e azione", b.mana == Mana.MASSIMO - 6 and b.cariche[0] == 1 and u.ap == 1); ok("e scoppia su tutti e due", a.hp < 9 and c.hp < 9 and di(ev, "potere")[0].quale == P.GRANATA and di(ev, "boom").size() == 1)
 	ok("una seconda si, la terza no: e finito il mana", not b.apply({type = "potere", unit = 0, to = t}).is_empty() and b.mana == 0 and b.apply({type = "potere", unit = 0, to = t}).is_empty())
 	b = campo(R.ASSAULT); u = b.units[0]; ok("troppo lontano o fuori mappa non parte", b.apply({type = "potere", unit = 0, to = Vector2i(5 + Carte.LANCIO + 1, 5)}).is_empty() and b.apply({type = "potere", unit = 0, to = Vector2i(-1, -1)}).is_empty() and b.apply({type = "potere", unit = 0}).is_empty() and b.mana == Mana.MASSIMO)
 	u.ap = 0; ok("senza azioni no", b.manca(u) == "serve un'azione" and b.apply({type = "potere", unit = 0, to = Vector2i(8, 5)}).is_empty()); u.ap = 2; b.cariche[0] = 0; ok("senza cariche no", b.manca(u).begins_with("cariche") and b.apply({type = "potere", unit = 0, to = Vector2i(8, 5)}).is_empty())
-	b = campo(R.GRENADIER); a = morto(b, T.VAGANTE, Vector2i(9, 5), 9); b.apply({type = "potere", unit = 0, to = Vector2i(9, 5)}); ok("incendiaria: il fuoco resta", b._tav().fuoco.has(Vector2i(9, 5)) and b._tav().fuoco.size() > 3); passa(b); ok("e brucia chi ci sta", a.hp < 9)
+	b = campo(R.GRENADIER); a = morto(b, T.VAGANTE, Vector2i(9, 5), 9); b.apply({type = "potere", unit = 0, to = Vector2i(9, 5)}); ok("lanciagranate: scoppia, e niente fuoco", a.hp == 9 - Carte.GRANATA_DANNO and b._tav().fuoco.is_empty() and b.cariche[0] == 2 and b.mana == Mana.MASSIMO - 4)
+	b = campo(R.GRENADIER); u = b.units[0]; ok("arriva piu lontano che a mano, e non oltre", b.bersagli_potere(u).any(func(x: Vector2i) -> bool: return (x - u.cell).length_squared() > Carte.LANCIO ** 2) and b.bersagli_potere(u).all(func(x: Vector2i) -> bool: return (x - u.cell).length_squared() <= Mana.LANCIA_GITTATA ** 2))
 
 
 func _posati() -> void:
@@ -100,12 +101,13 @@ func _cane() -> void:
 
 
 func _cariche() -> void:
-	var b := campo(R.ASSAULT); var u := b.units[0] as UnitaCarte; var ev: Array[Dictionary] = []; ok("tutti pieni: niente ricarica", not b._ricarica(u, 1, u.cell, ev) and ev.is_empty()); b.cariche[0] = 1; b.cariche[2] = 0
+	var b := campo(R.ASSAULT); var u := b.units[0] as UnitaCarte; var ev: Array[Dictionary] = []; for x in b.living(0): b.cariche[x.id] = b.massime(x)
+	ok("tutti pieni: niente ricarica", not b._ricarica(u, 1, u.cell, ev) and ev.is_empty()); b.cariche[0] = 1; b.cariche[2] = 0
 	b._ricarica(u, 3, u.cell, ev); ok("prima a chi la trova, poi a chi ne ha meno", b.cariche[0] == 3 and b.cariche[2] == 1 and di(ev, "found_item").all(func(e: Dictionary) -> bool: return e.cosa == "carica")); b.cariche[0] = 0; ev = []; b._trova(u, Ondate.CASSA, u.cell, ev)
 	ok("i rifornimenti ne danno %d a chi apre" % Mana.NEI_RIFORNIMENTI, b.cariche[0] == Mana.NEI_RIFORNIMENTI)
 	for x in b.living(0): b.cariche[x.id] = 0
-	b.cariche[3] = b._piene(b.units[3]); ev = []; b._trova(u, Ondate.CASSA, u.cell, ev)
-	ok("e a ogni compagno, se non e pieno", b.living(0).all(func(x: UnitaCarte) -> bool: return b.cariche[x.id] == (b._piene(x) if x.id == 3 else Mana.NEI_RIFORNIMENTI)) and di(ev, "found_item").filter(func(e: Dictionary) -> bool: return e.cosa == "carica").size() == 4 * Mana.NEI_RIFORNIMENTI)
+	b.cariche[3] = b.massime(b.units[3]); ev = []; b._trova(u, Ondate.CASSA, u.cell, ev)
+	ok("e a ogni compagno, se non e pieno", b.living(0).all(func(x: UnitaCarte) -> bool: return b.cariche[x.id] == (b.massime(x) if x.id == 3 else Mana.NEI_RIFORNIMENTI)) and di(ev, "found_item").filter(func(e: Dictionary) -> bool: return e.cosa == "carica").size() == 4 * Mana.NEI_RIFORNIMENTI)
 	var viste := 0
 	for i in 300: b.cariche[0] = 0; ev = []; b._trova(u, "scaffale", u.cell, ev); viste += int(ev.any(func(e: Dictionary) -> bool: return e.get("cosa", "") == "carica"))
 	ok("frugando capita di rado (%d su 300)" % viste, viste > 5 and viste < 60)
@@ -120,6 +122,6 @@ func _partite() -> void:
 			k += 1; var a: Dictionary = c[b.current_team].choose(b)
 			if b.apply(a).is_empty(): rifiutate += 1; print("rifiutata ", a); break
 			if a.type == "potere": usati[Mana.di(b.units[a.unit].role)] = true
-			conti = conti and b.mana >= 0 and b.mana <= Mana.MASSIMO and b.cariche.values().all(func(n: int) -> bool: return n >= 0) and (b.cane.is_empty() or b.board.is_walkable(b.cane.cell))
+			conti = conti and b.mana >= 0 and b.mana <= Mana.MASSIMO and b.living(0).all(func(x: UnitaCarte) -> bool: return b.cariche[x.id] <= b.massime(x) and b.bende[x.id] <= Scorte.medicine(x.role) and b.cariche_di(x) <= Cariche.MASSIMO) and b.cariche.values().all(func(n: int) -> bool: return n >= 0) and (b.cane.is_empty() or b.board.is_walkable(b.cane.cell))
 		finite += int(b.is_over)
 	ok("tre notti del computer coi poteri (%d diversi usati)" % usati.size(), finite == 3 and rifiutate == 0 and conti and usati.size() >= 7)

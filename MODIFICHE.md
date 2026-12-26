@@ -23,12 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 21:00 - Il Presidio, seconda mappa zombie (v0.129)
+### 2026-12-26 21:40 - Il Presidio, seconda mappa zombie (v0.130)
 - **Chi**: Claude, per Nicholas (tavola LD-ZMB-MAP01, "Costruisci la mappa").
 - **Cosa**: mappa 28x20 a piani, in piu oltre al Supermercato, con gli otto moduli della tavola. Scelta della mappa nel giro degli zombie (da soli, in due, online). Regole e numeri invariati; niente finestre da barricare: sarebbe una regola nuova.
 - **File**: `mappe/mappa_presidio.gd` e `presidio.gdshader`, `carte/battaglia_presidio.gd` (da dove entrano, dove si esce), `partita/partita_notte.gd`, `mappe/campi_zombie.gd` (elenco e scelta salvata), `interfaccia/selezione_notte.gd`, `effetti/{ambiente,dettagli}_presidio.gd`. Gli attrezzi per costruire muri, scale e terreno sono usciti dall'Avamposto e stanno in `mappe/mappa_costruita.gd`: l'Avamposto e identico.
 - **Dove si fruga**: `Zombie.DOVE` e `Bottino.FISSI`, voce "Presidio".
-- **Provato**: tutte le prove, partite intere computer contro computer (26 al Presidio, 13 vinte; 14 al Supermercato, 9 vinte), foto in partita. **Non provato**: FPS sul PC di Nicholas, partita intera a mano, online fra due case.
+- **Provato**: tutte le prove, partite intere computer contro computer (26 al Presidio, 13 vinte; 14 al Supermercato, 9 vinte), foto in partita, due giochi online veri sullo stesso computer che aprono il Presidio con lo stesso stato. I conti delle notti sono di prima delle scorte (v0.129). **Non provato**: FPS sul PC di Nicholas, partita intera a mano, online fra due case.
+
+### 2026-12-26 21:30 - Scorte per operatore e lanciagranate negli zombie (v0.129)
+- **Chi**: Luca (idea e numeri principali) + Claude (il resto del bilanciamento)
+- **Cosa e cambiato**: negli zombie il Granatiere spara una granata col lanciagranate invece della molotov (4 mana, 3 granate, massimo 5). Ogni operatore comincia con una scorta e ha un massimo, piu alto per chi e del mestiere: cariche delle super mosse, bende (1, massimo 3; Medico 3 e 5), dardi, C4, carte forti in mano. Nel DeathMatch il Cecchino comincia con una carta Perforante in piu
+- **Si trovano**: casse militari, rifornimenti e frugando negli zombie; armeria, rifornimenti, cassa speciale e 30% delle casse comuni nel DeathMatch. Quello che non ci sta va a un compagno
+- **File/aree**: nuovo `carte/scorte.gd`; `carte/{mana,cariche,lanciagranate}.gd` e le regole che danno roba; scena e scritte; icona `lancia` al posto di `incendio`; protocollo online 24
+- **Test**: suite completa 129 su 129, nuova `prova_scorte`; foto del tiro negli zombie. Notti giocate dal computer: 105 vinte su 192 prima, 90 su 192 con la granata a 5 mana. A 4 mana, solo le due squadre col Granatiere: 42 su 96, prima 49
+- **Da provare**: cosa finisce troppo presto e cosa non finisce mai; se la granata del Granatiere vale il posto della molotov
+- **Note/rischi**: in due online non provato con due computer veri. Estrazione e Incursione non danno scorte nelle casse. Numeri in prova, voce 52 di `SOSPESI.md`
 
 ### 2026-12-26 18:40 - I pezzi rotti fermi non affondano nel pavimento (v0.128)
 - **Chi**: Luca + Claude

@@ -2,7 +2,7 @@ extends "res://partita/partita_fisica.gd"
 ## IL GIOCO, con gli operatori nuovi: il cane robot del Cinofilo, il lanciagranate del Granatiere, l'Ombra che sparisce, il Comandante che da ordini, la cassa speciale. Regole: carte/battaglia_operatori.gd.
 ## Un tasto solo (T), dove sta la TELECAMERA: cambia con il soldato scelto. Col lanciagranate T passa al tipo di colpo dopo.
 
-const MIEI := ["cane", "morso", "lancia", "stordito", "colpo", "cassa_speciale", "ricarica", "sparisce", "riappare", "ordine"]
+const MIEI := ["cane", "morso", "lancia", "stordito", "colpo", "scorta", "cassa_speciale", "ricarica", "sparisce", "riappare", "ordine"]
 const AMBRA := Color(1.0, 0.72, 0.26)
 const PUNTA := 0.34            # da quando prende il lanciagranate a quando spara
 const TARGHE := ["SCOPPIO", "FUOCO", "STORDISCI"]
@@ -164,6 +164,8 @@ func _nuovo_operatore(e: Dictionary, seen: bool) -> void:
 			_fog(); await _aspetta(0.7)
 		"colpo":
 			if seen: _ag().suona("op_colpo", pieces[e.unit].position, rig.goal); _pop(pieces[e.unit].position, "+1 " + Lanciagranate.NOMI[e.tipo], Lanciagranate.COLORI[e.tipo]); await _aspetta(0.6)
+		"scorta":
+			if seen: _ag().suona("op_colpo", pieces[e.unit].position, rig.goal); _pop(pieces[e.unit].position, {dardo = "+1 DARDO", c4 = "+1 C4"}[e.cosa], OperatoriVista.LUCE); await _aspetta(0.6)
 		"cassa_speciale":
 			_cassa_nota = e.to; _terreno(); rig.look(d); _ag().suona("op_cassa", d, rig.goal); effetti.polvere(d, 1.7); rig.scossa(0.4); _pop(d, "CASSA SPECIALE", OperatoriVista.LUCE)
 			_avvisa("Cassa speciale: chi arriva primo ricarica tutta la squadra" if not _detto else "È arrivata un'altra cassa speciale"); _detto = true; _fog(); await _aspetta(1.0)
@@ -296,7 +298,7 @@ func _disegna_speciale() -> void:
 	if u.role == Unit.Role.HANDLER: _targa(speciale, "CANE", "T", AMBRA, mette_cane)
 	elif u.role == Unit.Role.SHADOW: _targa(speciale, "NASCOSTA" if u.nascosto else "SPARISCI", "T", BUIO, u.nascosto)
 	elif u.role == Unit.Role.COMMANDER: _targa(speciale, "ORDINE", "T", AMBRA, ordina)
-	else: _targa(speciale, "GRANATE", "T   x%d" % (u.colpi[0] + u.colpi[1] + u.colpi[2]), AMBRA, tipo_scelto >= 0)
+	else: _targa(speciale, "GRANATE", "T   %d/%d" % [u.colpi[0] + u.colpi[1] + u.colpi[2], Lanciagranate.MASSIMO], AMBRA, tipo_scelto >= 0)
 
 
 func _disegna_tipo(k: int) -> void: _targa(tipi[k], TARGHE[k], "x%d" % (_scelto().colpi[k] if _scelto() != null else 0), Lanciagranate.COLORI[k], tipo_scelto == k)

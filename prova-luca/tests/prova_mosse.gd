@@ -72,7 +72,7 @@ func _regole() -> void:
 		for nome in ["Magazzino", "Supermercato", "Ospedale", "Citta distrutta", "Cittadina (tavola tecnica)"]:
 			var m := Mappa.new(); m.build_rules(); b = load("res://partita/partita_carte.gd").crea(TavolaCarte.da(m.board), 9, m.partenze, Carte.CASSE, [Libreria.a_caso(), Libreria.a_caso()])
 			var r: Dictionary = Inizio.MAPPE.get(nome, {}); var quante: int = r.get("azioni", 2); Inizio.applica(b, nome, primo)
-			var carte := [0, 0]; for u: UnitaCarte in b.units: carte[u.team] += u.mano.size()
+			var carte := [0, 0]; for u: UnitaCarte in b.units: carte[u.team] += u.mano.size() - int(Scorte.IN_DOTE.has(u.role))   # quella del Cecchino non viene dalla mappa
 			ok("%s, comincia %d" % [nome, primo], b.current_team == primo and con.call(b, primo, quante) and con.call(b, 1 - primo, 0) and carte[primo] - carte[1 - primo] == r.get("carte_primo", 0) - r.get("carte_secondo", 0))
 			b.apply({type = "end_turn"}); ok("poi l'altro, stesso round, con le stesse azioni", b.current_team == 1 - primo and b.round_number == 1 and con.call(b, 1 - primo, quante))
 			b.apply({type = "end_turn"}); ok("poi round 2, azioni piene", b.round_number == 2 and con.call(b, primo, 2)); b.apply({type = "end_turn"}); ok("anche per l'altro", con.call(b, 1 - primo, 2))

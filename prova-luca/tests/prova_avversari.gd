@@ -33,6 +33,8 @@ func gioca(m: Mappa, id: String, semi: Array, chiuse := false) -> Dictionary:
 		r.finite += int(b.is_over); r.round += b.round_number
 	r.vicini /= maxi(r.coppie, 1); return r
 
+## Tante carte a testa, e una in piu al Cecchino se c'e (Scorte).
+func mani(b: BattagliaCarte, t: int, n: int) -> bool: return b.living(t).all(func(u: UnitaCarte) -> bool: return u.mano.size() == n + int(Scorte.IN_DOTE.has(u.role)))
 func _init() -> void: _run()
 func _run() -> void:
 	var a := OS.get_cmdline_user_args(); out = a[0] if a.size() > 0 else ""; await process_frame; P = load("res://partita/partita_carte.gd")
@@ -48,7 +50,7 @@ func _run() -> void:
 	var c := ConfigFile.new(); c.set_value("squadra", "avversario", 7); c.save(Libreria.file); ok("file rovinato: quella di serie", Avversari.scelto() == Avversari.SERIE)
 	# nessuna bara: stessa vita, e quello che non vedono non cambia le loro mosse
 	var mag := Mappa.new(); mag.build_rules()
-	var b0 := nuova(mag, 5); Avversari.equipaggia(b0, 1, "delta"); ok("Delta: due carte in piu a testa, vita uguale", b0.in_mano(1) == b0.in_mano(0) + 10 and range(5).all(func(i: int) -> bool: return b0.units[i].hp == b0.units[i + 5].hp))
+	var b0 := nuova(mag, 5); Avversari.equipaggia(b0, 1, "delta"); ok("Delta: due carte in piu a testa, vita uguale", b0.in_mano(0) == 6 and b0.units.slice(5).all(func(u: UnitaCarte) -> bool: return u.mano.size() == 3) and range(5).all(func(i: int) -> bool: return b0.units[i].hp == b0.units[i + 5].hp))
 	for id: String in ids:
 		var mosse := {}
 		for caso: String in ["vero", "celle", "mano"]:
@@ -89,13 +91,13 @@ func _run() -> void:
 	menu.squadra.btn_indietro.pressed.emit(); await process_frame; ok("indietro dalla squadra: l'avversario, con la SAS gia pronta", s.visible and s.schede[3].has_focus()); s.schede[3].pressed.emit(); menu.squadra.inizia.pressed.emit()
 	for i in 6: await process_frame
 	menu.queue_free(); await process_frame; var g := current_scene
-	ok("si gioca contro la SAS", g != null and g.cpu is CpuSquadra and g.cpu.squadra == "sas" and g.battle.in_mano(1) == 10 and g.battle.in_mano(0) == 5); ok("si legge in alto: " + g._testo_turno()[1], "SAS" in g._testo_turno()[1]); await snap("2_partita")
+	ok("si gioca contro la SAS", g != null and g.cpu is CpuSquadra and g.cpu.squadra == "sas" and mani(g.battle, 1, 2) and mani(g.battle, 0, 1)); ok("si legge in alto: " + g._testo_turno()[1], "SAS" in g._testo_turno()[1]); await snap("2_partita")
 	# a fine partita si cambia senza passare dal menu
 	g.battle.is_over = true; g._menu("VITTORIA", ""); await process_frame; await process_frame; var tutti: Array = g.cover_box.find_children("*", "Button", true, false); var cambia := tutti.filter(func(b: Button) -> bool: return b.text == "Cambia avversario"); await snap("3_fine")
 	for b: Button in tutti: if b.text.begins_with("Cambia mappa"): b.text = "Cambia mappa: Citta distrutta"   # il nome piu lungo
 	await process_frame
 	ok("a fine partita: Cambia avversario, i pulsanti stanno nello schermo", cambia.size() == 1 and tutti.all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect())))
 	cambia[0].pressed.emit(); await process_frame; ok("si apre con l'ultima", g.scelta_avversario.visible and g.scelta_avversario.schede[3].has_focus()); g.scelta_avversario.schede[0].pressed.emit(); await process_frame
-	ok("nuova partita contro la SWAT, senza carte in piu", g.cpu.squadra == "swat" and not g.battle.is_over and not g.cover.visible and g.battle.in_mano(1) == g.battle.in_mano(0))
+	ok("nuova partita contro la SWAT, senza carte in piu", g.cpu.squadra == "swat" and not g.battle.is_over and not g.cover.visible and mani(g.battle, 1, 1) and mani(g.battle, 0, 1))
 	for f in [Libreria.file, Mappa.file]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	print("VERIFICA AVVERSARI OK" if bad == 0 else "AVVERSARI: %d errori" % bad); quit(1 if bad > 0 else 0)

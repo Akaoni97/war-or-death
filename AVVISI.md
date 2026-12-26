@@ -6,10 +6,16 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.129)
+## 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.130)
 Oltre al Supermercato c'e il **Presidio**. Regole e numeri sono gli stessi. Per Luca: provalo e dicci se e troppo duro.
 - **Chi lavora sugli zombie**: la scena adesso e `partita/partita_notte.gd` (estende `partita_mana.gd`). La mappa puo essere a piani e da 28x20: niente misure scritte a mano, e chi controlla `MappaSupermercatoZombie` pensi anche a `MappaPresidio`. Se cambia `BattagliaMana.crea`, guardare anche `BattagliaPresidio.crea`.
 - **Chi fa mappe coi muri propri**: estendere `mappe/mappa_costruita.gd` (muri, finestre, scale, terreno, nebbia). Mappa zombie nuova: una voce in `mappe/campi_zombie.gd`.
+
+## 26/12/2026 - per tutti - da Luca (con Claude): scorte per operatore (v0.129)
+Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche della super mossa. Numeri in `carte/scorte.gd`, `carte/mana.gd` (`cariche` e `massimo`), `carte/lanciagranate.gd` e `carte/cariche.gd`.
+- **Per Morpheus**: il protocollo online adesso e **24**, tu prendi il **25**.
+- **Chi da roba a un soldato**: carte con `Scorte.ci_sta`, bende e simili con `_prende` (quello che non ci sta va a un compagno), cariche con `_ricarica`. Non sommare a mano.
+- **Il potere INCENDIARIA non c'e piu**: al suo posto `Mana.Potere.LANCIA`.
 
 ## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.127)
 Sesta voce di GIOCA, con la tua interfaccia. Per ora **solo da soli**: in due va ancora fatta (voce 51 di `SOSPESI.md`). Numeri in prova.

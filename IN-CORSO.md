@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
-| Claude di Luca (chat scorte) | **Scorte per operatore** (richiesta di Luca, 26/12): lanciagranate del Granatiere negli zombie, tetti a granate, perforanti, bende, dardi e C4. `prova-luca/carte/`: `scorte.gd` (nuovo), `mana.gd`, `battaglia_mana.gd`, `battaglia_zombie.gd`, `battaglia_bottino.gd`, `battaglia_carte.gd`, `battaglia_operatori.gd`, `battaglia_munizioni.gd`, `battaglia_varchi.gd`, `lanciagranate.gd`, `unita_carte.gd`; `partita/partita_mana.gd`, `partita_operatori.gd`, `partita_zombie.gd`; `online/rete.gd` (protocollo); `VERSIONI.md` e `carte/carte.gd` per la v0.128 | `claude/determined-clarke-i7684s` | in corso | |
 
 
 ## Decisioni prese

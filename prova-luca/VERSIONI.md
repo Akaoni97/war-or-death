@@ -2,13 +2,22 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.129 - 26/12/2026 - Il Presidio, la seconda mappa degli zombie
+## v0.130 - 26/12/2026 - Il Presidio, la seconda mappa degli zombie
 
 - **SOPRAVVIVENZA ZOMBIE ha due mappe**: il Supermercato e il **Presidio**. Si sceglie dopo aver detto in quanti siete: da soli, in due o online, dove decide chi apre la stanza.
 - **In cima alla collina** ci sono la casa, il campo e la torre, unite dalle passerelle. Si sta al sicuro, ma si trova poco.
 - **La roba sta giù**: farmaci a destra, ferri e taniche a sinistra, in mezzo la strada con l'autobus.
 - I morti entrano da strada, benzinaio, ponte crollato e cortile. Dopo la decima orda si scappa dalla **metropolitana**.
 - Le regole non cambiano. Diteci se è troppo dura o troppo facile.
+
+## v0.129 - 26/12/2026 - Scorte per operatore
+
+- **Granatiere, zombie**: niente più molotov, spara col lanciagranate. 3 granate, al massimo 5.
+- **Cecchino**: 5 perforanti negli zombie, al massimo 7. Nel DeathMatch comincia con una carta Perforante.
+- **Bende**: si parte con 1 a testa, al massimo 3. Il Medico 3 e 5.
+- **Ognuno ha il suo massimo**, più alto per chi è del mestiere: lo dice il numero, 3/5.
+- **Casse e rifornimenti** danno granate, perforanti, dardi e C4 a chi li usa.
+- Numeri in prova: diteci cosa finisce troppo presto e cosa mai.
 
 ## v0.128 - 26/12/2026 - I pezzi rotti restano sul pavimento
 

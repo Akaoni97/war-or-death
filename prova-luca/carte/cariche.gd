@@ -4,6 +4,7 @@ class_name Cariche
 ## Scelti da Luca: quante, il danno, le azioni, i muri esterni che non si toccano.
 
 const QUANTE := 2              # a partita
+const MASSIMO := 3             # quante ne porta: le altre dal suo potere negli zombie, dalla cassa speciale e dalle casse nel DeathMatch
 const DANNO := 3               # a chi sta attaccato a quel pezzo di muro, da una parte e dall'altra, amici compresi
 const COSTO := 1               # azioni per piazzarla
 const SCATTO := 1              # azioni per farla saltare, da qualunque distanza

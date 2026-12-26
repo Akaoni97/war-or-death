@@ -44,7 +44,7 @@ var dormono: Dictionary[int, Vector3i] = {}          # morti che aspettano dietr
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_posti: Dictionary) -> void:
 	Battle.cani = false
-	for u in us: if u.team == 0: colpi[u.id] = Zombie.COLPI; bende[u.id] = Zombie.BENDE.get(u.role, 0); disinfettanti[u.id] = 0; stecche[u.id] = 0; ferite[u.id] = {}; vesti[u.id] = {}; lame[u.id] = {}; fianco[u.id] = {}; seconda[u.id] = false
+	for u in us: if u.team == 0: colpi[u.id] = Zombie.COLPI; bende[u.id] = Scorte.bende(u.role); disinfettanti[u.id] = 0; stecche[u.id] = 0; ferite[u.id] = {}; vesti[u.id] = {}; lame[u.id] = {}; fianco[u.id] = {}; seconda[u.id] = false
 	super(b, us, sd, 0, casse_mappa); soglia = Zombie.ALLARME
 	for c in casse_mappa: posti[c] = "cassa"
 	for c: Vector2i in altri_posti: casse[c] = true; posti[c] = altri_posti[c]
@@ -221,7 +221,11 @@ func _sacca(cosa: String) -> Dictionary[int, int]: return {colpi = colpi, benda 
 
 func passabili(u: UnitaCarte, cosa := "colpi") -> Array[Unit]:
 	if not _puo(u) or _sacca(cosa).get(u.id, 0) < 1: return []
-	return living(0).filter(func(x: Unit) -> bool: return x != u and _accanto(u.cell, x.cell))
+	return living(0).filter(func(x: Unit) -> bool: return x != u and _accanto(u.cell, x.cell) and _posto_per(x, cosa) > 0)
+
+
+## Quante altre ne puo portare: i colpi non hanno limite, bende e simili si (Scorte).
+func _posto_per(x: Unit, cosa: String) -> int: return 99 if cosa == "colpi" else maxi(0, Scorte.medicine(x.role) - _sacca(cosa).get(x.id, 0))
 
 
 func _passa(u: UnitaCarte, id: Variant, cosa: Variant) -> Array[Dictionary]:
@@ -503,8 +507,15 @@ func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) 
 		_: ev.append({type = "found_item", unit = u.id, cosa = "niente", quanti = 0, to = to, seen_by = [0]})
 
 
+## Quello che non gli sta in tasca va al compagno che ne ha meno. Se sono tutti pieni, al suo posto ci sono colpi.
 func _prende(u: UnitaCarte, cosa: String, n: int, to: Vector2i, ev: Array[Dictionary]) -> void:
-	_sacca(cosa)[u.id] += n; ev.append({type = "found_item", unit = u.id, cosa = cosa, quanti = n, to = to, seen_by = [0]})
+	var suoi := mini(n, _posto_per(u, cosa))
+	if suoi > 0: _sacca(cosa)[u.id] += suoi; ev.append({type = "found_item", unit = u.id, cosa = cosa, quanti = suoi, to = to, seen_by = [0]})
+	if suoi == n: return
+	var x: UnitaCarte = null
+	for y: UnitaCarte in living(0): if _posto_per(y, cosa) > 0 and (x == null or _sacca(cosa)[y.id] < _sacca(cosa)[x.id]): x = y
+	if x != null: _prende(x, cosa, n - suoi, to, ev)
+	else: _prende(u, "colpi", n - suoi, to, ev)
 
 
 ## Un pezzo che gli manca, a caso. Se li ha tutti, cambia il piu consumato.

@@ -29,8 +29,8 @@ func _run() -> void:
 	g = load("res://partita/partita.tscn").instantiate(); g.map = MappaOspedale.new(); root.add_child(g); await process_frame
 	await parte(0); ok("prima di scegliere si legge", g.sorteggio.nota == CORTO and g.sorteggio._bottoni[0].text.contains("Muovi per primo, una carta in più a testa") and not g.sorteggio._bottoni[1].text.contains("carta"))
 	ok("comincio io: una azione a testa, e lo dice", g._my_turn() and azioni(0) == [1, 1, 1, 1, 1] and g._avviso.text == "Cominci tu. " + CORTO)
-	ok("una carta in più a soldato, al nemico no", mani(0) == [2, 2, 2, 2, 2] and mani(1) == [1, 1, 1, 1, 1])
-	await parte(1); ok("comincia il nemico, con le sue carte", g.battle.current_team == 1 and azioni(1) == [1, 1, 1, 1, 1] and mani(1) == [2, 2, 2, 2, 2] and g._avviso.text == "Comincia il nemico, una carta in più a testa")
+	ok("una carta in più a soldato, al nemico no", mani(0) == [2, 2, 2, 2, 3] and mani(1) == [1, 1, 1, 1, 2])   # il quinto e il Cecchino, col suo Perforante
+	await parte(1); ok("comincia il nemico, con le sue carte", g.battle.current_team == 1 and azioni(1) == [1, 1, 1, 1, 1] and mani(1) == [2, 2, 2, 2, 3] and g._avviso.text == "Comincia il nemico, una carta in più a testa")
 	ok("poi tocca a me, corto anche il mio", await fino(func() -> bool: return g._my_turn() or g.battle.is_over) and g.battle.round_number == 1 and azioni(0).max() == 1 and g._avviso.text == "Tocca a te. " + CORTO)
 	g._avviso.text = ""; await g._play([{type = "turn", team = 0, round = 2, seen_by = [0, 1]}] as Array[Dictionary]); ok("dal secondo turno non lo dice più", g._avviso.text == "")
 	g.queue_free(); await process_frame

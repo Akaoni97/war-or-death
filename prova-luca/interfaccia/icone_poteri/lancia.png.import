@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bibs7temb6kfl"
-path="res://.godot/imported/incendio.png-529d556bc84b5b2ede77ebeecd8f1a45.ctex"
+uid="uid://yj4moyimdqsi"
+path="res://.godot/imported/lancia.png-3b8a002803525fb4eab9f835b480dec6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://interfaccia/icone_poteri/incendio.png"
-dest_files=["res://.godot/imported/incendio.png-529d556bc84b5b2ede77ebeecd8f1a45.ctex"]
+source_file="res://interfaccia/icone_poteri/lancia.png"
+dest_files=["res://.godot/imported/lancia.png-3b8a002803525fb4eab9f835b480dec6.ctex"]
 
 [params]
 

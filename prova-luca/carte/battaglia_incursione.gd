@@ -38,6 +38,7 @@ static func in_campo(u: Unit) -> bool: return u.id < IN_SQUADRA * 2 and posto(u.
 
 func _dentro(u: UnitaCarte, _to: Vector2i) -> Array[Dictionary]: return _in_mano(u, bottino)
 func _rifornisci() -> Array[Dictionary]: return []
+func _scorta(_u: UnitaCarte, _to: Vector2i, _ev: Array[Dictionary]) -> void: pass   # quello che si ha basta per tre round
 func _posa_arma() -> Array[Dictionary]: return []
 
 

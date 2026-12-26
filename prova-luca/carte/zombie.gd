@@ -53,7 +53,6 @@ const URLO_ALLARME := 3        # quanto riempie la barra
 const COLPI := 5               # a testa, all'inizio
 const COLPI_TROVATI := 2
 const COLPI_PASSATI := 2       # al compagno accanto, con un'azione
-const BENDE := {Unit.Role.MEDIC: 2}   # all'inizio le ha solo il Medico
 const SANGUE := 99             # un morso non smette mai di sanguinare da solo
 const RIALZA := 2              # turni della squadra prima che un caduto si rialzi dalla parte sbagliata
 
