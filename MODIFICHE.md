@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 18:40 - I pezzi rotti fermi non affondano nel pavimento (v0.128)
+- **Chi**: Luca + Claude
+- **PR/commit**: PR #172
+- **Cosa e cambiato**: `prova_rottami` cadeva circa una volta su cento e bloccava la pubblicazione. Non era la prova: le assi si fermavano davvero mezze sepolte. Jolt di serie lascia compenetrare i pezzi di 2 cm, e un'asse e spessa 2,4: adesso il limite e 2 mm. La prova usa un seme fisso, il 123, scelto perche col difetto fallisce sempre, e aspetta che i pezzi siano fermi contando i passi della fisica invece dei secondi. I controlli sono gli stessi di prima
+- **File/aree**: `project.godot` (`penetration_slop`), `tests/prova_rottami.gd`
+- **Test**: circa 1500 lanci da 24 assi per parte, assi sotto il pavimento da 14 a 0; `prova_rottami` 80 volte su 80 con 4 copie in parallelo; rimesso il difetto, la prova fallisce; schermata del mucchio guardata prima e dopo; suite completa
+- **Note/rischi**: cambiando misure, lanci o fisica dei rottami il seme 123 da un altro mucchio. Con altri semi un'asse ogni tanto esce dalla porta li accanto (x fra 12 e 13) o resta in cima al muro: non lo attraversa, ma il primo controllo la conterebbe come passata
+
 ### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.127)
 - **Chi**: Luca (idea, regole, "Porta online Estrazione") + Claude; interfaccia di Nicholas + Claude (v0.119)
 - **Cosa e cambiato**: sesta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (tre storie), si aprono quattro uscite e si esce. Chi esce vivo tiene tutto nell'armadio di casa, chi resta perde tutto. Undici nemici: sette dietro porte chiuse, due imboscati, due che cercano
