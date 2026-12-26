@@ -223,6 +223,9 @@ static func analizza_manifest(testo_json: String) -> Array:
 			"nome": nome,
 			"sha256": sha,
 			"dimensione": int(c.get("dimensione", 0)),
+			"zip_offset": int(c.get("zip_offset", -1)),
+			"zip_dimensione": int(c.get("zip_dimensione", 0)),
+			"zip_metodo": int(c.get("zip_metodo", 8)),
 		})
 	# Servono tutti i componenti, nessuno escluso.
 	if esito.size() != COMPONENTI.size():
@@ -249,11 +252,14 @@ static func piano_delta(manifest: Array, cartella_gioco: String) -> Dictionary:
 	var byte := 0
 	var byte_totali := 0
 	for c in manifest:
-		byte_totali += int(c["dimensione"])
+		var scarico := int(c.get("zip_dimensione", 0))
+		if scarico <= 0:
+			scarico = int(c["dimensione"])
+		byte_totali += scarico
 		var locale := cartella_gioco.path_join(String(c["nome"]))
 		if sha256_file(locale) != String(c["sha256"]):
 			da_scaricare.append(c)
-			byte += int(c["dimensione"])
+			byte += scarico
 	return {"da_scaricare": da_scaricare, "byte": byte, "byte_totali": byte_totali}
 
 

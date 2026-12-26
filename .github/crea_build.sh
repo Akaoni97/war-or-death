@@ -53,10 +53,7 @@ mkdir -p build/launcher
 test -s build/launcher/WarOrDeath-Launcher.exe
 (cd build/launcher && zip -q ../war-or-death-launcher-windows.zip WarOrDeath-Launcher.exe)
 export TZ=Europe/Rome
-COMPONENTI=$(for f in WarOrDeath.exe WarOrDeath.pck WarOrDeath-audio.pck WarOrDeath-modelli.pck WarOrDeath-texture.pck; do
-  jq -n --arg nome "$f" --arg sha256 "$(sha256sum "build/$f" | cut -d' ' -f1)" --argjson dimensione "$(stat -c%s "build/$f")" \
-    '{nome: $nome, sha256: $sha256, dimensione: $dimensione}'
-done | jq -s .)
+COMPONENTI=$(python3 .github/manifest_delta.py build/WarOrDeath-windows.zip)
 jq -n --arg tag "build-$(date +%Y%m%d-%H%M)" --arg commit "$(git rev-parse HEAD)" --arg data "$(date -Iseconds)" --arg note "$NOTE" --argjson componenti "$COMPONENTI" \
   '{tag: $tag, commit: $commit, data: $data, note: $note, componenti: $componenti}' > build/versione.json
 cat build/versione.json

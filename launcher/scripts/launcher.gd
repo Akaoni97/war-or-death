@@ -189,7 +189,9 @@ func _scarica() -> void:
 	var asset_url: Dictionary = _release.get("asset_url", {})
 	var delta_possibile := not da_scaricare.is_empty()
 	for c in da_scaricare:
-		if String(asset_url.get(String(c["nome"]), "")) == "":
+		var via_asset := String(asset_url.get(String(c["nome"]), "")) != ""
+		var via_range := int(c.get("zip_offset", -1)) >= 0 and int(c.get("zip_dimensione", 0)) > 0
+		if not via_asset and not via_range:
 			delta_possibile = false
 	if delta_possibile:
 		_coda = da_scaricare.duplicate()
@@ -217,9 +219,17 @@ func _prepara_scarico(titolo: String) -> void:
 func _scarica_prossimo() -> void:
 	var c: Dictionary = _coda[_coda_indice]
 	var staging := _cartella_gioco.path_join(".staging-delta")
-	_http_download.download_file = staging.path_join(String(c["nome"]))
-	var url := String(_release["asset_url"][String(c["nome"])])
-	if _http_download.request(url, ["User-Agent: WarOrDeath-Launcher"]) != OK:
+	_http_download.download_file = staging.path_join(String(c["nome"]) + ".parte")
+	var asset_url: Dictionary = _release.get("asset_url", {})
+	var url := String(asset_url.get(String(c["nome"]), ""))
+	var intestazioni := ["User-Agent: WarOrDeath-Launcher"]
+	if url == "":
+		# Niente asset separato: si scarica solo l'intervallo dentro lo zip.
+		url = String(_release["zip_url"])
+		var inizio := int(c["zip_offset"])
+		var fine := inizio + int(c["zip_dimensione"]) - 1
+		intestazioni.append("Range: bytes=%d-%d" % [inizio, fine])
+	if _http_download.request(url, intestazioni) != OK:
 		_delta_fallito("Download non partito.")
 
 
@@ -266,13 +276,39 @@ func _on_componente_finito(risultato: int, codice: int) -> void:
 	var c: Dictionary = _coda[_coda_indice]
 	var staging := _cartella_gioco.path_join(".staging-delta")
 	var percorso := staging.path_join(String(c["nome"]))
-	if risultato != HTTPRequest.RESULT_SUCCESS or codice != 200:
+	var parte := percorso + ".parte"
+	if risultato != HTTPRequest.RESULT_SUCCESS or codice not in [200, 206]:
 		_delta_fallito("Download interrotto (codice %d)." % codice)
 		return
+	# Se il server ignora Range e manda tutto lo zip, lo usiamo come zip completo.
+	var asset_url: Dictionary = _release.get("asset_url", {})
+	if codice == 200 and String(asset_url.get(String(c["nome"]), "")) == "" \
+			and int(c.get("zip_offset", -1)) >= 0:
+		Agg._rimuovi_ricorsivo(staging)
+		_coda = []
+		_imposta_stato("installo", "Installo la nuova build...", "Un attimo, quasi fatto.")
+		await get_tree().process_frame
+		var esito_zip: Dictionary = Agg.installa_zip(parte, _cartella_gioco, _versione_nuova())
+		DirAccess.remove_absolute(parte)
+		_installazione_finita(esito_zip)
+		return
+	# Intervallo zip: decomprimi (deflate) o copia (stored), poi verifica hash.
+	var grezzi := FileAccess.get_file_as_bytes(parte)
+	var dati := grezzi
+	if int(c.get("zip_metodo", 8)) == 8 and codice == 206:
+		dati = grezzi.decompress(int(c["dimensione"]), FileAccess.COMPRESSION_DEFLATE)
+	var f := FileAccess.open(percorso, FileAccess.WRITE)
+	if f == null:
+		_delta_fallito("Non riesco a scrivere il pezzo scaricato.")
+		return
+	f.store_buffer(dati)
+	f.close()
+	DirAccess.remove_absolute(parte)
 	if Agg.sha256_file(percorso) != String(c["sha256"]):
 		_delta_fallito("Un pezzo scaricato non torna col controllo.")
 		return
-	_byte_fatti += int(c["dimensione"])
+	var scarico := int(c.get("zip_dimensione", 0))
+	_byte_fatti += scarico if scarico > 0 else int(c["dimensione"])
 	_coda_indice += 1
 	if _coda_indice < _coda.size():
 		_scarica_prossimo()
