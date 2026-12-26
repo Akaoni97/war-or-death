@@ -39,4 +39,26 @@ func _init() -> void:
 	ok("dalle finestre di casa si vede il cortile", t.has_line_of_sight(Vector2i(13, 12), Vector2i(16, 11)))
 	ok("dove si e", m.dove(Vector2i(3, 3)) == "SULLA TORRE" and m.dove(Vector2i(24, 8)) == "IN TRINCEA" and m.dove(Vector2i(12, 8)) == "IN CASA, AL PIANO DI SOPRA" and m.dove(Vector2i(12, 18)) == "FUORI DALLE MURA")
 	for n: String in b.cose.values(): if not Tiro.COSE.has(n): ok("manca la misura di %s in Tiro.COSE" % n, false)
-	m.free(); print("ERRORI: ", bad); quit(1 if bad else 0)
+	m.free(); _vista(); print("ERRORI: ", bad); quit(1 if bad else 0)
+
+
+## La grafica: oggetti fatti apposta, dettagli, luci, atmosfera e suoni.
+func _vista() -> void:
+	var m := MappaAvamposto.new(); root.add_child(m); m.build_rules(); m.build_view(); m.set_process(false); var nomi: Array = m.board.cose.values()
+	ok("oggetti fatti per la fattoria", ["p_pickup_m", "p_officina_m", "p_fieno_m", "p_antenna_m", "p_cucina_m", "p_tavola_m", "p_letto_legno_m", "p_cassapanca_m", "p_riflettore_m", "p_albero_spoglio_m", "p_spaventapasseri_m"].all(func(n: String) -> bool: return n in nomi))
+	ok("i mobili di casa si rompono", ["p_officina_m", "p_tavola_m", "p_letto_legno_m", "p_cassapanca_m", "p_fieno_m"].all(func(n: String) -> bool: return Ripari.PEZZO.has(n) and Ripari.UFFICIO.has(n)) and m.board.rompibili.has(Vector2i(7, 12)))
+	var a := AmbienteAvamposto.new(); root.add_child(a); a.prepara(m); var d: DettagliAvamposto = m.get_node("DettagliAvamposto")
+	ok("la fattoria e vissuta: %d pezzi" % d.pezzi_vissuti, d.pezzi_vissuti > 1000 and d.get_child_count() > 20)
+	var omni: Array = m.find_children("*", "OmniLight3D", true, false); var troppe := []
+	for n: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		if n.mesh == null: continue
+		var q := n.transform * n.get_aabb(); if q.size.x > 20.0 and q.size.z > 15.0: continue   # il basamento nero del diorama
+		var quante := omni.filter(func(l: OmniLight3D) -> bool: return l.position.distance_to(l.position.clamp(q.position, q.end)) < l.omni_range).size()
+		if quante > 8: troppe.append([n.name, quante])
+	ok("nessun oggetto prende piu di 8 luci %s" % [troppe], troppe.is_empty() and omni.size() == DettagliAvamposto.LUCI.size())
+	a._tra = 0.0; a._process(0.01); a._process(0.05); ok("ogni tanto il generatore perde un colpo", a.cali == 1 and omni[0].light_energy < DettagliAvamposto.LUCI[0][1])
+	Ambiente.attiva = false; a.aggiorna(); ok("con l'atmosfera spenta le lampade stanno ferme e i dettagli restano", not a.visible and is_equal_approx(omni[0].light_energy, DettagliAvamposto.LUCI[0][1]) and d.visible); Ambiente.attiva = true
+	var tinta: Color = omni[0].light_color; var n := NotteZombie.new(); root.add_child(n); n.prepara(m); ok("la notte del supermercato non spegne le lampade", omni[0].light_color == tinta)
+	ok("suoni nuovi", ["amb_avamposto", "amb_civetta", "amb_lamiera"].all(func(x: String) -> bool: return ResourceLoader.exists("res://audio/effetti/%s.ogg" % x)))
+	ok("i passi: legno in casa, terra nei campi", MappaAvamposto.superficie(Vector3(8, 2.4, 8)) == "legno" and MappaAvamposto.superficie(Vector3(1, 1.2, 1)) == "terra")
+	n.free(); a.free(); m.free()

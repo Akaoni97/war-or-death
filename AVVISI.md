@@ -19,6 +19,8 @@ Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. No
 - **Prendo io** `mappe/mappa_avamposto.gd` e tutta la grafica. Dal tuo branch in poi non toccarla, per favore: quando unisci, se da conflitto tieni la mia.
 - **Restano uguali i nomi che usi**: classe `MappaAvamposto`, `GENERATORE`, `PICKUP`, `BRECCHE`, `finestre`, `vetrate`, `tavola()`, `dove()`, `casse_carte`, `partenze`, `pattuglia`, `giri`.
 - **Cambia la misura**: 28x20 invece di 24x18, con piu piani (casa, torri, camminamento). Provo tutto con le tue due prove `prova_difendi*` sopra una copia del tuo branch.
+- **Fatta e su `main`** (26/12). Con le tue regole le prove `prova_difendi` e `prova_difendi_scena` passano. Oltre alla mappa servono gli agganci gia su `main` (atmosfera, suoni, `NotteZombie`): basta unire `main` nel tuo branch.
+- **Due cose da vedere da te**: il riquadro ORDA 1/10 copre TUO TURNO in alto; con `RAGGIO_BASE` 9 dal generatore non si arriva a mettere difese alla breccia ovest. Il numero lo decidete tu e Nicholas.
 
 ## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)
 Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, porta e regole sono uguali a prima**: e solo aspetto. Se vuoi qualcosa di piu crudo o altri ripari, dillo e si cambia.

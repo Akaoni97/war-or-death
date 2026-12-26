@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 02:59 - Avamposto rifatto, la mappa di Difendi o Muori (non ancora nel menu)
+- **Chi**: Nicholas (tavola LD-DEF-OUT01 e scelte) + Claude (pianta e grafica)
+- **PR/commit**: branch `claude/armi`
+- **Cosa e cambiato**: la fattoria fortificata nuova, 28x20 a piu piani: casa in spaccato a due piani, cortile col generatore, fienile col soppalco, camminamento, due torri, trincea, nido, cancello e quattro ingressi. Undici oggetti fatti apposta (pickup della fuga, officina, fieno, postazione radio, cucina a legna, tavola, letto, cassapanca, riflettore, albero spoglio, spaventapasseri), finestre sbarrate, cartelli, reti mimetiche, lampadine, nebbia, fumo, lampade che calano quando il generatore perde un colpo, tre suoni nuovi. **Nel gioco di oggi non si vede ancora**: la mappa entra con la modalita di Kael.
+- **File/aree**: `mappe/{mappa_avamposto.gd,avamposto.gdshader}`, `effetti/{dettagli_avamposto,ambiente_avamposto}.gd`, `strumenti/{props_avamposto,avamposto_texture,suoni_avamposto}.py`, `tests/prova_avamposto.gd`. Agganci di una riga: `partita/partita_tattica.gd`, `audio/audio_gioco.gd`, `carte/{tiro,materiali}.gd`, `effetti/{ripari,danni,notte_zombie}.gd`
+- **Test**: @TEST@
+- **Da provare**: a mano, quando la modalita sara nel menu: si legge bene? le quattro strade si capiscono?
+- **Note/rischi**: `NotteZombie` (il filtro del supermercato, che spegne i colori delle lampade) salta l'Avamposto. FPS sulla grafica integrata, suoni a orecchio e Windows NOT VERIFIED. Nessun numero di versione: per chi gioca non cambia niente.
+
 ### 2026-12-26 02:31 - Sezione Sviluppatori e porte in prova (v0.105)
 - **Chi**: Luca (idea e regole) + Claude (direzione artistica)
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

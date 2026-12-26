@@ -64,7 +64,7 @@ func _punto(p: Vector3, n: Vector3, uv: Vector2, visto: float, ruvido: float) ->
 func _quadro(cosa: String, centro: Vector3, x: Vector3, giu: Vector3, n: Vector3, misura: Vector2, visto: float, ruvido: float) -> void:
 	if not NUOVI_AVAMPOSTO.has(cosa):
 		var prima := _c.size(); super(cosa, centro, x, giu, n, misura, visto, ruvido)
-		if cosa in ["fogli", "bolla", "cartone", "telo"]: for i in range(prima, _c.size()): _c[i] = Color(0.62, 0.55, 0.42, visto)   # carta vecchia e infangata
+		if cosa in ["fogli", "bolla", "pianta", "cartone", "telo"]: for i in range(prima, _c.size()): _c[i] = Color(0.40, 0.35, 0.26, visto)   # carta vecchia e infangata
 		return
 	var q: Rect2 = NUOVI_AVAMPOSTO[cosa]; var k := _p.size()
 	for a in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]: _punto(centro + x * (a.x - 0.5) * misura.x + giu * (a.y - 0.5) * misura.y, n, q.position + a * q.size, visto, ruvido)

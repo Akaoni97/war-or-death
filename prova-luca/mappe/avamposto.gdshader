@@ -50,6 +50,6 @@ void fragment() {
 		}
 	}
 	// fuori dalla vista: scuro, spento e un po' freddo. In vista: piena luce.
-	seen = smoothstep(0.15, 0.85, seen); vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.125, 0.145, 0.185);
+	seen = smoothstep(0.15, 0.85, seen); vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.165, 0.185, 0.225);
 	ALBEDO = mix(ombra, min(c * 1.15, vec3(1.0)), seen); ROUGHNESS = r; METALLIC = me * seen; SPECULAR = 0.35 * mix(0.15, 1.0, seen); EMISSION = em * mix(0.5, 1.0, seen);
 }
