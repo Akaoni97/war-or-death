@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.115 - 26/12/2026 - Difendi o Muori in due non si blocca più
+
+- **Corretto un blocco**: in due, se l'ultimo zombie della notte lo uccideva il quinto operatore, online la partita restava ferma. Sullo stesso PC il giorno poteva chiudersi da solo prima di costruire.
+
 ## v0.114 - 26/12/2026 - Pavimenti rifatti
 
 - **Supermercato tutto nuovo per terra**: mattonelle nette, navata a scacchi rossi, fregio verde lungo i muri. Via le macchie scure.

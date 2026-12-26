@@ -224,7 +224,7 @@ func _gioca_bot() -> void:
 	if _online() and (not _rete().host or _online_replay): return
 	var g := game; var vivi := liberi(COMPUTER); if vivi.is_empty(): return
 	var u := vivi[0]; var giro := _giri; var n := 0; selected = -1; _refresh(); rig.look(Mappa.at(u.cell)); await _aspetta(0.55)
-	while g == game and giro == _giri and not battle.is_over:
+	while g == game and giro == _giri and not battle.is_over and _a_ruota():   # se ha ucciso l'ultimo morto si e fatto giorno: non passa piu niente
 		var a := _mossa_bot(u) if n < MOSSE_BOT else {}; n += 1; var prima := [u.ap, u.mano.size()]
 		if a.is_empty() or not u.is_alive(): a = {type = "passa", unit = u.id}
 		if _online(): await _online_cpu(a)
@@ -233,6 +233,7 @@ func _gioca_bot() -> void:
 		if g != game or giro != _giri or battle.is_over: return
 		if prima == [u.ap, u.mano.size()] and not (_online() and not _rete().connesso): n = MOSSE_BOT   # mossa a vuoto: basta cosi
 		await _aspetta(0.15)
+	if g == game and giro == _giri and not battle.is_over and not _a_ruota(): _select_next(); _refresh()
 
 
 # --- interfaccia
