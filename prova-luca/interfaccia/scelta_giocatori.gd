@@ -52,7 +52,7 @@ func _disegna(b: Button, x: Array) -> void:
 	var colori: Array = [Stile.CHIARO] if x[0] == "solo" else preload("res://partita/partita_coppia.gd").COLORI
 	for i in colori.size(): _figura(b, Vector2(66 + (i - (colori.size() - 1) * 0.5) * 46, 46), colori[i])
 	if x[0] in ["crea", "unisciti"]: for k in 3: b.draw_arc(Vector2(66, 22), 5.0 + k * 5, -PI * 0.8, -PI * 0.2, 12, Color(Stile.ORO, 0.9 - k * 0.22), 2.0, true)
-	b.draw_string(Stile.TITOLI, Vector2(138, 42), x[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Stile.CHIARO); b.draw_string(Stile.PIANO, Vector2(138, 70), x[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Stile.GRIGIO)
+	b.draw_string(Stile.TITOLI, Vector2(138, 42), Lingua.t(x[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Stile.CHIARO); b.draw_string(Stile.PIANO, Vector2(138, 70), Lingua.t(x[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Stile.GRIGIO)
 
 
 static func _figura(b: CanvasItem, p: Vector2, c: Color) -> void:
