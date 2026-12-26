@@ -24,7 +24,7 @@ func _play(events: Array[Dictionary]) -> void:
 
 
 ## I nemici da disegnare adesso: chi e in scena non ha bisogno del segno.
-func segnati() -> Array: return _noti.keys().filter(func(id: int) -> bool: return not pieces[id].visible and pieces[id].hp > 0)
+func segnati() -> Array: return _noti.keys().filter(func(id: int) -> bool: return id < pieces.size() and not pieces[id].visible and pieces[id].hp > 0)
 
 
 func _refresh() -> void:

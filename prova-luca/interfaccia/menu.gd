@@ -55,6 +55,7 @@ func _ready() -> void:
 				"deathmatch": _show_deathmatch()
 				"incursione": _show_incursione()
 				"zombie": _show_zombie()
+				"difendi": _show_difendi()
 				"coop": _show_coop()
 				"aiuto": _show_help()
 				"opzioni": _show_options()
@@ -165,9 +166,10 @@ func _build_ui() -> void:
 	avversario.indietro.connect(func() -> void: _torna_incursione() if _modo_partenza == "incursione" else selezione.apri(selezione._modo.text))
 	ui.add_child(squadra)
 	squadra.pronta.connect(_parti)
-	squadra.indietro.connect(func() -> void: if _modo_partenza != "zombie": selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(_titolo_partenza()))
+	squadra.indietro.connect(func() -> void: if _modo_partenza not in ["zombie", "difendi"]: selezione.apri(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(_titolo_partenza()))
 	ui.add_child(stanza)
 	squadra.indietro.connect(func() -> void: if _modo_partenza == "zombie": radio.visible = true; _show_zombie())
+	squadra.indietro.connect(func() -> void: if _modo_partenza == "difendi": radio.visible = true; _show_difendi())
 	stanza.avvia_richiesta.connect(_avvia_online)
 	stanza.chiusa.connect(func() -> void: first_btn.grab_focus())
 	var rete := get_node_or_null("/root/ReteOnline")
@@ -233,6 +235,7 @@ func _show_gioca() -> void:
 	_open_panel("GIOCA", "gioca", "Scegli la modalita")
 	_button("DeathMatch", panel_body, _show_deathmatch)
 	_button("Sopravvivenza zombie", panel_body, _show_zombie)
+	_button("Difendi o Muori", panel_body, _show_difendi)
 	_button("Cooperativa", panel_body, _show_coop)
 	_button("Incursione", panel_body, _show_incursione)
 
@@ -274,6 +277,15 @@ func _show_zombie() -> void:
 	_body_text("Supermercato di notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
 	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "zombie"; panel.visible = false; radio.visible = false; _apri_squadra("SOPRAVVIVENZA ZOMBIE  ·  Supermercato di notte", false))
+
+
+## Difendi o Muori (Nicholas, 26/12/2026): tower defense all'Avamposto.
+func _show_difendi() -> void:
+	_ritorno_gioca = true
+	_open_panel("DIFENDI O MUORI", "difendi", "Avamposto  ·  dieci orde  ·  un generatore da tenere vivo")
+	_body_text("Tower defense: prima di ogni orda piazzate le difese con rottami ed energia, poi PRONTI e i morti entrano dalle brecce.")
+	_body_text("Barricate, sacchi, filo spinato e mine coi rottami; torretta, faro e recinzione elettrica con l'energia del generatore. Se il generatore cade, l'avamposto cade.")
+	_button("Scegli la squadra", panel_body, func() -> void: _modo_partenza = "difendi"; panel.visible = false; radio.visible = false; _apri_squadra("DIFENDI O MUORI  ·  Avamposto", false))
 
 
 func _show_coop() -> void:
@@ -428,6 +440,10 @@ func _parti() -> void:
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()
 		Musica.vai_zombie()
+	elif _modo_partenza == "difendi":
+		var rete := get_node_or_null("/root/ReteOnline")
+		if rete != null: rete.chiudi()
+		Musica.vai_difendi()
 	elif _modo_partenza == "incursione":
 		var rete := get_node_or_null("/root/ReteOnline")
 		if rete != null: rete.chiudi()
