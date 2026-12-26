@@ -26,7 +26,7 @@ func _regole() -> void:
 	ok("1 carta per operatore, mazzo da 30", b.units.all(func(u): return u.mano.size() == 1) and b.mazzi[0].size() == 30 - Battle.IN_SQUADRA)
 	ok("vita per ruolo e 3 di scudo al pesante", (b.units.slice(0, 5) + [UnitaCarte.new(0, 0, Unit.Role.SCOUT, Vector2i.ZERO)]).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0], [5, 5, 0]])
 	passa(b, 10); ok("a turno non si pesca", b.in_mano(0) == Battle.IN_SQUADRA and b.in_mano(1) == Battle.IN_SQUADRA)
-	ok("versione uguale a VERSIONI.md", ("## " + Carte.VERSIONE + " ") == FileAccess.get_file_as_string("res://VERSIONI.md").substr(FileAccess.get_file_as_string("res://VERSIONI.md").find("## v"), 9))
+	var elenco := FileAccess.get_file_as_string("res://VERSIONI.md"); ok("versione uguale a VERSIONI.md", elenco.substr(elenco.find("## v")).begins_with("## " + Carte.VERSIONE + " "))
 	_casse(); _rifornimenti(); _medico()
 	b = scontro(); a = b.units[1]; n = b.units[6]; var base := b.preview_shot(a, n)
 	gioca(b, 1, I.MIRA, a.cell); ok("mira: %d%% -> 95%%, costa 1 azione, carta tolta" % base.chance, b.preview_shot(a, n).chance == 95 and a.ap == 1 and a.mano.is_empty())
