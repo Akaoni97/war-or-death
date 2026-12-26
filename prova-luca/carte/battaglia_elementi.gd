@@ -161,7 +161,7 @@ func bucabile(u: UnitaCarte, c: Vector2i) -> Array[Vector2i]:
 ## Come tiro_barile, per accendere la benzina.
 func tiro_scia(u: UnitaCarte, c: Vector2i) -> Dictionary:
 	if not _puo(u) or u.has_shot or c == u.cell or scia_di(c) == NESSUNA or not _a_tiro(u, c): return {}
-	return {chance = Carte.MIRA_PERCENTO if u.mira else int(u.imbracciata().mira), damage = Carte.MOLOTOV_DANNO}
+	return {chance = _mira_cosa(u, c), damage = Carte.MOLOTOV_DANNO}
 
 
 func _benzina(u: UnitaCarte, to: Variant, come: Variant) -> Array[Dictionary]:

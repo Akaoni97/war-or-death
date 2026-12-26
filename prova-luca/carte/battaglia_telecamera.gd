@@ -82,7 +82,7 @@ func _riprendi(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 ## Come tiro_barile: vuoto se non si puo.
 func tiro_camera(u: UnitaCarte, c: Vector2i) -> Dictionary:
 	if not _puo(u) or u.has_shot or c == NESSUNA or camere_note[u.team] != c or not _a_tiro(u, c): return {}
-	return {chance = Carte.MIRA_PERCENTO if u.mira else int(u.imbracciata().mira)}
+	return {chance = _mira_cosa(u, c)}
 
 
 func _spara_camera(u: UnitaCarte, to: Variant) -> Array[Dictionary]:

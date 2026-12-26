@@ -2,6 +2,25 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.99 - 26/12/2026 - Le schermate delle modalità, in 3D
+
+- **GIOCA, DeathMatch, Zombie, Cooperativa e Incursione** rifatte: pannelli di metallo che si inclinano col mouse, come la radio.
+- Dentro ci sono **soldati e morti veri**: respirano, ricaricano, si guardano intorno.
+- I tasti si accendono, si premono e ognuno ha il suo suono. Vanno anche con **frecce, Invio ed Esc**.
+
+## v0.98 - 25/12/2026 - Il tiro cambia: riparo, distanza, luce
+
+- Scelto un soldato, ogni nemico a tiro ha addosso la **percentuale di prenderlo**. Col mouse sopra si leggono i motivi.
+- **Riparo**: una cassetta copre poco, uno scaffale tanto. Chi spara appoggiato a un riparo mira meglio.
+- **Distanza**: a due passi 90-95%, al limite della gittata 50-65%.
+- Contano anche buio, fumo e altezza.
+
+Su una casella si legge quanto lo prendi da lì e quanto ti prende lui. Vale in tutte le modalità, anche per il computer, la guardia e le torrette. Idea di Luca, numeri in prova: tabella in `CARTE.md`. Per giocare online aggiornate tutti e due.
+
+## v0.97 - 25/12/2026 - Le carte Torretta e Adrenalina
+
+- **Torretta** e **Adrenalina** hanno la loro illustrazione, nello stile delle altre carte. Prima c'era una sagoma provvisoria.
+
 ## v0.96 - 25/12/2026 - Tre morti nuovi: Ospite, Cieco, Sporoso
 
 - **Ospite**: lo uccidete e dal collo esce una spina che frusta a due caselle. Col fuoco non esce niente.

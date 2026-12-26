@@ -23,12 +23,40 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
+- **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude
+- **PR/commit**: branch `claude/armi`, caricato su `main`
+- **Cosa e cambiato**: GIOCA, DeathMatch, Zombie, Cooperativa e Incursione non sono piu un riquadro di testo ma pannelli di metallo che si inclinano col mouse, con una luce che ci scorre sopra. Nella finestra ci sono soldati e morti veri del gioco, vivi. I tasti si accendono, si premono e hanno il loro suono; vanno anche con frecce, Invio ed Esc. Neon che sfarfalla nella Zombie, conto alla rovescia nell'Incursione, i due colori che si alternano in "a chi tocca". La radio non e stata toccata. Come si gioca, Opzioni e Crediti restano come prima
+- **File/aree**: nuovi `prova-luca/interfaccia/menu_schermate.gd`, `interfaccia/schermate/*`, `strumenti/schermate_menu.py` (pannelli, Blender), `strumenti/schermate_menu_gente.gd`, `tests/prova_schermate.gd`; `interfaccia/menu.tscn` usa `menu_schermate.gd`, che estende `menu.gd` senza modificarlo. Tolti gli esempi in `docs/esempi-menu`
+- **Test**: tutte le prove, piu `prova_schermate` (93 controlli: ogni tasto del menu ha il suo posto e fa la stessa cosa, scritte leggibili, cinque misure di schermo). Schermate guardate a 1920x1080, 1280x720 e 2560x1080. Lavoro per la scheda video: GIOCA disegna meno della radio da sola, DeathMatch e Zombie circa meta in piu
+- **Da provare**: fluidita su un PC con grafica integrata, suoni a orecchio, e se piace come si muovono i pannelli
+- **Note/rischi**: per l'Estrazione schermata e quinto riquadro sono gia pronti e compaiono quando arriva il suo tasto in `menu.gd`. Se una modalita cambia numero di tasti si vede il pannello di prima
+
+### 2026-12-25 23:21 - Tiro variabile: riparo, distanza e luce decidono quanto si prende (v0.98)
+- **Chi**: Luca + Claude (chat meccaniche)
+- **PR/commit**: [PR 134](https://github.com/Akaoni97/war-or-death/pull/134)
+- **Cosa cambia**: prima ogni colpo aveva la mira fissa dell'arma. Adesso conta quanto e grosso il riparo del bersaglio (cassetta 70%, riparo medio 55, grande 40, scoperto 90 con l'arma di serie), chi spara appoggiato a un riparo prende +10, a due passi si e al 90-95% e al limite della gittata fra 50 e 65%. Contano buio, fumo e altezza. Vale in DeathMatch, cooperativa e zombie, per guardia, reazione, torrette, barili e computer.
+- **Sullo schermo**: la percentuale su ogni nemico a tiro, i motivi col mouse sopra, e su una casella quanto lo prendi da li e quanto ti prende lui.
+- **File**: nuovi `prova-luca/carte/tiro.gd`, `interfaccia/percento_tiro.gd`, `tests/prova_tiro.gd`, `tests/prova_tiro_scena.gd`, `strumenti/partite_finte.gd` (partite computer contro computer, per misurare le mappe; non entra nel gioco). Ritoccati quelli prenotati, piu `carte/arsenale.gd` (le armi trovate negli zombie ora usano la loro mira, prima quella dell'altra arma) e `mappe/mappa_ospedale.gd` e `mappa_trincee.gd` (il terreno ha un nome).
+- **Per il futuro** (Luca): ogni oggetto nuovo sulle mappe ha la sua taglia. Regola in `AGENTS.md`, e una prova si ferma se manca.
+- **Provato**: suite completa; partite simulate prima e dopo, computer contro computer. I colpi a segno passano dal 75 all'80-84%, contro chi e al riparo scendono dal 75 a circa il 60; la durata non cambia. Chi comincia vince un po' meno all'Ospedale (dal 32 al 25%) e un po' di piu alle Trincee (dal 70 al 76%, su 395 partite: era gia alto). Nella Sopravvivenza zombie il computer vince 18 notti su 64, prima 13 su 74.
+- **Da decidere**: voce 44 di `SOSPESI.md`. Protocollo online 13: si gioca solo fra due copie aggiornate.
+
+### 2026-12-25 22:57 - Le immagini vere di Torretta e Adrenalina (v0.97)
+- **Chi**: Nicholas (richiesta: "torretta e adrenalina falle pure!"), chieste da Luca nella v0.92 + Claude
+- **PR/commit**: branch `claude/armi`, caricato su `main`
+- **Cosa e cambiato**: le due carte non hanno piu la sagoma provvisoria. Torretta: la torretta del gioco che spara, coi bossoli a terra. Adrenalina: siringa da campo col liquido ambra e due fiale. Stesso stile, stesse luci e stessa inquadratura delle altre. Regole e numeri uguali
+- **File/aree**: `prova-luca/carte/immagini/{torretta,adrenalina}.jpg`, funzioni `torretta` e `adrenalina` in `prova-luca/strumenti/carte_arte.py`
+- **Test**: `prova_carte` e `prova_blocchi` OK; le due carte guardate a schermo accanto alla Granata
+- **Da provare**: vederle in mano durante una partita
+- **Note/rischi**: nessuna. In preparazione, solo come immagini: esempi per le schermate nuove di GIOCA, DeathMatch, Zombie, Cooperativa e Incursione. Nel gioco non c'e ancora niente, `interfaccia/menu.gd` non e stato toccato
+
 ### 2026-12-25 21:36 - Tre morti nuovi: Ospite, Cieco, Sporoso (v0.96)
 - **Chi**: Nicholas (richiesta: "Procedi con ospite, cieco e sporoso", numeri 15, 18 e 19 della proposta di Luca) + Claude
 - **PR/commit**: branch `claude/armi`, caricato su `main`
 - **Cosa e cambiato**: nella Sopravvivenza zombie entrano tre tipi nuovi, con modelli, movimenti, suoni, stemma e scheda. **Ospite** (direttore in camicia col gozzo che pulsa: ucciso, dal collo esce una spina dorsale, si rialza subito e frusta a 2 caselle; col fuoco non esce niente), **Cieco** (funghi al posto degli occhi: non vede, va dove sente rumore, chi sta fermo e zitto non viene morso; il coltello lo prende sempre di sorpresa), **Sporoso** (sacche sulla schiena: cadendo lascia una nube 3x3 per 2 round, li dentro si mira peggio e si tossisce, e la tosse richiama i morti). Arrivano dalla quarta orda al posto di vaganti e corridori
 - **File/aree**: nuovi `carte/{battaglia_infezione,cpu_infezione}.gd`, `operatori/{pedina_infetta,spina}.gd`, `partita/partita_infezione.gd`, `effetti/spore_vista.gd`, sette modelli `operatori/modelli/zombie_*`, sei suoni `morti_*` e tre `tosse_*`; poche righe in `carte/{zombie,bestiario,ondate,unita_zombie,battaglia_ondate,cpu_ondate}.gd`, `operatori/pedina_morto.gd`, `partita/{partita_ondate,partita_zombie}.gd`, `interfaccia/icone_morti.gd`, `strumenti/{morti,icone_morti,suoni_morti}.py`
-- **Test**: tutte le 91 prove automatiche, piu online, online a due, mosse e comandi: OK. Nuove `prova_infezione` (regole) e `prova_infezione_scena` (partita vera, con due notti giocate da sole in cui pezzi e regole coincidono sempre). Col superstite finto la difficolta e uguale a prima (20 notti: 8,7 orde di media e fuga nel 40%; prima, 22 notti: 8,7 e 40%). Filmati in partita vera il collo che si apre, la frustata, il Cieco che passa accanto a chi sta fermo, la nube e la tosse
+- **Test**: tutte le 90 prove automatiche, piu online, online a due, mosse e comandi: OK. Nuove `prova_infezione` (regole) e `prova_infezione_scena` (partita vera, con due notti giocate da sole in cui pezzi e regole coincidono sempre). Col superstite finto la difficolta e uguale a prima (20 notti: 8,7 orde di media e fuga nel 40%; prima, 22 notti: 8,7 e 40%). Filmati in partita vera il collo che si apre, la frustata, il Cieco che passa accanto a chi sta fermo, la nube e la tosse
 - **Da provare**: i tre nuovi giocando a mano, i suoni a orecchio, gli FPS su grafica integrata con una o due nubi (MANUAL TEST REQUIRED)
 - **Note/rischi**: vita, passo e morso sono quelli scritti da Luca; gli altri numeri li ha scelti Claude e sono in prova, voce 43 di `SOSPESI.md`. Un rumore nuovo fatto da un soldato va aggiunto a `FORTE` in `carte/battaglia_infezione.gd`. Protocollo online non toccato
 

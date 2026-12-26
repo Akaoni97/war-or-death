@@ -179,7 +179,7 @@ func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if u == null or is_over or not u.is_alive() or u.team != current_team or u.ap < maxi(1, Carte.ELENCO[id].costo): return out
 	match id:
-		Carte.Id.MIRA: if not u.mira and not (u.has_shot and u.ap < 2) and u.imbracciata().mira < Carte.MIRA_PERCENTO: out.append(u.cell)   # con un'arma che prende gia cosi non servirebbe
+		Carte.Id.MIRA: if not u.mira and not (u.has_shot and u.ap < 2): out.append(u.cell)
 		Carte.Id.PERFORANTE: if not u.perforante and not (u.has_shot and u.ap < 2): out.append(u.cell)
 		Carte.Id.SCATTO: if u.scatto == 0: out.append(u.cell)
 		Carte.Id.PIASTRA: out.append(u.cell)
@@ -294,9 +294,13 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	var p := super.preview_shot(unit, target)
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
-	if u.mira: p.chance = Carte.MIRA_PERCENTO
+	if u.mira: p.chance = maxi(p.chance, Carte.MIRA_PERCENTO)   # Mira stabile passa sopra a riparo, buio e distanza
 	if u.perforante: p.damage = u.imbracciata().danno
 	return p
+
+
+func motivi_tiro(u: Unit, t: Unit) -> Array: return [["MIRA STABILE", 0]] if (u as UnitaCarte).mira else super(u, t)
+func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return maxi(super(u, da, t), Carte.MIRA_PERCENTO if (u as UnitaCarte).mira else 0)
 
 
 func _move(unit: Unit, to: Variant) -> Array[Dictionary]:

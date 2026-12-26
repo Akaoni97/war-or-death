@@ -19,7 +19,7 @@ extends RefCounted
 ##   over        {winner}           winner = NONE in caso di pareggio
 
 const NONE := -1
-## Quello che vale con un'arma di serie. Ogni arma ha i suoi (carte/armeria.gd).
+## Quello che vale con un'arma di serie. La mira e il punto di partenza: quanto prende davvero lo dice Tiro (carte/tiro.gd). Ogni arma ha i suoi (carte/armeria.gd).
 const HIT_CHANCE := 75
 const DAMAGE := 2
 const DAMAGE_COVERED := 1
@@ -122,6 +122,12 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	return board.reachable(unit.cell, unit.passo(), blocked)
 
 
+## Per chi ha armi che non stanno in Unit (BattagliaZombie).
+func gittata(u: Unit) -> int: return u.gittata()
+## Con cosa spara adesso: serve la voce di Armeria, per mira e classe. Nella modalita zombie puo essere un'arma trovata.
+func arma_in_mano(u: Unit) -> Dictionary: return u.imbracciata()
+
+
 ## Anteprima esatta del tiro: {chance, damage}, vuota se il tiro non e possibile.
 func preview_shot(unit: Unit, target: Unit) -> Dictionary:
 	if unit == null or target == null or unit.ap < 1 or unit.has_shot:
@@ -133,7 +139,15 @@ func preview_shot(unit: Unit, target: Unit) -> Dictionary:
 	if not board.has_line_of_sight(unit.cell, target.cell):
 		return {}
 	var arma := unit.imbracciata()
-	return {chance = arma.mira, damage = arma.coperto if board.is_covered(target.cell, unit.cell) else arma.danno}
+	return {chance = Tiro.percento(board, unit.cell, target.cell, arma_in_mano(unit), gittata(unit)), damage = arma.coperto if board.is_covered(target.cell, unit.cell) else arma.danno}
+
+
+## Perche il tiro ha quella percentuale: [testo, quanto], per chi lo scrive sullo schermo (interfaccia/percento_tiro.gd).
+func motivi_tiro(u: Unit, t: Unit) -> Array: return Tiro.motivi(board, u.cell, t.cell, arma_in_mano(u), gittata(u))
+
+
+## Quanto lo prenderebbe se sparasse da un'altra casella.
+func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return Tiro.percento(board, da, t.cell, arma_in_mano(u), gittata(u))
 
 
 func total_hp(team: int) -> int:
