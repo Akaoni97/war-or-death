@@ -7,7 +7,7 @@ extends VBoxContainer
 ## Le scelte stanno in user://sviluppatori.cfg. Le legge solo il menu: le prove, che il menu non lo aprono, partono con tutto spento.
 
 const VOCI := {porte = {nome = "PORTE", dove = "DeathMatch: Uffici, Ospedale, Supermercato  •  Sopravvivenza zombie",
-	dice = "Porte di legno, con l'oblò o col vetro. Accostata: 1 azione, in silenzio. Chiusa a chiave: 2 azioni a calci, e la sentono tutti, o una granata.\nNel DeathMatch quasi tutte aperte. Nella Sopravvivenza il Supermercato ha quattro stanze vere: aperte, accostate o chiuse a chiave, col bottino dentro. E a volte non solo quello.",
+	dice = "Porte di legno, con l'oblò o col vetro. Accostata: 1 azione, in silenzio. Chiusa a chiave: 2 azioni a calci, 1 col piede di porco, e la sentono tutti, o una granata.\nNel DeathMatch quasi tutte aperte. Nella Sopravvivenza il Supermercato ha quattro stanze vere: aperte, accostate o chiuse a chiave, col bottino dentro. E a volte non solo quello.",
 	note = "Cambiano dalla prossima partita. Online restano spente."}}
 const ACCESO := Color(0.45, 0.95, 0.45)
 const SPENTO := Color(0.62, 0.57, 0.48)

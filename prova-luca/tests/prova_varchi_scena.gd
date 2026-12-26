@@ -34,14 +34,11 @@ func muro(b: BattagliaVarchi) -> Array[Vector2i]:
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_varchi_imp.cfg"; Mappa.file = "user://prova_varchi_mappa.cfg"; Libreria.file = "user://prova_varchi_lib.cfg"; Engine.time_scale = 3.0; await process_frame
 	DirAccess.remove_absolute(Libreria.file); var R := Unit.Role
-	Libreria.scegli([R.BREACHER, R.ASSAULT, R.MEDIC, R.ENGINEER, R.HEAVY]); Libreria.ascia = -1; Libreria.da_ascia(R.ASSAULT)
-	Libreria.ascia = -1; Libreria.ricorda_armi(); ok("l'ascia scelta si ricorda", Libreria.ascia == R.ASSAULT)
-	Libreria.da_ascia(R.MEDIC); ok("una sola: passa di mano", Libreria.ascia == R.MEDIC); Libreria.da_ascia(R.MEDIC); ok("e si toglie", Libreria.ascia == -1 and Libreria.asce(Libreria.squadre()) == [-1, -1])
-	Libreria.da_ascia(R.BREACHER); Libreria.sorteggio = false
+	Libreria.scegli([R.BREACHER, R.ASSAULT, R.MEDIC, R.ENGINEER, R.HEAVY]); Libreria.sorteggio = false
 	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; seed(5); g.start(false); await fermo()
 	var b: BattagliaVarchi = g.battle; var u := un(0)
-	ok("chi l'ha scelta parte con l'ascia, gli altri no", b.ha_ascia(u) and [1, 2, 3, 4].all(func(i: int) -> bool: return not b.ha_ascia(un(i))))
-	ok("e una ce l'ha anche l'avversario", [5, 6, 7, 8, 9].filter(func(i: int) -> bool: return b.ha_ascia(un(i))).size() == 1)
+	ok("ognuno col ferro del suo mestiere", b.ha_piede(u) and [0, 1, 2, 3, 4].map(func(i: int) -> bool: return b.ha_ascia(un(i))) == [false, true, false, false, true])
+	ok("e l'avversario uguale", [5, 6, 7, 8, 9].all(func(i: int) -> bool: return b.lame.get(i, {}) == Arsenale.di_serie(un(i).role)))
 	ok("il Guastatore ha il suo modello e il suo ritratto", u.role == R.BREACHER and Stile.ritratto(R.BREACHER, 0) != null and Stile.ritratto(R.BREACHER, 1) != null)
 	for i in range(1, 10): metti(i, Vector2i(0 if i < 5 else 23, 1 + i))
 	var l := muro(b)
@@ -58,7 +55,8 @@ func _run() -> void:
 	ok("e il varco si vede", g.varchi.aperti.size() == 1)
 	ok("e il pezzo scheggiato non resta in aria", not g.effetti.danni.muratura.attivi[pezzo].visible and parete not in g.effetti.danni._muri)
 	for i in 10: ok("vita al passo", g.pieces[i].hp == un(i).hp) if g.pieces[i].hp != un(i).hp else null
-	# l'ascia sul legno
+	# l'ascia sul legno, in mano al primo
+	(b as BattagliaVetri).lame[0] = Arsenale.di_serie(R.HEAVY)
 	var c := BattagliaTattica.NESSUNA; var qua := c
 	for x: Vector2i in b.board.rompibili:
 		for d in TavolaCarte.DIRS: if c == BattagliaTattica.NESSUNA and b.board.in_bounds(x + d) and b.board.is_walkable(x + d) and g._foe(x + d) == null: metti(0, x + d); u.ap = 2; if x in b.spaccabili(u): c = x; qua = x + d
@@ -81,6 +79,6 @@ func _run() -> void:
 	for scena in ["partita_zombie", "partita_difendi", "partita_incursione"]:
 		if scena == "partita_incursione": Libreria.scegli([R.BREACHER, R.ASSAULT, R.MEDIC, R.ENGINEER])
 		g = load("res://partita/%s.tscn" % scena).instantiate(); root.add_child(g); await process_frame; g.start(true); for i in 3: await process_frame
-		var z: BattagliaVarchi = g.battle; ok("%s: il Guastatore ha le cariche e l'ascia scelta" % scena, un(0).role == R.BREACHER and z.cariche_di(un(0)) == Cariche.QUANTE and z.ha_ascia(un(0)))
+		var z: BattagliaVarchi = g.battle; ok("%s: il Guastatore ha le cariche e il piede di porco" % scena, un(0).role == R.BREACHER and z.cariche_di(un(0)) == Cariche.QUANTE and z.ha_piede(un(0)))
 		g.queue_free(); await process_frame
 	print("TUTTO OK" if bad == 0 else "%d ERRORI" % bad); quit(bad)

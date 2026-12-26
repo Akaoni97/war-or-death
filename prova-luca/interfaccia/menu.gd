@@ -348,12 +348,11 @@ func _avvia_online() -> void:
 	if rete.modo == "coop":
 		squadre_online = Libreria.squadre(); if gioco == "incursione": squadre_online = [Libreria.quattro.duplicate(), (Libreria.a_caso() if Libreria.sorteggio else Battle.SQUAD).slice(0, Incursione.POSTI)]
 		armi_online = Libreria.armamenti(squadre_online)
-	var asce_online := Libreria.asce(squadre_online)
 	var sbloccate: Array = []
 	for id in Carriera.sbloccate(): sbloccate.append(id)
 	rete.avvia_partita({
 		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
-		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online, "asce": asce_online,
+		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online,
 		"sbloccate": sbloccate, "trovabili": Carriera.trovabili(), "versione": Carte.VERSIONE,
 		"campo": str(rete.config.get("campo", CampiZombie.scelto())), "gioco": gioco, "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
 	})
@@ -371,6 +370,7 @@ func _show_help() -> void:
 	_body_text("VISTA: un soldato vede solo davanti, nella direzione in cui ha camminato, piu chi gli e addosso. Il ventaglio a terra mostra dove guarda. GUARDATI ATTORNO (V, 1 azione) gli fa vedere tutto intorno finche resta li. Se ti sparano dal buio, un ? segna da dove.")
 	_body_text("TELECAMERA (T, 1 azione, solo l'Esploratore): si mette nella casella accanto e si sceglie da che parte guarda. Vede a 90 gradi fino a 8 caselle, non attraverso muri e fumo, e non spara. Ne ha una sola: da accanto la riprende con 1 azione, se il nemico la distrugge e persa. Si distrugge con un tiro o con un'esplosione.")
 	_body_text("CINOFILO: mette a terra accanto a sé un CANE ROBOT (T, %d azione). A fine turno il cane corre da solo dal nemico a cui il Cinofilo ha sparato, o dal più vicino che vedete, e morde: %d%%, %d danni. Se lo distruggono ne ha un altro dopo %d round." % [Cane.COSTO, Cane.PERCENTO, Cane.MORSO, Cane.TORNA])
+	_body_text("FERRI: il Pesante e l'Assalto portano l'ASCIA al posto del coltello: fa più male e spacca i mobili di legno (K). Il Guastatore e l'Esploratore il PIEDE DI PORCO: porte a chiave, barricate e vetri con un'azione sola. Gli altri hanno il coltello, e i ferri li possono trovare nelle casse. Nell'Estrazione si entra senza niente.")
 	_body_text("GRANATIERE: LANCIAGRANATE (T, 1 azione, al posto del tiro), gittata %d. Tre colpi: esplosivo, incendiario, stordente che toglie 1 azione. T passa da uno all'altro. Comincia con %d granate, ne porta %d. Altre dalle carte COLPO SPECIALE e dalle casse." % [Lanciagranate.GITTATA, Lanciagranate.INIZIO * 3, Lanciagranate.MASSIMO])
 	_body_text("OMBRA: SPARISCE (T, %d azione) e il nemico non la vede fino al suo turno dopo, nemmeno con la telecamera. La tradiscono un attacco, una ferita, un nemico accanto e il drone. Non può sparire nel turno in cui ha attaccato. Col coltello fa %d danni invece di %d." % [Ombra.COSTO, Coltello.DANNO + Ombra.LAMA, Coltello.DANNO])
 	_body_text("COMANDANTE: DÀ UN ORDINE (T, %d azione) e un compagno entro %d caselle ha un'azione in più in questo turno, anche dietro un muro. Una volta per turno. Chi ha già sparato non spara due volte." % [Comando.COSTO, Comando.ENTRO])

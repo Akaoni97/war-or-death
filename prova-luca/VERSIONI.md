@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.131 - 26/12/2026 - Ognuno col suo ferro
+
+- **Pesante e Assalto** cominciano con l'**ascia** al posto del coltello: fa più male e spacca i mobili di legno (K).
+- **Guastatore ed Esploratore** cominciano col **piede di porco**: porte a chiave, barricate e vetri con un'azione sola. Non si rompe.
+- **Gli altri** hanno il coltello. Ascia, piede di porco e mazza si trovano ancora in giro.
+- Vale in tutte le modalità, anche online e per il nemico. **Nell'Estrazione no**: si entra senza niente.
+- L'ascia non si sceglie più prima della partita: la scheda della squadra dice chi ha cosa.
+
 ## v0.130 - 26/12/2026 - Il Presidio, la seconda mappa degli zombie
 
 - **SOPRAVVIVENZA ZOMBIE ha due mappe**: il Supermercato e il **Presidio**. Si sceglie dopo aver detto in quanti siete: da soli, in due o online, dove decide chi apre la stanza.

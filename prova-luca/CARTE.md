@@ -49,7 +49,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 
 | Ferro | Danno | Regge | In più |
 |---|---|---|---|
-| Piede di porco | 3 | sempre | rompe il vetro e toglie le schegge in una volta |
+| Piede di porco | 3 | sempre | rompe il vetro e toglie le schegge in una volta; porte a chiave e barricate con 1 azione |
 | Mazza chiodata | 2 | 4 colpi | toglie un'azione al turno dopo |
 | Ascia | 4 | 2 colpi | |
 
@@ -164,7 +164,19 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - Il nemico che la vede la **stacca** da accanto: 1 azione, gratis per il Genio.
 - Non si sfondano i muri esterni, le porte, le vetrine, le barricate, i dislivelli e gli scaffali del Supermercato.
 - **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
-- **Si trova** come prima, oppure la si **dà a un operatore** nella scelta della squadra, al posto del coltello: una per squadra. In quel caso ne ha una anche uno dell'avversario. Nel DeathMatch online, alla pari, si trova soltanto.
+- **Si trova** come prima, oppure ce l'ha di serie chi la porta per mestiere (v0.131, qui sotto).
+
+**Ferri di serie** (v0.131, idea di Luca, 26/12/2026; in `carte/arsenale.gd`, `DI_SERIE`)
+
+| Comincia con | Chi | A cosa serve |
+|---|---|---|
+| Ascia | Pesante, Assalto | danno 4 (5 ai morti), spacca il legno. Si rompe dopo 2 colpi ai nemici, 6 ai morti: poi coltello |
+| Piede di porco | Guastatore, Esploratore | danno 3, non si rompe. Porta a chiave e barricata: 1 azione invece di 2. Vetro senza schegge |
+| Coltello | tutti gli altri | danno 2, l'Ombra 3 |
+
+- Dipende solo dal ruolo: uguale per tutte e due le squadre, computer e online compresi. Nella Sopravvivenza vale per i vostri.
+- Una porta a chiave forzata fa lo stesso rumore dei calci. Le porte sono ancora nella sezione Sviluppatori.
+- Nell'Estrazione nessuno ha ferri: si entra senza niente.
 - Nella Città distrutta non c'è niente di legno da spaccare.
 
 **Piani alti** (v0.62, scelta di Nicholas, in prova; Favela, Trincee e Ospedale, numeri in `mappe/quota.gd`)

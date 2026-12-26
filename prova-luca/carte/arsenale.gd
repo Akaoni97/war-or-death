@@ -7,7 +7,7 @@ enum Arma { PIEDE, MAZZA, ASCIA, POMPA, SILENZIATA }
 
 ## vicino: si usa al posto del coltello, muta come lui. danno, dura = colpi prima di rompersi (0 = mai). pesi: quanto spesso si trova.
 const ARMI := {
-	Arma.PIEDE: {nome = "Piede di porco", vicino = true, danno = 3, dura = 0, peso = 24, dice = "danno 3, non si rompe. Rompe un vetro e toglie le schegge con un'azione sola"},
+	Arma.PIEDE: {nome = "Piede di porco", vicino = true, danno = 3, dura = 0, peso = 24, dice = "danno 3, non si rompe. Porte a chiave, barricate e vetri con un'azione sola"},
 	Arma.MAZZA: {nome = "Mazza chiodata", vicino = true, danno = 3, dura = 8, peso = 24, dice = "danno 3 e lo stordisce: un'azione in meno"},
 	Arma.ASCIA: {nome = "Ascia antincendio", vicino = true, danno = 5, dura = 6, peso = 18, dice = "danno 5: ne resta poco. Spacca i mobili di legno, e contro il legno non si rovina"},
 	Arma.POMPA: {nome = "Fucile a pompa", vicino = false, danno = 4, coperto = 2, gittata = 3, mira = 75, classe = Armeria.Classe.POMPA, colpi = 4, rosa = 2, peso = 18, dice = "danno 4 entro 3 caselle, e 2 a chi gli sta attaccato. Si sente fino in periferia"},
@@ -15,9 +15,14 @@ const ARMI := {
 
 ## Le stesse da vicino nel DeathMatch (BattagliaVetri): li davanti c'e un operatore, non un morto. IN PROVA (SOSPESI.md 41)
 const IN_PARTITA := {
-	Arma.PIEDE: {danno = 3, dura = 0, dice = "danno 3, non si rompe. Spacca un vetro e toglie le schegge con un'azione sola"},
+	Arma.PIEDE: {danno = 3, dura = 0, dice = "danno 3, non si rompe. Porte a chiave, barricate e vetri con un'azione sola"},
 	Arma.MAZZA: {danno = 2, dura = 4, dice = "danno 2 e lo stordisce: un'azione in meno al suo turno. Regge 4 colpi"},
 	Arma.ASCIA: {danno = 4, dura = 2, dice = "danno 4. Regge 2 colpi. Spacca i mobili di legno, e contro il legno non si rovina"}}
+
+## Il ferro del mestiere: chi ce l'ha comincia con quello al posto del coltello (Luca, 26/12/2026). Chi non e in lista ha il coltello. Nell'Estrazione no: li si entra senza niente.
+## Attrezzo nuovo: una voce in Arma, ARMI e IN_PARTITA, e qui chi lo porta. Non deve uscire dalle casse? peso = 0. IN PROVA (SOSPESI.md 53)
+const DI_SERIE := {Unit.Role.HEAVY: Arma.ASCIA, Unit.Role.ASSAULT: Arma.ASCIA, Unit.Role.BREACHER: Arma.PIEDE, Unit.Role.SCOUT: Arma.PIEDE}
+const FORZA := 1               # azioni per sfondare una porta a chiave o una barricata col piede di porco, invece di 2
 
 const COLPI_IN_PIU := 2        # chi ha gia tutto e due le armi e ne trova un'altra: colpi per la sua
 
@@ -59,6 +64,12 @@ static func pesca(dado: int, solo: Array) -> Arma:
 		dado -= ARMI[a].peso
 		if dado < 0: return a
 	return solo[0]
+
+
+## Quello con cui comincia: {quale, dura}, o vuoto se ha il coltello.
+static func di_serie(ruolo: int, zombie := false) -> Dictionary:
+	if not DI_SERIE.has(ruolo): return {}
+	var q: int = DI_SERIE[ruolo]; return {quale = q, dura = (ARMI if zombie else IN_PARTITA)[q].dura}
 
 
 static func di(vicino: bool) -> Array: return ARMI.keys().filter(func(a: int) -> bool: return ARMI[a].vicino == vicino)
