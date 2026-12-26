@@ -60,9 +60,9 @@ func _run() -> void:
 	metti(8, Vector2i(1, 1), false); s.pulisci()
 	# impronte: solo dopo la pozza, poi finiscono
 	s.pulisci(); passi(1, [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7)]); ok("senza pozza niente impronte", s.macchie == 0)
-	# una pozza sola: con le chiazze staccate che cade() a volte aggiunge si risporca le suole, e le impronte sono giustamente di piu
+	# una pozza sola: chi cade a volte ne fa due o tre, e pestando la seconda ci si risporca (una orma in piu, giusta)
 	s.cade(Mappa.at(Vector2i(11, 7)), Vector3.ZERO, 0.0, 3); s._pozze.resize(1); s._ora = 8.0; passi(1, [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7), Vector2i(12, 7), Vector2i(13, 7), Vector2i(14, 7), Vector2i(15, 7), Vector2i(16, 7), Vector2i(17, 7), Vector2i(18, 7), Vector2i(19, 7)])
-	var orme := punti(Sangue.T.suole[0]).size() + punti(Sangue.T.suole[1]).size(); ok("impronte dopo la pozza, poi si puliscono", orme >= 6 and orme <= Sangue.PASSI_SPORCHI, orme)
+	var orme := punti(Sangue.T.suole[0]).size() + punti(Sangue.T.suole[1]).size(); ok("impronte dopo la pozza, poi si puliscono", orme == Sangue.PASSI_SPORCHI, orme)
 	s.pulisci(); s.ferite[1] = 1.0; passi(1, [Vector2i(9, 7), Vector2i(10, 7), Vector2i(11, 7)]); ok("il ferito lascia gocce", s.macchie > 4, s.macchie)
 	for i in 6: passi(1, [Vector2i(9, 7), Vector2i(10, 7)])
 	var prima := s.macchie; passi(1, [Vector2i(9, 7), Vector2i(10, 7)]); ok("poi smette", s.macchie == prima)

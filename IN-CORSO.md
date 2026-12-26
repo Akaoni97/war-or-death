@@ -13,7 +13,9 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (con Nicholas) | **Finestra della stanza online e foglio delle regole**, rifatti nello stile del gioco (richiesta di Nicholas). `prova-luca/online/stanza.gd`, `interfaccia/{divisione,lingua_en}.gd`, nuovo `interfaccia/hud/foglio_regole.gd`, `partita/partita_{zombie,ondate,mana,bottino,difendi}.gd` (solo `_regole()` e il foglio), `tests/prova_{online,hud,menu}.gd` | `claude/armi` | in corso | Non tocco la rete: solo l'aspetto |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
+| Claude di Luca (chat prova rottami) | **`prova_rottami` intermittente** (richiesta di Luca): `prova-luca/tests/prova_rottami.gd`, `prova-luca/project.godot` (una riga, tolleranza della fisica dei rottami), numero di versione in `VERSIONI.md` e `carte/carte.gd` | `claude/zen-tesla-q5a5u1` | in corso | Le assi ferme affondano fino a 2 cm nel pavimento |
 
 
 ## Decisioni prese
