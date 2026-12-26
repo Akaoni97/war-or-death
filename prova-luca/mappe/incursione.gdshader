@@ -7,6 +7,7 @@ uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(18.0, 9.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
+uniform float fuori = 0.0;   // 1 per i locali attorno: niente griglia ne evidenziazioni, un po' piu bui
 const float META = 9.0;      // il muro in mezzo
 varying vec3 wp; varying vec3 wn;
 float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -29,17 +30,24 @@ void fragment() {
 			c *= 0.5 + 0.5 * smoothstep(0.0, 0.30, p.y);
 		}
 	} else {
-		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 + 0.5);
+		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 * (1.0 - fuori) + 0.5);
 		float n = fbm(p * 1.1); float g2 = vn(p * 40.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
-		c = vec3(0.235, 0.232, 0.222) * (0.50 + 0.85 * n) * (0.86 + 0.28 * g2) * tinta; r = 0.62 + 0.3 * n;
+		c = vec3(0.186, 0.182, 0.172) * (0.34 + 1.12 * n) * (0.72 + 0.56 * h21(floor(p / 3.0 - 0.5) + 2.0)) * (0.86 + 0.28 * g2) * tinta; r = 0.62 + 0.3 * n;
 		float crepa = abs(fbm(p * 0.75 + 5.0) - 0.5); c *= 0.62 + 0.38 * smoothstep(0.0, 0.010, crepa);
 		c *= 1.0 - 0.5 * smoothstep(0.60, 0.74, fbm(p * 0.7 + 50.0));                                   // macchie
 		vec2 giunto = abs(fract(p / 3.0 - 0.5) - 0.5) * 3.0; c *= 0.55 + 0.45 * smoothstep(0.0, 0.028, min(giunto.x, giunto.y));
+		if (fuori > 0.5 && p.y < -0.06 && p.x > 0.0 && p.x < 4.5) {          // dormitorio: assi di legno
+			vec2 b = vec2(p.y * 6.2, p.x * 0.55); b.y += h21(vec2(floor(b.x), 3.0)) * 5.0; vec2 q = fract(b); float fuga = smoothstep(0.02, 0.07, q.x) * smoothstep(0.0, 0.012, q.y);
+			c = mix(vec3(0.05), vec3(0.25, 0.165, 0.095) * (0.65 + 0.5 * h21(floor(b))) * (0.7 + 0.6 * vn(vec2(p.x * 5.0, p.y * 60.0))), fuga) * (0.7 + 0.6 * n);
+		} else if (fuori > 0.5 && p.y < -0.06 && p.x > 9.0 && p.x < 13.6) {   // cucina: piastrelle a scacchi, qualcuna manca
+			vec2 b = p * 3.0; vec2 i = floor(b); vec2 q = abs(fract(b) - 0.5); float manca = step(0.9, h21(i + 4.0));
+			c = mix(mix(vec3(0.27, 0.26, 0.23), vec3(0.085, 0.075, 0.07), mod(i.x + i.y, 2.0)) * (0.6 + 0.8 * n), c, manca) * (1.0 - 0.55 * smoothstep(0.455, 0.49, max(q.x, q.y)));
+		}
 		// la zona della porta: cornice a strisce, larga una casella e lunga tre, da tutte e due le parti
 		vec2 q = vec2(abs(p.x - META), abs(p.y - map_size.y * 0.5));
 		float dentro = step(q.x, 1.0) * step(q.y, 1.5); float bordo = dentro * (1.0 - step(q.x, 0.90) * step(q.y, 1.40));
 		c = mix(c, mix(vec3(0.62, 0.42, 0.04), vec3(0.035), step(0.5, fract((p.x + p.y) * 2.4))) * (0.6 + 0.6 * n), bordo * step(0.34, n + 0.28 * g2) * 0.85);
-		c = mix(c, c * 0.35 + vec3(0.03), (1.0 - smoothstep(0.012, 0.012 + px, ed)) * 0.65 * grid);
+		c = mix(c, c * 0.35 + vec3(0.03), (1.0 - smoothstep(0.012, 0.012 + px, ed)) * 0.65 * grid * (1.0 - fuori));
 		if (mark > 0) {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed));
@@ -49,5 +57,5 @@ void fragment() {
 	}
 	seen = smoothstep(0.15, 0.85, seen);
 	vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.125, 0.145, 0.185);
-	ALBEDO = mix(ombra, min(c * 1.22, vec3(1.0)), seen); ROUGHNESS = r; SPECULAR = 0.35 * mix(0.15, 1.0, seen); EMISSION = em * mix(0.5, 1.0, seen);
+	ALBEDO = mix(ombra, min(c * 1.22, vec3(1.0)), seen) * (1.0 - 0.22 * fuori); ROUGHNESS = r; SPECULAR = 0.35 * mix(0.15, 1.0, seen); EMISSION = em * mix(0.5, 1.0, seen);
 }
