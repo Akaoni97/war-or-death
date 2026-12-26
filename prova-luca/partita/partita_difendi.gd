@@ -101,7 +101,12 @@ func _scegli(i: int) -> void:
 	await _act(a)
 
 
-func _act(a: Dictionary) -> void: _chiudi_scelta(); await super(a)
+func _act(a: Dictionary) -> void: _chiudi_scelta(); _posando = _giro_fermo() and _online(); await super(a)
+## Di giorno online si costruisce insieme: se il compagno ha appena preso la casella, speso i rottami o detto PRONTI, la mia non passa. Non e un errore.
+var _posando := false
+func _online_rifiuto(motivo: String) -> void:
+	if not _posando: super(motivo); return
+	busy = false; _refresh(); _avvisa("IL COMPAGNO HA FATTO PRIMA")
 func end_turn() -> void: _chiudi_scelta(); mortaio = BattagliaTattica.NESSUNA; await super()
 func _play(events: Array[Dictionary]) -> void: await super(events); _mostra_difese()
 

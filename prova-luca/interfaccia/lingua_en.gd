@@ -2388,6 +2388,7 @@ const EN := {
 	"sta usando": "is using",
 	"finisci o premi PASSA": "finish or press PASS",
 	"il computer": "the computer",
+	"IL COMPAGNO HA FATTO PRIMA": "YOUR TEAMMATE WAS FASTER",
 	"Cooperativa, soldato %d di %d": "Co-op, soldier %d of %d",
 	"Incursione, soldato %d di %d": "Raid, soldier %d of %d",
 }

@@ -9,7 +9,8 @@ var quinto := 0; var manche := 0
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args(); Impostazioni.percorso = "user://prova_online_modi_%d.cfg" % OS.get_process_id(); Sorteggio.attivo = false; await process_frame; seed(7 + a.size())
-	rete = root.get_node("ReteOnline"); rete.usa_websocket_prova = true; rete.relay_url = ""; rete.rifiuto.connect(func(m: String) -> void: rifiutate.append(m)); rete.desync.connect(func(s: int) -> void: separate.append(s))
+	rete = root.get_node("ReteOnline"); rete.usa_websocket_prova = true; rete.relay_url = ""; rete.rifiuto.connect(func(m: String) -> void: if not (is_instance_valid(g) and g.get("_posando")): rifiutate.append(m))   # di giorno si costruisce insieme: il compagno puo fare prima
+	rete.desync.connect(func(s: int) -> void: separate.append(s))
 	if a.size() == 2: await ospite(a[0], a[1]); DirAccess.remove_absolute(ProjectSettings.globalize_path(Impostazioni.percorso)); quit(); return
 	for modo in (MODI if a.is_empty() else [a[0]]): await insieme(modo)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Impostazioni.percorso)); print("ERRORI %d" % bad); quit(bad)
