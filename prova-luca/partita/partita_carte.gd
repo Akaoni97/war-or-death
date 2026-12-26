@@ -403,6 +403,7 @@ func _build_ui() -> void:
 
 ## La mano sta in basso a destra, sopra FINE TURNO, e lascia libero il centro della mappa.
 func _disponi() -> void:
+	if vestito != null: vestito.disponi(); return   # i posti li da l'HUD della modalita
 	var v := get_viewport().get_visible_rect().size; var n := _scelto().mano.size() if _scelto() != null else Carte.MANO_MASSIMA
 	for i in mano.size(): mano[i].posto = Rect2(Vector2(v.x - 18 - (n - i) * (CARTA.x + 5) + 5, v.y - 100 - CARTA.y), CARTA); mano[i].disponi()
 	if in_mostra.size.x < 10: in_mostra.size = Vector2(270, 382)

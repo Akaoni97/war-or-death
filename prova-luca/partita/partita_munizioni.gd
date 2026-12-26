@@ -118,7 +118,7 @@ func _build_ui() -> void:
 
 
 func _premuta_targa() -> void: _clic_targa()
-func _disponi() -> void: super(); in_mostra.position.y -= 12   # il suggerimento e salito
+func _disponi() -> void: super(); in_mostra.position.y -= 12 if vestito == null else 0   # il suggerimento e salito
 
 
 ## Sopra ogni riquadro: i colpi del fucile e, a destra, cosa ha in mano.

@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Nicholas (con Claude): HUD nuovo, uno per modalita
+Durante la partita ogni modalita ha il suo aspetto, approvato da Nicholas. Tutto in `prova-luca/interfaccia/hud/`, spiegato in `HUD.md` la dentro.
+- **Per l'Estrazione**: tiene l'interfaccia di prima. Per darle un aspetto suo basta una riga in `TemaHud.SCENE`.
+- **Chi aggiunge un comando** a DeathMatch, Incursione, Zombie o Difendi: anche una riga `_voce(...)` in `VestitoHud._tasti()`, se no in quelle modalita resta col disegno vecchio.
+- **Per Morpheus**: la barra del mana si vede solo negli Zombie e in Difendi; per il DeathMatch va aggiunta in `VestitoHud`.
+
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): in due in ogni modalita (v0.112)
 Nicholas e Luca hanno deciso: in due si hanno **due operatori a testa e il quinto lo guida il computer**, in ogni modalita, sullo stesso computer e online. E la regola che Luca aveva dato il 25/12. Il giro a cinque di prima non c'e piu.
 - **Per Morpheus**: il protocollo online e **17**, era tenuto per il tuo mana ma questa esce prima: tu prendi il **18**. La regola online del tuo mana e gia nel gioco (`partita/partita_coppia.gd`).

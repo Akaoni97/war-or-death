@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.116 - 26/12/2026 - Interfaccia nuova, una per ogni modalità
+
+- **Ogni modalità ha il suo aspetto**: Zombie con foto e pennarello, DeathMatch da sala operativa, Incursione cemento e strisce gialle, Difendi o Muori quadro elettrico, verde di giorno e rosso di notte.
+- **Si legge meglio**: soldato scelto in grande, icone e tasti su ogni comando, armi e colpi sempre in vista. In due c'è il nome su ogni soldato.
+- **Più leggera**: chiede alla scheda video circa un terzo di prima.
+- Zombie: lo zaino con le ferite si apre con **I**.
+
 ## v0.115 - 26/12/2026 - Difendi o Muori in due non si blocca più
 
 - **Corretto un blocco**: in due, se l'ultimo zombie della notte lo uccideva il quinto operatore, online la partita restava ferma. Sullo stesso PC il giorno poteva chiudersi da solo prima di costruire.

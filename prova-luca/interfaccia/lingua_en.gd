@@ -929,7 +929,7 @@ const EN := {
 	"GRILLO": "CRICKET",
 	"GUANTI ANDATI": "GLOVES GONE",
 	"GUANTI SCIOLTI": "GLOVES DISSOLVED",
-	"GUARDATI": "WATCH YOURSELF",
+	"GUARDATI": "LOOK AROUND",
 	"GUARDATI ATTORNO: %s. I soldati vedono solo davanti: così vede in ogni direzione finché resta lì": "WATCH YOUR SURROUNDINGS: %s. Soldiers only see in front of them: this way he sees in every direction while he stays there",
 	"GUARDIA": "OVERWATCH",
 	"GUARDIA!": "OVERWATCH!",
@@ -2438,4 +2438,5 @@ const EN := {
 	"NOTTE %d": "NIGHT %d",
 	"orda %d di %d in arrivo": "horde %d of %d incoming",
 	"ne resta %d": "%d left",
+	"CARTE DI ": "CARDS: ",
 }

@@ -143,7 +143,7 @@ func _se_cambia(c: Control, f: Variant) -> void:
 
 
 func _process(dt: float) -> void:
-	if g.battle == null: return
+	if g.battle == null or _morti() and g._bo() == null or tema == "dif" and g._bd() == null: return   # la partita si sta ancora preparando
 	if size != get_viewport_rect().size: size = get_viewport_rect().size
 	if not _s.is_empty():
 		_s.t += dt; queue_redraw()
@@ -154,6 +154,7 @@ func _process(dt: float) -> void:
 
 
 func disponi() -> void:
+	if g.battle == null or _morti() and g._bo() == null or tema == "dif" and g._bd() == null: return   # la partita si sta ancora preparando
 	var v := get_viewport().get_visible_rect().size; var giu := v.y - GIU; var destra := v.x - LATO; var di_giorno := _di_giorno(); var morti := _morti()
 	var mis: Vector2 = {zombie = Vector2(600, 98), dm = Vector2(860, 102), inc = Vector2(640, 118), dif = Vector2(760, 140)}[tema]
 	_posa(g.title, Rect2(Vector2((v.x - mis.x) / 2, -8 if tema == "zombie" else 0), mis)); _posa(g.fps, Rect2(LATO, 10, 64, 22))
@@ -184,6 +185,7 @@ func disponi() -> void:
 	var fine := Vector2(226, 80) if morti else Vector2(290, 80); _posa(g.end_btn, Rect2(Vector2(destra, giu) - fine, fine)); var cima := giu - 90
 	if morti: _posa(g.potere_btn, Rect2(destra - fine.x - 182, giu - 80, 172, 80)); _posa(g.barra_mana, Rect2(destra - 408, giu - 124, 408, 34)); cima = giu - (156.0 if not di_giorno else giorno.alto_vassoio() + 28)
 	mano(cima, destra - MEZZO - largo - 10)
+	g.stato_mano.text = g.stato_mano.text.trim_prefix("   |   ")
 	_posa(g.stato_mano, Rect2(destra - 600, cima - (g.mano[0].posto.size.y if g._scelto() != null and not g._scelto().mano.is_empty() else 0.0) - 26, 600, 22))
 	if di_giorno: giorno.disponi(v)
 
@@ -230,7 +232,7 @@ func _per_giorno() -> void:
 # --- pezzi comuni
 
 func _tasto(b: Button) -> void:
-	var d: Dictionary = _voci[b].call(); var si := not b.disabled; var acceso: bool = si and (b.is_hovered() or d.get("acceso", false)); var r := Rect2(Vector2.ZERO, b.size); var a := 1.0 if si else 0.42; var velo := Color(1, 1, 1, a)
+	var d: Dictionary = _voci[b].call(); var si := not b.disabled; var acceso: bool = si and (b.is_hovered() or d.get("acceso", false)); var r := Rect2(Vector2.ZERO, b.size); var a := 1.0 if si else 0.5; var velo := Color(1, 1, 1, 1) if si else Color(0.55, 0.55, 0.55, 0.88)   # spento: scuro ma pieno, sulla mappa si legge
 	var n := "%s_tasto%d" % [tema, 1 + _comandi.find(b) % {zombie = 3, dm = 1, inc = 2, dif = 1}[tema]]
 	if acceso and tema == "dm": T.pezzo(b, "dm_tasto_su", r)
 	else: T.pezzo(b, n, r, velo)
@@ -364,7 +366,7 @@ func seed_onda() -> void:
 
 ## Il rumore che fa la squadra: un'onda che si allunga fino a svegliarli tutti.
 func _onda_rumore() -> void:
-	if g.battle == null: return
+	if g.battle == null or _morti() and g._bo() == null or tema == "dif" and g._bd() == null: return   # la partita si sta ancora preparando
 	var su: Control = g.barra; var tot: int = g._b().soglia; var q := clampf(float(g._rumore) / tot, 0, 1); var piena := q >= 1.0; var batte := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008) if piena else 1.0
 	su.draw_rect(Rect2(Vector2.ZERO, su.size), t.fondo); T.icona(su, "rumore", Vector2(23, 17), 18, Color("e0a13a"))
 	if piena: T.centro(su, t.titoli, "ORDA IN ARRIVO", Vector2(200, 25), 21, Color(t.poca, batte).lightened(0.15)); return
@@ -373,7 +375,7 @@ func _onda_rumore() -> void:
 
 
 func _allarme() -> void:
-	if g.battle == null: return
+	if g.battle == null or _morti() and g._bo() == null or tema == "dif" and g._bd() == null: return   # la partita si sta ancora preparando
 	var su: Control = g.barra; var tot: int = g._b().soglia if _morti() else Allarme.SOGLIA; var q := clampf(float(g._rumore) / maxi(1, tot), 0, 1); var piena := q >= 1.0; var c: Color = (t.vita as Color).lerp(t.accento, minf(q * 2, 1)).lerp(t.poca, maxf(q * 2 - 1, 0)); if piena: c.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
 	su.draw_rect(Rect2(Vector2.ZERO, su.size), t.fondo); T.icona(su, "rumore", Vector2(20, 15), 16, Color("c4d0da")); T.scrivi(su, T.TESTO, ("ORDA IN ARRIVO" if _morti() else "CASSE IN ARRIVO") if piena else ("RUMORE" if _morti() else "ALLARME"), Vector2(35, 21), 16, c if piena else Color("c4d0da"))
 	if not piena: su.draw_rect(Rect2(92, 11, 120, 8), Color(0, 0, 0, 0.6)); su.draw_rect(Rect2(92, 11, 120 * q, 8), c)
@@ -421,7 +423,6 @@ func _rastrelliera() -> void:
 	if u == null or not g._bo().armi.has(u.id): return
 	var mano_: int = g._bo().posto_in_mano(u) + 1; var x := 0.0
 	for i: int in ORDINE: var l := 153.0 if i == mano_ else 91.0; _posa(g.rastrelliera.posti[i], Rect2(x, 0, l, 66)); x += l + 7
-	if u.arma > 0: return
 
 
 ## i: 0 la pistola, 1 e 2 le armi trovate, 3 la lama.
