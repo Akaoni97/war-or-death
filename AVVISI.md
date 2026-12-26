@@ -6,6 +6,11 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): il quinto operatore ragiona (v0.133)
+Contro i morti il quinto evita il fuoco, copre chi ha vicino e pensa alla roba solo quando e tranquillo. I morti girano largo se la strada e tappata.
+- **Per Morpheus**: il protocollo online adesso e **27**, il **26** resta tenuto per te; se esci dopo questa versione prendi il **28**.
+- **Chi cambia zombie, armi o numeri delle orde**: `strumenti/notti_finte.gd` gioca notti intere da solo e dice quante se ne vincono. Le istruzioni sono in cima al file.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): ferri di serie per operatore (v0.131)
 Pesante e Assalto cominciano con l'ascia, Guastatore ed Esploratore col piede di porco, gli altri col coltello. Tabella `DI_SERIE` in `carte/arsenale.gd`.
 - **Per Morpheus**: il protocollo online adesso e **25**, tu prendi il **26**.
