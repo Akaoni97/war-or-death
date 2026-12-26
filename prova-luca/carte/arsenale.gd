@@ -9,7 +9,7 @@ enum Arma { PIEDE, MAZZA, ASCIA, POMPA, SILENZIATA }
 const ARMI := {
 	Arma.PIEDE: {nome = "Piede di porco", vicino = true, danno = 3, dura = 0, peso = 24, dice = "danno 3, non si rompe. Rompe un vetro e toglie le schegge con un'azione sola"},
 	Arma.MAZZA: {nome = "Mazza chiodata", vicino = true, danno = 3, dura = 8, peso = 24, dice = "danno 3 e lo stordisce: un'azione in meno"},
-	Arma.ASCIA: {nome = "Ascia antincendio", vicino = true, danno = 5, dura = 6, peso = 18, dice = "danno 5: ne resta poco"},
+	Arma.ASCIA: {nome = "Ascia antincendio", vicino = true, danno = 5, dura = 6, peso = 18, dice = "danno 5: ne resta poco. Spacca i mobili di legno, e contro il legno non si rovina"},
 	Arma.POMPA: {nome = "Fucile a pompa", vicino = false, danno = 4, coperto = 2, gittata = 3, mira = 75, classe = Armeria.Classe.POMPA, colpi = 4, rosa = 2, peso = 18, dice = "danno 4 entro 3 caselle, e 2 a chi gli sta attaccato. Si sente fino in periferia"},
 	Arma.SILENZIATA: {nome = "Mitraglietta silenziata", vicino = false, danno = 2, coperto = 1, gittata = 5, mira = 75, classe = Armeria.Classe.MITRA, colpi = 6, rosa = 0, peso = 16, dice = "danno 2 entro 5 caselle, non la sente nessuno"}}
 
@@ -17,7 +17,7 @@ const ARMI := {
 const IN_PARTITA := {
 	Arma.PIEDE: {danno = 3, dura = 0, dice = "danno 3, non si rompe. Spacca un vetro e toglie le schegge con un'azione sola"},
 	Arma.MAZZA: {danno = 2, dura = 4, dice = "danno 2 e lo stordisce: un'azione in meno al suo turno. Regge 4 colpi"},
-	Arma.ASCIA: {danno = 4, dura = 2, dice = "danno 4. Regge 2 colpi"}}
+	Arma.ASCIA: {danno = 4, dura = 2, dice = "danno 4. Regge 2 colpi. Spacca i mobili di legno, e contro il legno non si rovina"}}
 
 const COLPI_IN_PIU := 2        # chi ha gia tutto e due le armi e ne trova un'altra: colpi per la sua
 

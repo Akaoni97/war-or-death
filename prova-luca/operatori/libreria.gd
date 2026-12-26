@@ -39,6 +39,7 @@ static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, ne
 static var quattro: Array = Battle.SQUAD.slice(0, 4)   # quella dell'Incursione, che si ricorda a parte
 static var sorteggio := false                      # avversario a caso: lo accende la schermata
 static var armi := {}                              # ruolo -> arma scelta da chi gioca (carte/armeria.gd). Chi non c'e ha quella di serie
+static var ascia := -1                             # ruolo che al posto del coltello porta l'ascia (Luca, 26/12/2026): uno solo, o -1
 
 
 static func voce(ruolo: int) -> Dictionary:
@@ -111,6 +112,17 @@ static func armamenti(s: Array) -> Array:
 	return [s[0].map(func(r: int) -> String: return armi.get(r, "")), s[1].map(func(r: int) -> String: return Armeria.a_caso(r, randi(), chiuse) if sorteggio else "")]
 
 
+## Chi porta l'ascia nelle due squadre: il suo posto, o -1. Se ne ha una chi gioca ne ha una anche l'avversario, in mano a uno a caso. s: come squadre().
+static func asce(s: Array) -> Array:
+	var mio: int = s[0].find(ascia); return [mio, randi() % s[1].size() if mio >= 0 and not s[1].is_empty() else -1]
+
+
+## Darla a chi ce l'ha gia vuol dire togliergliela.
+static func da_ascia(ruolo: int) -> void:
+	ascia = -1 if ruolo == ascia else ruolo
+	var c := ConfigFile.new(); c.load(file); c.set_value("squadra", "ascia", NOMI.get(ascia, "")); c.save(file)
+
+
 static func impugna(ruolo: int, quale: String) -> void:
 	if not Armeria.puo(ruolo, quale) or not Carriera.aperta(quale): return
 	armi[ruolo] = quale
@@ -120,5 +132,6 @@ static func impugna(ruolo: int, quale: String) -> void:
 
 ## Le armi dell'ultima volta. Quelle che non esistono piu, che quel ruolo non porta o che sono ancora da sbloccare tornano di serie.
 static func ricorda_armi() -> void:
-	var c := ConfigFile.new(); c.load(file); var v: Variant = c.get_value("squadra", "armi", {}); armi = {}; var chiuse := Carriera.chiuse()
+	var c := ConfigFile.new(); c.load(file); var chi: Variant = NOMI.find_key(str(c.get_value("squadra", "ascia", ""))); ascia = chi if chi != null and not voce(chi).is_empty() else -1
+	var v: Variant = c.get_value("squadra", "armi", {}); armi = {}; var chiuse := Carriera.chiuse()
 	if v is Dictionary: for r: int in NOMI: var n := str(v.get(NOMI[r], "")); if Armeria.puo(r, n) and not chiuse.has(n): armi[r] = n

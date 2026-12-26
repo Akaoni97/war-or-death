@@ -14,8 +14,22 @@ func _bv() -> BattagliaVarchi: return battle as BattagliaVarchi
 func _miei_comandi() -> bool: return _bv() != null and _my_turn() and selected >= 0 and _scelto() != null and _scelto().team == viewer
 func _ready() -> void: add_child(varchi); super(); varchi.prepara(map)
 func start(vs_cpu: bool) -> void: varchi.pulisci(); super(vs_cpu)
+func _arma_tutti() -> void: super(); _dai_asce()
 func _online_azioni() -> Array: return super() + ["c4", "salta", "spacca"]
 func _online_hash() -> int: return super() if _bv() == null else [super(), _bv().c4_poste.size(), _bv().varchi.size()].hash()
+
+
+## L'ascia scelta prima della partita, al posto del coltello: una per squadra. Nel DeathMatch online si combatte alla pari: niente ascia, solo quelle che si trovano.
+func _dai_asce() -> void:
+	if _bv() == null: return
+	var chi := _asce(); var lame: Dictionary = battle.get("lame"); var dura: int = (Arsenale.ARMI if battle is BattagliaZombie else Arsenale.IN_PARTITA)[Arsenale.Arma.ASCIA].dura
+	for u in battle.units: if u is UnitaCarte and not u is UnitaCane and Battle.posto(u.id) < Battle.IN_SQUADRA and Battle.lato(u.id) < 2 and chi[Battle.lato(u.id)] == Battle.posto(u.id) and (u.id < Battle.IN_SQUADRA or not battle is BattagliaZombie): lame[u.id] = {quale = Arsenale.Arma.ASCIA, dura = dura}
+
+
+## Online le decide chi crea la stanza, come le armi.
+func _asce() -> Array:
+	if not _online(): return Libreria.asce(squadre)
+	var v: Variant = _online_config().get("asce", []); return v.map(func(x: Variant) -> int: return int(x)) if _rete().modo != "deathmatch" and v is Array and v.size() == 2 else [-1, -1]
 
 
 # --- comandi

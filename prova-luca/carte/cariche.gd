@@ -15,7 +15,7 @@ const SENTE := 12              # caselle: da quanto lontano la sentono i morti
 static func sfondabile(t: TavolaCarte, a: Vector2i, b: Vector2i) -> bool:
 	if (a - b).length_squared() != 1 or not t.in_bounds(a) or not t.in_bounds(b): return false
 	var k := t._edge(a, b)
-	if not t._walls.has(k) or t._salti.has(k) or t.finestre.has(k) or t.porte.has(k) or t.barricate.has(k) or t.corsie.has(k): return false
+	if not t._walls.has(k) or t._salti.has(k) or t.finestre.has(k) or t.porte.has(k) or t.barricate.has(k) or t.corsie.has(k) or t.scaffali.has(k): return false
 	return absi(t.quota(a) - t.quota(b)) <= 1 and not t.muri_su.has(k) and _si_passa(t, a) and _si_passa(t, b)
 
 

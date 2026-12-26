@@ -11,6 +11,7 @@ var fisica := false                        # contano i materiali: la accende Bat
 var _senza_luce: Dictionary[Vector2i, bool] = {}   # caselle delle zone spente
 var _sguardo := false                      # si cerca una linea di vista: i vetri la lasciano passare
 var porte: Dictionary[Vector3i, Dictionary] = {}   # bordo -> {a, b, tipo, stato} (Porte). Chiusa, sta anche in _walls
+var scaffali := {}                          # bordi chiusi da una corsia che qui non si rompe (zombie): non sono muri, la C4 non ci si attacca
 var barricate: Dictionary[Vector3i, Array] = {}   # bordo -> tutti i bordi della stessa barricata, come coppie di caselle
 
 

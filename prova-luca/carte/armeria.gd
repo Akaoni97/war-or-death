@@ -9,7 +9,7 @@ class_name Armeria
 enum Classe { PISTOLA, MITRA, ASSALTO, POMPA, PRECISIONE, MITRAGLIATRICE }
 const CLASSI := {Classe.PISTOLA: "PISTOLE", Classe.MITRA: "MITRA", Classe.ASSALTO: "FUCILI D'ASSALTO", Classe.POMPA: "A POMPA", Classe.PRECISIONE: "DI PRECISIONE", Classe.MITRAGLIATRICE: "MITRAGLIATRICI"}
 const CLASSE_DI := {Classe.PISTOLA: "Pistola", Classe.MITRA: "Mitra", Classe.ASSALTO: "Fucile d'assalto", Classe.POMPA: "Fucile a pompa", Classe.PRECISIONE: "Fucile di precisione", Classe.MITRAGLIATRICE: "Mitragliatrice"}
-const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero", Unit.Role.HANDLER: "levriero", Unit.Role.GRENADIER: "mulo", Unit.Role.SHADOW: "levriero", Unit.Role.COMMANDER: "mulo", Unit.Role.BREACHER: "istrice", Unit.Role.DOG: "levriero"}
+const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero", Unit.Role.HANDLER: "levriero", Unit.Role.GRENADIER: "mulo", Unit.Role.SHADOW: "levriero", Unit.Role.COMMANDER: "mulo", Unit.Role.BREACHER: "mulo", Unit.Role.DOG: "levriero"}
 const A := Unit.Role.ASSAULT
 const M := Unit.Role.MEDIC
 const P := Unit.Role.HEAVY

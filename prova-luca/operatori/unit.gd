@@ -13,7 +13,7 @@ const MOVE: Dictionary[Role, int] = {
 	Role.HANDLER: 3, Role.GRENADIER: 3, Role.DOG: 5, Role.SHADOW: 4, Role.COMMANDER: 3, Role.BREACHER: 3}
 const REACH: Dictionary[Role, int] = {
 	Role.ASSAULT: 6, Role.MEDIC: 6, Role.HEAVY: 7, Role.SNIPER: 10, Role.ENGINEER: 6, Role.SCOUT: 6,
-	Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 1, Role.SHADOW: 6, Role.COMMANDER: 6, Role.BREACHER: 5}
+	Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 1, Role.SHADOW: 6, Role.COMMANDER: 6, Role.BREACHER: 6}
 
 var id: int
 var team: int
