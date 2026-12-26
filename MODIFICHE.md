@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 21:27 - Tre pacchetti di Codex: assestamenti, esplosioni, Magazzino (v0.133)
+### 2026-12-26 21:27 - Tre pacchetti di Codex: assestamenti, esplosioni, Magazzino (v0.134)
 - **Chi**: Nicholas + Codex (BE-013R, BE-015, BE-016), integrati e corretti da Claude.
 - **Cosa**: code sonore dopo i cedimenti (`audio/assestamenti.gd`), onda di polvere che si ferma ai muri (`effetti/pressione.gd`) col boato aperto o chiuso (`audio/boato.gd`), materiali del solo Magazzino (`mappe/magazzino.gdshaderinc`, accesi da `deposito`). Regole, ripari e numeri invariati.
 - **Corretto rispetto ai pacchetti**: 14 ripari delle altre mappe non avevano la coda sonora; i veli di polvere di lato si vedevano come lame (ora guardano la telecamera) e l'ombra dei muri aveva un taglio netto (`sfuma`); dal disegno del Magazzino tolte frecce, gomme, righe e scritte che finivano sopra a quelle gia nel gioco, e i numeri a quadretti sono rifatti con Black Ops One.
@@ -31,6 +31,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Chi aggiunge un riparo che si rompe**: metterlo anche in `materiale()` di `audio/assestamenti.gd`, se no la prova lo segnala.
 - **Licenze**: 23 registrazioni Freesound, tutte CC0, controllate una per una sulla loro pagina. Elenco in `docs/CREDITI-AUDIO.md`.
 - **Provato**: tutte le prove, foto prima e dopo del Magazzino, esplosione fotogramma per fotogramma. **Non provato**: FPS sul PC di Nicholas, volumi ascoltati in partita insieme a spari e voci.
+
+### 2026-12-26 21:20 - Il quinto operatore ragiona, i morti non fanno la fila (v0.133)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: contro i morti il quinto operatore ha una testa sua. Prima usava quella del giocatore finto delle prove: andava alla cassa piena piu vicina e non sapeva cosa fosse il fuoco. Adesso evita fuoco, acido e spore, spara prima a chi sta per mordere, prende la cassa dei rifornimenti se e vicina, fruga un cadavere ogni tanto quando e tranquillo, se no copre il compagno piu vicino e fa la guardia. I morti, se altri morti tappano la strada, girano largo invece di restare fermi. Nessun numero dei morti e cambiato
+- **File/aree**: `prova-luca/carte/cpu_compagno.gd`, `cpu_ondate.gd`, `online/rete.gd` (protocollo 27), nuovi `strumenti/notti_finte.gd` e `tests/prova_compagno.gd`
+- **Test**: tutte le prove. Notti simulate, quattro soldati al computer piu il quinto. Turni finiti nel fuoco, acido o spore: da 1,6-1,8% a 0-0,1%. Turni lontano da tutti: da 13% a 1% al Supermercato, da 3% a 1% al Presidio. Spari ogni 100 turni: da 20 a 28 e da 19 a 35. **Notti vinte e volte che cade: uguali a prima** entro l'errore (30-50 notti per misura). Morti fermi in fila al Presidio: da 14% a 2,4% dei turni; orde respinte coi morti nuovi 9,1 e 9,7, coi vecchi 9,0 e 9,5
+- **Da provare**: se il quinto adesso vi sembra sensato giocando in due; se i morti che girano largo rendono le orde piu dure per voi
+- **Note/rischi**: le simulazioni usano giocatori finti, non persone. Online fra due PC veri NOT VERIFIED. Al Presidio il quinto fruga piu di prima, circa una volta ogni cinque turni, anche perche cerca bende quando sanguina
 
 ### 2026-12-26 21:15 - Il Presidio sotto la pioggia (v0.132)
 - **Chi**: Claude, per Nicholas ("dettagli presidio, la voglio visivamente d'impatto").

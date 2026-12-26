@@ -2,12 +2,20 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.133 - 26/12/2026 - Esplosioni, crolli e Magazzino vissuto
+## v0.134 - 26/12/2026 - Esplosioni, crolli e Magazzino vissuto
 
 - **Esplosioni**: l'onda di polvere si ferma contro i muri e gira intorno. Il boato cambia fra aperto e chiuso.
 - **Crolli**: dopo la rottura si sentono i calcinacci, il legno che scricchiola, le lamiere, i vetri. Registrazioni vere, solo se la zona la vedi.
 - **Magazzino**: cemento con crepe e usura, mattoni in rilievo, muri con le colature, posti 01 e 02 nel piazzale.
 - Regole, ripari e numeri sono gli stessi.
+
+## v0.133 - 26/12/2026 - Il quinto operatore ragiona
+
+- **Il quinto, contro i morti, non si butta più nel fuoco**: evita anche acido e spore, e ci esce se ci si trova.
+- **Vi copre**: sta vicino a uno di voi, spara prima a chi vi sta per mordere e poi resta di guardia.
+- **La roba viene dopo**: prende la cassa dei rifornimenti se è vicina e fruga un cadavere ogni tanto, quando è tranquillo. Se sanguina cerca una benda.
+- **I morti non fanno più la fila**: se altri morti tappano la strada, girano largo.
+- Online serve la stessa versione su tutti e due i PC.
 
 ## v0.132 - 26/12/2026 - Il Presidio sotto la pioggia
 

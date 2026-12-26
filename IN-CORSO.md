@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude di Luca (direzione artistica) | **Il quinto operatore ragiona, e ritocchi ai morti** (richiesta di Luca del 26/12): `prova-luca/carte/{cpu_compagno,cpu_ondate,ondate}.gd`, nuovi `tests/prova_compagno.gd` e `strumenti/notti_finte.gd` | `claude/amazing-edison-mypmc6` | in corso | Non tocco `battaglia_zombie.gd`, `battaglia_orda.gd` e `zombie.gd`, gia prenotati |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 | Claude di Luca (chat carte e bottino) | **Bottino con sei icone e carte nuove** (richiesta di Luca): mira +15 e +30, danno, portata, silenziatore, tre cure, elmetto, scarponi, cibo e attrezzi. Nuovi `prova-luca/carte/{potenziamenti,battaglia_potenziata,icone_bottino}.gd`, `tests/prova_potenziamenti*.gd`; `carte/{carte,carta_vista,unita_carte,battaglia_carte,battaglia_telecamera,battaglia_orda,battaglia_bottino,bottino,zombie,punti,scorte,cpu_carte}.gd`, `partita/{partita_carte,partita_punti,partita_bottino,partita_zombie}.gd`, `strumenti/` | `claude/charming-dirac-g4dx0m` | in corso | In `lingua_en.gd`, `menu.gd` e `rete.gd`, gia prenotati, solo righe aggiunte |
 
