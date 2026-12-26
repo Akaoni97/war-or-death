@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude di Nicholas | **Tutte le modalita anche in due**: cooperativa locale e online per Zombie, Difendi o Muori e Incursione (richiesta di Nicholas 26/12). File nuovo `prova-luca/partita/partita_coppia.gd`; `partita/{partita_coop,partita_elementi,partita_zombie,partita_ondate,partita_difendi,partita_incursione,partita}.gd`, `audio/musica.gd`, `interfaccia/menu.gd`, `online/{rete,stanza}.gd`, `tests/prova_coop*.gd`, `tests/prova_online*.gd`, prove nuove | `claude/armi` | in corso | Regole delle modalita invariate. In `menu.gd`, `musica.gd` e `partita.gd` poche righe: Estrazione le unisce senza conflitti grossi |
 | Kael per Nicholas | **Traduzione IT/EN e selezione lingua** (ok Nicholas 26/12): file nuovi `prova-luca/interfaccia/lingua.gd`, `prova-luca/interfaccia/lingua_en.gd`, `prova-luca/tests/prova_lingua.gd`; agganci minimi `prova-luca/project.godot` (autoload), `prova-luca/interfaccia/stile.gd` (2 righe in scrivi/largo, dopo FPS), `prova-luca/interfaccia/schermate/schermata_opzioni.gd` (tasto lingua) | `kael/lingua-it-en` | in corso su branch dedicato | Merge solo quando stile/VERSIONI/MODIFICHE liberi e ribasato; radio intoccabile non toccata |
 | Kael per Nicholas | **Calo FPS da v0.101** (OpenBot, ok Nicholas 26/12): benchmark v0.100/v0.101/attuale, fix senza perdere grafica. `prova-luca/interfaccia/stile.gd`, `prova-luca/interfaccia/menu_schermate.gd`, `prova-luca/tests/prova_interfaccia.gd`, `prova-luca/tests/prova_schermate.gd` | `kael/fps-v101` | in corso | Radio intoccabile; partita.gd/VERSIONI/MODIFICHE occupati da altri: non toccati |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
@@ -20,6 +21,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 
 ## Decisioni prese
+
+- 26/12/2026 Nicholas (in chat a Claude), **tutte le modalita anche in due**: ogni modalita si deve poter giocare da soli contro il computer, in cooperativa locale e in cooperativa online.
 
 - 26/12/2026 Nicholas, **Difendi o Muori**: ok a Claude per il resto dei modelli difese; numeri confermati cavo lungo 6 caselle, ripetitore 10 rottami e vita 5; gli zombie possono rompere le difese (si').
 
