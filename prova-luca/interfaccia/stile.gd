@@ -22,6 +22,8 @@ const KAKI := Color(0.62, 0.58, 0.42)
 const SQUADRA := [Color(0.40, 0.68, 1.0), Color(1.0, 0.40, 0.28)]
 const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante"}
 static var _ritratti := {}
+static var _placche := {}   # disegni HUD gia fatti, riusati come texture (FPS: niente migliaia di tratti a ogni ridisegno)
+static var _placche_ordine: Array = []
 static var PIANO: Font = ThemeDB.fallback_font   # testo corrente
 
 
@@ -73,19 +75,62 @@ static func ventole(su: CanvasItem, p: Vector2, quante: int, passo: float, lunga
 		su.draw_line(Vector2(x + 1.4, p.y), Vector2(x - lunga * 0.22 + 1.4, p.y + lunga), Color(col, 0.28 * col.a), 1.0, true)
 
 
+## Cache dei disegni pesanti dell'HUD (placche operatore e fasce, dettagli esplosi
+## di Nicholas): la prima volta si disegna tutto in una texture, poi a ogni
+## ridisegno si incolla quella. Stesso disegno identico, ma il ridisegno a
+## 11 fotogrammi al secondo non costa piu migliaia di tratti sulla grafica
+## integrata (calo FPS da v0.101 segnalato da OpenBot).
+static func _incolla(su: CanvasItem, chiave: String, mis: Vector2, disegna: Callable, dove := Vector2.ZERO) -> bool:
+	var e: Dictionary = _placche.get(chiave, {})
+	if not e.is_empty() and is_instance_valid(e.vista) and e.pronta:
+		su.draw_texture(e.vista.get_texture(), dove); return true
+	if e.is_empty() and su.is_inside_tree() and mis.x >= 8.0 and mis.y >= 8.0:
+		var vista := SubViewport.new(); vista.size = Vector2i(mis.ceil()); vista.transparent_bg = true; vista.disable_3d = true
+		vista.render_target_update_mode = SubViewport.UPDATE_ONCE
+		var tela := Control.new(); tela.size = mis; tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tela.draw.connect(func() -> void: disegna.call(tela))
+		vista.add_child(tela)
+		var voce := {vista = vista, pronta = false}
+		_placche[chiave] = voce; _placche_ordine.append(chiave)
+		while _placche_ordine.size() > 48:
+			var vecchia: String = _placche_ordine.pop_front(); var v: Dictionary = _placche.get(vecchia, {})
+			if not v.is_empty() and is_instance_valid(v.vista): v.vista.queue_free()
+			_placche.erase(vecchia)
+		su.add_child.call_deferred(vista)
+		RenderingServer.frame_post_draw.connect(func() -> void: voce.pronta = true, CONNECT_ONE_SHOT)
+	return false
+
+
+static func fascia(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := FONDO, ventole_si := true) -> void:
+	var chiave := "fascia|%s|%s|%s|%s|%s" % [r.size, c, taglio, fondo, ventole_si]
+	if _incolla(su, chiave, r.size, func(tela: CanvasItem) -> void: _fascia_disegna(tela, Rect2(Vector2.ZERO, r.size), c, taglio, fondo, ventole_si), r.position): return
+	_fascia_disegna(su, r, c, taglio, fondo, ventole_si)
+
+
+static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
+	var fermo := d.duplicate(); fermo.ecg_picco = 0.0   # il flash del colpo si disegna sopra, non entra nella cache
+	var chiave := "operatore|%s|%s" % [mis, fermo]
+	if _incolla(su, chiave, mis, func(tela: CanvasItem) -> void: _operatore_disegna(tela, mis, fermo)):
+		var picco: float = clampf(float(d.get("ecg_picco", 0.0)), 0.0, 1.0)
+		if picco > 0.01: su.draw_rect(Rect2(Vector2.ZERO, mis), Color(POCA, picco * 0.55), false, maxf(2.0, 5.0 * mis.x / BASE.x))
+		return
+	_operatore_disegna(su, mis, d)
+
+
 ## Fascia-placca militare B (Nicholas 25/12): gunmetal/oliva vissuto, viti, ventole, LED,
 ## tacche stencil e riga di colore in basso. Stessa misura di prima: dettagli ai bordi,
 ## centro libero per il testo, scena non coperta piu di prima.
-static func fascia(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := FONDO, ventole_si := true) -> void:
+static func _fascia_disegna(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := FONDO, ventole_si := true) -> void:
 	var q := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), Vector2(r.end.x - taglio, r.end.y), Vector2(r.position.x + taglio, r.end.y)])
 	# metallo con luce dall'alto: chiaro in testa, scuro in fondo
 	su.draw_polygon(q, PackedColorArray([fondo.lightened(0.16), fondo.lightened(0.10), fondo.darkened(0.22), fondo.darkened(0.30)]))
 	# scanline deboli da vetro radio, solo se la placca e abbastanza alta
 	if r.size.y >= 34.0:
-		var y := r.position.y + 7.0
+		# una sola chiamata per tutte le scanline: stesso disegno, meno lavoro a ogni ridisegno HUD
+		var scan := PackedVector2Array(); var y := r.position.y + 7.0
 		while y < r.end.y - 6.0:
-			su.draw_line(Vector2(r.position.x + taglio * (y - r.position.y) / r.size.y + 4, y), Vector2(r.end.x - taglio * (y - r.position.y) / r.size.y - 4, y), Color(1, 1, 1, 0.028), 1.0)
-			y += 5.0
+			scan.append(Vector2(r.position.x + taglio * (y - r.position.y) / r.size.y + 4, y)); scan.append(Vector2(r.end.x - taglio * (y - r.position.y) / r.size.y - 4, y)); y += 5.0
+		su.draw_multiline(scan, Color(1, 1, 1, 0.028), 1.0)
 	# graffi e usura deterministici: stessi segni a ogni ridisegno
 	if r.size.x >= 90.0 and r.size.y >= 30.0:
 		for i in 5:
@@ -113,10 +158,10 @@ static func fascia(su: CanvasItem, r: Rect2, c: Color, taglio := 14.0, fondo := 
 			su.draw_circle(p - Vector2(0.5, 0.5), 0.6, Color(1, 1, 1, 0.65), true, -1, true)
 	# striscia hazard discreta in testa, fuori dalla zona testo
 	if r.size.x >= 170.0 and r.size.y >= 42.0:
-		var hx := r.position.x + taglio + 18.0
+		var hz := PackedVector2Array(); var hx := r.position.x + taglio + 18.0
 		while hx < r.end.x - taglio - 24.0:
-			su.draw_line(Vector2(hx, r.position.y + 5.5), Vector2(hx + 5.0, r.position.y + 2.5), Color(c, 0.34), 2.0, true)
-			hx += 13.0
+			hz.append(Vector2(hx, r.position.y + 5.5)); hz.append(Vector2(hx + 5.0, r.position.y + 2.5)); hx += 13.0
+		su.draw_multiline(hz, Color(c, 0.34), 2.0, true)
 	# viti piccole agli angoli estremi; in basso stanno sotto la riga del tasto, ai lati
 	if r.size.y >= 30.0 and r.size.x >= 110.0:
 		var vr := clampf(r.size.y * 0.065, 2.2, 3.8)
@@ -210,8 +255,14 @@ static func ecg(su: CanvasItem, r: Rect2, vita: int, vita_max: int, seme: float,
 	if picco > 0.01: su.draw_rect(r, Color(POCA, picco * 0.38))   # flash rosso al colpo
 	su.draw_rect(r, Color(POCA, 0.35 + picco * 0.65) if picco > 0.01 else Color(OTTONE, 0.55), false, 1.0 + picco * 2.0)
 	su.draw_rect(r.grow(-2.5), Color(0.35, 0.95, 0.50, 0.16), false, 1.0)
-	for gx in range(1, 12): su.draw_line(r.position + Vector2(r.size.x * gx / 12.0, 2), r.position + Vector2(r.size.x * gx / 12.0, r.size.y - 2), Color(0.3, 0.8, 0.4, 0.13 if gx % 3 == 0 else 0.06), 1.0)
-	for gy in range(1, 4): su.draw_line(r.position + Vector2(2, r.size.y * gy / 4.0), r.position + Vector2(r.size.x - 2, r.size.y * gy / 4.0), Color(0.3, 0.8, 0.4, 0.07), 1.0)
+	var griglia_debole := PackedVector2Array(); var griglia_forte := PackedVector2Array()
+	for gx in range(1, 12):
+		var punti := griglia_forte if gx % 3 == 0 else griglia_debole
+		punti.append(r.position + Vector2(r.size.x * gx / 12.0, 2)); punti.append(r.position + Vector2(r.size.x * gx / 12.0, r.size.y - 2))
+		if gx % 3 == 0: griglia_forte = punti
+		else: griglia_debole = punti
+	for gy in range(1, 4): griglia_debole.append(r.position + Vector2(2, r.size.y * gy / 4.0)); griglia_debole.append(r.position + Vector2(r.size.x - 2, r.size.y * gy / 4.0))
+	su.draw_multiline(griglia_debole, Color(0.3, 0.8, 0.4, 0.06), 1.0); su.draw_multiline(griglia_forte, Color(0.3, 0.8, 0.4, 0.13), 1.0)
 	# angoli da mirino sul vetro ECG
 	for a: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
 		var sx := 1.0 if a.x == r.position.x else -1.0; var sy := 1.0 if a.y == r.position.y else -1.0
@@ -287,7 +338,7 @@ static func ecg_bpm(su: CanvasItem, k: float, vita: int, vita_max: int, ruolo: i
 ## nome, vita a segmenti, tracciato e BPM, scudo, azioni LED, carte. Dati gia pronti, vale ovunque.
 ## d: ruolo, squadra, numero, nome, vita, vita_max, scudo, azioni, scelto, sopra, nota, nota_colore,
 ## carte (colori), carte_max, velo (ha gia agito), finito (azioni finite), giubbotto (round rimasti)
-static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
+static func _operatore_disegna(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	var k := mis.x / BASE.x; var vivo: bool = d.vita > 0
 	var spento: bool = d.get("velo", false) or d.get("finito", false)
 	var luce := (Color(0.52, 0.53, 0.55) if spento else Color.WHITE) if vivo else Color(0.34, 0.34, 0.36)
@@ -299,7 +350,9 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 		su.draw_rect(Rect2(6 * k, mis.y - 2 * k, mis.x - 12 * k, 3.0 * k), Color(CHIARO, 0.30))
 	# corpo placca B: gunmetal sopra, oliva sotto, stessa misura di prima
 	su.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(mis.x, 0), mis, Vector2(0, mis.y)]), PackedColorArray([GUNMETAL.lightened(0.22) * luce, GUNMETAL.lightened(0.12) * luce, OLIVA.darkened(0.25) * luce, OLIVA * luce]))
-	for i in 7: su.draw_line(Vector2(4 * k, (210 + i * 30) * k), Vector2(mis.x - 4 * k, (210 + i * 30) * k), Color(1, 1, 1, 0.025 * luce.a), 1.0)
+	var scan_placca := PackedVector2Array()
+	for i in 7: scan_placca.append(Vector2(4 * k, (210 + i * 30) * k)); scan_placca.append(Vector2(mis.x - 4 * k, (210 + i * 30) * k))
+	su.draw_multiline(scan_placca, Color(1, 1, 1, 0.025 * luce.a), 1.0)
 	su.draw_rect(Rect2(0, 0, mis.x, 6 * k), (AMBRA if d.scelto else SQUADRA[d.squadra]) * luce)
 	su.draw_rect(Rect2(0, mis.y - 5 * k, mis.x, 5 * k), Color(AMBRA if d.scelto else OTTONE, 0.85) * luce)
 	su.draw_rect(r, (AMBRA if d.scelto else Color(OTTONE, 0.80)) * luce, false, maxf(1.0, 2.5 * k))
@@ -321,13 +374,15 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 			su.draw_line(Vector2(lato_x - 3, py / k) * k, Vector2(lato_x + 3, py / k) * k, Color(KAKI, 0.45) * luce, maxf(1.0, 1.4 * k), true)
 			if i % 3 == 0: su.draw_circle(Vector2(lato_x, py / k + 12) * k, 2.4 * k, Color(AMBRA if d.scelto else KAKI, 0.75) * luce, true, -1, true)
 	# hazard in testa sotto la banda squadra
-	for i in 12:
-		var hx := (18 + i * 23) * k
-		su.draw_line(Vector2(hx, 10 * k), Vector2(hx + 8 * k, 6 * k), Color(AMBRA if d.scelto else OTTONE, 0.40) * luce, maxf(1.0, 2.0 * k), true)
+	var hz_placca := PackedVector2Array()
+	for i in 12: hz_placca.append(Vector2((18 + i * 23) * k, 10 * k)); hz_placca.append(Vector2((26 + i * 23) * k, 6 * k))
+	su.draw_multiline(hz_placca, Color(AMBRA if d.scelto else OTTONE, 0.40) * luce, maxf(1.0, 2.0 * k), true)
 	# ritratto in alto, tagliato sul volto, vetro con scanline e cornice doppia
 	var foto := Rect2(Vector2(12, 14) * k, Vector2(276, 178) * k)
 	su.draw_texture_rect_region(ritratto(d.ruolo, d.squadra), foto, Rect2(0, 42, 304, 196), luce)
-	for i in 9: su.draw_line(foto.position + Vector2(0, (10 + i * 19) * k), foto.position + Vector2(foto.size.x, (10 + i * 19) * k), Color(0, 0, 0, 0.10), 1.0)
+	var scan_foto := PackedVector2Array()
+	for i in 9: scan_foto.append(foto.position + Vector2(0, (10 + i * 19) * k)); scan_foto.append(foto.position + Vector2(foto.size.x, (10 + i * 19) * k))
+	su.draw_multiline(scan_foto, Color(0, 0, 0, 0.10), 1.0)
 	su.draw_rect(foto, Color(0, 0, 0, 0.75), false, maxf(1.0, 3.0 * k))
 	su.draw_rect(foto.grow(-3.5 * k), Color(OTTONE, 0.55) * luce, false, 1.0)
 	su.draw_line(foto.position + Vector2(8 * k, 2 * k), foto.position + Vector2(120 * k, 2 * k), Color(1, 1, 1, 0.28 * luce.a), maxf(1.0, 2.0 * k), true)
@@ -346,7 +401,9 @@ static func operatore(su: CanvasItem, mis: Vector2, d: Dictionary) -> void:
 	var banda := Rect2(Vector2(10, 196) * k, Vector2(280, 64) * k)
 	su.draw_rect(banda, Color(0.03, 0.04, 0.035, 0.72) * luce); su.draw_rect(banda, Color(OTTONE, 0.38) * luce, false, 1.0)
 	su.draw_rect(banda.grow(-3.0 * k), Color(1, 1, 1, 0.07 * luce.a), false, 1.0)
-	for i in 11: su.draw_line(Vector2(22 + i * 26, 198) * k, Vector2(22 + i * 26, 204) * k, Color(AMBRA if d.scelto else KAKI, 0.5) * luce, 1.4 * k, true)
+	var tacche := PackedVector2Array()
+	for i in 11: tacche.append(Vector2(22 + i * 26, 198) * k); tacche.append(Vector2(22 + i * 26, 204) * k)
+	su.draw_multiline(tacche, Color(AMBRA if d.scelto else KAKI, 0.5) * luce, 1.4 * k, true)
 	rivetto(su, Vector2(18, 204) * k, 3.4 * k, luce, 0.9); rivetto(su, Vector2(282, 204) * k, 3.4 * k, luce, 2.4)
 	scrivi(su, PIANO, "WD-%s" % str(d.numero), Vector2(16, 256) * k, roundi(11 * k), Color(KAKI, 0.62) * luce, 2)
 	scrivi(su, PIANO, "CH-87.6", Vector2(244, 256) * k, roundi(11 * k), Color(KAKI, 0.62) * luce, 2)

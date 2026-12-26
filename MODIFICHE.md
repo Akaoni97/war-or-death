@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 10:45 - Fix FPS placche HUD
+- **Chi**: Nicholas + Kael
+- **PR/commit**: PR #150
+- **Cosa e cambiato**: placche HUD in cache texture, menu vivo fermo sotto schermate; grafica identica, calo FPS da v0.101 corretto.
+- **File/aree**: interfaccia/stile.gd, menu_schermate.gd, tests/prova_interfaccia.gd
+- **Test**: prova_interfaccia, prova_schermate
+- **Da provare**: FPS PC grafica integrata Nicholas/Luca
+
+
 ### 2026-12-26 - Comandi della visuale (v0.108)
 - **Chi**: Nicholas + Codex
 - **Branch**: codex/trascina-tavolo
@@ -1296,4 +1305,5 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: partite CPU vs CPU e scene verificate senza errori; grafica integrata MANUAL TEST REQUIRED.
 - **Da provare**: fluidita e bilanciamento (vantaggio rosso noto nei test).
 - **Note/rischi**: la Prova Nico resta in repo invariata, non e la base.
+
 
