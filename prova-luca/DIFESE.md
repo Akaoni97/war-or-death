@@ -1,6 +1,10 @@
-# Le difese di Difendi o Muori (modelli)
+# Le difese di Difendi o Muori
 
-Solo modelli e misure. Regole, costi, danni e nomi in gioco li scelgono Nicholas e Kael.
+Regole e prezzi: `docs/proposta-regole-difese.md`, nel codice `carte/difendi.gd`. Sblocchi: `carte/albero_difese.gd`. Partita: `carte/battaglia_fortezza.gd`. Sulla mappa: `effetti/difese_vista.gd`. Foto: `interfaccia/difese`, fatte con `strumenti/difese_foto.gd`.
+
+**Difesa nuova**: in fondo a `Difendi.Difesa`, poi `DIFESE`, `AlberoDifese.NODI`, `DifeseVista.INTERE` e `MACERIE`, `FotoDifesa.FILE` con la sua foto. `tests/prova_fortezza.gd` controlla che non manchi niente.
+
+Regole, costi, danni e nomi in gioco li scelgono Nicholas e Luca.
 Si fanno con `strumenti/difese.py` (primo gruppo) e `strumenti/difese2.py` (gli altri), stanno in `mappe/modelli/d_*_m.res`, li controlla `tests/prova_difese.gd`.
 
 ## Come si mettono in scena
@@ -65,4 +69,4 @@ Si costruisce dove si vuole; la corrente parte dal generatore e la portano i rip
 
 ## Cosa manca
 
-Niente di quello chiesto. Il **generatore** intero e `p_generatore`, il **filo elettrico** e la recinzione elettrica, la **base da difendere** e la casa dell'Avamposto. Quali difese entrano nel gioco, con che regole e a che prezzo, lo scelgono Nicholas e Kael.
+Niente di quello chiesto. Il **generatore** intero e `p_generatore`, il **filo elettrico** e la recinzione elettrica, la **base da difendere** e la casa dell'Avamposto.

@@ -59,6 +59,10 @@ func _terra() -> void:
 func _muri() -> void:
 	var b := nuova(); var c := Vector2i(14, 14); var a := c + Vector2i.LEFT; metti(b, D.CAVALLO, c); notte(b); b.current_team = 1; var z := morto(b, Zombie.Tipo.VAGANTE, a)
 	b.apply({type = "abbatte", unit = z.id, to = c}); ok("il cavallo punge chi lo colpisce", z.hp == 49 and b.difese[c].vita == 5)
+	b = nuova(); notte(b); b.current_team = 1; for x in b.living(0): x.cell = Vector2i(3 + x.id % 2, 2 + x.id)
+	z = morto(b, Zombie.Tipo.VAGANTE, Vector2i(17, 5)); if not b.punta_generatore(z): z = morto(b, Zombie.Tipo.VAGANTE, Vector2i(17, 5))
+	for i in 12: z.ap = 2; z.meta = Vector2i(4, 2); var p := CpuDifendi.new(1)._pensa(b, z); if not p.is_empty(): b.apply(p)
+	ok("chi punta il generatore ci arriva, anche se intravede un soldato", b._raggio(z.cell, b.generatore) <= 1)
 	b = nuova(); metti(b, D.RICCIO, c); notte(b); b.current_team = 1; z = morto(b, Zombie.Tipo.VAGANTE, a); var g := morto(b, Zombie.Tipo.BESTIONE, c + Vector2i.RIGHT)
 	ok("il riccio non lo smuovono", b.apply({type = "abbatte", unit = z.id, to = c}).is_empty()); ok("i grossi si", not b.apply({type = "abbatte", unit = g.id, to = c}).is_empty() and b.difese[c].vita == 7)
 	b = nuova(); metti(b, D.CANCELLO, c); notte(b); var u := b.living(0)[0]; u.cell = a

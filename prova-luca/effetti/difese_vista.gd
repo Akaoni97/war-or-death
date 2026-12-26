@@ -2,7 +2,7 @@ class_name DifeseVista
 extends Node3D
 ## Le difese piazzate di Difendi o Muori sulla mappa: solo vista, le regole stanno in carte/difendi.gd.
 ## Modelli d_* (DIFESE.md); luci, scariche e barre sono pezzi leggeri con materiali e mesh condivisi.
-## Tipi: 0 barricata, 1 sacchi, 2 filo spinato, 3 mina, 4 torretta, 5 faro, 6 recinzione elettrica.
+## I tipi sono quelli di Difendi.Difesa.
 
 const BARRICATA := 0
 const SACCHI := 1
@@ -12,12 +12,25 @@ const TORRETTA := 4
 const FARO := 5
 const ELETTRICA := 6
 const RIPETITORE := 7
+const SIRENA := Difendi.Difesa.SIRENA
+const CANCELLO := Difendi.Difesa.CANCELLO
+const LANCIAFIAMME := Difendi.Difesa.LANCIAFIAMME
+const CARICA := Difendi.Difesa.CARICA
 const TESTA_TORRETTA := 0.545    # perno della testa, come in GadgetVista
+const TESTA_LANCIAFIAMME := 0.60
+const TORRE_ALTA := 1.20         # la piattaforma della torre di guardia
+## Difese che sono un modello solo. Le altre (torretta, faro, recinzione, lanciafiamme) si montano qui sotto.
+const INTERE := {FILO: "filo_spinato", MINA: "mina_pressione", RIPETITORE: "ripetitore", SIRENA: "sirena", CANCELLO: "cancello", CARICA: "carica_distanza", Difendi.Difesa.CHIODI: "chiodi", Difendi.Difesa.FOSSA: "fossa_pali",
+	Difendi.Difesa.CAVALLO: "cavallo_frisia", Difendi.Difesa.RICCIO: "riccio_anticarro", Difendi.Difesa.MORTAIO: "mortaio", Difendi.Difesa.BARILE: "barile_esplosivo", Difendi.Difesa.TORRE: "torre_guardia",
+	Difendi.Difesa.MUNIZIONI: "cassa_munizioni", Difendi.Difesa.BANCO: "banco_riparazioni"}
 const AZZURRO := Color(0.35, 0.80, 1.0)
 
 var materiale: Material          # materiale dei modelli p_* (torretta), lo passa la partita come a GadgetVista
 ## Quello che resta per terra quando una difesa cade.
-const MACERIE := {BARRICATA: "barricata_giu", FILO: "filo_spinato_rotto", MINA: "mina_pressione_esplosa", SACCHI: "sacchi_giu", FARO: "faro_giu", ELETTRICA: "recinzione_giu", TORRETTA: "torretta_giu", RIPETITORE: "ripetitore_giu"}
+const MACERIE := {BARRICATA: "barricata_giu", FILO: "filo_spinato_rotto", MINA: "mina_pressione_esplosa", SACCHI: "sacchi_giu", FARO: "faro_giu", ELETTRICA: "recinzione_giu", TORRETTA: "torretta_giu", RIPETITORE: "ripetitore_giu",
+	SIRENA: "sirena_giu", CANCELLO: "cancello_giu", LANCIAFIAMME: "lanciafiamme_giu", CARICA: "carica_distanza_esplosa", Difendi.Difesa.CHIODI: "chiodi_rotti", Difendi.Difesa.FOSSA: "fossa_pali_usata",
+	Difendi.Difesa.CAVALLO: "cavallo_frisia_giu", Difendi.Difesa.RICCIO: "riccio_anticarro_giu", Difendi.Difesa.MORTAIO: "mortaio_giu", Difendi.Difesa.BARILE: "barile_esplosivo_esploso", Difendi.Difesa.TORRE: "torre_guardia_giu",
+	Difendi.Difesa.MUNIZIONI: "cassa_munizioni_vuota", Difendi.Difesa.BANCO: "banco_riparazioni_giu"}
 
 var _macerie := {}               # casella -> nodo
 var _viste := {}                 # casella -> {nodo, tipo, hp, fase, led, archi, pivot, testa}
@@ -69,9 +82,9 @@ func mostra(difese: Dictionary) -> void:
 			_viste.erase(c)
 	for c: Vector2i in difese:
 		var d: Dictionary = difese[c]; var tipo := int(d.get("tipo", -1)); var hp := _hp(d)
-		if hp <= 0 or tipo < BARRICATA or tipo > RIPETITORE: continue
+		if hp <= 0 or not MACERIE.has(tipo): continue
 		if _viste.has(c) and int(_viste[c].tipo) == tipo:
-			_viste[c].hp = hp; _danno(_viste[c]); continue
+			_viste[c].hp = hp; _danno(_viste[c]); _stato(_viste[c], d); continue
 		if _viste.has(c): (_viste[c].nodo as Node3D).queue_free()
 		if _macerie.has(c): _macerie[c].queue_free(); _macerie.erase(c)
 		var n := Node3D.new(); n.position = Mappa.at(c); add_child(n)
@@ -79,13 +92,37 @@ func mostra(difese: Dictionary) -> void:
 		match tipo:
 			BARRICATA: e.corpo = _modello(n, "barricata")
 			SACCHI: e.corpo = _modello(n, "sacchi")
-			FILO: _modello(n, "filo_spinato")
-			MINA: _modello(n, "mina_pressione")
 			TORRETTA: _cerchio(n, 0.60)   # il corpo e la testa che mira li mette gia GadgetVista
 			FARO: e.pivot = _faro(n, e.accesi)
 			ELETTRICA: e.archi = _elettrica(n)
-			RIPETITORE: _modello(n, "ripetitore")
-		_viste[c] = e; _danno(e)
+			LANCIAFIAMME:
+				_modello(n, "lanciafiamme_base"); e.pivot = Node3D.new(); e.pivot.position.y = TESTA_LANCIAFIAMME; n.add_child(e.pivot); _modello(e.pivot, "lanciafiamme_testa")
+				e.accesi = [_pezzo(e.pivot, _mesh.sfera, _mat.lente, Vector3(0, 0.115, 0.52), Vector3.ONE * 0.07, false)]   # la fiammella che aspetta
+			_: e.corpo = _modello(n, INTERE[tipo])
+		if tipo in Difendi.COMANDI: _cerchio(n, 0.48); (n.get_child(n.get_child_count() - 1) as MeshInstance3D).material_override = _mat.verde   # queste le usa un soldato
+		if tipo == SIRENA or tipo == CARICA: e.led = _pezzo(n, _mesh.sfera, _mat.led, Vector3(0, 1.22, 0) if tipo == SIRENA else Vector3(0.07, 0.36, 0.05), Vector3.ONE * 0.055, false)
+		n.rotation.y = _verso(c, tipo, difese); _viste[c] = e; _danno(e); _stato(e, d)
+
+
+## Muri, cancelli e reti si voltano: in fila con quelli accanto, se no di traverso alla strada dal generatore.
+func _verso(c: Vector2i, tipo: int, difese: Dictionary) -> float:
+	if tipo not in [CANCELLO, Difendi.Difesa.CAVALLO]: return 0.0
+	var fila := func(a: Vector2i) -> bool: return difese.has(a) and int(difese[a].tipo) in [BARRICATA, SACCHI, CANCELLO, ELETTRICA, Difendi.Difesa.CAVALLO, Difendi.Difesa.RICCIO]
+	var su := int(fila.call(c + Vector2i.UP)) + int(fila.call(c + Vector2i.DOWN)); var lato := int(fila.call(c + Vector2i.LEFT)) + int(fila.call(c + Vector2i.RIGHT))
+	if su != lato: return PI / 2 if su > lato else 0.0
+	return PI / 2 if _gen_cella.x > -900 and absi(c.x - _gen_cella.x) > absi(c.y - _gen_cella.y) else 0.0
+
+
+## Il cancello aperto, la sirena che ha gia suonato.
+func _stato(e: Dictionary, d: Dictionary) -> void:
+	if int(e.tipo) == CANCELLO: (e.corpo as MeshInstance3D).mesh = load("res://mappe/modelli/d_%s_m.res" % ("cancello_aperto" if d.get("aperto", false) else "cancello"))
+
+
+## La testa del lanciafiamme verso la fila che brucia; da dove esce la fiamma.
+func punta(c: Vector2i, a: Vector3) -> void:
+	if not _viste.has(c) or _viste[c].pivot == null: return
+	var p: Node3D = _viste[c].pivot; var d := a - p.global_position; p.rotation.y = atan2(d.x, d.z) - (_viste[c].nodo as Node3D).rotation.y
+func bocca(c: Vector2i) -> Vector3: return (_viste[c].pivot as Node3D).to_global(Vector3(0, 0.115, 0.52)) if _viste.has(c) and _viste[c].pivot != null else Mappa.at(c) + Vector3(0, 0.7, 0)
 
 
 ## Le regole scrivono "vita"; filo e mina ce l'hanno a 0 perche si consumano da soli, ma finche sono in elenco ci sono.
@@ -95,8 +132,9 @@ func _hp(d: Dictionary) -> int: return maxi(int(d.vita), 2 if int(Difendi.voce(d
 ## Chi non ha corrente sta fermo e al buio: niente fascio e niente scariche.
 func corrente(rete: Dictionary) -> void:
 	for c: Vector2i in _viste:
-		var e: Dictionary = _viste[c]; e.viva = rete.has(c)
+		var e: Dictionary = _viste[c]; e.viva = rete.has(c) or int(e.tipo) not in Difendi.ELETTRICHE
 		for n: Node3D in e.accesi: n.visible = e.viva
+		if not e.viva and e.led != null and int(e.tipo) == SIRENA: (e.led as Node3D).visible = false
 		if not e.viva: for a: Node3D in e.archi: a.visible = false
 
 
@@ -104,7 +142,7 @@ func pulisci() -> void:
 	for c in _viste: (_viste[c].nodo as Node3D).queue_free()
 	_viste.clear()
 	for c in _macerie: _macerie[c].queue_free()
-	_macerie.clear()
+	_macerie.clear(); mirini([])
 	for n in _lampi: if is_instance_valid(n): n.queue_free()
 	_lampi.clear()
 	if _gen != null: _gen.queue_free(); _gen = null; _gen_cella = Vector2i(-999, -999)
@@ -120,9 +158,9 @@ func _maceria(c: Vector2i, nome: String) -> void:
 
 ## Piu ne prende, piu si piega e affonda. A meta vita la barricata perde le assi e il muretto i sacchi.
 func _danno(e: Dictionary) -> void:
-	var n: Node3D = e.nodo; var tutta := int(Difendi.voce(e.tipo).vita); var k := 1.0 - clampf(float(e.hp) / maxi(tutta, 1), 0.0, 1.0) if tutta > 0 and int(e.tipo) != FILO else 0.0
+	var n: Node3D = e.nodo; var tutta := int(Difendi.voce(e.tipo).vita); var k := 1.0 - clampf(float(e.hp) / maxi(tutta, 1), 0.0, 1.0) if tutta > 0 and int(e.tipo) not in Difendi.TERRA else 0.0
 	n.rotation.z = 0.13 * k * (1.0 if float(e.fase) > 3.0 else -1.0); n.position.y = float(e.base_y) - 0.05 * k
-	if e.get("corpo") != null and k >= 0.5: (e.corpo as MeshInstance3D).mesh = load("res://mappe/modelli/d_%s_m.res" % ("barricata_rovinata" if int(e.tipo) == BARRICATA else "sacchi_rovinati"))
+	if int(e.tipo) in [BARRICATA, SACCHI] and k >= 0.5: (e.corpo as MeshInstance3D).mesh = load("res://mappe/modelli/d_%s_m.res" % ("barricata_rovinata" if int(e.tipo) == BARRICATA else "sacchi_rovinati"))
 
 
 ## La manata: la difesa trema.
@@ -159,6 +197,26 @@ func generatore(cella: Vector2i, vita: int, massima: int) -> void:
 	_gen_anello.material_override = m; _gen_pieno.material_override = m
 	_gen_pieno.scale.x = maxf(0.88 * k, 0.001); _gen_pieno.position.x = -0.44 * (1.0 - k)
 	_gen.visible = vita > 0
+
+
+## Dove cadranno le bombe del mortaio: un anello rosso che batte.
+func mirini(celle: Array) -> void:
+	for n in _mirini: n.queue_free()
+	_mirini.clear()
+	for c: Vector2i in celle:
+		var n := Node3D.new(); n.position = Mappa.at(c); add_child(n); _mirini.append(n)
+		_pezzo(n, _torus(1.40, 1.47), _mat.rosso, Vector3(0, 0.05, 0), Vector3.ONE, false); _pezzo(n, _torus(0.24, 0.30), _mat.rosso, Vector3(0, 0.05, 0), Vector3.ONE, false)
+var _mirini: Array[Node3D] = []
+
+
+## La lingua di fuoco del lanciafiamme: globi che partono dalla bocca, crescono e si spengono in fondo alla fila.
+func getto(da: Vector3, a: Vector3) -> void:
+	if not is_inside_tree(): return
+	var luce := OmniLight3D.new(); luce.light_color = Color(1.0, 0.55, 0.18); luce.light_energy = 5.0; luce.omni_range = 5.0; luce.position = da.lerp(a, 0.4); add_child(luce); var tl := luce.create_tween(); tl.tween_interval(0.45); tl.tween_property(luce, "light_energy", 0.0, 0.35); tl.tween_callback(luce.queue_free)
+	for i in 34:
+		var m := _velo([Color(1.0, 0.80, 0.36, 0.55), Color(1.0, 0.45, 0.10, 0.50), Color(0.95, 0.24, 0.05, 0.42)][i % 3]); var x := _pezzo(self, _mesh.sfera, m, da, Vector3.ONE * 0.10, false); x.visible = false
+		var fine := a + Vector3(randf_range(-0.34, 0.34), randf_range(-0.12, 0.42), randf_range(-0.34, 0.34)); var tw := x.create_tween(); tw.tween_interval(i * 0.016); tw.tween_property(x, "visible", true, 0.0)
+		tw.tween_property(x, "position", fine, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); tw.parallel().tween_property(x, "scale", Vector3.ONE * randf_range(0.42, 0.80), 0.34); tw.tween_property(m, "albedo_color:a", 0.0, 0.22); tw.parallel().tween_property(x, "position:y", fine.y + 0.35, 0.22); tw.tween_callback(x.queue_free)
 
 
 # --- pezzi condivisi ---
@@ -219,6 +277,7 @@ func _process(_dt: float) -> void:
 					var arco: MeshInstance3D = archi[i]
 					arco.visible = fmod(t * 7.0 + fase + float(i) * 0.37, 1.0) < 0.55
 					arco.scale.y = 0.30 + 0.10 * sin(t * 23.0 + fase + float(i) * 2.1)
+			CARICA, SIRENA: (e.led as Node3D).visible = fmod(t * 1.3 + fase, 1.0) < (0.35 if int(e.tipo) == CARICA else 0.6)
 			FARO:
 				var pivot: Node3D = e.pivot
 				if pivot != null: pivot.rotation.y = fase + t * 0.45

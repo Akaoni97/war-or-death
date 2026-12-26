@@ -13,7 +13,8 @@ const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit
 	"wave", "cleared", "crate", "gadget", "turret", "turret_out", "alarm_out",            # li mostra partita_ondate.gd
 	"lines_up", "charge", "run_over", "crash", "grab", "finish", "gets_up", "trail",        # li mostra partita_razze.gd
 	"hatch", "lash", "spores", "cough",                                                    # li mostra partita_infezione.gd
-	"difesa", "colpo_difesa", "difesa_giu", "trappola", "generatore", "generatore_giu", "rottami"]   # li mostra partita_difendi.gd (Difendi o Muori)
+	"difesa", "colpo_difesa", "difesa_giu", "trappola", "generatore", "generatore_giu", "rottami",
+	"sbloccata", "progetto", "usa_difesa", "crollo", "fiammata", "bomba", "riparate", "scorte_finite"]   # li mostra partita_difendi.gd (Difendi o Muori)
 const SENZA_FINE := 99        # la pistola delle orde non finisce mai i colpi
 const A_PIEDI := ["step", "spotted", "lost", "noise", "trail"]      # una mossa fatta solo di questi si vede insieme alle altre
 const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "disinfettante", "una stecca", "qualcosa da mettersi", "un'arma"]

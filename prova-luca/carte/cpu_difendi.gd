@@ -13,7 +13,11 @@ func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 		if d.difese[c].tipo == Difendi.Difesa.RIPETITORE or d.difese[c].tipo in Difendi.ELETTRICHE: return {type = "abbatte", unit = z.id, to = c}
 	var f := b as BattagliaFortezza
 	if f != null and f.sente(z): z.meta = f.sirena.to; return _verso(b, z)   # la sirena: accanto ci pensa gia il giro qui sopra
-	return super(b, z)
+	var a := super(b, z)
+	# chi punta il generatore ci va dritto: un soldato intravisto da lontano non gli fa cambiare strada (se no andava avanti e indietro per sempre). Il carrellista prende la rincorsa.
+	if a.get("type", "move") != "move" or not d.punta_generatore(z) or z.tipo == Zombie.Tipo.CARRELLISTA: return a
+	if maxi(absi(d.generatore.x - z.cell.x), absi(d.generatore.y - z.cell.y)) <= 1: return {}   # e li: lo morde
+	z.meta = d.generatore; return _verso(b, z)
 
 
 func _verso(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:

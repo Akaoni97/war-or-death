@@ -2,6 +2,16 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.109 - 26/12/2026 - L'albero delle difese
+
+- **DIFENDI O MUORI, albero di sblocco (U)**: ogni orda respinta vale un progetto, e i progetti aprono difese nuove.
+- **Tredici difese nuove**: fossa coi pali, torre di guardia, mortaio, lanciafiamme, sirena, cancello, barili, cariche e altre.
+- **Di notte** alcune le usate voi: clic sulla difesa, 1 azione.
+- **Recinzione**: scarica una volta a turno per zombie.
+- **Corretto**: il premio di ogni orda respinta non arrivava mai.
+
+Prezzi, danni e progetti sono da provare.
+
 ## v0.108 - 26/12/2026 - Comandi della visuale
 
 - **Trascina col sinistro** per spostare il tavolo. Il destro continua a ruotare la visuale.

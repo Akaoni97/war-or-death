@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 10:37 - Difendi o Muori: albero di sblocco e tredici difese nuove (v0.109)
+- **Chi**: Nicholas + Claude (chat architettura e grafica)
+- **Cosa e cambiato**: di giorno, tasto ALBERO (U): un pannello di metallo con ventuno difese su quattro rami, collegate dai cavi del generatore. Ogni orda respinta vale un progetto; aprire una difesa manda la corrente lungo il cavo e fa saltare il lucchetto. Il pannello del giorno adesso ha le foto e mostra solo le difese aperte. Di notte, in alto a destra, quelle che il soldato scelto puo usare. Tutte e tredici le difese nuove hanno regole, modello, suoni ed effetti. La recinzione scarica una volta a turno per zombie; filo, chiodi e fossa scattano anche su chi ci passa senza fermarsi.
+- **Corretto**: il premio dell'orda respinta (rottami ed energia) non arrivava mai; un morto che puntava il generatore poteva andare avanti e indietro per sempre.
+- **File/aree**: nuovi `carte/albero_difese.gd`, `carte/battaglia_fortezza.gd`, `interfaccia/schermata_albero.gd`, `interfaccia/foto_difesa.gd`, `interfaccia/difese/`, `strumenti/difese_foto.gd`, `strumenti/suoni_difese.py`, `tests/prova_fortezza.gd`; cambiati i file di Difendi o Muori, una riga in `mappe/board.gd` e l'elenco degli eventi in `partita/partita_zombie.gd`.
+- **Test**: tutte le prove, piu 18 partite del computer. Vinte 1 su 6 senza difese, 4 su 6 con le vecchie, 5 su 6 con le nuove.
+- **Da provare**: se nove progetti bastano, se i prezzi convincono, se dieci notti sono troppo facili. NOT VERIFIED: una partita intera giocata a mano, i suoni a orecchio, i FPS con tante difese su grafica integrata, il launcher su Windows.
+- **Note/rischi**: i numeri dell'albero sono di Claude, alla voce 48 di `SOSPESI.md`.
+
 ### 2026-12-26 - Comandi della visuale (v0.108)
 - **Chi**: Nicholas + Codex
 - **Branch**: codex/trascina-tavolo

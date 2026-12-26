@@ -12,7 +12,7 @@ const RAMI := [
 	{nome = "MURA", dice = "chiudono e fanno perdere tempo", colore = Color(1.0, 0.66, 0.26)},
 	{nome = "TRAPPOLE", dice = "fanno male a chi ci passa", colore = Color(1.0, 0.33, 0.22)},
 	{nome = "CORRENTE", dice = "vivono del generatore", colore = Color(0.36, 0.78, 1.0)},
-	{nome = "SQUADRA", dice = "le usano i soldati", colore = Color(0.52, 0.95, 0.40)},
+	{nome = "SQUADRA", dice = "le usate voi", colore = Color(0.52, 0.95, 0.40)},
 ]
 const COLONNE := [1, 1, 3, 3, 5, 7]     # il giorno di ogni colonna
 const RIGHE := 7

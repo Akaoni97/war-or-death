@@ -1,6 +1,15 @@
 # Difendi o Muori: proposta di regole per le tredici difese nuove
 
-**Stato: PROPOSTA, niente e nel gioco.** Scritta da Claude il 26/12/2026 su richiesta di Nicholas. Decidono Nicholas e Luca. I numeri sono ragionati sulle regole della v0.107, non provati giocando.
+**Stato: APPROVATA da Nicholas il 26/12/2026 e nel gioco dalla v0.109**, con in piu l'albero di sblocco (qui sotto). I numeri sono provati solo dal computer: si cambiano in `prova-luca/carte/difendi.gd`.
+
+## L'albero di sblocco (numeri di Claude, da provare)
+
+- Ogni orda respinta vale **1 progetto**: nove in tutto prima dell'ultima notte. Aprire tutto ne costa tredici, quindi ogni partita si sceglie una strada. A partita nuova si ricomincia.
+- Per aprire una difesa servono il suo giorno, quella prima sul ramo e i progetti: 1, oppure 2 per quelle del giorno 7.
+- **Mura**: barricata > cavallo di Frisia > riccio; sacchi > cancello > torre. **Trappole**: chiodi > fossa; mina > barile > carica. **Corrente**: faro > sirena; torretta > lanciafiamme. **Squadra**: cassa munizioni > banco > mortaio.
+- I dati stanno in `prova-luca/carte/albero_difese.gd`. Se si spostano le difese va rifatto anche il pannello: `strumenti/schermate_menu.py CARTELLA albero`.
+
+Precisazioni fatte costruendole: filo, chiodi e fossa scattano anche su chi ci passa senza fermarsi; dalla torre si ha anche il +5 di mira di chi sta in alto; il lanciafiamme si gira da solo e non spara dove c'e uno dei vostri; la bomba del mortaio non rovina le difese, barile e carica si.
 
 ## Da dove vengono i prezzi
 

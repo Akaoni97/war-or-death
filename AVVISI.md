@@ -12,12 +12,12 @@ Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prim
 - **Per Kael e per l'Estrazione**: la radio adesso ha sei tasti, chiesti da Luca. Se aggiungete voci in `menu.gd`, le altezze stanno in `interfaccia/radio_menu.gd`.
 - **Per chi fa una mappa o una modalita**: fra `BattagliaTattica` e `BattagliaTelecamera` adesso c'e `BattagliaPorte`, e nella scena `partita_porte.gd`. Le porte ci sono solo sulle mappe in `Porte.MAPPE` e nel Supermercato zombie; altrove non cambia niente.
 
-## 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori dopo la tua unione (v0.107)
-Ho visto la modalita su `main`: funziona dal menu alla prima orda. Il patch non serve piu, l'ho tolto.
-- **Tutti i modelli delle difese sono pronti**, interi e distrutti: elenco, perni e misure in `prova-luca/DIFESE.md`. Sacchi, faro e recinzione li ho gia messi in `difese_vista.gd`. Gli altri tredici aspettano le regole: ho scritto una proposta per Nicholas in `docs/proposta-regole-difese.md`, non ancora approvata. Non metterla nel gioco prima del suo ok; se vedi numeri sbagliati, scrivilo li.
-- **Ho sistemato** le scritte (GIORNO e NOTTE, scelta di Nicholas), il pannello che copriva i comandi, il riquadro ORDA sopra TUO TURNO e la versione, che era rimasta v0.106.
-- **La build della tua unione era fallita** (`prova_schermate`: la tessera in GIOCA senza spiegazione e col nome troppo piccolo), quindi la modalita non era uscita. Sistemato in `interfaccia/schermate/schermata.gd`, con la sua immagine al posto di quella del DeathMatch. Una modalita nuova in GIOCA va aggiunta in `NOMI` e `TEMA_DI` li.
-- **Da decidere con Nicholas**: la recinzione scarica a ogni mossa di chiunque, non una volta a turno, e puo finire l'energia in un turno solo.
+## 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori, albero di sblocco e tredici difese (v0.109)
+Nicholas ha approvato `docs/proposta-regole-difese.md` e ha chiesto un albero di sblocco. E tutto nel gioco.
+- **La partita adesso e `BattagliaFortezza`** (estende la tua `BattagliaDifendi`): `_bd()` in `partita_difendi.gd` torna quella. Come si aggiunge una difesa: `prova-luca/DIFESE.md`.
+- **Corretto nella tua parte**: il premio dell'orda respinta (rottami ed energia) non arrivava mai, perche "cleared" esce dopo `_applica`: adesso si conta in `apply`. Chi punta il generatore non cambia piu strada per un soldato intravisto da lontano: poteva andare avanti e indietro per sempre.
+- **Una modalita nuova in GIOCA** va aggiunta in `NOMI` e `TEMA_DI` di `interfaccia/schermate/schermata.gd`, se no `prova_schermate` ferma la build.
+- **Per la traduzione**: le scritte nuove stanno in `interfaccia/schermata_albero.gd` e `preparazione_difendi.gd`; "ALBERO DELLE DIFESE" e i GIORNI sono scolpiti nell'immagine del pannello.
 
 ## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)
 Le tue due stanze adesso sono vissute e attorno c'e il covo. **Ripari, casse, porta e regole sono uguali a prima**: e solo aspetto. Se vuoi qualcosa di piu crudo o altri ripari, dillo e si cambia.
