@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.104 - 26/12/2026 - Sviluppatori, e le porte in prova
+
+- **SVILUPPATORI**: tasto nuovo nella radio, prima di Esci. Ci stanno le cose in prova, ognuna con ON e OFF. Si parte con tutto spento.
+- **PORTE**, la prima: di legno, con l'oblò o col vetro. Accostata, **1 azione** e nessuno sente. A chiave, **2 azioni** a calci e sentono tutti. Clic o **O**.
+- **Zombie**: il Supermercato ha quattro stanze vere, col bottino dentro. A volte non solo quello.
+
+DeathMatch: porte su Uffici, Ospedale e Supermercato, quasi tutte aperte, uguali per le due squadre, mai a chiave. Dall'oblò e dal vetro si vede e si spara. Una granata butta giù anche quelle a chiave. Le stanze del Supermercato sono ufficio del direttore, spogliatoio, magazzino merci e cella frigo: ogni notte almeno una aperta, una accostata e una a chiave. Le porte le apre anche il computer. Online restano spente. Idea di Luca, numeri in prova: voce 47 di `SOSPESI.md`.
+
 ## v0.103 - 26/12/2026 - Colpi contati
 
 - **La pistola non finisce mai**, in nessuna modalità.

@@ -83,14 +83,14 @@ func _mappa(quale: String) -> Mappa: var m: Mappa = {"Uffici": MappaUffici, "Osp
 
 func _sorteggio() -> void:
 	for nome: String in Porte.MAPPE:
-		var m := _mappa(nome); var varchi := Porte.varchi(m, TavolaCarte.da(m.board)).size(); var tot := 0; var chiuse := 0; var pari := true; var strada := true; var chiavi := 0; var diverse := {}; const N := 200
+		var m := _mappa(nome); var varchi := Porte.varchi(m, TavolaCarte.da(m.board)).size(); var tot := 0; var chiuse := 0; var pari := true; var strada := true; var chiavi := 0; var diverse := {}; var poche := false; const N := 200
 		for sd in N:
-			var t := TavolaCarte.da(m.board); Porte.sorteggia(m, t, sd); tot += t.porte.size(); diverse[str(t.porte)] = true
+			var t := TavolaCarte.da(m.board); Porte.sorteggia(m, t, sd); tot += t.porte.size(); poche = poche or t.porte.size() < Porte.ALMENO; diverse[str(t.porte)] = true
 			for k in t.porte:
 				var p := t.porte[k]; chiuse += int(Porte.chiusa(p.stato)); chiavi += int(p.stato == S.CHIAVE); var o: Dictionary = t.porte.get(t._edge(m.dimensione - Vector2i.ONE - p.a, m.dimensione - Vector2i.ONE - p.b), {}); pari = pari and not o.is_empty() and o.stato == p.stato and o.tipo == p.tipo
 			strada = strada and Cpu.distances(t, [m.partenze[0][0]] as Array[Vector2i]).has(m.partenze[1][0])
 		ok("%s: %d varchi, %.1f porte, %d%% chiuse, mai a chiave" % [nome, varchi, float(tot) / N, 100 * chiuse / tot], varchi >= 6 and chiavi == 0 and 100 * chiuse / tot in range(12, 36) and tot > N * varchi * 0.4)
-		ok("%s: uguali per le due squadre, sempre una strada aperta, ogni partita diversa" % nome, pari and strada and diverse.size() > 15); m.free()
+		ok("%s: uguali per le due squadre, sempre una strada aperta e almeno due porte, ogni partita diversa" % nome, pari and strada and not poche and diverse.size() > 15); m.free()
 	var tr := _mappa("Trincee"); var t := TavolaCarte.da(tr.board); Porte.sorteggia(tr, t, 1); ok("le altre mappe no", t.porte.is_empty()); tr.free()
 
 

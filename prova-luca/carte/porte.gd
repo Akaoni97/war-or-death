@@ -16,6 +16,7 @@ const PESO := {Stato.ACCOSTATA: 3, Stato.CHIAVE: 7}   # quanti passi in piu vale
 # --- DeathMatch: una parte dei varchi da una casella, uguale per le due squadre. Nessuna a chiave.
 const MAPPE := ["Uffici", "Ospedale", "Supermercato"]
 const CI_SONO := 60            # percento dei varchi che ha una porta
+const ALMENO := 2             # porte in tavola, sempre: con pochi varchi il caso potrebbe non metterne nessuna
 const ACCOSTATE := 25          # percento di queste, chiuse ma non a chiave: le altre sono aperte
 ## Pesi di legno, oblo e vetro.
 const TIPI := {"Uffici": [35, 15, 50], "Ospedale": [15, 70, 15], "Supermercato": [40, 35, 25]}
@@ -66,12 +67,15 @@ static func varchi(m: Mappa, t: TavolaCarte) -> Array:
 ## Mette le porte di questa partita. La mappa girata di 180 gradi ha le stesse: stessa porta, stesso stato.
 static func sorteggia(m: Mappa, t: TavolaCarte, sd: Variant) -> void:
 	if m.nome not in MAPPE: return
-	var r := dado(sd); var fatte := {}
+	var r := dado(sd); var fatte := {}; var fuori: Array = []
 	for d: Array in varchi(m, t):
 		if fatte.has(t._edge(d[0], d[1])): continue
 		var s: Array = d.map(func(c: Vector2i) -> Vector2i: return m.dimensione - Vector2i.ONE - c); fatte[t._edge(d[0], d[1])] = true; fatte[t._edge(s[0], s[1])] = true
 		var c_e := r.randi_range(1, 100) <= CI_SONO; var stato := Stato.ACCOSTATA if r.randi_range(1, 100) <= ACCOSTATE else Stato.APERTA; var tipo := _tipo(r, TIPI[m.nome])
 		if c_e: t.metti_porta(d[0], d[1], tipo, stato); t.metti_porta(s[0], s[1], tipo, stato)
+		else: fuori.append([d, s, tipo, stato])
+	while t.porte.size() < ALMENO and not fuori.is_empty():
+		var p: Array = fuori.pop_at(r.randi_range(0, fuori.size() - 1)); for d: Array in p.slice(0, 2): t.metti_porta(d[0], d[1], p[2], p[3])
 	# tra le due partenze c'e sempre una strada senza maniglie
 	if not Cpu.distances(t, [m.partenze[0][0]] as Array[Vector2i]).has(m.partenze[1][0]): for p in t.porte.values(): t.apri_porta(p.a, p.b, Stato.APERTA)
 
