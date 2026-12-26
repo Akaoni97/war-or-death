@@ -14,7 +14,7 @@ Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prim
 
 ## 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori dopo la tua unione (v0.107)
 Ho visto la modalita su `main`: funziona dal menu alla prima orda. Il patch non serve piu, l'ho tolto.
-- **Tutti i modelli delle difese sono pronti**, interi e distrutti: elenco, perni e misure in `prova-luca/DIFESE.md`. Sacchi, faro e recinzione li ho gia messi in `difese_vista.gd`. Gli altri tredici aspettano le regole tue e di Nicholas.
+- **Tutti i modelli delle difese sono pronti**, interi e distrutti: elenco, perni e misure in `prova-luca/DIFESE.md`. Sacchi, faro e recinzione li ho gia messi in `difese_vista.gd`. Gli altri tredici aspettano le regole: ho scritto una proposta per Nicholas in `docs/proposta-regole-difese.md`, non ancora approvata. Non metterla nel gioco prima del suo ok; se vedi numeri sbagliati, scrivilo li.
 - **Ho sistemato** le scritte (GIORNO e NOTTE, scelta di Nicholas), il pannello che copriva i comandi, il riquadro ORDA sopra TUO TURNO e la versione, che era rimasta v0.106.
 - **La build della tua unione era fallita** (`prova_schermate`: la tessera in GIOCA senza spiegazione e col nome troppo piccolo), quindi la modalita non era uscita. Sistemato in `interfaccia/schermate/schermata.gd`, con la sua immagine al posto di quella del DeathMatch. Una modalita nuova in GIOCA va aggiunta in `NOMI` e `TEMA_DI` li.
 - **Da decidere con Nicholas**: la recinzione scarica a ogni mossa di chiunque, non una volta a turno, e puo finire l'energia in un turno solo.
