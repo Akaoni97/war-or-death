@@ -56,7 +56,7 @@ Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata,
 | Cassa | casse di legno, scaffali, carrelli, scrivanie, casse del negozio | un po' di tutto, uguale per tutti: `Zombie.MISTO` |
 
 - **DeathMatch**: infermeria Kit medico, uno su quattro chirurgico; vestiario anche casco e scarponi; armeria e rifornimenti anche le carte da tiro; il 35% delle carte trovate nelle casse miste è roba sparsa (antidolorifici, razione, bibita, nastro, casco).
-- Le immagini delle carte nuove sono provvisorie (`strumenti/carte_stilizzate.py`): quelle vere le fa Nicholas.
+- Le immagini vere ci sono dalla v0.137 (`strumenti/carte_arte2.py`, stesse luci e materiali di `carte_arte.py`), anche per il Colpo speciale.
 - File: `carte/battaglia_potenziata.gd` (regole), `carte/potenziamenti.gd` (il computer), `carte/bottino.gd` (cosa c'è dove), `carte/icone_bottino.gd` e `carte/punti.gd` (simboli). Mappa zombie con un posto nuovo: una voce in `Bottino.GENERI`.
 
 ## Punti strategici (v0.89, in prova)
@@ -365,7 +365,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 | Fuoco incrociato | due compagni sparano allo stesso nemico da lati opposti nello stesso turno: il secondo ignora la copertura, nella mira e nel danno. Vale anche se il primo ha mancato |
 | Sangue | un tiro che toglie 2 vite o più apre una ferita nel 25% dei casi: -1 vita a inizio turno per 3 turni, anche con lo scudo. La chiudono la benda (B, 1 azione), un kit o un dardo. La prima volta il gioco lo spiega |
 | Barili | si colpiscono con la mira dell'arma: 2 danni in 3x3, poi spariscono. Li fanno saltare anche le granate e gli altri barili |
-| Rumore | chi si muove 2 volte nello stesso turno (3 per Cecchino, Esploratore e Ombra: `carte/passo.gd`, v0.137) si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |
+| Rumore | chi si muove 2 volte nello stesso turno (3 per Cecchino, Esploratore e Ombra: `carte/passo.gd`, v0.138) si sente entro 6 caselle: il nemico vede dove si è fermato, segnato con "?" |
 | Arma speciale | una sola, al centro, dal round 3, annunciata a tutti. Si prende passandoci sopra. 3 colpi da 3 danni, 2 in copertura, 1 contro il giubbotto. Se la tua arma ha mira o gittata migliori valgono quelle, il danno è sempre questo (v0.106: con la Talpa arrivava a 4). Se chi la porta cade, resta a terra con i colpi rimasti |
 
 **Medico**
@@ -432,7 +432,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
   - **scaffale dei farmaci**, uno per meta mappa, croce verde. Mai vuoto. Dalla v0.135 cosa c'e in ogni posto sta nella tabella dei simboli, in cima
   - **equipaggiamento**: pistola, due armi trovate, un ferro. L'arma trovata non va in mano da sola: **cambiarla costa 1 azione**, col clic sul riquadro ARMI o con N. Scarica, si torna alla pistola gratis. A posti pieni la nuova prende il posto della piu debole che non si ha in mano, e ne tiene i colpi
 - **Onda d'urto (v0.95, richiesta di Luca):** regole e numeri del DeathMatch (`carte/urto.gd`) per granate, super mossa GRANATA e barili, sui morti e sui nostri. Bestione, Macellaio e Vedova non si spostano, e chi ci sbatte contro fa 1 danno a tutti e due. Il cane robot conta come uno in mezzo. Chi atterra su trappole, fuoco o acido li prende, sull'uscita e salvo; le guardie non sparano a chi vola. Il Carrellista spostato si rifà la corsia dalla casella nuova, il Finto morto ucciso dalla botta non finge. Lo scoppio del Gonfio non spinge. Regole in `carte/battaglia_scossa.gd`, scena in `partita/partita_scossa.gd`.
-- **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5 (Cecchino, Esploratore e Ombra dalla terza mossa, v0.137). I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
+- **Rumore:** uno sparo si sente a 9 caselle, uno scoppio a 14, chi si muove due volte a 5 (Cecchino, Esploratore e Ombra dalla terza mossa, v0.138). I morti vanno verso l'ultimo rumore. La barra e di 10: piena, a fine turno arriva l'**orda**, 5 vaganti e 2 corridori.
 - **Morso:** apre una ferita che sanguina, -1 vita a turno, e non smette da sola, salvo che una protezione lo pari. BENDA (B) su di se o sul compagno accanto, un kit o un dardo del Medico. Si parte con 1 benda, il Medico con 3; al massimo 3 a testa, il Medico 5 (v0.129).
 - **Ferite (v0.69):** testa: mira -20. Braccia: mira -25 e 1 danno in meno da vicino. Busto: 2 caselle in meno al secondo movimento del turno. Gambe: 1 casella in meno, 2 se rotte, e con la gamba rotta non si scavalca. Il **taglio** guarisce con una benda. Il **morso** fasciato resta sporco: senza disinfettante dopo 4 turni viene la febbre, un'azione in meno. La **frattura** la fa il corridore che travolge (40%) e vuole una stecca. Il Medico che fascia un morso lo disinfetta; il kit guarisce tutto.
 - **Finestre (v0.69):** 14. Coprono come un muretto e ci si vede attraverso. ROMPI (X, 1 azione, rumore a 7 caselle, +1 alla barra), PULISCI (X, 1 azione, muto), SCAVALCA (Z, 1 azione). Con le schegge ci si taglia le braccia 75 volte su 100, coi guanti mai. Un colpo che ci passa le rompe. Da rotte ci entrano e ci mordono i morti; una barricata le chiude.

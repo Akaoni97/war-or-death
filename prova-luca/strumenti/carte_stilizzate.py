@@ -1,4 +1,5 @@
-"""Le immagini provvisorie delle carte di BattagliaPotenziata: un disegno semplice su fondo scuro, finche Nicholas non fa le sue.
+"""SUPERATO dalla v0.137: le immagini vere escono da carte_arte2.py. Non lanciarlo su carte/immagini, le coprirebbe.
+Le immagini provvisorie delle carte di BattagliaPotenziata: un disegno semplice su fondo scuro, finche Nicholas non fa le sue.
 Uso: python carte_stilizzate.py CARTELLA_USCITA   (carte/immagini)"""
 import sys
 import numpy as np

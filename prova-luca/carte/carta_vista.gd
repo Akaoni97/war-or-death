@@ -29,7 +29,7 @@ const ASPETTO := {
 	Carte.Id.PIASTRA: ["piastra", Tipo.DIFESA], Carte.Id.GIUBBOTTO: ["giubbotto", Tipo.DIFESA], Carte.Id.KIT: ["kit", Tipo.CURA],
 	Carte.Id.CLAYMORE: ["claymore", Tipo.ATTACCO], Carte.Id.FILO: ["filo", Tipo.ATTACCO], Carte.Id.MOLOTOV: ["molotov", Tipo.ATTACCO], Carte.Id.BARRICATA: ["barricata", Tipo.DIFESA], Carte.Id.COLPO: ["colpo", Tipo.ATTACCO],
 	Carte.Id.TORRETTA: ["torretta", Tipo.ATTACCO], Carte.Id.ADRENALINA: ["adrenalina", Tipo.TATTICA],
-	# immagini provvisorie, da strumenti/carte_stilizzate.py: quelle vere le fa Nicholas
+	# immagini da strumenti/carte_arte2.py
 	Carte.Id.MIRA_FINE: ["mira_fine", Tipo.ATTACCO], Carte.Id.COLPO_FORTE: ["colpo_forte", Tipo.ATTACCO], Carte.Id.CANNA_LUNGA: ["canna_lunga", Tipo.ATTACCO], Carte.Id.SILENZIATORE: ["silenziatore", Tipo.TATTICA],
 	Carte.Id.PASTIGLIE: ["pastiglie", Tipo.CURA], Carte.Id.CHIRURGICO: ["chirurgico", Tipo.CURA], Carte.Id.RAZIONE: ["razione", Tipo.CURA], Carte.Id.BIBITA: ["bibita", Tipo.TATTICA],
 	Carte.Id.ELMETTO: ["elmetto", Tipo.DIFESA], Carte.Id.SCARPONI: ["scarponi", Tipo.TATTICA], Carte.Id.NASTRO: ["nastro", Tipo.DIFESA],

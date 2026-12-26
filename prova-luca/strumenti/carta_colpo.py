@@ -1,4 +1,5 @@
-"""L'immagine della carta COLPO SPECIALE: tre colpi da quaranta stilizzati su fondo scuro. Provvisoria, finche Nicholas non ne fa una sua.
+"""SUPERATO dalla v0.137: l'immagine vera esce da carte_arte2.py.
+L'immagine della carta COLPO SPECIALE: tre colpi da quaranta stilizzati su fondo scuro. Provvisoria, finche Nicholas non ne fa una sua.
 Uso: python carta_colpo.py FILE_USCITA"""
 import sys
 import numpy as np

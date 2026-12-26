@@ -30,12 +30,18 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: nuova `tests/prova_eredita.gd`; due copie online fino al passaggio, stesso stato anche per chi rientra; una schermata. Non provato: internet vero.
 - **Note**: protocollo online 32. Voce 57 di `SOSPESI.md`.
 
-### 2026-12-26 23:10 - Rifornimenti visibili e passi silenziosi (v0.137)
+### 2026-12-26 23:10 - Rifornimenti visibili e passi silenziosi (v0.138)
 - **Chi**: Claude, per Luca (segnalazione e idea sue).
 - **Cosa**: le casse dei rifornimenti cadevano sempre fino a quota zero, quindi sulle mappe a piani finivano sotto il pavimento: ora si fermano al loro piano, negli zombie e nel DeathMatch. Cecchino, Esploratore e Ombra fanno due mosse in silenzio nello stesso turno, gli altri una come prima.
 - **File**: nuovo `carte/passo.gd`; agganci in `carte/battaglia_tattica.gd`, `partita/partita_carte.gd`, `partita_ondate.gd`, `partita_tattica.gd`, `effetti/gadget_vista.gd` (stesso difetto della torretta che si smonta), `operatori/libreria.gd`, menu e inglese.
 - **Test**: nuova `tests/prova_passo.gd` (falliva sulle casse prima della correzione), schermate del Presidio e della squadra guardate. Non provato: una partita online vera.
 - **Note**: protocollo online 31. Voce 56 di `SOSPESI.md`.
+
+### 2026-12-26 23:24 - Le immagini vere delle carte nuove (v0.137)
+- **Chi**: Claude, per Nicholas ("fai le immagini").
+- **Cosa**: le undici carte della v0.135 e il Colpo speciale avevano disegni provvisori. Ora sono modelli 3D resi con Blender, con luci, fondo e materiali delle altre carte. Stessi nomi di file, stesso formato. Nessun asset esterno e nessuna marca vera.
+- **File**: nuovo `strumenti/carte_arte2.py`; `carte/immagini/*.jpg` (dodici). `carte_stilizzate.py` e `carta_colpo.py` restano ma sono superati.
+- **Provato**: tutte le prove, online comprese; le dodici carte guardate nel gioco accanto a quelle vecchie.
 
 ### 2026-12-26 22:40 - Amici e lobby online (v0.136)
 - **Chi**: Claude, per Nicholas ("lista amici, aggiungi amici e lobby di gioco, senò ogni volta bisogna invitare").
