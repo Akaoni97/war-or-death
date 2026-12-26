@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 16:20 - HUD nuovo, uno per modalita (v0.116)
+### 2026-12-26 15:45 - HUD nuovo, uno per modalita (v0.116)
 - **Chi**: Nicholas + Claude
 - **Richiesta**: "Ti lascio in mano l'HUD", un aspetto per modalita. Nicholas ha scelto dai disegni: per Difendi il quadro elettrico (niente legno), e ha dato l'ok ai sei caratteri nuovi.
 - **Cosa**: stato in alto, squadra in basso a sinistra, armi e azioni in mezzo, carte e fine turno a destra; striscioni per turno, orda, porta e generatore; di giorno in Difendi un vassoio con le difese aperte. In due il nome sta sopra ogni soldato. Regole, tasti e carte sono quelli di prima. L'elenco dei tasti adesso sta nella PAUSA; negli Zombie zaino e ferite partono chiusi (I).
