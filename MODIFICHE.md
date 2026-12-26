@@ -23,12 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 - Comandi della visuale (v0.100)
+### 2026-12-26 - Comandi della visuale (v0.101)
 - **Chi**: Nicholas + Codex
 - **Branch**: codex/trascina-tavolo
 - **Cosa cambia**: il sinistro trascina il tavolo dopo 6 pixel. Il destro ruota come prima. La rotella segue il puntatore e arriva a distanza 3,5. Doppio clic entro 0,30 s su un compagno visibile per centrarlo. Il clic singolo su un compagno attende questo intervallo.
 - **File**: prova-luca/partita/camera.gd, carte/carte.gd (solo versione), VERSIONI.md.
-- **Prove**: 21 controlli locali su Godot 4.8. Verificati i comandi in DeathMatch, cooperativa, Zombie e scena base con input simulato, saltando il sorteggio e chiudendo le regole. Da provare online fra due PC.
+- **Prove**: 21 controlli locali su Godot 4.8. Verificati i comandi in DeathMatch, cooperativa, Zombie e scena base con input simulato, saltando il sorteggio e chiudendo le regole. Verificati anche la cura singola e il doppio clic senza spesa di dardi. Da provare online fra due PC.
+
+### 2026-12-26 01:20 - Incursione giocabile contro il computer (v0.100)
+- **Chi**: Luca (richiesta e regole) + Claude
+- **PR/commit**: branch `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: da GIOCA, Incursione si gioca. Quattro contro quattro in due stanze di cemento divise da una porta, al meglio di tre manche, cambiando stanza ogni volta. La porta si apre piano, a calci o con una granata. Tra una manche e l'altra un cartello dice chi l'ha presa e perche. La squadra da quattro si ricorda a parte. Regole e numeri in `prova-luca/INCURSIONE.md`
+- **File/aree**: nuovi `carte/{incursione,battaglia_incursione,cpu_incursione}.gd`, `mappe/{mappa_incursione.gd,incursione.gdshader}`, `partita/partita_incursione.*`, `effetti/porta_vista.gd`, `interfaccia/cartello_manche.gd`, `tests/prova_incursione*.gd`. Agganci in `interfaccia/{menu,selezione_squadra,riepilogo}.gd`, `operatori/libreria.gd`, `audio/musica.gd`
+- **Test**: tutta la suite; circa 470 manche simulate tra computer uguali: la stanza non conta, chi comincia vince tra il 49 e il 57%
+- **Da provare**: se la porta e una scelta vera o si finisce sempre con la granata; se 12 round bastano; se il computer si fa sorprendere troppo
+- **Note/rischi**: solo contro il computer, online dopo. Suona la canzone della mappa scelta nel menu.
 
 ### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
 - **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude

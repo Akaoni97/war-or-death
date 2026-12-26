@@ -28,6 +28,9 @@ var info := Label.new()
 var fps := Label.new()
 var end_btn := Button.new()
 var help := Control.new()
+var avviso_fine := Control.new()   # scritta centrale MOSSE FINITE in dissolvenza, non blocca i click
+var _avviso_t := -1.0              # secondi da quando e apparsa; -1 = spenta
+var _era_finito := false           # per farla apparire una volta sola, quando le mosse finiscono
 var round_max := Battle.MAX_ROUNDS
 var modo := "DeathMatch"       # nome della modalita, come si legge a schermo
 var _sopra := -1               # riquadro operatore sotto il mouse
@@ -708,14 +711,18 @@ func _ecg_flatline() -> void:
 	_ecg_beep.play()
 
 func _process(_dt: float) -> void:
-	_ora += _dt; _respirano(_dt); _ecg_aggiorna(_dt)
+	_ora += _dt; _respirano(_dt); _ecg_aggiorna(_dt); _avviso_aggiorna(_dt)
 	# Barra turno e placche a 11 fotogrammi al secondo; l'ECG sopra va a ogni fotogramma.
 	_hud_t += _dt
 	if _hud_t >= 0.09 and battle != null and not cover.visible:
 		_hud_t = 0.0; title.queue_redraw()
 		for c in cards: c.queue_redraw()
-	var vw := get_viewport().get_visible_rect().size.x; var tw := clampf(vw - 620.0, 440.0, 840.0)
-	if absf(title.size.x - tw) > 1.0: title.offset_left = -tw / 2; title.offset_right = tw / 2; title.offset_bottom = 76.0 * tw / 840.0
+	var vw := get_viewport().get_visible_rect().size.x; var tw := clampf(vw - 620.0, 440.0, 940.0)
+	if absf(title.size.x - tw) > 1.0: title.offset_left = -tw / 2; title.offset_right = tw / 2; title.offset_bottom = 94.0 * tw / 940.0
+	# La barra allarme sta sotto la barra turno: dentro copriva la prima placca della coda ordini.
+	var barra_allarme: Variant = get("barra")
+	if barra_allarme is Control and barra_allarme.offset_top < title.offset_bottom + 2.0:
+		barra_allarme.offset_left = -194.0; barra_allarme.offset_right = 194.0; barra_allarme.offset_top = title.offset_bottom + 2.0; barra_allarme.offset_bottom = title.offset_bottom + 20.0
 	if not end_btn.disabled and _finito(): end_btn.queue_redraw()   # pulsa
 	info.size.x = 0   # largo quanto il testo
 	fps.text = "%d FPS" % Engine.get_frames_per_second()
@@ -761,11 +768,12 @@ func _build_ui() -> void:
 	_place(_online_avviso, 0.5, 0, Rect2(-500, 92, 1000, 42))
 	if _online_avviso.get_parent() == null: ui.add_child(_online_avviso)
 	over.set_anchors_preset(Control.PRESET_FULL_RECT); over.mouse_filter = Control.MOUSE_FILTER_IGNORE; over.draw.connect(_draw_over); ui.add_child(over)
-	_place(title, 0.5, 0, Rect2(-420, 0, 840, 76)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
+	_place(title, 0.5, 0, Rect2(-470, 0, 940, 94)); title.mouse_filter = Control.MOUSE_FILTER_IGNORE; title.draw.connect(_draw_title)
 	# il suggerimento sta sopra i riquadri degli operatori
-	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Stile.FONDO, Color(0.42, 0.45, 0.48, 0.55), 1); s.border_width_left = 4; s.border_color = Stile.ORO; s.border_width_top = 0; s.border_width_right = 0; s.border_width_bottom = 0; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
-	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.GRIGIO)
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; info.add_theme_font_size_override("font_size", 19); info.add_theme_color_override("font_color", Stile.CHIARO); var s := Stile.scatola(Color(0.055, 0.065, 0.045, 0.96), Color(Stile.OTTONE, 0.65), 3); s.border_width_left = 5; s.border_color = Stile.AMBRA; info.add_theme_stylebox_override("normal", s); _place(info, 0, 1, Rect2(18, -256, 60, 40))
+	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.KAKI); fps.add_theme_stylebox_override("normal", Stile.scatola(Color(0.05, 0.06, 0.04, 0.88), Color(Stile.OTTONE, 0.5), 2))
 	_place(help, 0, 0, Rect2(16, 44, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
+	avviso_fine.mouse_filter = Control.MOUSE_FILTER_IGNORE; avviso_fine.visible = false; avviso_fine.draw.connect(_draw_avviso_fine); _place(avviso_fine, 0.5, 0.42, Rect2(-330, -52, 660, 104))
 	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for i in Battle.IN_SQUADRA:
@@ -781,6 +789,35 @@ func _build_ui() -> void:
 
 ## Il giocatore non ha piu azioni da spendere.
 func _finito() -> bool: return battle != null and _my_turn() and battle.living(viewer).all(func(u: Unit) -> bool: return u.ap <= 0)
+
+## Azioni rimaste a tutta la squadra di chi guarda: si leggono sul pulsante di fine turno.
+func _mosse_rimaste() -> int:
+	if battle == null or battle.current_team != viewer: return 0
+	var n := 0
+	for u in battle.living(viewer): n += maxi(u.ap, 0)
+	return n
+
+## Mosse finite: scritta centrale una volta sola, in dissolvenza, senza bloccare niente.
+## Il pulsante resta acceso e pulsante finche il turno non si chiude davvero.
+func _avviso_aggiorna(dt: float) -> void:
+	var finito := _finito() and not cover.visible and not battle.is_over
+	if finito and not _era_finito: _avviso_t = 0.0
+	_era_finito = finito
+	if not finito: _avviso_t = -1.0; avviso_fine.visible = false; return
+	if _avviso_t >= 0.0:
+		_avviso_t += dt
+		avviso_fine.visible = _avviso_t < 2.6
+		if avviso_fine.visible: avviso_fine.queue_redraw()
+
+func _draw_avviso_fine() -> void:
+	if _avviso_t < 0.0: return
+	var a := clampf(minf(_avviso_t / 0.28, (2.6 - _avviso_t) / 0.7), 0.0, 1.0)
+	if a <= 0.01: return
+	var r := Rect2(Vector2.ZERO, avviso_fine.size)
+	Stile.bagliore(avviso_fine, r.grow(-6), Stile.AMBRA, 0.35 * a)
+	Stile.fascia(avviso_fine, r, Color(Stile.AMBRA, a), 30.0, Color(0.075, 0.065, 0.035, 0.94 * a), false)
+	Stile.centro(avviso_fine, Stile.TITOLI, "MOSSE FINITE — %s" % _testo_fine()[0], Vector2(r.size.x / 2, 48), 40, Color(Stile.CHIARO, a))
+	Stile.centro(avviso_fine, Stile.PIANO, "premi SPAZIO o il pulsante ambra in basso a destra", Vector2(r.size.x / 2, 78), 17, Color(Stile.AMBRA, a), 3)
 
 ## Scritte che una modalita puo cambiare: [grande, piccola] nella barra del turno e nel pulsante in basso.
 func _testo_turno() -> Array: return ["TURNO " + TEAM[battle.current_team], modo]
@@ -810,63 +847,113 @@ func _dati_turno() -> Dictionary:
 ## Barra radio in alto: TURNO, TOCCA A, grande numero d'ordine, coda operatori 1-5.
 func _draw_title() -> void:
 	if battle == null: return
-	var d := _dati_turno(); var k := title.size.x / 840.0
+	var d := _dati_turno(); var k := title.size.x / 940.0
 	title.draw_set_transform(Vector2.ZERO, 0, Vector2(k, k))
 	var c: Color = Stile.AMBRA if d.mio else Stile.POCA
-	Stile.fascia(title, Rect2(0, -2, 840, 78), c, 26.0, Color(0.07, 0.08, 0.06, 0.96))
-	for x in [110.0, 228.0, 472.0, 574.0]: title.draw_line(Vector2(x, 10), Vector2(x, 66), Color(1, 1, 1, 0.14), 1.0)
-	# radio: frequenza e tacche di segnale
-	Stile.scrivi(title, Stile.PIANO, "RADIO", Vector2(24, 26), 15, Stile.KAKI, 3)
-	Stile.scrivi(title, Stile.PIANO, "FREQ 87.6", Vector2(24, 46), 15, Stile.CHIARO, 3)
-	for i in 5: title.draw_rect(Rect2(24 + i * 11, 62 - i * 3, 7, 4 + i * 3), c if i < 4 else Color(1, 1, 1, 0.25))
+	Stile.fascia(title, Rect2(0, -2, 940, 96), c, 26.0, Color(0.07, 0.08, 0.06, 0.96), false)
+	for x in [110.0, 228.0, 472.0, 574.0]:
+		title.draw_line(Vector2(x, 10), Vector2(x, 84), Color(1, 1, 1, 0.14), 1.0)
+		title.draw_line(Vector2(x + 2, 10), Vector2(x + 2, 84), Color(0, 0, 0, 0.45), 1.0)
+		Stile.rivetto(title, Vector2(x, 12), 2.6, Color.WHITE, x * 0.01)
+		Stile.rivetto(title, Vector2(x, 82), 2.4, Color.WHITE, x * 0.017)
+	# radio: frequenza e tacche di segnale, con LED e ventole ai bordi della sezione
+	Stile.scrivi(title, Stile.PIANO, "RADIO", Vector2(24, 28), 15, Stile.KAKI, 3)
+	Stile.scrivi(title, Stile.PIANO, "FREQ 87.6", Vector2(24, 50), 15, Stile.CHIARO, 3)
+	for i in 5: title.draw_rect(Rect2(24 + i * 11, 76 - i * 3, 7, 4 + i * 3), c if i < 4 else Color(1, 1, 1, 0.25))
+	title.draw_circle(Vector2(96, 24), 4.5, Color(c, 0.25), true, -1, true); title.draw_circle(Vector2(96, 24), 2.4, c, true, -1, true)
+	Stile.ventole(title, Vector2(82, 58), 3, 6.0, 13.0, Stile.KAKI)
 	# numero del turno
-	Stile.scrivi(title, Stile.PIANO, "TURNO", Vector2(126, 26), 16, Stile.KAKI, 3)
-	Stile.scrivi(title, Stile.TITOLI, str(d.round), Vector2(126, 64), 42, Stile.CHIARO)
-	Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 42) + 6, 62), 17, Stile.GRIGIO, 3)
+	Stile.scrivi(title, Stile.PIANO, "TURNO", Vector2(126, 28), 16, Stile.KAKI, 3)
+	Stile.scrivi(title, Stile.TITOLI, str(d.round), Vector2(126, 72), 44, Stile.CHIARO)
+	Stile.scrivi(title, Stile.PIANO, "/ %d" % round_max, Vector2(126 + Stile.largo(Stile.TITOLI, str(d.round), 44) + 6, 70), 17, Stile.GRIGIO, 3)
+	for i in 6: title.draw_line(Vector2(190 + i * 6, 24), Vector2(190 + i * 6, 30), Color(Stile.KAKI, 0.45), 1.4, true)
 	# a chi tocca
 	if d.mio:
-		Stile.scrivi(title, Stile.PIANO, "TUO TURNO", Vector2(244, 26), 16, Stile.KAKI, 3)
+		Stile.scrivi(title, Stile.PIANO, "TUO TURNO", Vector2(244, 28), 16, Stile.KAKI, 3)
 		var chi: String = d.chi if d.chi != "" else "SCEGLI UN OPERATORE"; var corpo := 32
 		while Stile.largo(Stile.TITOLI, chi, corpo) > 216: corpo -= 1
-		Stile.scrivi(title, Stile.TITOLI, chi, Vector2(244, 58), corpo, Stile.AMBRA)
+		Stile.scrivi(title, Stile.TITOLI, chi, Vector2(244, 60), corpo, Stile.AMBRA)
 	else:
-		Stile.scrivi(title, Stile.PIANO, "ATTENZIONE", Vector2(244, 26), 16, Stile.KAKI, 3)
-		Stile.scrivi(title, Stile.TITOLI, "TURNO NEMICO", Vector2(244, 58), 30, Stile.POCA)
-	# grande numero d'ordine dell'operatore corrente
-	var centro := Vector2(523, 38)
-	title.draw_circle(centro, 34, Color(0.10, 0.11, 0.07, 0.98)); title.draw_arc(centro, 34, 0, TAU, 40, c, 3.0, true)
-	title.draw_arc(centro, 28, 0, TAU, 36, Color(c, 0.35), 1.5, true)
-	Stile.centro(title, Stile.TITOLI, str(d.corrente + 1) if d.corrente >= 0 else "!", centro + Vector2(0, 15), 44, c)
-	# coda 1-5: corrente ambra, fatti spenti, prossimi chiari, morti barrati
-	var testata: String = "CODA ORDINI · " + d.sotto.to_upper(); var tc := 13
-	while Stile.largo(Stile.PIANO, testata, tc) > 238 and tc > 9: tc -= 1
+		Stile.scrivi(title, Stile.PIANO, "ATTENZIONE", Vector2(244, 28), 16, Stile.KAKI, 3)
+		Stile.scrivi(title, Stile.TITOLI, "TURNO NEMICO", Vector2(244, 60), 30, Stile.POCA)
+	for i in 8: title.draw_rect(Rect2(246 + i * 24, 86, 15, 4), Color(c, 0.55 if i % 2 == 0 else 0.22))
+	# grande numero d'ordine dell'operatore corrente: anello hardware con tacche
+	var centro := Vector2(523, 47)
+	title.draw_circle(centro + Vector2(0, 2), 37, Color(0, 0, 0, 0.55), true, -1, true)
+	title.draw_circle(centro, 36, Color(0.10, 0.11, 0.07, 0.98)); title.draw_arc(centro, 36, 0, TAU, 44, c, 3.2, true)
+	title.draw_arc(centro, 29, 0, TAU, 40, Color(c, 0.38), 1.5, true)
+	for i in 12:
+		var a := TAU * i / 12.0
+		title.draw_line(centro + Vector2.RIGHT.rotated(a) * 31, centro + Vector2.RIGHT.rotated(a) * 34, Color(Stile.KAKI, 0.65), 1.6, true)
+	Stile.centro(title, Stile.TITOLI, str(d.corrente + 1) if d.corrente >= 0 else "!", centro + Vector2(0, 16), 46, c)
+	# Coda ordini 1-5 (Nicholas 26/12): ogni operatore ha la sua placca spaziata,
+	# icona sopra e numero sotto in pillola separata. Niente scritte sopra i simboli,
+	# niente numeri tagliati dal bordo: la placca finisce sopra la riga di colore.
+	var testata: String = "CODA ORDINI · " + d.sotto.to_upper(); var tc := 14
+	while Stile.largo(Stile.PIANO, testata, tc) > 330 and tc > 10: tc -= 1
 	Stile.scrivi(title, Stile.PIANO, testata, Vector2(590, 20), tc, Stile.KAKI, 3)
 	for i in d.coda.size():
-		var q: Dictionary = d.coda[i]; var p := Vector2(612 + i * 48, 42)
+		var q: Dictionary = d.coda[i]
+		var cella := Rect2(588 + i * 68, 26, 60, 60)
 		var col := Stile.CHIARO
-		if q.stato == "corrente":
-			title.draw_circle(p, 21, Color(Stile.AMBRA, 0.22)); title.draw_arc(p, 21, 0, TAU, 32, Stile.AMBRA, 2.5, true); col = Stile.AMBRA
-		elif q.stato == "fatto": col = Color(0.42, 0.44, 0.42)
-		elif q.stato == "morto": col = Color(0.50, 0.30, 0.28)
-		else: title.draw_arc(p, 21, 0, TAU, 32, Color(Stile.KAKI, 0.45), 1.5, true)
-		Stile.simbolo_ruolo(title, q.ruolo, p + Vector2(0, -3), 10, col)
-		Stile.centro(title, Stile.TITOLI, str(q.numero), p + Vector2(0, 19), 15, col, 3)
-		if q.stato == "morto": title.draw_line(p - Vector2(15, 15), p + Vector2(15, 15), Stile.POCA, 3.0, true)
-		if q.stato == "fatto": Stile.centro(title, Stile.PIANO, "✓", p + Vector2(14, -12), 15, Color(0.55, 0.75, 0.55), 3)
+		var bordo_c := Color(Stile.KAKI, 0.50)
+		var fondo_c := Color(0.045, 0.055, 0.045, 0.92)
+		if q.stato == "corrente": col = Stile.AMBRA; bordo_c = Stile.AMBRA; fondo_c = Color(0.16, 0.11, 0.045, 0.97)
+		elif q.stato == "fatto": col = Color(0.52, 0.55, 0.52); bordo_c = Color(0.42, 0.45, 0.42, 0.7)
+		elif q.stato == "morto": col = Color(0.62, 0.36, 0.32); bordo_c = Color(Stile.POCA, 0.65); fondo_c = Color(0.10, 0.045, 0.04, 0.94)
+		if q.stato == "corrente": Stile.bagliore(title, cella, Stile.AMBRA, 0.28)
+		title.draw_polygon(PackedVector2Array([cella.position, Vector2(cella.end.x, cella.position.y), cella.end, Vector2(cella.position.x, cella.end.y)]), PackedColorArray([fondo_c.lightened(0.18), fondo_c.lightened(0.08), fondo_c.darkened(0.25), fondo_c.darkened(0.35)]))
+		title.draw_rect(cella, bordo_c, false, 2.2 if q.stato == "corrente" else 1.4)
+		title.draw_rect(cella.grow(-3), Color(1, 1, 1, 0.09), false, 1.0)
+		Stile.rivetto(title, cella.position + Vector2(7, 7), 2.3, Color.WHITE, i * 0.7)
+		Stile.rivetto(title, Vector2(cella.end.x - 7, cella.position.y + 7), 2.3, Color.WHITE, i * 1.1 + 2.0)
+		# icona nella meta alta, da sola
+		Stile.simbolo_ruolo(title, q.ruolo, Vector2(cella.get_center().x, cella.position.y + 21), 11, col)
+		# numero nella pillola bassa, separato dall'icona e dentro la placca
+		var pillola := Rect2(cella.get_center().x - 15, cella.end.y - 23, 30, 18)
+		title.draw_rect(pillola, Color(0, 0, 0, 0.68)); title.draw_rect(pillola, Color(bordo_c, 0.85), false, 1.2)
+		Stile.centro(title, Stile.TITOLI, str(q.numero), Vector2(pillola.get_center().x, pillola.end.y - 4), 16, col, 2)
+		if q.stato == "morto": title.draw_line(cella.position + Vector2(10, 8), Vector2(cella.end.x - 10, cella.position.y + 34), Stile.POCA, 3.0, true)
+		if q.stato == "fatto":
+			title.draw_circle(Vector2(cella.end.x - 9, cella.position.y + 15), 8, Color(0.10, 0.16, 0.10, 0.95), true, -1, true)
+			title.draw_arc(Vector2(cella.end.x - 9, cella.position.y + 15), 8, 0, TAU, 20, Color(0.55, 0.80, 0.55), 1.4, true)
+			Stile.centro(title, Stile.PIANO, "✓", Vector2(cella.end.x - 9, cella.position.y + 20), 13, Color(0.65, 0.90, 0.65), 2)
 	title.draw_set_transform(Vector2.ZERO)
 
-
 func _draw_help() -> void:
-	var y := 0.0
-	for r in [["CLICK", "scegli, muovi, spara"], ["1-%d" % Battle.IN_SQUADRA, "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
-		var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(0, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(0, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
-		help.draw_string(Stile.PIANO, Vector2(6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4); y += 21
+	Stile.fascia(help, Rect2(0, 0, 118, 20), Stile.AMBRA, 8.0, Color(0.07, 0.075, 0.05, 0.94), false)
+	Stile.centro(help, Stile.TITOLI, "CONTROLLI", Vector2(59, 15), 12, Stile.CHIARO, 3)
+	var y := 24.0
+	for r in [["CLICK", "scegli, muovi, spara"], ["1-%d" % cards.filter(func(c: Control) -> bool: return c.visible).size(), "operatore"], ["SPAZIO", _testo_fine()[0].to_lower()], ["WASD", "sposta la vista"], ["Q  E", "ruota"], ["ROTELLA", "zoom"], ["ESC", "menu"]]:
+		var w := Stile.largo(Stile.PIANO, r[0], 11) + 14
+		help.draw_polygon(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17)]), PackedColorArray([Color(0.10, 0.11, 0.08, 0.92), Color(0.08, 0.09, 0.07, 0.92), Color(0.04, 0.045, 0.035, 0.92), Color(0.05, 0.055, 0.04, 0.92)]))
+		help.draw_polyline(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17), Vector2(0, y)]), Color(Stile.OTTONE, 0.55), 1.0, true)
+		help.draw_circle(Vector2(6, y + 8.5), 1.8, Stile.AMBRA, true, -1, true)
+		help.draw_string(Stile.PIANO, Vector2(11, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 7, y + 13), 12, Color(Stile.CHIARO, 0.82), 4); y += 20
 
 func _draw_end() -> void:
-	var c: Color = _colore_turno() if not end_btn.disabled else Color(0.3, 0.32, 0.35); var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005) if _finito() else 0.0
-	var fondo := Stile.FONDO.lerp(Color(c, 1), 0.10 + 0.14 * float(sopra) + 0.22 * batte) if not end_btn.disabled else Stile.FONDO
-	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo); var t: String = _testo_fine()[0] if not end_btn.disabled else "ATTENDI"
-	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 38), 27, Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)); if not end_btn.disabled: Stile.centro(end_btn, Stile.PIANO, _testo_fine()[1], Vector2(end_btn.size.x / 2, 57), 12, Color(c, 0.95), 3)
+	var finito := _finito() and not end_btn.disabled
+	var c: Color = Stile.AMBRA if finito else (_colore_turno() if not end_btn.disabled else Color(0.3, 0.32, 0.35))
+	var sopra := end_btn.is_hovered() and not end_btn.disabled; var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.007) if finito else 0.0
+	var fondo := Stile.FONDO.lerp(Color(c, 1), 0.10 + 0.14 * float(sopra) + 0.42 * batte) if not end_btn.disabled else Stile.FONDO
+	if finito: Stile.bagliore(end_btn, Rect2(Vector2.ZERO, end_btn.size).grow(-4), Stile.AMBRA, 0.30 + 0.45 * batte)
+	Stile.fascia(end_btn, Rect2(Vector2.ZERO, end_btn.size), c, 18.0, fondo, false)
+	var t: String = _testo_fine()[0] if not end_btn.disabled else "ATTENDI"
+	Stile.centro(end_btn, Stile.TITOLI, t, Vector2(end_btn.size.x / 2, 33), 28 if finito else 27, Color(1, 0.92, 0.72) if finito else (Stile.CHIARO if not end_btn.disabled else Color(0.5, 0.52, 0.55)))
+	if not end_btn.disabled:
+		var sotto: String = "MOSSE FINITE · %s" % _testo_fine()[1] if finito else "%s · MOSSE RIMASTE %d" % [_testo_fine()[1], _mosse_rimaste()]
+		var pw := Stile.largo(Stile.PIANO, sotto, 13) + 28.0
+		var pillola := Rect2(end_btn.size.x / 2 - pw / 2, 42, pw, 20)
+		end_btn.draw_rect(pillola, Color(0, 0, 0, 0.62)); end_btn.draw_rect(pillola, Color(c, 0.75), false, 1.2)
+		end_btn.draw_circle(pillola.position + Vector2(9, 10), 2.4, c, true, -1, true)
+		end_btn.draw_circle(Vector2(pillola.end.x - 9, pillola.position.y + 10), 2.4, c, true, -1, true)
+		Stile.centro(end_btn, Stile.PIANO, sotto, Vector2(end_btn.size.x / 2, 57), 13, Color(c.lightened(0.25), 0.98), 3)
+	if finito:
+		for i in 2:
+			var x := 13.0 + i * 13.0 + batte * 2.0
+			end_btn.draw_polyline(PackedVector2Array([Vector2(x, 27), Vector2(x + 7, 35), Vector2(x, 43)]), Color(Stile.AMBRA, 0.95 - i * 0.35), 3.5, true)
+			var xr := end_btn.size.x - 13.0 - i * 13.0 - batte * 2.0
+			end_btn.draw_polyline(PackedVector2Array([Vector2(xr, 27), Vector2(xr - 7, 35), Vector2(xr, 43)]), Color(Stile.AMBRA, 0.95 - i * 0.35), 3.5, true)
 
 ## Cosa mostra il riquadro di un operatore. La partita con le carte aggiunge le sue voci.
 func _scheda(u: Unit) -> Dictionary:
