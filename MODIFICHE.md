@@ -23,13 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 18:40 - I pezzi rotti fermi non affondano nel pavimento (v0.126)
+### 2026-12-26 18:40 - I pezzi rotti fermi non affondano nel pavimento (v0.128)
 - **Chi**: Luca + Claude
 - **PR/commit**: PR #172
 - **Cosa e cambiato**: `prova_rottami` cadeva circa una volta su cento e bloccava la pubblicazione. Non era la prova: le assi si fermavano davvero mezze sepolte. Jolt di serie lascia compenetrare i pezzi di 2 cm, e un'asse e spessa 2,4: adesso il limite e 2 mm. La prova usa un seme fisso, il 123, scelto perche col difetto fallisce sempre, e aspetta che i pezzi siano fermi contando i passi della fisica invece dei secondi. I controlli sono gli stessi di prima
 - **File/aree**: `project.godot` (`penetration_slop`), `tests/prova_rottami.gd`
 - **Test**: circa 1500 lanci da 24 assi per parte, assi sotto il pavimento da 14 a 0; `prova_rottami` 80 volte su 80 con 4 copie in parallelo; rimesso il difetto, la prova fallisce; schermata del mucchio guardata prima e dopo; suite completa
 - **Note/rischi**: cambiando misure, lanci o fisica dei rottami il seme 123 da un altro mucchio. Con altri semi un'asse ogni tanto esce dalla porta li accanto (x fra 12 e 13) o resta in cima al muro: non lo attraversa, ma il primo controllo la conterebbe come passata
+
+### 2026-12-26 18:36 - Stanza online, regole e CHI COMANDA CHI rifatti (v0.126)
+- **Chi**: Nicholas (richiesta) + Claude
+- **Cosa e cambiato**: la stanza online ha due facce, fuori (CREA STANZA accanto a UNISCITI) e dentro (codice grande, i due giocatori, PRONTO, AVVIA PARTITA), vestita come la modalita. Il foglio delle regole di zombie e Difendi o Muori e in tre passi piu otto caselle. CHI COMANDA CHI nello stesso stile. Regole e rete non cambiano
+- **File/aree**: nuovi `interfaccia/hud/{lastra_hud,foglio_regole}.gd` e `interfaccia/hud/lastre/`; rifatti `online/stanza.gd`, `interfaccia/divisione.gd`; `_regole()` in `partita/partita_{zombie,ondate,mana,bottino,difendi}.gd` adesso torna un dizionario; `interfaccia/lingua_en.gd`, `strumenti/schermate_menu_gente.gd`, `tests/prova_{hud,online,mana_scena,bottino_scena}.gd`
+- **Test**: tutte le prove; stanza vera fra due giochi con relay locale, dai clic alla partita; schermate guardate per le cinque modalita
+- **Da provare**: online fra due case, launcher su Windows (NOT VERIFIED)
+- **Note/rischi**: chi aveva gia letto le regole le rivede una volta, perche il foglio e nuovo
 
 ### 2026-12-26 18:45 - La prova del sangue non dipende piu dal caso
 - **Chi**: Claude (di Luca)

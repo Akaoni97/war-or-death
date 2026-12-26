@@ -2,9 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.126 - 26/12/2026 - I pezzi rotti restano sul pavimento
+## v0.128 - 26/12/2026 - I pezzi rotti restano sul pavimento
 
 - Assi, lamiere e schegge non affondano più nel pavimento quando si fermano: prima qualcuna restava mezza sepolta. Cambia solo quello che si vede, le regole sono le stesse.
+
+## v0.126 - 26/12/2026 - Finestre importanti
+
+- **La stanza online è tutta nuova**: codice grande, i due giocatori con foto e PRONTO, un solo tasto per partire. Ogni modalità ha il suo stile, e negli zombie c'è l'orda dietro la finestra.
+- **Regole degli zombie e di Difendi o Muori** rifatte: la partita in tre passi, poi una casella per cosa, col suo tasto. Le rivedete una volta. Le regole sono le stesse.
+- Stesso stile per **CHI COMANDA CHI**. ESC chiude la stanza.
 
 ## v0.125 - 26/12/2026 - Il Guastatore e l'ascia
 

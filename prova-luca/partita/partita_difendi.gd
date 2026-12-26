@@ -281,17 +281,20 @@ func _testo_turno() -> Array:
 	return t
 
 
-func _regole() -> Array:
-	return [["DIFENDI O MUORI", 27, AvvisoOrde.VERDE],
-		["Dieci orde all'Avamposto. In mezzo c'è il generatore: se i morti lo buttano giù, avete perso.", 17, Stile.CHIARO],
-		["Di GIORNO si costruisce, dove volete: rottami per barricate, sacchi, filo e mine; energia per torretta, faro e recinzione elettrica. Con PRONTI (P) viene NOTTE e si combatte.", 17, OTTONE],
-		["Ogni orda respinta vale un PROGETTO: con l'ALBERO (U) aprite difese nuove, ma non tutte. Quelle col cerchio verde di notte le usate voi: clic, 1 azione.", 17, VIA],
-		["I morti abbattuti lasciano rottami, l'orda respinta paga e ricarica l'energia. Le torrette restano tra le orde finché hanno colpi.", 17, Stile.CHIARO],
-		["I grossi vanno dritti al generatore. Torretta, faro e recinzione vogliono la corrente del generatore: più lontano la portano i ripetitori. Le difese si rompono: se cade un ripetitore, chi sta dopo resta senza corrente. Il filo ferisce e rallenta, la mina esplode 3x3, la recinzione scarica chi la tocca, il faro rivela nel buio.", 17, MARCIO],
-		["Respinta la decima orda si scappa col pickup. O si difende, o si muore.", 17, VIA]]
+func _tema_regole() -> String: return "dif"
+func _regole() -> Dictionary:
+	return {titolo = "DIFENDI O MUORI", sotto = "se cade il generatore avete perso",
+		passi = [["sole", "DI GIORNO COSTRUITE", "dove volete voi"], ["luna", "DI NOTTE COMBATTETE", "dieci orde, una per notte"], ["passa", "POI SI SCAPPA", "respinta la decima, al pickup"]],
+		voci = [["rottami", "ROTTAMI", "", "Per barricate, sacchi, filo e mine. Li lasciano i morti abbattuti, e l'orda respinta paga.", OTTONE],
+			["energia", "ENERGIA", "", "Per torretta, faro e recinzione elettrica. Si ricarica quando respingete l'orda.", LUCE],
+			["luna", "PRONTI", "P", "Finito di costruire viene notte e si combatte. Le torrette restano tra le orde finché hanno colpi.", MARCIO],
+			["albero", "PROGETTI", "U", "Ogni orda respinta ne vale uno: aprite difese nuove, ma non tutte. Col cerchio verde le usate voi: clic, 1 azione.", VIA],
+			["generatore", "GENERATORE", "", "I grossi vanno dritti lì. La sua corrente arriva vicino: più lontano la portano i ripetitori.", Stile.ORO],
+			["scoppio", "TRAPPOLE", "", "Il filo ferisce e rallenta. La mina esplode 3x3. La recinzione scarica chi la tocca. Il faro rivela nel buio.", SIRENA],
+			["blocco", "SI ROMPE TUTTO", "", "I morti buttano giù le difese. Se cade un ripetitore, chi sta dopo resta senza corrente.", ROSSO], _v_ferite()]}
 
 
-func _chiave_regole() -> String: return "difendi_o_muori_spiegate"
+func _chiave_regole() -> String: return "foglio_difendi"
 func _dice_modo() -> String: return "Difendi o Muori: dieci orde, un generatore, le tue difese."
 func _dice_fine(salvi_: int) -> String:
 	return "Orde respinte: %d su %d. Generatore: %d/%d. " % [_bd().pulite, Difendi.ORDE, _bd().generatore_vita, Difendi.GENERATORE_VITA] + ("L'avamposto è caduto." if not _bd().generatore_vivo() else ("Serviva arrivare al pickup." if salvi_ < 1 else "E siete fuori."))

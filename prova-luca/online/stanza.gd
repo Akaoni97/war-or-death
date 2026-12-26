@@ -1,235 +1,199 @@
 class_name StanzaOnline
-extends Control
-## Stanza online nel menu: crea/unisci con codice, nomi, pronti, avvia host.
-## Stile radio militare come il resto del menu; la rete e ReteOnline.
+extends LastraHud
+## Stanza online nel menu: crea o unisciti con un codice, i due giocatori, pronti, via. La rete e ReteOnline: qui si vede e si preme.
+## Rifatta il 26/12/2026 nello stile di ogni modalita (Nicholas): lastra e pezzi di LastraHud.
+## Due facce: fuori (CREA STANZA accanto a UNISCITI) e dentro (il codice grande, i due giocatori, PRONTO e AVVIA PARTITA).
 
 signal chiusa
 signal crea_richiesta(modo: String)
 signal avvia_richiesta
 
-const AMBRA := Color(1.0, 0.62, 0.25)
-const KHAKI := Color(0.87, 0.80, 0.62)
-const CHIARO := Color(0.93, 0.91, 0.84)
+const Coppia := preload("res://partita/partita_coppia.gd")
+const TITOLI := {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE"}
+const TEMI := {"zombie": "zombie", "difendi": "dif", "incursione": "inc"}
+const PANNELLI := [Rect2(44, 272, 566, 396), Rect2(630, 272, 566, 396)]   # fuori: crea, unisciti
+const CODICE := Rect2(44, 258, 1152, 118)
+const POSTI := [Rect2(44, 396, 566, 214), Rect2(630, 396, 566, 214)]      # dentro: i due giocatori
+const PRONTO_SI := Color("3f8f3a")
 
 var rete: Node ## ReteOnline (autoload o istanza di prova)
 var modo := "coop"
-var _titolo: Label
-var _stato: Label
-var _giocatori: Label
+var _config_base: Dictionary = {}
 var _nome: LineEdit
 var _codice: LineEdit
 var _codice_mio: LineEdit
 var _btn_crea: Button
 var _btn_unisci: Button
+var _btn_copia: Button
 var _btn_pronto: Button
 var _btn_avvia: Button
-var _config_base: Dictionary = {}
-var _etichetta_mio: Label
-var _etichetta_ricevuto: Label
-var _btn_copia: Button
-
-
-func _ag() -> Node:
-	return get_node_or_null("/root/AudioGioco")
+var _btn_chiudi: Button
+var _stato := ""
+var _copiato := 0.0
+var _t := 0.0
+var _battito := 0
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	visible = false
-	if rete == null:
-		rete = get_node_or_null("/root/ReteOnline")
-	var velo := ColorRect.new()
-	velo.color = Color(0.01, 0.01, 0.008, 0.72)
-	velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(velo)
-	var panel := PanelContainer.new()
-	panel.anchor_left = 0.5; panel.anchor_right = 0.5; panel.anchor_top = 0.5; panel.anchor_bottom = 0.5
-	panel.offset_left = -340; panel.offset_right = 340; panel.offset_top = -365; panel.offset_bottom = 365
-	panel.add_theme_stylebox_override("panel", _stile(Color(0.075, 0.075, 0.045, 0.98), Color(0.72, 0.55, 0.28), 3))
-	add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 11)
-	panel.add_child(v)
-	_titolo = _label("STANZA ONLINE", 34, AMBRA, v, true)
-	_label("Radio di squadra · codice invito · host autoritativo", 15, KHAKI, v)
-	_label("IL TUO NOME", 14, KHAKI, v)
-	_nome = _campo(v, "Nicholas")
-	_nome.text = _nome_salvato()
-	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 10)
-	v.add_child(fila)
-	_btn_crea = _bottone("CREA STANZA", fila, _crea)
-	_btn_unisci = _bottone("UNISCITI", fila, _unisci)
-	_etichetta_mio = _label("CODICE DA MANDARE AL COMPAGNO", 14, KHAKI, v)
-	var fila_codice := HBoxContainer.new()
-	fila_codice.add_theme_constant_override("separation", 10)
-	v.add_child(fila_codice)
-	_codice_mio = _campo(fila_codice, "— crea la stanza —")
-	_codice_mio.editable = false
-	_codice_mio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_copia = _bottone("COPIA", fila_codice, func() -> void:
-		var da_copiare: String = rete.codice_copia if rete != null and rete.codice_copia != "" else _codice_mio.text
-		DisplayServer.clipboard_set(da_copiare)
-		_stato.text = "Codice copiato: mandalo al compagno. Il gioco prova diretto, poi relay da solo." if rete != null and rete.codice_relay != "" else "Codice copiato: mandalo al compagno.")
-	_btn_copia.custom_minimum_size.x = 120
-	_btn_copia.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_etichetta_ricevuto = _label("CODICE RICEVUTO", 14, KHAKI, v)
-	_codice = _campo(v, "XXXXXX (relay) o codice copiato")
-	_giocatori = _label("In attesa...", 19, CHIARO, v)
-	_stato = _label("", 16, KHAKI, v)
-	_stato.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stato.custom_minimum_size.y = 46
-	var fila2 := HBoxContainer.new()
-	fila2.add_theme_constant_override("separation", 10)
-	v.add_child(fila2)
-	_btn_pronto = _bottone("PRONTO", fila2, _pronto)
-	_btn_avvia = _bottone("AVVIA PARTITA ▸", fila2, func() -> void: avvia_richiesta.emit())
-	_bottone("← CHIUDI", v, _chiudi)
-	var nota := "Relay attivo: codice di 6 caratteri, niente port forwarding. COPIA include anche la strada diretta: il gioco la prova 4 secondi, poi passa al relay da solo." if ReteWar.RELAY_URL != "" else "Relay pronto ma non ancora attivo (manca l'hosting): per ora codice diretto con UPnP, o port-forward UDP %d se il router/CGNAT blocca." % ReteWar.PORTA
-	_label(nota, 13, Color(KHAKI, 0.75), v).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	super()
+	if rete == null: rete = get_node_or_null("/root/ReteOnline")
+	_nome = campo(Rect2(884, 200, 312, 48), 27, "Come ti chiami?", 16); _nome.text = _nome_salvato()
+	_btn_crea = tasto(Rect2(68, 566, 518, 80), {nome = "CREA STANZA"}, _crea, true)
+	_codice = campo(Rect2(654, 424, 518, 100), 60, "CODICE"); _codice.text_submitted.connect(func(_s: String) -> void: if not _btn_unisci.disabled: _unisci())
+	_codice.text_changed.connect(func(_s: String) -> void: _aggiorna())
+	_btn_unisci = tasto(Rect2(654, 566, 518, 80), {nome = "UNISCITI"}, _unisci, true)
+	_codice_mio = campo(Rect2(300, 274, 620, 90), 76, ""); _codice_mio.editable = false; _codice_mio.focus_mode = Control.FOCUS_CLICK
+	_btn_copia = tasto(Rect2(952, 284, 216, 68), {nome = "COPIA"}, _copia); _btn_copia.set_meta("carta", true)
+	_btn_chiudi = tasto(Rect2(44, 698, 200, 74), {nome = "CHIUDI"}, _chiudi)
+	_btn_pronto = tasto(Rect2(264, 698, 400, 74), {nome = "PRONTO"}, _pronto)
+	_btn_avvia = tasto(Rect2(684, 698, 512, 74), {nome = "AVVIA PARTITA"}, func() -> void: avvia_richiesta.emit(), true)
 	if rete != null:
-		rete.stato.connect(func(_t: String) -> void: _aggiorna())
+		rete.stato.connect(func(_s: String) -> void: _aggiorna())
 		rete.stanza_aggiornata.connect(_aggiorna)
 		rete.connessione_cambiata.connect(func(_c: bool) -> void: _aggiorna())
-	_aggiorna()
+	_cambia_tema(); _aggiorna()
 
 
 func apri(nuovo_modo: String, crea: bool, config_base: Dictionary = {}) -> void:
-	modo = nuovo_modo
-	_config_base = config_base.duplicate(true)
-	visible = true
-	_titolo.text = {"zombie": "ZOMBIE IN DUE", "difendi": "DIFENDI O MUORI IN DUE", "incursione": "INCURSIONE IN DUE"}.get(str(config_base.get("gioco", "")), "COOPERATIVA ONLINE") if modo == "coop" else "DEATHMATCH ONLINE"
-	_aggiorna()
-	if crea:
-		_crea()
-	else:
-		_codice.grab_focus()
+	modo = nuovo_modo; _config_base = config_base.duplicate(true); _stato = ""; _copiato = 0.0; _cambia_tema(); visible = true; _aggiorna()
+	if crea: _crea()
+	else: _codice.grab_focus()
+
+
+func _gioco() -> String: return str(_config_base.get("gioco", "")) if modo == "coop" else ""
+func _cambia_tema() -> void:
+	veste(TEMI.get(_gioco(), "coop") if modo == "coop" else "dm")
+	for e: LineEdit in [_nome, _codice, _codice_mio]: tingi(e)
+	if tema == "zombie": for s in ["font_color", "font_uneditable_color"]: _codice_mio.add_theme_color_override(s, INCHIOSTRO)   # il codice e scritto sulla carta
+	elif tema != "zombie": _codice_mio.add_theme_color_override("font_uneditable_color", t.accento)
 
 
 func _crea() -> void:
 	_salva_nome()
-	if rete != null:
-		rete.crea_stanza(modo, _nome.text, _config_base)
+	if rete != null: rete.crea_stanza(modo, _nome.text, _config_base)
 	_aggiorna()
 
 
 func _unisci() -> void:
 	_salva_nome()
-	if rete != null:
-		rete.unisci(_codice.text, _nome.text)
+	if rete != null: rete.unisci(_codice.text.strip_edges(), _nome.text)
 	_aggiorna()
 
 
 func _pronto() -> void:
-	if rete == null or rete.giocatore < 0:
-		return
-	rete.imposta_pronto(not rete.pronto_giocatore(rete.giocatore))
-	_aggiorna()
+	if rete == null or rete.giocatore < 0: return
+	rete.imposta_pronto(not rete.pronto_giocatore(rete.giocatore)); _aggiorna()
+
+
+func _copia() -> void:
+	DisplayServer.clipboard_set(rete.codice_copia if rete != null and rete.codice_copia != "" else _codice_mio.text); _copiato = 2.5; _aggiorna()
 
 
 func _chiudi() -> void:
-	if rete != null and rete.attivo and not rete.avviata:
-		rete.chiudi()
-	visible = false
-	chiusa.emit()
+	if rete != null and rete.attivo and not rete.avviata: rete.chiudi()
+	visible = false; chiusa.emit()
+
+
+## Dentro: la stanza e mia, o quella dell'altro mi ha fatto entrare.
+func dentro() -> bool: return rete != null and rete.attivo and (rete.host or rete.connesso)
+func nome_di(i: int) -> String: return rete.nomi[i] if rete != null and rete.nomi[i] != "" else ""
 
 
 func _aggiorna() -> void:
-	if not is_inside_tree() or _stato == null:
-		return
-	var sono_host: bool = rete != null and rete.attivo and rete.host
-	_etichetta_mio.visible = sono_host
-	_codice_mio.visible = sono_host
-	_btn_copia.visible = sono_host
-	_etichetta_ricevuto.visible = not sono_host
-	_codice.visible = not sono_host
-	if rete == null or not rete.attivo:
-		_giocatori.text = "Crea una stanza o unisciti con un codice."
-		_stato.text = "In due: insieme contro il computer, nella modalità scelta da chi crea la stanza. DeathMatch: uno contro l'altro."
-		_codice_mio.text = ""
-		_btn_pronto.disabled = true
-		_btn_avvia.disabled = true
-		return
-	_codice_mio.text = rete.codice_invito
-	_etichetta_mio.text = "CODICE RELAY DA MANDARE (6 CARATTERI)" if rete.codice_relay != "" else "CODICE DA MANDARE AL COMPAGNO"
-	var a: String = rete.nomi[0] if rete.nomi[0] != "" else "in attesa"
-	var b: String = rete.nomi[1] if rete.nomi[1] != "" else "in attesa"
-	_giocatori.text = "1  %s  %s\n2  %s  %s" % [a, "● PRONTO" if rete.pronto_giocatore(0) else "○", b, "● PRONTO" if rete.pronto_giocatore(1) else "○"]
-	_stato.text = rete.ultimo_stato
-	_btn_pronto.disabled = not rete.connesso and not rete.host
-	_btn_pronto.text = "NON PRONTO" if rete.giocatore >= 0 and rete.pronto_giocatore(rete.giocatore) else "PRONTO"
-	_btn_avvia.disabled = not rete.puo_avviare()
-	_btn_crea.disabled = rete.attivo and rete.host
-	_btn_unisci.disabled = rete.attivo and (rete.host or rete.connesso)
+	if not is_inside_tree() or _btn_avvia == null: return
+	var si := dentro(); var ospito: bool = si and rete.host; var chiamo: bool = rete != null and rete.attivo and not si
+	for c: Control in [_nome, _btn_crea, _codice, _btn_unisci]: c.visible = not si
+	for c: Control in [_codice_mio, _btn_copia]: c.visible = ospito
+	_btn_pronto.visible = si; _btn_avvia.visible = ospito; _btn_pronto.size.x = 400 if ospito else 932; _btn_pronto.set_meta("grosso", si and not ospito and not rete.pronto_giocatore(rete.giocatore)); _btn_pronto.queue_redraw()
+	_btn_crea.disabled = chiamo; _btn_unisci.disabled = chiamo or _codice.text.strip_edges() == ""; cambia(_btn_unisci, "CHIAMO..." if chiamo else "UNISCITI")
+	_stato = _parole(rete.ultimo_stato) if rete != null else ""
+	if ospito:
+		_codice_mio.text = rete.codice_invito; _codice_mio.add_theme_font_override("font", _spaziato(10 if _codice_mio.text.length() < 9 else 2)); _codice_mio.add_theme_font_size_override("font_size", T.adatta(_codice_mio.get_theme_font("font"), _codice_mio.text, 76, 590, 24))
+		cambia(_btn_copia, "COPIATO" if _copiato > 0.0 else "COPIA"); _btn_avvia.disabled = not rete.puo_avviare()
+		cambia(_btn_avvia, "AVVIA PARTITA", "" if rete.puo_avviare() else ("Manca il compagno" if not rete.connesso else "Aspetta che siate pronti tutti e due"))
+	else: _codice_mio.text = ""
+	if si:
+		var io: bool = rete.giocatore >= 0 and rete.pronto_giocatore(rete.giocatore); _btn_pronto.disabled = not rete.connesso and not rete.host
+		cambia(_btn_pronto, "NON SONO PRONTO" if io else "SONO PRONTO")
+	foglio.queue_redraw()
 
+
+## Quello che dice la rete, per chi gioca.
+func _parole(s: String) -> String:
+	if s.begins_with("Stanza relay aperta") and not rete.connesso: return "Stanza aperta. Appena il compagno scrive il codice lo vedi qui."
+	if Lingua.inglese(): return s
+	return s.replace(" e entrato", " è entrato").replace(" si e ", " si è ").replace(" puo ", " può ").replace(" via relay", "")
+
+
+static var _spazi := {}
+static func _spaziato(px: int) -> Font:
+	if not _spazi.has(px): var f := FontVariation.new(); f.base_font = T.FORTE; f.spacing_glyph = px; _spazi[px] = f
+	return _spazi[px]
+
+
+func _process(dt: float) -> void:
+	super(dt)
+	if not visible: return
+	_t += dt
+	if _copiato > 0.0: _copiato -= dt; if _copiato <= 0.0: _aggiorna()
+	if int(_t / 0.5) != _battito: _battito = int(_t / 0.5); foglio.queue_redraw()   # i puntini di chi si aspetta
+
+
+func _input(ev: InputEvent) -> void:
+	if visible and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE: get_viewport().set_input_as_handled(); _chiudi()
+
+
+# --- il disegno
+
+func _scrivi() -> void:
+	var si := dentro(); titolo(TITOLI.get(_gioco(), "COOPERATIVA") if modo == "coop" else "DEATHMATCH", "in due, online" if modo == "coop" else "online, uno contro l'altro", 1150.0 if si else 800.0)
+	if si: _dentro()
+	else: _fuori()
+	if _stato != "":
+		var x := 44.0 if si else 270.0; var y := 654.0 if si else 735.0; T.icona(foglio, "guardia", Vector2(x + 18, y), 26, t.accento); T.scrivi(foglio, T.TESTO, _stato, Vector2(x + 42, y + 8), T.adatta(T.TESTO, _stato, 23, 1150 - x, 14), t.testo)
+
+
+func _fuori() -> void:
+	T.destra(foglio, T.FORTE, "IL TUO NOME", Vector2(1194, 190), 20, t.accento)
+	for i in 2:
+		var r: Rect2 = PANNELLI[i]; foglio.draw_rect(r, Color(0, 0, 0, 0.44)); foglio.draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), t.accento); foglio.draw_rect(r, Color(1, 1, 1, 0.09), false, 1.0)
+		T.icona(foglio, "porta" if i == 0 else "passa", r.position + Vector2(52, 48), 48, t.accento); T.scrivi(foglio, t.titoli, ["OSPITI TU", "HAI UN CODICE?"][i], r.position + Vector2(90, 65), 46, t.testo)
+	paragrafo("Apri la stanza e il gioco ti dà un codice. Lo mandi al compagno, lui lo scrive ed è dentro. La partita la fai partire tu.", Rect2(70, 376, 514, 180), 28, Color(t.testo, 0.92)); T.scrivi(foglio, T.TESTO, "Scrivi qui quello che ti ha mandato il compagno.", Vector2(656, 400), 25, Color(t.testo, 0.85))
+
+
+func _dentro() -> void:
+	var p: String = "dm" if tema == "coop" else tema; var carta := tema == "zombie"; var c: Color = INCHIOSTRO if carta else t.testo; pezzo(foglio, p + "_codice", CODICE)
+	if rete.host:
+		T.scrivi(foglio, t.titoli, "IL CODICE", CODICE.position + Vector2(66, 56), 34, c); T.scrivi(foglio, T.FORTE, "mandalo al compagno", CODICE.position + Vector2(66, 86), 22, Color(c, 0.85))
+	else:
+		var s := ("%s'S ROOM" if Lingua.inglese() else "STANZA DI %s") % nome_di(0).to_upper(); T.centro(foglio, t.titoli, s, CODICE.position + Vector2(CODICE.size.x / 2, 60), T.adatta(t.titoli, s, 46, 1000), c)
+		T.centro(foglio, T.FORTE, "La partita parte quando preme AVVIA PARTITA", CODICE.position + Vector2(CODICE.size.x / 2, 94), 23, Color(c, 0.85))
+	for i in 2: _posto(i, p, carta)
+	var m := Vector2(620, 503); foglio.draw_circle(m, 33, Color(0, 0, 0, 0.9), true, -1, true); foglio.draw_circle(m, 33, t.accento, false, 3.0, true); 
+	if modo == "coop": foglio.draw_rect(Rect2(m - Vector2(15, 3.5), Vector2(30, 7)), t.accento); foglio.draw_rect(Rect2(m - Vector2(3.5, 15), Vector2(7, 30)), t.accento)
+	else: T.centro(foglio, t.titoli, "VS", m + Vector2(0, 11), 30, t.accento)
+
+
+## Un giocatore: foto, nome, e se e pronto. Vuoto finche non entra nessuno.
+func _posto(i: int, p: String, carta: bool) -> void:
+	var r: Rect2 = POSTI[i]; var n := nome_di(i); var c: Color = INCHIOSTRO if carta else t.testo; var mio: Color = Coppia.COLORI[i] if modo == "coop" else T.LATI[i]; var pronto: bool = n != "" and rete.pronto_giocatore(i); pezzo(foglio, p + "_posto", r, Color.WHITE if n != "" else Color(0.55, 0.55, 0.55))
+	var q := Rect2(r.position + Vector2(18, 18), Vector2(178, 178)); var ruolo: int = [Unit.Role.ASSAULT, Unit.Role.HEAVY][i]; var lato := 0 if modo == "coop" else i
+	T.foto(foglio, T.ritratto(ruolo, lato, n == ""), q, 6.0, Color.WHITE if n != "" else Color(0.55, 0.55, 0.55)); foglio.draw_rect(q, mio if n != "" else Color(c, 0.4), false, 4.0)
+	foglio.draw_rect(Rect2(q.position, Vector2(48, 44)), mio if n != "" else Color(0.25, 0.25, 0.25)); T.centro(foglio, t.titoli, str(i + 1), q.position + Vector2(24, 35), 32, INCHIOSTRO if n != "" else Color(0.7, 0.7, 0.7))
+	var x := q.end.x + 22; var largo := r.end.x - x - 40.0
+	if n == "":
+		T.scrivi(foglio, t.titoli, "IN ATTESA" + ".".repeat(_battito % 4), Vector2(x, r.position.y + 102), 42, t.testo if carta else Color(t.testo, 0.8)); T.scrivi(foglio, T.FORTE, "appena scrive il codice è qui", Vector2(x, r.position.y + 136), T.adatta(T.FORTE, "appena scrive il codice è qui", 23, largo), Color(t.testo, 0.85)); return
+	T.scrivi(foglio, T.FORTE, "TU" if i == rete.giocatore else "IL COMPAGNO" if modo == "coop" else "L'AVVERSARIO", Vector2(x, r.position.y + 46), 22, Color(c, 0.75)); T.scrivi(foglio, t.titoli, n.to_upper(), Vector2(x, r.position.y + 96), T.adatta(t.titoli, n.to_upper(), 50, largo, 18), c)
+	var b := Rect2(x, r.position.y + 122, largo, 66); var s := "PRONTO" if pronto else "NON ANCORA PRONTO"
+	if pronto: foglio.draw_rect(b, PRONTO_SI); foglio.draw_polyline(PackedVector2Array([b.position + Vector2(22, 34), b.position + Vector2(33, 46), b.position + Vector2(54, 20)]), Color.WHITE, 7.0, true); T.scrivi(foglio, t.titoli, s, b.position + Vector2(72, 47), 36, Color.WHITE)
+	else: foglio.draw_rect(b, Color(c, 0.10)); foglio.draw_rect(b, Color(c, 0.5), false, 2.0); T.centro(foglio, t.titoli, s, b.get_center() + Vector2(0, 11), T.adatta(t.titoli, s, 30, b.size.x - 24), Color(c, 0.8))
+
+
+# --- il nome si ricorda
 
 func _nome_salvato() -> String:
-	var cfg := ConfigFile.new()
-	cfg.load("user://opzioni.cfg")
-	return str(cfg.get_value("online", "nome", "Nicholas"))
+	var cfg := ConfigFile.new(); cfg.load("user://opzioni.cfg"); return str(cfg.get_value("online", "nome", "Nicholas"))
 
 
 func _salva_nome() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load("user://opzioni.cfg")
-	cfg.set_value("online", "nome", _nome.text.strip_edges())
-	cfg.save("user://opzioni.cfg")
-
-
-func _stile(bg: Color, bordo: Color, spessore: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = bordo
-	s.set_border_width_all(spessore)
-	s.set_corner_radius_all(4)
-	s.set_content_margin_all(18)
-	return s
-
-
-func _label(t: String, corpo: int, col: Color, parent: Node, titolo := false) -> Label:
-	var l := Label.new()
-	l.text = t
-	l.add_theme_font_size_override("font_size", corpo)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("shadow_offset_x", 2)
-	l.add_theme_constant_override("shadow_offset_y", 2)
-	if titolo:
-		l.add_theme_font_override("font", Stile.TITOLI)
-	parent.add_child(l)
-	return l
-
-
-func _campo(parent: Node, segnaposto: String) -> LineEdit:
-	var e := LineEdit.new()
-	e.placeholder_text = segnaposto
-	e.custom_minimum_size.y = 44
-	e.add_theme_font_size_override("font_size", 20)
-	e.add_theme_color_override("font_color", CHIARO)
-	e.add_theme_stylebox_override("normal", _stile(Color(0.04, 0.04, 0.03, 0.97), Color(0.45, 0.40, 0.30), 1))
-	e.add_theme_stylebox_override("focus", _stile(Color(0.10, 0.07, 0.03, 0.98), AMBRA, 2))
-	parent.add_child(e)
-	return e
-
-
-func _bottone(t: String, parent: Node, f: Callable) -> Button:
-	var b := Button.new()
-	b.text = t
-	b.custom_minimum_size = Vector2(180, 48)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_override("font", Stile.TITOLI)
-	b.add_theme_font_size_override("font_size", 19)
-	b.add_theme_color_override("font_color", KHAKI)
-	b.add_theme_color_override("font_hover_color", Color(1, 0.86, 0.5))
-	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.43, 0.38))
-	b.add_theme_stylebox_override("normal", _stile(Color(0.07, 0.065, 0.05, 0.97), Color(0.45, 0.40, 0.30), 1))
-	b.add_theme_stylebox_override("hover", _stile(Color(0.16, 0.10, 0.04, 0.98), AMBRA, 2))
-	b.add_theme_stylebox_override("focus", _stile(Color(0.16, 0.10, 0.04, 0.98), AMBRA, 2))
-	b.add_theme_stylebox_override("disabled", _stile(Color(0.05, 0.05, 0.045, 0.85), Color(0.28, 0.26, 0.22), 1))
-	b.mouse_entered.connect(func() -> void: if _ag(): _ag().ui_hover())
-	b.pressed.connect(func() -> void:
-		if _ag(): _ag().ui_click()
-		f.call())
-	parent.add_child(b)
-	return b
+	var cfg := ConfigFile.new(); cfg.load("user://opzioni.cfg"); cfg.set_value("online", "nome", _nome.text.strip_edges()); cfg.save("user://opzioni.cfg")
