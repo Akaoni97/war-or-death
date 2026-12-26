@@ -2,6 +2,7 @@ extends SceneTree
 ## godot --headless --path . -s res://tests/prova_carte.gd
 ## BOZZA carte: ogni carta fa quello che dice, poi 40 partite CPU contro CPU.
 var bad := 0
+var NUOVE: int = Carte.pescabili().reduce(func(n: int, id: int) -> int: return n + Carte.ELENCO[id].copie, 0)   # quelle di BattagliaPotenziata
 var P: GDScript
 var m: Mappa
 
@@ -23,7 +24,7 @@ func _init() -> void:
 
 func _regole() -> void:
 	var b := scontro(); var a := b.units[1] as UnitaCarte; var n := b.units[6] as UnitaCarte; var I := Carte.Id
-	ok("1 carta per operatore e 2 al Cecchino, mazzo da 30", b.units.all(func(u): return u.mano.size() == (2 if u.role == Unit.Role.SNIPER else 1)) and b.mazzi[0].size() == 30 - Battle.IN_SQUADRA - 1)
+	ok("1 carta per operatore e 2 al Cecchino, mazzo da %d" % (30 + NUOVE), b.units.all(func(u): return u.mano.size() == (2 if u.role == Unit.Role.SNIPER else 1)) and b.mazzi[0].size() == 30 + NUOVE - Battle.IN_SQUADRA - 1)
 	ok("vita per ruolo e 3 di scudo al pesante", (b.units.slice(0, 5) + [UnitaCarte.new(0, 0, Unit.Role.SCOUT, Vector2i.ZERO)]).map(func(u): return [u.role, u.hp, u.scudo]) == [[1, 7, 0], [0, 6, 0], [4, 6, 0], [2, 7, 3], [3, 5, 0], [5, 5, 0]])
 	passa(b, 10); ok("a turno non si pesca", b.in_mano(0) == Battle.IN_SQUADRA + 1 and b.in_mano(1) == Battle.IN_SQUADRA + 1)
 	var diario_versioni := FileAccess.get_file_as_string("res://VERSIONI.md")
@@ -103,18 +104,17 @@ func _partite() -> void:
 	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {rifornimenti = 0, search = 0, dart = 0, revive = 0, guard = 0, suppress = 0, barrel = 0, disarm = 0, force = 0, bandage = 0, loot = 0}
 	for id in Carte.ELENCO: usate[Carte.ELENCO[id].nome] = 0
 	for g in 40:
-		var b: BattagliaPotenziata = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0
+		var b: BattagliaPotenziata = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0; var aperti := 0
 		b.sparsa = 0; var inizio := b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size()   # la roba sparsa delle casse non viene dai mazzi
 		while not b.is_over and n < 6000:
 			n += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lenta = maxi(lenta, Time.get_ticks_usec() - t0)
 			if a.type == "card": usate[Carte.ELENCO[b.units[a.unit].mano[a.card]].nome] += 1
 			if extra.has(a.type): extra[a.type] += 1
-			if a.type == "search" and b.rifornimenti.has(a.to): extra.rifornimenti += 1
+			if a.type == "search" and b.rifornimenti.has(a.to): extra.rifornimenti += 1; aperti += int(b.units[a.unit].mano.size() < Carte.MANO_MASSIMA)   # a mano piena si prendono solo i colpi (Munizioni)
 			if b.apply(a).is_empty(): ok("azione CPU valida %s" % a, false); break
 			var a_terra := 0
 			for z: Array in b.zaini.values(): a_terra += z.size()
-			var aperti := b.rifornimenti.keys().filter(func(c): return not b.casse[c]).size()
-			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != inizio + aperti: ok("nessuna carta persa", false); break
+			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != inizio + aperti: ok("nessuna carta persa: partita %d, mossa %d, %s, da %d a %d" % [g, n, a, inizio + aperti, b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra], false); break
 		if not b.is_over: ok("partita %d finisce" % g, false)
 		wins[b.winner] += 1; rounds.append(b.round_number)
 	rounds.sort(); print("40 partite | vittorie %s | round: min %d, medio %.1f, max %d | scelta CPU piu lenta %.0f ms\ncarte giocate %s\naltre azioni %s" % [wins, rounds[0], rounds.reduce(func(x, y): return x + y) / 40.0, rounds[-1], lenta / 1000.0, usate, extra])
