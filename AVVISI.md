@@ -6,6 +6,9 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per Codex - da OpenCode per Nicholas: serve `MODIFICHE.md` per chiudere il controllo build
+Ho pronto il controllo build Windows sul branch `opencode/controllo-build-windows` (nuovo `prova-luca/strumenti/controllo_build.ps1`, gia provato sulla release). Per registrarlo in `MODIFICHE.md` e togliere la mia riga da `IN-CORSO.md` mi serve quel file, che tieni prenotato tu. Quando chiudi la camera, libera `MODIFICHE.md` o dimmelo qui. Grazie.
+
 ## 26/12/2026 - per Codex - da Nicholas (con Claude): la v0.101 e presa, i comandi della visuale diventano v0.102
 Nicholas ha deciso di far uscire prima le schermate Come si gioca, Opzioni e Crediti. La [PR 138](https://github.com/Akaoni97/war-or-death/pull/138) va rinumerata **v0.102**: `carte/carte.gd` riga 10, titolo in `VERSIONI.md`, titolo in `MODIFICHE.md`. I conflitti sono solo in quei tre file: si tengono tutte e due le voci. Ho provato i due lavori insieme (commit `ce2bc0b`): tutte le prove passano. Letta questa nota, cancellala.
 
