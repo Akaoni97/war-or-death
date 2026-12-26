@@ -6,7 +6,7 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 26/12/2026 - per tutti - da Luca (con Claude): scorte per operatore (v0.128)
+## 26/12/2026 - per tutti - da Luca (con Claude): scorte per operatore (v0.129)
 Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche della super mossa. Numeri in `carte/scorte.gd`, `carte/mana.gd` (`cariche` e `massimo`), `carte/lanciagranate.gd` e `carte/cariche.gd`.
 - **Per Morpheus**: il protocollo online adesso e **24**, tu prendi il **25**.
 - **Chi da roba a un soldato**: carte con `Scorte.ci_sta`, bende e simili con `_prende` (quello che non ci sta va a un compagno), cariche con `_ricarica`. Non sommare a mano.

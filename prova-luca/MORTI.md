@@ -53,7 +53,7 @@ Uno la apre, con un'azione, e **ogni operatore in piedi** riceve la sua parte: 4
 
 ## Il mana di squadra (v0.88)
 
-Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0**, sale di **3** all'inizio di ogni round vostro e tiene al massimo **12**. Ogni operatore ha un potere suo, sul tasto **T**: costa mana, **un'azione** e una carica. Le cariche sono contate: si comincia con alcune, le altre si trovano fino al massimo (v0.128, richiesta di Luca; numeri in prova).
+Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0**, sale di **3** all'inizio di ogni round vostro e tiene al massimo **12**. Ogni operatore ha un potere suo, sul tasto **T**: costa mana, **un'azione** e una carica. Le cariche sono contate: si comincia con alcune, le altre si trovano fino al massimo (v0.129, richiesta di Luca; numeri in prova).
 
 | Operatore | Potere | Mana | Cariche: inizio / massimo | Cosa fa |
 |---|---|---|---|---|
