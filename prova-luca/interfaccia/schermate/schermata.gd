@@ -176,6 +176,7 @@ static func piano() -> Font:
 
 
 func _testo(font: String, t: String, x: float, y: float, alto: float, c: Color, dove := -1, largo := 0.0) -> void:
+	t = Lingua.t(t)
 	var f := Stile.TITOLI if font == "T" else piano(); var kt := _scritte.get_meta("k", 1.0) as float; var corpo := alto / (0.648 if font == "T" else 0.714); var l := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(corpo * kt)).x / kt
 	if largo > 0.0 and l > largo: corpo *= largo / l; alto *= largo / l; l = largo
 	_scritte.draw_string(f, (Vector2(x - (l * 0.5 if dove == 0 else 0.0), y + alto * 0.5) - QUADRO.position) * kt, t, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(corpo * kt), c)
@@ -202,6 +203,12 @@ func _scrivi() -> void:
 	var b: Rect2 = _d.indietro; _testo("T", "INDIETRO", b.position.x + b.size.y, b.get_center().y, b.size.y * 0.27, CREMA, -1, b.size.x - b.size.y * 1.2)
 	var tr := targhe(tema); for i in tr.size(): var x := 742.0 + i * 364 + 174; _testo("T", tr[i][0], x, _d.targhe + 24, 19, ARANCIO if tema != "estrazione" else Color(0.55, 1.0, 0.80), 0, 320); _testo("P", tr[i][1], x, _d.targhe + 53, 12, GRIGIA, 0, 320)
 	_scrivi_altro()
+	if Lingua.inglese():
+		var titoli := {"gioca": "PLAY", "deathmatch": "DEATHMATCH", "zombie": "ZOMBIE SURVIVAL", "coop": "CO-OP", "incursione": "RAID", "aiuto": "HOW TO PLAY", "opzioni": "OPTIONS", "crediti": "CREDITS", "estrazione": "EXTRACTION"}
+		if titoli.has(tema):
+			var kt := _scritte.get_meta("k", 1.0) as float
+			_scritte.draw_rect(Rect2((Vector2(960, 50) - QUADRO.position) * kt, Vector2(640, 116) * kt), Color(0.30, 0.31, 0.27, 1.0))
+			_testo("T", titoli[tema], 1280, 112, 62, CREMA, 0, 760)
 	if tema == "incursione": _testo("T", "00:%02d" % _conto, 1628, 520, 27, Color(1.0, 0.30, 0.22), 0, 110)
 
 

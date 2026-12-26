@@ -33,10 +33,11 @@ static func ritratto(ruolo: int, squadra: int) -> Texture2D:
 
 
 static func scrivi(su: CanvasItem, f: Font, s: String, p: Vector2, corpo: int, col: Color, bordo := 5) -> void:
+	s = Lingua.t(s)
 	su.draw_string_outline(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, bordo, Color(0, 0, 0, 0.6 * col.a)); su.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo, col)
 
 
-static func largo(f: Font, s: String, corpo: int) -> float: return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+static func largo(f: Font, s: String, corpo: int) -> float: return f.get_string_size(Lingua.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
 
 
 static func centro(su: CanvasItem, f: Font, s: String, p: Vector2, corpo: int, col: Color, bordo := 5) -> void: scrivi(su, f, s, p - Vector2(largo(f, s, corpo) / 2, 0), corpo, col, bordo)

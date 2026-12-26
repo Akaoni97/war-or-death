@@ -736,7 +736,7 @@ func _draw_over() -> void:
 	for p in pieces:
 		if not p.visible or p.hp <= 0: continue
 		var s := rig.cam.unproject_position(p.position + Vector3(0, p.testa(), 0)); var u := battle.get_unit(p.unit_id); var col := Color(0.55, 0.78, 1) if u.team == 0 else Color(1, 0.55, 0.5)
-		var n: String = NAMES[u.role]; var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var n: String = Lingua.t(NAMES[u.role]); var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		over.draw_string_outline(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.8)); over.draw_string(font, s + Vector2(-w / 2, -6), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 		over.draw_rect(Rect2(s.x - 25, s.y - 1, 50, 7), Color(0, 0, 0, 0.75))
 		for k in p.hp: over.draw_rect(Rect2(s.x - 24 + k * 12, s.y, 11, 5), Color(0.3, 0.9, 0.45) if p.hp > 1 else Color(1, 0.35, 0.2))
@@ -930,7 +930,7 @@ func _draw_help() -> void:
 		help.draw_polygon(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17)]), PackedColorArray([Color(0.10, 0.11, 0.08, 0.92), Color(0.08, 0.09, 0.07, 0.92), Color(0.04, 0.045, 0.035, 0.92), Color(0.05, 0.055, 0.04, 0.92)]))
 		help.draw_polyline(PackedVector2Array([Vector2(0, y), Vector2(w, y), Vector2(w - 4, y + 17), Vector2(4, y + 17), Vector2(0, y)]), Color(Stile.OTTONE, 0.55), 1.0, true)
 		help.draw_circle(Vector2(6, y + 8.5), 1.8, Stile.AMBRA, true, -1, true)
-		help.draw_string(Stile.PIANO, Vector2(11, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 7, y + 13), 12, Color(Stile.CHIARO, 0.82), 4); y += 20
+		help.draw_string(Stile.PIANO, Vector2(11, y + 13), Lingua.t(r[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Stile.ORO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(w + 7, y + 13), 12, Color(Stile.CHIARO, 0.82), 4); y += 20
 
 func _draw_end() -> void:
 	var finito := _finito() and not end_btn.disabled

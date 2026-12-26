@@ -596,7 +596,7 @@ func _draw_help() -> void:
 func _riga_aiuto(r: Array, y: float) -> void:
 	const X := 176.0
 	var w := Stile.largo(Stile.PIANO, r[0], 11) + 12; help.draw_rect(Rect2(X, y, w, 17), Color(0.03, 0.04, 0.05, 0.75)); help.draw_rect(Rect2(X, y, w, 17), Color(1, 1, 1, 0.22), false, 1)
-	help.draw_string(Stile.PIANO, Vector2(X + 6, y + 13), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MARCIO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(X + w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4)
+	help.draw_string(Stile.PIANO, Vector2(X + 6, y + 13), Lingua.t(r[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MARCIO); Stile.scrivi(help, Stile.PIANO, r[1], Vector2(X + w + 8, y + 13), 12, Color(Stile.CHIARO, 0.75), 4)
 
 
 # --- scritte sulla mappa
