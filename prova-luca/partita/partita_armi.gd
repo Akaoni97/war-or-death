@@ -65,7 +65,11 @@ func _allinea() -> void:
 		var u := battle.get_unit(p.unit_id) as UnitaCarte
 		if u == null or u is UnitaCane or _indietro.has(p.unit_id) or p.arma.nome == "lancia": continue
 		if p.arma.nome != u.arma_nome(): p.prendi(u.arma_nome())
-		p.porta(u.altra)
+		p.porta(_indosso(u))
+
+
+## Quella che gli si vede addosso.
+func _indosso(u: UnitaCarte) -> String: return u.altra
 
 
 func _fog(instant := false) -> void: super(instant); _allinea()
@@ -103,23 +107,32 @@ func _dalla_cassa_un_arma(e: Dictionary, seen: bool) -> void:
 		if seen and p.visible: _avvisa("Il nemico ha trovato un'arma: " + a.nome); await _aspetta(0.6)
 		return
 	if not apertura.attiva: prende.call(); await _aspetta(0.4); return
-	var sua := u.arma_nome() if e.dietro else u.altra
-	var nota := "Ha in mano l'ARMA SPECIALE: questa va addosso. Quando avrà finito i colpi, N la mette in mano." if e.dietro else "In mano a %s. Il suo %s resta addosso: N cambia arma, gratis, una volta a turno." % [NAMES[u.role].to_upper(), Armeria.ARMI[sua].nome]
+	var sua := _con_cosa(e, u); var nota := _nota_trovata(e, u, sua)
 	await apertura.gira_arma({quale = e.quale, contro = sua, ruolo = u.role, nota = nota, chi = p, possibili = _armi_possibili(), armi = _in_giro, esce = _ag().armi.ricarica.bind(a.suono, Vector3.INF, Vector3.INF), presa = prende})
 	if g == game: await _aspetta(0.35)
+
+
+## L'arma con cui si confronta quella trovata.
+func _con_cosa(e: Dictionary, u: UnitaCarte) -> String: return u.arma_nome() if e.dietro else u.altra
+
+
+func _nota_trovata(e: Dictionary, u: UnitaCarte, sua: String) -> String:
+	return "Ha in mano l'ARMA SPECIALE: questa va addosso. Quando avrà finito i colpi, N la mette in mano." if e.dietro else "In mano a %s. Il suo %s resta addosso: N cambia arma, gratis, una volta a turno." % [NAMES[u.role].to_upper(), Armeria.ARMI[sua].nome]
 
 
 func _si_scambia(e: Dictionary, seen: bool) -> void:
 	var p := pieces[e.unit]; var u := battle.get_unit(e.unit) as UnitaCarte; var mia := Battle.lato(e.unit) == viewer
 	if not seen or not p.visible: return
 	if not mia: rig.look(p.position)
-	p.scambia(u.arma_nome(), u.altra); _ag().armi.imbraccia(p.position, rig.goal); await _aspetta(CAMBIA); _pop(p.position, Armeria.ARMI[e.quale].nome, AMBRA if mia else ROSSO)
+	p.scambia(u.arma_nome(), _indosso(u)); _ag().armi.imbraccia(p.position, rig.goal); await _aspetta(CAMBIA); _pop(p.position, e.get("nome", Armeria.ARMI[e.quale].nome), AMBRA if mia else ROSSO)
 	if not mia: await _aspetta(0.4)
 
 
 # --- interfaccia
 
-func _build_ui() -> void: super(); _bottone(cambio, TARGA, _cambia_arma, _disegna_cambio, _spiega_cambio); cambio.visible = false; ui.move_child(cover, -1)
+func _premuta_targa() -> void: _cambia_arma()
+
+func _build_ui() -> void: super(); _bottone(cambio, TARGA, _premuta_targa, _disegna_cambio, _spiega_cambio); cambio.visible = false; ui.move_child(cover, -1)
 
 
 ## A sinistra quella in mano, a destra quella addosso, in mezzo il tasto.
