@@ -147,14 +147,23 @@ enum V {ACCIAIO, GIALLO, OLIVA, BIANCO, ROSSO, ACQUA, BLU, NERO, STRISCE}   # la
 const H2 := SU * M                # la collina e il ponte
 const H3 := TETTO * M             # il tetto e la torre
 ## Le lampade: dove, che colore, forza, raggio. Fuori e freddo e buio: si legge dove c'e una luce.
-const CALDA := Color(1.0, 0.62, 0.30); const VERDE := Color(0.32, 1.0, 0.58); const ROSSA := Color(1.0, 0.20, 0.10); const FREDDA := Color(0.72, 0.86, 1.0)
+const FUOCO := Color(1.0, 0.56, 0.18); const CALDA := Color(1.0, 0.62, 0.30); const VERDE := Color(0.32, 1.0, 0.58); const ROSSA := Color(1.0, 0.20, 0.10); const FREDDA := Color(0.72, 0.86, 1.0)
 const LUCI := [
-	[Vector3(15.5, H2 + 0.75, 6.5), CALDA, 2.6, 4.2], [Vector3(9.3, H2 + 1.7, 5.7), Color(1.0, 0.78, 0.52), 4.4, 5.4], [Vector3(18.0, H3 + 0.9, 2.0), FREDDA, 1.2, 2.8],
+	[Vector3(15.5, H2 + 0.75, 6.5), CALDA, 2.6, 4.2], [Vector3(9.3, H2 + 1.7, 5.7), Color(1.0, 0.76, 0.48), 3.3, 5.2], [Vector3(18.0, H3 + 0.9, 2.0), FREDDA, 1.2, 2.8],
 	[Vector3(3.0, G + 1.25, 3.9), FREDDA, 1.4, 3.6], [Vector3(3.0, G + 1.7, 7.4), FREDDA, 1.6, 3.8],
 	[Vector3(13.4, G + 0.9, 11.6), CALDA, 1.0, 2.6], [Vector3(18.4, G + 1.9, 13.6), CALDA, 2.0, 4.0], [Vector3(9.6, G + 0.25, 13.0), ROSSA, 1.7, 2.8], [Vector3(21.5, G + 0.25, 11.2), ROSSA, 1.7, 2.8],
-	[Vector3(23.4, H2 + 0.5, 3.2), ROSSA, 1.4, 2.8], [Vector3(23.6, G + 1.1, 16.6), VERDE, 1.5, 3.6], [Vector3(20.6, G + 1.4, 14.4), VERDE, 1.6, 2.8],
+	[Vector3(24.7, H2 + 1.25, 2.9), FUOCO, 4.4, 5.6], [Vector3(23.6, G + 1.1, 16.6), VERDE, 1.2, 3.6], [Vector3(20.6, G + 1.4, 14.4), VERDE, 1.6, 2.8],
 	[Vector3(13.5, G + 0.7, 16.2), CALDA, 1.5, 3.0], [Vector3(13.5, 0.95, 18.6), VERDE, 0.75, 2.6], [Vector3(4.6, G + 1.3, 17.2), CALDA, 1.4, 3.4],
-	[Vector3(12.4, H2 + 1.7, 5.5), Color(1.0, 0.78, 0.52), 3.8, 5.0]]
+	[Vector3(12.4, H2 + 1.7, 5.5), Color(1.0, 0.76, 0.48), 2.8, 4.8]]
+
+const BLU := Vector3(24.6, G + 1.42, 13.5)      # il lampeggiante sul furgone (AmbientePresidio)
+## Le luci che si specchiano nell'asfalto bagnato: dove, che colore, quanto. Dieci: tante quante ne legge presidio.gdshader.
+const SPECCHI := [[Vector3(18.4, G + 1.7, 13.9), CALDA, 1.1], [Vector3(20.35, G + 1.42, 14.8), VERDE, 0.9], [Vector3(9.6, G + 0.2, 13.0), ROSSA, 1.3], [Vector3(21.5, G + 0.2, 11.2), ROSSA, 1.3], [Vector3(24.9, H2 + 0.7, 2.6), FUOCO, 1.5],
+	[Vector3(3.5, G + 1.8, 7.0), FREDDA, 0.9], [Vector3(11.6, G + 1.6, 15.75), FREDDA, 0.75], [Vector3(10.9, G + 0.4, 11.9), CALDA, 0.8], [Vector3(18.0, G + 0.5, 12.3), CALDA, 0.9], [BLU, Color(0.16, 0.38, 1.0), 0.8]]
+
+
+func _arch(w: bool) -> ShaderMaterial:
+	var m := super(w); m.set_shader_parameter("specchi", SPECCHI.map(func(s: Array) -> Vector4: return Vector4(s[0].x, s[0].y, s[0].z, s[2]))); m.set_shader_parameter("specchi_tinta", SPECCHI.map(func(s: Array) -> Vector3: return Vector3(s[1].r, s[1].g, s[1].b))); return m
 
 
 func _zona(c: Vector2i) -> int:
@@ -400,8 +409,8 @@ func _campo(r: RandomNumberGenerator) -> void:
 ## Notte di luna fredda, foschia blu; luci calde dove c'e gente, rosse dove c'e pericolo, verdi dove ci si cura e si scappa.
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.011, 0.016)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.50, 0.58, 0.70); e.ambient_light_energy = 0.58
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.38; e.glow_enabled = true; e.glow_intensity = 0.5; e.glow_bloom = 0.03; e.glow_hdr_threshold = 1.1
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.44, 0.55, 0.74); e.ambient_light_energy = 0.62
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.38; e.glow_enabled = true; e.glow_intensity = 0.7; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.68, 0.80, 1.0); s.light_energy = 1.15; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.4; add_child(s)
-	for d in LUCI: _omni(d[0], d[1], d[2], d[3])
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.68, 0.80, 1.0); s.light_energy = 1.05; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.4; add_child(s)
+	for d in LUCI: _omni(d[0], d[1], d[2] * 1.4, d[3] * 1.12)
