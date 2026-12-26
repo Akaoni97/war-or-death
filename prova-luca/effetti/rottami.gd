@@ -33,7 +33,7 @@ var _mm := {}                 # forma -> MultiMesh
 var _dopo := {}               # forma -> prossimo posto
 var _corpi := {}              # forma -> Array di {rid, shape, misura, mm, i, t}
 var _svegli := {}             # corpi in movimento (insieme)
-var _fissi := []              # [rid, nodo] di muri e oggetti
+var _fissi := []              # [rid, nodo, centro] di muri e oggetti
 var _forme_mesh := {}         # mesh -> Shape3D, tenute vive
 var _uomini := []             # [rid, ultima posizione]
 var _uomo: RID
@@ -59,7 +59,7 @@ func prepara(m: Mappa, muri: Array[AABB], cose: Array) -> void:
 
 func _fisso(forma: RID, t: Transform3D, nodo: Node3D) -> RID:
 	var r := PhysicsServer3D.body_create(); PhysicsServer3D.body_set_mode(r, PhysicsServer3D.BODY_MODE_STATIC); PhysicsServer3D.body_add_shape(r, forma); PhysicsServer3D.body_set_collision_layer(r, MONDO); PhysicsServer3D.body_set_collision_mask(r, 0)
-	PhysicsServer3D.body_set_state(r, PhysicsServer3D.BODY_STATE_TRANSFORM, t); PhysicsServer3D.body_set_param(r, PhysicsServer3D.BODY_PARAM_FRICTION, 0.8); PhysicsServer3D.body_set_space(r, get_world_3d().space); _fissi.append([r, nodo]); return r
+	PhysicsServer3D.body_set_state(r, PhysicsServer3D.BODY_STATE_TRANSFORM, t); PhysicsServer3D.body_set_param(r, PhysicsServer3D.BODY_PARAM_FRICTION, 0.8); PhysicsServer3D.body_set_space(r, get_world_3d().space); _fissi.append([r, nodo, t.origin]); return r
 
 
 func _exit_tree() -> void:
@@ -79,7 +79,12 @@ func pulisci() -> void:
 
 ## Un oggetto nascosto (barile esploso) non ferma piu i pezzi. Si guarda alle esplosioni: solo li possono sparire.
 func _solidi(tutti := false) -> void:
-	for f in _fissi: if f[1] != null: PhysicsServer3D.body_set_collision_layer(f[0], MONDO if tutti or f[1].visible else 0)
+	for f in _fissi: if tutti or f[1] != null: PhysicsServer3D.body_set_collision_layer(f[0], MONDO if tutti or f[1].visible else 0)
+
+
+## Il muro in quel punto non c'e piu (Danni.apri_muro). Torna solido a partita nuova.
+func apri(v: AABB) -> void:
+	for f in _fissi: if f[1] == null and f[2] != Vector3.ZERO and v.grow(0.05).has_point(Vector3(f[2].x, v.get_center().y, f[2].z)): PhysicsServer3D.body_set_collision_layer(f[0], 0)
 
 
 ## L'oggetto ha cambiato forma (o e crollato: null): i pezzi cadono su quella di adesso.
