@@ -466,6 +466,7 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione
 - `carte/vista.gd`: da che parte guarda un soldato; `partita/partita_vista.gd`: nebbia a cono e GUARDATI ATTORNO
+- `partita/partita_mira.gd`: tieni premuto e trascina per scegliere dove guarda chi si muove (regola: `verso` di "move" in `carte/battaglia_tattica.gd`); `effetti/ventaglio.gd` il disegno, `carte/cpu_verso.gd` il computer. **Chi aggiunge un modo di puntare** col clic lo mette in `OCCUPATO`
 - `partita/partita_ricordi.gd`: sagome e "?" dei nemici visti (regola: `ricordi` in `carte/battaglia_tattica.gd`)
 - `carte/quadri.gd`: posti, zone e numeri dei quadri elettrici; `carte/tavola_carte.gd` il buio, `effetti/quadri_vista.gd` modello e lampade, `partita/partita_quadri.gd` comandi
 - `carte/cane.gd`, `carte/lanciagranate.gd`: numeri del cane, dei colpi e della cassa speciale; `carte/battaglia_operatori.gd` le regole, `carte/cpu_operatori.gd` la CPU, `partita/partita_operatori.gd` comandi e scena, `effetti/operatori_vista.gd` cassa e colpi

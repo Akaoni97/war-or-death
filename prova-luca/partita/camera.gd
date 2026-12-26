@@ -1,6 +1,6 @@
 class_name CameraTavolo
 extends Node3D
-## WASD o frecce o trascinamento sinistro/centrale spostano, Q/E o tasto destro ruotano, rotella zoom.
+## WASD o frecce o trascinamento sinistro (non da una casella dove si puo andare: li si sceglie dove guardare) o centrale spostano, Q/E o tasto destro ruotano, rotella zoom.
 var cam := Camera3D.new()
 var dist := 26.0
 var yaw := -28.0
@@ -94,8 +94,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_attesa = null
 		_annulla()
+		if is_instance_valid(_partita) and _partita.has_method("mira_via"): _partita.mira_via()
 
 func _input(ev: InputEvent) -> void:
+	# chi sta scegliendo da che parte guardare tiene lui il mouse (partita_mira.gd)
+	if is_instance_valid(_partita) and _partita.has_method("mira_evento") and _partita.mira_evento(ev): get_viewport().set_input_as_handled(); return
 	if ev is InputEventKey and ev.pressed: _attesa = null
 	if ev is InputEventMouseButton and ev.pressed and _attesa != null:
 		if ev.button_index != MOUSE_BUTTON_LEFT: _attesa = null
@@ -144,6 +147,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			if padre.battle == null or padre.cover.visible: return
 			_partita = padre
 			_turno = padre.game
+			if padre.has_method("mira_inizia") and padre.mira_inizia(ev): get_viewport().set_input_as_handled(); return
 			_valido = not padre.busy
 			_pressione = ev.duplicate()
 			_prima = ev.position
