@@ -41,7 +41,7 @@ const G := Riparo.GRANDE
 ## Quanto ripara ogni oggetto. I nomi sono quelli dei modelli (Board.cose).
 ## Cartone, stoffa e piante stanno in Materiali.MORBIDI: li i colpi passano, ma chi c'e dietro si vede peggio (NASCONDE).
 const COSE := {
-	p_cassa_armi_m = P, p_pallet_m = P, p_sacchi_m = P, p_barile_m = P, p_bombole_m = P, p_gomme_m = P, p_tronco_m = P, p_ribaltata_m = P, p_letto_giu_m = P, p_sedie_m = P,
+	p_cassa_armi_m = P, p_stufa_m = P, p_taniche_m = P, p_pallet_m = P, p_sacchi_m = P, p_barile_m = P, p_bombole_m = P, p_gomme_m = P, p_tronco_m = P, p_ribaltata_m = P, p_letto_giu_m = P, p_sedie_m = P,
 	p_macerie_m = P, p_tavolo_m = P, p_munizioni_m = P, p_frutta_m = P, p_mattoni_m = P, p_faro_m = P, p_lampione_m = P, p_monitor_m = P, p_moto_m = P, p_barella_m = P, p_divano_m = P, p_scatoloni_m = P, p_vaso_m = P,
 	p_cassa_m = M, p_frigo_m = M, p_militare_m = M, p_jersey_m = M, p_bancone_m = M, p_fotocopiatrice_m = M, p_scrivania_m = M, p_cubicolo_m = M, p_masso_m = M, p_carrelli_m = M, p_carretto_m = M,
 	p_generatore_m = M, p_cannone_m = M, p_cisterna_m = M, p_frisia_m = M, p_accettazione_m = M, p_banconeA_m = M, p_banco_farmacia_m = M, p_fusca_m = M, p_letto_m = M, p_pilastro_m = M, p_albero_m = M, p_caldaia_m = M, p_deposito_m = M,
