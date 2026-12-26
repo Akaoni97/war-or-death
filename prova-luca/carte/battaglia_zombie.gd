@@ -188,6 +188,7 @@ func _cambia(u: UnitaCarte) -> Array[Dictionary]:
 # --- da vicino
 
 func ha_ascia(u: Unit) -> bool: return u.team == 0 and lame[u.id].get("quale", -1) == Arsenale.Arma.ASCIA
+func ha_piede(u: Unit) -> bool: return u.team == 0 and lame[u.id].get("quale", -1) == Arsenale.Arma.PIEDE
 
 
 func danno_lama(u: UnitaCarte, t: UnitaCarte) -> int:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_legno.gd
-## L'ascia contro i mobili di legno (BattagliaVarchi, Legno), nel DeathMatch e negli zombie, e scelta prima della partita al posto del coltello.
+## L'ascia contro i mobili di legno (BattagliaVarchi, Legno), nel DeathMatch e negli zombie.
 const QUA := Vector2i(3, 4)
 const LA := Vector2i(4, 4)
 const ASCIA := Arsenale.Arma.ASCIA

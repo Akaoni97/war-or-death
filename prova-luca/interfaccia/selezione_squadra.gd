@@ -13,8 +13,8 @@ const QUADRO := Vector2(1600, 900)
 const POSTO := Vector2(192, 48)        # targhetta del posto, sotto il diorama
 const ARMA := Vector2(192, 42)         # la sua arma, sotto la targhetta
 const CARTA := Vector2(133, 208)       # un operatore del roster: undici in fila
-const ASCIA := Vector2(92, 26)         # sopra ogni posto, in fondo al diorama: chi porta l'ascia al posto del coltello
-const LAMA := preload("res://interfaccia/hud/icone/ascia.svg")
+const FERRO := Vector2(106, 26)        # sopra ogni posto, in fondo al diorama: con cosa mena da vicino (Arsenale.DI_SERIE)
+const LAME := {-1: ["COLTELLO", preload("res://interfaccia/hud/icone/coltello.svg")], Arsenale.Arma.ASCIA: ["ASCIA", preload("res://interfaccia/hud/icone/ascia.svg")], Arsenale.Arma.PIEDE: ["PIEDE", preload("res://interfaccia/hud/icone/piede.svg")]}
 const CELLE := [Vector2i(8, 6), Vector2i(9, 9), Vector2i(11, 7), Vector2i(12, 10), Vector2i(14, 8)]
 
 var quanti := Battle.IN_SQUADRA   # i posti da riempire: nell'Incursione sono quattro
@@ -22,7 +22,7 @@ var squadra: Array = []        # per posto: ruolo, o -1 se vuoto
 var posti: Array[Button] = []
 var griglia: Array[Button] = []
 var armi: Array[Button] = []   # sotto ogni posto, l'arma di chi c'e
-var asce: Array[Button] = []
+var ferri: Array[Button] = []
 var armeria := SceltaArma.new()
 var inizia := Button.new()
 var btn_indietro := Button.new()
@@ -74,7 +74,7 @@ func _ready() -> void:
 		var x := 40.0 + i * (POSTO.x + 8)
 		posti.append(_casella(Rect2(x, 536, POSTO.x, POSTO.y), _disegna_posto.bind(i), _togli.bind(i), chi))
 		armi.append(_casella(Rect2(x, 588, ARMA.x, ARMA.y), _disegna_arma.bind(i), _apri_armi.bind(i), chi))
-	for i in Battle.IN_SQUADRA: asce.append(_casella(Rect2(40.0 + i * (POSTO.x + 8) + POSTO.x - ASCIA.x, 504, ASCIA.x, ASCIA.y), _disegna_ascia.bind(i), _dai_ascia.bind(i), func() -> int: return squadra[i] if i < squadra.size() else -1))
+	for i in Battle.IN_SQUADRA: ferri.append(_casella(Rect2(40.0 + i * (POSTO.x + 8) + POSTO.x - FERRO.x, 504, FERRO.x, FERRO.y), _disegna_ferro.bind(i), func() -> void: pass, func() -> int: return squadra[i] if i < squadra.size() else -1))
 	_dossier.position = Vector2(1060, 92); _dossier.size = Vector2(512, 548); _dossier.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dossier.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _dossier.draw.connect(_disegna_dossier); _quadro.add_child(_dossier)
 	_etichetta("SQUADRA", Vector2(34, 646), 17, Stile.KAKI, true)
@@ -107,7 +107,7 @@ func _casella(r: Rect2, disegna: Callable, premi: Callable, ruolo: Callable) -> 
 ## con_armi: false dove il roster non si usa (zombie: ognuno con la sua di serie).
 func apri(modo: String, con_armi := true) -> void:
 	_con_armi = con_armi; _alla_pari = modo.begins_with("DEATHMATCH ONLINE")
-	for i in posti.size(): posti[i].visible = i < quanti; armi[i].visible = con_armi and i < quanti; asce[i].visible = i < quanti and not _alla_pari
+	for i in posti.size(): posti[i].visible = i < quanti; armi[i].visible = con_armi and i < quanti; ferri[i].visible = i < quanti
 	_modo.text = modo; squadra = Libreria.ricorda(quanti); Libreria.ricorda_armi(); _nuove = Carriera.nuove()
 	_dettaglio = squadra[0] if not squadra.is_empty() else -1; _firma = ""; visible = true
 	_scena.render_target_update_mode = SubViewport.UPDATE_ALWAYS; set_process(true); _mostra(-1); inizia.grab_focus()
@@ -137,12 +137,6 @@ func _apri_armi(posto: int) -> void:
 	if posto >= squadra.size() or squadra[posto] < 0 or _alla_pari: return
 	if _ag(): _ag().ui_click()
 	armeria.apri(squadra[posto])
-
-
-func _dai_ascia(posto: int) -> void:
-	if posto >= squadra.size() or squadra[posto] < 0: return
-	if _ag(): _ag().ui_click()
-	Libreria.da_ascia(squadra[posto]); _mostra(squadra[posto])
 
 
 func _via() -> void:
@@ -227,12 +221,11 @@ func _mostra(ruolo: int) -> void:
 		if not _con_armi: var v: Dictionary = Mana.ELENCO[Mana.di(ruolo)]; _testo.text = "Contro i morti: %s, %d mana. %s." % [v.nome.to_upper(), v.mana, v.dice[0].to_upper() + v.dice.substr(1)]
 	else:
 		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Online si combatte alla pari: armi di serie per tutti e due." if _alla_pari else " Click sull'arma per cambiarla." if _con_armi else "")
-	for i in asce.size():
-		if (asce[i].is_hovered() or asce[i].has_focus()) and i < squadra.size() and squadra[i] >= 0:
-			_testo.text = "Ce l'ha lui: ascia al posto del coltello. Click per togliergliela." if squadra[i] == Libreria.ascia else "Dagli l'ascia al posto del coltello: spacca i mobili di legno. Una sola in squadra."
+	for i in ferri.size():
+		if (ferri[i].is_hovered() or ferri[i].has_focus()) and i < squadra.size() and squadra[i] >= 0: _testo.text = _dice_ferro(squadra[i])
 	_aggiorna_scena()
 	_quadro.queue_redraw(); _dossier.queue_redraw()
-	for b in posti + griglia + armi + asce: b.queue_redraw()
+	for b in posti + griglia + armi + ferri: b.queue_redraw()
 
 
 func _scelta(ruolo: int) -> String: return Libreria.armi.get(ruolo, "") if _con_armi and not _alla_pari else ""
@@ -303,13 +296,19 @@ func _disegna_arma(i: int) -> void:
 	elif sopra: Stile.scrivi(b, Stile.PIANO, "CAMBIA", Vector2(r.size.x - 6 - Stile.largo(Stile.PIANO, "CAMBIA", 10), 12), 10, Stile.ORO, 2)
 
 
-func _disegna_ascia(i: int) -> void:
-	var b := asce[i]
+func _dice_ferro(ruolo: int) -> String:
+	match Arsenale.DI_SERIE.get(ruolo, -1):
+		Arsenale.Arma.ASCIA: return "Al posto del coltello ha l'ASCIA: fa più male e spacca i mobili di legno, ma sui nemici dopo un po' si rompe."
+		Arsenale.Arma.PIEDE: return "Al posto del coltello ha il PIEDE DI PORCO: porte a chiave, barricate e vetri con un'azione sola. Non si rompe."
+	return "Ha il COLTELLO. Un ferro lo può trovare in giro."
+
+
+func _disegna_ferro(i: int) -> void:
+	var b := ferri[i]
 	if i >= squadra.size() or squadra[i] < 0: return
-	var r := Rect2(Vector2.ZERO, b.size); var sua: bool = squadra[i] == Libreria.ascia; var sopra := b.is_hovered() or b.has_focus(); var col := Stile.ORO if sua or sopra else Stile.GRIGIO
-	b.draw_rect(r, Color(0.20, 0.15, 0.05, 0.95) if sua else Color(Stile.FONDO, 0.80)); b.draw_rect(r, Color(col, 1.0 if sua or sopra else 0.45), false, 1.5 if sua else 1.0)
-	b.draw_texture_rect(LAMA, Rect2(5, 3, 20, 20), false, col); Stile.scrivi(b, Stile.TITOLI, "ASCIA", Vector2(30, 19), 14, col, 3)
-	if sua: b.draw_circle(Vector2(r.size.x - 9, 13), 3.5, Stile.VITA, true, -1, true)
+	var r := Rect2(Vector2.ZERO, b.size); var q: int = Arsenale.DI_SERIE.get(squadra[i], -1); var col := Stile.ORO if q >= 0 else Stile.GRIGIO; var sopra := b.is_hovered() or b.has_focus()
+	b.draw_rect(r, Color(0.20, 0.15, 0.05, 0.95) if q >= 0 else Color(Stile.FONDO, 0.80)); b.draw_rect(r, Color(col, 1.0 if sopra else 0.55), false, 1.5 if sopra else 1.0)
+	b.draw_texture_rect(LAME[q][1], Rect2(5, 3, 20, 20), false, col); Stile.scrivi(b, Stile.TITOLI, LAME[q][0], Vector2(29, 18), 13, col, 3)
 
 
 func _disegna_libreria(i: int) -> void:

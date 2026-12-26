@@ -123,4 +123,4 @@ func _draw_over() -> void:
 		var p := (map.board as TavolaCarte).porta_chiusa(u.cell, u.cell + d)
 		if p.is_empty(): continue
 		var qui := _ante.centro(map.board._edge(u.cell, u.cell + d)) + Vector3(0, 0.75, 0)
-		if not rig.cam.is_position_behind(qui): _scritta("A CHIAVE  •  O, 2 azioni" if p.stato == Porte.Stato.CHIAVE else "APRI  •  O", rig.cam.unproject_position(qui), ASSE if u.ap >= Porte.COSTO[p.stato] else Color(0.6, 0.58, 0.54), 13)
+		if not rig.cam.is_position_behind(qui): _scritta(("A CHIAVE  •  O, 1 azione" if _bp().costo_porta(u, p.stato) == 1 else "A CHIAVE  •  O, 2 azioni") if p.stato == Porte.Stato.CHIAVE else "APRI  •  O", rig.cam.unproject_position(qui), ASSE if u.ap >= _bp().costo_porta(u, p.stato) else Color(0.6, 0.58, 0.54), 13)

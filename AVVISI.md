@@ -6,6 +6,13 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude): ferri di serie per operatore (v0.131)
+Pesante e Assalto cominciano con l'ascia, Guastatore ed Esploratore col piede di porco, gli altri col coltello. Tabella `DI_SERIE` in `carte/arsenale.gd`.
+- **Per Morpheus**: il protocollo online adesso e **25**, tu prendi il **26**.
+- **Attrezzo nuovo**: una voce in `Arma`, `ARMI` e `IN_PARTITA`, chi lo porta in `DI_SERIE`, e icona e nome in `selezione_squadra.gd`.
+- **Chi conta le azioni per sfondare**: `battle.costo_sfonda(u)` e `battle.costo_porta(u, stato)`, non le costanti: col piede di porco costa 1.
+- **Non ci sono piu** `Libreria.ascia`, `asce` e `da_ascia`, ne la voce `asce` nella stanza online.
+
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.130)
 Oltre al Supermercato c'e il **Presidio**. Regole e numeri sono gli stessi. Per Luca: provalo e dicci se e troppo duro.
 - **Chi lavora sugli zombie**: la scena adesso e `partita/partita_notte.gd` (estende `partita_mana.gd`). La mappa puo essere a piani e da 28x20: niente misure scritte a mano, e chi controlla `MappaSupermercatoZombie` pensi anche a `MappaPresidio`. Se cambia `BattagliaMana.crea`, guardare anche `BattagliaPresidio.crea`.
