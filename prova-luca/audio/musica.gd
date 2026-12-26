@@ -40,6 +40,7 @@ var nomi: Array[String] = [] ## i due giocatori della cooperativa
 var divisi: Array = [] ## in due: chi comanda ogni posto della squadra (0, 1, 2 = computer)
 var in_due := false ## la prossima partita si gioca in due: qualunque modalita
 var mappa_corrente := ""
+var mappa_fissa := "" ## la modalita gioca sempre qui (Estrazione), qualunque mappa sia scelta nel menu
 var modalita_zombie := false ## la prossima partita e Sopravvivenza Zombie
 var _zombie_indice := 0 ## quale delle due canzoni Zombie sta girando
 var canzone_partita_corrente := ""
@@ -115,7 +116,7 @@ func _fade_partita_alt(to_db: float, seconds: float) -> Tween:
 ## Menu, scelte pre-partita e fine partita: Iron Gates piena rispetto al
 ## volume scelto, canzone mappa sfuma via. Il menu riprende da dov'era.
 func in_menu(seconds := 1.2) -> void:
-	modalita_zombie = false
+	modalita_zombie = false; mappa_fissa = ""
 	if player.stream and not player.playing: player.play()
 	player.stream_paused = false
 	_fade_menu(GAIN_MENU, seconds)
@@ -129,7 +130,7 @@ func in_menu(seconds := 1.2) -> void:
 ## Inizio partita (e cambio mappa da pausa, che ricarica la scena):
 ## Iron Gates sfuma e si ferma, entra bassa la canzone della mappa scelta.
 func in_partita(seconds := 1.5) -> void:
-	mappa_corrente = Mappa.scelta()
+	mappa_corrente = mappa_fissa if mappa_fissa != "" else Mappa.scelta()
 	var path := canzone_per_mappa(mappa_corrente)
 	if modalita_zombie:
 		## Zombie: le due canzoni di Nicholas girano alternate, non la mappa.
@@ -233,6 +234,12 @@ func vai_incursione() -> void:
 	modalita_zombie = false
 	pending = 1
 	cambia_scena("res://partita/partita_incursione.tscn")
+
+## Estrazione: l'equipaggiamento e gia partito dall'armadio (interfaccia/preparazione_estrazione.gd).
+func vai_estrazione() -> void:
+	modalita_zombie = false
+	pending = 1
+	cambia_scena("res://partita/partita_estrazione.tscn")
 
 func vai_online() -> void:
 	modalita_zombie = false

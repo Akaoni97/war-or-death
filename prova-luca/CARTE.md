@@ -2,9 +2,20 @@
 
 Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch** (Nicholas) e nel menu e la prima voce. La partita base senza carte resta solo nel codice, sotto a questa. I numeri sono da rivedere dopo averci giocato.
 
+## Estrazione (v0.127, idea di Luca, in prova)
+
+Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
+
+- **Operatori**: cinque uguali, vita 6, passo 3 più quello dell'arma, nessuna specialità. Portano due armi buone e tre oggetti. La pistola di servizio c'è sempre e non occupa posto.
+- **Colpi**: la pistola non finisce mai. Un fucile, portato o trovato, ha 5 colpi; ogni cassa militare ne dà 2, anche a tasche piene o a chi il fucile non ce l'ha ancora. Massimo 6. Con 3, come nel DeathMatch, nelle partite di prova portarsi il fucile da casa rendeva meno della pistola.
+- **Giro**: si fruga (1 azione, il mobile dice cosa può dare), si trova la chiave o il codice vicino al centro (tre storie), si aprono quattro uscite, si esce (X, 1 azione). Nessun limite di round.
+- **Armadio**: chi esce vivo tiene tutto, chi resta dentro perde tutto. Sta sul computer di chi gioca (`user://armadio_casa.cfg`).
+- **Nemici**: undici, vita 4, mira 10 punti sotto. Sette dietro porte chiuse (1 azione per sfondarle), due imboscati, due che cercano. Si sveglia un gruppo alla volta.
+- **Partite di prova** (60 per riga, giocate dal computer, che gioca peggio di una persona): dritti all'uscita 100% con quasi 5 usciti su 5; frugando solo le stanze aperte 100% con 4,6; aprendo le porte chiuse 53% con 0,8; con le porte e i fucili portati da casa 70% con 1,1.
+
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 
-- **Due operatori a testa e il quinto al computer.** Vale in Cooperativa, Sopravvivenza zombie, Difendi o Muori e Incursione, sullo stesso computer e online. Nell'Incursione siete in quattro: due e due, senza computer.
+- **Due operatori a testa e il quinto al computer.** Vale in Cooperativa, Sopravvivenza zombie, Difendi o Muori e Incursione (non ancora in Estrazione), sullo stesso computer e online. Nell'Incursione siete in quattro: due e due, senza computer.
 - **Chi comanda chi** si sceglie prima di partire. Online lo sceglie chi ospita, insieme alla squadra. Il nome sta sul ritratto di ogni operatore.
 - **L'ordine** (scelto da Luca, v0.117): il primo giocatore muove i suoi due, poi il secondo i suoi due, poi il quinto da solo, poi il nemico. A ogni round ricomincia il primo. Nel proprio turno si cambia fra i propri due quando si vuole; PASSA chiude quello scelto. Chi resta senza operatori lascia andare avanti il compagno.
 - **Difendi o Muori, di giorno**: niente turni, costruisce chi vuole con le stesse risorse, e PRONTI lo può dire uno qualunque dei due. Di notte un turno a testa.

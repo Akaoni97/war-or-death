@@ -6,6 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.127)
+Sesta voce di GIOCA, con la tua interfaccia. Per ora **solo da soli**: in due va ancora fatta (voce 51 di `SOSPESI.md`). Numeri in prova.
+- **Chi tiene le schermate del menu**: GIOCA a sei riquadri usa il disegno `gioca6`, ricavato dal tuo a cinque con `strumenti/gioca6.py`. Se vuoi rifarlo in Blender, basta sostituire le quattro immagini `gioca6_*`.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): Guastatore con la C4 e ascia sul legno (v0.125)
 Un operatore nuovo apre varchi nei muri, e l'ascia fa a pezzi i mobili di legno. Tasti: M attacca, Y fa saltare, K spacca.
 - **I muri adesso possono sparire a partita in corso.** Chi legge i muri della mappa li prenda da `battle.board`, non da `map.walls`. Chi disegna sopra a un muro si agganci a `partita_varchi.gd` (`_apre`).
