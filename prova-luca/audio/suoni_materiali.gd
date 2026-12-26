@@ -37,11 +37,20 @@ var _tra := 0.0
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 
 
+func _pressione(pos: Vector3, chiusura: float) -> void:
+	if _partita==null or _partita.rig==null: return
+	_boato.emetti(chiusura,pos.distance_to(_partita.rig.goal))
+
+var _boato := preload("res://audio/boato.gd").new()
+
 func collega(partita: Node) -> void:
 	_partita = partita; _danni = partita.effetti.danni
 	for i in LETTORI: var p := AudioStreamPlayer.new(); p.bus = "Effetti"; add_child(p); _liberi.append(p)
 	if _ag() != null: _ag().bossoli_veri = _danni != null
+	add_child(_boato)
+	partita.effetti.pressione.connect(_pressione)
 	if _danni == null: return
+	_danni.intero.connect(_boato.pulisci)
 	_danni.colpito.connect(func(cosa: String, dove: Vector3) -> void: suona(COLPI[cosa], dove, -3.0))
 	_danni.ceduto.connect(func(nome: String, dove: Vector3, giu: bool) -> void: for s in CEDE[nome]: suona(s[0], dove, s[1] - (0.0 if giu else 4.0)))
 	_danni.caduto.connect(func(_nome: String, dove: Vector3) -> void: suona("mat_macerie", dove, 1.0); suona("mat_trema", dove, -1.0); suona("mat_scatola", dove, -2.0))   # il tonfo

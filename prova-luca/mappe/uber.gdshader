@@ -13,6 +13,8 @@ uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
 uniform vec2 map_size = vec2(24.0, 18.0);
 uniform sampler2D stoffa : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_black;   // da strumenti/tessuti_texture.py, solo per i soldati
 uniform sampler2D attacchi : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_black;
+uniform bool deposito = false;
+uniform sampler2D grana : filter_linear_mipmap, repeat_enable;
 uniform float ossa = 0.0; // 1 per i modelli con lo scheletro: CUSTOM0 e la posizione a riposo
 varying vec3 op; varying float su;   // su: quanto la superficie guarda in alto
 varying vec3 wp;
@@ -70,6 +72,17 @@ void fragment() {
 		c *= mix(0.86, 1.10, smoothstep(0.1, 1.5, op.y)) * mix(0.88, 1.30, smoothstep(0.0, 0.9, su));
 	}
 	c *= mix(mix(0.35, 0.22, ossa), 1.0, ao);
+	if(deposito && ossa<0.5 && kind!=5.0 && kind!=7.0){
+		vec2 uv_oggetto=vec2(op.x+op.z*0.77,op.y+op.z*0.59-op.x*0.23);
+		vec3 t=texture(grana,uv_oggetto*1.35).rgb;
+		float polvere=smoothstep(0.54,0.82,t.b+grime*0.17)*max(0.0,su);
+		float bordo=smoothstep(0.35,0.88,UV2.y);
+		float scuro=1.0-smoothstep(0.0,0.21,op.y);
+		c*=0.94+(t.b-0.5)*0.82-0.23*scuro;
+		c=mix(c,vec3(0.39,0.31,0.21),polvere*0.24);
+		c=mix(c,vec3(0.23,0.126,0.065),bordo*UV.y*smoothstep(0.55,0.79,t.b)*0.65);
+		r+=0.24*polvere+0.18*(t.b-0.5);
+	}
 	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
 	seen = smoothstep(0.15, 0.85, seen);
 	// fuori dalla vista: scuro, spento e un po' freddo. L'inizio della riga serve a effetti/danni.gd, che ci mette prima i buchi.

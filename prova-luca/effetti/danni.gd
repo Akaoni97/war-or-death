@@ -31,6 +31,7 @@ const CADUTA := 0.42          # quanto ci mette una cosa alta ad andare giu
 var reazioni := preload("res://effetti/reazioni.gd").new()
 var muratura := preload("res://effetti/muratura.gd").new()
 var _pareti := {}
+var _assestamenti := preload("res://audio/assestamenti.gd").new()
 var mezzi := preload("res://effetti/cedimenti.gd").new()
 var fratture := preload("res://effetti/fratture.gd").new()
 var mappa: Mappa
@@ -50,8 +51,17 @@ var _scoppiati := {}          # barili gia saltati
 var _caso := RandomNumberGenerator.new()
 
 
+func _udibile(pos: Vector3) -> bool:
+	if not is_instance_valid(mappa) or not is_visible_in_tree(): return false
+	var cella := Vector2i(floori(pos.x),floori(pos.z))
+	if not Rect2i(Vector2i.ZERO,mappa.dimensione).has_point(cella): return false
+	var i := cella.y*mappa.dimensione.x+cella.x
+	return i<mappa._fog_goal.size() and mappa._fog_goal[i]>0.5
+
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
+	add_child(_assestamenti)
+	_assestamenti.collega(self,_udibile)
 	add_child(reazioni)
 	reazioni.prepara(m.fog_tex,Vector2(m.dimensione),func() -> bool: return Ambiente.attiva)
 	fratture.prepara(self, m.fog_tex, Vector2(m.dimensione))
@@ -267,7 +277,9 @@ func _superficie(r: Dictionary, forza: float, esplosione: bool) -> void:
 		fratture.incidi(r, forza, esplosione)
 		return
 	r.scavato = true
-	if r.get("prima_rottura", false): _ripulisci(r.limiti)
+	if r.get("prima_rottura", false):
+		_ripulisci(r.limiti)
+		if not esplosione: _assestamenti.prenota("muro",r.pos,0.18,false)
 
 
 func _segna(r: Dictionary, grosso: float, esplosione := false) -> void:

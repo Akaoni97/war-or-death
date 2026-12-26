@@ -2,7 +2,7 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.134 - 26/12/2026 - Undici carte nuove e casse coi simboli
+## v0.135 - 26/12/2026 - Undici carte nuove e casse coi simboli
 
 - **Mira stabile adesso dà +15**: da 65 a 80, da 90 a 105. **Occhio di falco** dà +30, ed è una sola per squadra.
 - **Altre per sparare**: +1 danno, +3 gittata, tiro muto.
@@ -10,6 +10,13 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Ogni cassa ha il suo simbolo**: proiettili, croce, gilet, mela, chiave, cassa mista. Il nome esce passandoci sopra.
 - **Zombie**: il cibo sfama e non dà più medicine. Le casse militari danno un'arma o un bel po' di colpi.
 - Per giocare online serve la stessa versione. Le immagini delle carte nuove sono provvisorie, i numeri in prova.
+
+## v0.134 - 26/12/2026 - Esplosioni, crolli e Magazzino vissuto
+
+- **Esplosioni**: l'onda di polvere si ferma contro i muri e gira intorno. Il boato cambia fra aperto e chiuso.
+- **Crolli**: dopo la rottura si sentono i calcinacci, il legno che scricchiola, le lamiere, i vetri. Registrazioni vere, solo se la zona la vedi.
+- **Magazzino**: cemento con crepe e usura, mattoni in rilievo, muri con le colature, posti 01 e 02 nel piazzale.
+- Regole, ripari e numeri sono gli stessi.
 
 ## v0.133 - 26/12/2026 - Il quinto operatore ragiona
 
