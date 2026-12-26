@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.120 - 26/12/2026 - Scegli dove guarda chi si muove
+
+- **Tieni premuto su una casella azzurra e trascina**: avanti, indietro, destra o sinistra. Lasci, e l'operatore arriva e guarda da quella parte. Non costa niente in più.
+- **Lo vedi prima di decidere**: la sua sagoma già girata e, a terra, le caselle che vedrà da lì, muri compresi.
+- **Il clic normale è quello di prima**. Clic destro o Esc annullano.
+- Vale in tutte le modalità, anche online: dovete avere tutti e due questa versione.
+- Anche il computer, quando si muove, si gira verso il nemico più vicino che la sua squadra vede o ricorda. Gli zombie no.
+- Trascinare per spostare la mappa funziona come prima, ma non partendo da una casella azzurra: da lì si usa WASD o il tasto centrale.
+
 ## v0.118 - 26/12/2026 - Scelta soldati B: diorama e dossier
 
 - **La squadra si sceglie nel Magazzino**: i cinque operatori veri in 3D in formazione nel diorama, con le armi scelte.

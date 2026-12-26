@@ -1,4 +1,4 @@
-extends "res://partita/partita_vista.gd"
+extends "res://partita/partita_mira.gd"
 ## IL GIOCO, con la telecamera dell'Esploratore: si sceglie dove metterla, poi da che parte guarda.
 ## Regole: carte/battaglia_telecamera.gd. Modello: effetti/terreno.gd.
 

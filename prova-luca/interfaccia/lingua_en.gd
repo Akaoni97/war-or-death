@@ -5,6 +5,10 @@ extends RefCounted
 ## Generato dalle stringhe del gioco il 26/12/2026; le frasi nuove vanno aggiunte qui.
 
 const EN := {
+	"CLIC: vai qui. TIENI PREMUTO e trascina: scegli anche da che parte guarda": "CLICK: go here. HOLD and drag: also choose which way they face",
+	"TRASCINA dalla parte in cui deve guardare": "DRAG towards the side they should face",
+	"LASCIA: arriva e guarda da questa parte. Clic destro annulla": "RELEASE: go there and face this way. Right click cancels",
+	"Tieni premuto su una casella e trascina: arrivi e guardi da quella parte": "Hold on a tile and drag: you get there facing that way",
 	"   %d - %d": "   %d - %d",
 	"   (%s)": "   (%s)",
 	"   ALLAGA": "   FLOODS",
