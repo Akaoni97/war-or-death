@@ -51,6 +51,23 @@ func _init() -> void:
 		ok("realismo presente " + n, st2 != null and st2.get_length() > 0.0 and st2.get_length() <= 31.0)
 	audio.ui_hover()
 	audio.ui_click()
+	## Pacchetto A audio cinema: campioni nuovi caricabili e corti, alias dei
+	## nomi vecchi, strati sui passi, sidechain musica su granata.
+	for n in ["ui_radio_hover", "ui_radio_click", "ui_radio_conferma", "ui_radio_vittoria",
+			"ui_radio_sconfitta", "impatto_corpo_1", "impatto_corpo_2", "caduta_corpo",
+			"urto_copertura", "scivolata_detriti", "equip_movimento_1", "respiro_1"]:
+		var st3: AudioStream = audio._stream(n)
+		ok("cinema presente " + n, st3 != null and st3.get_length() > 0.0 and st3.get_length() <= 4.0)
+	ok("alias vittoria cinema", audio.suona("vittoria"))
+	ok("alias caduta cinema", audio.suona("caduta", Vector3(3, 0, 8), Vector3(12, 0, 9)))
+	ok("alias impatto corpo cinema", audio.suona("impatto_operatore", Vector3(3, 0, 8), Vector3(12, 0, 9)))
+	for k in 8: audio.passo(Vector3(3, 0, 8), Vector3(12, 0, 9), "detriti")
+	var musica := AudioServer.get_bus_index("Musica")
+	var db_prima := AudioServer.get_bus_volume_db(musica)
+	audio.colpo_grosso()
+	ok("sidechain abbassa musica", AudioServer.get_bus_volume_db(musica) < db_prima - 5.0)
+	await create_timer(1.8).timeout
+	ok("sidechain musica risale", is_equal_approx(AudioServer.get_bus_volume_db(musica), db_prima))
 	audio.ambiente_avvia()
 	await process_frame
 	ok("ambiente in loop", audio._ambiente.playing or audio._stream("ambiente_magazzino") == null)
