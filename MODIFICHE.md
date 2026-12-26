@@ -31,6 +31,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: online fra due case, launcher su Windows (NOT VERIFIED)
 - **Note/rischi**: chi aveva gia letto le regole le rivede una volta, perche il foglio e nuovo
 
+### 2026-12-26 18:45 - La prova del sangue non dipende piu dal caso
+- **Chi**: Claude (di Luca)
+- **Cosa e cambiato**: niente nel gioco. La pubblicazione della v0.125 si era fermata su `prova_sangue`: chi cade a volte lascia due o tre pozze, chi pesta la seconda si risporca e lascia 10 orme invece di 9. E giusto cosi; la prova adesso usa una pozza sola e vuole 9 orme esatte
+- **File/aree**: `prova-luca/tests/prova_sangue.gd`
+- **Test**: 1500 cadute: 10 orme 5 volte, sempre con piu pozze; con una pozza sola sempre 9
+
 ### 2026-12-26 19:10 - Guastatore con la C4 e ascia che spacca il legno (v0.125)
 - **Chi**: Luca (idea e scelte) + Claude
 - **Cosa e cambiato**: undicesimo operatore, il Guastatore: attacca la C4 a un muro (1 azione), la fa saltare quando vuole anche da lontano (1 azione), e li resta un varco da una casella che si vede davvero, su tutte le mappe. 2 cariche, 3 danni a chi e a ridosso. Il nemico che la vede la stacca. L'ascia adesso fa a pezzi i mobili di legno (1 azione, fa rumore, non si consuma) e prima della partita la si puo dare a un operatore al posto del coltello. Vale in DeathMatch, Incursione, zombie e Difendi, in due e online. Anche il computer usa tutte e due
