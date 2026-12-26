@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.119 - 26/12/2026 - Le caselle di movimento le scegli tu
+
+- **Impostazioni > Caselle di movimento**: sei stili (Base, contorno, angoli, punti, velo, tratteggio), sei colori e tre forze, con l'anteprima dal vivo. Vale in ogni modalità.
+- **Chi non tocca niente** tiene le caselle blu di prima: sono la Base. La scelta resta sul suo PC.
+- **Corretto**: chi aveva in mano solo la pistola e un'altra arma in tasca poteva avere il cambio arma che non rispondeva.
+
 ## v0.118 - 26/12/2026 - Scelta soldati B: diorama e dossier
 
 - **La squadra si sceglie nel Magazzino**: i cinque operatori veri in 3D in formazione nel diorama, con le armi scelte.

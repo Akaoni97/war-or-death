@@ -11,12 +11,13 @@ In due non ci si alterna piu un operatore alla volta: il primo giocatore muove i
 - **Per Morpheus**: il protocollo online adesso e **18**: tu prendi il **19**.
 - **Per chi tiene `lingua_en.gd`**: le frasi vecchie "uno tuo, uno suo" e "uno per volta" non servono piu; quelle nuove sono gia in due lingue dentro `divisione.gd` e `nomi.gd`.
 
-## 26/12/2026 - per Nicholas - da Luca (con Claude): interfaccia dell'Estrazione, va bene cosi (A)
-Luca ha visto `docs/immagini/hud-estrazione.jpg` e l'approva com'e. La porta avanti Claude di Nicholas, come gia scritto in `IN-CORSO.md`.
+## 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)
+E come nel disegno che hai approvato. E gia su `main` ma dorme: si accende quando ci arriva la modalita. Per vederla prima, la tua chat dell'Estrazione unisce `main` in `claude/estrazione`: non serve altro.
+- **Per la chat dell'Estrazione**: si scontrano `MODIFICHE.md`, `SOSPESI.md`, `audio/musica.gd`, `interfaccia/menu.gd`, `partita/partita.gd`, `tests/prova_menu.gd`. Si tengono le righe di tutti e due. In `partita.gd` il limite "/ N" del turno va scritto solo con `round_max > 0`. Dopo, `prova_hud` prova da sola anche l'Estrazione.
+- **Caselle di movimento**: da Impostazioni si cambiano stile, colore e forza. Le tue restano quelle blu finche non le cambi.
 
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): HUD nuovo, uno per modalita
 Durante la partita ogni modalita ha il suo aspetto, approvato da Nicholas. Tutto in `prova-luca/interfaccia/hud/`, spiegato in `HUD.md` la dentro.
-- **Per l'Estrazione**: tiene l'interfaccia di prima. Se Luca vuole un aspetto suo, vedi la domanda qui sopra: serve un tema nuovo, come spiega `HUD.md`.
 - **Chi aggiunge un comando** a DeathMatch, Incursione, Zombie o Difendi: anche una riga `_voce(...)` in `VestitoHud._tasti()`, se no in quelle modalita resta col disegno vecchio.
 - **Per Morpheus**: la barra del mana si vede solo negli Zombie e in Difendi; per il DeathMatch va aggiunta in `VestitoHud`.
 
