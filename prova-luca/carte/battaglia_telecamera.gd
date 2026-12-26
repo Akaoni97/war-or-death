@@ -1,5 +1,5 @@
 class_name BattagliaTelecamera
-extends BattagliaTattica
+extends BattagliaPorte
 ## La telecamera dell'Esploratore, sopra alle altre regole. I numeri sono in Telecamera.
 ## Azioni nuove, 1 azione dell'operatore:
 ##   {type = "camera", unit, to, verso}     la piazza accanto; verso = uno degli otto di Telecamera

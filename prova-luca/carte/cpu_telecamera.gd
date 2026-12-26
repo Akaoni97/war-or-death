@@ -1,5 +1,5 @@
 class_name CpuTelecamera
-extends CpuTattica
+extends CpuPorte
 ## La CPU con la telecamera: la piazza avanzando, prima di incontrare qualcuno, e spara a quella nemica se non ha di meglio.
 
 const VALE := 18               # caselle in piu da vedere perche valga un'azione

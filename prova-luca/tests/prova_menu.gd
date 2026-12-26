@@ -27,7 +27,7 @@ func _init() -> void:
 	assert(not voci.has("DeathMatch") and not voci.has("Cooperativa"), "le modalita stanno dentro GIOCA, non sulle placche")
 	assert(menu.vivo != null and menu.vivo.scene.blu.size() == 3 and menu.vivo.scene.rossi.size() == 3, "menu 3D vivo: tre operatori e tre nemici")
 	assert(menu.vivo.cam != null, "menu 3D vivo: camera")
-	assert(menu.radio is RadioMenu and menu.placche.size() == 5, "menu radio: cinque tasti (il resto in prova_radio.gd)")
+	assert(menu.radio is RadioMenu and menu.placche.size() == 6, "menu radio: sei tasti (il resto in prova_radio.gd)")
 	assert(musica.CANZONE_MENU == "res://audio/Before_the_Iron_Gates.mp3" and musica.TRACK == musica.CANZONE_MENU, "canzone menu Before the Iron Gates")
 	assert(musica.player.stream != null and musica.player.stream.loop, "canzone menu in loop")
 	musica.in_partita()
@@ -56,7 +56,7 @@ func _init() -> void:
 	assert(dm.has("DeathMatch vs CPU") and not dm["DeathMatch vs CPU"].disabled, "DeathMatch vs CPU deve partire")
 	assert(dm.has("DeathMatch Online · CREA STANZA") and not dm["DeathMatch Online · CREA STANZA"].disabled, "DeathMatch Online crea deve partire")
 	assert(dm.has("DeathMatch Online · UNISCITI") and not dm["DeathMatch Online · UNISCITI"].disabled, "DeathMatch Online unisciti deve partire")
-	assert(menu.placche.map(func(b: Button) -> String: return b.text) == ["GIOCA", "Come si gioca", "Opzioni", "Crediti", "Esci"], "cinque placche, GIOCA prima")
+	assert(menu.placche.map(func(b: Button) -> String: return b.text) == ["GIOCA", "Come si gioca", "Opzioni", "Crediti", "Sviluppatori", "Esci"], "sei placche, GIOCA prima")
 	menu._show_gioca()
 	await process_frame
 	await process_frame
@@ -92,7 +92,7 @@ func _init() -> void:
 		voce[1].call()
 		await process_frame
 		assert(menu.panel.visible and menu.banda.tema == voce[0], "finestra tematica mancante: " + voce[0])
-		assert(menu.radio.visible and menu.placche.size() == 5, "radio toccata dalla finestra " + voce[0])
+		assert(menu.radio.visible and menu.placche.size() == 6, "radio toccata dalla finestra " + voce[0])
 	menu.panel.visible = false
 	for misura in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080)]:
 		root.size = misura
