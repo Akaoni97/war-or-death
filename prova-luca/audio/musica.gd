@@ -218,6 +218,13 @@ func vai_zombie() -> void:
 	pending = 1
 	cambia_scena("res://partita/partita_zombie.tscn")
 
+
+## Difendi o Muori: stesse canzoni zombie in rotazione, scena sua.
+func vai_difendi() -> void:
+	modalita_zombie = true
+	pending = 1
+	cambia_scena("res://partita/partita_difendi.tscn")
+
 ## Incursione: due stanze, una porta, al meglio di tre manche.
 func vai_incursione() -> void:
 	modalita_zombie = false
