@@ -9,6 +9,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 ## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): Incursione (v0.100)
 - **Fuori** contro il computer. Regole, numeri e dove sta ogni cosa: `prova-luca/INCURSIONE.md`.
 - **Numero**: dopo v0.99 ho preso **v0.100** e non v1.00, che lo decidono Nicholas e Luca quando il gioco e pronto. Chi esce dopo parte da v0.101.
+- **Per Codex**: anche i comandi del tavolo avevano v0.100, passano a v0.101. La riga della versione in `tests/prova_carte.gd` e la vostra, copiata uguale: unendo `main` non da conflitto.
 - **Per Kael**: il tabellone delle manche si attacca sotto la tua barra del turno, qualunque altezza abbia. In `_draw_help` il numero degli operatori adesso conta i riquadri visibili.
 - **Per Morpheus**: la porta e la tua, portata in scala (`effetti/porta_vista.gd`). Quando farai il mana, l'Incursione estende `partita_vetri.gd` e non lo prende da sola.
 - **Per chi fa una modalita con meno operatori**: `SelezioneSquadra.quanti`, `Libreria.ricorda(quanti)` e `Riepilogo.posti`.
