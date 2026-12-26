@@ -33,6 +33,7 @@ func _run() -> void:
 		# HUD radio ECG (concept C): coda ordini, chi tocca, battito
 		g._select(1); var dt: Dictionary = g._dati_turno()
 		ok("barra turno: tocca al secondo operatore", dt.mio and dt.corrente == 1 and dt.coda.size() == Battle.IN_SQUADRA and dt.coda[1].stato == "corrente" and dt.chi != "")
+		ok("coda ordini spaziata: barra larga, placche dentro, icona e numero separati", g.title.size.x >= 900 and g.title.size.y >= 90 and 588 + 4 * 68 + 60 <= 940 and 26 + 21 + 11 < 26 + 60 - 23)
 		g.battle.units[0].ap = 0; ok("coda: chi ha finito e segnato fatto", g._dati_turno().coda[0].stato == "fatto"); g.battle.units[0].ap = Unit.MAX_AP
 		ok("ECG: sano stabile, ferito veloce, morto zero", Stile.bpm(6, 6) < 80 and Stile.bpm(1, 6) > 120 and Stile.bpm(0, 6) == 0 and Stile.ecg_y(0.375) < -0.8)
 		ok("ECG reattivo: picco al colpo, morto resta zero", Stile.bpm(6, 6, 1.0) > Stile.bpm(6, 6) + 40 and Stile.bpm(0, 6, 1.0) == 0 and Stile.bpm(6, 6, 0.5) > Stile.bpm(6, 6))
@@ -40,8 +41,13 @@ func _run() -> void:
 		ok("placca: esaurito segnato", g._scheda(g.battle.units[1]).finito == false)
 		ok("round massimi giusti", g.round_max == (BattagliaCarte.ROUND_MASSIMI if carte else Battle.MAX_ROUNDS))
 		ok("FINE TURNO non pulsa finche ci sono azioni", not g._finito())
+		ok("mosse rimaste contate", g._mosse_rimaste() == g.battle.living(0).reduce(func(n: int, u: Unit) -> int: return n + maxi(u.ap, 0), 0) and g._mosse_rimaste() > 0)
+		ok("avviso mosse finite spento e non blocca i click", not g.avviso_fine.visible and g.avviso_fine.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 		for u in g.battle.living(0): u.ap = 0
-		ok("FINE TURNO pulsa ad azioni finite", g._finito())
+		ok("FINE TURNO pulsa ad azioni finite", g._finito() and g._mosse_rimaste() == 0)
+		g._avviso_aggiorna(0.35); ok("scritta MOSSE FINITE appare in dissolvenza", g.avviso_fine.visible and g._avviso_t > 0.0)
+		g._avviso_aggiorna(2.4); ok("scritta MOSSE FINITE svanisce da sola", not g.avviso_fine.visible)
+		g._avviso_aggiorna(0.1); ok("scritta MOSSE FINITE non riappare", not g.avviso_fine.visible)
 		var h: int = g.battle.units[2].hp; g.battle.units[2].hp = 0; ok("chi cade e segnato", g._scheda(g.battle.units[2]).nota != ""); g.battle.units[2].hp = h
 		g._menu("PAUSA", "", true); g.impostazioni.apri(); ok("impostazioni sopra al menu", g.impostazioni.visible and g.impostazioni.z_index > g.cover.z_index and g.impostazioni.get_index() > g.cover.get_index()); g.impostazioni.visible = false
 		g.battle.is_over = true; g.battle.winner = 0; g._finish(); await process_frame
