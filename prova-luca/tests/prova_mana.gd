@@ -52,7 +52,7 @@ func _bombe() -> void:
 	ok("una seconda si, la terza no: e finito il mana", not b.apply({type = "potere", unit = 0, to = t}).is_empty() and b.mana == 0 and b.apply({type = "potere", unit = 0, to = t}).is_empty())
 	b = campo(R.ASSAULT); u = b.units[0]; ok("troppo lontano o fuori mappa non parte", b.apply({type = "potere", unit = 0, to = Vector2i(5 + Carte.LANCIO + 1, 5)}).is_empty() and b.apply({type = "potere", unit = 0, to = Vector2i(-1, -1)}).is_empty() and b.apply({type = "potere", unit = 0}).is_empty() and b.mana == Mana.MASSIMO)
 	u.ap = 0; ok("senza azioni no", b.manca(u) == "serve un'azione" and b.apply({type = "potere", unit = 0, to = Vector2i(8, 5)}).is_empty()); u.ap = 2; b.cariche[0] = 0; ok("senza cariche no", b.manca(u).begins_with("cariche") and b.apply({type = "potere", unit = 0, to = Vector2i(8, 5)}).is_empty())
-	b = campo(R.GRENADIER); a = morto(b, T.VAGANTE, Vector2i(9, 5), 9); b.apply({type = "potere", unit = 0, to = Vector2i(9, 5)}); ok("lanciagranate: scoppia, e niente fuoco", a.hp == 9 - Carte.GRANATA_DANNO and b._tav().fuoco.is_empty() and b.cariche[0] == 2 and b.mana == Mana.MASSIMO - 5)
+	b = campo(R.GRENADIER); a = morto(b, T.VAGANTE, Vector2i(9, 5), 9); b.apply({type = "potere", unit = 0, to = Vector2i(9, 5)}); ok("lanciagranate: scoppia, e niente fuoco", a.hp == 9 - Carte.GRANATA_DANNO and b._tav().fuoco.is_empty() and b.cariche[0] == 2 and b.mana == Mana.MASSIMO - 4)
 	b = campo(R.GRENADIER); u = b.units[0]; ok("arriva piu lontano che a mano, e non oltre", b.bersagli_potere(u).any(func(x: Vector2i) -> bool: return (x - u.cell).length_squared() > Carte.LANCIO ** 2) and b.bersagli_potere(u).all(func(x: Vector2i) -> bool: return (x - u.cell).length_squared() <= Mana.LANCIA_GITTATA ** 2))
 
 

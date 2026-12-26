@@ -14,7 +14,7 @@ const TROVA := 10              # su cento cose trovate frugando, quante sono una
 enum Potere { GRANATA, LANCIA, TORRETTA, CANE, CURA, SPALLATA, TRAPASSO, SPARISCI, ORDINE, RICHIAMO, C4 }
 const ELENCO := {
 	Potere.GRANATA: {nome = "Granata", corto = "GRANATA", mana = 6, cariche = 2, massimo = 3, dice = "2 danni in 3x3, anche ai tuoi"},
-	Potere.LANCIA: {nome = "Lanciagranate", corto = "GRANATA", mana = 5, cariche = 3, massimo = 5, dice = "2 danni in 3x3, da lontano. Anche ai tuoi"},
+	Potere.LANCIA: {nome = "Lanciagranate", corto = "GRANATA", mana = 4, cariche = 3, massimo = 5, dice = "2 danni in 3x3, da lontano. Anche ai tuoi"},
 	Potere.TORRETTA: {nome = "Torretta", corto = "TORRETTA", mana = 6, cariche = 2, massimo = 3, dice = "accanto a te: spara da sola finché ha colpi"},
 	Potere.CANE: {nome = "Cane robot", corto = "CANE", mana = 8, cariche = 1, massimo = 2, dice = "accanto a te: a fine turno corre dal morto più vicino e morde"},
 	Potere.CURA: {nome = "Cura di gruppo", corto = "CURA", mana = 5, cariche = 3, massimo = 5, dice = "+2 vita a te e ai compagni entro 2 caselle"},

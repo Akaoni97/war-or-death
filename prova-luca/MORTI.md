@@ -58,7 +58,7 @@ Idea di Luca, presa da Demeo. Una barra sola per tutta la squadra: parte da **0*
 | Operatore | Potere | Mana | Cariche: inizio / massimo | Cosa fa |
 |---|---|---|---|---|
 | Assalto | Granata | 6 | 2 / 3 | 2 danni in 3x3, anche ai tuoi |
-| Granatiere | Lanciagranate | 5 | 3 / 5 | 2 danni in 3x3, fino a 7 caselle, anche ai tuoi |
+| Granatiere | Lanciagranate | 4 | 3 / 5 | 2 danni in 3x3, fino a 7 caselle, anche ai tuoi |
 | Genio | Torretta | 6 | 2 / 3 | Accanto a te, spara da sola finché ha colpi |
 | Cinofilo | Cane robot | 8 | 1 / 2 | A fine turno corre dal morto più vicino (5 caselle) e morde per 2, senza sbagliare. 4 di vita, 5 round di batteria, uno alla volta |
 | Medico | Cura di gruppo | 5 | 3 / 5 | +2 vita a sé e ai compagni entro 2 caselle |
