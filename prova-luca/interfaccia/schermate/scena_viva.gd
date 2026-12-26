@@ -17,6 +17,8 @@ const SCENE := {
 		soldati = [[R.ASSAULT, 0, -0.36, 0.0, -44], [R.HEAVY, 0, 0.36, -0.06, 50]]},
 	"incursione": {tinte = [Color(1.0, 0.30, 0.05), Color(1.0, 0.30, 0.05)], faro = Vector2(0.95, 0.4), camera = [3.6, 0.90, 1.16], chiave = 1.2, luce = Color(1.0, 0.55, 0.15), scintille = 2.0,
 		soldati = [[R.HEAVY, 0, 0.56, 0.0, 72], [R.ASSAULT, 0, -0.06, 0.10, 68], [R.ENGINEER, 0, -0.66, -0.04, 72], [R.MEDIC, 0, -1.26, 0.08, 66]]},
+	"crediti": {tinte = [Color(0.85, 0.30, 0.05), Color(0.05, 0.12, 0.45)], faro = Vector2(0.24, 0.42), camera = [4.2, 0.93, 1.24], chiave = 1.15, luce = Color(1.0, 0.55, 0.20), altra = Color(0.35, 0.55, 1.0), scintille = 1.6,
+		soldati = [[R.ASSAULT, 0, -0.70, 0.15, 14], [R.HEAVY, 0, -1.10, -0.35, 22], [R.MEDIC, 0, -0.34, -0.25, 6], [R.ENGINEER, 1, -0.52, -0.95, 0]], morti = [[T.MACELLAIO, 0, -0.94, -1.30, 6]]},
 	"estrazione": {tinte = [Color(0.06, 0.55, 0.36), Color(0.06, 0.55, 0.36)], faro = Vector2(0.98, 0.3), camera = [3.8, 1.03, 1.52], chiave = 1.0, luce = Color(0.30, 1.0, 0.66), corre = 0.9,
 		soldati = [[R.ASSAULT, 0, 1.26, 0.0, 76], [R.MEDIC, 0, 0.62, -0.22, 74], [R.SCOUT, 0, -0.02, 0.10, 78], [R.HEAVY, 0, -0.72, -0.10, 74]]},
 }
@@ -124,6 +126,11 @@ func riquadro(nome: String, r: Rect2, k: float) -> void:
 	for i in GENTE[nome].size():
 		var t: Texture2D = load("res://interfaccia/schermate/immagini/gente_%s.webp" % GENTE[nome][i]); var larga: float = p[0] * t.get_width() / t.get_height() / lungo; var cx: float = p[1] if i == 0 else 1.0 - p[1]
 		m.set_shader_parameter(["gente", "gente_b"][i], t); m.set_shader_parameter(["dove", "dove_b"][i], Vector4(cx - larga * 0.5, p[2], larga, p[0]))
+
+
+## Un foglio disegnato al posto della scena, o sopra di lei. Si ridisegna solo quando cambia (rifai).
+func foglio(c: Control, solo: bool) -> void: add_child(c); if solo: disable_3d = true; render_target_update_mode = SubViewport.UPDATE_ONCE
+func rifai() -> void: render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func accendi(i: int, quanto: float) -> void: var m: ShaderMaterial = riquadri[i].material; m.set_shader_parameter("acceso", quanto); m.set_shader_parameter("sposta", -mouse * Vector2(0.012, 0.008))

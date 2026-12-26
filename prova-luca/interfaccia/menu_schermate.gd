@@ -2,6 +2,7 @@ extends "res://interfaccia/menu.gd"
 ## Il menu con le schermate in rilievo per le modalita (interfaccia/schermate/). menu.gd resta il padrone di testi, tasti e percorsi: qui si leggono i bottoni che
 ## ha appena messo nel pannello e si mostrano sul metallo. Chi aggiunge una modalita o un tasto lavora solo in menu.gd: se per quei tasti non c'e un disegno, si vede il pannello di prima.
 
+static var PROPRIE := {"aiuto": SchermataManuale, "opzioni": SchermataOpzioni, "crediti": SchermataCrediti}
 const SFONDO := 0.55                 # quanto si disegna il Magazzino dietro mentre una schermata lo copre
 var schermata: SchermataModalita
 var _chiesta := ""                   # l'ultima finestra aperta
@@ -25,15 +26,32 @@ func _vecchio(si: bool) -> void: (panel.get_child(0) as Control).visible = si
 ## I bottoni li ha messi menu.gd nel frattempo: premere sul metallo e premere loro.
 func _monta(tema: String, da_zero: bool) -> void:
 	if schermata != null or not panel.visible or tema != _chiesta: return
-	var voci := []; for b in panel_body.get_children(): if b is Button and not b.is_queued_for_deletion(): voci.append([b.text, b.pressed.emit, b.disabled])
-	if SchermataModalita.disegno(tema, voci.size()) == "": panel.add_theme_stylebox_override("panel", _style(banda.colore("fondo"), banda.colore("bordo"), 3)); _vecchio(true); return
-	schermata = SchermataModalita.new(); panel.get_parent().add_child(schermata); panel.get_parent().move_child(schermata, panel.get_index() + 1); schermata.prepara(tema, voci, vivo.mappa); schermata.indietro.connect(func() -> void: close_btn.pressed.emit()); schermata.apri(da_zero, not _coperta())
+	var voci := []
+	if tema in PROPRIE: voci = _voci_di(tema)
+	else: for b in panel_body.get_children(): if b is Button and not b.is_queued_for_deletion(): voci.append([b.text, b.pressed.emit, b.disabled])
+	if SchermataModalita.disegno(tema, voci.size()) == "" or voci == [null]: panel.add_theme_stylebox_override("panel", _style(banda.colore("fondo"), banda.colore("bordo"), 3)); _vecchio(true); return
+	schermata = PROPRIE[tema].new() if tema in PROPRIE else SchermataModalita.new(); if tema in ["aiuto", "crediti"]: schermata.testi = _testi()
+	panel.get_parent().add_child(schermata); panel.get_parent().move_child(schermata, panel.get_index() + 1); schermata.prepara(tema, voci, vivo.mappa); schermata.indietro.connect(func() -> void: close_btn.pressed.emit()); schermata.apri(da_zero, not _coperta())
 	vivo.scene.visible = false   # dietro al pannello non si vedono: non si disegnano
 	if _nitido == 0.0: _nitido = get_viewport().scaling_3d_scale; get_viewport().scaling_3d_scale = _nitido * SFONDO
 
 
 ## Sopra c'e un'altra finestra (nomi, mappa, avversario, squadra, stanza): tastiera ed Esc sono sue.
-func _coperta() -> bool: return [nomi, selezione, avversario, squadra, stanza].any(func(f: Control) -> bool: return f.visible)
+func _coperta() -> bool: return [nomi, impostazioni, selezione, avversario, squadra, stanza].any(func(f: Control) -> bool: return f.visible)
+
+
+## Come si gioca e Crediti prendono i paragrafi scritti in menu.gd; Opzioni i suoi comandi, se sono quelli che la console sa mostrare.
+func _testi() -> Array[String]:
+	var t: Array[String] = []; for l in panel_body.get_children(): if l is Label and not l.is_queued_for_deletion(): t.append(l.text)
+	return t
+
+
+func _voci_di(tema: String) -> Array:
+	if tema == "aiuto": return SchermataManuale.CAPITOLI.map(func(c: Array) -> Array: return [c[0], Callable(), false])
+	if tema == "crediti": return []
+	var veri := panel_body.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()); var conta := func(che: Callable) -> int: return veri.filter(che).size()
+	var solite: bool = conta.call(func(n: Node) -> bool: return n is HSlider) == 2 and conta.call(func(n: Node) -> bool: return n is CheckBox) == 3 and conta.call(func(n: Node) -> bool: return n is Button and not n is CheckBox) == 1 and panel_body.find_children("Voci*", "OptionButton", true, false).size() >= 1
+	return SchermataOpzioni.voci(impostazioni.apri) if solite else [null]
 
 
 func _togli() -> void:

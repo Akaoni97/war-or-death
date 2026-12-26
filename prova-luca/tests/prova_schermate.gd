@@ -40,7 +40,7 @@ func _run() -> void:
 		_scritte(t, s)
 		for m: Vector2i in SCHERMI: await _misura(t, s, m)
 		root.size = Vector2i(1600, 900); await _giri(2)
-	await _percorsi(menu, nitido); await _ripiego(menu)
+	await _percorsi(menu, nitido); await _ripiego(menu); await _manuale(menu); await _opzioni(menu); await _crediti(menu)
 	ok("le orde sulla targa sono quelle delle regole", SchermataModalita.targhe("zombie")[0][0] == "%d ORDE" % Ondate.QUANTE)
 	menu._chiudi_panel(); await _giri(2); ok("chiuso tutto: nitidezza e scena dietro come prima", menu.vivo.scene.visible and menu.schermata == null and is_equal_approx(root.scaling_3d_scale, nitido))
 	print("PROVA SCHERMATE: %d ok, %d no" % [bene, male]); menu.queue_free(); await _giri(2); quit(1 if male > 0 else 0)
@@ -71,7 +71,6 @@ func _percorsi(menu: Node, nitido: float) -> void:
 	s.bottoni[0].pressed.emit(); await _giri(3); ok("da GIOCA al DeathMatch", menu.schermata != null and menu.schermata.tema == "deathmatch")
 	menu.schermata.bottoni.back().pressed.emit(); await _giri(3); ok("INDIETRO torna a GIOCA", menu.schermata != null and menu.schermata.tema == "gioca")
 	var esc := InputEventAction.new(); esc.action = "ui_cancel"; esc.pressed = true; root.push_input(esc); await _giri(3); ok("Esc chiude", menu.schermata == null and not menu.panel.visible)
-	menu._show_options(); await _giri(3); ok("le altre finestre restano come prima", menu.schermata == null and menu.panel.visible and menu.panel.get_child(0).visible)
 	menu._show_gioca(); menu._show_zombie(); await _giri(3); ok("due aperture nello stesso istante: vale l'ultima", menu.schermata != null and menu.schermata.tema == "zombie")
 
 	s = await _apri(menu, "coop"); s.bottoni[0].pressed.emit(); await _giri(2); ok("Cooperativa Locale chiede i nomi", menu.nomi.visible); var fuoco := root.gui_get_focus_owner(); ok("la tastiera e della finestra sopra", fuoco == null or not s.is_ancestor_of(fuoco))
@@ -85,3 +84,41 @@ func _ripiego(menu: Node) -> void:
 	var u := await _apri(menu, "coop", ["Tasto nuovo"]); ok("un tasto che non ha posto: pannello di prima, con tutti i tasti", u == null and menu.panel.visible and menu.panel.get_child(0).visible)
 	menu._chiudi_panel(); await _giri(2); menu._open_panel("ESTRAZIONE", "estrazione", ""); menu._button("Prepara la spedizione", menu.panel_body, func() -> void: pass); await _giri(3); ok("la schermata dell'Estrazione e pronta", menu.schermata != null and menu.schermata.nome == "estrazione")
 	if menu.schermata: _scritte("estrazione", menu.schermata)
+
+
+func _extra(menu: Node, t: String) -> SchermataModalita: menu._chiudi_panel(); await _giri(2); menu.call("_show_" + t); await _giri(4); return menu.schermata
+
+
+## Ogni paragrafo di menu.gd sta in un capitolo, uno solo, e nessun capitolo e vuoto.
+func _manuale(menu: Node) -> void:
+	var s := await _extra(menu, "help") as SchermataManuale; ok("Come si gioca: il manuale", s != null and s.nome == "aiuto"); if s == null: return
+	var letti := ""; ok("tutti i paragrafi", s.testi.size() == menu.panel_body.get_children().filter(func(n: Node) -> bool: return n is Label).size() and s.testi.size() > 20)
+	for i in 5: s.bottoni[i].pressed.emit(); await _giri(6); var t := s.testo.get_parsed_text(); ok("capitolo %s: %d lettere" % [SchermataManuale.CAPITOLI[i][0], t.length()], t.length() > 150 and s.capitolo == i); letti += t
+	for t in s.testi: var p := SchermataManuale.dividi(t); ok("%s ha un titolo e si legge una volta" % p[0], p[0] != "" and letti.count(p[1] if p[0] != "CONTROLLI" else "Guardati attorno") == 1)
+	for i in SchermataManuale.CAPITOLI.size(): for n: String in SchermataManuale.CAPITOLI[i][2]: ok("il titolo %s esiste davvero" % n, s.testi.any(func(t: String) -> bool: return SchermataManuale.dividi(t)[0] == n))
+	s.sfoglia(0); await _giri(6); ok("le basi non ci stanno in una pagina: si scorre", s.fine() > 0.0); s.scorri(99999.0); await create_timer(1.5).timeout
+	ok("fino in fondo e non oltre: %s di %s" % [s.testo.get_v_scroll_bar().value, s.fine()], is_equal_approx(s.testo.get_v_scroll_bar().value, s.fine())); for m: Vector2i in SCHERMI: await _misura("aiuto", s, m)
+	root.size = Vector2i(1600, 900); await _giri(2); s.bottoni.back().pressed.emit(); await _giri(3); ok("INDIETRO chiude il manuale", menu.schermata == null and not menu.panel.visible)
+
+
+func _opzioni(menu: Node) -> void:
+	var s := await _extra(menu, "options") as SchermataOpzioni; ok("Opzioni: la console", s != null and s.nome == "opzioni"); if s == null: return
+	var ag := root.get_node("AudioGioco"); var mu := root.get_node("Musica"); var prima := [mu.volume, ag.volume, mu.muto, ag.muto, ag.voci.lingua]
+	s.cursori[0].value = 35; s.cursori[1].value = 60; ok("i cursori muovono i volumi", is_equal_approx(mu.volume, 0.35) and is_equal_approx(ag.volume, 0.60))
+	s.levette[0].pressed.emit(); s.levette[1].pressed.emit(); ok("le levette spengono", mu.muto != prima[2] and ag.muto != prima[3]); s.levette[0].pressed.emit(); s.levette[1].pressed.emit(); ok("e riaccendono", mu.muto == prima[2] and ag.muto == prima[3])
+	mu.set_volume(0.8); await _giri(2); ok("girata la manopola della radio, il cursore la segue", is_equal_approx(s.cursori[0].value, 80.0))
+	var viste := {}; for i in 3: viste[ag.voci.lingua] = true; s.bottoni[2].pressed.emit()
+	ok("le voci girano tutte e tornano alla prima", viste.size() == ag.voci.LINGUE.size() and ag.voci.lingua == prima[4])
+	s.bottoni[0].pressed.emit(); await _giri(2); ok("FPS e grafica si apre sopra", menu.impostazioni.visible); menu.impostazioni.chiudi(); await _giri(4); s = menu.schermata as SchermataOpzioni; ok("chiusa quella si torna alla console", s != null)
+	mu.set_volume(prima[0]); ag.set_volume(prima[1]); _scritte("opzioni", s)
+	for m: Vector2i in SCHERMI: await _misura("opzioni", s, m)
+	var fuori := (s.cursori + s.levette as Array).any(func(c: Control) -> bool: return not root.get_visible_rect().encloses(c.get_global_rect())); ok("cursori e levette dentro lo schermo", not fuori); root.size = Vector2i(1600, 900); await _giri(2)
+	menu._chiudi_panel(); await _giri(2); menu._show_options(); var nuovo := HSlider.new(); menu.panel_body.add_child(nuovo); await _giri(3); ok("un comando in piu che la console non conosce: pannello di prima", menu.schermata == null and menu.panel.get_child(0).visible)
+
+
+func _crediti(menu: Node) -> void:
+	var s := await _extra(menu, "credits") as SchermataCrediti; ok("Crediti: i titoli di coda", s != null and s.nome == "crediti"); if s == null: return
+	await _giri(3); var t := s.testo.get_parsed_text(); ok("ci sono tutti gli autori dei suoni", s.testi.size() >= 8 and CreditiAudio.testi().all(func(b: String) -> bool: return b.split("\n")[-1].right(40) in t))
+	var y := s._su; await create_timer(0.4).timeout
+	ok("i titoli salgono", s._su > y); for m: Vector2i in SCHERMI: await _misura("crediti", s, m)
+	root.size = Vector2i(1600, 900); await _giri(2)
