@@ -2,7 +2,7 @@ class_name Bottino
 ## Cosa si trova e dove, nella SOPRAVVIVENZA ZOMBIE (idea di Luca, 25/12/2026): il posto dice cosa c'e dentro.
 ## Sei simboli (richiesta di Luca, 26/12/2026), gli stessi del DeathMatch:
 ##   ARMERIA    casse militari     un'arma, oppure un bel po' di colpi. A volte anche una carta da tiro
-##   INFERMERIA farmaci            bende, disinfettante, stecche e tre cure: +1, +2, +3
+##   INFERMERIA farmaci            bende, stecche e tre cure: +1, +2, +3
 ##   VESTIARIO  armadietti         sempre un giubbotto, meta delle volte anche un altro pezzo
 ##   CIBO       frutta e frighi    da mangiare e da bere, mai medicine
 ##   ATTREZZI   veicoli            ferri, nastro, stecche, colpi, silenziatori
@@ -36,8 +36,8 @@ const CAMBIO := 1              # azioni per cambiare quella in mano (Luca: "ti c
 # --- cosa c'e dentro, su cento. Le voci in CARTE_DI sono carte. Numeri IN PROVA (SOSPESI.md 55)
 const CARTE_DI := {pastiglie = Carte.Id.PASTIGLIE, kit = Carte.Id.KIT, chirurgico = Carte.Id.CHIRURGICO, razione = Carte.Id.RAZIONE, bibita = Carte.Id.BIBITA, nastro = Carte.Id.NASTRO, silenziatore = Carte.Id.SILENZIATORE}
 ## Lo scaffale dei farmaci: sempre qualcosa.
-const FARMACI := {benda = 26, disinfettante = 18, stecca = 12, pastiglie = 18, kit = 19, chirurgico = 7}
-const FARMACI_QUANTI := {benda = 2, disinfettante = 1, stecca = 1}
+const FARMACI := {benda = 34, stecca = 18, pastiglie = 22, kit = 19, chirurgico = 7}
+const FARMACI_QUANTI := {benda = 2, stecca = 1}
 const CIBO := {razione = 55, bibita = 27, niente = 18}
 const ATTREZZI := {ferro = 32, nastro = 20, colpi = 18, stecca = 14, silenziatore = 12, niente = 4}
 ## Casse militari: chi non ha ancora un'arma trovata la trova sempre.

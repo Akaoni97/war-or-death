@@ -46,8 +46,33 @@ func _ferite() -> void:
 	b.apply({type = "bandage", unit = 0}); ok("poi sul taglio, che guarisce", not b.ferite[0].has(P.BRACCIA) and s(b, 0).sangue == 0 and b.bende[0] == 1)
 	var ev: Array[Dictionary] = []
 	for i in Ferite.FEBBRE_DOPO: b.current_team = 1; ev = b.apply({type = "end_turn"}); for m in b.living(1): m.cell = LONTANO
-	ok("senza disinfettante sale la febbre, e si ha un'azione in meno", di(ev, "fever").size() == 1 and b.febbre(s(b, 0)) and s(b, 0).ap == 1)
-	b.disinfettanti[0] = 1; b.apply({type = "bandage", unit = 0, con = "disinfettante"}); ok("disinfettato, passa tutto", b.ferite[0].is_empty() and b.disinfettanti[0] == 0)
+	ok("senza antidoto sale la febbre, e si ha un'azione in meno", di(ev, "fever").size() == 1 and b.febbre(s(b, 0)) and s(b, 0).ap == 1)
+	b.antidoti[0] = 1; b.apply({type = "bandage", unit = 0, con = "antidoto"}); ok("con l'antidoto passa tutto", b.ferite[0].is_empty() and b.antidoti[0] == 0)
+	# l'antidoto (Luca, 26/12/2026): la febbre non passa da sola, e lo si trova contato
+	b = campo(); var f0 := s(b, 0); var med := s(b, 4); f0.cell = Vector2i(0, 0); med.cell = Vector2i(1, 0); ok("il Medico ne ha uno, gli altri niente", b.antidoti[4] == 1 and range(4).all(func(i: int) -> bool: return b.antidoti[i] == 0))
+	apre(b, 0, P.GAMBE, T.MORSO); apre(b, 0, P.TESTA, T.MORSO); apre(b, 0, P.BRACCIA, T.FRATTURA)
+	for p in [P.GAMBE, P.TESTA]: b.ferite[0][p].chiusa = true   # fasciati, se no muore dissanguato
+	b._sangue(f0)
+	for i in Ferite.FEBBRE_DOPO + 8:
+		b.current_team = 1; b.apply({type = "end_turn"})
+		for m in b.living(1): m.cell = LONTANO
+	ok("la febbre non passa mai da sola", b.febbre(f0) and f0.ap == 1)
+	b._guarisce(f0); ok("un kit aggiusta l'osso e ferma il sangue, ma la febbre resta", b.febbre(f0) and f0.sangue == 0 and not b.ferite[0].has(P.BRACCIA))
+	b.ferite[0][P.GAMBE].chiusa = false; b._sangue(f0); b.bende[4] = 1; med.ap = 2; b.apply({type = "bandage", unit = 4, target = 0, con = "benda"}); ok("nemmeno il Medico con la benda", b.febbre(f0) and f0.sangue == 0)
+	b.apply({type = "bandage", unit = 4, target = 0, con = "antidoto"}); ok("l'antidoto li toglie tutti e due in una volta", b.ferite[0].is_empty() and b.antidoti[4] == 0)
+	for q in [["Supermercato", 4, 2, 3], ["Arida", 1, 1, 2], ["Senza", 0, 1, 2]]:
+		var visti := {}; var bene := true
+		for sd in 40:
+			var posti := {}; for i in 12: posti[Vector2i(i, 9)] = "farmacia" if i < q[1] else "scaffale"
+			var us: Array[Unit] = []; for i in 5: us.append(UnitaCarte.new(i, 0, Battle.SQUAD[i], Vector2i(i, 0)))
+			var n := BattagliaZombie.new(b.board, us, sd, [], posti).nascosti; visti[n.size()] = true
+			if n.size() < q[2] or n.size() > q[3] or (q[1] > 0 and posti[n[0]] != "farmacia"): bene = false
+		ok("%s: da %d a %d nella mappa, il primo tra i farmaci se ci sono: %s" % [q[0], q[2], q[3], visti.keys()], bene and visti.size() == 2)
+	b = campo(); b.nascosti.assign([Vector2i(0, 1)]); b.posti[Vector2i(0, 1)] = "scaffale"; b.casse[Vector2i(0, 1)] = true; s(b, 0).cell = Vector2i(0, 1); s(b, 0).ap = 2
+	b.apply({type = "search", unit = 0, to = Vector2i(0, 1)}); ok("chi fruga nel posto giusto lo trova", b.antidoti[0] == 1 and b.nascosti.is_empty())
+	b = campo(); med = s(b, 4); f0 = s(b, 0); apre(b, 4, P.GAMBE, T.MORSO); med.hp = 0; b._cade(med); med.a_terra = 0; var su: Array[Dictionary] = []; b._rialza(med, su)
+	var suo := b.units[-1] as UnitaZombie; ok("chi muore morso si rialza con l'antidoto in tasca", suo.tasche.antidoto == 1 and b.antidoti[4] == 0)
+	suo.hp = 0; b._cade(suo); f0.cell = suo.cell + Vector2i.RIGHT; f0.ap = 2; b.apply({type = "loot", unit = 0, to = suo.cell}); ok("e lo si riprende frugandolo", b.antidoti[0] == 1)
 	b = campo(); apre(b, 3, P.BRACCIA, T.MORSO); b.bende[4] = 1; b.apply({type = "bandage", unit = 4, target = 3}); ok("il Medico lo fascia pulito", b.ferite[3].is_empty())
 	apre(b, 3, P.GAMBE, T.FRATTURA); b.bende[3] = 1; ok("su un osso rotto la benda non serve", b.apply({type = "bandage", unit = 3}).is_empty() and b.bende[3] == 1)
 	b.stecche[2] = 1; b.apply({type = "bandage", unit = 2, target = 3}); ok("la stecca si, anche messa da un compagno", b.ferite[3].is_empty() and b.stecche[2] == 0)

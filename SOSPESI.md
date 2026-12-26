@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 57
+Ultimo numero usato: 58
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -54,3 +54,4 @@ Ultimo numero usato: 57
 55. [regole] Carte che potenziano e contenuto delle casse (v0.135, richiesta di Luca), in prova. Dati da Luca: mira +15 e +30 anche oltre 100, +1 danno, piu portata, cure da 1, 2 e 3, simboli, cibo +1 vita, nastro che ripara. Scelti da Claude: Canna lunga +3, Silenziatore, Scarponi +1 per sempre, Bibita +2, Casco +1 scudo, costi in azioni, quante copie nel mazzo, tutte le percentuali delle casse, le due mire non si sommano. - `prova-luca/carte/carte.gd`, `prova-luca/carte/bottino.gd`, tabelle in `prova-luca/CARTE.md`
 56. [regole] Passi silenziosi (v0.138, idea di Luca), in prova. Dati da Luca: Cecchino ed Esploratore due movimenti senza rumore, Pesante e Assalto si sentono. Scelti da Claude: passo felpato anche all'Ombra; dalla terza mossa si sentono anche loro; tutti gli altri ruoli restano come prima; Pesante e Assalto non si sentono da piu lontano degli altri. Vanno bene? (Luca)
 57. [regole] Il quinto passa a chi perde un uomo (v0.139, idea di Luca), in prova. Scelti da Claude: vale in tutte le modalita in due, non solo negli zombie; chi e a terra ma si puo rianimare, o si e messo in salvo, non e perso; se cadono insieme uno a testa va a chi e rimasto con meno uomini, a pari al primo giocatore; se il computer lo ha gia mosso, lo si comanda dal round dopo. Vanno bene? (Luca)
+58. [regole] Antidoto (v0.140, idea di Luca), in prova. Scelti da Claude: mappa medica = almeno 3 scaffali dei farmaci (adesso Supermercato e Presidio, 2 o 3 antidoti; le altre 1 o 2); il primo sempre tra i farmaci; un antidoto toglie tutti i morsi insieme; prima che salga la febbre il Medico con la benda e il kit puliscono ancora; senza Medico in squadra non se ne ha nessuno all'inizio; lo usa chiunque, in una tasca a parte, e al massimo sono 4 a partita (Luca ha lasciato scegliere). Vanno bene? (Luca)

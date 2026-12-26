@@ -25,7 +25,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	var kit := u.mano.find(Carte.Id.KIT); var corre := not b.uscita.is_empty(); var scansa := _si_scansa(b as BattagliaRazze, u)
 	if not scansa.is_empty(): return scansa
 	for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
-	for x in b.fasciabili(u): return {type = "bandage", unit = u.id, target = x.id}
+	for x: UnitaCarte in b.fasciabili(u): if b.febbre(x) or b.rimedi(u, x)[0] != "antidoto": return {type = "bandage", unit = u.id, target = x.id}   # l'antidoto solo a febbre salita
 	if u.sangue > 0 and kit >= 0 and u.cell in b.bersagli(u, Carte.Id.KIT): return {type = "card", unit = u.id, card = kit, to = u.cell}
 	for x: UnitaCarte in b.curabili(u): if x.sangue > 0: return {type = "dart", unit = u.id, target = x.id}
 	for i in u.mano.size():

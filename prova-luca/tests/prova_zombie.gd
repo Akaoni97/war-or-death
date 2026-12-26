@@ -48,8 +48,8 @@ func _colpi() -> void:
 func _roba() -> void:
 	var cosa := {}; var N := 400
 	for sd in N:
-		var b := campo(sd, [Vector2i(1, 0)], {Vector2i(1, 2): "farmacia"}); b.bende[1] = 0; b.apply({type = "search", unit = 0, to = Vector2i(1, 0)}); b.apply({type = "search", unit = 1, to = Vector2i(1, 2)})
-		cosa.militare = cosa.get("militare", 0) + int(b.colpi[0] == Zombie.COLPI + Zombie.COLPI_TROVATI); cosa.farmaci = cosa.get("farmaci", 0) + int(b.bende[1] + b.disinfettanti[1] + b.stecche[1] + (b.units[1] as UnitaCarte).mano.count(Carte.Id.KIT) > 0)
+		var b := campo(sd, [Vector2i(1, 0)], {Vector2i(1, 2): "farmacia"}); b.bende[1] = 0; b.nascosti.clear(); b.apply({type = "search", unit = 0, to = Vector2i(1, 0)}); b.apply({type = "search", unit = 1, to = Vector2i(1, 2)})
+		cosa.militare = cosa.get("militare", 0) + int(b.colpi[0] == Zombie.COLPI + Zombie.COLPI_TROVATI); cosa.farmaci = cosa.get("farmaci", 0) + int(b.bende[1] + b.antidoti[1] + b.stecche[1] + (b.units[1] as UnitaCarte).mano.count(Carte.Id.KIT) > 0)
 	ok("nelle casse di legno un po' di tutto, colpi piu spesso di ogni altra cosa (%d%%); ai farmaci solo roba medica (%d%%)" % [100 * cosa.militare / N, 100 * cosa.farmaci / N], cosa.militare > N / 4 and Zombie.MISTO.max() == Zombie.MISTO[Zombie.Roba.COLPI] and Zombie.MISTO.count(Zombie.MISTO.max()) == 1 and Zombie.MISTO.reduce(func(x: int, y: int) -> int: return x + y) == 100 and cosa.farmaci == N)
 	var b := campo(1, [], {Vector2i(0, 0): "scaffale", Vector2i(1, 2): "ufficio"}); s(b, 0).mano.assign([Carte.Id.PIASTRA, Carte.Id.PIASTRA, Carte.Id.PIASTRA])
 	ok("lo scaffale si fruga stando li, anche con la mano piena", Vector2i(0, 0) in b.casse_vicine(s(b, 0)) and not b.apply({type = "search", unit = 0, to = Vector2i(0, 0)}).is_empty())

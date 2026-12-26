@@ -45,7 +45,7 @@ func _draw() -> void:
 	if _b == null or _id < 0: return
 	var u := _b.get_unit(_id) as UnitaCarte; draw_rect(Rect2(Vector2.ZERO, MISURA), Color(0.045, 0.05, 0.042, 0.94)); draw_rect(Rect2(Vector2.ZERO, MISURA), Color(Stile.KAKI, 0.45), false, 1.0); draw_rect(Rect2(0, 0, MISURA.x, 4), Stile.AMBRA)
 	Stile.scrivi(self, Stile.TITOLI, Libreria.NOMI[u.role].to_upper(), Vector2(12, 26), 16, Stile.CHIARO, 3)
-	if _b.febbre(u): var t := "FEBBRE"; Stile.scrivi(self, Stile.TITOLI, t, Vector2(MISURA.x - 12 - Stile.largo(Stile.TITOLI, t, 13), 25), 13, SPORCA, 3)
+	if _b.febbre(u): var t := "-1 AZIONE"; Stile.scrivi(self, Stile.TITOLI, t, Vector2(MISURA.x - 12 - Stile.largo(Stile.TITOLI, t, 13), 25), 13, SPORCA, 3)
 	_corpo(Vector2(52, 38)); for p in 4: _riga(p, u)
 	draw_line(Vector2(10, 206), Vector2(MISURA.x - 10, 206), Color(Stile.KAKI, 0.35), 1.0); _zaino()
 
@@ -85,8 +85,8 @@ func _riga(parte: int, u: UnitaCarte) -> void:
 	Stile.scrivi(self, Stile.PIANO, Ferite.PARTI[parte], Vector2(X, y + 10), 11, Color(Stile.KAKI, 0.9), 3)
 	if f.is_empty(): Stile.scrivi(self, Stile.PIANO, "a posto", Vector2(X, y + 25), 13, Color(Stile.CHIARO, 0.45), 3)
 	else:
-		var osso: bool = f.tipo == Ferite.Tipo.FRATTURA; var c := ROTTA if osso else (SPORCA if f.chiusa else APERTA); var nome: String = "MORSO SPORCO" if f.chiusa else Ferite.TIPI[f.tipo]
-		if f.chiusa and not f.febbre: nome += ", %d" % maxi(1, Ferite.FEBBRE_DOPO - f.da)
+		var osso: bool = f.tipo == Ferite.Tipo.FRATTURA; var c := ROTTA if osso else (SPORCA if f.chiusa else APERTA); var nome: String = "MORSO E FEBBRE" if f.febbre else Ferite.TIPI[f.tipo]
+		if f.chiusa and not f.febbre: nome = "FEBBRE TRA %d" % maxi(1, Ferite.FEBBRE_DOPO - f.da)
 		Stile.scrivi(self, Stile.TITOLI, nome, Vector2(X, y + 24), 12, c, 3)
 		Stile.scrivi(self, Stile.PIANO, Ferite.effetto(parte, f.tipo), Vector2(X, y + 37), 11, Color(Stile.CHIARO, 0.75), 3)
 	var tiene: int = _b.vesti[_id].get(parte, 0)   # quante volte il pezzo addosso para ancora
@@ -97,12 +97,12 @@ func _riga(parte: int, u: UnitaCarte) -> void:
 
 func _zaino() -> void:
 	var x := 14.0
-	for r in [["benda", _b.bende], ["disinfettante", _b.disinfettanti], ["stecca", _b.stecche]]:
+	for r in [["benda", _b.bende], ["antidoto", _b.antidoti], ["stecca", _b.stecche]]:
 		var n: int = r[1].get(_id, 0); var a := 1.0 if n > 0 else 0.28; _icona(r[0], Vector2(x + 10, 229), a); Stile.scrivi(self, Stile.TITOLI, "x%d" % n, Vector2(x + 25, 235), 15, Color(Stile.CHIARO, a), 3); x += 78
 
 
 func _icona(cosa: String, p: Vector2, a: float) -> void:
 	match cosa:
 		"benda": draw_circle(p, 9, Color(0.93, 0.92, 0.88, a), true, -1, true); draw_rect(Rect2(p - Vector2(5.5, 2), Vector2(11, 4)), Color(0.82, 0.14, 0.12, a)); draw_rect(Rect2(p - Vector2(2, 5.5), Vector2(4, 11)), Color(0.82, 0.14, 0.12, a))
-		"disinfettante": draw_rect(Rect2(p + Vector2(-6, -4), Vector2(12, 14)), Color(0.45, 0.80, 0.90, a)); draw_rect(Rect2(p + Vector2(-3, -9), Vector2(6, 5)), Color(0.92, 0.94, 0.95, a)); draw_rect(Rect2(p + Vector2(-6, 0), Vector2(12, 5)), Color(0.95, 0.96, 0.96, a))
+		"antidoto": draw_rect(Rect2(p + Vector2(-6, -4), Vector2(12, 14)), Color(0.45, 0.80, 0.90, a)); draw_rect(Rect2(p + Vector2(-3, -9), Vector2(6, 5)), Color(0.92, 0.94, 0.95, a)); draw_rect(Rect2(p + Vector2(-6, 0), Vector2(12, 5)), Color(0.95, 0.96, 0.96, a))
 		_: for i in 2: draw_set_transform(p, 0.5 - i * 1.0); draw_rect(Rect2(-2.5, -10, 5, 20), Color(0.78, 0.58, 0.34, a)); draw_set_transform(Vector2.ZERO)
