@@ -83,8 +83,8 @@ func _lampada(c: Color, forza: float) -> StandardMaterial3D:
 
 ## Scritte in rilievo vere, non disegnate.
 func _scritta(t: String, alta: float, spessa: float, dove: Vector3, m: Material, padre: Node3D = _corpo, dove_sta := HORIZONTAL_ALIGNMENT_CENTER) -> MeshInstance3D:
-	var tm := TextMesh.new(); tm.text = t; tm.font = Stile.TITOLI; tm.font_size = 48; tm.pixel_size = alta / 48.0; tm.depth = spessa; tm.curve_step = 1.2; tm.horizontal_alignment = dove_sta
-	var n := MeshInstance3D.new(); n.mesh = tm; n.material_override = m; n.position = dove; padre.add_child(n); return n
+	var tm := TextMesh.new(); tm.text = Lingua.t(t); tm.font = Stile.TITOLI; tm.font_size = 48; tm.pixel_size = alta / 48.0; tm.depth = spessa; tm.curve_step = 1.2; tm.horizontal_alignment = dove_sta
+	var n := MeshInstance3D.new(); n.mesh = tm; n.material_override = m; n.position = dove; n.set_meta("_lingua_orig_mesh", t); padre.add_child(n); return n
 
 
 func _tinta(c: Color, metallo: float, ruvido: float) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.metallic = metallo; m.roughness = ruvido; return m

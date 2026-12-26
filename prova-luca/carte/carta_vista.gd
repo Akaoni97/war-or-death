@@ -145,11 +145,12 @@ func _sfuma(a: Vector2, b: Vector2, c: Color, k: float) -> void:
 
 
 func _scrivi(f: Font, s: String, p: Vector2, corpo: float, col: Color, k: float) -> void:
+	s = Lingua.t(s)
 	var n := maxi(6, roundi(corpo * k)); draw_string_outline(f, p * k, s, HORIZONTAL_ALIGNMENT_LEFT, -1, n, maxi(2, roundi(5 * k)), Color(0, 0, 0, 0.55 * col.a)); draw_string(f, p * k, s, HORIZONTAL_ALIGNMENT_LEFT, -1, n, col)
 
 
 func _centro(f: Font, s: String, p: Vector2, corpo: float, col: Color, k: float) -> void:
-	_scrivi(f, s, p - Vector2(f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(6, roundi(corpo * k))).x / k / 2, 0), corpo, col, k)
+	_scrivi(f, s, p - Vector2(f.get_string_size(Lingua.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(6, roundi(corpo * k))).x / k / 2, 0), corpo, col, k)
 
 
 ## A capo con righe di lunghezza simile: niente parole sole sull'ultima.

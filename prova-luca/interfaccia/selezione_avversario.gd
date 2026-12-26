@@ -106,7 +106,7 @@ func _disegna(i: int) -> void:
 
 ## Testo a capo da solo. Torna dove comincia la riga dopo.
 func _paragrafo(b: Button, t: String, y: float, c: Color) -> float:
-	var l := b.size.x - 32; b.draw_multiline_string(Stile.PIANO, Vector2(16, y), t, HORIZONTAL_ALIGNMENT_LEFT, l, 16, -1, c)
+	var l := b.size.x - 32; b.draw_multiline_string(Stile.PIANO, Vector2(16, y), Lingua.t(t), HORIZONTAL_ALIGNMENT_LEFT, l, 16, -1, c)
 	return y + Stile.PIANO.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, l, 16).y
 
 

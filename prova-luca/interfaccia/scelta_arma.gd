@@ -212,7 +212,7 @@ func _disegna_scheda() -> void:
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Stile.FONDO); c.draw_rect(Rect2(0, 0, w, 196), Color(0.35, 0.42, 0.52, 0.10)); c.draw_rect(Rect2(0, 0, w, 3), Stile.ORO); c.draw_texture_rect(immagine(n), Rect2(12, 16, 456, 159.6), false)
 	if _chiuse.has(n): var fra := "SI APRE FRA " + Carriera.quante(_chiuse[n]).to_upper(); var m := Stile.largo(Stile.TITOLI, fra, 15) / 2; Stile.fascia(c, Rect2(w / 2 - m - 44, 166, m * 2 + 88, 30), Stile.ORO, 12.0); Stile.centro(c, Stile.TITOLI, fra, Vector2(w / 2 + 10, 187), 15, Stile.ORO, 3); Stile.lucchetto(c, Vector2(w / 2 - m - 10, 183), 1.25)
 	Stile.scrivi(c, Stile.TITOLI, a.nome, Vector2(20, 232), 38, Stile.CHIARO); var cl: String = Armeria.CLASSE_DI[a.classe]; Stile.scrivi(c, Stile.PIANO, cl, Vector2(w - 20 - Stile.largo(Stile.PIANO, cl, 16), 230), 16, Stile.KAKI, 3)
-	c.draw_multiline_string(Stile.PIANO, Vector2(20, 262), a.dice, HORIZONTAL_ALIGNMENT_LEFT, w - 40, 17, 2, Stile.GRIGIO)
+	c.draw_multiline_string(Stile.PIANO, Vector2(20, 262), Lingua.t(a.dice), HORIZONTAL_ALIGNMENT_LEFT, w - 40, 17, 2, Stile.GRIGIO)
 	var y := 326.0; var passo: int = Unit.MOVE[ruolo]
 	for q: Array in [["DANNO ALLO SCOPERTO", a.danno, s.danno, 4, "%d"], ["DANNO DIETRO UN RIPARO", a.coperto, s.coperto, 4, "%d"], ["MIRA", a.mira, s.mira, 100, "%d%%"], ["GITTATA", a.gittata, s.gittata, 12, "%d"], ["MOVIMENTO", passo + a.passo, passo + s.passo, 6, "%d"]]:
 		var val: String = q[4] % q[1]; var di: int = q[1] - q[2]; var col: Color = Stile.CHIARO if di == 0 else (Stile.VITA if di > 0 else Stile.POCA)

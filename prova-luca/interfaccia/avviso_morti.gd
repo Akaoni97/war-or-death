@@ -63,7 +63,7 @@ func _scheda(z: UnitaZombie) -> void:
 	var k := smoothstep(0.0, 0.3, _t) * (1.0 - smoothstep(DURA - 0.35, DURA, _t)); var c := IconeMorti.colore(z); var testo := z.dice().left(1).to_upper() + z.dice().substr(1); var alto := Stile.PIANO.get_multiline_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, SCHEDA.x - 106, 14).y; var p := Vector2(size.x - (SCHEDA.x + 18) * k, 262); var r := Rect2(p, Vector2(SCHEDA.x, maxf(SCHEDA.y, 62 + alto)))
 	Stile.fascia(self, r, Color(c, 0.9), 10.0, Color(0.075, 0.035, 0.10, 0.94)); IconeMorti.disegna(self, z, p + Vector2(48, 46), 70)
 	Stile.scrivi(self, Stile.TITOLI, z.nome().to_upper(), p + Vector2(94, 30), 19, c, 4); IconeMorti.vita(self, p + Vector2(95, 40), 13, 6, z.max_hp, z.max_hp, c)
-	draw_multiline_string(Stile.PIANO, p + Vector2(94, 65), testo, HORIZONTAL_ALIGNMENT_LEFT, SCHEDA.x - 106, 14, -1, Stile.CHIARO)
+	draw_multiline_string(Stile.PIANO, p + Vector2(94, 65), Lingua.t(testo), HORIZONTAL_ALIGNMENT_LEFT, SCHEDA.x - 106, 14, -1, Stile.CHIARO)
 
 
 func _entrata() -> void:
