@@ -1,0 +1,53 @@
+shader_type spatial;
+// Le due stanze dell'Incursione: cemento gettato per terra, blocchi grezzi ai muri. Attorno alla porta la vernice gialla consumata segna le tre caselle dove arriva la botta.
+// Evidenziazioni e nebbia come in arch.gdshader.
+uniform bool is_wall = false;
+uniform sampler2D cells : filter_nearest, repeat_disable;
+uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
+uniform vec2 map_size = vec2(18.0, 9.0);
+uniform float fog_on = 1.0;
+uniform float grid = 1.0;
+const float META = 9.0;      // il muro in mezzo
+varying vec3 wp; varying vec3 wn;
+float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+void fragment() {
+	vec3 c; float r = 0.88; vec3 em = vec3(0.0);
+	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
+	vec3 tinta = mix(vec3(0.90, 0.98, 1.06), vec3(1.10, 0.99, 0.86), step(META, wp.x));   // fredda a sinistra, calda a destra
+	if (is_wall) {
+		vec2 p = abs(wn.x) > 0.5 ? wp.zy : wp.xy;
+		if (wn.y > 0.5) { c = vec3(0.40, 0.40, 0.39) * (0.80 + 0.35 * vn(wp.xz * 9.0)); r = 0.7; }
+		else {
+			float n = fbm(p * 2.6); vec2 b = vec2(p.x * 2.0, p.y * 4.35); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = fract(b);
+			float malta = smoothstep(0.02, 0.045, f.x) * smoothstep(0.03, 0.09, f.y); float id = h21(floor(b));
+			c = mix(vec3(0.17, 0.168, 0.16), mix(vec3(0.27, 0.268, 0.26), vec3(0.36, 0.355, 0.34), id) * (0.62 + 0.75 * n) * (0.85 + 0.3 * vn(p * 46.0)), malta) * tinta;
+			c *= 1.0 - 0.45 * smoothstep(0.55, 0.75, fbm(vec2(p.x * 1.9, p.y * 0.35) + 13.0));      // colature
+			c *= 0.5 + 0.5 * smoothstep(0.0, 0.30, p.y);
+		}
+	} else {
+		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 + 0.5);
+		float n = fbm(p * 1.1); float g2 = vn(p * 40.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
+		c = vec3(0.235, 0.232, 0.222) * (0.50 + 0.85 * n) * (0.86 + 0.28 * g2) * tinta; r = 0.62 + 0.3 * n;
+		float crepa = abs(fbm(p * 0.75 + 5.0) - 0.5); c *= 0.62 + 0.38 * smoothstep(0.0, 0.010, crepa);
+		c *= 1.0 - 0.5 * smoothstep(0.60, 0.74, fbm(p * 0.7 + 50.0));                                   // macchie
+		vec2 giunto = abs(fract(p / 3.0 - 0.5) - 0.5) * 3.0; c *= 0.55 + 0.45 * smoothstep(0.0, 0.028, min(giunto.x, giunto.y));
+		// la zona della porta: cornice a strisce, larga una casella e lunga tre, da tutte e due le parti
+		vec2 q = vec2(abs(p.x - META), abs(p.y - map_size.y * 0.5));
+		float dentro = step(q.x, 1.0) * step(q.y, 1.5); float bordo = dentro * (1.0 - step(q.x, 0.90) * step(q.y, 1.40));
+		c = mix(c, mix(vec3(0.62, 0.42, 0.04), vec3(0.035), step(0.5, fract((p.x + p.y) * 2.4))) * (0.6 + 0.6 * n), bordo * step(0.34, n + 0.28 * g2) * 0.85);
+		c = mix(c, c * 0.35 + vec3(0.03), (1.0 - smoothstep(0.012, 0.012 + px, ed)) * 0.65 * grid);
+		if (mark > 0) {
+			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
+			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed));
+			float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
+			c = mix(c, c * mc * 0.9, 0.75 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
+		}
+	}
+	seen = smoothstep(0.15, 0.85, seen);
+	vec3 ombra = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.35) * vec3(0.125, 0.145, 0.185);
+	ALBEDO = mix(ombra, min(c * 1.22, vec3(1.0)), seen); ROUGHNESS = r; SPECULAR = 0.35 * mix(0.15, 1.0, seen); EMISSION = em * mix(0.5, 1.0, seen);
+}
