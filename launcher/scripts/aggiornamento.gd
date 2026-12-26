@@ -7,6 +7,16 @@ extends RefCounted
 const NOME_ZIP := "WarOrDeath-windows.zip"
 const NOME_EXE := "WarOrDeath.exe"
 const NOME_VERSIONE := "versione.json"
+## Componenti delta: la build e' divisa in pezzi con hash in versione.json.
+## Il launcher scarica solo i pezzi cambiati; se qualcosa non torna,
+## ripiega sullo zip completo (installa_zip qui sotto).
+const COMPONENTI: Array[String] = [
+	"WarOrDeath.exe",
+	"WarOrDeath.pck",
+	"WarOrDeath-audio.pck",
+	"WarOrDeath-modelli.pck",
+	"WarOrDeath-texture.pck",
+]
 
 
 static func analizza_release(testo_json: String) -> Dictionary:
@@ -19,12 +29,16 @@ static func analizza_release(testo_json: String) -> Dictionary:
 	var zip_url := ""
 	var zip_size := 0
 	var versione_url := ""
+	var asset_url: Dictionary = {}
+	var asset_size: Dictionary = {}
 	var assets: Variant = dati.get("assets", [])
 	if typeof(assets) == TYPE_ARRAY:
 		for a in assets:
 			if typeof(a) != TYPE_DICTIONARY:
 				continue
 			var nome := String(a.get("name", ""))
+			asset_url[nome] = String(a.get("browser_download_url", ""))
+			asset_size[nome] = int(a.get("size", 0))
 			if nome == NOME_ZIP:
 				zip_url = String(a.get("browser_download_url", ""))
 				zip_size = int(a.get("size", 0))
@@ -47,6 +61,8 @@ static func analizza_release(testo_json: String) -> Dictionary:
 		"zip_url": zip_url,
 		"zip_size": zip_size,
 		"versione_url": versione_url,
+		"asset_url": asset_url,
+		"asset_size": asset_size,
 	}
 
 
@@ -184,3 +200,94 @@ static func formatta_mb(byte: int) -> String:
 	if byte <= 0:
 		return "?"
 	return "%.1f MB" % (float(byte) / 1048576.0)
+
+
+## Manifest componenti da versione.json della release.
+## Ritorna [] se assente o non valido: il launcher usa lo zip completo.
+static func analizza_manifest(testo_json: String) -> Array:
+	var dati: Variant = JSON.parse_string(testo_json)
+	if typeof(dati) != TYPE_DICTIONARY:
+		return []
+	var componenti: Variant = dati.get("componenti", [])
+	if typeof(componenti) != TYPE_ARRAY or componenti.is_empty():
+		return []
+	var esito: Array = []
+	for c in componenti:
+		if typeof(c) != TYPE_DICTIONARY:
+			return []
+		var nome := String(c.get("nome", ""))
+		var sha := String(c.get("sha256", "")).to_lower()
+		if nome not in COMPONENTI or sha.length() != 64:
+			return []
+		esito.append({
+			"nome": nome,
+			"sha256": sha,
+			"dimensione": int(c.get("dimensione", 0)),
+			"zip_offset": int(c.get("zip_offset", -1)),
+			"zip_dimensione": int(c.get("zip_dimensione", 0)),
+			"zip_metodo": int(c.get("zip_metodo", 8)),
+		})
+	# Servono tutti i componenti, nessuno escluso.
+	if esito.size() != COMPONENTI.size():
+		return []
+	return esito
+
+
+static func sha256_file(percorso: String) -> String:
+	var f := FileAccess.open(percorso, FileAccess.READ)
+	if f == null:
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	while not f.eof_reached():
+		ctx.update(f.get_buffer(1048576))
+	f.close()
+	return ctx.finish().hex_encode()
+
+
+## Quali componenti scaricare: quelli assenti o con hash diverso dal manifest.
+## Ritorna {da_scaricare: [...], byte: totale da scaricare, byte_totali: build intera}.
+static func piano_delta(manifest: Array, cartella_gioco: String) -> Dictionary:
+	var da_scaricare: Array = []
+	var byte := 0
+	var byte_totali := 0
+	for c in manifest:
+		var scarico := int(c.get("zip_dimensione", 0))
+		if scarico <= 0:
+			scarico = int(c["dimensione"])
+		byte_totali += scarico
+		var locale := cartella_gioco.path_join(String(c["nome"]))
+		if sha256_file(locale) != String(c["sha256"]):
+			da_scaricare.append(c)
+			byte += scarico
+	return {"da_scaricare": da_scaricare, "byte": byte, "byte_totali": byte_totali}
+
+
+## Installa componenti gia' scaricati in staging e verificati (hash ok):
+## backup dei file sostituiti, scambio, ripristino in caso di errore.
+static func installa_componenti(staging: String, cartella_gioco: String,
+		nomi: Array, versione: Dictionary) -> Dictionary:
+	var backup := cartella_gioco.path_join(".build-precedente")
+	DirAccess.make_dir_recursive_absolute(cartella_gioco)
+	_rimuovi_ricorsivo(backup)
+	DirAccess.make_dir_recursive_absolute(backup)
+	var salvati: Array[String] = []
+	for n in nomi:
+		var attuale := cartella_gioco.path_join(String(n))
+		if FileAccess.file_exists(attuale):
+			if DirAccess.rename_absolute(attuale, backup.path_join(String(n))) == OK:
+				salvati.append(String(n))
+	for n in nomi:
+		if DirAccess.rename_absolute(staging.path_join(String(n)),
+				cartella_gioco.path_join(String(n))) != OK:
+			for s in salvati:
+				_rimuovi_ricorsivo(cartella_gioco.path_join(s))
+				DirAccess.rename_absolute(backup.path_join(s), cartella_gioco.path_join(s))
+			_rimuovi_ricorsivo(backup)
+			return {"ok": false, "errore": "Installazione interrotta a meta': ho ripristinato la build precedente."}
+	_rimuovi_ricorsivo(backup)
+	var fv := FileAccess.open(cartella_gioco.path_join(NOME_VERSIONE), FileAccess.WRITE)
+	if fv != null:
+		fv.store_string(JSON.stringify(versione, "\t"))
+		fv.close()
+	return {"ok": true, "errore": ""}
