@@ -76,12 +76,12 @@ func _equipaggiamento() -> void:
 	b._arma_da_fuoco(u, 6, u.cell, ev); ok("la seconda sta accanto alla prima, ed e un'altra", b.armi[1].size() == 2 and b.armi[1][0].quale != b.armi[1][1].quale)
 	b.armi[1] = [{quale = Arsenale.dal_roster("furetto"), colpi = 3}, {quale = Arsenale.dal_roster("falena"), colpi = 5}]; b.fianco[1] = b.armi[1][0]; b.seconda[1] = false; ev.clear()
 	var peggio: int = 0 if b.grado(b.armi[1][0]) <= b.grado(b.armi[1][1]) else 1; var c: int = b.armi[1][peggio].colpi; b._arma_da_fuoco(u, 10, u.cell, ev)
-	ok("a posti pieni caccia la piu vecchia e ne tiene i colpi", b.armi[1].size() == 2 and b.armi[1][peggio].quale == ev[0].quale and b.armi[1][peggio].colpi == Arsenale.voce(ev[0].quale).colpi + c)
+	ok("a posti pieni caccia la piu vecchia e ne tiene i colpi", b.armi[1].size() == 2 and b.armi[1][peggio].quale == ev[0].quale and b.armi[1][peggio].colpi == Munizioni.in_zombie(b.units[1].role) + c)
 	u.ap = 2; b.apply({type = "swap", unit = 1, posto = peggio}); var sua: int = b.armi[1][peggio].quale; var bene := true
 	for i in 12: b._arma_da_fuoco(u, 10, u.cell, ev); bene = bene and b.armi[1][peggio].quale == sua and u.arma_nome() == Arsenale.nome_roster(sua) and b.armi[1].size() == 2
 	ok("quella in mano non si tocca mai", bene); var prima: int = b.armi[1][peggio].colpi; b._prende(u, "colpi", 2, u.cell, ev); ok("i colpi trovati vanno a quella in mano", b.armi[1][peggio].colpi == prima + 2)
 	ev.clear(); b.pistole[1] = "cinghiale"; b.armi[1] = [{quale = Arsenale.dal_roster("muflone"), colpi = 1}, {quale = Arsenale.dal_roster("muflone"), colpi = 1}]; b.fianco[1] = b.armi[1][0]
-	u = b.units[2]; b.colpi[2] = 4; b._arma_da_fuoco(u, 3, u.cell, ev); ok("i colpi tenuti da parte entrano nella prima arma", b.colpi[2] == 0 and b.armi[2][0].colpi == Arsenale.voce(b.armi[2][0].quale).colpi + 4)
+	u = b.units[2]; b.colpi[2] = 4; b._arma_da_fuoco(u, 3, u.cell, ev); ok("i colpi tenuti da parte entrano nella prima arma", b.colpi[2] == 0 and b.armi[2][0].colpi == Munizioni.in_zombie(b.units[2].role) + 4)
 
 
 func _cambio() -> void:

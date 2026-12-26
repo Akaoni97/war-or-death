@@ -6,9 +6,9 @@ const RIQUADRO := Vector2(196, 78)
 const VOCI := ["DANNO", "AI RIPARI", "MIRA", "GITTATA", "MOVIMENTO"]
 
 
-## x: il centro della fila; y: il suo bordo alto. contro: l'arma con cui si confronta. su: da un ritardo in secondi a quanto e gia comparso, da 0 a 1.
+## x: il centro della fila; y: il suo bordo alto. contro: l'arma con cui si confronta, vuoto = la pistola di servizio. su: da un ritardo in secondi a quanto e gia comparso, da 0 a 1.
 static func disegna(c: CanvasItem, x: float, y: float, quale: String, contro: String, ruolo: int, su: Callable, g := 1.0) -> void:
-	var a: Dictionary = Armeria.ARMI[quale]; var s: Dictionary = Armeria.ARMI[contro]; var passo: int = Unit.MOVE[ruolo]; var r := RIQUADRO * g
+	var a: Dictionary = Armeria.ARMI[quale]; var s: Dictionary = Armeria.ARMI[contro] if contro != "" else Munizioni.pistola(""); var passo: int = Unit.MOVE[ruolo]; var r := RIQUADRO * g
 	var dati := [[a.danno, s.danno, "%d"], [a.coperto, s.coperto, "%d"], [a.mira, s.mira, "%d%%"], [a.gittata, s.gittata, "%d"], [passo + a.passo, passo + s.passo, "%d"]]; var px := x - (r.x * 5 + 12 * g * 4) / 2
 	for i in 5:
 		var k: float = su.call(i * 0.09); var q := Rect2(Vector2(px + i * (r.x + 12 * g), y + 10 * (1.0 - k)), r); var di: int = dati[i][0] - dati[i][1]; var col := Color(Stile.CHIARO if di == 0 else (Stile.VITA if di > 0 else Stile.POCA), k)

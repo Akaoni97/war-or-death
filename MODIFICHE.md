@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 02:00 - Colpi contati: pistola senza fine, fucile da tre colpi (v0.101)
+- **Chi**: Luca (richiesta) + Claude (chat meccaniche)
+- **PR/commit**: branch `claude/charming-dirac-g4dx0m`
+- **Cosa e cambiato**: la pistola non finisce mai, in nessuna modalita. In DeathMatch, cooperativa e Incursione si comincia col fucile in mano e 3 colpi; gli altri stanno nelle casse armi (+2), in armeria e nei rifornimenti (+3). Nella Sopravvivenza zombie si comincia con la pistola e ogni arma trovata ha 4, 5 o 6 colpi secondo l'operatore. I proiettili stanno sopra ogni operatore, accesi e spenti, e nella targa delle armi, che adesso c'e sempre: N o un clic per cambiare. Il computer fa i conti con le stesse regole. Tabella in `prova-luca/CARTE.md`
+- **File/aree**: nuovi `carte/{munizioni,battaglia_munizioni,cpu_munizioni}.gd`, `partita/partita_munizioni.gd`, `interfaccia/colpi_vista.gd`, `tests/prova_munizioni*.gd`. Agganci in `carte/{battaglia_punti,unita_carte,cpu_armi,cpu_carte,battaglia_ondate,battaglia_bottino,arsenale,ondate}.gd`, `partita/{partita,partita_armi,partita_punti,partita_zombie}.gd`, `interfaccia/{armi_zombie,avviso_orde,numeri_arma,scelta_arma,menu}.gd`, `online/rete.gd` (protocollo 15)
+- **Test**: tutta la suite. Computer contro computer, da 98 a 187 partite per mappa: chi comincia vince 32% Ospedale, 44 Uffici, 55 Favela, 58 Supermercato, 60 Magazzino, 72 Trincee; da 9 a 13 round, nessun blocco. Zombie: 13 notti vinte su 53, prima 14 su 54. Incursione: 83 manche, 9,9 round come prima. Due copie vere online non provate: solo la prova automatica
+- **Da provare**: se 3 colpi bastano per divertirsi o si gira troppo di pistola; se le casse danno abbastanza; se la pistola di servizio e giusta
+- **Note/rischi**: numeri in prova, voce 46 di `SOSPESI.md`. Chi ha la v0.100 non gioca online con chi ha la v0.101.
+
 ### 2026-12-26 01:20 - Incursione giocabile contro il computer (v0.100)
 - **Chi**: Luca (richiesta e regole) + Claude
 - **PR/commit**: branch `claude/amazing-edison-mypmc6`

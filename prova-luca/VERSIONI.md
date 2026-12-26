@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.101 - 26/12/2026 - Colpi contati
+
+- **La pistola non finisce mai**, in nessuna modalità.
+- **DeathMatch, cooperativa e Incursione**: si parte col fucile in mano e **3 colpi**. Gli altri stanno nelle casse armi.
+- **Zombie**: si parte con la pistola. Ogni arma trovata ha **4, 5 o 6 colpi**, secondo l'operatore.
+- I **proiettili** si vedono sopra ogni operatore: accesi quelli rimasti, spenti quelli sparati.
+
+**N**, o un clic sulla targa delle armi, tira fuori la pistola: gratis. A secco la tira fuori da solo. Con la mano piena le casse si aprono lo stesso, se mancano colpi. La pistola di servizio è buona da vicino e scarsa da lontano. Vale anche per il computer. Idea di Luca, numeri in prova: tabella in `CARTE.md`. Per giocare online aggiornate tutti e due.
+
 ## v0.100 - 26/12/2026 - Incursione: due stanze, una porta
 
 - **Modalità nuova contro il computer**: quattro contro quattro, al meglio di tre manche. A ogni manche si cambia stanza.

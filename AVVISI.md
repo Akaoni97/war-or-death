@@ -6,6 +6,14 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per tutti - da Luca (con Claude, chat meccaniche): colpi contati (v0.101)
+**Richiesta di Luca**: pistola senza fine ovunque, DeathMatch col fucile in mano e 3 colpi, zombie con la pistola e 4, 5 o 6 colpi nelle armi trovate. Regole in `prova-luca/CARTE.md`, «Colpi contati»; numeri alla voce 46 di `SOSPESI.md`.
+- **Incursione, Estrazione e ogni modalità che estende `BattagliaPunti` o `BattagliaVetri`** li prendono da sole: sotto ai punti strategici adesso c'è `BattagliaMunizioni`, e nella scena `partita_munizioni.gd`. L'Incursione l'ho provata, l'Estrazione no: se gli operatori senza skill devono avere altri colpi, i campi sono `u.caricatore`, `u.pistola` e `u.in_pugno`.
+- **Chi spara in un modo nuovo**: se l'evento non è `shot`, `suppress`, `barrel`, `camera_shot` o `turret_shot` va aggiunto a `SPARI` in `carte/battaglia_munizioni.gd`, se no quel tiro non consuma colpi.
+- **Arma in mano**: sempre `u.imbracciata()` e `u.arma_nome()`, mai `u.armamento`: può avere in mano la pistola.
+- **Prove**: chi vuole il fucile sempre carico metta `u.caricatore` alto.
+- **Per Morpheus**: protocollo online **15**. Il 14 resta tuo se esci prima, altrimenti prendi il 16.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): Incursione (v0.100)
 - **Fuori** contro il computer. Regole, numeri e dove sta ogni cosa: `prova-luca/INCURSIONE.md`.
 - **Numero**: dopo v0.99 ho preso **v0.100** e non v1.00, che lo decidono Nicholas e Luca quando il gioco e pronto. Chi esce dopo parte da v0.101.
