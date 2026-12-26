@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.100 - 26/12/2026 - Comandi della visuale
+
+- **Trascina col sinistro** per spostare il tavolo. Il destro continua a ruotare la visuale.
+- **Rotella sul puntatore** per avvicinarti fino al doppio di prima.
+- **Doppio clic su un operatore della tua squadra** per centrarlo senza usare azioni.
+
 ## v0.99 - 26/12/2026 - Le schermate delle modalità, in 3D
 
 - **GIOCA, DeathMatch, Zombie, Cooperativa e Incursione** rifatte: pannelli di metallo che si inclinano col mouse, come la radio.
