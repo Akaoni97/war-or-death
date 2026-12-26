@@ -37,8 +37,26 @@ for pid in "${in_corso[@]}"; do wait "$pid" || esito=1; done
 
 "$GODOT" --headless --path prova-luca --export-release Windows "$PWD/build/gioco/WarOrDeath.exe" > build/prove/export.txt 2>&1 || { tail -30 build/prove/export.txt; exit 1; }
 test -s build/gioco/WarOrDeath.exe && test -s build/gioco/WarOrDeath.pck
-(cd build/gioco && zip -q ../WarOrDeath-windows.zip WarOrDeath.exe WarOrDeath.pck)
+# Aggiornamenti delta: il pck si divide in base/audio/modelli/texture e il
+# launcher scarica solo i componenti cambiati (hash nel manifest sotto).
+python3 .github/dividi_pck.py build/gioco
+for pacco in WarOrDeath-audio.pck WarOrDeath-modelli.pck WarOrDeath-texture.pck; do
+  test -s "build/gioco/$pacco"
+done
+(cd build/gioco && zip -q ../WarOrDeath-windows.zip WarOrDeath.exe WarOrDeath.pck WarOrDeath-audio.pck WarOrDeath-modelli.pck WarOrDeath-texture.pck)
+cp build/gioco/WarOrDeath.exe build/gioco/WarOrDeath.pck build/gioco/WarOrDeath-audio.pck build/gioco/WarOrDeath-modelli.pck build/gioco/WarOrDeath-texture.pck build/
+# Anche il launcher si esporta da solo: niente piu' zip copiato dalla release prima.
+"$GODOT" --headless --path launcher --import > build/prove/import-launcher.txt 2>&1
+timeout 120 "$GODOT" --headless --path launcher -s tests/verifica_launcher.gd > build/prove/verifica-launcher.txt 2>&1 || { cat build/prove/verifica-launcher.txt; exit 1; }
+mkdir -p build/launcher
+"$GODOT" --headless --path launcher --export-release "Windows Launcher" "$PWD/build/launcher/WarOrDeath-Launcher.exe" > build/prove/export-launcher.txt 2>&1 || { tail -30 build/prove/export-launcher.txt; exit 1; }
+test -s build/launcher/WarOrDeath-Launcher.exe
+(cd build/launcher && zip -q ../war-or-death-launcher-windows.zip WarOrDeath-Launcher.exe)
 export TZ=Europe/Rome
-jq -n --arg tag "build-$(date +%Y%m%d-%H%M)" --arg commit "$(git rev-parse HEAD)" --arg data "$(date -Iseconds)" --arg note "$NOTE" \
-  '{tag: $tag, commit: $commit, data: $data, note: $note}' > build/versione.json
+COMPONENTI=$(for f in WarOrDeath.exe WarOrDeath.pck WarOrDeath-audio.pck WarOrDeath-modelli.pck WarOrDeath-texture.pck; do
+  jq -n --arg nome "$f" --arg sha256 "$(sha256sum "build/$f" | cut -d' ' -f1)" --argjson dimensione "$(stat -c%s "build/$f")" \
+    '{nome: $nome, sha256: $sha256, dimensione: $dimensione}'
+done | jq -s .)
+jq -n --arg tag "build-$(date +%Y%m%d-%H%M)" --arg commit "$(git rev-parse HEAD)" --arg data "$(date -Iseconds)" --arg note "$NOTE" --argjson componenti "$COMPONENTI" \
+  '{tag: $tag, commit: $commit, data: $data, note: $note, componenti: $componenti}' > build/versione.json
 cat build/versione.json
