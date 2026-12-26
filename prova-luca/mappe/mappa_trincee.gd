@@ -120,7 +120,15 @@ const LARGO := 0.24               # spessore dei muri del bunker e del rudere
 var _v := PackedVector3Array(); var _n := PackedVector3Array(); var _k := PackedColorArray(); var _t := PackedInt32Array()
 var _rumore := FastNoiseLite.new()
 
-func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/trincee.gdshader"); return m
+func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/trincee.gdshader"); return Superfici.su(m, self, _scavi())
+
+
+## Dove finisce il campo e comincia uno scavo: li attorno la neve e calpestata e si vede il fango.
+func _scavi() -> Array:
+	var out := []
+	for y in dimensione.y: for x in dimensione.x: for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		var c := Vector2i(x, y); if board.in_bounds(c + d) and (_zona(c) in [2, 3]) != (_zona(c + d) in [2, 3]): out.append([c, c + d])
+	return out
 
 
 ## r zona (0 terreno, 1 strada, 2 trincea, 3 burrone, 4 bunker, 5 rudere, 6 roccia), g evidenziata, a quota (mezzi piani x 40).
@@ -304,5 +312,5 @@ func _lights() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.58, 0.69, 0.92); e.ambient_light_energy = 0.42
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.0; e.glow_enabled = true; e.glow_intensity = 0.4; e.glow_bloom = 0.03; e.glow_hdr_threshold = 1.15
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-36, -48, 0); s.light_color = Color(1.0, 0.90, 0.78); s.light_energy = 0.92; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.6; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-36, -48, 0); s.light_color = Color(1.0, 0.90, 0.78); s.light_energy = 0.92; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.6; add_child(s)
 	for p in LANTERNE: for lato in 2: _omni(p if lato == 0 else Vector3(dimensione.x - p.x, p.y, dimensione.y - p.z), Color(1.0, 0.62, 0.28), 1.15, 3.1)

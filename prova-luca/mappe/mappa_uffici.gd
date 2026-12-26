@@ -86,7 +86,7 @@ func _senza_stipite(d: Array, s: int) -> bool:
 	var v := Vector2i(0, s) if d[0].y == d[1].y else Vector2i(s, 0); return doors.has([d[0] + v, d[1] + v]) or doors.has([d[1] + v, d[0] + v])
 
 
-func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/uffici.gdshader"); return m
+func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/uffici.gdshader"); return Superfici.su(m, self)
 
 
 ## Fuori notte fredda dalle finestre rotte. Dentro ogni zona ha la sua luce, cosi si capisce dove si e anche da lontano. A muoverle e AmbienteUffici.
@@ -101,7 +101,7 @@ func _lights() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.40
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.3; e.glow_enabled = true; e.glow_intensity = 0.45; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.68; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.68; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.2; add_child(s)
 	var neon := Color(0.80, 0.94, 0.90); var caldo := Color(1.0, 0.66, 0.34)
 	for p in NEON: _omni(p, neon, 2.5, 5.4)
 	_omni(Vector3(13.8, 2.3, 5.8), Color(0.55, 0.78, 1.0), 1.5, 4.2, false, 0.0)   # gli schermi rimasti accesi

@@ -203,7 +203,7 @@ func _lights() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.48, 0.58, 0.74); e.ambient_light_energy = 0.44
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.30; e.glow_enabled = true; e.glow_intensity = 0.50; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 40, 0); s.light_color = Color(0.60, 0.76, 1.0); s.light_energy = 0.80; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 40, 0); s.light_color = Color(0.60, 0.76, 1.0); s.light_energy = 0.80; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.2; add_child(s)
 	var g := TERRA * Quota.MEZZO; var p := SU * Quota.MEZZO; var sala := Color(0.90, 0.98, 1.0)
 	for l in [[Vector3(3, g + 1.9, 2.3), Color(0.80, 1.0, 0.80), 1.35, 4.4, Color(0.92, 1.0, 0.93), 1.45],          # corsia A, farmacia
 			[Vector3(21, g + 1.9, 2.3), Color(0.60, 0.82, 1.0), 1.35, 4.4, Color(1.0, 0.90, 0.66), 1.05],              # terapia intensiva, corsia B

@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 13:05 - Pavimenti rifatti su sei mappe (v0.114)
+- **Chi**: Nicholas + Claude
+- **Richiesta**: "le mappe sono un po' poco leggibili come texture, piu che altro i pavimenti", soprattutto il Supermercato. Magazzino e Avamposto vanno bene cosi e non sono stati toccati.
+- **Cosa**: via le macchie scure sparse a caso; un colore per zona, giunti netti, sporco solo contro i muri. Supermercato con navata a scacchi e fregio verde (vale anche per gli zombie), Uffici, Ospedale, Favela (cordolo chiaro dove finisce un tetto), Trincee (neve in campo aperto, fango attorno agli scavi), Incursione. Caselle evidenziate piene su ogni pavimento. Anteprime della scelta mappa rifatte.
+- **Come**: pezzi comuni in `mappe/superfici.gdshaderinc` e `mappe/superfici.gd`: una mappa nuova fa `return Superfici.su(m, self)` in `_arch` e include quel file. I numeri a caso si leggono da una texture. Ombra del sole ORTHOGONAL invece che doppia.
+- **Peso per la scheda video, misurato qui con la grafica simulata**: Favela -34%, Incursione -29%, Supermercato -27%, Uffici -20%, Ospedale -9%, Trincee e Supermercato zombie uguali.
+- **Regole**: piante, ripari e casse uguali. **Non provato**: gli FPS su un PC vero.
+
 ### 2026-12-26 12:20 - Avamposto piu cupo, leggibile e veloce (v0.113)
 - **Chi**: Nicholas + Claude
 - **PR/commit**: diretto su `main` da `claude/armi`

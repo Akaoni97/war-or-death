@@ -8,10 +8,7 @@ uniform vec2 map_size = vec2(24.0, 18.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
 varying vec3 wp; varying vec3 wn;
-float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
+#include "res://mappe/superfici.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
 	vec3 c; float r = 0.85; float m = 0.0; vec3 em = vec3(0.0);
@@ -45,25 +42,26 @@ void fragment() {
 		}
 	} else {
 		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 + 0.5);
-		float n = fbm(p * 1.3); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
-		float sporco = smoothstep(0.52, 0.72, fbm(p * 0.8 + 50.0));
-		if (zone == 0) { vec2 t = floor(p * 2.0); vec2 j = abs(fract(p * 2.0) - 0.5); c = vec3(0.155, 0.165, 0.18) * (0.75 + 0.35 * h21(t)) * (0.7 + 0.6 * n) * (0.8 + 0.4 * vn(p * 70.0)); c *= 0.55 + 0.45 * step(max(j.x, j.y), 0.482); r = 0.5 + 0.3 * n;
-		} else if (zone == 1) { vec2 t = floor(p * 2.0); vec2 j = abs(fract(p * 2.0) - 0.5); c = mix(vec3(0.27, 0.275, 0.25), vec3(0.17, 0.215, 0.21), step(0.74, h21(t + 4.0))) * (0.65 + 0.6 * n) * (0.9 + 0.2 * g2); c *= 0.7 + 0.3 * step(max(j.x, j.y), 0.486); r = 0.42 + 0.35 * n;
-		} else if (zone == 2) { vec2 q = vec2(p.x * 1.5, p.y * 7.0); q.x += h21(vec2(floor(q.y), 3.0)) * 7.0; vec2 j = fract(q); float id = h21(floor(q)); c = mix(vec3(0.20, 0.112, 0.055), vec3(0.32, 0.195, 0.10), id) * (0.65 + 0.5 * n) * (0.75 + 0.5 * vn(vec2(p.x * 9.0, p.y * 90.0))); c *= 0.45 + 0.55 * step(0.07, j.y) * step(0.012, j.x); r = 0.5 + 0.3 * n;
-		} else if (zone == 3 || zone == 7) { vec2 t = floor(p * 2.0); vec3 a = zone == 3 ? vec3(0.105, 0.150, 0.195) : vec3(0.205, 0.085, 0.070); float s = mod(t.x + t.y, 2.0) > 0.5 ? vn(vec2(p.x * 5.0, p.y * 95.0)) : vn(vec2(p.x * 95.0, p.y * 5.0)); c = a * (0.72 + 0.5 * n) * (0.72 + 0.5 * s) * (0.88 + 0.24 * h21(t)); if (zone == 3 && h21(t + 9.0) > 0.93) c = vec3(0.30, 0.21, 0.08) * (0.6 + 0.5 * n); r = 0.97;
-		} else if (zone == 4) {   // marmo a scacchi grandi, venato
-			vec2 t = floor(p); vec2 j = abs(f - 0.5); float ven = abs(fbm(p * 1.7 + 3.0 * vn(p * 1.1)) - 0.5); bool chiaro = mod(t.x + t.y, 2.0) > 0.5; c = chiaro ? vec3(0.255, 0.238, 0.205) : vec3(0.085, 0.092, 0.10); c *= 0.75 + 0.4 * n; c = mix(chiaro ? vec3(0.16, 0.145, 0.12) : vec3(0.19, 0.18, 0.16), c, smoothstep(0.0, 0.030, ven)); c *= 0.6 + 0.4 * step(max(j.x, j.y), 0.488); r = 0.20 + 0.40 * n;
-		} else if (zone == 5) { c = vec3(0.20, 0.225, 0.165) * (0.65 + 0.6 * n) * (0.9 + 0.2 * g2); r = 0.55 + 0.3 * n;
-		} else if (zone == 6) { vec2 t = abs(fract(p * 2.0) - 0.5); vec2 d = fract(p * 16.0) - 0.5; c = vec3(0.215, 0.235, 0.26) * (0.8 + 0.35 * n) * (0.4 + 0.6 * step(max(t.x, t.y), 0.475)); if (h21(floor(p * 2.0) + 2.0) > 0.55) c *= 0.45 + 0.55 * step(0.26, length(d)); r = 0.38; m = 0.4;
-		} else { c = vec3(0.225, 0.225, 0.215) * (0.6 + 0.75 * n) * (0.86 + 0.28 * g2); c *= 0.55 + 0.45 * smoothstep(0.0, 0.014, abs(fbm(p * 0.9 + 5.0) - 0.5)); r = 0.85; }
-		c = mix(c, vec3(0.16, 0.15, 0.135) * (0.7 + 0.6 * g2), sporco * 0.55); r = mix(r, 0.95, sporco);   // polvere e calce
+		float n = fbm(p * 0.9); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
+		float muro = texture(piede, p / map_size).r; float macchia = 0.86 + 0.28 * n; float sporco = 1.0 - smoothstep(0.0, 0.55 + 0.5 * vn(p * 3.1), muro);
+		if (zone == 0) { vec2 t = p * 1.0; c = vec3(0.115, 0.128, 0.150) * (0.86 + 0.28 * h21(floor(t))) * macchia * (0.82 + 0.36 * vn(p * 60.0)) * smusso(t, 0.02); c *= 0.42 + 0.58 * fuga(t, 0.012); c *= crepe(p, 0.35); r = 0.45 + 0.25 * n;   // ingresso: ardesia
+		} else if (zone == 1) { vec2 t = p * 2.0; vec2 q = floor(t); float id = h21(q); c = mix(vec3(0.270, 0.280, 0.255), vec3(0.310, 0.318, 0.290), id); c = mix(c, vec3(0.085, 0.165, 0.160), step(0.90, id)); c *= macchia * (0.93 + 0.14 * vn(p * 52.0)) * smusso(t, 0.022); c *= 0.45 + 0.55 * fuga(t, 0.015); c *= crepe(p, 0.32); r = 0.34 + 0.25 * n;   // corridoio: linoleum chiaro
+		} else if (zone == 2) { vec2 q = vec2(p.x * 1.1, p.y * 5.0); q.x += h21(vec2(floor(q.y), 3.0)) * 7.0; float id = h21(floor(q)); c = mix(vec3(0.185, 0.092, 0.040), vec3(0.300, 0.168, 0.080), id) * macchia * (0.70 + 0.55 * vn(vec2(p.x * 7.0 + id * 20.0, p.y * 85.0))); vec2 j = fract(q); c *= 0.35 + 0.65 * smoothstep(0.02, 0.09, min(j.y, 1.0 - j.y)) * step(0.012, j.x); r = 0.42 + 0.25 * n;   // ufficio: parquet
+		} else if (zone == 3 || zone == 7) { vec2 t = floor(p * 2.0); bool k = mod(t.x + t.y, 2.0) > 0.5; vec3 a = zone == 3 ? vec3(0.058, 0.108, 0.165) : vec3(0.180, 0.048, 0.040); float s = k ? vn(vec2(p.x * 5.0, p.y * 90.0)) : vn(vec2(p.x * 90.0, p.y * 5.0)); c = a * macchia * (0.72 + 0.5 * s) * (k ? 1.15 : 0.93); if (zone == 3 && h21(t + 9.0) > 0.94) c = vec3(0.27, 0.175, 0.045) * macchia * (0.72 + 0.5 * s); r = 0.97;   // moquette
+		} else if (zone == 4) {   // atrio: marmo a scacchi grandi, venature sottili
+			vec2 t = floor(p); float ven = abs(fbm(p * 1.3 + 2.0 * vn(p * 0.9) + 9.0 * h21(t)) - 0.5); bool chiaro = mod(t.x + t.y, 2.0) > 0.5; c = chiaro ? vec3(0.325, 0.305, 0.265) : vec3(0.060, 0.066, 0.078); c *= macchia * smusso(p, 0.014); c = mix(chiaro ? vec3(0.235, 0.215, 0.180) : vec3(0.135, 0.135, 0.130), c, smoothstep(0.0, 0.018, ven)); c *= 0.50 + 0.50 * fuga(p, 0.009); r = 0.16 + 0.22 * n;
+		} else if (zone == 5) { vec2 t = p * 1.0; c = vec3(0.150, 0.200, 0.118) * (0.90 + 0.2 * h21(floor(t))) * macchia * (0.86 + 0.28 * g2) * smusso(t, 0.02); c *= 0.50 + 0.50 * fuga(t, 0.012); r = 0.5 + 0.2 * n;   // archivio: linoleum verde
+		} else if (zone == 6) { vec2 t = p * 2.0; vec2 d = fract(p * 16.0) - 0.5; c = vec3(0.185, 0.215, 0.250) * macchia * smusso(t, 0.03); if (h21(floor(t) + 2.0) > 0.55) c *= 0.45 + 0.55 * step(0.26, length(d)); c *= 0.35 + 0.65 * fuga(t, 0.025); r = 0.36; m = 0.4;   // sala server: pavimento rialzato
+		} else { c = vec3(0.205, 0.208, 0.200) * macchia * (0.86 + 0.28 * g2) * smusso(p * 0.5, 0.01); c *= 0.50 + 0.50 * fuga(p * 0.5, 0.008); c *= crepe(p, 0.5); r = 0.85; }
+		float calce = smoothstep(0.66, 0.74, fbm(p * 0.7 + 50.0)); c = mix(c, vec3(0.21, 0.20, 0.18) * (0.7 + 0.6 * g2), calce * 0.35); r = mix(r, 0.95, max(calce, sporco));   // calcinacci, in pochi punti
+		c = mix(c, vec3(0.062, 0.056, 0.048) * (0.7 + 0.6 * g2), 0.60 * sporco); c *= mix(0.55, 1.0, muro);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed);
 		c = mix(c, c * 0.35 + vec3(0.03), gl * 0.65 * grid);
 		if (mark > 0) {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed));
 			float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
-			c = mix(c, c * mc * 0.9, 0.75 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
+			c = mix(c, (0.03 + dot(c, vec3(0.3, 0.59, 0.11))) * mc * 1.25, 0.82 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
 		}
 	}
 	// fuori dalla vista: scuro, spento e un po' freddo. In vista: piena luce.

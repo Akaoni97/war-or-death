@@ -44,7 +44,7 @@ func _cell_image(marks: Dictionary) -> Image:
 	return img
 
 
-func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/incursione.gdshader"); return m
+func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/incursione.gdshader"); return Superfici.su(m, self)
 
 
 func build_view() -> void:

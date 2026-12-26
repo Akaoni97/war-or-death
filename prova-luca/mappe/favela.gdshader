@@ -11,10 +11,7 @@ uniform vec2 map_size = vec2(24.0, 16.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
 varying vec3 wp; varying vec3 wn;
-float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
+#include "res://mappe/superfici.gdshaderinc"
 // forati rossi, posati male: la malta sborda
 vec3 forati(vec2 p, float n) {
 	vec2 b = vec2(p.x * 3.7, p.y * 6.6); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = fract(b); float id = h21(floor(b) + 3.0);
@@ -50,19 +47,20 @@ void fragment() {
 		}
 		c *= 0.6 + 0.4 * smoothstep(0.0, 0.3, wp.y);
 	} else {
-		vec2 p = wp.xz; vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); n = fbm(p * 1.3); g2 = vn(p * 38.0);
+		vec2 p = wp.xz; vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); n = 0.5 + 0.55 * (fbm(p * 0.9) - 0.5); g2 = vn(p * 38.0); float muro = is_floor ? texture(piede, p / map_size).r : 1.0;
 		int zone = int(cd.r * 255.0 + 0.5); bool piana = true;
 		if (is_wall) { c = forati(p.yx * 2.0, n) * 0.9; piana = false; }
 		else if (parte > 0.75) {   // tavolato
 			float a = floor(p.x * 5.0); c = vec3(0.36, 0.235, 0.13) * (0.55 + 0.65 * h21(vec2(a, floor(p.y * 0.7)))) * (0.7 + 0.55 * vn(vec2(p.x * 80.0, p.y * 7.0))); c *= 0.35 + 0.65 * smoothstep(0.03, 0.08, min(fract(p.x * 5.0), 1.0 - fract(p.x * 5.0)));
 		} else if (parte > 0.25) { c = vec3(0.35, 0.33, 0.30) * (0.55 + 0.70 * n) * (0.82 + 0.36 * g2); piana = parte < 0.45;
 		} else if (is_floor) {
-			if (zone == 0) { c = mix(vec3(0.33, 0.215, 0.125), vec3(0.42, 0.30, 0.19), n) * (0.62 + 0.5 * vn(p * 5.0)) * (0.82 + 0.36 * g2); c = mix(c, vec3(0.10, 0.14, 0.045) * (0.6 + 0.8 * g2), smoothstep(0.60, 0.74, fbm(p * 1.1 + 31.0))); r = 0.98; }
-			else if (zone == 1) { c = vec3(0.135, 0.130, 0.128) * (0.6 + 0.8 * n) * (0.75 + 0.5 * g2); float ck = abs(fbm(p * 0.9 + 5.0) - 0.5); c *= 0.5 + 0.5 * smoothstep(0.0, 0.014, ck);
-				c = mix(c, vec3(0.33, 0.23, 0.145) * (0.7 + 0.5 * g2), smoothstep(0.50, 0.66, fbm(p * 0.8 + 17.0))); float poz = smoothstep(0.66, 0.70, fbm(p * 0.62 + 44.0)); r = mix(0.92, 0.08, poz); c = mix(c, c * 0.4, poz); }
-			else if (zone == 2) { c = vec3(0.30, 0.285, 0.26) * (0.5 + 0.8 * n) * (0.85 + 0.3 * g2); vec2 sl = abs(fract(p * 0.5) - 0.5) * 2.0; c *= 0.62 + 0.38 * smoothstep(0.0, 0.03, 1.0 - max(sl.x, sl.y)); c = mix(c, vec3(0.19, 0.17, 0.10), smoothstep(0.55, 0.72, fbm(p * 0.9 + 50.0)) * 0.7); }
-			else if (zone == 3) { vec2 t = floor(p * 2.0); vec2 j = abs(fract(p * 2.0) - 0.5); vec2 z = abs(fract(p * 2.0 + 0.5) - 0.5); vec3 a = mix(vec3(0.36, 0.305, 0.22), vec3(0.36, 0.12, 0.08), step(z.x + z.y, 0.24)); a = mix(a, vec3(0.10, 0.24, 0.30), step(abs(length(j) - 0.33), 0.035)); c = a * (0.62 + 0.5 * n) * (0.85 + 0.25 * h21(t)); c *= 0.6 + 0.4 * step(max(j.x, j.y), 0.482); r = 0.5 + 0.35 * n; c = mix(c, vec3(0.30, 0.25, 0.19), smoothstep(0.52, 0.70, fbm(p * 1.0 + 60.0)) * 0.85); }
-			else { c = mix(vec3(0.31, 0.19, 0.10), vec3(0.40, 0.265, 0.155), n) * (0.75 + 0.3 * vn(p * 6.0)) * (0.85 + 0.3 * g2); r = 0.98; }
+			if (zone == 0) { c = mix(vec3(0.165, 0.096, 0.060), vec3(0.232, 0.146, 0.094), n) * (0.80 + 0.28 * vn(p * 4.0)) * (0.78 + 0.44 * g2); c = mix(c, vec3(0.33, 0.24, 0.17), smoothstep(0.83, 0.90, vn(p * 13.0)) * 0.6); c = mix(c, vec3(0.062, 0.088, 0.030) * (0.6 + 0.8 * g2), smoothstep(0.64, 0.70, fbm(p * 0.9 + 31.0) + 0.10 * (vn(p * 9.0) - 0.5))); r = 0.98; }
+			else if (zone == 1) { c = vec3(0.082, 0.086, 0.096) * (0.7 + 0.6 * n) * (0.72 + 0.56 * g2); c *= h21(floor(p / vec2(2.0, 3.0)) + 5.0) > 0.7 ? 0.74 : 1.0; c *= crepe(p, 0.6);
+				c = mix(c, vec3(0.33, 0.23, 0.145) * (0.7 + 0.5 * g2), 0.75 * smoothstep(0.55, 0.05, muro + 0.5 * (vn(p * 2.6) - 0.5))); float poz = smoothstep(0.66, 0.70, fbm(p * 0.62 + 44.0)); r = mix(0.92, 0.08, poz); c = mix(c, c * 0.4, poz); }
+			else if (zone == 2) { c = vec3(0.208, 0.212, 0.196) * (0.7 + 0.6 * n) * (0.82 + 0.36 * g2) * (0.86 + 0.28 * h21(floor(p))) * smusso(p, 0.02); c *= 0.45 + 0.55 * fuga(p, 0.014); c *= crepe(p, 0.5); c = mix(c, vec3(0.070, 0.078, 0.036), 0.65 * smoothstep(0.50, 0.0, muro + 0.5 * (vn(p * 3.0) - 0.5))); }
+			else if (zone == 3) { vec2 t = floor(p * 2.0); vec2 j = abs(fract(p * 2.0) - 0.5); vec2 z = abs(fract(p * 2.0 + 0.5) - 0.5); vec3 a = mix(vec3(0.36, 0.305, 0.22), vec3(0.36, 0.12, 0.08), step(z.x + z.y, 0.24)); a = mix(a, vec3(0.10, 0.24, 0.30), step(abs(length(j) - 0.33), 0.035)); c = a * (0.62 + 0.5 * n) * (0.85 + 0.25 * h21(t)); c *= 0.6 + 0.4 * step(max(j.x, j.y), 0.482); r = 0.5 + 0.35 * n; c = mix(c, vec3(0.30, 0.25, 0.19), smoothstep(0.62, 0.72, fbm(p * 0.8 + 60.0)) * 0.6); }
+			else { c = mix(vec3(0.215, 0.112, 0.064), vec3(0.275, 0.156, 0.094), n) * (0.88 + 0.16 * vn(p * 5.0)) * (0.80 + 0.40 * g2); c *= 1.0 - 0.16 * smoothstep(0.62, 0.80, vn(vec2(p.x * 1.2, p.y * 7.0))); r = 0.98; }
+			c *= mix(0.50, 1.0, muro);
 		} else {   // tetti
 			bool lamiera = tinta == 3 || tinta == 4 || (tinta == 7 && q > 3.5);
 			if (lamiera) {
@@ -70,9 +68,12 @@ void fragment() {
 				c = mix(vec3(0.40, 0.41, 0.41), vec3(0.27, 0.36, 0.39), step(0.7, id)) * (0.72 + 0.35 * id) * (0.60 + 0.5 * onda) * (0.7 + 0.5 * n); c = mix(c, vec3(0.36, 0.145, 0.055) * (0.6 + 0.6 * onda), smoothstep(0.43, 0.62, fbm(p * vec2(2.2, 1.0) + id * 7.0)));
 				c *= 0.55 + 0.45 * smoothstep(0.0, 0.035, min(fract(p.y * 0.66), 1.0 - fract(p.y * 0.66))); r = 0.55; m = 0.3;
 			} else {
-				c = vec3(0.335, 0.32, 0.295) * (0.55 + 0.68 * n) * (0.86 + 0.28 * g2); vec3 vern = tinta == 2 ? vec3(0.44, 0.155, 0.10) : (tinta == 5 ? vec3(0.42, 0.18, 0.115) : c); c = mix(c, vern * (0.7 + 0.5 * n), 0.8 * smoothstep(0.62, 0.50, fbm(p * 0.9 + 9.0)));
-				c = mix(c, vec3(0.13, 0.125, 0.115), smoothstep(0.56, 0.70, fbm(p * 0.7 + 71.0)) * 0.6); float ck = abs(fbm(p * 1.1 + 25.0) - 0.5); c *= 0.6 + 0.4 * smoothstep(0.0, 0.010, ck);
+				c = vec3(0.180, 0.178, 0.176) * (0.7 + 0.6 * n) * (0.80 + 0.40 * g2); vec3 vern = tinta == 2 ? vec3(0.255, 0.082, 0.052) : (tinta == 5 ? vec3(0.110, 0.150, 0.165) : c); c = mix(c, vern * (0.7 + 0.6 * n) * (0.88 + 0.24 * g2), 0.92 * smoothstep(0.64, 0.58, fbm(p * 0.8 + 9.0)));
+				c *= crepe(p, 0.55);
 			}
+			// il cordolo chiaro dove il piano finisce
+			vec2 lato = mix(vec2(-1.0), vec2(1.0), step(0.5, f)); float qx = texture(cells, clamp((p + vec2(lato.x, 0.0)) / map_size, vec2(0.001), vec2(0.999))).a * 6.375; float qy = texture(cells, clamp((p + vec2(0.0, lato.y)) / map_size, vec2(0.001), vec2(0.999))).a * 6.375;
+			float ciglio = max(step(qx, q - 1.5) * step(e.x, 0.085), step(qy, q - 1.5) * step(e.y, 0.085)); c = mix(c, vec3(0.42, 0.395, 0.345) * (0.75 + 0.5 * vn(p * 14.0)), ciglio * (lamiera ? 0.35 : 0.9));
 		}
 		if (piana) {
 			mark = int(cd.g * 255.0 + 0.5); if (is_floor && q > 0.5) mark = 0;   // sotto le passerelle non si va
@@ -80,7 +81,7 @@ void fragment() {
 			if (mark > 0) {
 				vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 				float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed)); float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
-				c = mix(c, c * mc * 0.9, 0.75 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.12 + 0.16 * hatch)) * grid;
+				c = mix(c, (0.03 + dot(c, vec3(0.3, 0.59, 0.11))) * mc * 1.25, 0.82 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.12 + 0.16 * hatch)) * grid;
 			}
 		}
 	}

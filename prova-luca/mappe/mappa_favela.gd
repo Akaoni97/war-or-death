@@ -159,7 +159,7 @@ func _cubo(centro: Vector3, g: Vector3, parte: float) -> void:
 		var x := Vector3.RIGHT if absf(n.y) > 0.5 else Vector3.UP.cross(n); var y := n.cross(x); _faccia(centro + n * (g * n.abs()).length() / 2 - x * (g * x.abs()).length() / 2 - y * (g * y.abs()).length() / 2, x, y, n, parte, (g * x.abs()).length(), (g * y.abs()).length())
 
 
-func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/favela.gdshader"); return m
+func _arch(w: bool) -> ShaderMaterial: var m := super(w); m.shader = preload("res://mappe/favela.gdshader"); return Superfici.su(m, self)
 
 
 ## Il sole basso della sera, ombre lunghe; sotto, nei vicoli, le prime lampadine.
@@ -172,7 +172,7 @@ func _lights() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.56, 0.78); e.ambient_light_energy = 0.52
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.25; e.glow_enabled = true; e.glow_intensity = 0.45; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-38, 52, 0); s.light_color = Color(1.0, 0.70, 0.42); s.light_energy = 1.9; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.4; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-38, 52, 0); s.light_color = Color(1.0, 0.70, 0.42); s.light_energy = 1.9; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.4; add_child(s)
 	for p in LAMPADINE: _omni(p, Color(1.0, 0.72, 0.38), 1.3, 3.4)
 	for p in CASE: _omni(p, Color(1.0, 0.78, 0.50), 1.4, 3.6)
 	_omni(TORRETTA, Color(1.0, 0.70, 0.40), 0.9, 3.2)

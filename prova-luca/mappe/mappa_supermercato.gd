@@ -109,7 +109,7 @@ func _cell_image(marks: Dictionary) -> Image:
 
 
 func _arch(w: bool) -> ShaderMaterial:
-	var m := super(w); m.shader = preload("res://mappe/supermercato.gdshader"); return m
+	var m := super(w); m.shader = preload("res://mappe/supermercato.gdshader"); return Superfici.su(m, self)
 
 
 ## Notte fredda, al neon le corsie, calda la navata dove ci si incontra, azzurri i frigoriferi. Neon e insegne li muove AmbienteSupermercato.
@@ -121,10 +121,10 @@ const FARI := [[Vector3(1.5, 0.75, 6.0), Vector3(1.6, 0, 9.6)], [Vector3(22.5, 0
 
 func _lights() -> void:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.008, 0.010, 0.014)
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.38
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.46, 0.57, 0.82); e.ambient_light_energy = 0.50
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.24; e.glow_enabled = true; e.glow_intensity = 0.42; e.glow_bloom = 0.04; e.glow_hdr_threshold = 1.1
 	var we := WorldEnvironment.new(); we.environment = e; add_child(we)
-	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.82; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; s.shadow_blur = 1.2; add_child(s)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-52, 38, 0); s.light_color = Color(0.62, 0.74, 1.0); s.light_energy = 0.82; s.light_specular = 0.3; s.shadow_enabled = true; s.directional_shadow_max_distance = 60; s.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; s.shadow_blur = 1.2; add_child(s)
 	var caldo := Color(1.0, 0.62, 0.30); var neon := Color(0.82, 0.92, 0.86)
 	for p in NEON: _omni(p, neon, 1.55, 5.6)
 	for i in 3: _omni(NAVATA[i], caldo, 4.6 if i == 0 else 3.4, 6.2 if i == 0 else 5.0)

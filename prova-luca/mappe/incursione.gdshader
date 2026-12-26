@@ -10,10 +10,7 @@ uniform float grid = 1.0;
 uniform float fuori = 0.0;   // 1 per i locali attorno: niente griglia ne evidenziazioni, un po' piu bui
 const float META = 9.0;      // il muro in mezzo
 varying vec3 wp; varying vec3 wn;
-float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
+#include "res://mappe/superfici.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
 	vec3 c; float r = 0.88; vec3 em = vec3(0.0);
@@ -31,14 +28,13 @@ void fragment() {
 		}
 	} else {
 		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 * (1.0 - fuori) + 0.5);
-		float n = fbm(p * 1.1); float g2 = vn(p * 40.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
-		c = vec3(0.186, 0.182, 0.172) * (0.34 + 1.12 * n) * (0.72 + 0.56 * h21(floor(p / 3.0 - 0.5) + 2.0)) * (0.86 + 0.28 * g2) * tinta; r = 0.62 + 0.3 * n;
-		float crepa = abs(fbm(p * 0.75 + 5.0) - 0.5); c *= 0.62 + 0.38 * smoothstep(0.0, 0.010, crepa);
-		c *= 1.0 - 0.5 * smoothstep(0.60, 0.74, fbm(p * 0.7 + 50.0));                                   // macchie
-		vec2 giunto = abs(fract(p / 3.0 - 0.5) - 0.5) * 3.0; c *= 0.55 + 0.45 * smoothstep(0.0, 0.028, min(giunto.x, giunto.y));
+		float muro = fuori > 0.5 ? 1.0 : texture(piede, p / map_size).r; float n = fbm(p * 0.9); float g2 = vn(p * 40.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
+		vec2 lastra = p / 3.0 - 0.5; c = vec3(0.205, 0.202, 0.194) * (0.84 + 0.32 * n) * (0.80 + 0.36 * h21(floor(lastra) + 2.0)) * (0.84 + 0.32 * g2) * tinta * smusso(lastra, 0.007); r = 0.58 + 0.3 * n;
+		c *= crepe(p, 0.62); c *= 0.45 + 0.55 * fuga(lastra, 0.006);                                    // lastre di getto, giunti netti
+		float sporco = 1.0 - smoothstep(0.0, 0.55 + 0.5 * vn(p * 3.1), muro); c = mix(c, vec3(0.062, 0.056, 0.048) * (0.7 + 0.6 * g2), 0.60 * sporco); c *= mix(0.55, 1.0, muro);
 		if (fuori > 0.5 && p.y < -0.06 && p.x > 0.0 && p.x < 4.5) {          // dormitorio: assi di legno
-			vec2 b = vec2(p.y * 6.2, p.x * 0.55); b.y += h21(vec2(floor(b.x), 3.0)) * 5.0; vec2 q = fract(b); float fuga = smoothstep(0.02, 0.07, q.x) * smoothstep(0.0, 0.012, q.y);
-			c = mix(vec3(0.05), vec3(0.25, 0.165, 0.095) * (0.65 + 0.5 * h21(floor(b))) * (0.7 + 0.6 * vn(vec2(p.x * 5.0, p.y * 60.0))), fuga) * (0.7 + 0.6 * n);
+			vec2 b = vec2(p.y * 6.2, p.x * 0.55); b.y += h21(vec2(floor(b.x), 3.0)) * 5.0; vec2 q = fract(b); float giunto = smoothstep(0.02, 0.07, q.x) * smoothstep(0.0, 0.012, q.y);
+			c = mix(vec3(0.05), vec3(0.25, 0.165, 0.095) * (0.65 + 0.5 * h21(floor(b))) * (0.7 + 0.6 * vn(vec2(p.x * 5.0, p.y * 60.0))), giunto) * (0.7 + 0.6 * n);
 		} else if (fuori > 0.5 && p.y < -0.06 && p.x > 9.0 && p.x < 13.6) {   // cucina: piastrelle a scacchi, qualcuna manca
 			vec2 b = p * 3.0; vec2 i = floor(b); vec2 q = abs(fract(b) - 0.5); float manca = step(0.9, h21(i + 4.0));
 			c = mix(mix(vec3(0.27, 0.26, 0.23), vec3(0.085, 0.075, 0.07), mod(i.x + i.y, 2.0)) * (0.6 + 0.8 * n), c, manca) * (1.0 - 0.55 * smoothstep(0.455, 0.49, max(q.x, q.y)));
@@ -52,7 +48,7 @@ void fragment() {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed));
 			float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
-			c = mix(c, c * mc * 0.9, 0.75 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
+			c = mix(c, (0.03 + dot(c, vec3(0.3, 0.59, 0.11))) * mc * 1.25, 0.82 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.10 + 0.16 * hatch)) * grid;
 		}
 	}
 	seen = smoothstep(0.15, 0.85, seen);

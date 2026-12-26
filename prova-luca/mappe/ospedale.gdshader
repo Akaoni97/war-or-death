@@ -26,22 +26,22 @@ void fragment() {
 	vec4 t = texture(rumore, u * 0.21 + vec2(piede * 0.7, 0.0) + (sopra ? vec2(0.0) : wn.xz * 0.37)); vec4 t2 = texture(rumore, u * 0.83 + 0.31); float g = t2.g; float n = t.r * 0.6 + t2.r * 0.4; bool piana = false;
 	if (parte == 0) {   // --- pavimenti
 		piana = true; float d = abs(p.x - 12.0);
-		if (zona == 1) { vec2 q = p * 2.0; vec2 k = floor(q); c = mod(k.x + k.y, 2.0) > 0.5 ? vec3(0.235, 0.285, 0.235) : vec3(0.36, 0.355, 0.30); c *= (0.85 + 0.25 * h21(k)) * (0.62 + 0.50 * n) * (0.90 + 0.2 * g); c *= 0.62 + 0.38 * fuga(q, 0.014); r = 0.50 + 0.3 * n; }
-		else if (zona == 2) { vec2 q = p; c = vec3(0.165, 0.235, 0.275) * (0.66 + 0.50 * n) * (0.88 + 0.24 * g); c = mix(c, vec3(0.30, 0.355, 0.365) * (0.7 + 0.4 * n), step(0.90, h21(floor(p * 2.0) + 3.0)) * 0.7); c *= 0.70 + 0.30 * fuga(q, 0.008); r = 0.45 + 0.3 * n; }
-		else if (zona == 3) { vec2 q = p * 6.0; vec2 k = floor(q); c = mix(vec3(0.105, 0.215, 0.200), vec3(0.165, 0.290, 0.265), h21(k)) * (0.68 + 0.50 * n); c = mix(vec3(0.255, 0.265, 0.245) * (0.5 + 0.5 * n), c, fuga(q, 0.045)); r = 0.38 + 0.3 * n; }
+		if (zona == 1) { vec2 q = p * 2.0; vec2 k = floor(q); c = mod(k.x + k.y, 2.0) > 0.5 ? vec3(0.105, 0.185, 0.135) : vec3(0.330, 0.325, 0.275); c *= (0.85 + 0.25 * h21(k)) * (0.80 + 0.26 * n) * (0.90 + 0.2 * g); c *= 0.45 + 0.55 * fuga(q, 0.018); r = 0.50 + 0.3 * n; }
+		else if (zona == 2) { vec2 q = p; c = vec3(0.105, 0.185, 0.245) * (0.80 + 0.26 * n) * (0.88 + 0.24 * g); c = mix(c, vec3(0.30, 0.355, 0.365) * (0.7 + 0.4 * n), step(0.90, h21(floor(p * 2.0) + 3.0)) * 0.7); c *= 0.45 + 0.55 * fuga(q, 0.012); r = 0.45 + 0.3 * n; }
+		else if (zona == 3) { vec2 q = p * 6.0; vec2 k = floor(q); c = mix(vec3(0.105, 0.215, 0.200), vec3(0.165, 0.290, 0.265), h21(k)) * (0.80 + 0.26 * n); c = mix(vec3(0.255, 0.265, 0.245) * (0.5 + 0.5 * n), c, fuga(q, 0.045)); r = 0.38 + 0.3 * n; }
 		else if (zona == 4) {   // le strisce colorate che portano ai reparti
-			vec2 q = p; c = vec3(0.315, 0.325, 0.30) * (0.64 + 0.48 * n) * (0.90 + 0.2 * g); c *= 0.72 + 0.28 * fuga(q, 0.008); float usura = smoothstep(0.86, 0.62, t2.r);
+			vec2 q = p; c = vec3(0.315, 0.325, 0.30) * (0.80 + 0.26 * n) * (0.90 + 0.2 * g); c *= 0.45 + 0.55 * fuga(q, 0.012); float usura = smoothstep(0.86, 0.62, t2.r);
 			vec3 st = vec3(step(abs(d - 6.66), 0.028), step(abs(d - 6.575), 0.028), step(abs(d - 6.49), 0.028)); c = mix(c, vec3(0.36, 0.060, 0.045), st.x * usura * 0.85); c = mix(c, vec3(0.42, 0.29, 0.045), st.y * usura * 0.85); c = mix(c, vec3(0.05, 0.17, 0.36), st.z * usura * 0.85); r = 0.45 + 0.3 * n; }
 		else if (zona == 5) {   // graniglia, con i listelli di ottone
-			float sg = texture(rumore, p * 1.35).g; vec3 sasso = mix(vec3(0.275, 0.245, 0.200), vec3(0.195, 0.150, 0.115), smoothstep(0.62, 0.80, sg)); sasso = mix(sasso, vec3(0.335, 0.315, 0.275), smoothstep(0.30, 0.12, sg)); c = sasso * (0.60 + 0.52 * n); c = mix(vec3(0.29, 0.20, 0.075), c, fuga(p, 0.012)); r = 0.42 + 0.35 * n; }
-		else if (zona == 6) { vec2 q = p * 4.0; c = vec3(0.335, 0.335, 0.32) * (0.84 + 0.22 * h21(floor(q))) * (0.62 + 0.50 * n); if (abs(d - 7.55) < 0.12) c = vec3(0.32, 0.055, 0.040) * (0.7 + 0.5 * n); c *= 0.76 + 0.24 * fuga(q, 0.026); r = 0.42 + 0.3 * n; }
-		else if (zona == 7) { vec2 q = p * 4.0; vec2 k = floor(q); c = mod(k.x, 4.0) + mod(k.y, 4.0) < 0.5 ? vec3(0.075, 0.215, 0.125) : vec3(0.36, 0.37, 0.335); c *= (0.86 + 0.2 * h21(k)) * (0.62 + 0.50 * n); c *= 0.76 + 0.24 * fuga(q, 0.026); r = 0.42 + 0.3 * n; }
+			float sg = texture(rumore, p * 1.35).g; vec3 sasso = mix(vec3(0.235, 0.190, 0.140), vec3(0.155, 0.105, 0.075), smoothstep(0.62, 0.80, sg)); sasso = mix(sasso, vec3(0.335, 0.315, 0.275), smoothstep(0.30, 0.12, sg)); c = sasso * (0.80 + 0.26 * n); c = mix(vec3(0.29, 0.20, 0.075), c, fuga(p, 0.012)); r = 0.42 + 0.35 * n; }
+		else if (zona == 6) { vec2 q = p * 4.0; c = vec3(0.335, 0.335, 0.32) * (0.84 + 0.22 * h21(floor(q))) * (0.80 + 0.26 * n); if (abs(d - 7.55) < 0.12) c = vec3(0.32, 0.055, 0.040) * (0.7 + 0.5 * n); c *= 0.52 + 0.48 * fuga(q, 0.030); r = 0.42 + 0.3 * n; }
+		else if (zona == 7) { vec2 q = p * 4.0; vec2 k = floor(q); c = mod(k.x, 4.0) + mod(k.y, 4.0) < 0.5 ? vec3(0.075, 0.215, 0.125) : vec3(0.36, 0.37, 0.335); c *= (0.86 + 0.2 * h21(k)) * (0.80 + 0.26 * n); c *= 0.52 + 0.48 * fuga(q, 0.030); r = 0.42 + 0.3 * n; }
 		else if (zona == 8) { vec2 q = p * vec2(4.0, 4.0); q.x += 0.5 * mod(floor(q.y), 2.0); c = mix(vec3(0.225, 0.105, 0.068), vec3(0.32, 0.165, 0.105), h21(floor(q))) * (0.60 + 0.55 * n); c = mix(vec3(0.20, 0.19, 0.17) * (0.6 + 0.6 * n), c, fuga(q, 0.035)); r = 0.75; }
 		else if (zona == 10) { c = vec3(0.165, 0.165, 0.155) * (0.52 + 0.70 * n) * (0.85 + 0.3 * g); float letto = abs(abs(p.y - 8.0) - 1.5); c *= 0.55 + 0.45 * smoothstep(0.05, 0.08, letto); r = 0.7; }
-		else { vec3 sasso = mix(vec3(0.235, 0.240, 0.228), vec3(0.165, 0.170, 0.170), smoothstep(0.55, 0.80, texture(rumore, p * 1.35).g)); c = sasso * (0.60 + 0.52 * n); c *= 0.66 + 0.34 * fuga(p, 0.012); r = 0.5 + 0.3 * n; }
-		float cr = texture(rumore, p * 0.33 + 0.13).b; c *= 1.0 - 0.55 * smoothstep(0.10, 0.0, cr) * smoothstep(0.45, 0.62, t.r);   // crepe, a zone
+		else { vec3 sasso = mix(vec3(0.235, 0.240, 0.228), vec3(0.165, 0.170, 0.170), smoothstep(0.55, 0.80, texture(rumore, p * 1.35).g)); c = sasso * (0.80 + 0.26 * n); c *= 0.66 + 0.34 * fuga(p, 0.012); r = 0.5 + 0.3 * n; }
+		float cr = texture(rumore, p * 0.33 + 0.13).b; c *= 1.0 - 0.55 * smoothstep(0.10, 0.0, cr) * smoothstep(0.58, 0.70, t.r);   // crepe, a zone
 		float saltato = smoothstep(0.900, 0.915, t.r * 0.8 + 0.2 * t2.r); c = mix(c, vec3(0.17, 0.165, 0.15) * (0.6 + 0.7 * g), saltato); r = mix(r, 0.95, saltato);   // dove il rivestimento e venuto via
-		float sporco = smoothstep(0.42, 0.95, texture(rumore, p * 0.13 + 0.57).r * 0.8 + 0.2 * t2.r); c = mix(c, vec3(0.112, 0.102, 0.084) * (0.6 + 0.8 * g), sporco * 0.68); r = mix(r, 0.95, sporco * 0.8); c *= ao * 0.80;
+		float sporco = 0.45 * smoothstep(0.62, 0.95, texture(rumore, p * 0.13 + 0.57).r * 0.8 + 0.2 * t2.r); sporco = max(sporco, 0.9 * smoothstep(0.85, 0.45, ao)); c = mix(c, vec3(0.112, 0.102, 0.084) * (0.6 + 0.8 * g), sporco * 0.68); r = mix(r, 0.95, sporco * 0.8); c *= ao * 0.80;
 	} else if (parte == 1 || parte == 6) {   // --- pareti: smalto lucido sotto, intonaco sopra. Ogni stanza ha i suoi colori
 		if (zona == 11) zona = 9; bool facciata = parte == 6 || zona == 0 || zona == 8; float soglia = 0.915; float col = texture(rumore, vec2(v.x * 0.27 + wn.x * 0.3, v.y * 0.07 + 0.37)).a;
 		if (facciata) { c = vec3(0.330, 0.305, 0.255) * (0.60 + 0.55 * n) * (0.88 + 0.24 * g); c = mix(c, vec3(0.155, 0.155, 0.150) * (0.6 + 0.6 * n), step(h, 0.20)); if (parte == 6) c = mix(c, vec3(0.37, 0.35, 0.31) * (0.6 + 0.5 * n), step(0.93, h) * 0.8); soglia = 0.80; }
@@ -71,8 +71,8 @@ void fragment() {
 	} else if (parte == 9) { c = vec3(0.225, 0.150, 0.090) * (0.55 + 0.7 * texture(rumore, vec2(u.x * 0.4, u.y * 6.0)).r); r = 0.9;
 	} else if (parte == 10) {   // --- cortile: asfalto spaccato e fango. Nel cratere gli strati della strada
 		piana = wn.y > 0.62; float giu = 1.2 - wp.y; vec4 a = texture(rumore, p * 0.095 + 0.21); vec4 b = texture(rumore, p * 0.30);
-		vec3 fango = mix(vec3(0.098, 0.074, 0.052), vec3(0.190, 0.150, 0.108), t2.r) * (0.72 + 0.5 * g); vec3 asf = mix(vec3(0.082, 0.086, 0.092), vec3(0.150, 0.152, 0.154), t2.r) * (0.76 + 0.42 * g); asf *= 1.0 - 0.72 * smoothstep(0.09, 0.0, b.b);
-		float strada = smoothstep(0.52, 0.46, a.r * 0.75 + 0.25 * t2.r); c = mix(fango, asf, strada); r = 0.86;
+		vec3 fango = mix(vec3(0.098, 0.074, 0.052), vec3(0.190, 0.150, 0.108), t2.r) * (0.72 + 0.5 * g); vec3 asf = mix(vec3(0.088, 0.093, 0.101), vec3(0.118, 0.122, 0.128), t2.r) * (0.70 + 0.55 * g); asf *= 1.0 - 0.60 * smoothstep(0.05, 0.0, b.b) * smoothstep(0.50, 0.64, b.r); asf *= h21(floor(p / vec2(3.0, 2.0)) + 5.0) > 0.7 ? 0.76 : 1.0;
+		float strada = smoothstep(0.76, 0.71, a.r * 0.85 + 0.15 * t2.r); c = mix(fango, asf, strada); r = 0.86;
 		float poz = smoothstep(0.86, 0.90, texture(rumore, p * 0.17 + 0.63).r) * step(0.98, wn.y); c = mix(c, c * 0.42 + vec3(0.004, 0.006, 0.009), poz); r = mix(r, 0.42, poz);
 		if (giu > 0.015) { vec3 ghiaia = mix(vec3(0.075, 0.068, 0.058), vec3(0.24, 0.225, 0.20), smoothstep(0.05, 0.40, texture(rumore, u * 1.6).b)); vec3 argilla = mix(vec3(0.105, 0.066, 0.044), vec3(0.185, 0.118, 0.078), t2.r) * (0.7 + 0.5 * g); float y = giu + 0.07 * (t2.r - 0.5); c = mix(vec3(0.050, 0.051, 0.054), ghiaia, smoothstep(0.05, 0.065, y)); c = mix(c, argilla, smoothstep(0.17, 0.21, y)); c = mix(c, c * 0.62, smoothstep(0.40, 0.58, giu)); }
 		else c = mix(c, vec3(0.045, 0.040, 0.036) * (0.7 + 0.6 * g), 0.75 * smoothstep(0.02, 0.16, wp.y - 1.2 + 0.05 * (t2.r - 0.5)));   // terra bruciata sul ciglio
@@ -89,7 +89,7 @@ void fragment() {
 		if (mark > 0) {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed)); float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
-			c = mix(c, c * mc * 0.9, 0.78 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.11 + 0.16 * hatch)) * grid;
+			c = mix(c, (0.03 + dot(c, vec3(0.3, 0.59, 0.11))) * mc * 1.25, 0.82 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.11 + 0.16 * hatch)) * grid;
 		}
 	}
 	// fuori dalla vista: scuro, spento e un po' freddo. In vista: piena luce.

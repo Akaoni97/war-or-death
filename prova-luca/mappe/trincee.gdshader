@@ -7,10 +7,7 @@ uniform vec2 map_size = vec2(24.0, 16.0);
 uniform float fog_on = 1.0;
 uniform float grid = 1.0;
 varying vec3 wp; varying vec3 wn;
-float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
+#include "res://mappe/superfici.gdshaderinc"
 // pietre di fiume legate con la malta, a corsi storti
 vec3 sassi(vec2 p, float n) {
 	p += 0.07 * (vec2(vn(p * 5.0), vn(p * 5.0 + 30.0)) - 0.5); vec2 b = vec2(p.x * 3.1, p.y * 5.6 + 0.5 * vn(p * 1.7)); b.x += 0.5 * mod(floor(b.y), 2.0) + 0.3 * h21(vec2(floor(b.y), 4.0)); vec2 f = fract(b); float id = h21(floor(b) + 9.0);
@@ -21,16 +18,16 @@ void fragment() {
 	vec3 c; float r = 0.92; vec3 em = vec3(0.0); float parte = COLOR.r; bool sopra = wn.y > 0.72; float ripido = 1.0 - smoothstep(0.62, 0.86, wn.y);
 	vec2 davanti = parte > 0.3 && !sopra ? wp.xz + wn.xz * 0.35 : wp.xz + wn.xz * 0.12; float seen = mix(1.0, texture(fog_map, davanti / map_size).r, fog_on);
 	vec4 cd = texture(cells, clamp(wp.xz / map_size, vec2(0.001), vec2(0.999))); int zone = int(cd.r * 255.0 + 0.5); float q = cd.a * 255.0 / 40.0;
-	vec2 p = wp.xz; vec2 v = abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy; float n = fbm(p * 1.3); float g2 = vn(p * 38.0); float nv = fbm(v * 2.4); vec3 neve = vec3(0.47, 0.51, 0.57) * (0.86 + 0.16 * vn(p * 7.0) + 0.05 * g2);
+	vec2 p = wp.xz; vec2 v = abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy; float n = fbm(p * 1.3); float g2 = vn(p * 38.0); float nv = fbm(v * 2.4); vec3 neve = vec3(0.400, 0.445, 0.515) * (0.82 + 0.16 * vn(p * vec2(1.6, 4.2)) + 0.10 * vn(p * 11.0) + 0.08 * g2);
 	bool piana = false;
 	if (parte < 0.1) {
-		vec3 fango = mix(vec3(0.115, 0.082, 0.056), vec3(0.205, 0.158, 0.112), n) * (0.60 + 0.5 * vn(p * 5.0)) * (0.80 + 0.4 * g2);
+		vec3 fango = mix(vec3(0.088, 0.062, 0.043), vec3(0.152, 0.112, 0.080), n) * (0.72 + 0.42 * vn(p * 4.0)) * (0.74 + 0.52 * g2); fango = mix(fango, vec3(0.21, 0.195, 0.18), 0.6 * smoothstep(0.85, 0.91, vn(p * 12.0)));
 		vec3 roccia = mix(vec3(0.105, 0.108, 0.118), vec3(0.215, 0.208, 0.20), fbm(v * vec2(1.6, 3.4) + 3.0)) * (0.55 + 0.75 * nv); roccia *= 0.78 + 0.22 * smoothstep(0.0, 0.03, abs(fbm(v * vec2(2.6, 0.9) + 21.0) - 0.5));
-		float manto = fbm(p * 0.85 + 11.0) + 0.10 * (vn(p * 9.0) - 0.5); float quanta = 0.0; piana = sopra && zone != 6;
-		if (zone == 0) quanta = smoothstep(0.47, 0.54, manto + (q > 2.5 ? 0.10 : 0.0));
+		float scavo = texture(piede, p / map_size).r; float manto = fbm(p * 0.42 + 11.0) + 0.05 * (vn(p * 7.0) - 0.5) + 0.03 * (vn(p * 21.0) - 0.5) - 0.22 * (1.0 - scavo); float quanta = 0.0; piana = sopra && zone != 6;
+		if (zone == 0) quanta = smoothstep(0.405, 0.435, manto + (q > 2.5 ? 0.10 : 0.0));
 		else if (zone == 1) {   // la strada: ghiaia, due solchi di ruote, neve ai bordi
 			fango = mix(vec3(0.165, 0.155, 0.145), vec3(0.24, 0.225, 0.205), n) * (0.6 + 0.55 * vn(p * 17.0)) * (0.8 + 0.4 * g2); float y = abs(p.y - 8.0); float solco = smoothstep(0.13, 0.05, abs(y - 0.40 - 0.05 * vn(vec2(p.x, 2.0)))); fango = mix(fango, vec3(0.085, 0.066, 0.050) * (0.7 + 0.6 * g2), solco * 0.8);
-			quanta = smoothstep(0.50, 0.60, manto + 0.20 * smoothstep(0.55, 1.0, y)); }
+			quanta = smoothstep(0.50, 0.60, fbm(p * 0.85 + 11.0) + 0.24 * smoothstep(0.62, 1.0, y)); }
 		else if (zone == 2) { fango *= 0.82; float poz = smoothstep(0.58, 0.63, fbm(p * 1.4 + 44.0)); r = mix(0.92, 0.16, poz); fango = mix(fango, fango * 0.55, poz); }
 		else if (zone == 3) {   // greto, con il ruscello gelato in mezzo
 			fango = mix(vec3(0.16, 0.16, 0.165), vec3(0.30, 0.29, 0.275), h21(floor(p * 9.0 + vn(p * 5.0)))) * (0.55 + 0.6 * vn(p * 9.0)); float letto = abs(p.x - 12.0 - 0.30 * sin(p.y * 0.8)) + 0.16 * (vn(p * 3.0) - 0.5); float gelo = smoothstep(0.36, 0.30, letto);
@@ -59,7 +56,7 @@ void fragment() {
 		if (mark > 0) {
 			vec3 mc = mark == 1 ? vec3(0.05, 0.42, 1.0) : mark == 2 ? vec3(0.1, 1.0, 0.45) : mark == 3 ? vec3(1.0, 0.62, 0.05) : vec3(1.0, 0.12, 0.08);
 			float b = smoothstep(0.045, 0.055, ed) * (1.0 - smoothstep(0.075, 0.085, ed)); float hatch = mark >= 2 ? step(0.72, fract((p.x + p.y) * 3.0)) * 0.5 : 0.0;
-			c = mix(c, c * mc * 0.9, 0.80 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.12 + 0.16 * hatch)) * grid;
+			c = mix(c, (0.03 + dot(c, vec3(0.3, 0.59, 0.11))) * mc * 1.25, 0.82 * grid); em = mc * (b * 0.95 + step(0.05, ed) * (0.12 + 0.16 * hatch)) * grid;
 		}
 	}
 	// fuori dalla vista: scuro, spento e un po' freddo. In vista: piena luce.

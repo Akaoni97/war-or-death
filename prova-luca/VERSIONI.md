@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.114 - 26/12/2026 - Pavimenti rifatti
+
+- **Supermercato tutto nuovo per terra**: mattonelle nette, navata a scacchi rossi, fregio verde lungo i muri. Via le macchie scure.
+- **Ripassati anche Uffici, Ospedale, Favela, Trincee e Incursione**: ogni zona ha il suo colore, lo sporco sta contro i muri.
+- Le caselle dove puoi andare si vedono bene su ogni pavimento, e quasi tutte le mappe pesano meno sulla scheda video.
+
 ## v0.113 - 26/12/2026 - Avamposto più cupo e più fluido
 
 - **Difendi o Muori va più veloce**: via gli scatti quando un soldato cammina, e molto meno lavoro per la scheda video.
