@@ -14,6 +14,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
+| Claude (con Nicholas) | **Immagini vere delle undici carte nuove** (richiesta di Nicholas): `prova-luca/carte/immagini/{mira_fine,colpo_forte,canna_lunga,silenziatore,pastiglie,chirurgico,elmetto,scarponi,razione,bibita,nastro}.jpg`, `prova-luca/strumenti/{carte_arte,carte_stilizzate}.py`, il commento in `carte/carta_vista.gd` | `claude/confident-lamport-dcprd3` | in corso | Regole e numeri non cambiano |
 
 
 ## Decisioni prese
