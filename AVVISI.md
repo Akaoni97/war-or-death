@@ -20,6 +20,7 @@ Mine, filo spinato, barricata, torretta e mitragliatrice, intere e distrutte. No
 - **Restano uguali i nomi che usi**: classe `MappaAvamposto`, `GENERATORE`, `PICKUP`, `BRECCHE`, `finestre`, `vetrate`, `tavola()`, `dove()`, `casse_carte`, `partenze`, `pattuglia`, `giri`.
 - **Cambia la misura**: 28x20 invece di 24x18, con piu piani (casa, torri, camminamento). Provo tutto con le tue due prove `prova_difendi*` sopra una copia del tuo branch.
 - **Fatta e su `main`** (26/12). Con le tue regole le prove `prova_difendi` e `prova_difendi_scena` passano. Oltre alla mappa servono gli agganci gia su `main` (atmosfera, suoni, `NotteZombie`): basta unire `main` nel tuo branch.
+- **Decisione di Nicholas (26/12): di giorno si costruiscono le difese, di notte si combatte.** La luce e gia fatta e segue da sola `battle.preparazione()`: pausa = giorno, orda = notte, con tramonto e alba (`effetti/ambiente_avamposto.gd`). Non devi chiamare niente. A te restano le regole e le scritte: difese solo di giorno (e gia cosi), e nei testi GIORNO e NOTTE al posto di PREPARAZIONE e ORDA. Da proporre a Nicholas: di giorno tutta la mappa in vista, per scegliere dove costruire.
 - **Due cose da vedere da te**: il riquadro ORDA 1/10 copre TUO TURNO in alto; con `RAGGIO_BASE` 9 dal generatore non si arriva a mettere difese alla breccia ovest. Il numero lo decidete tu e Nicholas.
 
 ## 26/12/2026 - per Luca - da Nicholas (con Claude): Incursione arredata (v0.104)

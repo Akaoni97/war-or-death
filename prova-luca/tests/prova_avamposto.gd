@@ -58,7 +58,25 @@ func _vista() -> void:
 	ok("nessun oggetto prende piu di 8 luci %s" % [troppe], troppe.is_empty() and omni.size() == DettagliAvamposto.LUCI.size())
 	a._tra = 0.0; a._process(0.01); a._process(0.05); ok("ogni tanto il generatore perde un colpo", a.cali == 1 and omni[0].light_energy < DettagliAvamposto.LUCI[0][1])
 	Ambiente.attiva = false; a.aggiorna(); ok("con l'atmosfera spenta le lampade stanno ferme e i dettagli restano", not a.visible and is_equal_approx(omni[0].light_energy, DettagliAvamposto.LUCI[0][1]) and d.visible); Ambiente.attiva = true
+	var sole: DirectionalLight3D = m.find_children("*", "DirectionalLight3D", true, false)[0]; var luna := sole.light_energy
+	a.fase(true, true); ok("di giorno il sole e alto e le lampade quasi spente", sole.light_energy > luna and omni[0].light_energy < 0.2 * DettagliAvamposto.LUCI[0][1])
+	a.fase(false); for i in 30: a._process(0.1)
+	ok("in mezzo c'e il tramonto", a.giorno > 0.0 and a.giorno < 1.0); for i in 30: a._process(0.1)
+	ok("di notte tornano luna e lampade", a.giorno == 0.0 and is_equal_approx(sole.light_energy, luna) and omni[0].light_energy > 0.5 * DettagliAvamposto.LUCI[0][1])
+	var finta := Partita.new(); root.add_child(finta); a.reparent(finta, false); a._process(0.01); var di_giorno := a.giorno == 1.0
+	finta.battle.pausa = false; a._process(0.01); ok("la luce segue la fase: pausa giorno, orda notte", di_giorno and a.meta == 0.0)
 	var tinta: Color = omni[0].light_color; var n := NotteZombie.new(); root.add_child(n); n.prepara(m); ok("la notte del supermercato non spegne le lampade", omni[0].light_color == tinta)
 	ok("suoni nuovi", ["amb_avamposto", "amb_civetta", "amb_lamiera"].all(func(x: String) -> bool: return ResourceLoader.exists("res://audio/effetti/%s.ogg" % x)))
 	ok("i passi: legno in casa, terra nei campi", MappaAvamposto.superficie(Vector3(8, 2.4, 8)) == "legno" and MappaAvamposto.superficie(Vector3(1, 1.2, 1)) == "terra")
-	n.free(); a.free(); m.free()
+	n.free(); finta.free(); m.free()
+
+
+
+class Fase extends RefCounted:
+	var pausa := true
+	var is_over := false
+	func preparazione() -> bool: return pausa
+
+
+class Partita extends Node3D:
+	var battle := Fase.new()
