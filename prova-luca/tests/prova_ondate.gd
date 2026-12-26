@@ -96,7 +96,7 @@ func _pistola() -> void:
 		giuste = giuste and prima in [2, 3] and tutte.size() == Armeria.di(ruolo).filter(func(a: String) -> bool: return Armeria.ARMI[a].classe != Armeria.Classe.PISTOLA).size()
 	ok("ogni ruolo trova solo le sue, la prima entro la terza orda, e prima o poi tutte", giuste); ok("ogni arma del roster ha la sua orda, tranne quella di partenza e quella nascosta", Ondate.DA_ORDA.size() == Armeria.ARMI.keys().filter(func(a: String) -> bool: return not Armeria.nascosta(a)).size() - 1)
 	b.pulite = 9; b.fianco[1] = {quale = Arsenale.dal_roster("mastino"), colpi = 3}; b.colpi[1] = 0; b.pistole[1] = "cinghiale"; b.lame[1] = {quale = 0, dura = 0}; s.role = Unit.Role.ASSAULT; b._arma(s, s.cell, ev); var ora := Arsenale.nome_roster(b.fianco[1].quale)
-	ok("una migliore prende il posto e tiene i colpi, ed e gia in mano", Ondate.DA_ORDA[ora] > 3 and b.fianco[1].colpi == Arsenale.voce(b.fianco[1].quale).colpi + 3 and s.arma_nome() == ora)
+	ok("una migliore prende il posto e tiene i colpi, ed e gia in mano", Ondate.DA_ORDA[ora] > 3 and b.fianco[1].colpi == Munizioni.in_zombie(b.units[1].role) + 3 and s.arma_nome() == ora)
 	b.fianco[1] = {quale = Arsenale.dal_roster("muflone"), colpi = 3}; ev.clear(); b._arma(s, s.cell, ev); ok("quando non c'e di meglio: colpi", b.fianco[1].colpi == 3 + Ondate.COLPI_DOPPIONE and ev[0].vecchia)
 
 

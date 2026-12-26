@@ -22,6 +22,7 @@ var _colore := VIOLA
 var _arma := ""                  # appena trovata
 var _scarti := []
 var _chi := ""
+var _colpi := 0                 # quanti ne ha dentro, secondo chi la prende
 var _t_arma := 99.0
 
 
@@ -33,7 +34,7 @@ func annuncia(titolo: String, sotto: String, c: Color) -> void: _titolo = titolo
 
 
 ## La scheda di un'arma del roster appena trovata: com'e fatta e i suoi numeri.
-func trovata(quale: String, ruolo: int) -> void: _arma = quale; _scarti = _righe(quale); _t_arma = 0.0; _chi = Libreria.NOMI[ruolo].to_upper()
+func trovata(quale: String, ruolo: int) -> void: _arma = quale; _scarti = _righe(quale); _t_arma = 0.0; _chi = Libreria.NOMI[ruolo].to_upper(); _colpi = Munizioni.in_zombie(ruolo) if Munizioni.lunga(quale) else 0
 func _righe(q: String) -> Array: var a: Dictionary = Armeria.ARMI[q]; return [["DANNO", str(a.danno)], ["AI RIPARI", str(a.coperto)], ["MIRA", "%d%%" % a.mira], ["CASELLE", str(a.gittata)]]
 
 
@@ -77,7 +78,7 @@ func _scheda() -> void:
 	var a: Dictionary = Armeria.ARMI[_arma]
 	Stile.fascia(self, Rect2(p, m), OTTONE, 14.0, Color(0.075, 0.065, 0.045, 0.97)); draw_texture_rect(SceltaArma.immagine(_arma), Rect2(p + Vector2(48, 22), Vector2(180, 63)), false)
 	Stile.scrivi(self, Stile.PIANO, "%s HA TROVATO" % _chi, p + Vector2(16, 21), 12, Stile.KAKI, 3); var c: String = Armeria.CLASSE_DI[a.classe] + (", silenziata" if a.muta else ""); Stile.scrivi(self, Stile.PIANO, c, p + Vector2(m.x - 16 - Stile.largo(Stile.PIANO, c, 12), 21), 12, Stile.KAKI, 3)
-	Stile.scrivi(self, Stile.TITOLI, a.nome, p + Vector2(16, 98), 21, OTTONE, 4); var n: int = Arsenale.COLPI_DI[a.classe]; var t := "colpi senza fine" if n < 1 else "%d colpi" % n; Stile.scrivi(self, Stile.PIANO, t, p + Vector2(m.x - 16 - Stile.largo(Stile.PIANO, t, 14), 96), 14, Stile.CHIARO, 3)
+	Stile.scrivi(self, Stile.TITOLI, a.nome, p + Vector2(16, 98), 21, OTTONE, 4); var t := "colpi senza fine" if _colpi < 1 else "%d colpi" % _colpi; Stile.scrivi(self, Stile.PIANO, t, p + Vector2(m.x - 16 - Stile.largo(Stile.PIANO, t, 14), 96), 14, Stile.CHIARO, 3)
 	for i in 4: var x := p.x + 16 + i * 63; Stile.scrivi(self, Stile.PIANO, _scarti[i][0], Vector2(x, p.y + 112), 10, Stile.KAKI, 3); Stile.scrivi(self, Stile.TITOLI, _scarti[i][1], Vector2(x, p.y + 130), 16, Stile.CHIARO, 3)
 
 

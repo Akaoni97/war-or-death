@@ -9,7 +9,7 @@ Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare
 | Punto | Cosa dà | Colore |
 |---|---|---|
 | **Infermeria** | sempre un Kit medico | verde |
-| **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi non può portarne altre trova una carta d'attacco | arancione |
+| **Armeria** | sempre un'arma lunga tra quelle sbloccate; chi ne ha già due trova una carta d'attacco | arancione |
 | **Vestiario** | sempre un Giubbotto o una Piastra | azzurro |
 | **Pronto soccorso** | cassetta sopra un mobile: +1 vita e ferma il sangue. Solo a chi serve | verde |
 | **Nascondiglio** | la GAZZA, pistola d'oro. Uno a partita, fra due posti possibili | oro, solo quando ci si passa accanto |
@@ -36,7 +36,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 - **Pallini**: un colpo a segno col fucile a pompa toglie 1 anche a chi sta attaccato al bersaglio, **amici compresi**, se chi spara lo vede e non è al riparo. Si legge prima di sparare.
 - **Carta TORRETTA** (2 per mazzo, 1 azione): su una casella accanto, senza chiudere passaggi. A fine turno di chi l'ha messa spara un colpo al nemico più vicino entro 5 caselle: 60%, danno 2, 1 a chi è al riparo. Dopo 3 colpi se ne va. Vede per la squadra. Il nemico la toglie sparandole al posto del tiro, con uno scoppio, o da accanto con 1 azione (gratis il Genio). La vedono tutti.
 - **Carta ADRENALINA** (2 per mazzo, gratis): un'azione in più, finché ne resta almeno una. Mai più di tre.
-- **Rimasti solo agli zombie**: bende e ferite, colpi contati, protezioni, febbre, orde, radiosveglia. Sono cose da sopravvivenza.
+- **Rimasti solo agli zombie**: bende e ferite, protezioni, febbre, orde, radiosveglia. Sono cose da sopravvivenza.
 - L'onda d'urto degli scoppi qui c'è dalla v0.73; nella Sopravvivenza zombie dalla v0.95.
 - File: `carte/battaglia_vetri.gd` (regole), `carte/cpu_vetri.gd` (il computer), `partita/partita_vetri.gd` (comandi e scena), numeri in `carte/carte.gd`, `carte/arsenale.gd` (`IN_PARTITA`) e `carte/finestre.gd`.
 
@@ -64,6 +64,25 @@ Si parte dalla mira dell'arma e si somma quello che c'è fra chi spara e il bers
 - **Fuoco incrociato**: il riparo non conta neanche per la mira. **Mira stabile**: almeno 95%, qualunque cosa ci sia in mezzo.
 - Il **danno** dietro un riparo resta ridotto (colonna «Riparo» delle armi), deciso da Luca il 26/12.
 - Il computer usa gli stessi numeri, per sparare e per scegliere dove mettersi.
+
+## Colpi contati (v0.103, richiesta di Luca, in prova)
+
+La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da Claude dove Luca non li ha dati, voce 46 di `SOSPESI.md`.
+
+| | Si comincia | Colpi del fucile | Dove se ne trovano |
+|---|---|---|---|
+| **DeathMatch**, cooperativa, Incursione | col fucile in mano, pistola nella fondina | **3**, al massimo 6 | ogni cassa armi +2 oltre a quello che c'è già; armeria e rifornimenti +3; un fucile trovato ne porta 3 |
+| **Sopravvivenza zombie** | con la pistola | dentro l'arma trovata: **6** Assalto, Pesante, Comandante; **5** Medico, Genio, Esploratore, Cinofilo; **4** Cecchino, Granatiere, Ombra | casse militari, casse di legno, cadaveri: come prima |
+
+- **Cosa consuma un colpo**: ogni tiro col fucile, anche di guardia, di reazione, di soppressione, a barili, telecamere e torrette. Coltello, granate e mettersi di guardia no. L'ARMA SPECIALE ha i suoi colpi.
+- **A secco** tira fuori la pistola da solo; se trova colpi riprende il fucile da solo.
+- **N** passa da un'arma all'altra, gratis; oppure clic sulla targa sopra le carte. La pistola quando si vuole, da un fucile all'altro una volta per turno. Il passo resta quello del fucile: lo si porta lo stesso.
+- I colpi sono del soldato: chi ha due fucili li usa per tutti e due.
+- **Pistola di servizio** (DeathMatch): danno 2, 1 ai ripari, mira 65, gittata 4. A due passi è sicura, da 3 caselle in su è peggio di ogni fucile di serie. Una pistola scelta nell'ARMERIA o trovata prende il suo posto e tiene i numeri del roster.
+- **A mano piena** le casse si aprono lo stesso, se mancano colpi: si prendono solo quelli.
+- **A schermo**: sopra ogni operatore i proiettili accesi sono quelli rimasti, quelli spenti gli sparati. Il segno dell'infinito è la pistola.
+- Il computer segue le stesse regole: spara di pistola quando fa quasi lo stesso, e a secco va a cercare una cassa.
+- File: `carte/munizioni.gd` (numeri), `carte/battaglia_munizioni.gd` (regole), `carte/cpu_munizioni.gd`, `partita/partita_munizioni.gd` (targa e scena), `interfaccia/colpi_vista.gd` (i proiettili).
 
 ## Regole
 

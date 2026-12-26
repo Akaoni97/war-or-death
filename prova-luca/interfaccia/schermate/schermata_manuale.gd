@@ -7,7 +7,7 @@ extends SchermataModalita
 const CAPITOLI := [
 	["LE BASI", "Turni, vista e ripari", []],
 	["SOLDATI", "Cosa sa fare ognuno", ["TELECAMERA", "CINOFILO", "GRANATIERE", "OMBRA", "COMANDANTE", "MEDICO"]],
-	["ARMI E CASSE", "Trovarle e sbloccarle", ["ARMI", "DA SBLOCCARE", "ARMI NELLE CASSE", "PUNTI STRATEGICI", "CASSA SPECIALE", "ARMA SPECIALE"]],
+	["ARMI E CASSE", "Trovarle e sbloccarle", ["ARMI", "DA SBLOCCARE", "ARMI NELLE CASSE", "COLPI CONTATI", "PUNTI STRATEGICI", "CASSA SPECIALE", "ARMA SPECIALE"]],
 	["CARTE", "Trappole, guardia, fuoco", ["CARTE", "TRAPPOLE", "AL POSTO DEL TIRO", "BARILI", "FERITE"]],
 	["COMANDI", "Mouse e tastiera", ["CONTROLLI"]]]
 ## I paragrafi che menu.gd scrive senza titolo: come cominciano, e il titolo sul foglio.

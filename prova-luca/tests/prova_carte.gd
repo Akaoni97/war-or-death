@@ -40,7 +40,9 @@ func _regole() -> void:
 	b = scontro(); a = b.units[1]; ok("kit rifiutato a vita piena", gioca(b, 1, I.KIT, a.cell).is_empty()); a.hp = 5; gioca(b, 1, I.KIT, a.cell); ok("kit non supera il massimo", a.hp == 6)
 	b = scontro(); a = b.units[1]; n = b.units[6]; var noto := b.tiro_noto(a, n); n.giubbotto = 12; ok("giubbotto nemico: il tiro previsto non lo rivela", b.tiro_noto(a, n) == noto and b.preview_shot(a, n).damage == 1)
 	b = scontro(); b.units[7].cell = Vector2i(11, 8); b._refresh_sight(); for x: UnitaCarte in b.units: x.mano.clear()
-	var senza: Dictionary = P.crea_cpu(0).choose(b); ok("la prova ha un bersaglio e un'alternativa", senza.type == "shoot" and b.visible_enemies(0).size() >= 2)
+	var senza: Dictionary = P.crea_cpu(0).choose(b)
+	for k in 9: if senza.type == "scambia": b.apply(senza); senza = P.crea_cpu(0).choose(b)   # prima, se vuole, tira fuori la pistola
+	ok("la prova ha un bersaglio e un'alternativa", senza.type == "shoot" and b.visible_enemies(0).size() >= 2)
 	b.get_unit(senza.get("target", 6)).giubbotto = 12; ok("il computer non sa chi ha il giubbotto: sceglie uguale", P.crea_cpu(0).choose(b) == senza)
 	b = scontro(); a = b.units[1]; a.mano = [I.GIUBBOTTO] as Array[int]; ok("indossarlo lo vede solo la propria squadra", b.apply({type = "card", unit = 1, card = 0, to = a.cell})[0].seen_by == [0])
 	b = scontro(); a = b.units[1]; gioca(b, 1, I.GIUBBOTTO, a.cell); passa(b, 11); ok("giubbotto attivo per 6 round", a.giubbotto == 1); passa(b, 1); ok("poi finisce", a.giubbotto == 0)
@@ -61,7 +63,7 @@ func _casse() -> void:
 	ok("da lontano non si cerca", b.apply({type = "search", unit = 1, to = c}).is_empty() and a.ap == 2)
 	a.cell = Vector2i(11, 9); b.apply({type = "search", unit = 1, to = c}); ok("cassa: 1 azione, 1 carta a chi la apre", a.ap == 1 and a.mano.size() == 2 and b.in_mano(0) == Battle.IN_SQUADRA + 1)
 	ok("la seconda volta e vuota", b.apply({type = "search", unit = 1, to = c}).is_empty() and b.vuote_note[0].has(c)); ok("il nemico non lo sa finche non la vede", not b.vuote_note[1].has(c))
-	a.cell = Vector2i(12, 11); a.mano = [0, 0, 0] as Array[int]; ok("mano piena: non si cerca", b.apply({type = "search", unit = 1, to = Vector2i(12, 12)}).is_empty())
+	a.cell = Vector2i(12, 11); a.mano = [0, 0, 0] as Array[int]; a.caricatore = Munizioni.MASSIMO; ok("mano e colpi pieni: non si cerca", b.apply({type = "search", unit = 1, to = Vector2i(12, 12)}).is_empty())
 
 func _rifornimenti() -> void:
 	var luoghi := {}
