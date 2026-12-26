@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.126)
+### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.127)
 - **Chi**: Luca (idea, regole, "Porta online Estrazione") + Claude; interfaccia di Nicholas + Claude (v0.119)
 - **Cosa e cambiato**: sesta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (tre storie), si aprono quattro uscite e si esce. Chi esce vivo tiene tutto nell'armadio di casa, chi resta perde tutto. Undici nemici: sette dietro porte chiuse, due imboscati, due che cercano
 - **Riallineata al gioco di oggi**: colpi contati (5 a fucile, 2 per cassa militare, anche ai nemici), pistola nella fondina, pallini del pompa, interfaccia nuova, manuale e inglese. GIOCA ha sei riquadri: il disegno `gioca6` nasce da quello a cinque con `strumenti/gioca6.py`
@@ -31,6 +31,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: suite completa nella verifica della PR; prove di Estrazione, menu e schermate rifatte dopo l'ultima unione; 60 partite del computer per ogni modo di giocarla; schermate guardate in italiano e inglese. NOT VERIFIED: una partita intera giocata da una persona, fluidita e suoni a orecchio
 - **Da provare**: se e divertente, se le porte chiuse valgono il rischio, se la strada facile e troppo facile
 - **Note/rischi**: numeri in prova, voce 51 di `SOSPESI.md`. Fuori da questa versione: in due (locale e online), mappe piu difficili, tre o due uscite
+
+### 2026-12-26 18:36 - Stanza online, regole e CHI COMANDA CHI rifatti (v0.126)
+- **Chi**: Nicholas (richiesta) + Claude
+- **Cosa e cambiato**: la stanza online ha due facce, fuori (CREA STANZA accanto a UNISCITI) e dentro (codice grande, i due giocatori, PRONTO, AVVIA PARTITA), vestita come la modalita. Il foglio delle regole di zombie e Difendi o Muori e in tre passi piu otto caselle. CHI COMANDA CHI nello stesso stile. Regole e rete non cambiano
+- **File/aree**: nuovi `interfaccia/hud/{lastra_hud,foglio_regole}.gd` e `interfaccia/hud/lastre/`; rifatti `online/stanza.gd`, `interfaccia/divisione.gd`; `_regole()` in `partita/partita_{zombie,ondate,mana,bottino,difendi}.gd` adesso torna un dizionario; `interfaccia/lingua_en.gd`, `strumenti/schermate_menu_gente.gd`, `tests/prova_{hud,online,mana_scena,bottino_scena}.gd`
+- **Test**: tutte le prove; stanza vera fra due giochi con relay locale, dai clic alla partita; schermate guardate per le cinque modalita
+- **Da provare**: online fra due case, launcher su Windows (NOT VERIFIED)
+- **Note/rischi**: chi aveva gia letto le regole le rivede una volta, perche il foglio e nuovo
 
 ### 2026-12-26 18:45 - La prova del sangue non dipende piu dal caso
 - **Chi**: Claude (di Luca)

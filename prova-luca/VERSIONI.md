@@ -2,13 +2,19 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.126 - 26/12/2026 - Estrazione, la sesta modalità
+## v0.127 - 26/12/2026 - Estrazione, la sesta modalità
 
 - **GIOCA › ESTRAZIONE**, da soli: cinque operatori con la pistola di servizio entrano negli Uffici di notte. Frugate, trovate la chiave, uscite vivi.
 - **Chi esce tiene quello che ha addosso**, nel suo armadio, e lo riusa la volta dopo. Chi resta dentro perde tutto.
 - **I fucili stanno dietro le porte chiuse**, e lì c'è chi aspetta.
 - Undici nemici, quattro uscite, tre storie. Un fucile ha 5 colpi, gli altri nelle casse militari.
 - GIOCA ha sei riquadri. Numeri in prova: diteci se è divertente e se le porte valgono il rischio.
+
+## v0.126 - 26/12/2026 - Finestre importanti
+
+- **La stanza online è tutta nuova**: codice grande, i due giocatori con foto e PRONTO, un solo tasto per partire. Ogni modalità ha il suo stile, e negli zombie c'è l'orda dietro la finestra.
+- **Regole degli zombie e di Difendi o Muori** rifatte: la partita in tre passi, poi una casella per cosa, col suo tasto. Le rivedete una volta. Le regole sono le stesse.
+- Stesso stile per **CHI COMANDA CHI**. ESC chiude la stanza.
 
 ## v0.125 - 26/12/2026 - Il Guastatore e l'ascia
 

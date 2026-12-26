@@ -18,7 +18,7 @@ func _run() -> void:
 	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_bottino_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
-	g.start(true); ok("le regole nuove si leggono", g._regole().any(func(r: Array) -> bool: return "casse militari" in r[0]) and g._regole().any(func(r: Array) -> bool: return "croce verde" in r[0])); g._letto(); b = g.battle as BattagliaBottino; Engine.time_scale = 12.0
+	g.start(true); ok("le regole nuove si leggono", g._regole().voci.any(func(r: Array) -> bool: return "casse militari" in r[3]) and g._regole().voci.any(func(r: Array) -> bool: return "Croce verde" in r[3])); g._letto(); b = g.battle as BattagliaBottino; Engine.time_scale = 12.0
 	var casse: Array = b.posti.keys().filter(func(c: Vector2i) -> bool: return b.posti[c] == Bottino.MILITARE)
 	ok("ogni cassa militare delle regole sta sulla mappa, chiusa e al suo posto", casse.size() == Bottino.CASSE and casse.all(func(c: Vector2i) -> bool: return g.rifornite.get(c) is CassaMilitare and not g.rifornite[c].aperta and (g.rifornite[c].position - Mappa.at(c)).length() < 0.3))
 	ok("e bassa: si vede oltre", casse.all(func(c: Vector2i) -> bool: return g.rifornite[c].mesh.get_aabb().size.y < 0.6 and g.rifornite[c].mesh.get_aabb().size.x > g.rifornite[c].mesh.get_aabb().size.z * 1.4))

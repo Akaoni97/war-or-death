@@ -212,18 +212,18 @@ func _spiega_tasca(posto_: int) -> void:
 	var v: int = _bw().giubbotti[selected]; _dice_nota("GIUBBOTTO: si trova frugando e nelle casse" if v < 1 or _scelto().scudo < 1 else "%s: %s" % [Ondate.GIUBBOTTI[v].nome.to_upper(), Ondate.GIUBBOTTI[v].dice])
 
 
-func _regole() -> Array:
-	return [["DIECI ORDE", 27, MARCIO],
-		["Entrano a ondate contate, sempre più dure. Finita una avete un round per respirare: ognuno riprende %d di vita e cade una cassa di rifornimenti." % Ondate.RESPIRO, 17, Stile.CHIARO],
-		["Respinta la decima si apre l'uscita: basta che ne esca uno, ma chi resta indietro è cena.", 17, VIA],
-		["Partite tutti con la pistola, che non finisce mai i colpi. Il resto si trova frugando (C): armi sempre migliori ma coi colpi contati (N per cambiare), giubbotti, bende, gadget.", 17, OTTONE],
-		["Il giubbotto assorbe i colpi prima della vita e ferma i morsi al busto. I gadget stanno accanto allo zaino (H e J): radiosveglia, torretta, adrenalina.", 17, CORAZZA],
-		["Ogni sparo riempie il rumore. Pieno: chi manca entra tutto insieme, e in compagnia. Il coltello è muto.", 17, SIRENA],
-		["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Guardate bene i cadaveri: qualcuno respira. Vetrine: si rompono e si puliscono (X), si scavalcano (Z).", 17, MARCIO],
-		["Le ferite contano. Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca. Chi cade per un morso si rialza dopo %d turni, e non è più dei vostri." % Zombie.RIALZA, 17, ROSSO]]
+func _regole() -> Dictionary:
+	return {titolo = "DIECI ORDE", sotto = "sempre più dure",
+		passi = [["orda", "RESPINGETE L'ORDA", "entrano contati, a fine turno"], ["benda", "UN ROUND PER RESPIRARE", "+%d vita a testa e una cassa di rifornimenti" % Ondate.RESPIRO], ["porta", "DOPO LA DECIMA: FUORI", "basta uno, ma chi resta è cena"]],
+		voci = [_v_colpi(), _v_fruga(), _v_giubbotto(), _v_rumore(), _v_morti(), _v_vetrine(), _v_ferite()]}
 
 
-func _chiave_regole() -> String: return "zombie_orde_spiegate"
+func _v_colpi() -> Array: return ["colpo", "ARMI", "N", "Partite con la pistola, che non finisce mai i colpi. Il resto si trova: armi migliori, ma coi colpi contati.", OTTONE]
+func _v_giubbotto() -> Array: return ["scudo", "GIUBBOTTO, GADGET", "J H", "Il giubbotto assorbe i colpi e ferma i morsi al busto. I gadget: radiosveglia, torretta, adrenalina.", CORAZZA]
+func _v_rumore() -> Array: return ["rumore", "RUMORE", "", "Ogni sparo lo riempie. Pieno: chi manca entra tutto insieme, e in compagnia. Il coltello è muto.", SIRENA]
+
+
+func _chiave_regole() -> String: return "foglio_orde"
 func _dice_rumore() -> String: return "TROPPO RUMORE: a fine turno entrano tutti" if _bw().fase == BattagliaOndate.Fase.ORDA else "TROPPO RUMORE: la prossima orda sarà più grossa"
 
 

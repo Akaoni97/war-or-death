@@ -20,7 +20,7 @@ const A_PIEDI := ["step", "spotted", "lost", "noise", "trail"]      # una mossa 
 const ROBA := ["", "colpi", "bende", "un kit medico", "una carta", "disinfettante", "una stecca", "qualcosa da mettersi", "un'arma"]
 var fruga_btn := Button.new()  # c'e solo quando serve
 var passa := false             # sceglie a chi passare i colpi
-var regole := PanelContainer.new()
+var regole := FoglioRegole.new()
 var conti := {}                # per il riepilogo: orde, frugati
 var salvi_vita := {}           # chi e uscito, e con quanta vita
 var _materiali := {}
@@ -480,31 +480,26 @@ func _build_ui() -> void:
 	super(); round_max = Zombie.ROUND_USCITA
 	var r := _posto_tasto(5); r.position.y -= 124; _bottone(fruga_btn, r, _fruga_qui, _disegna_fruga, _spiega_fruga); fruga_btn.visible = false
 	info.offset_top -= 30; info.offset_bottom -= 30   # sotto ci stanno colpi e bende
-	regole.theme = Stile.tema(); var s := Stile.scatola(Stile.FONDO, MARCIO); s.set_content_margin_all(22); regole.add_theme_stylebox_override("panel", s); regole.visible = false
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); regole.add_child(v)
-	for t in _regole():
-		var l := Label.new(); l.text = t[0]; l.add_theme_font_size_override("font_size", t[1]); l.add_theme_color_override("font_color", t[2]); v.add_child(l)
-		if t[1] > 20: l.add_theme_font_override("font", Stile.TITOLI)
-		else: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 940
-	var ok := Button.new(); ok.text = "HO CAPITO"; ok.focus_mode = Control.FOCUS_NONE; ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; ok.custom_minimum_size = Vector2(200, 42); ok.pressed.connect(_letto); v.add_child(ok)
-	_place(regole, 0.5, 0.5, Rect2(-492, 0, 984, 0)); regole.grow_vertical = Control.GROW_DIRECTION_BOTH; ui.move_child(cover, -1)   # in mezzo e largo: HO CAPITO deve stare sempre nello schermo
+	regole.prepara(_tema_regole(), _regole()); regole.letto.connect(_letto); regole.visible = false; ui.add_child(regole); regole.visibility_changed.connect(func() -> void: ui.move_child(regole, -1); ui.move_child(cover, -1))   # sopra a tutto l'HUD, che si veste dopo
 
 
-## Il foglio che si legge la prima volta: testo, corpo, colore.
-func _regole() -> Array:
-	return [["COME SI ARRIVA AL MATTINO", 27, MARCIO],
-			["Resistete %d round. Poi si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Zombie.ROUND_USCITA, 17, Stile.CHIARO],
-			["Sono viola, e non tutti uguali: lo stemma accanto al nome dice chi è. Cani in coppia, bestioni, uno che vomita acido, uno che scoppia. E due boss, ai round %d e %d." % Bestiario.BOSS_ROUND, 17, MARCIO],
-			["I colpi sono contati: %d a testa. Frugate dappertutto (C): colpi, bende, protezioni e armi." % Zombie.COLPI, 17, OTTONE],
-			["Ogni sparo chiama i morti vicini e riempie l'allarme. Pieno: arriva l'orda. Il coltello è muto.", 17, SIRENA],
-			["Vetrine: si rompono (X), poi si tolgono le schegge col fucile (X), poi si scavalca (Z). Di fretta ci si taglia. E da lì entrano anche loro.", 17, Color(0.62, 0.90, 0.96)],
-			["Le ferite contano: testa e braccia rovinano la mira, busto e gambe il passo. Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca.", 17, ROSSO],
-			["Chi cade per un morso si rialza dopo %d turni, e non è più dei vostri. Il Medico può arrivare prima." % Zombie.RIALZA, 17, Stile.CHIARO]]
+## Il foglio che si legge la prima volta (interfaccia/hud/foglio_regole.gd): la partita in tre passi, poi una casella per cosa.
+func _tema_regole() -> String: return "zombie"
+func _regole() -> Dictionary:
+	return {titolo = "FINO AL MATTINO", sotto = "chi resta indietro è cena",
+		passi = [["orda", "%d ROUND" % Zombie.ROUND_USCITA, "resistete fin lì"], ["porta", "SI APRE L'USCITA", "correte"], ["passa", "BASTA UNO", "che ne esca vivo"]],
+		voci = [_v_colpi(), _v_fruga(), _v_rumore(), _v_morti(), _v_vetrine(), _v_ferite()]}
 
 
-func _chiave_regole() -> String: return "zombie_mostri_spiegati"   # chi le ha gia lette non le rivede
+func _v_colpi() -> Array: return ["colpo", "COLPI", "", "Sono contati: %d a testa. Il resto si trova frugando." % Zombie.COLPI, OTTONE]
+func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Dappertutto: colpi, bende, protezioni e armi.", VERDE]
+func _v_rumore() -> Array: return ["rumore", "RUMORE", "", "Ogni sparo chiama i morti vicini e riempie l'allarme. Pieno: arriva l'orda. Il coltello è muto.", SIRENA]
+func _v_morti() -> Array: return ["teschio", "I MORTI", "", "Sono viola e non tutti uguali: lo stemma accanto al nome dice chi è. Guardate bene i cadaveri: qualcuno respira.", MARCIO]
+func _v_vetrine() -> Array: return ["vetro", "VETRINE", "Z X", "X le rompe, ancora X toglie le schegge, Z scavalca. Di fretta ci si taglia. E da lì entrano anche loro.", Color(0.62, 0.90, 0.96)]
+func _v_ferite() -> Array: return ["morso", "FERITE", "", "Taglio: benda. Morso: benda, poi disinfettante, o viene la febbre. Osso rotto: stecca. Chi cade per un morso si rialza dopo %d turni, contro di voi." % Zombie.RIALZA, ROSSO]
 
 
+func _chiave_regole() -> String: return "foglio_zombie"   # chi le ha gia lette non le rivede
 func _presenta() -> void:
 	var cfg := ConfigFile.new(); cfg.load(file)
 	if not cfg.get_value("partita", _chiave_regole(), false): regole.visible = true
