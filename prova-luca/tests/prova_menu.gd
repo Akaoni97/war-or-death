@@ -70,6 +70,17 @@ func _init() -> void:
 	menu.close_btn.pressed.emit()
 	await process_frame
 	assert(menu.panel.visible and menu.banda.tema == "gioca", "INDIETRO da Incursione torna a GIOCA")
+	# Incursione: spiegazione, avversario, quattro operatori. Niente mappa: il campo e uno
+	menu._show_incursione(); await process_frame
+	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
+	assert(menu.avversario.visible and not menu.selezione.visible and menu._modo_partenza == "incursione", "Incursione passa dritta all'avversario")
+	menu.avversario.visible = false; menu.avversario.scelta.emit("swat"); await process_frame
+	assert(menu.squadra.visible and menu.squadra.quanti == 4 and menu.squadra.squadra.size() == 4 and menu.squadra.piena(), "nell'Incursione si scelgono in quattro")
+	assert(menu.squadra.posti.filter(func(b: Control) -> bool: return b.is_visible_in_tree()).size() == 4, "si vedono quattro posti")
+	menu.squadra.visible = false; menu.squadra.indietro.emit(); await process_frame
+	assert(menu.avversario.visible, "dalla squadra si torna all'avversario")
+	menu.avversario.visible = false; menu.avversario.indietro.emit(); await process_frame
+	assert(menu.panel.visible and menu.radio.visible and menu.banda.tema == "incursione", "e dall'avversario alla spiegazione")
 	menu._show_zombie()
 	await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()

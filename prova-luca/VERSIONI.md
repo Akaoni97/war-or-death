@@ -8,6 +8,14 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Opzioni** è una console: cursori e levette veri, con le spie che si muovono a tempo di musica.
 - **Crediti**: la squadra in posa e i titoli di coda che salgono. Rotella per scorrere.
 
+## v0.100 - 26/12/2026 - Incursione: due stanze, una porta
+
+- **Modalità nuova contro il computer**: quattro contro quattro, al meglio di tre manche. A ogni manche si cambia stanza.
+- **La porta** si apre **piano** (Z), a **calci** (X, stordisce chi sta dietro) o con una **granata** (salta e ferisce).
+- Ognuno ha una granata e un fumogeno: come entri decide la partita.
+
+Il computer sceglie quando e come entrare, e se aprite piano alle sue spalle non lo sa. Una cassa per stanza, con dentro la stessa cosa. Dopo 12 round la manche va a chi ha più vita. Idea e regole di Luca, numeri in prova: `INCURSIONE.md`. Online arriva dopo.
+
 ## v0.99 - 26/12/2026 - Le schermate delle modalità, in 3D
 
 - **GIOCA, DeathMatch, Zombie, Cooperativa e Incursione** rifatte: pannelli di metallo che si inclinano col mouse, come la radio.
