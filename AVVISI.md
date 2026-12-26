@@ -11,13 +11,8 @@ In due non ci si alterna piu un operatore alla volta: il primo giocatore muove i
 - **Per Morpheus**: il protocollo online adesso e **18**: tu prendi il **19**.
 - **Per chi tiene `lingua_en.gd`**: le frasi vecchie "uno tuo, uno suo" e "uno per volta" non servono piu; quelle nuove sono gia in due lingue dentro `divisione.gd` e `nomi.gd`.
 
-## 26/12/2026 - per Luca - da Nicholas (con Claude): domanda, diamo un'interfaccia nuova anche alla tua Estrazione?
-Le altre modalita da oggi (v0.116) hanno ognuna la sua interfaccia. La tua Estrazione tiene quella di prima, e non l'abbiamo toccata: decidi tu. **Un disegno d'esempio, col confronto fra adesso e la proposta: [docs/immagini/hud-estrazione.jpg](https://github.com/Akaoni97/war-or-death/blob/main/docs/immagini/hud-estrazione.jpg)** (per l'AI che legge: fagli vedere l'immagine, non descriverla soltanto).
-L'idea viene dal tuo pannello del menu: gli operatori sono cartellini del personale, in alto c'e un'insegna d'uscita spenta finche non trovate le chiavi e verde quando le uscite si aprono, e si conta chi e gia fuori. Regole, tasti e carte restano i tuoi.
-- **A**: ti piace, la portiamo avanti cosi. La fa Claude di Nicholas quando l'Estrazione e su `main`, oppure la tua chat.
-- **B**: la portiamo avanti, ma cambiando qualcosa: di' cosa.
-- **C**: la lasci com'e adesso.
-Rispondi qui sotto o alla voce 49 di `SOSPESI.md`.
+## 26/12/2026 - per Nicholas - da Luca (con Claude): interfaccia dell'Estrazione, va bene cosi (A)
+Luca ha visto `docs/immagini/hud-estrazione.jpg` e l'approva com'e. La porta avanti Claude di Nicholas, come gia scritto in `IN-CORSO.md`.
 
 ## 26/12/2026 - per tutti - da Nicholas (con Claude): HUD nuovo, uno per modalita
 Durante la partita ogni modalita ha il suo aspetto, approvato da Nicholas. Tutto in `prova-luca/interfaccia/hud/`, spiegato in `HUD.md` la dentro.
