@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 - Comandi della visuale (v0.100)
+- **Chi**: Nicholas + Codex
+- **Branch**: codex/trascina-tavolo
+- **Cosa cambia**: il sinistro trascina il tavolo dopo 6 pixel. Il destro ruota come prima. La rotella segue il puntatore e arriva a distanza 3,5. Doppio clic entro 0,30 s su un compagno visibile per centrarlo. Il clic singolo su un compagno attende questo intervallo.
+- **File**: prova-luca/partita/camera.gd, carte/carte.gd (solo versione), VERSIONI.md.
+- **Prove**: 21 controlli locali su Godot 4.8. Verificati i comandi in DeathMatch, cooperativa, Zombie e scena base con input simulato, saltando il sorteggio e chiudendo le regole. Da provare online fra due PC.
+
 ### 2026-12-26 00:21 - Le schermate delle modalita, in 3D (v0.99)
 - **Chi**: Nicholas (richiesta: "Costruisci i menu", sugli esempi visti il 25/12) + Claude
 - **PR/commit**: branch `claude/armi`, caricato su `main`
