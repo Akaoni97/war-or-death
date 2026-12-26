@@ -6,9 +6,14 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.122)
+Sesta voce di GIOCA, con la tua interfaccia. Per ora **solo da soli**: in due va ancora fatta (voce 50 di `SOSPESI.md`). Numeri in prova.
+- **Chi tiene le schermate del menu**: GIOCA a sei riquadri usa il disegno `gioca6`, ricavato dal tuo a cinque con `strumenti/gioca6.py`. Se vuoi rifarlo in Blender, basta sostituire le quattro immagini `gioca6_*`.
+- **Per la chat del Guastatore**: nell'Estrazione i ruoli sono solo aspetto, le sue cariche li non servono.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): si sceglie dove guarda chi si muove (v0.120)
 Tenendo premuto su una casella dove si puo andare e trascinando si decide da che parte guarda l'operatore quando arriva. Il clic normale non cambia.
-- **Per Morpheus**: il protocollo online adesso e **20**. Il 19 era tenuto per te ma questa esce prima: tu prendi il **23** (21 al Guastatore, 22 a girarsi da fermo).
+- **Per Morpheus**: il protocollo online adesso e **22** (v0.121, girarsi da fermo). Il 19 era tenuto per te ma queste escono prima: tu prendi il **23** (21 al Guastatore, 22 a girarsi da fermo).
 - **Chi aggiunge un modo di puntare** (un tasto dopo il quale il clic serve ad altro): il nome della sua variabile va in `OCCUPATO` di `partita/partita_mira.gd`, se no il ventaglio si apre lo stesso.
 - **Chi fa le caselle di movimento a scelta**: il ventaglio e un disegno a parte sopra il pavimento (`effetti/ventaglio.gdshader`), non tocca le caselle evidenziate.
 - **Chi muove la camera**: partendo da una casella raggiungibile il tasto sinistro sceglie il verso, altrove sposta la vista come prima.

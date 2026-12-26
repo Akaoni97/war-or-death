@@ -2,6 +2,21 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.122 - 26/12/2026 - Estrazione, la sesta modalità
+
+- **GIOCA › ESTRAZIONE**, da soli: cinque operatori con la pistola di servizio entrano negli Uffici di notte. Frugate, trovate la chiave, uscite vivi.
+- **Chi esce tiene quello che ha addosso**, nel suo armadio, e lo riusa la volta dopo. Chi resta dentro perde tutto.
+- **I fucili stanno dietro le porte chiuse**, e lì c'è chi aspetta.
+- Undici nemici, quattro uscite, tre storie. Un fucile ha 5 colpi, gli altri nelle casse militari.
+- GIOCA ha sei riquadri. Numeri in prova: diteci se è divertente e se le porte valgono il rischio.
+
+## v0.121 - 26/12/2026 - Girarsi da fermo
+
+- **Tieni premuto sull'operatore scelto e trascina**: si gira da quella parte senza muoversi. Costa 1 azione, il tiro gli resta.
+- Se lasci dalla parte in cui guarda già, non spendi niente. Clic destro o Esc annullano.
+- Girarsi arrivando da un movimento resta gratis. GUARDATI ATTORNO (V) è quello di prima.
+- Vale in tutte le modalità, anche online: dovete avere tutti e due questa versione.
+
 ## v0.120 - 26/12/2026 - Scegli dove guarda chi si muove
 
 - **Tieni premuto su una casella dove può andare e trascina**: avanti, indietro, destra o sinistra. Lasci, e l'operatore arriva e guarda da quella parte. Non costa niente in più.

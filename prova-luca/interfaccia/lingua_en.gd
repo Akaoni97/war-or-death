@@ -5,6 +5,10 @@ extends RefCounted
 ## Generato dalle stringhe del gioco il 26/12/2026; le frasi nuove vanno aggiunte qui.
 
 const EN := {
+	"TIENI PREMUTO e trascina: si gira da fermo, 1 azione": "HOLD and drag: turn on the spot, 1 action",
+	"LASCIA: si gira da questa parte, 1 azione. Clic destro annulla": "RELEASE: turn this way, 1 action. Right click cancels",
+	"Guarda già da questa parte: se lasci non spendi niente": "Already facing this way: releasing costs nothing",
+	"Lo stesso partendo dall'operatore scelto: si gira da fermo, 1 azione": "Same from the selected operator: they turn on the spot, 1 action",
 	"CLIC: vai qui. TIENI PREMUTO e trascina: scegli anche da che parte guarda": "CLICK: go here. HOLD and drag: also choose which way they face",
 	"TRASCINA dalla parte in cui deve guardare": "DRAG towards the side they should face",
 	"LASCIA: arriva e guarda da questa parte. Clic destro annulla": "RELEASE: go there and face this way. Right click cancels",

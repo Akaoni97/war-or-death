@@ -23,6 +23,23 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-26 17:40 - Estrazione, prima versione in singolo (v0.122)
+- **Chi**: Luca (idea, regole, "Porta online Estrazione") + Claude; interfaccia di Nicholas + Claude (v0.119)
+- **Cosa e cambiato**: sesta modalita dentro GIOCA. Cinque operatori uguali, senza specialita: li fa l'equipaggiamento. Si entra negli Uffici con le pistole di servizio, si fruga, si trova la chiave (tre storie), si aprono quattro uscite e si esce. Chi esce vivo tiene tutto nell'armadio di casa, chi resta perde tutto. Undici nemici: sette dietro porte chiuse, due imboscati, due che cercano
+- **Riallineata al gioco di oggi**: colpi contati (5 a fucile, 2 per cassa militare, anche ai nemici), pistola nella fondina, pallini del pompa, interfaccia nuova, manuale e inglese. GIOCA ha sei riquadri: il disegno `gioca6` nasce da quello a cinque con `strumenti/gioca6.py`
+- **File/aree**: nuovi `carte/{estrazione,armadio,unita_estrazione,battaglia_estrazione,cpu_estrazione}.gd`, `partita/partita_estrazione.*`, `interfaccia/preparazione_estrazione.gd`, `effetti/estrazione_vista.gd`, `mappe/mappa_estrazione.gd`, `strumenti/gioca6.py`, `tests/{bot_estrazione,prova_estrazione,prova_estrazione_scena}.gd`; agganci in `interfaccia/{menu,menu_schermate,finestre_tematiche,lingua_en}.gd`, `interfaccia/schermate/schermata.{gd,gdshader}`, `audio/musica.gd`, `partita/partita.gd`
+- **Test**: suite completa nella verifica della PR; prove di Estrazione, menu e schermate rifatte dopo l'ultima unione; 60 partite del computer per ogni modo di giocarla; schermate guardate in italiano e inglese. NOT VERIFIED: una partita intera giocata da una persona, fluidita e suoni a orecchio
+- **Da provare**: se e divertente, se le porte chiuse valgono il rischio, se la strada facile e troppo facile
+- **Note/rischi**: numeri in prova, voce 50 di `SOSPESI.md`. Fuori da questa versione: in due (locale e online), mappe piu difficili, tre o due uscite
+
+### 2026-12-26 17:02 - Girarsi da fermo, 1 azione (v0.121)
+- **Chi**: Luca (scelta) + Claude
+- **Cosa e cambiato**: stesso gesto della v0.120 partendo dall'operatore scelto: si gira verso uno dei quattro lati per 1 azione. Se guarda gia di la non spende. Comando nuovo "gira", numero in `Vista.GIRA_COSTO`. Il computer non lo usa: ha GUARDATI ATTORNO
+- **File/aree**: `carte/{vista,battaglia_tattica}.gd`, `partita/{partita_mira,partita}.gd`, `effetti/ventaglio.gd`, `online/rete.gd` (protocollo 22), `interfaccia/{menu,lingua_en}.gd`, `tests/prova_mira.gd`
+- **Test**: tutte le prove (119 su 119) e `prova_comandi` con la finestra vera; schermata guardata
+- **Da provare**: la mano col mouse vero, e una partita online fra due computer
+- **Note/rischi**: partendo dall'operatore scelto il tasto sinistro non sposta piu la mappa; il doppio clic su di lui centra la vista come prima
+
 ### 2026-12-26 16:48 - Scegli dove guarda chi si muove (v0.120)
 - **Chi**: Luca (richiesta) + Claude (gesto e disegno, lasciati a lui)
 - **Cosa e cambiato**: tenendo premuto su una casella raggiungibile e trascinando si sceglie uno dei quattro lati; l'operatore arriva e guarda di la, gratis. Sagoma, frecce e caselle che vedra si accendono sulla mappa. Clic semplice come prima. Vale in tutte le modalita e online. Il computer si gira verso il nemico piu vicino visto o ricordato dalla sua squadra; gli zombie no. Chi viene fermato per strada resta girato verso la strada

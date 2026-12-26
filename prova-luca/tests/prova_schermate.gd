@@ -54,8 +54,10 @@ func _scritte(t: String, s: SchermataModalita) -> void:
 		for k in 2:
 			var alto: float = [27.0, 13.0][k] if s.tema == "gioca" else h * [0.27, 0.14][k]; var f := Stile.TITOLI if k == 0 else SchermataModalita.piano(); if k == 0 and s.tema == "gioca": largo = s.largo_nome(i)
 			else: largo = r.size.x - (118.0 if s.tema == "gioca" else h * 2.3)
-			var l := f.get_string_size(n[k], HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(alto / (0.648 if k == 0 else 0.714))).x
-			if alto * minf(1.0, largo / l) < [17.0, 10.0][k]: basse += "%s (%.1f) " % [n[k], alto * minf(1.0, largo / l)]
+			var righe: PackedStringArray = s.righe_nome(i) if k == 0 and s.tema == "gioca" else PackedStringArray([n[k]]); if righe.size() > 1: alto = 23.0
+			for riga in righe:
+				var l := f.get_string_size(riga, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(alto / (0.648 if k == 0 else 0.714))).x
+				if alto * minf(1.0, largo / l) < [17.0, 10.0][k]: basse += "%s (%.1f) " % [riga, alto * minf(1.0, largo / l)]
 	ok("%s: le scritte ci stanno %s" % [t, basse], basse == "")
 
 

@@ -5,6 +5,7 @@ class_name Vista
 
 const ATTIVA := true
 const GUARDA_COSTO := 1        # GUARDATI ATTORNO; 0 = gratis, una volta per posizione
+const GIRA_COSTO := 1          # girarsi da fermo verso un lato (scelta di Luca, 26/12/2026); arrivando da un movimento e gratis
 const GRADI := 120             # solo per le scritte: il conto e in cono()
 
 

@@ -73,7 +73,7 @@ func operatori() -> void:
 	# casse militari e colpi
 	b = senza_nemici(nuova()); var cassa: Vector2i = Vector2i(8, 0); u = metti(b, 0, accanto(b, cassa)); ev = b.apply({type = "search", unit = 0, to = cassa})
 	ok("cassa militare: roba e colpi, che si tengono anche senza fucile", "colpi" in tipi(ev) and u.caricatore == Munizioni.CASSA and u.mano.size() == 1)
-	b._da_arma(u, "mulo", Vector2i.ZERO); ok("e servono quando se ne trova uno", u.caricatore == Munizioni.CASSA + Estrazione.COLPI)
+	b._da_arma(u, "mulo", Vector2i.ZERO); ok("e servono quando se ne trova uno", u.caricatore == mini(Munizioni.MASSIMO, Munizioni.CASSA + Estrazione.COLPI) and u.caricatore > Estrazione.COLPI)
 	cassa = Vector2i(15, 0); u.caricatore = 1; u.mano.assign([Carte.Id.KIT, Carte.Id.KIT, Carte.Id.KIT]); metti(b, 0, accanto(b, cassa)); ev = b.apply({type = "search", unit = 0, to = cassa}); ok("a tasche piene solo i colpi", u.caricatore == 1 + Munizioni.CASSA and u.mano.size() == 3 and not b.casse[cassa])
 	b = nuova(1, "codici", [{arma = "mulo", altra = "", roba = []}]); u = metti(b, 0, Vector2i(2, 6)); var t := un(b, 5); t.hp = 4; t.cell = Vector2i(2, 7); b._refresh_sight(); u.caricatore = 1; ev = b.apply({type = "shoot", unit = 0, target = 5})
 	ok("finito l'ultimo colpo passa alla pistola di servizio, coi numeri di sempre", "a_secco" in tipi(ev) and u.in_pugno and u.imbracciata() == Armeria.ARMI[Estrazione.SERVIZIO])
