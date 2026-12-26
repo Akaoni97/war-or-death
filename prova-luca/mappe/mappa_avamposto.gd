@@ -495,4 +495,4 @@ func _lights() -> void:
 	var caldo := Color(1.0, 0.66, 0.33)
 	for d in DettagliAvamposto.LUCI: _omni(d[0], caldo, d[1], d[2])
 	# dove battono i riflettori: una luce semplice, senza ombra. I fari veri rifacevano le ombre a ogni passo e toglievano il sole ai riquadri accanto
-	for r in RIFLETTORI: _omni(r[1] + Vector3(0, 1.4, 0), Color(1, 0.94, 0.80), 3.2, 3.4)
+	for p in [Vector3(1.4, 2.6, 11.5), Vector3(14.0, 2.6, 19.5)]: _omni(p, Color(1, 0.94, 0.80), 3.4, 2.95)
