@@ -36,7 +36,7 @@ func _run() -> void:
 	# il nascondiglio
 	vicino(u, oro); u.ap = 2; b._refresh_sight(); g._show_side(true); g._select(0); g.hover = oro; g._refresh(); ok("chi ci passa accanto lo vede", g.punti_vista.cose[oro].visible and "QUI C'È QUALCOSA" in g.info.text)
 	await g._click(oro); await fermo(); for i in 20: await process_frame
-	ok("la pistola d'oro: in mano a lui, anche il modello", u.arma_nome() == Punti.ORO and g.pieces[0].arma.nome == Punti.ORO and not g.punti_vista.cose[oro].visible)
+	ok("la pistola d'oro: nella fondina, anche il modello", u.pistola == Punti.ORO and g.pieces[0].addosso.nome == Punti.ORO and g.pieces[0].arma.nome == u.arma_nome() and not g.punti_vista.cose[oro].visible)
 	# l'armeria a mano piena, poi l'infermeria
 	u = b.units[1]; vicino(u, arm); u.mano.assign([0, 0, 0]); b.trovabili.assign(["istrice"]); u.ap = 2; b._refresh_sight(); g._show_side(true); g._select(1); g.hover = arm; g._refresh(); ok("armeria a mano piena si apre", g._azione(arm).get("type") == "search")
 	await g._click(arm); await fermo(); ok("e da un'arma lunga", u.arma_nome() == "istrice" and g.pieces[1].arma.nome == "istrice")

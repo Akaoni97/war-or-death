@@ -105,7 +105,7 @@ func _arma_da_fuoco(u: UnitaCarte, n: int, to: Vector2i, ev: Array[Dictionary]) 
 		return
 	if fuoco.is_empty():
 		var p: String = corte[_rng.randi_range(0, corte.size() - 1)]; pistole[u.id] = p; _impugna(u); _trovata(u, Arsenale.dal_roster(p), false, 1, to, ev); return
-	var q := Arsenale.dal_roster(fuoco[_rng.randi_range(0, fuoco.size() - 1)]); var nuova := {quale = q, colpi = Arsenale.voce(q).colpi + colpi[u.id]}; colpi[u.id] = 0
+	var q := Arsenale.dal_roster(fuoco[_rng.randi_range(0, fuoco.size() - 1)]); var nuova := {quale = q, colpi = Munizioni.in_zombie(u.role) + colpi[u.id]}; colpi[u.id] = 0
 	if via >= 0:
 		var vecchia: Dictionary = sue[via]; nuova.colpi += vecchia.colpi; sue[via] = nuova
 		if is_same(fianco[u.id], vecchia): fianco[u.id] = nuova

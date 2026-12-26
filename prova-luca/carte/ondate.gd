@@ -38,7 +38,7 @@ const RINFORZI: Array[Zombie.Tipo] = [C, V]   # rumore al massimo: chi manca ent
 const RESPIRO := 1             # vita che ognuno riprende quando un'orda e respinta
 const POCHI := 3               # rimasti in cosi pochi vengono dritti da voi: niente caccia all'ultimo
 
-# --- armi: quelle del roster di Nicholas (carte/armeria.gd), con i loro numeri. Le pistole non finiscono mai i colpi, le altre si: Arsenale.COLPI_DI
+# --- armi: quelle del roster di Nicholas (carte/armeria.gd), con i loro numeri. Le pistole non finiscono mai i colpi, le altre si: Munizioni.ZOMBIE
 const PISTOLA := "grillo"      # con cosa si comincia, tutti
 ## Da quale orda si trova ognuna. Ognuno trova solo quelle che il suo ruolo sa usare. Una piu tarda prende il posto di una di prima, e tiene i colpi.
 const DA_ORDA := {

@@ -25,10 +25,10 @@ func _run() -> void:
 	g.start(false); ok("dopo tre vittorie: solo le quattro aperte", g.battle.trovabili == (["grillo", "calabrone", "istrice", "gheppio"] as Array[String])); Carriera.attiva = false; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file))
 	# la trova l'Assalto
 	var a: AperturaCassa = g.apertura; var c := Vector2i(12, 9); var b := pronti(c, 1, ["istrice"]); var u: UnitaCarte = b.units[1]; var p: Pedina = g.pieces[1]; var sua := u.arma_nome()
-	ok("la targa delle due armi non c'e finche ne ha una", not g.cambio.visible and addosso(1) == ""); g.hover = c; g._refresh(); ok("lo dice prima di aprire", g.info.text == "CERCA NELLA CASSA: 1 azione, una carta, a volte un'arma")
+	ok("la targa c'e sempre: il suo fucile e la pistola nella fondina", g.cambio.visible and addosso(1) == Munizioni.PISTOLA); g.hover = c; g._refresh(); ok("lo dice prima di aprire", g.info.text == "CERCA NELLA CASSA: 1 azione, una carta e 2 colpi, a volte un'arma")
 	var svelata := false; var girate := {}; var in_mostra := false; var numeri := false; g._act({type = "search", unit = 1, to = c})
 	while g.busy:
-		if a.attiva and (p.arma.nome != sua or addosso(1) != "" or g.cambio.visible): svelata = true
+		if a.attiva and (p.arma.nome != sua or addosso(1) != Munizioni.PISTOLA or g._vedi(u).sue.size() != 2 or g._vedi(u).colpi != Munizioni.FUCILE): svelata = true
 		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
 		if is_instance_valid(a._vetrina) and a._vetrina.visible and a._vetrina.modulate.a > 0.9 and a._vetrina.nome == "istrice": in_mostra = true
 		if not a._arma.is_empty() and a._mostrata > 1.0 and a._arma.contro == sua: numeri = true
@@ -36,10 +36,10 @@ func _run() -> void:
 	ok("finche la cassa non si apre non si vede niente", not svelata); ok("passano carte e armi, e l'ultima e lei", girate.size() > 5 and girate.has(CartaVista.di_arma("istrice"))); ok("l'arma si mostra in 3D, coi numeri contro la sua", in_mostra and numeri)
 	ok("in mano la nuova, addosso la vecchia: regole e scena", u.arma_nome() == "istrice" and u.altra == sua and p.arma.nome == "istrice" and addosso(1) == sua); ok("nessuna carta in piu, 1 azione", u.mano.size() == 1 and u.ap == 1); ok("la vista si richiude e la vetrina non resta", not a.attiva and not is_instance_valid(a._vetrina))
 	ok("la targa compare e si puo premere", g.cambio.visible and not g.cambio.disabled); await process_frame; ok("la sagoma addosso sta sulla schiena", p.addosso.bone_idx == Scheletro.CHS and p.addosso.get_parent() == p.ossa)
-	g._spiega_cambio(); ok("spiega l'altra arma", g.info.text.begins_with("CAMBIA ARMA: gratis") and Armeria.ARMI[sua].nome in g.info.text)
+	g._dice_arma(1); ok("spiega l'altra arma", g.info.text.begins_with("PRENDI ") and "gratis" in g.info.text and Armeria.ARMI[sua].nome in g.info.text)
 	# N, una volta a turno
-	var portata := u.gittata(); await tasto(KEY_N); ok("N cambia, gratis", u.arma_nome() == sua and p.arma.nome == sua and addosso(1) == "istrice" and u.ap == 1 and u.gittata() != portata and g.selected == 1); ok("una volta a turno", g.cambio.visible and g.cambio.disabled); await tasto(KEY_N); ok("e la seconda non fa niente", u.arma_nome() == sua)
-	g._spiega_cambio(); ok("e lo dice", "già fatto" in g.info.text); u.scambiato = false; u.ap = 0; g._refresh(); await tasto(KEY_N); ok("anche a zero azioni, e resta scelto", u.arma_nome() == "istrice" and g.selected == 1)
+	var portata := u.gittata(); await tasto(KEY_N); ok("N cambia, gratis", u.arma_nome() == sua and p.arma.nome == sua and addosso(1) == "istrice" and u.ap == 1 and u.gittata() != portata and g.selected == 1); ok("da un fucile all'altro una volta a turno", b.prendibili(u) == (["fondina"] as Array[String])); await g._cambia_arma("altra"); ok("e la seconda non fa niente", u.arma_nome() == sua)
+	g._dice_arma(1); ok("e lo dice", "già cambiato" in g.info.text); u.scambiato = false; u.ap = 0; g._refresh(); await tasto(KEY_N); ok("anche a zero azioni, e resta scelto", u.arma_nome() == "istrice" and g.selected == 1)
 	u.scambiato = false; u.arma = 2; g._refresh(); ok("con l'ARMA SPECIALE in mano no", g.cambio.disabled); u.arma = 0
 	# seconda cassa: chi ne ha due trova carte, e non passano armi
 	var c2 := Vector2i(16, 8); u.scambiato = false; dadi(b, true); vicino(b, u, c2); b._refresh_sight(); g._show_side(true); g._select(1); girate.clear(); g._act({type = "search", unit = 1, to = c2})
@@ -50,7 +50,7 @@ func _run() -> void:
 	# la pistola sta nella fondina
 	b = pronti(c, 0, ["grillo"]); g._act({type = "search", unit = 0, to = c}); await create_timer(0.2).timeout; var clic := InputEventMouseButton.new(); clic.button_index = MOUSE_BUTTON_LEFT; clic.pressed = true; var t0 := Time.get_ticks_msec()
 	while g.busy: root.push_input(clic, true); await process_frame
-	ok("a forza di clic si fa presto (%.1f s)" % ((Time.get_ticks_msec() - t0) * 0.003), (Time.get_ticks_msec() - t0) * 0.003 < 4.0 and b.units[0].armamento == "grillo"); b.units[0].scambiato = false; await tasto(KEY_N); ok("le corte stanno nella fondina", g.pieces[0].addosso.bone_idx == Scheletro.TR and addosso(0) == "grillo")
+	ok("a forza di clic si fa presto (%.1f s)" % ((Time.get_ticks_msec() - t0) * 0.003), (Time.get_ticks_msec() - t0) * 0.003 < 4.0 and b.units[0].pistola == "grillo"); ok("le corte stanno nella fondina", g.pieces[0].addosso.bone_idx == Scheletro.TR and addosso(0) == "grillo")
 	# una carta, con le armi in giro
 	var solo_carta := true; var passa := false   # quelle che girano sono a caso: una cassa su 300 non mostra armi, tre di fila mai
 	for volta in 3:
@@ -62,7 +62,7 @@ func _run() -> void:
 		if passa: break
 	ok("esce una carta, ma le armi sono passate", solo_carta and passa)
 	# partita nuova a meta: tutto torna come prima
-	b = pronti(c, 1, ["istrice"]); g._act({type = "search", unit = 1, to = c}); await create_timer(3.4).timeout; ok("a meta scena l'arma si sta mostrando", a.attiva); g.start(false); await create_timer(0.5).timeout; ok("ricominciando nessuno ha due armi", g.battle.units.all(func(x: UnitaCarte) -> bool: return x.altra == "") and range(10).all(func(i: int) -> bool: return addosso(i) == "") and not a.attiva and not g.busy)
+	b = pronti(c, 1, ["istrice"]); g._act({type = "search", unit = 1, to = c}); await create_timer(3.4).timeout; ok("a meta scena l'arma si sta mostrando", a.attiva); g.start(false); await create_timer(0.5).timeout; ok("ricominciando nessuno ha due armi", g.battle.units.all(func(x: UnitaCarte) -> bool: return x.altra == "") and range(10).all(func(i: int) -> bool: return addosso(i) == Munizioni.PISTOLA) and not a.attiva and not g.busy)
 	# il nemico, davanti a noi
 	b = pronti(c, 1, ["istrice"]); var r: UnitaCarte = b.units[6]; var era := r.arma_nome(); r.role = Unit.Role.ASSAULT; r.armamento = "mastino"; r.mano = [] as Array[int]; vicino(b, r, c); b.units[1].cell = r.cell + (r.cell - c); g.pieces[1].cell = b.units[1].cell; b.current_team = 1; b._refresh_sight(); g._show_side(true); g.pieces[6].visible = true; ok("prima ha la sua", g.pieces[6].arma.nome == "mastino" and era != "")
 	var ev: Array[Dictionary] = g._applica({type = "search", unit = 6, to = c}); for e in ev: e.seen_by = [0, 1]

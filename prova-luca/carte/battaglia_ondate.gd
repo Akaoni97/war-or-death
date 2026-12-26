@@ -203,7 +203,7 @@ func _arma(u: UnitaCarte, to: Vector2i, ev: Array[Dictionary]) -> void:
 		return
 	var n := scelte[_rng.randi_range(0, scelte.size() - 1)]; var q := Arsenale.dal_roster(n)
 	if n in corte: pistole[u.id] = n
-	else: fianco[u.id] = {quale = q, colpi = Arsenale.voce(q).colpi + fianco[u.id].get("colpi", 0)}; _ricarica_trovata(u); seconda[u.id] = true
+	else: fianco[u.id] = {quale = q, colpi = Munizioni.in_zombie(u.role) + fianco[u.id].get("colpi", 0)}; _ricarica_trovata(u); seconda[u.id] = true
 	_impugna(u); _trovata(u, q, false, 1, to, ev)
 
 

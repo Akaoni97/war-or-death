@@ -80,7 +80,8 @@ func _init() -> void:
 	# in partita: in mano a ognuno c'e la sua, e si legge
 	Libreria.blu = [R.MEDIC, R.ASSAULT, R.ENGINEER, R.HEAVY, R.SNIPER]; Libreria.armi = {R.ASSAULT: "istrice", R.SNIPER: "nibbio", R.MEDIC: "civetta"}; Libreria.sorteggio = true; Sorteggio.attivo = false; seed(11)
 	var g: Node = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(false)
-	var volute := ["civetta", "istrice", "mulo", "orso", "nibbio"]
+	var volute := ["furetto", "istrice", "mulo", "orso", "nibbio"]
+	ok("la pistola scelta sta nella fondina", g.battle.units[0].pistola == "civetta" and g.pieces[0].addosso.nome == "civetta")
 	ok("ognuno con la sua arma, le regole e il modello", range(5).all(func(i: int) -> bool: return g.battle.units[i].arma_nome() == volute[i] and g.pieces[i].arma.nome == volute[i] and g.pieces[i].arma.mesh == ArmaInMano.modello(volute[i])))
 	ok("l'avversario ha armi permesse", range(5, 10).all(func(i: int) -> bool: return Armeria.puo(g.battle.units[i].role, g.battle.units[i].arma_nome()) and g.pieces[i].arma.nome == g.battle.units[i].arma_nome()))
 	g.viewer = g.battle.current_team; var mio: int = Battle.numero(g.viewer, 1); g._select(mio); g.hover = Vector2i(-1, -1); g._refresh(); ok("si legge: " + g.info.text, g.battle.units[mio].imbracciata().nome.capitalize() in g.info.text)

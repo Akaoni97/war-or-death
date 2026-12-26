@@ -576,19 +576,13 @@ func _scheda(x: Unit) -> Dictionary:
 func _draw_card(i: int) -> void:
 	super(i)
 	if _z() == null or not battle.get_unit(i).is_alive(): return
-	var c := cards[i]; var n: int = _z().carica(battle.get_unit(i)); var b: int = _z().bende[i]; var r := Rect2(0, -27, c.size.x, 23); c.draw_rect(r, Color(0.05, 0.055, 0.045, 0.92)); c.draw_rect(r, Color(OTTONE if n > 0 else ROSSO, 0.65), false, 1.0)
+	var c := cards[i]; var u := battle.get_unit(i) as UnitaCarte; var n: int = _z().carica(u); var b: int = _z().bende[i]; ColpiVista.striscia(c, c.size.x, n < 1)
 	if n < 1: Stile.scrivi(c, Stile.TITOLI, "A SECCO", Vector2(7, -10), 13, ROSSO, 3)
-	elif n >= SENZA_FINE: var nome: String = battle.get_unit(i).imbracciata().nome; Stile.scrivi(c, Stile.TITOLI, nome, Vector2(7, -10), 13 if nome.length() < 8 else 10, OTTONE, 3)
-	elif n <= 6: for k in n: _colpo(c, Vector2(11 + k * 11, -16))
-	else: _colpo(c, Vector2(11, -16)); Stile.scrivi(c, Stile.TITOLI, "x%d" % n, Vector2(20, -9), 15, OTTONE, 3)
+	elif n >= SENZA_FINE: var nome: String = u.imbracciata().nome; var corpo := 13 if nome.length() < 8 else 10; Stile.scrivi(c, Stile.TITOLI, nome, Vector2(7, -10), corpo, OTTONE, 3); ColpiVista.infinito(c, Vector2(20 + Stile.largo(Stile.TITOLI, nome, corpo), -15.5), 0.85)
+	else: ColpiVista.fila(c, Vector2(5, -16), n, Munizioni.in_zombie(u.role), 0.95 if n < 8 else 0.88)
 	if b > 0:
 		var p := Vector2(c.size.x - 35, -16); c.draw_circle(p, 7.5, Color(0.93, 0.92, 0.88), true, -1, true); c.draw_rect(Rect2(p - Vector2(4.5, 1.5), Vector2(9, 3)), Color(0.82, 0.14, 0.12)); c.draw_rect(Rect2(p - Vector2(1.5, 4.5), Vector2(3, 9)), Color(0.82, 0.14, 0.12))
 		Stile.scrivi(c, Stile.TITOLI, "x%d" % b, p + Vector2(10, 7), 15, Stile.CHIARO, 3)
-
-
-static func _colpo(su: CanvasItem, p: Vector2) -> void:
-	su.draw_rect(Rect2(p + Vector2(-3, -2), Vector2(6, 9)), Color(0.83, 0.62, 0.24)); su.draw_rect(Rect2(p + Vector2(-3, 5), Vector2(6, 2)), Color(0.55, 0.39, 0.14))
-	su.draw_colored_polygon(PackedVector2Array([p + Vector2(-3, -2), p + Vector2(-2, -6), p + Vector2(0, -8), p + Vector2(2, -6), p + Vector2(3, -2)]), Color(0.86, 0.45, 0.27))
 
 
 func _draw_help() -> void:
