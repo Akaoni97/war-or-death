@@ -54,7 +54,7 @@ def fuoco(dur=14., giunta=1.5):
     N = n(dur + giunta); d = N / R; T = np.arange(N) / R; onda = .7 + .3 * np.sin(2 * np.pi * .37 * T) * np.sin(2 * np.pi * .23 * T + 1)
     y = filtra(rumore(d)[:N], 70, 420) * onda * .30 + filtra(rumore(d)[:N], 500, 1800, 1) * onda * .05
     for q in np.sort(rg().uniform(0, dur + giunta - .1, 120)):
-        l = rg().uniform(.004, .020); f = rg().uniform(900, 4200); i = int(q * R); v = np.arange(n(.05)) / R; x = np.sin(2 * np.pi * f * v) * np.exp(-v / l) * rg().standard_normal(len(v)) * rg().uniform(.1, 1.) ** 2.2 * 1.5; x = x[: N - i]; y[i:i + len(x)] += x
+        l = rg().uniform(.004, .020); f = rg().uniform(900, 4200); i = int(q * R); v = np.arange(n(.05)) / R; x = np.sin(2 * np.pi * f * v) * np.exp(-v / l) * rg().standard_normal(len(v)) * rg().uniform(.1, 1.) ** 2.2 * .55; x = x[: N - i]; y[i:i + len(x)] += x
     g = n(giunta); w = np.sqrt(np.linspace(0, 1, g)); y[:g] = y[:g] * w + y[-g:] * w[::-1]; return y[:-g]
 
 if __name__ == "__main__":
