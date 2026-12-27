@@ -442,7 +442,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 | Kit medico | +2 vita a sé o a un compagno accanto |
 | Drone | scopre i nemici in 5x5 per quel turno, ovunque |
 | Giubbotto | per 6 round i tiri fanno 1 danno, come in copertura. La tua squadra vede un simbolo e una barra blu che si accorcia a ogni round. **L'avversario non sa chi lo porta**, nemmeno il computer: contro di lui legge "danno fino a 2" |
-| Claymore | si piazza accanto: 2 danni e ferma chi ci passa |
+| Claymore | si piazza accanto: **3 danni** (erano 2 fino alla v0.155) e ferma chi ci passa, lui solo |
 | Filo a strappo | fino a 3 caselle di traverso. Chi ci passa si ferma e lo fa **esplodere come una granata** (2 danni, rompe, spinge, fa saltare i barili), una casella attorno a **tutto** il filo: 5x3 se è intero. Amici compresi, anche chi l'ha teso. I muri riparano. Fa rumore e riempie l'allarme come una granata. Non rende visibile chi inciampa (v0.156, richiesta di Luca) |
 | Molotov | fuoco in 3x3 per 2 round: 1 danno a chi ci entra o ci comincia il turno, amici compresi. Lancio 5 caselle |
 | Barricata | chiude un passaggio largo al massimo 2 caselle: blocca passo e vista. Si sfonda con 2 azioni, una granata o un barile |

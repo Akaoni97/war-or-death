@@ -42,7 +42,7 @@ func _trappole() -> void:
 	var ev := gioca(b, 1, I.CLAYMORE, Vector2i(6, 5)); ok("claymore: 1 azione, il nemico in vista non lo sa", a.ap == 1 and ev[0].seen_by == [0] and b.trappole.has(Vector2i(6, 5)))
 	muovi(b, 1, Vector2i(6, 5)); ok("i compagni ci passano sopra", a.hp == 6 and b.trappole.size() == 1); a.cell = Vector2i(1, 9); b._refresh_sight(); passa(b)
 	ok("il nemico la crede una casella libera", b.reachable(n).has(Vector2i(6, 5)))
-	ev = muovi(b, 6, Vector2i(5, 5)); ok("chi ci passa sopra: 2 danni e si ferma li", n.cell == Vector2i(6, 5) and n.hp == 4 and di(ev, "trap").size() == 1 and b.trappole.is_empty())
+	ev = muovi(b, 6, Vector2i(5, 5)); ok("chi ci passa sopra: 3 danni e si ferma li", n.cell == Vector2i(6, 5) and n.hp == 3 and di(ev, "trap").size() == 1 and b.trappole.is_empty())
 	b = campo({1: Vector2i(5, 5), 6: Vector2i(10, 5), 7: Vector2i(10, 8)}); gioca(b, 1, I.CLAYMORE, Vector2i(6, 5)); un(b, 1).cell = Vector2i(1, 9); b._refresh_sight(); passa(b); n = un(b, 6); n.scatto = 3
 	ev = muovi(b, 6, Vector2i(7, 4)); ok("finendo il movimento accanto la scopre", di(ev, "found").size() == 1 and di(ev, "found")[0].seen_by == [1] and b.trappole_note[1].has(Vector2i(6, 5)))
 	ok("e non ci cammina piu sopra", not b.reachable(n).has(Vector2i(6, 5))); b.apply({type = "disarm", unit = 6, to = Vector2i(6, 5)}); ok("disinnescare costa 1 azione", n.ap == 0 and b.trappole.is_empty() and b.trappole_note[1].is_empty())

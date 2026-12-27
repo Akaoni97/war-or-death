@@ -50,7 +50,7 @@ func _run() -> void:
 	await move(cell(Vector2i(10, 8))); ok("anteprima: " + g.info.text, "ZAINO" in g.info.text); await snap("4_terreno")
 	await click(cell(Vector2i(10, 8))); await calm(); ok("carta presa dallo zaino col click", a.mano == [I.MIRA]); await click(cell(Vector2i(9, 7))); await calm(); ok("trappola nemica disinnescata col click", not b.trappole.has(Vector2i(9, 7)) and cose("claymore") == 1)
 	# trappola che scatta, ferita, spiegazione
-	b.trappole[Vector2i(9, 9)] = {team = 1, tipo = I.CLAYMORE, celle = [Vector2i(9, 9)] as Array[Vector2i]}; g._select(1); var vita := a.hp; await g._act({type = "move", unit = 1, to = Vector2i(9, 9)}); ok("claymore nemica: vita sullo schermo giusta", a.hp == vita - 2 and uguali())
+	b.trappole[Vector2i(9, 9)] = {team = 1, tipo = I.CLAYMORE, celle = [Vector2i(9, 9)] as Array[Vector2i]}; g._select(1); var vita := a.hp; await g._act({type = "move", unit = 1, to = Vector2i(9, 9)}); ok("claymore nemica: vita sullo schermo giusta", a.hp == vita - Carte.CLAYMORE_DANNO and uguali())
 	# il filo esplode: chi e nella zona perde vita e vola via, anche sullo schermo
 	b.units[1].cell = Vector2i(11, 10); g.pieces[1].cell = Vector2i(11, 10); g.pieces[1].position = Mappa.at(Vector2i(11, 10)); a.hp = a.max_hp; a.scudo = 0; g.pieces[1].hp = a.hp; g.scudi[1] = 0; a.ap = 2; b._refresh_sight()
 	var filo: Array[Vector2i] = [Vector2i(11, 9), Vector2i(12, 9), Vector2i(10, 9)]; for c in filo: b.trappole[c] = {team = 1, tipo = I.FILO, celle = filo}

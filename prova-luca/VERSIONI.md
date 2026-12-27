@@ -6,7 +6,8 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Adesso è una granata**: chi ci passa la fa saltare. 2 danni, spinge via, rompe i ripari, fa partire i barili.
 - **Copre tutto il filo** e una casella attorno: 5x3 quando è intero. Mentre lo piazzi vedi in rosso fin dove arriva.
 - **Prende anche i tuoi**, te compreso: dopo averlo teso, levati da lì.
-- In tutte le modalità dove si trova la carta. Richiesta di Luca, in prova.
+- **Claymore a 3 danni** invece di 2: il filo per il mucchio, lei per uno solo.
+- In tutte le modalità dove si trovano le carte. Richiesta di Luca, in prova.
 
 ## v0.155 - 27/12/2026 - Menu e schermate piu fluidi
 - **Niente doppio 3D**: sotto le schermate a tutto schermo (mappa, avversario, scelta squadra, impostazioni, giocatori, stanza) il diorama del menu si spegne e non consuma scheda video dietro.

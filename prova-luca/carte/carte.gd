@@ -46,7 +46,7 @@ const RIANIMA_VITA := 3
 const MEDICA_VITA := 1        # a mano, a un compagno accanto: 1 azione, senza dardi e senza limite
 
 ## Trappole, fuoco e barricate (scelte di Luca, 22/12/2026). Regole: BattagliaTattica
-const CLAYMORE_DANNO := 2
+const CLAYMORE_DANNO := 3       # a uno solo: il filo a strappo ne fa 2 a tutti (Luca, 27/12/2026)
 const FILO_DANNO := GRANATA_DANNO   # esplode come una granata, attorno a tutto il filo (Luca, 27/12/2026)
 const FILO_LARGO := 3         # caselle
 const MOLOTOV_DANNO := 1      # a chi entra nel fuoco o ci comincia il turno
