@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:55 - Il Soccorritore, primo livello dei medici (v0.157)
+- **Chi**: Luca, con Claude
+- **Cosa**: operatore nuovo, il tredicesimo. Vita 6, passo 3, Furetto. Cura +2 un compagno accanto, 1 azione, una volta per turno, e rialza chi e a terra. Niente dardi, niente aura. Aperto a tutti finche non ci sono gli sblocchi dei rami.
+- **Cambia anche**: con Soccorritore e Medico insieme, chi dei due cade si puo rialzare. Le carte della scelta squadra sono un po' piu strette, per farne stare tredici.
+- **Online**: protocollo 43, serve la stessa versione per tutti e due.
+- **Da fare**: modello e ritratti (Nicholas, in `AVVISI.md`).
+
 ### 2026-12-27 22:50 - Anche la prova del colpo decisivo segue i filtri nuovi del Magazzino
 - **Chi**: Claude per Nicholas.
 - **Cosa e cambiato**: niente nel gioco. La prova contava tutti i filtri sonori, compresi i cinque fissi aggiunti da BE-050 per i muri, e fermava la build. Ora conta solo quelli del colpo decisivo.
