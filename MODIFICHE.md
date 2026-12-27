@@ -28,6 +28,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Cosa**: operatore nuovo, il tredicesimo. Vita 6, passo 3, Furetto. Cura +2 un compagno accanto, 1 azione, una volta per turno, e rialza chi e a terra. Niente dardi, niente aura. Aperto a tutti finche non ci sono gli sblocchi dei rami.
 - **Cambia anche**: con Soccorritore e Medico insieme, chi dei due cade si puo rialzare. Le carte della scelta squadra sono un po' piu strette, per farne stare tredici.
 - **Online**: protocollo 43, serve la stessa versione per tutti e due.
+- **Prove**: `prova_suoni_materiali` falliva a caso da quando nella nebbia i pezzi tacciono: ora guarda il barile con la mappa in vista.
 - **Da fare**: modello e ritratti (Nicholas, in `AVVISI.md`).
 
 ### 2026-12-27 22:50 - Anche la prova del colpo decisivo segue i filtri nuovi del Magazzino
