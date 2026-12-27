@@ -29,6 +29,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Quinto** (`carte/cpu_compagno.gd`): fermarsi in una strettoia gli pesa (`TAPPO`). Strettoia = tolta la casella, i vicini non si raggiungono piu entro `GIRO` passi; gli angoli ciechi non contano. In combattimento puo restarci lo stesso, se da li spara molto meglio.
 - **Misurato** (`strumenti/notti_finte.gd`, una quarantina di notti al Presidio e una trentina al Supermercato): turni finiti in una strettoia dal 52% al 16% e dal 47% al 22%. Orde respinte uguali (9,4 al Presidio).
 - Protocollo online **34**: la pianta e cambiata.
+- **Per Kael e Codex**: col BE-017 `prova_muratura` falliva e fermava la build. Il muro cede di piu apposta, quindi e cambiato solo il limite della prova (0.21 -> 0.04); il codice del pacchetto non e toccato.
 - **Provato**: tutte le prove, due nuove; foto del campo. **Da provare a mano**: una partita vera in due.
 
 ### 2026-12-27 10:55 - Fratture e scoppio dei fusti BE-017 (v0.141)
