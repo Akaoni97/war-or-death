@@ -49,8 +49,11 @@ func rimasti() -> int:
 	return n
 
 
+func vaganti_piu() -> int: return Ondate.VAGANTI_PIU
+
+
 func _comincia(ev: Array[Dictionary]) -> void:
-	ondata += 1; fase = Fase.ORDA; var o := Ondate.orda(ondata); in_arrivo.clear()
+	ondata += 1; fase = Fase.ORDA; var o := Ondate.orda(ondata, vaganti_piu()); in_arrivo.clear()
 	for t: Zombie.Tipo in o.chi: for i in o.chi[t]: in_arrivo.append(t)
 	in_arrivo.append_array(_in_piu); _in_piu.clear()
 	for i in range(in_arrivo.size() - 1, 0, -1): var j := _rng.randi_range(0, i); var x := in_arrivo[i]; in_arrivo[i] = in_arrivo[j]; in_arrivo[j] = x

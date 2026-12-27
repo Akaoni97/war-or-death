@@ -16,6 +16,7 @@ func uguali() -> bool:
 
 
 func _run() -> void:
+	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
 	await process_frame; seed(5); Mappa.file = "user://prova_mappa.cfg"; Impostazioni.percorso = "user://prova_impostazioni.cfg"
 	var prima := Mappa.scelta(); var sorteggio := Sorteggio.attivo
 	g = Node3D.new(); g.set_script(load("res://partita/partita_orda.gd")); g.file = "user://prova_zombie_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
@@ -52,6 +53,11 @@ func _run() -> void:
 	ok("lo zaino si vede", g.zaino.visible); await tasto(KEY_I); ok("I lo chiude", not g.zaino.visible); await tasto(KEY_I); ok("e lo riapre", g.zaino.visible)
 	var fe: Array[Dictionary] = []; b._apre(u, Ferite.Parte.BRACCIA, Ferite.Tipo.MORSO, fe); g.busy = true; await g._play(fe); g.busy = false; u.ap = 2; b.bende[1] = 1; b.antidoti[1] = 1; g._refresh(); ok("la ferita alle braccia si legge sulla scheda e nella riga in basso", g._scheda(u).nota != "" and "MIRA -" in g._acciacchi(u))
 	await tasto(KEY_B); ok("B fascia il morso, che resta sporco", b.ferite[1][Ferite.Parte.BRACCIA].chiusa and b.bende[1] == 0 and u.sangue == 0); await tasto(KEY_B); ok("B con l'antidoto lo guarisce", b.ferite[1].is_empty() and b.antidoti[1] == 0)
+	# la presa: ci prova e manca, poi stringe, e con C ci si libera (non si vede solo nelle regole: ha un pulsante e una scritta)
+	var pr := b._nuovo(Zombie.Tipo.VAGANTE, Cpu.distances(b.board, [u.cell] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c) and (c - u.cell).length() == 1.0)[0]); g._nuovi(); b._refresh_sight(); g._allinea()
+	g.busy = true; await g._play([{type = "lunge", unit = pr.id, target = u.id, seen_by = [0, 1]}] as Array[Dictionary]); g.busy = false; ok("chi manca non toglie vita", g.pieces[u.id].hp == u.hp)
+	Presa.spenta = false; b.presa[u.id] = 2; g.selected = u.id; u.ap = 2; g._refresh(); ok("afferrato: c'e il pulsante, e sta scritto sulla testa", g.fruga_btn.visible and g._tenuto() and "AFFERRATO 2/3" in g._effetti(u)); var con: int = g._online_hash()
+	await tasto(KEY_C); ok("C libera, con 1 azione", not b.presa.has(u.id) and u.ap == 1 and not g._tenuto() and g._online_hash() != con); Presa.spenta = true; pr.hp = 0; g.pieces[pr.id].visible = false; u.ap = 2; g._refresh()
 	# un morso mortale, e chi e morso si rialza
 	var ev: Array[Dictionary] = []; m.hp = 1; g.pieces[0].hp = 1; m.scudo = 0; g.scudi[0] = 0
 	var z := b._nuovo(Zombie.Tipo.VAGANTE, Cpu.distances(b.board, [m.cell] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c) and (c - m.cell).length() == 1.0)[0]); g._nuovi(); b._refresh_sight(); g._allinea(); b.current_team = 1; z.ap = 2

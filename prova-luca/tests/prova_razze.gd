@@ -130,6 +130,7 @@ func _notti() -> void:
 
 
 func _run() -> void:
+	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
 	await process_frame
-	_carrellista(); _finto(); _bruciato(); _notti()
+	_carrellista(); _finto(); _bruciato(); Presa.spenta = false; _notti()
 	print("ERRORI: ", bad); quit(1 if bad else 0)

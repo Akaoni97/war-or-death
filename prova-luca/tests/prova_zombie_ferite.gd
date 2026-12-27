@@ -106,4 +106,5 @@ func _roba() -> void:
 
 
 func _run() -> void:
+	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
 	_ferite(); _roba(); print("--- %d errori" % bad); quit(1 if bad else 0)

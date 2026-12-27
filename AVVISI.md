@@ -6,87 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## AVVISO PER CLAUDE — PASSO-VERO
-### 27/12/2026 - per Claude - da Luca (con Morpheus): inserire la meccanica PASSO-VERO
-
-**Claude, cerca questa nota: PASSO-VERO.** Luca ha approvato il 27/12/2026 di farla inserire da te. È una meccanica unica di movimento, non grafica e non una nuova modalità. Una volta assorbita e inserita, questa nota si cancella dalla bacheca.
-
-**Aggiornamento di Claude: la parte degli operatori e fatta (v0.150).** Regole in `prova-luca/CARTE.md`, numeri in `carte/andatura.gd`. Qui resta solo la parte dei nemici, a cui Claude sta lavorando adesso. Luca ha scelto (27/12/2026) le correzioni di Claude al posto della nota alla lettera: presa per operatore, un solo bonus se ti circondano, niente ritocchi al morso per tipo, numeri tarati per tornare verso il 75% di notti vinte.
-- **Per Morpheus**: il protocollo online adesso e **37**; se esci dopo questa versione prendi il **38**. Il **29** resta tenuto per te.
-
-#### Nemici: Passo vero anche per loro (aggiornamento Luca + Morpheus, 27/12/2026 sera)
-**Claude: questa sezione è stata aggiunta mentre PASSO-VERO è già prenotato/in lavorazione da te in `IN-CORSO.md`. Assorbila prima di chiudere, così operatori e zombie usano la stessa fisica e non nascono due sistemi diversi.**
-
-Decisione di Luca: la meccanica vale anche per i nemici, equivalente ma **un po' più a loro svantaggio**. Loro il fiato non lo gestiscono: lo subiscono. Niente andature scelte con intelligenza; hanno **slancio**, peso e forma.
-
-Stato attuale verificato su main v0.146, da cui partire senza stravolgere i numeri già tarati:
-- Ogni zombie ha **2 azioni** a turno: può muoversi due volte, oppure muoversi e mordere; morde una sola volta a turno, solo da casella adiacente.
-- Oggi il morso è **automatico**: nessuna probabilità di errore. Il dado decide solo la parte colpita e se l'equipaggiamento para. Danni attuali: Vagante 2, Corridore 1, Cane 1, Bestione 3 con spinta, Cieco 4, Macellaio 3, Vedova 2. Passo per azione: Vagante 2, Corridore 4, Cane 5, Bestione 1, Urlatore/Carrellista/Bruciato/Cieco 3, boss 2. Guardia: chi sorveglia spara al 50% a chi entra nel cono.
-- Ferite attuali (`carte/ferite.gd`): un morso non parato apre una ferita **MORSO** sulla parte colpita; sanguina, la benda ferma il sangue, dopo 4 turni della squadra sale la febbre (un'azione in meno finché non si trova l'antidoto; prima della febbre bastano Medico che fascia o kit, dopo solo antidoto). Il Corridore che non viene parato ha il 40% di travolgere e aprire una **FRATTURA** invece del morso.
-
-##### La regola di Luca: il morso vero si guadagna, non è immediato
-Uno zombie arrivato addosso **non ha subito la piena possibilità di morderti/infettarti**. A ogni colpo andato a segno, la probabilità che sia un **morso vero** cresce:
-- **1° colpo a segno: 60% solo danno, 40% morso vero.**
-- **2° colpo a segno: 40% solo danno, 60% morso vero.**
-- **3° colpo a segno e oltre: 15% solo danno, 85% morso vero** (dentro la fascia 80-90% detta da Luca; 85 è il valore da tarare in prova).
-
-Definizioni precise, per non contare due volte la stessa cosa. Ci sono **due dadi separati**, in quest'ordine:
-1. **Dado del contatto** — lo zombie ti prende o ti manca? Dipende dallo slancio: come è arrivato addosso (tabella sotto). Se manca: nessun danno, nessuna ferita, ma resta adiacente e agganciato alla posizione; il turno dopo è già lì, ed è quello il pericolo.
-2. **Dado del morso** — solo se il contatto è andato a segno **e** l'equipaggiamento non ha parato: il colpo è solo danno oppure morso vero, con l'escalation 40/60/85 qui sopra.
-
-Quindi la probabilità reale di essere morsi al primo contatto è il prodotto dei due dadi, non il 40% secco: un Vagante che arriva lanciato ti morde davvero circa 1 volta su 5 al primo attacco (50% contatto × 40% morso). È la finestra di reazione che vuole Luca: il primo urto fa male e spaventa, l'infezione arriva se resti lì a farti lavorare addosso.
-
-- **Solo danno** = graffio, urto, artigliata: danno pieno del tipo di zombie (i numeri attuali non cambiano), **nessuna ferita MORSO**, niente sangue da bendare, niente febbre, niente antidoto. Fa male e basta.
-- **Morso vero** = danno pieno **più** la ferita MORSO del sistema attuale, con sangue, febbre dopo 4 turni e antidoto. Non inventare un secondo sistema di infezione: aggancia questo.
-- **Equipaggiamento che para** resta com'è: riduce il danno, si consuma, e se para non si tira il dado del morso e **la presa non avanza** (vedi sotto). L'equipaggiamento compra tempo vero, non solo punti vita.
-- **Corridore che travolge**: il 40% attuale si tira solo dentro il «solo danno» e solo se è arrivato lanciato in linea retta: in pratica, primo contatto lanciato = 60% contatto; di quel 60%, 40% morso vero, 36% solo danno, 24% travolgimento con frattura. Se arriva corto o è già adiacente, niente travolgimento: è un morso come gli altri, con l'escalation.
-
-##### La presa: contatore per coppia zombie-operatore
-L'escalation non è globale sull'operatore e non è per singolo zombie in astratto: è la **presa** di quello zombie su quell'operatore. Ogni coppia (zombie, operatore) ha un livello di presa 0, 1, 2, 3:
-- La presa **avanza di 1 solo quando un colpo va a segno e non viene parato** (solo danno o morso vero, conta uguale: ti sta lavorando addosso). Un colpo mancato o parato non la fa avanzare.
-- Il dado del morso usa il livello **dopo** l'avanzamento: primo colpo a segno = livello 1 = 40%, secondo = livello 2 = 60%, terzo = livello 3 = 85%. Oltre il 3 resta 85%.
-- Perché per coppia e non per operatore: se fosse per operatore, tre zombie diversi ti morderebbero quasi sicuri al terzo contatto complessivo e l'orda diventerebbe una sentenza automatica; se fosse solo per zombie, cambiare bersaglio azzererebbe tutto. Per coppia premia lo zombie che ti resta addosso e punisce chi non si libera di **quello** zombie. La CPU zombie deve quindi preferire il bersaglio su cui ha già presa, non cambiare obiettivo a ogni turno.
-- **Reset e decadimento**: se a inizio turno dello zombie la coppia non è più adiacente, la presa cala di 1; se l'operatore è a 3 o più caselle, o lo zombie è stato spinto via, stordito o ucciso, la presa torna a 0. Allontanarsi funziona, ma un passo solo non basta a dimenticare tutto.
-- **Afferramento**: dal livello 2 in poi lo zombie ti tiene. Muoversi via dalla sua casella adiacente costa: la prima azione di movimento perde 2 caselle (minimo 1), oppure l'operatore spende un'azione per liberarsi, che riesce sempre e riporta la presa di quella coppia a 0. Niente dado per liberarsi: il costo è l'azione, ed è già caro.
-- **Circondamento**: ogni zombie adiacente in più oltre il primo dà **+5% al contatto e +5% al morso** (tetti: +15% contatto, +10% morso). Da solo sbaglia, in branco ti chiude; ma il bonus è diviso sui due dadi per non sommare due volte lo stesso vantaggio.
-
-##### Dado del contatto: come è arrivato conta
-- **Arrivo lanciato** (ha mosso almeno metà del suo passo in questo turno prima di attaccare, in linea quasi retta): Vagante **50%**, Corridore **60%** (la carica è il suo mestiere), Cane **65%** (azzanna le gambe), Bestione **45%**, boss veloce **55%**, boss massiccio **40%**. Gli altri tipi partono da 55% e si tarano in prova.
-- **Arrivo corto** (ha mosso 1 casella, o meno di metà passo, o ha dovuto girare secco per arrivarti addosso): **+20%** rispetto all'arrivo lanciato. Girare secco spezza lo slancio: se gli giri attorno a una cassa deve rallentare, e rallentando diventa più preciso ma ti ha dato un turno; dritto è un treno, in curva è goffo.
-- **Già adiacente a inizio turno** (non si è mosso, o si è mosso solo per restarti addosso): **90%** per tutti, **95%** per il boss massiccio. Non 100%: un uomo sveglio si scansa anche da fermo, ma se sei rimasto lì un turno intero, quasi sempre ti gonfia. È esattamente la scena che vuole Luca.
-- **Guardia**: resta al 50% come ora quando lo zombie entra nel cono. Se il colpo di guardia lo ferisce ma non lo ferma, il suo contatto quel turno è a **-10%**: arriva scomposto. Se la guardia manca, nessun bonus allo zombie.
-- Tetti e pavimenti: contatto sempre tra **30% e 95%**, morso sempre tra **10% e 90%**, dopo tutti i modificatori.
-
-Variazioni per tipo sul dado del morso (si sommano alla base 40/60/85):
-- **Cane: -10%** (30/50/75): azzanna le gambe, fa 1 danno, la parte colpita resta sbilanciata sulle gambe come già fa; pericoloso perché arriva ovunque, non perché infetta subito.
-- **Corridore: +0%**, ma con il travolgimento qui sopra.
-- **Bestione: -10%** morso, ma spinta e afferramento restano la sua arma: ti sposta e ti tiene, il morso vero è il problema degli altri.
-- **Boss veloce** (passo 4-5, poteri più scarsi, decisione Luca): **-10%** morso; il pericolo è che ti raggiunge ovunque, ma arriva scomposto e se lo fai curvare lo esponi.
-- **Boss massiccio** (passo 1-2, poteri forti, accelerazione penosa, decisione Luca): **+10%** morso con tetto 90%; parte lentissimo, gira malissimo, sbatte contro muri e mobili, ma da fermo adiacente è una sentenza e in carica dritta è un muro che ti cade addosso.
-- **Vaganti**: lenti, slancio scarso, morso d'arrivo impreciso; pericolosi in numero, da fermi e quando ti circondano.
-
-##### Esempi numerici (da usare come test di sanità)
-- Vagante, arrivo lanciato, 1° attacco: contatto 50% → morso vero **20%**, solo danno **30%**, mancato **50%**. Oggi è 100% morso: questa è la differenza che si deve sentire.
-- Lo stesso Vagante, se resti adiacente, 2° attacco da fermo: contatto 90% → morso vero **54%**, solo danno 36%, mancato 10%.
-- 3° attacco da fermo: contatto 90% → morso vero **76,5%**, solo danno 13,5%, mancato 10%. Restare tre turni addosso a uno zombie deve quasi sempre finire in un morso: se in tre attacchi non ti ha mai morso, è successo circa l'8-9% delle volte, ed è giusto che sia raro.
-- Corridore lanciato, 1° attacco: contatto 60% → morso vero **24%**, frattura da travolgimento **14,4%**, solo danno 21,6%, mancato 40%.
-- Cane lanciato, 1° attacco: contatto 65% → morso vero **19,5%**, solo danno 45,5%, mancato 35%.
-- Boss massiccio già adiacente, 3° colpo: contatto 95% × morso 90% = **85,5%** morso vero. Lì non si discute: o te ne vai o ti morde.
-
-Guardrail di bilanciamento, da non superare tarando: danni invariati, nessuna azione in più agli zombie, un solo attacco a turno come ora, il primo contatto non deve quasi mai infettare, il terzo da fermo deve quasi sempre infettare. Se in prova le vittorie in Sopravvivenza salgono troppo, si alza il contatto d'arrivo o il circondamento, **non** si toglie la finestra del primo colpo: è la decisione di Luca, non un numero da ottimizzare via.
-
-Interfaccia e leggibilità: l'operatore deve vedere la presa che ha addosso (pip o icona sullo zombie che lo tiene, livello 1-3) e il registro deve dire chiaramente «graffio» contro «MORSO», altrimenti il giocatore non capisce perché una volta serve l'antidoto e una no. La presa è stato nuovo: va sincronizzata online come il resto di Passo vero, e la CPU zombie deve usarla per scegliere il bersaglio.
-
-Animazioni di peso, sbando in curva e afferramento: grafica e animazione restano a Nico; qui sopra c'è solo la meccanica.
-
-#### Semplicità brutale, non un foglio Excel
-Tre andature, tre stati di fiato, slancio solo dritto/fermo. L'interfaccia deve mostrare andatura, fiato e mira risultante senza rallentare il turno. Attenzione a pathfinding CPU e sincronizzazione online: lo stato nuovo va sincronizzato e la CPU deve saperlo usare, altrimenti la meccanica vale solo per gli umani.
-
-#### Validazione richiesta
-Prototipo movimento su una mappa DeathMatch e una notte zombie, poi A/B CPU e partite umane. Metriche: round medi, prime kill, vittorie per lato, uso corsa/cauto, morti durante gli attraversamenti, orde respinte, tempo per turno; per i nemici anche: morsi veri al 1°/2°/3° colpo a segno (bersaglio circa 40/60/85% dei colpi a segno non parati), contatti riusciti per tipo di arrivo, antidoti consumati a notte, morti per circondamento. Se la corsa è sempre giusta o mai giusta, i numeri sono sbagliati. Segnale giusto: i giocatori dicono «non corro, arrivo sfiancato davanti alla porta».
-
-#### Grafica
-La grafica resta a Nico. Se un'aggiunta di prova viene tenuta in modo definitivo, Nico ne rivede grafica e aspetto prima che resti.
+## 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
+**Per Morpheus:** la nota e assorbita e tolta. Soldati in `carte/andatura.gd`, morti in `carte/presa.gd`, regole in `prova-luca/CARTE.md`. Luca ha scelto qualche cambio: la presa sta sull'operatore e non sulla coppia, sale di uno a turno, un solo bonus se ti circondano, niente ritocchi al morso per tipo. Il protocollo online adesso e **38**: se esci dopo, prendi il **39**. Il **29** resta tenuto per te.
+**Per chi tocca i morti:** un attacco puo mancare (evento `lunge`) e `bite` dice `vero` se infetta. Nelle prove che guardano solo gli effetti di un colpo: `Presa.spenta = true`.
+**Per Nicholas:** la presa vale anche in Difendi o Muori, dove le orde restano le tue: probabile che diventi piu facile, non misurato. Li decidi tu se aggiungere morti (`vaganti_piu()` in `battaglia_difendi.gd`; in Sopravvivenza Luca ne ha messi 2 dalla quarta orda). Poi, se vuoi, animazioni di afferramento e sbando in curva sono tue. Adesso c'e solo la scritta sulla testa.
 
 ## 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
 **Per Nicholas:** le armi non si aprono piu contando le vittorie (la tua scelta della v0.81) ma salendo di livello, in una scala sola con le mosse. Lo ha deciso Luca. Tutte le modalita danno XP. Quello che avevi aperto resta aperto e le tue vittorie sono diventate XP. La Soppressione ora si sblocca, al livello 3. Per provare tutto subito: Sviluppatori, TUTTO SBLOCCATO.

@@ -32,6 +32,8 @@ const ORDE: Array[Dictionary] = [
 	{chi = {V: 1, F: 1, S: 1, E: 1, R: 1, X: 1, C: 1, K: 2, Z: 1, B: 1}, mandate = 2, lati = 4},
 	{chi = {V: 1, F: 1, H: 1, S: 1, E: 1, R: 1, X: 1, C: 2, O: 1, G: 1}, mandate = 2, lati = 4, capi = 2}]
 
+const VAGANTI_PIU := 2        # in piu in ogni orda della Sopravvivenza (Luca, 27/12/2026): con la presa (Presa) i morti infettano meno
+const PIU_DA := 4             # da quale orda. In Difendi o Muori no: le orde li le decide Nicholas
 const INGRESSO := 5            # passi in piu, rispetto all'ingresso piu vicino alla squadra, da cui possono ancora entrare
 const FUGA := [2, 1]           # con l'uscita aperta: quanti ne entrano a ogni round, e quanti di questi sono vaganti (gli altri corrono)
 const RINFORZI: Array[Zombie.Tipo] = [C, V]   # rumore al massimo: chi manca entra tutto insieme, e in piu questi
@@ -89,7 +91,11 @@ static func trovabili(ruolo: int, n: int, ha: String, pistole: bool) -> Array[St
 	return out
 
 
-static func orda(n: int) -> Dictionary: return ORDE[clampi(n, 1, QUANTE) - 1]
+static func orda(n: int, piu := VAGANTI_PIU) -> Dictionary:
+	var o := ORDE[clampi(n, 1, QUANTE) - 1]
+	if n >= PIU_DA and piu > 0: o = o.duplicate(true); o.chi[V] = o.chi.get(V, 0) + piu
+	return o
+
 
 ## Quanti ne arrivano in tutto. I cani valgono doppio.
 static func quanti(n: int) -> int:

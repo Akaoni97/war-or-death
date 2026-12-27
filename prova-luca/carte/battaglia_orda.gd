@@ -183,12 +183,18 @@ func _morde(z: UnitaZombie, id: Variant) -> Array[Dictionary]:
 	if not id is int: return []
 	var t := get_unit(id) as UnitaCarte
 	if t == null or t not in mordibili(z): return []
+	if _manca(z, t): z.ap -= 1; z.accoltellato = true; return _a_vuoto(z, t)
 	var modo: String = {Zombie.Tipo.BESTIONE: "pugno", Zombie.Tipo.MACELLAIO: "mannaia"}.get(z.tipo, "morso")
 	var parte := Ferite.Parte.GAMBE if z.tipo in [Zombie.Tipo.CANE, Zombie.Tipo.STRISCIANTE] else Ferite.dove(_rng.randi_range(1, 100))
 	z.ap -= 1; z.accoltellato = true; var coda: Array[Dictionary] = []; var para := _para(t, parte, coda); var libero := para.is_empty()
 	var d := t.subisci(maxi(0, Zombie.TIPI[z.tipo].morso - (0 if libero else Arsenale.DIFESA)))
-	var ev: Array[Dictionary] = [{type = "bite", unit = z.id, target = t.id, damage = d.vita, absorbed = d.scudo, parte = parte, para = not libero, modo = modo, seen_by = [0, 1]}]
-	if libero and modo != "pugno": _apre(t, parte, Ferite.Tipo.MORSO if modo == "morso" else Ferite.Tipo.TAGLIO, ev)
+	var ev: Array[Dictionary] = [{type = "bite", unit = z.id, target = t.id, damage = d.vita, absorbed = d.scudo, parte = parte, para = not libero, modo = modo, vero = false, seen_by = [0, 1]}]
+	if libero and modo == "morso":
+		ev[0].vero = _affonda(t)
+		if ev[0].vero: _apre(t, parte, Ferite.Tipo.MORSO, ev)
+	elif libero:
+		_stringe(t)
+		if modo == "mannaia": _apre(t, parte, Ferite.Tipo.TAGLIO, ev)
 	ev.append_array(coda); _gira(z, t.cell); _gira(t, z.cell)
 	if modo == "pugno" and t.is_alive(): _spinge(z, t, parte, libero, ev)
 	if t.is_alive() and not is_over: ev.append_array(_refresh_sight())

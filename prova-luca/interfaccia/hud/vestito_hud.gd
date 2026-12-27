@@ -109,7 +109,7 @@ func _tasti() -> void:
 	if tema == "inc":
 		_voce(g.piano_btn, func() -> Dictionary: return {i = "porta", nome = "PIANO", k = "Z"}, false); _voce(g.calcio_btn, func() -> Dictionary: return {i = "calcio", nome = "CALCIO", k = "X"}, false)
 	if _morti():
-		_voce(g.fruga_btn, func() -> Dictionary: return {i = "fruga", nome = "FRUGA", k = "C"}, false)
+		_voce(g.fruga_btn, func() -> Dictionary: return {i = "fruga", nome = "LIBERATI" if g._tenuto() else "FRUGA", k = "C"}, false)
 		if tema == "zombie": _voce(g.pronti_btn, func() -> Dictionary: return {i = "orda", nome = "PRONTI", k = "P"}, false)
 		else: _via(g.pronti_btn)
 	if "scelte" in g: for k in 2: _voci[g.scelte[k]] = func() -> Dictionary: return {i = "guardia", nome = g._voci[k].nome if k < g._voci.size() else "", k = ""}; _ridisegna(g.scelte[k], _gettone.bind(g.scelte[k]))

@@ -7,11 +7,12 @@ extends SceneTree
 
 func _init() -> void:
 	Andatura.spenta = OS.get_environment("SENZA_PASSO") != ""   # SENZA_PASSO=1: come si giocava prima di Andatura, per confrontare
+	Presa.spenta = OS.get_environment("SENZA_PRESA") != ""      # SENZA_PRESA=1: ogni attacco morde, come prima di Presa
 	var nome := OS.get_environment("MAPPA"); var da := int(OS.get_environment("DA")); var n := maxi(1, int(OS.get_environment("N"))); var secondi := maxi(10, int(OS.get_environment("SECONDI"))); var t0 := Time.get_ticks_msec()
 	var dillo := OS.get_environment("DILLO") != ""; var testa := OS.get_environment("TESTA"); var dove := {supermercato = MappaSupermercatoZombie, presidio = MappaPresidio}
 	if not dove.has(nome): print("MAPPA: una di ", dove.keys()); quit(1); return
 	var m: Mappa = dove[nome].new(); m.build_rules(); var script: GDScript = load(testa) if testa != "" else CpuCompagno
-	var q := {notti = 0, orde = 0, vinte = 0, rifiutate = 0, turni = 0, scotta = 0, solo = 0, accanto = 0, lontano = 0.0, caduto = 0, casse_sue = 0, casse = 0, mosse = {}, orda_fine = {}, ms = 0, round = 0, cauto = 0, normale = 0, corsa = 0, sfiancati = 0}
+	var q := {notti = 0, orde = 0, vinte = 0, rifiutate = 0, turni = 0, scotta = 0, solo = 0, accanto = 0, lontano = 0.0, caduto = 0, casse_sue = 0, casse = 0, mosse = {}, orda_fine = {}, ms = 0, round = 0, cauto = 0, normale = 0, corsa = 0, sfiancati = 0, mancati = 0, graffi = 0, morsi = 0, morsi_primi = 0, colpi_primi = 0, afferrati = 0}
 	for s in range(da, da + n):
 		if Time.get_ticks_msec() - t0 > secondi * 1000: break
 		seed(s); var b: BattagliaMana = BattagliaPresidio.crea(m, m.tavola(m.board), s, Battle.SQUAD); var quinto := s % 5
@@ -21,6 +22,9 @@ func _init() -> void:
 			if b.current_team == 1:
 				var ev := b.apply(ai[1].choose(b)); var lui := b.units[quinto] as UnitaCarte
 				if ev.is_empty(): q.rifiutate += 1; print("RIFIUTATA (morti), seme ", s); break
+				for e in ev:
+					if e.type == "lunge": q.mancati += 1
+					elif e.type == "bite": var g: int = b.presa.get(e.target, 0); q["morsi" if e.vero else "graffi"] += 1; q.colpi_primi += int(g == 1); q.morsi_primi += int(g == 1 and e.vero); q.afferrati += int(g >= Presa.TIENE)
 				for e in ev: if dillo and e.get("target", e.get("unit", -1)) == quinto and e.type in ["bite", "lash", "vomit", "hook", "hurt", "trample"]: print("  seme %d orda %d fase %d round %d: %s da %s, %d danni, resta %d, ruolo %d, lui %s amici %s" % [s, b.ondata, b.fase, b.round_number, e.type, Zombie.TIPI[b.zombie(e.unit).tipo].nome if e.has("target") else e.get("causa", ""), e.get("damage", 0), lui.hp, lui.role, lui.cell, b.living(0).filter(func(x: Unit) -> bool: return x != lui).map(func(x: Unit) -> Vector2i: return x.cell)])
 				continue
 			var u := b.units[quinto] as UnitaCarte; var suo := u.ap; u.ap = 0

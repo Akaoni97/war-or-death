@@ -7,7 +7,7 @@ const MARCIO := Color(0.80, 0.52, 1.0)       # tutto cio che riguarda i morti: v
 const OTTONE := Color(1.0, 0.80, 0.36)       # i colpi
 const VIA := Color(0.35, 1.0, 0.55)          # l'uscita
 const OSSA := Color(0.80, 0.78, 0.70)
-const EVENTI := ["give", "found_item", "bite", "scream", "horde", "rises", "exit", "escaped", "calma",
+const EVENTI := ["give", "found_item", "bite", "lunge", "wrest", "scream", "horde", "rises", "exit", "escaped", "calma",
 	"smash", "clear", "climb", "swap", "spenta", "wound", "para", "fever", "bandage",   # li mostra partita_superstiti.gd
 	"vomit", "hook", "push", "burst", "crawls", "risen", "boss",                          # li mostra partita_orda.gd
 	"wave", "cleared", "crate", "gadget", "turret", "turret_out", "alarm_out",            # li mostra partita_ondate.gd
@@ -115,6 +115,7 @@ func _da_frugare() -> Vector2i:
 
 
 func _fruga_qui() -> void:
+	if _tenuto(): _annulla(); in_uso = -1; sopprime = false; _ag().ui_click(); await _act({type = "wrest", unit = selected}); return   # con un morto attaccato non si fruga: prima ci si libera
 	var c := _da_frugare()
 	if c == BattagliaTattica.NESSUNA: return
 	_annulla(); in_uso = -1; sopprime = false; _ag().ui_click()
@@ -178,10 +179,11 @@ func _apri_reazione() -> void:
 
 func _disegna_reagisci() -> void: _targa(reagisci, "PASSA", "F", OTTONE, passa)
 func _spiega_reagisci() -> void: _ag().ui_hover(); info.visible = true; info.text = "PASSA COLPI: 1 azione. %d colpi al compagno accanto" % Zombie.COLPI_PASSATI
-func _disegna_fruga() -> void: _targa(fruga_btn, "FRUGA", "C", MARCIO, false)
+func _disegna_fruga() -> void: _targa(fruga_btn, "LIBERATI" if _tenuto() else "FRUGA", "C", ROSSO if _tenuto() else MARCIO, false)
 
 
 func _spiega_fruga() -> void:
+	if _tenuto(): _ag().ui_hover(); info.visible = true; info.text = "LIBERATI: 1 azione, riesce sempre. Finché un morto vi tiene fate %d caselle in meno e non correte" % Presa.FRENO; return
 	var c := _da_frugare()
 	if c != BattagliaTattica.NESSUNA: _ag().ui_hover(); info.visible = true; info.text = _dice_posto(c)
 
@@ -241,7 +243,7 @@ func _prepara_da_se() -> bool: return true
 func _online_azioni() -> Array: return super() + ["give", "swap", "finish", "gadget", "potere", "scarta"]
 func _online_liberi() -> Array: return ["pronti"]
 func _online_sincronizza_pedine() -> void: super(); await _play([] as Array[Dictionary])   # finestre, corpi e armi: quello che c'e adesso
-func _online_hash() -> int: return [super(), battle._rng.state, battle.units.size()].hash()
+func _online_hash() -> int: return [super(), battle._rng.state, battle.units.size(), _z().presa if _z() != null else {}].hash()
 
 
 func _crea_bot() -> Cpu: return CpuCompagno.new()
@@ -310,6 +312,9 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 				_: _pop(p.position, "NIENTE", OSSA)
 			await _aspetta(0.55)
 		"bite": await _morso(e)
+		"lunge": await _a_vuoto(e)
+		"wrest":
+			rig.look(p.position); _suona("mat_sacco", p.position, 2.0); effetti.polvere(p.position, 0.6); _pop(p.position, "LIBERO", VIA); await _aspetta(0.6)
 		"scream":
 			if p.visible: rig.look(p.position)
 			(p as PedinaZombie).urla(); await _aspetta(PedinaZombie.URLO)
@@ -363,6 +368,26 @@ func _morso(e: Dictionary) -> void:
 	if t.hp > 0: _parla("grave" if t.hp <= 1 else "ferito", e.target)
 	await _aspetta(0.45)
 	if g == game and u.is_alive(): t.rest(map.board)
+
+
+## Ci prova e non lo prende: resta li accanto, ed e il turno dopo che fa paura.
+func _a_vuoto(e: Dictionary) -> void:
+	var g := game; var z := pieces[e.unit] as PedinaZombie; var t := pieces[e.target]; var u := battle.get_unit(e.target) as UnitaCarte
+	z.visible = true
+	if t.cell != z.cell: z.face(t.cell - z.cell); t.face(z.cell - t.cell)
+	rig.look((z.position + t.position) / 2); z.morde(); await _aspetta(PedinaZombie.MORSO)
+	if g != game: return
+	_pop(t.position, "SCHIVATO", OSSA); effetti.polvere(t.position, 0.4); await _aspetta(0.35)
+	if g == game and u.is_alive(): t.rest(map.board)
+
+
+## Chi e tenuto lo dice sopra la testa, finche dura.
+func _dice_presa(u: UnitaCarte) -> String:
+	var n: int = _z().presa.get(u.id, 0) if _z() != null and u.team == 0 and u.is_alive() else 0
+	return "" if n < 1 else Lingua.t(("AFFERRATO %d/%d" if _z().afferrato(u) else "PRESA %d/%d") % [n, Presa.PIENA])
+
+
+func _tenuto() -> bool: return _z() != null and _my_turn() and _scelto() != null and _scelto().ap > 0 and _z().afferrato(_scelto())
 
 
 func _nuovo(e: Dictionary, seen: bool) -> void:
@@ -550,7 +575,7 @@ func _refresh() -> void:
 	if _z() == null: return
 	round_max = Zombie.ROUND_USCITA if _z().uscita.is_empty() else BattagliaCarte.ROUND_MASSIMI
 	stato_mano.text = stato_mano.text.get_slice("   |   ", 0).replace(", CERCA NELLE CASSE", "")
-	fruga_btn.visible = _da_frugare() != BattagliaTattica.NESSUNA and not cover.visible; fruga_btn.queue_redraw()
+	fruga_btn.visible = (_tenuto() or _da_frugare() != BattagliaTattica.NESSUNA) and not cover.visible; fruga_btn.queue_redraw()
 	for c in segni: segni[c].visible = not _z().vuote_note[viewer].has(c)
 	var u := _scelto()
 	if u == null or not _my_turn():
@@ -578,7 +603,9 @@ func _refresh() -> void:
 	info.visible = info.text != ""
 
 
-func _effetti(u: UnitaCarte, prima := "") -> String: return super(u, prima).replace("SANGUINA %d" % u.sangue, "SANGUINA")
+func _effetti(u: UnitaCarte, prima := "") -> String:
+	var t: String = super(u, prima).replace("SANGUINA %d" % u.sangue, "SANGUINA"); var p := _dice_presa(u)
+	return t if p == "" else (t + "  " + p if t != "" else prima + p)
 
 
 func _scheda(x: Unit) -> Dictionary:
