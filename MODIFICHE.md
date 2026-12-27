@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 21:39 - Proposta: gli operatori divisi in rami
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Idea di Luca: operatori divisi in rami a livelli. Scritta la divisione dei 12 di oggi, con i quattro da fare e sei domande. In `AGENTS.md` la regola: ogni operatore nuovo si pensa dentro un ramo.
+- **File/aree**: `docs/proposta-rami.md` (nuovo), `AGENTS.md`, `SOSPESI.md` (voce 64)
+- **Test**: solo testi, nessuna prova da fare
+- **Note/rischi**: si costruisce dopo le risposte di Luca e Nicholas
+
 ### 2026-12-27 22:35 - Acustica del Magazzino e audio delle macerie (BE-050/051 + BE-052/053)
 - **Chi**: Nicholas + Codex (pacchetti), integrazione Kael. Non Luca, non Claude.
 - **Cosa e cambiato**: nel Magazzino lo sparo suona diverso a seconda di dove parte (strada, capannone, uffici) e di quante pareti ci sono in mezzo: attenuazione a gradini e filtro passa-basso se il percorso e bloccato, zoom che abbassa il diretto. I frammenti di macerie che cadono suonano per materiale vero (pietra, metallo, vetro, legno, ghiaia, ceramica) e per superficie colpita, con tetto di voci per non rubare spazio alle armi. Solo audio: regole, IA e visibilita invariati.

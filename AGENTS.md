@@ -51,6 +51,10 @@ Regola di Luca (25/12/2026): il **tiro e variabile**, quindi ogni riparo, mobile
 - Nel disegno della mappa si alternano le tre taglie: ripari grossi rari e contesi, cassette dove si passa.
 - Chi fa sparare qualcuno in un modo nuovo usa `Tiro.percento`, o `Tiro.al_volo` fuori dal turno: mai la mira nuda.
 
+## Operatore nuovo
+
+Regola di Luca (27/12/2026): ogni operatore nuovo si pensa **dentro un ramo**, con il suo livello: chi viene prima, chi viene dopo, cosa cambia fra i due. Un ramo ha 2, 3 o 4 livelli. Rami di oggi, ancora da confermare: `docs/proposta-rami.md`. Come si aggiunge al codice: in cima a `prova-luca/operatori/libreria.gd`.
+
 ## Vincoli
 
 - PC con grafica integrata, 60 FPS; HUD leggibile, oggetti riconoscibili e distanziati.
