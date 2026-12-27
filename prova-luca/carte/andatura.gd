@@ -1,5 +1,5 @@
 class_name Andatura
-## PASSO VERO (Luca con Morpheus, 27/12/2026): il corpo pesa. Andatura, slancio e fiato, uguali in tutte le modalita. Numeri tutti qui, in prova (voce 59 di SOSPESI.md).
+## PASSO VERO (Luca con Morpheus, 27/12/2026): il corpo pesa. Andatura, slancio e fiato, uguali in tutte le modalita. Numeri tutti qui, in prova (voce 61 di SOSPESI.md).
 ##
 ##   L'ANDATURA la sceglie la casella: vicino si va CAUTI, fino al passo pieno NORMALI, oltre si CORRE.
 ##   LO SLANCIO: di corsa si allunga solo in piano. Tutto dritto 2 caselle in piu, con una curva 1, con piu curve niente. Chi e carico, una in meno.

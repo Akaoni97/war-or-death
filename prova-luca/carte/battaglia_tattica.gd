@@ -44,7 +44,7 @@ var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni 
 var allarme := 0                                      # rumore fatto finora dalle due squadre (Allarme)
 var soglia := Allarme.SOGLIA                           # quanto ne serve; nella Sopravvivenza zombie e un'altra
 var primo_turno := 0                                   # azioni a soldato nel primo turno di ogni squadra; 0 = quelle di sempre (Inizio)
-var sbloccate: Array[Dictionary] = [{guardia = true, reazione = true}, {guardia = true, reazione = true}]   # mosse permesse a ogni squadra: le toglie la partita vera, vedi Carriera
+var sbloccate: Array[Dictionary] = [{guardia = true, soppressione = true, reazione = true}, {guardia = true, soppressione = true, reazione = true}]   # mosse permesse a ogni squadra: le toglie la partita vera, vedi Carriera
 
 
 ## Chi muove per primo, deciso prima di ogni azione (interfaccia/sorteggio.gd).
@@ -421,7 +421,7 @@ func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], perc
 
 
 func sopprimibili(u: UnitaCarte) -> Array[Unit]:
-	if not _puo(u): return []
+	if not _puo(u) or not sbloccate[u.team].has("soppressione"): return []
 	return visible_enemies(u.team).filter(func(f: UnitaCarte) -> bool: return not f.soppresso and not tiro_noto(u, f).is_empty())
 
 

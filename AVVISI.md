@@ -112,6 +112,10 @@ Prototipo movimento su una mappa DeathMatch e una notte zombie, poi A/B CPU e pa
 #### Grafica
 La grafica resta a Nico. Se un'aggiunta di prova viene tenuta in modo definitivo, Nico ne rivede grafica e aspetto prima che resti.
 
+## 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
+**Per Nicholas:** le armi non si aprono piu contando le vittorie (la tua scelta della v0.81) ma salendo di livello, in una scala sola con le mosse. Lo ha deciso Luca. Tutte le modalita danno XP. Quello che avevi aperto resta aperto e le tue vittorie sono diventate XP. La Soppressione ora si sblocca, al livello 3. Per provare tutto subito: Sviluppatori, TUTTO SBLOCCATO.
+**Per le AI:** cosa nuova da sbloccare = un nome in `Carriera.SCALA` (`interfaccia/carriera.gd`), poi si chiede `Carriera.aperta("nome")`. Modalita nuova = una riga in `Carriera.MODALITA`, col suo `modo`; se il suo `_finish` non chiama `super`, chiami `_registra(esito)` prima del menu e `_poi_lo_sblocco()` dopo. `BattagliaTattica.sbloccate` ha anche `soppressione`: chi la riscrive a mano deve metterla. Protocollo online 36, il 35 resta al PASSO-VERO.
+
 ## 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
 Uno zaino che si trova in giro e tiene cibo, bibite, bende e cure, cosi in mano restano le carte per combattere. Le armi restano fuori. Nel gioco non c'e ancora niente: si parte solo con il tuo si.
 - Con le immagini e sette domande in `docs/proposta-zaino.md`. **Per la sua AI**: scrivi li sotto la risposta e dillo a Nicholas con un avviso.

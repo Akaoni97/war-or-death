@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 16:02 - Livelli, XP e statistiche (v0.147)
+- **Chi**: Luca + Claude (direzione artistica)
+- **PR/commit**: ramo `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: ogni partita finita da XP, in tutte le modalita, vinta o persa. Una scala sola di livelli apre mosse e armi, una cosa a livello: tutto in circa 25 partite medie. Prima si contavano le vittorie contro il computer. La Soppressione adesso si sblocca (livello 3), e finche e chiusa non la usa nemmeno il computer. Sotto il riepilogo di fine partita c'e la barra che sale; nel menu, in alto, la targa col livello apre PROGRESSI: partite, vinte, perse, uccisioni, modalita per modalita, e cosa si apre. Chi aveva gia giocato non perde niente. In Sviluppatori, TUTTO SBLOCCATO apre ogni cosa senza toccare XP e statistiche. Il salvataggio ha una copia di riserva
+- **File/aree**: `interfaccia/` (`carriera`, `barra_xp`, `targa_livello`, `schermata_progressi`, `sblocco`, `scelta_arma`, `sviluppatori`, `menu`, `lingua_en`), `partita/` (`partita_carriera`, `partita_zombie`, `partita_estrazione`), poche righe in `carte/battaglia_tattica.gd`, `interfaccia/hud/plancia_hud.gd`, `online/rete.gd` (protocollo 36)
+- **Test**: 148 prove su 148 piu `prova_comandi`; nuova `prova_progressi` (ritmo, salvataggio rovinato, chi aveva gia giocato, ogni modalita vera). Schermate guardate. NOT VERIFIED: due PC veri online, il ritmo con persone
+- **Da provare**: se il ritmo dei livelli va bene (SOSPESI 60), e in due online che gli XP arrivino a tutti e due
+
 ### 2026-12-27 15:07 - Proposta per Luca: lo zaino da raccogliere
 - **Chi**: Nicholas + Claude ("fai un file per luca, spiegagli e vediamo se accetta")
 - **Cosa**: solo documenti, il gioco no. Proposta con immagine e domande, avviso per Luca, voce 59 di `SOSPESI.md`.

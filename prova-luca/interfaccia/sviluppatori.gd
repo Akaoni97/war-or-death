@@ -1,5 +1,6 @@
 class_name Sviluppatori
 extends VBoxContainer
+signal cambiata(voce: String)
 ## La sezione SVILUPPATORI della radio (Luca, 26/12/2026): le cose in prova, ognuna col suo interruttore. Stanno nella versione di tutti, spente finche uno non le accende.
 ## Quando una cosa piace, Luca e Nicholas la assorbono nel gioco: si toglie la voce da qui e si toglie il controllo dove la si usa.
 ##
@@ -8,7 +9,10 @@ extends VBoxContainer
 
 const VOCI := {porte = {nome = "PORTE", dove = "DeathMatch: Uffici, Ospedale, Supermercato  •  Sopravvivenza zombie",
 	dice = "Porte di legno, con l'oblò o col vetro. Accostata: 1 azione, in silenzio. Chiusa a chiave: 2 azioni a calci, 1 col piede di porco, e la sentono tutti, o una granata.\nNel DeathMatch quasi tutte aperte. Nella Sopravvivenza il Supermercato ha quattro stanze vere: aperte, accostate o chiuse a chiave, col bottino dentro. E a volte non solo quello.",
-	note = "Cambiano dalla prossima partita. Online restano spente."}}
+	note = "Cambiano dalla prossima partita. Online restano spente."},
+	sblocca = {nome = "TUTTO SBLOCCATO", dove = "Tutte le modalità  •  mosse, armi e quello che verrà",
+	dice = "Apre ogni mossa e ogni arma, anche al computer. XP, livello, partite e uccisioni restano i tuoi e continuano a salire.\nSpento, si torna a sbloccare le cose salendo di livello.",
+	note = "Vale dalla prossima partita. Online decide chi ospita."}}
 const ACCESO := Color(0.45, 0.95, 0.45)
 const SPENTO := Color(0.62, 0.57, 0.48)
 
@@ -50,7 +54,7 @@ func _riga(v: String) -> void:
 	var veste := func(si: bool) -> void:
 		b.text = "ON" if si else "OFF"; var c := ACCESO if si else SPENTO; s.border_color = c
 		for k in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]: b.add_theme_color_override(k, c)
-	veste.call(b.button_pressed); b.toggled.connect(func(si: bool) -> void: imposta(v, si); veste.call(si))
+	veste.call(b.button_pressed); b.toggled.connect(func(si: bool) -> void: imposta(v, si); veste.call(si); cambiata.emit(v))
 
 
 func _scritta(t: String, alta: int, c: Color, padre: Node) -> Label:

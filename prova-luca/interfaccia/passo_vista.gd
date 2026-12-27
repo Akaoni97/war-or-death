@@ -10,7 +10,7 @@ const TITOLI := {Andatura.Passo_.CAUTO: "VAI CAUTO", Andatura.Passo_.NORMALE: "V
 
 static func _u(g: Node3D) -> UnitaCarte:
 	var u := g.battle.get_unit(g.selected) as UnitaCarte if g.battle is BattagliaPotenziata else null
-	return u if u != null and Andatura.vale(u) else null
+	return u if u != null and Andatura.vale(u) and g.reach_da == u.cell else null   # si e appena mosso: le caselle sono ancora quelle di prima
 
 
 static func tinta(andatura: int) -> Color: return CAUTO if andatura == Andatura.Passo_.CAUTO else (CORSA if andatura == Andatura.Passo_.CORSA else Color.WHITE)

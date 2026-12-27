@@ -92,8 +92,8 @@ func stato() -> Dictionary:
 func motivo(b: Button) -> Array:
 	if not b.disabled or not _mio() or g._b() == null: return []
 	var u: UnitaCarte = g._scelto(); var i: int = g.tasti.find(b); var reazione: bool = b == g.reagisci and not morti
-	var mossa := "guardia" if i == 0 else ("reazione" if reazione else "")
-	if mossa != "" and g._chiusa(mossa): var n := Carriera.mancano(mossa); return ["%d vittorie" % n if n != 1 else "1 vittoria", false]
+	var mossa := "guardia" if i == 0 else ("soppressione" if i == 1 else ("reazione" if reazione else ""))
+	if mossa != "" and g._chiusa(mossa): return ["livello %d" % Carriera.quando(mossa), false]
 	if i == 0 and u.guardia or reazione and u.reazione != Reazione.NIENTE or i == 3 and u.attorno: return ["già attiva", true]
 	if g.battle.current_team != g.viewer: return []
 	if morti and b == g.reagisci: return ["azioni finite" if u.ap < 1 else ("niente da dare" if g.battle.living(u.team).any(func(x: UnitaCarte) -> bool: return x != u and g.battle._accanto(u.cell, x.cell)) else "nessuno accanto"), false]

@@ -263,7 +263,9 @@ func _finish() -> void:
 	busy = true; _refresh(); _ag().ambiente_ferma(); var fuori := _es().usciti().size(); _ag().suona("vittoria" if fuori > 0 else "sconfitta")
 	if armadio != null: armadio.rientra(_es().esiti())
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
+	_registra(1 if fuori > 0 else -1)
 	_menu("SIETE FUORI" if fuori == Battle.IN_SQUADRA else ("FUORI IN %d" % fuori if fuori > 1 else ("NE È USCITO UNO" if fuori == 1 else "NESSUNO È TORNATO")), "Chi è uscito tiene quello che ha addosso. Il resto è rimasto dentro." if fuori > 0 else "Tutto quello che avevate portato è perso. Le pistole di servizio ci sono sempre.")
+	_poi_lo_sblocco()
 
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
