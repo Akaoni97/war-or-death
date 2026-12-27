@@ -17,6 +17,7 @@ func choose(battle: Battle) -> Dictionary:
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1: continue
 		var a := _pensa(b, u)
+		if a.get("type", "") == "move" and u.ap > 1 and b.afferrato(u): return {type = "wrest", unit = u.id}   # vuole andarsene: prima si libera, poi si muove a passo intero
 		if not a.is_empty(): return CpuVerso.scegli(b, a)
 	return {type = "end_turn"}
 

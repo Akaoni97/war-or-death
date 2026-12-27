@@ -25,6 +25,7 @@ static func crea(m: Mappa, tavola: TavolaCarte, sd: int, ruoli: Array) -> Battag
 	return b
 
 
+func vaganti_piu() -> int: return 0   # le orde qui restano quelle di Nicholas
 func preparazione() -> bool: return fase == Fase.PAUSA and not is_over
 func generatore_vivo() -> bool: return generatore_vita > 0
 func puo_chiudere() -> bool: return preparazione() and current_team == 0

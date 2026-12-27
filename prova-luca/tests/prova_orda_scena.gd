@@ -28,6 +28,7 @@ func campo() -> void:
 
 
 func _run() -> void:
+	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
 	await process_frame; Mappa.file = "user://prova_mappa_orda.cfg"; Impostazioni.percorso = "user://prova_impostazioni_orda.cfg"
 	g = Node3D.new(); g.set_script(load("res://partita/partita_orda.gd")); g.file = "user://prova_orda_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	for i in 3: await process_frame

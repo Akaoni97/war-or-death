@@ -2,12 +2,18 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.151 - 27/12/2026 - DeathMatch: poche casse, e alla pari
+## v0.152 - 27/12/2026 - DeathMatch: poche casse, e alla pari
 - **Due casse normali** in tutta la mappa, a metà strada e alla stessa distanza dalle due squadre. Dentro c'è la **stessa cosa** per tutti e due.
 - **Dal round 4 cade solo la cassa speciale**, verde, una alla volta e in un punto alla pari: ricarica la squadra, +2 colpi a ogni fucile e una carta forte.
 - La prossima la chiama il **rumore**: quando la barra dell'allarme è piena.
 - Via rifornimenti a tempo, infermerie, armerie, vestiari e cassette. L'arma speciale resta una sola, al centro.
 - Solo DeathMatch. Richiesta di Luca, numeri in prova.
+
+## v0.151 - 27/12/2026 - I morti: il morso si guadagna
+- **Non ti mordono più al primo colpo sicuro.** Chi arriva di corsa spesso ti manca, chi ti è già accanto quasi mai.
+- **Graffio o morso**: il graffio fa solo male, il MORSO infetta. Più resti lì, più è un morso: 40%, 60%, 85%.
+- **Afferrato** (presa 2 o 3): 2 caselle in meno e niente corsa, finché non lo abbatti o ti liberi (C, 1 azione).
+- **Orde della Sopravvivenza**: due vaganti in più dalla quarta. Numeri in prova. Idea di Luca e Morpheus.
 
 ## v0.150 - 27/12/2026 - Passo vero: adesso il corpo pesa
 - **Come ti muovi lo decide la casella.** Vicino (tondo verde) vai cauto: zitto e mira +10. A passo pieno tutto come prima. Oltre (frecce arancio) corri: fino a 2 caselle in più, ma mira -10, rumore, niente guardia e più facile da colpire.

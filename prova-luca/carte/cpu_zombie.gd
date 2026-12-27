@@ -25,7 +25,7 @@ func _pensa(b: BattagliaZombie, z: UnitaZombie) -> Dictionary:
 	if preda != null: z.meta = preda.cell
 	var vicini := b.mordibili(z)
 	if not vicini.is_empty():
-		vicini.sort_custom(func(x: Unit, y: Unit) -> bool: return x.hp < y.hp)
+		vicini.sort_custom(func(x: Unit, y: Unit) -> bool: var p: int = b.presa.get(x.id, 0); var q: int = b.presa.get(y.id, 0); return p > q if p != q else x.hp < y.hp)   # prima chi tengono gia
 		return {type = "bite", unit = z.id, target = vicini[0].id}
 	if z.accoltellato: return {}                 # ha morso: resta attaccato
 	if z.tipo == Zombie.Tipo.URLATORE and preda != null:

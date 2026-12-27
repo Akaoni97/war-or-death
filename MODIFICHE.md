@@ -23,13 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-27 20:00 - DeathMatch: poche casse e alla pari (v0.151)
+### 2026-12-27 20:00 - DeathMatch: poche casse e alla pari (v0.152)
 - **Chi**: Luca + Claude
 - **Cosa e cambiato**: nel DeathMatch restano due casse normali in tutta la mappa, alla stessa distanza dalle due squadre e con dentro la stessa cosa. Dal round 4 cade solo la cassa speciale, una alla volta: ricarica la squadra, +2 colpi a ogni fucile, una carta forte. La prossima la chiama la barra dell'allarme. Via rifornimenti a tempo, infermerie, armerie, vestiari, cassette e nascondiglio. Al posto delle casse tolte ci sono scatoloni, sacchi, pallet e simili, che riparano uguale ma si rompono.
 - **File/aree**: nuovi `carte/casse_dm.gd` e `carte/battaglia_deathmatch.gd`; casse in `mappe/mappa*.gd`; `carte/punti.gd` (tabella vuota), `carte/cpu_carte.gd`, `partita/partita_{allarme,operatori,munizioni}.gd`, testi in italiano e inglese; protocollo online 39.
 - **Test**: @@TEST@@
 - **Da provare**: se due casse bastano, se la cassa verde vale la corsa, se il ritmo regge quando finiscono i colpi.
 - **Note/rischi**: numeri scelti da Claude in SOSPESI 62. Non provato online fra due PC veri. Incursione, Estrazione e zombie tengono le loro casse.
+
+### 2026-12-27 19:45 - I morti: contatto, presa e morso (v0.151)
+- **Chi**: Claude, per Luca. Seconda e ultima parte di PASSO-VERO: la nota e tolta dalla bacheca.
+- **Cosa**: `carte/presa.gd` (numeri e conti), agganci in `battaglia_zombie`, `battaglia_orda`, `battaglia_razze`, `cpu_zombie`, `cpu_superstite`, `unita_zombie`, `partita_zombie`, `partita_superstiti`, HUD, manuale e inglese. Protocollo online 38.
+- **Diverso dalla nota, scelto da Luca**: la presa sta sull'operatore e sale al massimo di uno a turno; un solo bonus se ti circondano; niente ritocchi al morso per tipo; Bestione e Macellaio non infettano, come prima.
+- **Prove**: batteria completa verde. Nuova `tests/prova_presa.gd`. In `prova_infezione.gd` le notti non sono piu quattro fisse: la frustata dell'Ospite capita in circa una su tre (6 su 15 con la presa, 4 su 15 senza), quindi si gioca avanti fino a vederla, massimo dodici. `Presa.spenta` serve alle prove degli effetti e ai confronti (`SENZA_PRESA=1` in `strumenti/notti_finte.gd`). Non provato online tra due PC veri.
+- **Note/rischi**: notti piu facili. Tra computer, al supermercato: 77% vinte senza la presa (69 notti), 98% con (116). Alzare il contatto fino a 95 non cambia niente (98% su 41): pesano sangue e febbre, non i colpi. Con 2 o 3 vaganti in piu per orda dalla quarta, circa 87% (54 notti): Luca ha scelto 2 vaganti in piu, `carte/ondate.gd`, solo in Sopravvivenza. In Difendi o Muori vale la presa ma le orde sono quelle di prima.
 
 ### 2026-12-27 19:20 - Passo vero: andatura, slancio e fiato (v0.150)
 - **Chi**: Luca (con Morpheus) + Claude

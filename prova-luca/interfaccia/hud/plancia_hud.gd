@@ -80,7 +80,7 @@ func _carica(u: UnitaCarte) -> bool: return g._z().ha_colpi(u) if morti else u.a
 ## Quello che si legge in alto: {azioni, tiro, si, passo, rumore}. Vuoto se non c'e un operatore scelto.
 func stato() -> Dictionary:
 	if not _mio() or (g._z() if morti else g._mu()) == null: return {}
-	var u: UnitaCarte = g._scelto(); var ap := maxi(u.ap, 0); var s := {azioni = ap, tiro = "TIRO PRONTO", si = true, passo = maxi(1, u.passo() + u.scatto - (g._z().meno_passo(u) if morti else 0)), rumore = u.mosse > 0 and Passo.la_prossima(u)}
+	var u: UnitaCarte = g._scelto(); var ap := maxi(u.ap, 0); var s := {azioni = ap, tiro = "TIRO PRONTO", si = true, passo = maxi(1, g.battle.passo_di(u) + u.scatto), rumore = u.mosse > 0 and Passo.la_prossima(u)}
 	if u.guardia: s.tiro = "IN GUARDIA"
 	elif u.has_shot: s.tiro = "TIRO USATO"; s.si = false
 	elif not _carica(u): s.tiro = "SENZA COLPI"; s.si = false

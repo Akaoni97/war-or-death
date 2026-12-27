@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (per Luca) | **PASSO-VERO, i nemici**: contatto, presa e morso vero. Nuovo `carte/presa.gd`; `carte/{zombie,ferite,battaglia_zombie,battaglia_orda,battaglia_infezione,battaglia_ondate,cpu_zombie,cpu_ondate,bestiario}.gd`, `partita/{partita,partita_zombie,partita_orda}.gd`, `online/rete.gd` (protocollo 38), `strumenti/notti_finte.gd` | `claude/charming-dirac-g4dx0m` | in lavorazione | Nota PASSO-VERO in `AVVISI.md` |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 

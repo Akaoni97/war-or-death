@@ -77,7 +77,22 @@ Vale per gli operatori in tutte le modalità, computer compreso. I conti stanno 
 - **Negli zombie**: gamba ferita, non si corre; busto ferito o febbre, la fatica conta doppio.
 - La mira del passo resta fino alla mossa dopo o al turno dopo. I morti e il cane non hanno andatura.
 
-## Bottino del DeathMatch (v0.151, in prova)
+### I morti: contatto, presa e morso
+
+Vale in Sopravvivenza zombie e Difendi o Muori. Numeri e conti in `carte/presa.gd`, prova in `tests/prova_presa.gd`.
+
+1. **Contatto**: il morto ti prende o ti manca (`SCHIVATO`: niente danno, ma resta lì). Chi arriva lanciato (almeno 2 caselle e metà del suo passo, tutte dritte) prende il 50% delle volte se Vagante, 60% Corridore, 65% Cane, 45% Bestione, 55% gli altri. Chi arriva corto o girando +20. Chi ti era già accanto a inizio turno 90%. Ferito arrivando -10. Ogni altro morto addosso allo stesso +5, fino a +15. Mai sotto 30 né sopra 95.
+2. **Presa** (0-3, sta sull'operatore): sale di 1 al primo colpo non parato di ogni turno dei morti, chiunque lo dia. Cala di 1 se il turno dei morti comincia senza nessuno addosso; sparisce se il più vicino è a 3 caselle.
+3. **Graffio o morso**: con presa 1 è un morso vero il 40% delle volte, con 2 il 60%, con 3 l'85%. Il graffio toglie la stessa vita ma non sanguina e non infetta.
+
+- **Afferrato** (presa 2 o 3 e un morto addosso non stordito): 2 caselle in meno, minimo 1, e niente corsa. Con **C** ci si libera: 1 azione, riesce sempre, presa a zero. Anche abbattere o stordire chi tiene basta per muoversi.
+- **Protezioni**: il colpo parato non fa salire la presa e non morde.
+- **Corridore**: travolge e rompe un osso (40%) solo arrivando lanciato, e solo se il colpo era un graffio.
+- **Bestione e Macellaio**: possono mancare e fanno presa, ma pugno e mannaia non infettano, come prima.
+- **Orde**: dalla quarta in poi 2 vaganti in più (`carte/ondate.gd`), perché i morti infettano meno. In Difendi o Muori le orde restano com'erano.
+- I danni non cambiano, l'attacco resta uno a turno. Chi muore sotto un morto che morde si rialza come prima. I morti preferiscono chi hanno già in presa.
+
+## Bottino del DeathMatch (v0.152, in prova)
 
 Richiesta di Luca (27/12/2026): molte meno scatole, in punti strategici ed equivalenti per le due squadre. Vale solo per il DeathMatch (da soli, in due, online). Numeri in `carte/casse_dm.gd`, regole in `carte/battaglia_deathmatch.gd`.
 
@@ -89,9 +104,9 @@ Richiesta di Luca (27/12/2026): molte meno scatole, in punti strategici ed equiv
 - Non ci sono più: rifornimenti ogni 5 round, casse dell'allarme, infermeria, armeria, vestiario, cassette e nascondiglio. Gli zaini di chi cade restano.
 - Computer contro computer, 352 partite: chi comincia vince il 49% (prima 46%), il blu il 52%, 10 round a partita, metà dei colpi con la pistola (prima il 54%). Per mappa ballano di più: chi comincia vince il 70% nelle Trincee e il 26% in Ospedale, su 45 partite l'una (prima 60% e 33%).
 
-## Punti strategici (v0.89; dalla v0.151 non più nel DeathMatch)
+## Punti strategici (v0.89; dalla v0.152 non più nel DeathMatch)
 
-Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa poteva avere i suoi, in proporzione al luogo. Dalla v0.151 valgono nella Sopravvivenza zombie; nel DeathMatch la regola c'è ancora ma nessuna mappa la usa (`Punti.DOVE` vuota).
+Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa poteva avere i suoi, in proporzione al luogo. Dalla v0.152 valgono nella Sopravvivenza zombie; nel DeathMatch la regola c'è ancora ma nessuna mappa la usa (`Punti.DOVE` vuota).
 
 | Punto | Cosa dà | Colore |
 |---|---|---|
@@ -455,7 +470,7 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 
 - **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
 - **Mappe pareggiate:** Supermercato e Ospedale (v0.87, scelta di Nicholas), il primo turno è corto: una sola azione a soldato per tutte e due le squadre, e chi comincia ha una carta in più a testa. Si legge prima di scegliere chi comincia e all'inizio del turno. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato. Le altre niente. Numeri in `carte/inizio.gd`.
-- **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Dalla v0.151 piena chiama la prossima cassa speciale, e conta solo quando in campo non ce n'è una (prima portava due rifornimenti). Numeri in `carte/allarme.gd`.
+- **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Dalla v0.152 piena chiama la prossima cassa speciale, e conta solo quando in campo non ce n'è una (prima portava due rifornimenti). Numeri in `carte/allarme.gd`.
 - **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
   - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
   - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.

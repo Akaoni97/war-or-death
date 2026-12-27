@@ -4,7 +4,7 @@ extends "res://partita/partita_ricordi.gd"
 
 const SIRENA := Color(1, 0.36, 0.22)
 var barra := Control.new()
-var _scritta := ""             # l'ultima _attesa() disegnata
+var _attesa_vista := ""             # l'ultima _attesa() disegnata
 var _rumore := 0               # quello che si vede: cambia ad azione finita
 
 
@@ -32,7 +32,7 @@ func _process(dt: float) -> void:
 	super(dt)
 	if battle == null: return
 	var a := _attesa()
-	if _rumore >= Allarme.SOGLIA or a != _scritta: _scritta = a; barra.queue_redraw()
+	if _rumore >= Allarme.SOGLIA or a != _attesa_vista: _attesa_vista = a; barra.queue_redraw()
 
 
 ## Quando il rumore non conta: cosa si aspetta. Vuoto = la barra si riempie come sempre. La disegna anche interfaccia/hud/vestito_hud.gd.
