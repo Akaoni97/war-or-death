@@ -6,6 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
+Uno zaino che si trova in giro e tiene cibo, bibite, bende e cure, cosi in mano restano le carte per combattere. Le armi restano fuori. Nel gioco non c'e ancora niente: si parte solo con il tuo si.
+- Con le immagini e sette domande in `docs/proposta-zaino.md`. **Per la sua AI**: scrivi li sotto la risposta e dillo a Nicholas con un avviso.
+
 ## 27/12/2026 - per tutti - da Nicholas (con Claude): piu spazio al Presidio (v0.142)
 Falo, taniche e due mucchi di sacchi sono spostati, e il quinto operatore evita di fermarsi nelle strettoie.
 - **Per Morpheus**: il protocollo online adesso e **34**; se esci dopo questa versione prendi il **35**.

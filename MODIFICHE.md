@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 15:07 - Proposta per Luca: lo zaino da raccogliere
+- **Chi**: Nicholas + Claude ("fai un file per luca, spiegagli e vediamo se accetta")
+- **Cosa**: solo documenti, il gioco no. Proposta con immagine e domande, avviso per Luca, voce 59 di `SOSPESI.md`.
+- **File**: `docs/proposta-zaino.md`, `docs/immagini/proposta-zaino.jpg`, `AVVISI.md`, `SOSPESI.md`
+- **Provato**: niente da provare nel gioco.
+
 ### 2026-12-27 14:49 - La plancia nelle altre modalita (v0.146)
 - **Chi**: Nicholas + Claude ("porta la plancia nelle altre modalità ma con texture e palette a tema")
 - **Cosa**: armi, azioni e mossa in un pannello solo anche in Zombie, Incursione, Difendi o Muori (di notte) ed Estrazione, ognuno col suo materiale: lamiera, cemento con le strisce, quadro elettrico (niente legno, rosso di notte), uffici. In Zombie e Difendi ci stanno anche i quattro posti delle armi, la lama, le tasche e le cure. Le regole non cambiano: cambiare arma li costa sempre un'azione, e ora si vede dal segno accanto a N.
