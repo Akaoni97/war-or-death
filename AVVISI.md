@@ -6,9 +6,14 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 27/12/2026 - per Nicholas - da Luca (con Claude): il Soccorritore cerca il suo soldato
+Dalla v0.157 c'e il **Soccorritore**, primo livello dei medici: cura solo chi ha accanto. Funziona, ma gira col modello e il ritratto del Medico, come il Medico tattico.
+- **Modello**: `FILES` in `operatori/pedina.gd`. **Ritratti** blu e rosso: `FILE` in `interfaccia/stile.gd`. Deve sembrare il piu semplice dei tre.
+**Per le AI:** fatti i modelli, togliere l'eccezione in `tests/prova_ruoli.gd`.
+
 ## 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 Luca vuole dividere gli operatori in rami a livelli: vinci un tot di partite con uno e si apre il successivo (3 vittorie, poi altre 5). Cecchino e Comandante sono speciali: si aprono solo col livello generale. Chi ha gia giocato non perde niente. Nel gioco non c'e ancora nulla.
-- Tutto in `docs/proposta-rami.md`, con quattro domande aperte: di' la tua, soprattutto sulla divisione.
+- Tutto in `docs/proposta-rami.md`, con tre domande aperte: di' la tua, soprattutto sulla divisione.
 - Quattro operatori nuovi da fare: Soccorritore, Juggernaut, Arciere, Balestriere.
 **Per le AI:** operatore nuovo = si pensa dentro un ramo, regola in `AGENTS.md`.
 

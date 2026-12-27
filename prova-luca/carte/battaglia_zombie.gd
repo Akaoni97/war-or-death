@@ -795,7 +795,7 @@ func _cade(x: UnitaCarte) -> void:
 		if not corpi.has(x.cell): corpi[x.cell] = []
 		corpi[x.cell].append(x.id); return
 	var morso := infetti.has(x.id) or ferite[x.id].values().any(func(f: Dictionary) -> bool: return f.tipo == Ferite.Tipo.MORSO); super(x); _guarisce(x)
-	if morso: infetti[x.id] = true; x.a_terra = Zombie.RIALZA + (1 if current_team == 0 else 0)   # anche il Medico, che nessuno puo salvare
+	if morso: infetti[x.id] = true; x.a_terra = Zombie.RIALZA + (1 if current_team == 0 else 0)   # anche l'ultimo medico, che nessuno puo salvare
 
 
 func _rianima(u: UnitaCarte, id: Variant) -> Array[Dictionary]:

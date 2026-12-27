@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.157 - 27/12/2026 - Il Soccorritore
+- **Operatore nuovo**: cura chi gli sta accanto, +2 vita con 1 azione, una volta per turno. Da vicino è il migliore.
+- **Rialza chi è a terra**, come il Medico. Niente dardi e niente aura.
+- **Due medici in squadra** adesso si salvano a vicenda.
+- È il primo passo dei rami: per ora è aperto a tutti, col modello del Medico.
+
 ## v0.156 - 27/12/2026 - Il filo a strappo esplode
 - **Filo a strappo come una granata**: chi ci passa lo fa saltare, tutto il filo e una casella attorno. 2 danni, spinge, rompe i ripari. **Prende anche i tuoi**: teso il filo, levati. In rosso vedi fin dove arriva.
 - **Claymore: 3 danni** invece di 2, a uno solo.

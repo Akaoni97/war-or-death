@@ -247,6 +247,15 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
 - **Si trova** come prima, oppure ce l'ha di serie chi la porta per mestiere (v0.131, qui sotto).
 
+**Soccorritore** (v0.157, idea di Luca, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
+
+- Primo livello del ramo dei medici (`docs/proposta-rami.md`). Vita 6, passo 3, Furetto di serie e le stesse armi del Medico.
+- **Cura a mano** un compagno accanto: **+2 vita**, 1 azione, **una volta per turno**. Ferma il sangue; contro i morti i morsi restano. Il Medico a mano fa +1, senza limite.
+- **Rialza** chi è a terra accanto a lui, come il Medico: 1 azione, 3 vita.
+- Niente dardi, niente aura, niente scorte da Medico (bende in più, antidoto, morsi puliti), niente super mossa contro i morti.
+- Se in squadra ci sono Soccorritore e Medico si possono rialzare a vicenda. Caduto l'ultimo dei due, nessuno rialza più nessuno.
+- Per ora è aperto a tutti: gli sblocchi dei rami arrivano dopo.
+
 **Medico tattico** (v0.153, idea di Luca con Morpheus, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
 
 - Vita 6, passo 3, Levriero di serie. Spara come tutti. Niente dardi, niente rianimazione, niente antidoto: quelli restano del Medico. Non ha super mossa.

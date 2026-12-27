@@ -20,7 +20,7 @@ const GUNMETAL := Color(0.075, 0.085, 0.09, 0.97)
 const OTTONE := Color(0.72, 0.55, 0.28)
 const KAKI := Color(0.62, 0.58, 0.42)
 const SQUADRA := [Color(0.40, 0.68, 1.0), Color(1.0, 0.40, 0.28)]
-const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore", Unit.Role.FIELD_MEDIC: "medico"}
+const FILE := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore", Unit.Role.FIELD_MEDIC: "medico", Unit.Role.RESCUER: "medico"}
 static var _ritratti := {}
 static var _placche := {}   # disegni HUD gia fatti, riusati come texture (FPS: niente migliaia di tratti a ogni ridisegno)
 static var _placche_ordine: Array = []
@@ -311,6 +311,9 @@ static func simbolo_ruolo(su: CanvasItem, ruolo: int, p: Vector2, r: float, col:
 			su.draw_colored_polygon(punte, col)
 		Unit.Role.FIELD_MEDIC:   # la croce dentro il suo punto
 			su.draw_rect(Rect2(p - Vector2(r, r) * 1.05, Vector2(r, r) * 2.1), col, false, maxf(1.0, r * 0.22))
+			su.draw_rect(Rect2(p - Vector2(r * 0.18, r * 0.62), Vector2(r * 0.36, r * 1.24)), col); su.draw_rect(Rect2(p - Vector2(r * 0.62, r * 0.18), Vector2(r * 1.24, r * 0.36)), col)
+		Unit.Role.RESCUER:   # la croce nel cerchio
+			su.draw_arc(p, r * 1.05, 0, TAU, 28, col, maxf(1.0, r * 0.22), true)
 			su.draw_rect(Rect2(p - Vector2(r * 0.18, r * 0.62), Vector2(r * 0.36, r * 1.24)), col); su.draw_rect(Rect2(p - Vector2(r * 0.62, r * 0.18), Vector2(r * 1.24, r * 0.36)), col)
 		Unit.Role.BREACHER:   # un muro col buco
 			for q: Array in [[-1.0, -0.95, 0.9], [0.1, -0.95, 0.9], [-1.0, -0.27, 0.5], [0.5, -0.27, 0.5], [-1.0, 0.41, 0.36], [0.64, 0.41, 0.36]]: su.draw_rect(Rect2(p + Vector2(q[0], q[1]) * r, Vector2(q[2], 0.54) * r), col)

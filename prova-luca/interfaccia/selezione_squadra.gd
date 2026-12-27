@@ -2,7 +2,7 @@ class_name SelezioneSquadra
 extends ColorRect
 ## Prima della partita, concetto B scelto da Nicholas (26/12/2026): la squadra vera
 ## in 3D nel diorama del Magazzino, il dossier dell'operatore guardato a destra,
-## il roster dei dodici sotto. Click su un operatore = entra nel primo posto libero;
+## il roster dei tredici sotto. Click su un operatore = entra nel primo posto libero;
 ## click su chi e gia in squadra = esce. Click sull'arma sotto il posto = ARMERIA.
 ## Si parte a squadra piena. Funzioni e numeri sono quelli di prima.
 
@@ -12,7 +12,7 @@ signal indietro
 const QUADRO := Vector2(1600, 900)
 const POSTO := Vector2(192, 48)        # targhetta del posto, sotto il diorama
 const ARMA := Vector2(192, 42)         # la sua arma, sotto la targhetta
-const CARTA := Vector2(121, 208)       # un operatore del roster: dodici in fila
+const CARTA := Vector2(111, 208)       # un operatore del roster: tredici in fila
 const FERRO := Vector2(106, 26)        # sopra ogni posto, in fondo al diorama: con cosa mena da vicino (Arsenale.DI_SERIE)
 const LAME := {-1: ["COLTELLO", preload("res://interfaccia/hud/icone/coltello.svg")], Arsenale.Arma.ASCIA: ["ASCIA", preload("res://interfaccia/hud/icone/ascia.svg")], Arsenale.Arma.PIEDE: ["PIEDE", preload("res://interfaccia/hud/icone/piede.svg")]}
 const CELLE := [Vector2i(8, 6), Vector2i(9, 9), Vector2i(11, 7), Vector2i(12, 10), Vector2i(14, 8)]
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_quadro.custom_minimum_size = QUADRO; _quadro.draw.connect(_disegna_quadro); centro.add_child(_quadro)
 	_etichetta("SCEGLI LA SQUADRA", Vector2(34, 16), 36, Stile.ORO, true)
 	_modo.position = Vector2(36, 58); _modo.add_theme_font_size_override("font_size", 16); _modo.add_theme_color_override("font_color", Stile.GRIGIO); _quadro.add_child(_modo)
-	_nome.position = Vector2(560, 24); _nome.size = Vector2(520, 34); _nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_nome.position = Vector2(436, 24); _nome.size = Vector2(664, 34); _nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nome.add_theme_font_size_override("font_size", 20); _nome.add_theme_color_override("font_color", Stile.CHIARO); _nome.add_theme_font_override("font", Stile.TITOLI); _quadro.add_child(_nome)
 	for x in [[btn_indietro, "INDIETRO", _indietro, Rect2(1112, 18, 176, 54)], [inizia, "INIZIA", _via, Rect2(1304, 18, 262, 54)]]:
 		var b: Button = x[0]; b.text = x[1]; b.position = x[3].position; b.size = x[3].size
@@ -276,8 +276,8 @@ func _disegna_posto(i: int) -> void:
 	b.draw_rect(r, Color(0.10, 0.13, 0.16, 0.96) if scelto or sopra else Color(Stile.FONDO, 0.92))
 	b.draw_rect(r, Stile.ORO if scelto else Color(0.42, 0.45, 0.48, 0.8), false, 2.0 if scelto else 1.0)
 	b.draw_texture_rect(Stile.ritratto(ruolo, 0), Rect2(4, 4, 30, 40), false)
-	Stile.scrivi(b, Stile.TITOLI, str(i + 1), Vector2(42, 22), 17, Stile.ORO, 3)
-	Stile.scrivi(b, Stile.TITOLI, Libreria.NOMI[ruolo].to_upper(), Vector2(62, 22), 16, Stile.CHIARO, 3)
+	Stile.scrivi(b, Stile.TITOLI, str(i + 1), Vector2(42, 22), 17, Stile.ORO, 3); var nome: String = Libreria.NOMI[ruolo].to_upper()
+	Stile.scrivi(b, Stile.TITOLI, nome, Vector2(62, 22), mini(16, int(16 * 124 / Stile.largo(Stile.TITOLI, nome, 16))), Stile.CHIARO, 3)
 	b.draw_string(Stile.PIANO, Vector2(42, 40), Lingua.t(Libreria.voce(ruolo).esperto), HORIZONTAL_ALIGNMENT_LEFT, 144, 11, Stile.GRIGIO)
 
 
