@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 21:30 - Sopravvivenza: i posti che non si aprivano (v0.154)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: scaffali e farmaci si frugavano solo standoci sopra. Al Presidio quei mobili riempiono la casella, quindi 9 posti su 52 (5 scaffali, 4 farmacie) non si aprivano mai. Adesso un mobile pieno si apre da accanto. Passandoci sopra col puntatore da vicino si legge cosa manca. Tolti tre oggetti che sembravano casse e non lo erano (uno al Presidio, due nelle stanze del Supermercato).
+- **File/aree**: `carte/battaglia_zombie.gd` (`mobili`), `carte/battaglia_bottino.gd`, `partita/partita_zombie.gd`, le due mappe, inglese; protocollo online 41.
+- **Test**: nuova `tests/prova_posti_zombie.gd`; giro completo in corso.
+- **Note/rischi**: al Presidio si trova piu roba di prima, soprattutto cure. Non misurato quanto diventa piu facile. In Difendi o Muori (Avamposto) si apriva gia tutto.
+
 ### 2026-12-27 20:25 - Medico tattico, l'operatore che cura chi gli sta vicino (v0.153)
 - **Chi**: Luca (con Morpheus) + Claude. La nota OPERATORE-AURA e tolta dalla bacheca.
 - **PR/commit**: PR #195
