@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:35 - Acustica del Magazzino e audio delle macerie (BE-050/051 + BE-052/053)
+- **Chi**: Nicholas + Codex (pacchetti), integrazione Kael. Non Luca, non Claude.
+- **Cosa e cambiato**: nel Magazzino lo sparo suona diverso a seconda di dove parte (strada, capannone, uffici) e di quante pareti ci sono in mezzo: attenuazione a gradini e filtro passa-basso se il percorso e bloccato, zoom che abbassa il diretto. I frammenti di macerie che cadono suonano per materiale vero (pietra, metallo, vetro, legno, ghiaia, ceramica) e per superficie colpita, con tetto di voci per non rubare spazio alle armi. Solo audio: regole, IA e visibilita invariati.
+- **File/aree**: nuovi `prova-luca/audio/{acustica_be,macerie}.gd`, 19 WAV CC0 in `prova-luca/audio/urti/`, agganci in `audio/{armi,suoni_materiali}.gd` ed `effetti/{danni,rottami}.gd`, prove `tests/prova_be050_051.gd` e `tests/prova_be052_053.gd`, crediti in `docs/CREDITI-AUDIO.md`.
+- **Test**: Godot 4.8 locale: `prova_be050_051` PASS, `prova_be052_053` OK (19 clip), `prova_audio` OK. Suite completa e build: CI del merge.
+- **Da provare**: ascolto in partita (Magazzino dentro/fuori/dietro muro, crolli simultanei, raffiche), FPS su integrata: MANUAL TEST REQUIRED.
+- **Note/rischi**: `pavimento.gd` (BE-048/049) non e ancora su main, quel pezzo e escluso: le lastre di pavimento suoneranno come pannelli metallici finche BE-049 non arriva e il pezzo va recuperato. Versione non alzata: `carte.gd`/`VERSIONI.md` prenotati dal filo a strappo (Claude per Luca, v0.156); il prossimo merge alza il numero includendo anche questo.
+
 ### 2026-12-27 22:30 - Il filo a strappo esplode come una granata, Claymore e ascia a 3 danni (v0.156)
 - **Chi**: Luca + Claude
 - **Cosa e cambiato**: chi passa sul filo a strappo lo fa scoppiare. Stessa strada della granata (danni, spinta, ripari, barili, porte, vetri, rumore), ma su tutto il filo e una casella attorno: 5x3 se e intero. Prende anche gli amici. Prima faceva 1 danno a uno solo. La Claymore passa da 2 a 3 danni, sempre a uno solo. L'ascia contro gli operatori passa da 4 a 3 (`carte/arsenale.gd`, `IN_PARTITA`); contro i morti resta 5.

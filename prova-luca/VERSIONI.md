@@ -6,6 +6,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Filo a strappo come una granata**: chi ci passa lo fa saltare, tutto il filo e una casella attorno. 2 danni, spinge, rompe i ripari. **Prende anche i tuoi**: teso il filo, levati. In rosso vedi fin dove arriva.
 - **Claymore: 3 danni** invece di 2, a uno solo.
 - **Ascia: 3 danni** agli operatori invece di 4. Ai morti sempre 5.
+- **Suoni nuovi** di Nicholas: spari nel Magazzino e macerie.
 
 ## v0.155 - 27/12/2026 - Menu e schermate piu fluidi
 - **Niente doppio 3D**: sotto le schermate a tutto schermo (mappa, avversario, scelta squadra, impostazioni, giocatori, stanza) il diorama del menu si spegne e non consuma scheda video dietro.

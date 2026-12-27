@@ -4,6 +4,7 @@ extends Node
 ## Campioni in audio/armi/: registrazioni vere lavorate da strumenti/suoni_armi.py (fonti e licenze in docs/CREDITI-AUDIO.md).
 ## Una raffica e un campione solo: a colpi separati il ritmo dipenderebbe dai fotogrammi del PC, e una mitragliatrice zoppa si sente subito.
 
+const Acustica := preload("res://audio/acustica_be.gd")
 const DIR := "res://audio/armi/"
 const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore",
 	Unit.Role.HANDLER: "genio", Unit.Role.GRENADIER: "pesante", Unit.Role.DOG: "cane", Unit.Role.SHADOW: "cecchino", Unit.Role.COMMANDER: "assalto", Unit.Role.BREACHER: "pesante", Unit.Role.FIELD_MEDIC: "medico"}   # i nuovi parlano con la voce di un altro finche non ne hanno una; il cane tace
@@ -33,17 +34,23 @@ func _ready() -> void:
 
 ## Si caricano prima: il primo sparo non deve far saltare un fotogramma.
 func prepara(nome_mappa: String) -> void:
-	mappa = nome_mappa.to_lower(); carica([SPECIALE])
+	mappa = nome_mappa.to_lower()
+	if mappa=="magazzino":Acustica.prepara()
+	carica([SPECIALE])
 
 
 ## Le voci delle armi in campo in questa partita.
 func carica(quali: Array) -> void:
 	for a: String in quali:
 		for s in ["raffica_%s_1", "raffica_%s_2", "raffica_%s_3", "sparo_%s_1", "sparo_%s_2", "sparo_%s_3", "ricarica_%s"]: _campione(s % a)
+		if mappa=="magazzino":
+			for zona in Acustica.CODA_DB:_campione("coda_%s_%s" % [a,zona])
+			continue
 		for q in [Vector3.ZERO, Vector3(12, 0, 8)]: _campione("coda_%s_%s" % [a, _posto(q)])   # dentro e fuori
 
 
 func _posto(pos: Vector3) -> String:
+	if mappa=="magazzino":return Acustica.zona(pos)
 	for m in LUOGHI: if m in mappa: return "uffici" if m == "trincee" and MappaTrincee.superficie(pos) == "cemento" else "strada" if m == "ospedale" and MappaOspedale.all_aperto(pos) else LUOGHI[m]   # nei bunker l'eco e corta, nel cortile dell'ospedale e aperta
 	return "strada"
 
@@ -68,14 +75,14 @@ func _canale(pos: Vector3) -> String:
 
 
 ## rif: il punto guardato dalla telecamera. svela = false: si sente, ma non da che parte.
-func suona(nome: String, pos := Vector3.INF, rif := Vector3.INF, db := 0.0, svela := true, vario := 0.02) -> bool:
+func suona(nome: String, pos := Vector3.INF, rif := Vector3.INF, db := 0.0, svela := true, vario := 0.02, grado := 0) -> bool:
 	var s := _campione(nome)
 	if s == null: return false
 	var p := _lettori[0]
 	for q in _lettori:
 		if not q.playing: p = q; break
 		if q.get_playback_position() > p.get_playback_position(): p = q   # tutti occupati: tace il piu vecchio, che e gia in coda
-	p.stream = s; p.bus = _canale(pos) if svela else &"Effetti"; p.pitch_scale = randf_range(1.0 - vario, 1.0 + vario)
+	p.stream = s; p.bus = Acustica.canale(_canale(pos),grado) if svela else &"Effetti"; p.pitch_scale = randf_range(1.0 - vario, 1.0 + vario)
 	p.volume_db = db - (clampf(pos.distance_to(rif) * 0.45, 0.0, 15.0) if pos.is_finite() and rif.is_finite() else 0.0); p.play()
 	suonati.append(nome); if suonati.size() > 60: suonati.pop_front()
 	return true
@@ -91,8 +98,19 @@ func _fra(secondi: float, cosa: Callable) -> void:
 func sparo(arma: String, pos: Vector3, rif: Vector3, visibile := true, quanti := 1, ogni := 0.1, bossoli := false) -> void:
 	var tipo := "raffica_" if quanti > 1 else "sparo_"
 	if not visibile or pos.distance_to(rif) > LONTANO: suona(tipo + arma + "_lontano", pos, rif, FORTE - (0.0 if visibile else 5.0), visibile); return
-	suona(_una(tipo + arma), pos, rif, FORTE)
-	_fra((quanti - 1) * ogni, suona.bind("coda_%s_%s" % [arma, _posto(pos)], pos, rif, FORTE))   # la stanza risponde all'ultimo colpo
+	var zona:=_posto(pos)
+	var grado:=0
+	var livello:=FORTE
+	var eco:=FORTE
+	if mappa=="magazzino" and pos.is_finite() and rif.is_finite():
+		grado=Acustica.schermo(self,pos,rif)
+		var zoom_db:=Acustica.zoom(get_viewport().get_camera_3d(),rif) if is_inside_tree() else 0.
+		livello+=zoom_db-Acustica.perdita(grado)
+		eco+=float(Acustica.CODA_DB[zona])+zoom_db*.36-Acustica.perdita(grado)*.67
+	var coda:="coda_%s_%s" % [arma,zona]
+	if mappa=="magazzino" and _campione(coda)==null:coda="coda_%s_capannone" % arma
+	suona(_una(tipo + arma),pos,rif,livello,true,.02,grado)
+	_fra((quanti-1)*ogni,suona.bind(coda,pos,rif,eco,true,.02,grado))
 	if bossoli: _fra(0.34, suona.bind(_una("bossoli_" + arma), pos, rif, -4.0))
 
 

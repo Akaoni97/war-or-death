@@ -41,6 +41,7 @@ func _pressione(pos: Vector3, chiusura: float) -> void:
 	if _partita==null or _partita.rig==null: return
 	_boato.emetti(chiusura,pos.distance_to(_partita.rig.goal))
 
+var _macerie := preload("res://audio/macerie.gd").new()
 var _boato := preload("res://audio/boato.gd").new()
 
 func collega(partita: Node) -> void:
@@ -50,6 +51,8 @@ func collega(partita: Node) -> void:
 	add_child(_boato)
 	partita.effetti.pressione.connect(_pressione)
 	if _danni == null: return
+	add_child(_macerie)
+	_danni.intero.connect(_macerie.pulisci)
 	_danni.intero.connect(_boato.pulisci)
 	_danni.colpito.connect(func(cosa: String, dove: Vector3) -> void: suona(COLPI[cosa], dove, -3.0))
 	_danni.ceduto.connect(func(nome: String, dove: Vector3, giu: bool) -> void: for s in CEDE[nome]: suona(s[0], dove, s[1] - (0.0 if giu else 4.0)))
@@ -67,6 +70,13 @@ func _exit_tree() -> void: if _ag() != null: _ag().bossoli_veri = false
 
 ## Un pezzo ha toccato qualcosa. forza: di quanti m/s ha cambiato velocita.
 func _urto(forma: String, dove: Vector3, forza: float, misura: float) -> void:
+	if is_instance_valid(_danni) and _danni.rottami.materiale_urto != "":
+		if not _danni._udibile(dove): return
+		var fondo: String = _danni.rottami.superficie_urto
+		if fondo.begins_with("p_"): fondo = Danni.FATTO_DI.get(fondo, "metallo")
+		var nome := "mat_" + ("lamiera" if forma == "piastra" else forma)
+		_macerie.urto(_danni.rottami.materiale_urto, fondo, dove, forza, misura, _partita.rig.goal, nome, suonati)
+		return
 	if forma == "piastra": forma = "lamiera"; misura *= 0.8
 	if forma == "bossolo" and misura > CARTUCCIA: forma = "cartuccia"; misura = GRANDE.bossolo   # quelle dei fucili a pompa: plastica, non ottone
 	suona("mat_" + forma, dove, (-5.0 if MINUTI.has("mat_" + forma) else 0.0) + lerpf(-22.0, 0.0, clampf(log(forza / 0.7) / log(9.0), 0.0, 1.0)), clampf(pow(GRANDE.get(forma, misura) / maxf(misura, 0.01), 0.45), 0.75, 1.45))
