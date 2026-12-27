@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:43 - Rami degli operatori: Luca conferma gli sblocchi
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Confermati 3 e 5 vittorie, Cecchino e Comandante speciali, i cinque di partenza e il Soccorritore che rianima. Avviso per Nicholas.
+- **File/aree**: `docs/proposta-rami.md`, `SOSPESI.md` (voce 65), `AVVISI.md`
+- **Test**: solo testi, nessuna prova da fare
+
 ### 2026-12-27 22:41 - Rami degli operatori: come si sbloccano
 - **Chi**: Luca + Claude
 - **Cosa e cambiato**: niente nel gioco. Scelta di Luca: si vince un tot di partite con un operatore per aprire il successivo del ramo; gli speciali si aprono solo col livello generale. Numeri e speciali proposti da Claude, da confermare.

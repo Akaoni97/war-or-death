@@ -45,11 +45,12 @@ I primi tre rami sono di Luca; gli altri quattro, e il nome Soccorritore, sono p
 - **Dentro un ramo**: si vince un tot di partite con un operatore e si apre quello dopo. Esempio: vinci col primo medico, si apre il secondo.
 - **Operatori speciali**: stanno fuori da questa regola e si aprono **solo** col livello generale della carriera (gli XP di tutte le partite).
 
-### Proposte da Claude, da confermare
+### Proposte da Claude, confermate da Luca il 27/12/2026
 
 - **Quante vittorie**: 3 per il livello 2, altre 5 per il livello 3. Ogni vittoria vale per tutti gli operatori che avevi in squadra.
 - **Speciali**: Cecchino e Comandante, che sono soli nel loro ramo. Dopo, quelli strani che verranno.
 - **Chi comincia da zero** ha i cinque di livello 1: Soccorritore, Assalto, Arciere, Genio, Esploratore. Sono una squadra giusta. Chi ha gia giocato tiene aperti tutti i 12 di oggi.
+- **Rianimare**: lo fa anche il Soccorritore, se no chi comincia non puo rialzare nessuno.
 - **Il computer** usa solo gli operatori che hai aperto tu, come gia fa con armi e mosse.
 - **L'Estrazione** non conta: li gli operatori sono tutti uguali.
 
@@ -59,12 +60,9 @@ I primi tre rami sono di Luca; gli altri quattro, e il nome Soccorritore, sono p
 - Soccorritore e Arciere vanno fatti **prima** di accendere gli sblocchi, se no chi comincia non arriva a cinque.
 - La scala della carriera finisce al livello 20: gli speciali vanno messi in mezzo, o dopo.
 
-## Domande
+## Domande ancora aperte
 
-1. La divisione va bene, o qualcuno cambia ramo?
-2. Risposta da Luca: vittorie dentro il ramo, livello generale per gli speciali. Vanno bene 3 e 5 vittorie?
-3. Il livello alto e **piu specializzato, con un difetto suo** (consigliata), o semplicemente piu forte?
-4. Chi rianima? Consigliato: tutti e tre i medici. Con gli sblocchi serve davvero: chi comincia ha solo il primo.
-5. Quanti dello stesso ramo in squadra? Consigliato: al massimo 2.
-6. Chi ha gia giocato tiene i 12 di oggi, chi comincia parte dai cinque di livello 1? Consigliato: si.
-7. Speciali: Cecchino e Comandante vanno bene?
+1. La divisione in rami va bene, o qualcuno cambia ramo?
+2. Il livello alto e **piu specializzato, con un difetto suo** (consigliata), o semplicemente piu forte?
+3. Quanti dello stesso ramo in squadra? Consigliato: al massimo 2.
+4. Soccorritore, il primo da fare. Proposta: vita 6, passo 3, arma del Medico (Furetto). Cura **+2** a un compagno accanto, 1 azione, una volta per turno; rialza chi e a terra accanto. Niente aura, niente dardi. Il Medico a mano cura +1: cosi il primo resta il migliore da vicino. Va bene?
