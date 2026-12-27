@@ -569,6 +569,6 @@ func _scheda(b: Unit) -> Dictionary:
 	var d := super(b); var u := b as UnitaCarte
 	if u == null: return d
 	d.vita_max = u.max_hp; d.scudo = u.scudo; d.giubbotto = _giubbotto(u); d.carte = u.mano.map(func(c: int) -> Color: return CartaVista.colore(c)); d.carte_max = Carte.MANO_MASSIMA
-	if u.is_alive(): d.nota = "DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else ("SCUDO %d" % u.scudo if u.scudo > 0 else ("GIUBBOTTO %d" % d.giubbotto if d.giubbotto > 0 else "")); d.nota_colore = Stile.VITA if u.role == Unit.Role.MEDIC else Stile.AZIONE
+	if u.is_alive(): d.nota = "DARDI %d" % u.dardi if u.role == Unit.Role.MEDIC else ("SCUDO %d" % u.scudo if u.scudo > 0 else ("GIUBBOTTO %d" % d.giubbotto if d.giubbotto > 0 else ("" if u.role != Unit.Role.RESCUER else ("CURA FATTA" if u.medicato else "CURA PRONTA")))); d.nota_colore = Stile.VITA if u.role == Unit.Role.MEDIC or d.nota.begins_with("CURA") else Stile.AZIONE
 	elif u in battle.a_terra(u.team): d.nota = "A TERRA: %d" % mini(u.a_terra, Carte.A_TERRA_TURNI)
 	return d

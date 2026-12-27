@@ -100,7 +100,7 @@ func _aiuta(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	var g := _gadget(b as BattagliaOndate, u)
 	if not g.is_empty(): return g
 	for x: UnitaCarte in b.medicabili(u): if x.max_hp - x.hp > 1: return {type = "medica", unit = u.id, target = x.id}
-	if u.role != Unit.Role.MEDIC: return {}
+	if not Soccorso.rianima(u): return {}
 	var mete: Array[Vector2i] = []
 	for x in b.a_terra(team): mete.append(x.cell)
 	if mete.is_empty(): for x in _amici: if (x as UnitaCarte).sangue > 0: mete.append(x.cell)

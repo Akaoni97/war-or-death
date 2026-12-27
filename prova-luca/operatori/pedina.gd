@@ -4,7 +4,7 @@ extends Node3D
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
 const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore",
-	Unit.Role.FIELD_MEDIC: "medico"}   # il Medico tattico aspetta il suo modello (Nicholas): per ora e quello del Medico
+	Unit.Role.FIELD_MEDIC: "medico", Unit.Role.RESCUER: "medico"}   # Medico tattico e Soccorritore aspettano il loro modello (Nicholas): per ora e quello del Medico
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24

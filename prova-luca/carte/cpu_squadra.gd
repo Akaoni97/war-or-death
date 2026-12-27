@@ -66,7 +66,7 @@ func _parti(b: BattagliaTattica) -> void:
 			if passi.get(n, LONTANO * 9) == passi[c] - 1 and not b.board.has_wall(c, n): c = n; break
 		_strada.push_front(c)
 	# di fianco vanno i piu veloci, mai il medico
-	var veloci := b.living(team).filter(func(u: Unit) -> bool: return u.role != Unit.Role.MEDIC)
+	var veloci := b.living(team).filter(func(u: Unit) -> bool: return not Soccorso.rianima(u))
 	veloci.sort_custom(func(x: Unit, y: Unit) -> bool: return x.passo() > y.passo() if x.passo() != y.passo() else x.id < y.id)
 	for u: Unit in veloci.slice(0, _c("fianco", 0)): _larghi.append(u.id)
 

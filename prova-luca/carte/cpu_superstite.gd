@@ -54,8 +54,8 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	if pigro: return {type = "guard", unit = u.id} if u.ap < 2 and b.puo_guardia(u) and not b.visible_enemies(team).is_empty() else {}
 	for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
 	for c in b.frugabili(u): if b.corpi.has(c): return {type = "finish" if _sospetto(b as BattagliaRazze, u, c) else "loot", unit = u.id, to = c}
-	for x in b.living(team): if u.role == Unit.Role.MEDIC and ((x as UnitaCarte).sangue > 0): return _va(b, u, [x.cell] as Array[Vector2i])
-	for x in b.a_terra(team): if u.role == Unit.Role.MEDIC: return _va(b, u, [x.cell] as Array[Vector2i])
+	for x in b.living(team): if Soccorso.rianima(u) and ((x as UnitaCarte).sangue > 0): return _va(b, u, [x.cell] as Array[Vector2i])
+	for x in b.a_terra(team): if Soccorso.rianima(u): return _va(b, u, [x.cell] as Array[Vector2i])
 	if u.ap < 2:   # il secondo movimento fa rumore: solo se ha addosso qualcuno
 		if b.puo_guardia(u) and b.carica(u) > 1 and not b.visible_enemies(team).is_empty(): return {type = "guard", unit = u.id}
 		return {}
