@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 10:59 - Presidio: si passa al campo, e il quinto non fa da tappo (v0.141)
+- **Chi**: Claude, per Nicholas ("c'e poco spazio per passare, molte volte il soldato della cpu ci blocca la strada in quel punto").
+- **Mappa** (`mappe/mappa_presidio.gd`): fra tenda, falo e sacchi non si passava proprio, e dietro la tenda il corridoio finiva contro le taniche. Falo da (15,6) a (18,6), taniche da (19,6) a (19,1), i due mucchi di sacchi sul ciglio da (12,7) e (14,7) a (8,7) e (13,7). Stesso numero di ripari.
+- **Quinto** (`carte/cpu_compagno.gd`): fermarsi in una strettoia gli pesa (`TAPPO`). Strettoia = tolta la casella, i vicini non si raggiungono piu entro `GIRO` passi; gli angoli ciechi non contano. In combattimento puo restarci lo stesso, se da li spara molto meglio.
+- **Misurato** (`strumenti/notti_finte.gd`, una quarantina di notti al Presidio e una trentina al Supermercato): turni finiti in una strettoia dal 52% al 16% e dal 47% al 22%. Orde respinte uguali (9,4 al Presidio).
+- Protocollo online **34**: la pianta e cambiata.
+- **Provato**: tutte le prove, due nuove; foto del campo. **Da provare a mano**: una partita vera in due.
+
 ### 2026-12-26 23:38 - L'antidoto per i morsi (v0.140)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`

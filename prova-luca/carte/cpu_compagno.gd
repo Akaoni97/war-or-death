@@ -5,7 +5,8 @@ extends CpuSuperstite
 ##   2. soccorre, usa carte, potere e gadget come CpuSuperstite
 ##   3. combatte: prima chi puo mordere qualcuno di noi. Non accoltella chi scoppia
 ##   4. quando e tranquillo apre la cassa dei rifornimenti, se e vicina, e ogni tanto fruga un cadavere. Nei mobili guarda solo se ci passa accanto
-##   5. se no copre il compagno piu vicino: gli sta a pochi passi, dove vede i morti e non lo prendono, e resta di guardia
+##   5. non si ferma dove tapperebbe la strada agli altri: porte, corridoi, scale (Nicholas, 27/12/2026)
+##   6. se no copre il compagno piu vicino: gli sta a pochi passi, dove vede i morti e non lo prendono, e resta di guardia
 ## In Difendi o Muori copre anche il generatore. I numeri sono tutti qui.
 
 const CASA := 5                # passi dal generatore oltre i quali torna indietro
@@ -19,12 +20,16 @@ const LONTANO := 4             # per la roba non si allontana dal compagno piu d
 const TIMORE := 1.2             # quanto pesa, scegliendo dove stare, ogni danno che li rischia
 const TIMORE_FERITO := 2.2      # e sotto i 4 di vita
 const TIRO_MINIMO := 30        # su cento: sotto, uno sparo fa solo rumore
+const TAPPO := 1.6             # quanto gli pesa fermarsi in una strettoia
+const GIRO := 8                # passi: se per girargli intorno ne servono di piu, e una strettoia
+const SACCA := 4               # caselle: sotto, di la c'e solo un angolo cieco
 const ASPETTA := 3             # sulla porta dell'uscita copre chi arriva per questi round
 
 var _brutte := {}              # caselle dove non si sta e non si passa
 var _paura := {}               # casella -> quanto morderebbero li al prossimo turno
 var _amici: Array[Unit] = []
 var _strade: Array[Dictionary] = []   # passi da ogni amico
+var _strette := {}             # casella -> e una strettoia?
 var _in_porta := -1            # round in cui e arrivato davanti all'uscita
 var _frugato := -99            # round dell'ultimo cadavere
 
@@ -44,7 +49,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 # --- cosa sa
 
 func _guarda(b: BattagliaZombie, u: UnitaCarte) -> void:
-	_brutte.clear(); _paura.clear(); _strade.clear()
+	_brutte.clear(); _paura.clear(); _strade.clear(); _strette.clear()
 	for c in b._tav().fuoco: _brutte[c] = true
 	for c in b._tav().corrente: _brutte[c] = true
 	var o := b as BattagliaOrda; var i := b as BattagliaInfezione; var r := b as BattagliaRazze
@@ -215,10 +220,31 @@ func _voto(b: BattagliaZombie, u: UnitaCarte, c: Vector2i) -> float:
 	var v := -2.0 * maxi(0, _dal_compagno(c) - ACCANTO) - (0.8 if _dal_compagno(c) < 1 else 0.0)
 	v -= _paura.get(c, 0.0) * (TIMORE_FERITO if u.hp < 4 else TIMORE)
 	if _brutte.has(c): v -= 50.0
+	if not _amici.is_empty() and _stretta(b, c): v -= TAPPO
 	v += 3.0 * _tiro_da(b, u, c).vale if not u.has_shot else 0.0
 	var d := b as BattagliaDifendi
 	if d != null and d.notte() and d.uscita.is_empty(): v -= 1.5 * maxi(0, _da_generatore(d, c) - CASA)
 	return v - 0.05 * (c - u.cell).length()
+
+
+## Fermo qui tappa la strada? Si toglie la casella e si guarda se quelle accanto si raggiungono ancora fra loro con un giro corto.
+func _stretta(b: BattagliaZombie, c: Vector2i) -> bool:
+	if not _strette.has(c): _strette[c] = _tappa(b.board, c)
+	return _strette[c]
+
+
+static func _tappa(t: Board, c: Vector2i) -> bool:
+	var accanto: Array[Vector2i] = []; var parti := 0
+	for d in Board.DIRS: if t.is_walkable(c + d) and not t.has_wall(c, c + d): accanto.append(c + d)
+	while accanto.size() > 0:
+		var passi := {accanto[0]: 0}; var fila: Array[Vector2i] = [accanto[0]]
+		while not fila.is_empty():
+			var q: Vector2i = fila.pop_front()
+			if passi[q] >= GIRO: continue
+			for d in Board.DIRS: if q + d != c and not passi.has(q + d) and t.is_walkable(q + d) and not t.has_wall(q, q + d): passi[q + d] = passi[q] + 1; fila.append(q + d)
+		if passi.size() >= SACCA: parti += 1   # un angolo cieco non e una strada
+		accanto = accanto.filter(func(q: Vector2i) -> bool: return not passi.has(q))
+	return parti > 1
 
 
 var _casa := {}; var _casa_di := Vector2i(-9, -9)

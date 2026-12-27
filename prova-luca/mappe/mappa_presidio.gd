@@ -47,7 +47,7 @@ const USCITA: Array[Vector2i] = [Vector2i(12, 19), Vector2i(13, 19), Vector2i(14
 const JEEP: Array[Vector2i] = [Vector2i(18, 12), Vector2i(19, 12)]
 const CISTERNA: Array[Vector2i] = [Vector2i(1, 9), Vector2i(2, 9), Vector2i(3, 9), Vector2i(4, 9)]
 const POMPE: Array[Vector2i] = [Vector2i(2, 7), Vector2i(4, 7)]
-const FALO := Vector2i(15, 6)
+const FALO := Vector2i(18, 6)            # a destra, davanti alla tenda: a sinistra resta un passaggio largo due (Nicholas, 27/12/2026)
 const PANNELLI: Array[Vector2i] = [Vector2i(9, 1), Vector2i(10, 1)]
 
 
@@ -118,7 +118,7 @@ func _props() -> Array:
 		["p_cucina_m", [Vector2i(10, 3)], 0], ["p_libreria_m", [Vector2i(12, 3)], 0], ["p_tavolo_m", [Vector2i(10, 5)], 8], ["p_cassapanca_m", [Vector2i(13, 5)], 180], ["p_stufa_m", [Vector2i(8, 5)], 180],
 		["p_serbatoio_m", [Vector2i(8, 1)], 0], ["p_sacchi_m", [Vector2i(12, 1)], 0], ["p_munizioni_m", [Vector2i(13, 1)], 6],
 		# H, il campo
-		["p_cassa_m", [Vector2i(15, 1)], -6], ["p_tenda_m", [Vector2i(16, 4), Vector2i(17, 4), Vector2i(18, 4), Vector2i(16, 5), Vector2i(17, 5), Vector2i(18, 5)], 0], ["p_taniche_m", [Vector2i(19, 6)], 70], ["p_sacchi_m", [Vector2i(14, 7)], 0], ["p_sacchi_m", [Vector2i(12, 7)], 0], ["p_sacchi_m", [Vector2i(7, 7)], 0],
+		["p_cassa_m", [Vector2i(15, 1)], -6], ["p_tenda_m", [Vector2i(16, 4), Vector2i(17, 4), Vector2i(18, 4), Vector2i(16, 5), Vector2i(17, 5), Vector2i(18, 5)], 0], ["p_taniche_m", [Vector2i(19, 1)], 70], ["p_sacchi_m", [Vector2i(13, 7)], 0], ["p_sacchi_m", [Vector2i(8, 7)], 0], ["p_sacchi_m", [Vector2i(7, 7)], 0],
 		# E, l'officina
 		["p_scrivania_m", [Vector2i(0, 2)], 0], ["p_officina_m", [Vector2i(2, 2), Vector2i(3, 2)], 0], ["p_scaffale_m", [Vector2i(4, 2), Vector2i(5, 2)], 0], ["p_armadietti_m", [Vector2i(0, 5)], 90], ["p_gomme_m", [Vector2i(5, 5)], 20], ["p_barile_m", [Vector2i(2, 5)], 0],
 		["p_barile_m", [Vector2i(5, 8)], 0], ["p_gomme_m", [Vector2i(5, 0)], 0], ["p_masso_m", [Vector2i(3, 0)], 0], ["p_albero_spoglio_m", [Vector2i(1, 0)], 40],
@@ -149,7 +149,7 @@ const H3 := TETTO * M             # il tetto e la torre
 ## Le lampade: dove, che colore, forza, raggio. Fuori e freddo e buio: si legge dove c'e una luce.
 const FUOCO := Color(1.0, 0.56, 0.18); const CALDA := Color(1.0, 0.62, 0.30); const VERDE := Color(0.32, 1.0, 0.58); const ROSSA := Color(1.0, 0.20, 0.10); const FREDDA := Color(0.72, 0.86, 1.0)
 const LUCI := [
-	[Vector3(15.5, H2 + 0.75, 6.5), CALDA, 2.6, 4.2], [Vector3(9.3, H2 + 1.7, 5.7), Color(1.0, 0.76, 0.48), 3.3, 5.2], [Vector3(18.0, H3 + 0.9, 2.0), FREDDA, 1.2, 2.8],
+	[Vector3(FALO.x + 0.5, H2 + 0.75, FALO.y + 0.5), CALDA, 2.6, 4.2], [Vector3(9.3, H2 + 1.7, 5.7), Color(1.0, 0.76, 0.48), 3.3, 5.2], [Vector3(18.0, H3 + 0.9, 2.0), FREDDA, 1.2, 2.8],
 	[Vector3(3.0, G + 1.25, 3.9), FREDDA, 1.4, 3.6], [Vector3(3.0, G + 1.7, 7.4), FREDDA, 1.6, 3.8],
 	[Vector3(13.4, G + 0.9, 11.6), CALDA, 1.0, 2.6], [Vector3(18.4, G + 1.9, 13.6), CALDA, 2.0, 4.0], [Vector3(9.6, G + 0.25, 13.0), ROSSA, 1.7, 2.8], [Vector3(21.5, G + 0.25, 11.2), ROSSA, 1.7, 2.8],
 	[Vector3(24.7, H2 + 1.25, 2.9), FUOCO, 4.4, 5.6], [Vector3(23.6, G + 1.1, 16.6), VERDE, 1.2, 3.6], [Vector3(20.6, G + 1.4, 14.4), VERDE, 1.6, 2.8],

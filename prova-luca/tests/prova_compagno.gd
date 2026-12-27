@@ -41,7 +41,7 @@ const LONTANI := [Vector2i(4, 8), Vector2i(4, 9), Vector2i(4, 10), Vector2i(4, 1
 
 
 func _init() -> void:
-	m.build_rules(); _pericoli(); _combatte(); _copre(); _roba(); _tappo(); _fila(); _notti()
+	m.build_rules(); _pericoli(); _combatte(); _copre(); _roba(); _tappo(); _strettoia(); _fila(); _notti()
 	print("ERRORI: ", bad); m.free(); quit(1 if bad else 0)
 
 
@@ -70,6 +70,16 @@ func _copre() -> void:
 	turno(b); ok("rimasto indietro, torna dal compagno (%d passi, poi %d)" % [prima, vicino(b)], b.units[0].cell != cella and vicino(b) < prima)
 	b = campo([Vector2i(5, 7), Vector2i(4, 9), Vector2i(4, 10), Vector2i(4, 11)]); morto(b, T.VAGANTE, Vector2i(20, 1), 99); var t := turno(b)
 	ok("se e gia vicino non si allontana, e finisce di guardia", vicino(b) <= CpuCompagno.ACCANTO + 1 and "guard" in t.mosse)
+
+
+## Fermo in un corridoio tappa la strada agli altri: finisce il turno altrove, ma sempre vicino.
+func _strettoia() -> void:
+	m.build_rules(); var provate := 0; var tappa := 0; var via := 0
+	for c: Vector2i in [Vector2i(9, 3), Vector2i(4, 7), Vector2i(12, 6), Vector2i(12, 8), Vector2i(4, 11), Vector2i(20, 11), Vector2i(23, 12)]:
+		var passi := Cpu.distances(m.board, [c] as Array[Vector2i]); var altri: Array = passi.keys().filter(func(q: Vector2i) -> bool: return passi[q] in [3, 4]); if altri.size() < 4: continue
+		var b := campo(altri.slice(0, 4), c); morto(b, T.VAGANTE, Vector2i(20, 1), 99); if not CpuCompagno._tappa(b.board, c): continue
+		turno(b); provate += 1; tappa += int(CpuCompagno._tappa(b.board, b.units[0].cell)); via += int(vicino(b) > CpuCompagno.ACCANTO + 3)
+	ok("partito da una strettoia, non ci resta: %d su %d tappano ancora, %d si allontanano" % [tappa, provate, via], provate >= 4 and tappa <= 1 and via == 0)
 
 
 func _roba() -> void:

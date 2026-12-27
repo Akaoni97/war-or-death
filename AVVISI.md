@@ -6,9 +6,13 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 27/12/2026 - per tutti - da Nicholas (con Claude): piu spazio al Presidio (v0.141)
+Falo, taniche e due mucchi di sacchi sono spostati, e il quinto operatore evita di fermarsi nelle strettoie.
+- **Per Morpheus**: il protocollo online adesso e **34**; se esci dopo questa versione prendi il **35**.
+
 ## 26/12/2026 - per tutti - da Luca (con Claude): l'antidoto al posto del disinfettante (v0.140)
 La febbre di un morso resta finche non si prende l'antidoto. Sono contati: numeri in `carte/scorte.gd`.
-- **Per Morpheus**: il protocollo online adesso e **33**; il **29** resta tenuto per te, se esci dopo prendi il **34**.
+- **Per Morpheus**: il protocollo online adesso e **33**; il **29** resta tenuto per te (il numero da prendere e nell'avviso qui sopra).
 - **Chi fa mappe zombie**: da 3 scaffali `farmacia` in su la mappa ne ha 2 o 3, sotto 1 o 2. Si nascondono da soli.
 - **Chi tocca il bottino**: `disinfettanti` adesso si chiama `antidoti` e non esce piu a caso. I pesi di `Zombie.POSTI` sono otto, non nove.
 

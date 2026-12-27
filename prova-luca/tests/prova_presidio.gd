@@ -22,6 +22,9 @@ func _init() -> void:
 	ok("dal tetto alla torre sulla passerella", Cpu.distances(b, [Vector2i(13, 2)] as Array[Vector2i]).get(Vector2i(17, 2), 99) == 4)
 	ok("dal tetto si tiene d'occhio la strada", b.has_line_of_sight(Vector2i(12, 2), Vector2i(12, 9)) or b.has_line_of_sight(Vector2i(18, 2), Vector2i(21, 9)))
 	ok("in metropolitana si scende", b.quota(Vector2i(13, 19)) == 0 and passi.has(Vector2i(13, 19)))
+	# il campo: fra tenda, falo e sacchi si passa anche con uno fermo in mezzo, e intorno alla tenda si gira (Nicholas, 27/12/2026)
+	var davanti := Cpu.distances(b, [Vector2i(14, 5)] as Array[Vector2i]); ok("dal campo a davanti alla tenda in %d passi" % davanti.get(Vector2i(17, 6), 99), davanti.get(Vector2i(17, 6), 99) == 4 and b.is_walkable(Vector2i(19, 6)))
+	for c: Vector2i in [Vector2i(15, 5), Vector2i(15, 6), Vector2i(14, 7), Vector2i(15, 7), Vector2i(16, 6), Vector2i(16, 7)]: ok("uno fermo in %s non chiude la strada" % c, b.is_walkable(c) and not CpuCompagno._tappa(b, c))
 	# la roba
 	var dove := Bottino.dove(m); var male := []
 	for c: Vector2i in dove.keys() + m.casse_carte: if not b.is_crate(c) or not Board.DIRS.any(func(d: Vector2i) -> bool: return passi.has(c + d) and not b.has_wall(c, c + d)): male.append(c)

@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.141 - 27/12/2026 - Più spazio al campo del Presidio
+
+- **Fra tenda, falò e sacchi adesso si passa in due**: il falò è a destra della tenda, i sacchi più in là. Si gira anche tutto intorno alla tenda.
+- **Il quinto operatore non vi blocca più la strada**: se può non finisce il turno in porte, corridoi e strettoie, su tutte le mappe zombie e in Difendi o Muori.
+- Orde e numeri sono gli stessi. Per giocare online serve la stessa versione.
+
 ## v0.140 - 26/12/2026 - L'antidoto per i morsi
 
 - **La febbre di un morso non passa più da sola**: un'azione in meno per sempre, finché non si prende l'**antidoto**. Un'azione, su di sé o su chi è accanto, e i morsi spariscono tutti.
