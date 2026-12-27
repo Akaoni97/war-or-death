@@ -34,6 +34,12 @@ var _mm := {}                 # forma -> MultiMesh
 var _dopo := {}               # forma -> prossimo posto
 var _corpi := {}              # forma -> Array di {rid, shape, misura, mm, i, t}
 var _svegli := {}             # corpi in movimento (insieme)
+var _superfici := {}
+# Validi solo durante il segnale sincrono urto. La firma resta invariata.
+var superficie_urto := ""
+var materiale_urto := ""
+const TIMBRI := {sasso="pietra", asse="legno", scheggia="legno", lamiera="metallo", piastra="metallo", coccio="vetro"}
+
 var _fissi := []              # [rid, nodo, centro] di muri e oggetti
 var _forme_mesh := {}         # mesh -> Shape3D, tenute vive
 var _uomini := []             # [rid, ultima posizione]
@@ -43,10 +49,10 @@ var _altri: Array[RID] = []
 
 func prepara(m: Mappa, muri: Array[AABB], cose: Array) -> void:
 	for f: String in FORME: _mm[f] = _tanti(f, m); _dopo[f] = 0; _corpi[f] = []
-	var piano := WorldBoundaryShape3D.new(); _forme_mesh["piano"] = piano; _fisso(piano.get_rid(), Transform3D.IDENTITY, null)
+	var piano := WorldBoundaryShape3D.new(); _forme_mesh["piano"] = piano; _superfici[_fisso(piano.get_rid(), Transform3D.IDENTITY, null)] = "muro"
 	for b in muri:
 		if not _forme_mesh.has(b.size): var s := BoxShape3D.new(); s.size = b.size; _forme_mesh[b.size] = s
-		_fisso(_forme_mesh[b.size].get_rid(), Transform3D(Basis.IDENTITY, b.get_center()), null)
+		_superfici[_fisso(_forme_mesh[b.size].get_rid(), Transform3D(Basis.IDENTITY, b.get_center()), null)] = "muro"
 	for c in cose:
 		var mesh: Mesh = c[0].mesh; var t: Transform3D = c[0].transform
 		if c[3] in ["p_cassa_m", CassaArmi.NOME]:
@@ -54,7 +60,7 @@ func prepara(m: Mappa, muri: Array[AABB], cose: Array) -> void:
 			if not _forme_mesh.has(mesh): var s := BoxShape3D.new(); s.size = g; _forme_mesh[mesh] = s
 			t = t * Transform3D(Basis.IDENTITY, Vector3(0, g.y / 2, 0))
 		elif not _forme_mesh.has(mesh): _forme_mesh[mesh] = mesh.create_trimesh_shape()
-		_fisso(_forme_mesh[mesh].get_rid(), t, c[0])
+		_superfici[_fisso(_forme_mesh[mesh].get_rid(), t, c[0])] = c[3]
 	_uomo = PhysicsServer3D.capsule_shape_create(); PhysicsServer3D.shape_set_data(_uomo, {radius = 0.17, height = 0.95}); _altri.append(_uomo); pulisci()
 
 
@@ -64,11 +70,11 @@ func _fisso(forma: RID, t: Transform3D, nodo: Node3D) -> RID:
 
 
 func _exit_tree() -> void:
-	for f in _corpi: for c in _corpi[f]: PhysicsServer3D.free_rid(c.rid); PhysicsServer3D.free_rid(c.shape)
+	for f in _corpi: for c in _corpi[f]: _superfici.erase(c.rid); PhysicsServer3D.free_rid(c.rid); PhysicsServer3D.free_rid(c.shape)
 	for f in _fissi: PhysicsServer3D.free_rid(f[0])
 	for u in _uomini: PhysicsServer3D.free_rid(u[0])
 	for r in _altri: PhysicsServer3D.free_rid(r)
-	_corpi.clear(); _fissi.clear(); _uomini.clear(); _altri.clear(); _svegli.clear()
+	_superfici.clear(); _corpi.clear(); _fissi.clear(); _uomini.clear(); _altri.clear(); _svegli.clear()
 
 
 ## Partita nuova: via tutti i pezzi, e gli oggetti spariti tornano solidi.
@@ -100,13 +106,19 @@ func cambia(nodo: Node3D, mesh: Mesh) -> void:
 
 
 ## Un pezzo nuovo. misura: ingombro in metri; dove: posizione e verso di partenza.
-func lancia(forma: String, misura: Vector3, colore: Color, dove: Transform3D, vel: Vector3, gira: Vector3) -> void:
+func piastrella(misura: Vector3, colore: Color, dove: Transform3D, vel: Vector3, gira: Vector3) -> void:
+	lancia("piastra", misura, colore, dove, vel, gira, "ceramica")
+
+func lancia(forma: String, misura: Vector3, colore: Color, dove: Transform3D, vel: Vector3, gira: Vector3, timbro := "") -> void:
 	var d: Dictionary = FORME[forma]; var i: int = _dopo[forma] % d.max; _dopo[forma] += 1; lanciati += 1; var lista: Array = _corpi[forma]; var mm: MultiMesh = _mm[forma]; var c: Dictionary
 	if i < lista.size(): c = lista[i]; PhysicsServer3D.free_rid(c.shape); PhysicsServer3D.body_clear_shapes(c.rid)
 	else:
 		c = {forma = forma, rid = PhysicsServer3D.body_create(), mm = mm, i = i}; lista.append(c); PhysicsServer3D.body_set_mode(c.rid, PhysicsServer3D.BODY_MODE_RIGID); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_BOUNCE, d.rimbalzo); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_FRICTION, d.attrito)
 		PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_ANGULAR_DAMP, 0.9 if forma != "bossolo" else 2.5); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_LINEAR_DAMP, 0.12); PhysicsServer3D.body_set_collision_layer(c.rid, PEZZO if d.ombra else 0)
 		PhysicsServer3D.body_set_collision_mask(c.rid, MONDO | PEZZO); PhysicsServer3D.body_set_enable_continuous_collision_detection(c.rid, true)   # i pezzi minuti cadono sulle assi, ma tra loro si ignorano
+		if TIMBRI.has(forma): PhysicsServer3D.body_set_max_contacts_reported(c.rid, 2)
+	c.timbro = TIMBRI.get(forma, "") if timbro.is_empty() else timbro
+	_superfici[c.rid] = c.timbro if c.timbro != "" else "sacco"
 	c.misura = misura; c.t = 0.0
 	if forma in ["coperchio", "bossolo"]: c.shape = PhysicsServer3D.cylinder_shape_create(); PhysicsServer3D.shape_set_data(c.shape, {radius = misura.x / 2, height = misura.y})
 	else: c.shape = PhysicsServer3D.box_shape_create(); PhysicsServer3D.shape_set_data(c.shape, (misura / 2).max(Vector3.ONE * 0.008))
@@ -180,7 +192,19 @@ func _physics_process(dt: float) -> void:
 	for r: RID in _svegli.keys():
 		var c: Dictionary = _svegli[r]; c.t += dt; var t: Transform3D = PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_TRANSFORM); _posa(c, t)
 		var v: Vector3 = PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY); var botta: float = (v - c.vel - Vector3(0, -9.8 * dt, 0)).length(); c.vel = v
-		if botta > TOCCO and c.t > c.tocco: c.tocco = c.t + 0.09; urto.emit(c.forma, t.origin, botta, c.misura.x if c.forma != "bossolo" else c.misura.y)
+		if botta > TOCCO and c.t > c.tocco:
+			c.tocco = c.t + 0.09
+			materiale_urto = c.timbro
+			if materiale_urto != "":
+				var stato := PhysicsServer3D.body_get_direct_state(r)
+				if stato != null and stato.get_contact_count() > 0:
+					superficie_urto = _superfici.get(stato.get_contact_collider(0), "")
+				# Il CCD a volte ha gia separato il corpo dal piano.
+				if superficie_urto == "" and t.origin.y <= 0.035 + 0.5 * (c.misura as Vector3).length():
+					superficie_urto = "muro"
+			urto.emit(c.forma, t.origin, botta, c.misura.x if c.forma != "bossolo" else c.misura.y)
+			materiale_urto = ""
+			superficie_urto = ""
 		if c.forma == "coperchio" and not c.girato and c.tocco > 0.0 and t.origin.y < 0.25 and v.length() < 1.2 and (PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY) as Vector3).length() > 3.0: c.girato = true; gira.emit(t.origin)
 		if c.t > STANCO or t.origin.y < -1.0: PhysicsServer3D.body_set_state(r, PhysicsServer3D.BODY_STATE_SLEEPING, true); _svegli.erase(r)
 		elif c.t > 0.2 and PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_SLEEPING): _svegli.erase(r)

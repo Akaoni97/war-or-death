@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:35 - Acustica del Magazzino e audio delle macerie (BE-050/051 + BE-052/053)
+- **Chi**: Nicholas + Codex (pacchetti), integrazione Kael. Non Luca, non Claude.
+- **Cosa e cambiato**: nel Magazzino lo sparo suona diverso a seconda di dove parte (strada, capannone, uffici) e di quante pareti ci sono in mezzo: attenuazione a gradini e filtro passa-basso se il percorso e bloccato, zoom che abbassa il diretto. I frammenti di macerie che cadono suonano per materiale vero (pietra, metallo, vetro, legno, ghiaia, ceramica) e per superficie colpita, con tetto di voci per non rubare spazio alle armi. Solo audio: regole, IA e visibilita invariati.
+- **File/aree**: nuovi `prova-luca/audio/{acustica_be,macerie}.gd`, 19 WAV CC0 in `prova-luca/audio/urti/`, agganci in `audio/{armi,suoni_materiali}.gd` ed `effetti/{danni,rottami}.gd`, prove `tests/prova_be050_051.gd` e `tests/prova_be052_053.gd`, crediti in `docs/CREDITI-AUDIO.md`.
+- **Test**: Godot 4.8 locale: `prova_be050_051` PASS, `prova_be052_053` OK (19 clip), `prova_audio` OK. Suite completa e build: CI del merge.
+- **Da provare**: ascolto in partita (Magazzino dentro/fuori/dietro muro, crolli simultanei, raffiche), FPS su integrata: MANUAL TEST REQUIRED.
+- **Note/rischi**: `pavimento.gd` (BE-048/049) non e ancora su main, quel pezzo e escluso: le lastre di pavimento suoneranno come pannelli metallici finche BE-049 non arriva e il pezzo va recuperato. Versione non alzata: `carte.gd`/`VERSIONI.md` prenotati dal filo a strappo (Claude per Luca, v0.156); il prossimo merge alza il numero includendo anche questo.
+
 ### 2026-12-27 22:05 - Menu e schermate piu fluidi senza perdita visiva (v0.155)
 - **Chi**: Nicholas + Warro (OpenBot)
 - **Cosa e cambiato**: nessuna differenza visiva. Sotto le schermate piene (mappa, avversario, scelta squadra, impostazioni, nomi, giocatori, stanza) il diorama 3D del menu si spegne e non si disegna piu dietro un'altra scena 3D. In piu, nel menu e nella radio, esposizione e luce d'ambiente vengono riscritte solo quando cambiano durante le dissolvenze, evitando di rigenerare la mappa dei riflessi del cielo a ogni fotogramma (circa 2 ms di GPU risparmiati nel menu).
