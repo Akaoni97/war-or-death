@@ -15,6 +15,9 @@ var _luce_radio: OmniLight3D
 var _led: MeshInstance3D
 var _insegna: Label3D
 var _aria: Environment
+var _esposizione := -1.0        # ultimo valore scritto nell'aria, per non riscriverlo ogni fotogramma
+var _radio_menu: RadioMenu     # la radio del menu: quando sparisce, lo schermo e coperto da un'altra schermata
+var coperto := false           # lo alza menu.gd quando una schermata piena sta sopra il diorama
 var _centro := CENTRO          # dove tende la camera: segue la scena, piano
 
 const CENTRO := Vector3(15.0, 0.4, 8.5)
@@ -36,6 +39,26 @@ func _ready() -> void:
 	_radio()
 	_inquadra(0.0)
 	scene.gira()
+	_radio_menu = _trova_radio()
+
+
+## La radio e sorella del diorama sotto la scena del menu. Se non c'e (per
+## esempio in una prova che monta solo MenuVivo) il diorama resta sempre acceso.
+func _trova_radio() -> RadioMenu:
+	var p := get_parent()
+	if p == null: return null
+	for n in p.get_children():
+		if n is RadioMenu: return n
+	return null
+
+
+## Si disegna solo quando si vede: sotto le schermate a tutto schermo (squadra,
+## mappa, giocatori, stanza, impostazioni) la radio sparisce, e il diorama
+## dietro non deve piu spendere GPU per riflessi, ombre e trasparenze.
+func _diorama_scoperto() -> bool:
+	if coperto: return false
+	if _radio_menu == null or not is_instance_valid(_radio_menu): _radio_menu = _trova_radio()
+	return _radio_menu == null or _radio_menu.is_visible_in_tree()
 
 
 ## In partita gli stipiti gialli restano accesi anche dove non si vede. Qui il
@@ -109,9 +132,17 @@ func _radio() -> void:
 
 
 func _process(dt: float) -> void:
+	var scoperto := _diorama_scoperto()
+	if visible != scoperto: visible = scoperto
+	if not scoperto: return
 	_t += dt
 	_centro = _centro.lerp(SceneMenu.SCENE[scene.scena].centro, 1.0 - exp(-dt * 1.1))
-	_aria.tonemap_exposure = lerpf(ACCESO, SPENTO, scene.oscuro)
+	# l'esposizione si muove solo durante le dissolvenze: riscriverla a ogni
+	# fotogramma rifaceva la mappa di riflessi del cielo (circa 2 ms di GPU)
+	var esposizione := lerpf(ACCESO, SPENTO, scene.oscuro)
+	if not is_equal_approx(esposizione, _esposizione):
+		_esposizione = esposizione
+		_aria.tonemap_exposure = esposizione
 	_inquadra(_t)
 	var pulso := 0.5 + 0.5 * sin(_t * 2.4)
 	_luce_radio.light_energy = 0.55 + 1.15 * pulso
