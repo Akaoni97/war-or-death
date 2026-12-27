@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:50 - Anche la prova del colpo decisivo segue i filtri nuovi del Magazzino
+- **Chi**: Claude per Nicholas.
+- **Cosa e cambiato**: niente nel gioco. La prova contava tutti i filtri sonori, compresi i cinque fissi aggiunti da BE-050 per i muri, e fermava la build. Ora conta solo quelli del colpo decisivo.
+- **File/aree**: `prova-luca/tests/prova_finale.gd`.
+- **Test**: `prova_finale` tutta OK.
+
 ### 2026-12-27 22:43 - Rami degli operatori: Luca conferma gli sblocchi
 - **Chi**: Luca + Claude
 - **Cosa e cambiato**: niente nel gioco. Confermati 3 e 5 vittorie, Cecchino e Comandante speciali, i cinque di partenza e il Soccorritore che rianima. Avviso per Nicholas.
