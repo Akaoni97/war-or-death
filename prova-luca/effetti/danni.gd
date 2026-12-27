@@ -64,6 +64,7 @@ func _udibile(pos: Vector3) -> bool:
 
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
+	if m.nome == "Magazzino": add_to_group(&"be051_pareti")
 	add_child(crollo)
 	crollo.prepara(rottami,func() -> bool: return Ambiente.attiva)
 	add_child(_assestamenti)

@@ -392,3 +392,11 @@ In `prova-luca/audio/assestamenti/` e `prova-luca/audio/pressione/`. Tutte **CC0
 - `chiuso_0.mp3`: 165808 (2.09–3.9 s, ingresso 0 s, 0 dB rel.) + 859154 (0.01–1.19 s, ingresso 0.13 s, -6 dB rel.) + 569746 (0.42–2.62 s, ingresso 0.31 s, -7 dB rel.)
 - `chiuso_1.mp3`: 125937 (10–12.31 s, ingresso 0 s, 0 dB rel.) + 675741 (5.48–6.38 s, ingresso 0.22 s, -4 dB rel.) + 850720 (2.3–3.25 s, ingresso 0.84 s, -10 dB rel.)
 - `chiuso_2.mp3`: 475780 (0.09–2.12 s, ingresso 0 s, 0 dB rel.) + 848209 (2.95–4.15 s, ingresso 0.22 s, -6 dB rel.) + 569745 (0.4–2.56 s, ingresso 0.44 s, -9 dB rel.)
+
+**Urti delle macerie (BE-052/053, 27/12/2026)** — 19 estratti in `prova-luca/audio/urti/`
+da registrazioni Freesound dichiarate **CC0 1.0** sulle pagine di origine
+(https://creativecommons.org/publicdomain/zero/1.0/): tagli, dissolvenze e
+montaggio mono, nessuna sintesi. Fonti: craigsmith 675741, loganzsound
+843339/850720/774250, Mihacappy 848209, C_Rogers 203378/203368, cribbler
+368621, ominouswhoosh 679776, LampEight 400645, Sheyvan 569745.
+Pacchetto di Nicholas + Codex, integrato da Kael.
