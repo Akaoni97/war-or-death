@@ -7,7 +7,7 @@ var getti: Array[MultiMeshInstance3D] = []
 var rng := RandomNumberGenerator.new()
 var nebbia: Texture2D
 var dimensione: Vector2
-var quad := QuadMesh.new()
+var riserva:=preload("res://effetti/riserva_fx.gd").new()
 
 func prepara(fog: Texture2D, size: Vector2) -> void:
 	nebbia = fog
@@ -18,7 +18,7 @@ func prepara(fog: Texture2D, size: Vector2) -> void:
 func pulisci() -> void:
 	for n in getti:
 		n.visible = false
-		n.queue_free()
+		riserva.lascia(n)
 	getti.clear()
 	set_process(false)
 
@@ -27,7 +27,7 @@ func _process(dt: float) -> void:
 		var n := getti[i]
 		var t := float(n.get_meta("eta"))+dt
 		if t >= 1.65:
-			n.queue_free()
+			riserva.lascia(n)
 			getti.remove_at(i)
 		else:
 			n.set_meta("eta",t)
@@ -73,26 +73,20 @@ func _getto(pos: Vector3, dir: Vector3, tipo: int, peso: float) -> void:
 		if tipo!=3: return
 		var vecchio: MultiMeshInstance3D = getti.pop_front()
 		vecchio.visible = false
-		vecchio.queue_free()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = quad
-	mm.instance_count = 64 if tipo==3 else (24 if tipo==2 else 11)
-	for i in mm.instance_count:
-		mm.set_instance_transform(i,Transform3D.IDENTITY)
-		mm.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),rng.randf(),float(i)/mm.instance_count))
-	var mat := ShaderMaterial.new()
-	mat.shader = SH
-	var parametri := {"fog_map":nebbia,"map_size":dimensione,"fumo":FUMO,"norma":dir,"tipo":tipo,"peso":peso}
-	for nome in parametri: mat.set_shader_parameter(nome,parametri[nome])
-	var n := MultiMeshInstance3D.new()
-	n.position = pos
-	n.multimesh = mm
-	n.custom_aabb = AABB(Vector3(-5,-2,-5),Vector3(10,9,10))
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.material_override = mat
+		riserva.lascia(vecchio)
+	var n:=riserva.prendi(self,SH,AABB(Vector3(-5,-2,-5),Vector3(10,9,10)))
+	n.position=pos
+	var quanti:=64 if tipo==3 else (24 if tipo==2 else 11)
+	n.multimesh=riserva.modello(quanti,rng.randi_range(0,3))
+	var mat:ShaderMaterial=n.material_override
+	mat.set_shader_parameter("eta",0.0)
+	mat.set_shader_parameter("fog_map",nebbia)
+	mat.set_shader_parameter("map_size",dimensione)
+	mat.set_shader_parameter("fumo",FUMO)
+	mat.set_shader_parameter("norma",dir)
+	mat.set_shader_parameter("tipo",tipo)
+	mat.set_shader_parameter("peso",peso)
 	n.set_meta("eta",0.0)
-	add_child(n)
+	n.visible=true
 	getti.append(n)
 	set_process(true)

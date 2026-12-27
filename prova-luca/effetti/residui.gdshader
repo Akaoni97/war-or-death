@@ -6,6 +6,8 @@ uniform vec2 map_size;
 uniform float eta=0.0;
 uniform float forza;
 uniform bool terra;
+uniform vec2 corrente=vec2(0.67,-0.23);
+uniform vec3 urto=vec3(0.0);
 varying vec4 colore;
 varying float tipo;
 varying float seme;
@@ -30,6 +32,8 @@ void vertex(){
 	float a=s.x*6.283185;
 	vec2 d=vec2(cos(a),sin(a));
 	float t=eta;
+	float ritardo=max(0.0,t-urto.z);
+	vec2 spinta=urto.xy*(smoothstep(0.0,0.28,ritardo)*(1.0-smoothstep(0.28,1.94,ritardo)));
 	float caldo=1.0-smoothstep(terra?8.0:5.0,terra?33.0:24.0,t);
 	float cenere=1.0-smoothstep(35.0,90.0,t);
 	float guizzo=0.84+0.12*sin(14.1*t+seme)+0.085*sin(22.7*t+a);
@@ -47,7 +51,7 @@ void vertex(){
 		float dur=2.3+1.7*s.y;
 		float u=fract(t/dur+s.x);
 		float a2=seme+u*1.7;
-		pos.xz+=d*(0.14+u*0.31)+vec2(0.67,-0.23)*u*u;
+		pos.xz+=d*(0.14+u*0.31)+(corrente+vec2(0.13*sin(t*0.88),0.11*cos(t*0.73)))*u*u+spinta*u;
 		pos.y+=u*(2.5+0.8*s.y)*forza;
 		off=mat2(vec2(cos(a2),sin(a2)),vec2(-sin(a2),cos(a2)))*off;
 		off*=forza*(0.45+1.75*u)*(0.47+0.53*caldo);
@@ -56,6 +60,7 @@ void vertex(){
 		tipo=2.0;
 		float u=fract(t*(0.45+0.51*s.z)+s.y);
 		pos.xz+=d*forza*(0.18+0.35*u)+vec2(0.26*u*u,0.054*sin(t*8.0+a));
+		pos.xz+=(corrente*0.25+spinta*0.74)*u;
 		pos.y+=u*(1.0+s.z)*forza;
 		off*=vec2(0.018,0.041)*guizzo;
 		colore=vec4(2.9,0.55+0.62*s.z,0.068,sin(3.14159*u)*cenere*(0.24+0.76*caldo));

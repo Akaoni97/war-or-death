@@ -8,7 +8,8 @@ const CARICO := ["p_scaffale_m","p_scaffale_corto_m","p_pallet_m","p_sacchi_m","
 var fuochi: Array[Dictionary] = []
 var tracce: Array[MeshInstance3D] = []
 var colpiti := {}
-var quad := QuadMesh.new()
+var riserva:=preload("res://effetti/riserva_fx.gd").new()
+var aria:Node3D
 var nebbia: Texture2D
 var dimensione: Vector2
 var abilitato: Callable
@@ -22,6 +23,10 @@ func prepara(fog: Texture2D, dim: Vector2, attivo: Callable) -> void:
 		var rete := preload("res://effetti/guasti.gd").new()
 		add_child(rete)
 		rete.prepara(d,attivo)
+		aria=preload("res://effetti/aria.gd").new()
+		add_child(aria)
+		aria.prepara(d,attivo)
+		d.scoppiato.connect(_spinta)
 	set_process(false)
 
 func inizia() -> void:
@@ -55,7 +60,7 @@ func _fine(i: int) -> void:
 	var f := fuochi[i]
 	if is_instance_valid(f.n): f.n.set_instance_shader_parameter("calore_residuo",0.0)
 	f.fx.visible = false
-	f.fx.queue_free()
+	riserva.lascia(f.fx)
 	fuochi.remove_at(i)
 
 func pulisci() -> void:
@@ -71,6 +76,7 @@ func _crea(pos: Vector3, n: MeshInstance3D, forza: float) -> void:
 		var f := fuochi[i]
 		if f.n == n and (n != null or pos.distance_to(f.locale)<0.6):
 			f.eta = minf(f.eta,1.0)
+			f.mat.set_shader_parameter("urto",Vector3.ZERO)
 			return
 	if fuochi.size()>=MAX_FUOCHI:
 		var vecchio := 0
@@ -81,31 +87,21 @@ func _crea(pos: Vector3, n: MeshInstance3D, forza: float) -> void:
 		tracce.erase(n)
 		tracce.append(n)
 		if tracce.size()>MAX_TRACCE: _cancella(tracce.pop_front())
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = quad
-	mm.instance_count = 44
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(pos)
-	for i in mm.instance_count:
-		mm.set_instance_transform(i,Transform3D.IDENTITY)
-		mm.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),rng.randf(),float(i)/44.0))
-	var mat := ShaderMaterial.new()
-	mat.shader = SH
+	var seme:=absi(hash(pos))%4
+	var fx:=riserva.prendi(self,SH,AABB(Vector3(-3,-1,-3),Vector3(6,7,6)))
+	fx.multimesh=riserva.modello(44,seme,0,44 if n==null else 32)
+	var mat:ShaderMaterial=fx.material_override
+	mat.set_shader_parameter("eta",0.0)
+	mat.set_shader_parameter("urto",Vector3.ZERO)
+	mat.set_shader_parameter("corrente",aria.vento() if aria!=null else Vector2(0.67,-0.23))
 	mat.set_shader_parameter("fog_map",nebbia)
 	mat.set_shader_parameter("map_size",dimensione)
 	mat.set_shader_parameter("fumo",FUMO)
 	mat.set_shader_parameter("forza",forza)
 	mat.set_shader_parameter("terra",n==null)
-	var fx := MultiMeshInstance3D.new()
-	fx.multimesh = mm
-	fx.material_override = mat
-	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	fx.custom_aabb = AABB(Vector3(-2,-1,-2),Vector3(4,6,4))
-	add_child(fx)
 	fx.global_position = pos
-	fuochi.append({n=n,locale=locale,terra=n==null,fx=fx,mat=mat,eta=0.0,forza=forza,raggio=0.0})
+	fx.visible=true
+	fuochi.append({seme=seme,fase=0,n=n,locale=locale,terra=n==null,fx=fx,mat=mat,eta=0.0,forza=forza,raggio=0.0})
 	set_process(true)
 
 func _process(dt: float) -> void:
@@ -119,6 +115,11 @@ func _process(dt: float) -> void:
 		if t>=90.0 or (not f.terra and (not is_instance_valid(f.n) or not f.n.is_visible_in_tree())):
 			_fine(i)
 			continue
+		var fase:=2 if t>=69.0 else (1 if t>=(33.0 if f.terra else 24.0) else 0)
+		if fase!=f.fase:
+			f.fase=fase
+			var fine:=32 if not f.terra else (44 if fase==0 else 43)
+			f.fx.multimesh=riserva.modello(44,f.seme,[0,11,20][fase],fine)
 		f.mat.set_shader_parameter("eta",t)
 		if not f.terra:
 			var n: MeshInstance3D = f.n
@@ -126,6 +127,18 @@ func _process(dt: float) -> void:
 			f.fx.global_position = n.to_global(p)
 			var raggio := (0.32+0.65*smoothstep(0.0,12.0,t))*float(f.forza)
 			f.raggio = maxf(raggio,f.raggio)
-			n.set_instance_shader_parameter("carbonizzato",Vector4(p.x,p.y,p.z,f.raggio))
-			n.set_instance_shader_parameter("calore_residuo",(1.0-smoothstep(6.0,48.0,t))*(0.68+0.12*sin(14.4*t)+0.09*sin(23.7*t)))
+			if t<=12.0 or t-dt<=12.0: n.set_instance_shader_parameter("carbonizzato",Vector4(p.x,p.y,p.z,f.raggio))
+			if t-dt<=48.0: n.set_instance_shader_parameter("calore_residuo",(1.0-smoothstep(6.0,48.0,t))*(0.68+0.12*sin(14.4*t)+0.09*sin(23.7*t)))
 	if fuochi.is_empty(): set_process(false)
+
+func _spinta(pos:Vector3) -> void:
+	if not abilitato.call() or not aria.fonte._udibile(pos): return
+	for f in fuochi:
+		var delta:Vector3=f.fx.global_position-pos
+		if absf(delta.y)>1.8: continue
+		var via:=Vector2(delta.x,delta.z)
+		var d:=via.length()
+		if d<0.08 or d>4.5: continue
+		if aria.libero(pos+Vector3.UP*0.42,via.normalized(),d)<d-0.1: continue
+		via=via.normalized()*(1.0-d/4.5)
+		f.mat.set_shader_parameter("urto",Vector3(via.x,via.y,f.eta))
