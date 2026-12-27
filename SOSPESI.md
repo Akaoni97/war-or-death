@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 65
+Ultimo numero usato: 67
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -63,3 +63,4 @@ Ultimo numero usato: 65
 64. [regole] Filo a strappo che esplode (v0.156, richiesta di Luca), in prova. Dati da Luca: come una granata, piu largo, che copra almeno tutto il filo. Scelti da Claude: una casella attorno a ogni casella del filo (5x3 se intero), stessi 2 danni, amici compresi. Claymore a 3 danni, scelto da Luca. Ascia a 3 danni contro gli operatori, scelto da Luca (erano 4). Contro i morti resta 5, deciso da Luca il 27/12. - numeri in `prova-luca/carte/carte.gd` (Luca)
 65. [operatori] Rami degli operatori (idea di Luca, 27/12/2026): dividerli in rami da 2, 3 o 4 livelli. Divisione dei 12 di oggi, quattro operatori nuovi (Soccorritore, Juggernaut, Arciere, Balestriere) e domande in `docs/proposta-rami.md`. Deciso da Luca: dentro il ramo si sale vincendo partite con quell'operatore, gli speciali si aprono solo col livello generale. Confermati da Luca: 3 e 5 vittorie, speciali Cecchino e Comandante, chi comincia ha i cinque di livello 1, chi ha gia giocato tiene i 12 di oggi. Restano quattro domande nella proposta. (Luca e Nicholas)
 66. [regole] Il Comando (v0.157, idea di Nicholas): la missione si sceglie o torna a caso? E piu avanti: le stanze si migliorano coi materiali portati a casa? Costi ed effetti li decidono Nicholas e Luca, per ora non c'e niente. - `prova-luca/interfaccia/comando/` (Nicholas e Luca)
+67. [operatori] Soccorritore (v0.158, idea e numeri di Luca), in prova: +2 vita a mano una volta per turno, rialza chi e accanto. Scelte di Claude da confermare: con due medici in squadra (Soccorritore e Medico) si rialzano a vicenda, prima il Medico caduto era perso; contro i morti niente bende in piu, niente antidoto, morsi non puliti, niente super mossa. Mancano modello e ritratti. (Luca, modello Nicholas)

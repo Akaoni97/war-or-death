@@ -2,7 +2,7 @@ class_name UnitaCarte
 extends Unit
 ## Operatore con vita diversa per ruolo, scudo ed effetti delle carte.
 
-const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5, Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 4, Role.SHADOW: 5, Role.COMMANDER: 6, Role.BREACHER: 7, Role.FIELD_MEDIC: 6}
+const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Role.ENGINEER: 6, Role.SCOUT: 5, Role.HANDLER: 6, Role.GRENADIER: 6, Role.DOG: 4, Role.SHADOW: 5, Role.COMMANDER: 6, Role.BREACHER: 7, Role.FIELD_MEDIC: 6, Role.RESCUER: 6}
 const SCUDO := {Role.HEAVY: 3}
 
 var mano: Array[int] = []      # le sue carte
@@ -34,6 +34,7 @@ var attorno := false          # si e guardato attorno: vede ovunque finche non s
 var accoltellato := false     # ha gia usato il coltello in questo turno
 var nascosto := false         # sparito: il nemico non lo vede (Ombra)
 var comandato := false        # ha gia dato il suo ordine in questo turno (Comando)
+var medicato := false         # ha gia curato a mano in questo turno: conta solo per il Soccorritore (Soccorso)
 var tiri_da: Array = []       # chi gli ha sparato in questo turno: [id, casella]
 var altra := ""               # l'arma sulla schiena, trovata in una cassa o lasciata per quella (BattagliaArmi); vuoto = ne ha una sola
 var scambiato := false        # ha gia cambiato arma in questo turno
@@ -64,7 +65,7 @@ func spegni() -> void: mira = 0; danno_piu = 0; portata = 0; silenzio = false
 func start_turn() -> void:
 	super(); if soppresso: ap -= 1
 	Andatura.respira(self)
-	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false; scambiato = false
+	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false; medicato = false; scambiato = false
 
 
 ## Lo scudo si consuma per primo e non ricresce. Restituisce {vita, scudo} persi.

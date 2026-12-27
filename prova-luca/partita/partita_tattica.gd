@@ -379,7 +379,7 @@ func _refresh() -> void:
 	var a := _azione(hover)
 	match a.get("type", ""):
 		"disarm": info.text = "DISINNESCA: " + ("gratis per il Genio" if u.role == Unit.Role.ENGINEER else "1 azione")
-		"medica": info.text = "MEDICA %s: %s1 azione" % [NAMES[b.get_unit(a.target).role].to_upper(), ("+%d vita%s, " % [Carte.MEDICA_VITA, " e ferma il sangue" if (b.get_unit(a.target) as UnitaCarte).sangue > 0 else ""]) if b.get_unit(a.target).hp < (b.get_unit(a.target) as UnitaCarte).max_hp else "ferma il sangue, "]
+		"medica": info.text = "MEDICA %s: %s1 azione" % [NAMES[b.get_unit(a.target).role].to_upper(), ("+%d vita%s, " % [Soccorso.a_mano(u), " e ferma il sangue" if (b.get_unit(a.target) as UnitaCarte).sangue > 0 else ""]) if b.get_unit(a.target).hp < (b.get_unit(a.target) as UnitaCarte).max_hp else "ferma il sangue, "]
 		"loot": info.text = "PRENDI UNA CARTA DALLO ZAINO: 1 azione"
 		"force": info.text = "SFONDA LA BARRICATA col piede di porco: 1 azione" if _b().ha_piede(_scelto()) else "SFONDA LA BARRICATA: %d azioni" % Carte.SFONDA_COSTO
 		"barrel":

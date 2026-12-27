@@ -10,7 +10,7 @@ extends BattagliaCarte
 ##   {type = "force", unit, to}          2 azioni: butta giu la barricata verso quella casella
 ##   {type = "bandage", unit}            ferma il proprio sangue
 ##   {type = "loot", unit, to}           una carta da uno zaino a terra
-##   {type = "medica", unit, target}     il Medico cura un compagno accanto, quante volte vuole
+##   {type = "medica", unit, target}     il Medico cura un compagno accanto quante volte vuole, il Soccorritore di piu ma una volta per turno (Soccorso)
 ##   {type = "quadro", unit, to}         accanto a un quadro elettrico: spegne o riaccende la sua zona (vedi Quadri)
 ##   {type = "knife", unit, target}      nemico attaccato: una coltellata per turno, anche dopo lo sparo (vedi Coltello)
 ##   {type = "react", unit, modo}        si prepara a essere preso di mira: risponde al fuoco o si butta al riparo (vedi Reazione)
@@ -591,9 +591,9 @@ func _quadro(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	return []
 
 
-## Compagni accanto al Medico che hanno perso vita o sangue. Non serve un dardo.
+## Compagni accanto al Medico o al Soccorritore che hanno perso vita o sangue. Non serve un dardo.
 func medicabili(u: UnitaCarte) -> Array[Unit]:
-	if not _puo(u) or u.role != Unit.Role.MEDIC: return []
+	if not _puo(u) or not Soccorso.rianima(u) or Soccorso.ha_dato(u): return []
 	return living(u.team).filter(func(x: UnitaCarte) -> bool: return x != u and (x.hp < x.max_hp or x.sangue > 0) and _accanto(u.cell, x.cell))
 
 
@@ -601,7 +601,7 @@ func _medica(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
 	if u == null or not id is int: return []
 	var x := get_unit(id) as UnitaCarte
 	if x == null or x not in medicabili(u): return []
-	u.ap -= 1; x.sangue = 0; var cura := mini(Carte.MEDICA_VITA, x.max_hp - x.hp); x.hp += cura
+	u.ap -= 1; u.medicato = true; x.sangue = 0; var cura := mini(Soccorso.a_mano(u), x.max_hp - x.hp); x.hp += cura
 	return [{type = "medica", unit = u.id, target = x.id, amount = cura, seen_by = _chi_vede(x)}]
 
 

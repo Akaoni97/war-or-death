@@ -21,7 +21,7 @@ func _idee() -> Array: return [_medico, _carta, _casse]
 
 func _medico(b: BattagliaCarte) -> Dictionary:
 	for u: UnitaCarte in b.living(team):
-		if u.role != Unit.Role.MEDIC or u.ap < 1: continue
+		if not Soccorso.rianima(u) or u.ap < 1: continue
 		for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
 		if u.ap >= 2:
 			var vie := b.vie_calme(u)

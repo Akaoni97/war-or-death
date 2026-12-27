@@ -78,12 +78,12 @@ func curabili(u: UnitaCarte) -> Array[Unit]:
 
 ## Operatori a terra ancora salvabili. Senza medico in piedi non si salva nessuno.
 func a_terra(t: int) -> Array[Unit]:
-	if not living(t).any(func(x: Unit) -> bool: return x.role == Unit.Role.MEDIC): return []
+	if not living(t).any(Soccorso.rianima): return []
 	return units.filter(func(x: UnitaCarte) -> bool: return x.team == t and not x.is_alive() and x.a_terra > 0)
 
 
 func rianimabili(u: UnitaCarte) -> Array[Unit]:
-	if not _puo(u) or u.role != Unit.Role.MEDIC: return []
+	if not _puo(u) or not Soccorso.rianima(u): return []
 	return a_terra(u.team).filter(func(x: Unit) -> bool: return _accanto(u.cell, x.cell) and not _is_occupied(x.cell))
 
 
@@ -173,11 +173,11 @@ func _rianima(u: UnitaCarte, id: Variant) -> Array[Dictionary]:
 func _chi_vede(u: Unit) -> Array: return [u.team, 1 - u.team] if _visible[1 - u.team].has(u.id) else [u.team]
 
 
-## Se cade nel turno della propria squadra (granata amica) quel turno non conta. Il medico non lo salva nessuno.
+## Se cade nel turno della propria squadra (granata amica) quel turno non conta. Un medico lo salva solo un altro medico in piedi.
 func _cade(x: UnitaCarte) -> void:
 	scarti[x.team].append_array(x.mano); x.mano.clear()
 	x.scudo = 0; x.spegni(); x.perforante = false; x.scatto = 0; x.giubbotto = 0
-	x.a_terra = 0 if x.role == Unit.Role.MEDIC else Carte.A_TERRA_TURNI + (1 if x.team == current_team else 0)
+	x.a_terra = 0 if Soccorso.rianima(x) and not living(x.team).any(Soccorso.rianima) else Carte.A_TERRA_TURNI + (1 if x.team == current_team else 0)
 
 
 # --- carte
@@ -285,7 +285,7 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	for other in living(unit.team) + visible_enemies(unit.team):
 		if other != unit: blocked[other.cell] = true
 	# il medico non calpesta chi deve rianimare
-	if unit.role == Unit.Role.MEDIC: for x in a_terra(unit.team): blocked[x.cell] = true
+	if Soccorso.rianima(unit): for x in a_terra(unit.team): blocked[x.cell] = true
 	for c in _evita(unit): blocked[c] = true
 	var u := unit as UnitaCarte; var passi := passo_di(u) + u.scatto
 	return Andatura.raggio(board, u.cell, passi, corsa_di(u), blocked) if Andatura.vale(u) else board.reachable(u.cell, passi, blocked)

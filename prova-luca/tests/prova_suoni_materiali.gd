@@ -23,6 +23,8 @@ func _run() -> void:
 	d.rovina([Vector2i(13, 9)], 1, Vector3(13.5, 0, 12))
 	ok("la cassa che cede si sente", s.suonati.get("mat_crepa", 0) == 1)
 	# mai piu lettori del previsto, e i lettori degli spari restano liberi
+	# il barile sta fuori dalla vista della squadra, e nella nebbia i pezzi tacciono (Danni._udibile): qui si guarda tutta la mappa
+	g.map._fog_goal.fill(1.0)
 	await create_timer(1.5).timeout; s.suonati.clear(); var b: Node3D = g.map.barili_vista[Vector2i(16, 13)]; g.rig.goal = b.position; b.visible = false; ag.sparo(0, b.position, b.position, true, 4, 0.1); d.scoppio(b.position); await create_timer(0.3).timeout
 	ok("lo sparo non viene tagliato", ag.armi._lettori.any(func(p: AudioStreamPlayer) -> bool: return p.playing and "raffica_assalto" in p.stream.resource_path)); await create_timer(1.6).timeout
 	var attivi: int = s._liberi.filter(func(p: AudioStreamPlayer) -> bool: return p.playing).size(); var nomi := s.suonati.keys(); print("barile: ", s.suonati)
