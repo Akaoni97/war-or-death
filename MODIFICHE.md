@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:40 - Proposta: gli operatori divisi in rami
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Idea di Luca: operatori divisi in rami a livelli. Scritta la divisione dei 12 di oggi, con i quattro da fare e sei domande. In `AGENTS.md` la regola: ogni operatore nuovo si pensa dentro un ramo.
+- **File/aree**: `docs/proposta-rami.md` (nuovo), `AGENTS.md`, `SOSPESI.md` (voce 65)
+- **Test**: solo testi, nessuna prova da fare
+- **Note/rischi**: si costruisce dopo le risposte di Luca e Nicholas
+
 ### 2026-12-27 22:39 - La prova delle armi segue la nuova eco del Magazzino
 - **Chi**: Claude per Nicholas.
 - **Cosa e cambiato**: niente nel gioco. Con BE-050 l'eco del Magazzino dipende dalla zona, e la prova sparava da un angolo che adesso e "strada": dava errore e fermava la build. Ora spara dal capannone.
