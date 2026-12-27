@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.141 - 27/12/2026 - Fratture e scoppio dei fusti
+
+- **I muri pieni cedono in blocchi irregolari** sotto le esplosioni, con fratture radiali incise e ferri scoperti. Solo aspetto: passaggi, copertura e regole non cambiano.
+- **I fusti che saltano fanno una fiammata** e gli oggetti investiti staccano frammenti secondo il materiale: muro, legno o metallo.
+- Pacchetto BE-017 di Codex, integrato da Kael per Nicholas.
+
 ## v0.140 - 26/12/2026 - L'antidoto per i morsi
 
 - **La febbre di un morso non passa più da sola**: un'azione in meno per sempre, finché non si prende l'**antidoto**. Un'azione, su di sé o su chi è accanto, e i morsi spariscono tutti.

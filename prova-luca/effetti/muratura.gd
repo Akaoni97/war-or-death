@@ -185,10 +185,22 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 			var raggio := 0.10 + 0.046 * float(c.forza)
 			var d := Vector2(x,0.46).distance_to(c.p)
 			morso = maxf(morso, (raggio * 1.22 - d) * 0.58)
-		bordo.append(clampf(morso * rng.randf_range(0.58,1.28),0.0,0.22))
+		# Il bordo cede in blocchi irregolari, senza aprire un varco tattico.
+		var crollo := 0.0
+		for c in centri:
+			if not c.get("nero",false): continue
+			var energia := clampf(float(c.forza)/8.0,0.0,1.0)
+			var dx := absf(x-c.p.x)
+			var altezza := smoothstep(-0.41,0.09,c.p.y)
+			var profilo := 1.0-smoothstep(0.055,0.24+0.18*energia,dx)
+			var strappo := 0.72+0.28*rng_blocco(k,i >> 1,4)
+			crollo = maxf(crollo,profilo*strappo*altezza*(0.15+0.26*energia))
+		bordo.append(maxf(crollo,clampf(morso * rng.randf_range(0.58,1.28),0.0,0.22)))
 	for i: int in [0,X]:
 		var passo := 1 if i == 0 else -1
 		if bordo[i] > 0.02: bordo[i] = maxf(bordo[i],bordo[i+passo]*0.94)
+	var cima := 0.0
+	for valore in bordo: cima = maxf(cima,valore)
 	var facce := []
 	for lato: float in [-1.0, 1.0]:
 		var punti := PackedVector3Array()
@@ -196,10 +208,10 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 		for j in Y+1:
 			for i in X+1:
 				var p := Vector2(1.12 * i / X - 0.56, 0.92 * j / Y - 0.46)
-				p.y -= bordo[i] * smoothstep(0.0,0.46,p.y)
+				p.y -= bordo[i] * (smoothstep(-0.46,0.46,p.y) if cima>0.27 else smoothstep(0.0,0.46,p.y))
 				if i>0 and i<X and j>0 and j<Y:
 					p.x += rng.randf_range(-0.013,0.013)
-					p.y += rng.randf_range(-0.009,0.009) * (1.0-bordo[i]*3.0)
+					p.y += rng.randf_range(-0.009,0.009) * maxf(0.0,1.0-bordo[i]*3.0)
 				var rumore := rng.randf_range(0.78,1.19)
 				var forza := 0.0
 				var nero := 0.0
@@ -208,7 +220,14 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 					var raggio := (0.068 + 0.039 * float(z.forza)) * rumore
 					var d := p.distance_to(z.p)
 					forza = maxf(forza, smoothstep(0.0,0.54,1.0-d/raggio))
-					if z.nero: nero = maxf(nero,clampf(1.3-d/raggio,0.0,1.0))
+					if z.nero:
+						nero = maxf(nero,clampf(1.3-d/raggio,0.0,1.0))
+						# Fratture radiali incise nella griglia, con bordo frastagliato.
+						var angolo := (p-Vector2(z.p)).angle()
+						var vena := absf(sin(angolo*3.5+float(k.x%7)+sin(d*31.0)*0.27))
+						var crepa := (1.0-smoothstep(0.07,0.34,vena))*(1.0-smoothstep(raggio,raggio+0.24,d))
+						forza = maxf(forza,crepa*0.52)
+						nero = maxf(nero,crepa)
 				var prof := forza * rng.randf_range(0.032,0.049) if j>0 else 0.0
 				punti.append(Vector3(p.x,p.y,lato * (0.06-prof)))
 				bruciato.append(nero)
@@ -242,7 +261,7 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 				var x := roundi((u+0.56)*X/1.12)
 				_ferro(scavo,Vector3(u,-0.44,0.029*lato),Vector3(u,0.44-bordo[x],0.029*lato))
 			for j in 3:
-				var y := -0.27 + j * 0.235
+				var y := minf(-0.27 + j * 0.235,0.44-cima)
 				_ferro(scavo,Vector3(-0.55,y,0.043*lato),Vector3(0.55,y,0.043*lato))
 	var dietro: PackedVector3Array = facce[0]
 	var fronte: PackedVector3Array = facce[1]
