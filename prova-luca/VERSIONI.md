@@ -2,6 +2,15 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.155 - 27/12/2026 - Menu e schermate piu fluidi
+- **Niente doppio 3D**: sotto le schermate a tutto schermo (mappa, avversario, scelta squadra, impostazioni, giocatori, stanza) il diorama del menu si spegne e non consuma scheda video dietro.
+- **Cielo non rigenerato a vuoto**: nel menu e sulla radio la luce d'ambiente e l'esposizione vengono aggiornate solo quando cambiano davvero, evitando il ricalcolo dei riflessi a ogni fotogramma. Nessun cambiamento visivo.
+
+## v0.154 - 27/12/2026 - Sopravvivenza: adesso si apre tutto
+- **Presidio**: nove posti col simbolo non si aprivano mai, comprese tutte le farmacie. Ora ci si mette accanto e si frugano.
+- Se sei già lì e non si apre, il gioco **dice perché**: muro in mezzo, azioni finite, qualcuno sopra.
+- Via qualche cassa finta: quello che sembra una cassa si apre davvero.
+
 ## v0.153 - 27/12/2026 - Nuovo operatore: il Medico tattico
 - **Apre il kit** (T): si inginocchia e resta lì. A ogni vostro turno chi gli sta attaccato riprende 1 vita.
 - **Ha le mani occupate**: non spara e non si muove finché non si rialza. Fa rumore, e una granata sul gruppo vi rovina tutti.

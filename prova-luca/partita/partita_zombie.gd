@@ -107,6 +107,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 
 
+## Cosa manca per aprirlo: se si e gia li e non si apre, si dice perche.
+func _come_si_fruga(c: Vector2i) -> String:
+	var u := _scelto(); var sopra := _z()._scaffale(c); var d := (u.cell - c).abs()
+	if _z()._is_occupied(c) and c != u.cell: return "C'è qualcuno sopra: prima deve spostarsi"
+	if maxi(d.x, d.y) > (0 if sopra else 1): return "Mettiti qui per frugare" if sopra else "Vai accanto per frugare"
+	if u.ap < 1: return "Non ha più azioni: al prossimo turno"
+	return "È in ginocchio col kit: prima si rialza" if _z().in_soccorso(u) else "C'è un muro in mezzo: si apre da un altro lato"
+
+
 ## Il posto dove frugare da qui: prima quello sotto il mouse, poi il primo.
 func _da_frugare() -> Vector2i:
 	if _z() == null or not _my_turn() or _scelto() == null: return BattagliaTattica.NESSUNA
@@ -596,7 +605,7 @@ func _refresh() -> void:
 	elif hover in _z().uscita: info.text = "USCITA: chi ci arriva è salvo"
 	elif _z().posti.has(hover):
 		var p: String = _z().posti[hover]
-		info.text = "%s: già frugato" % Bottino.nome(p) if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Bottino.nome(p), _indizio(p), "Mettiti qui per frugare" if _z()._scaffale(hover) else "Vai accanto per frugare"]
+		info.text = "%s: già frugato" % Bottino.nome(p) if _z().vuote_note[viewer].has(hover) else "%s: %s. %s" % [Bottino.nome(p), _indizio(p), _come_si_fruga(hover)]
 	elif _z().corpi.has(hover) and _z().corpi[hover].any(func(id: int) -> bool: return _visti.has(id)): info.text = "Cadavere: vai accanto per frugarlo"
 	elif _mine(hover) < 0: info.text += "   COLPI %d   BENDE %d" % [_z().carica(u), _z().bende.get(u.id, 0)]
 	for id: int in _noti: if _noti[id].cella == hover and not pieces[id].visible and pieces[id].hp > 0: info.text = info.text.replace(NAMES[battle.get_unit(id).role].to_upper(), _nome(battle.get_unit(id)).to_upper())

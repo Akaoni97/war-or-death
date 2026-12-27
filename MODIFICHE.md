@@ -23,6 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:05 - Menu e schermate piu fluidi senza perdita visiva (v0.155)
+- **Chi**: Nicholas + Warro (OpenBot)
+- **Cosa e cambiato**: nessuna differenza visiva. Sotto le schermate piene (mappa, avversario, scelta squadra, impostazioni, nomi, giocatori, stanza) il diorama 3D del menu si spegne e non si disegna piu dietro un'altra scena 3D. In piu, nel menu e nella radio, esposizione e luce d'ambiente vengono riscritte solo quando cambiano durante le dissolvenze, evitando di rigenerare la mappa dei riflessi del cielo a ogni fotogramma (circa 2 ms di GPU risparmiati nel menu).
+- **File/aree**: `prova-luca/interfaccia/menu.gd`, `prova-luca/interfaccia/menu_vivo.gd`, `prova-luca/interfaccia/radio_menu.gd`, nuova `prova-luca/tests/prova_fps_menu.gd`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd`.
+- **Test**: `prova_fps_menu.gd` (23/23 ok), `prova_menu.gd` OK, `prova_radio.gd` OK; profilo GPU verificato sul PC di Nicholas (in partita gia 60 FPS; nel menu `Setup Sky` scende da ~2,2 ms a ~0,21 ms a regime).
+- **Da provare**: passaggio fluido tra menu, scelta mappa, scelta squadra e impostazioni senza scatti o schermo nero.
+- **Note/rischi**: le misure FPS dipendono dal PC (Radeon integrata). `selezione_squadra.gd` era gia pulito e non e stato toccato.
+
+### 2026-12-27 21:30 - Sopravvivenza: i posti che non si aprivano (v0.154)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: scaffali e farmaci si frugavano solo standoci sopra. Al Presidio quei mobili riempiono la casella, quindi 9 posti su 52 (5 scaffali, 4 farmacie) non si aprivano mai. Adesso un mobile pieno si apre da accanto. Passandoci sopra col puntatore da vicino si legge cosa manca. Tolti tre oggetti che sembravano casse e non lo erano (uno al Presidio, due nelle stanze del Supermercato).
+- **File/aree**: `carte/battaglia_zombie.gd` (`mobili`), `carte/battaglia_bottino.gd`, `partita/partita_zombie.gd`, le due mappe, inglese; protocollo online 41.
+- **Test**: nuova `tests/prova_posti_zombie.gd`; tutte le 159 prove verdi; guardata la farmacia del Presidio.
+- **Note/rischi**: al Presidio si trova piu roba di prima, soprattutto cure. Non misurato quanto diventa piu facile. In Difendi o Muori (Avamposto) si apriva gia tutto.
+
 ### 2026-12-27 20:25 - Medico tattico, l'operatore che cura chi gli sta vicino (v0.153)
 - **Chi**: Luca (con Morpheus) + Claude. La nota OPERATORE-AURA e tolta dalla bacheca.
 - **PR/commit**: PR #195

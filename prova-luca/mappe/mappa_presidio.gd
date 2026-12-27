@@ -116,7 +116,7 @@ func _props() -> Array:
 	var out := _posa([
 		# A, la casa: cucina e dispensa; sul tetto acqua e sacchi
 		["p_cucina_m", [Vector2i(10, 3)], 0], ["p_libreria_m", [Vector2i(12, 3)], 0], ["p_tavolo_m", [Vector2i(10, 5)], 8], ["p_cassapanca_m", [Vector2i(13, 5)], 180], ["p_stufa_m", [Vector2i(8, 5)], 180],
-		["p_serbatoio_m", [Vector2i(8, 1)], 0], ["p_sacchi_m", [Vector2i(12, 1)], 0], ["p_munizioni_m", [Vector2i(13, 1)], 6],
+		["p_serbatoio_m", [Vector2i(8, 1)], 0], ["p_sacchi_m", [Vector2i(12, 1)], 0], ["p_sacchi_m", [Vector2i(13, 1)], 90],
 		# H, il campo
 		["p_cassa_m", [Vector2i(15, 1)], -6], ["p_tenda_m", [Vector2i(16, 4), Vector2i(17, 4), Vector2i(18, 4), Vector2i(16, 5), Vector2i(17, 5), Vector2i(18, 5)], 0], ["p_taniche_m", [Vector2i(19, 1)], 70], ["p_sacchi_m", [Vector2i(13, 7)], 0], ["p_sacchi_m", [Vector2i(8, 7)], 0], ["p_sacchi_m", [Vector2i(7, 7)], 0],
 		# E, l'officina
