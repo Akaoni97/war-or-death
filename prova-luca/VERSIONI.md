@@ -7,6 +7,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Copre tutto il filo** e una casella attorno: 5x3 quando è intero. Mentre lo piazzi vedi in rosso fin dove arriva.
 - **Prende anche i tuoi**, te compreso: dopo averlo teso, levati da lì.
 - **Claymore a 3 danni** invece di 2: il filo per il mucchio, lei per uno solo.
+- **Ascia a 3 danni** contro gli operatori, invece di 4. Contro i morti resta 5.
 - In tutte le modalità dove si trovano le carte. Richiesta di Luca, in prova.
 
 ## v0.155 - 27/12/2026 - Menu e schermate piu fluidi

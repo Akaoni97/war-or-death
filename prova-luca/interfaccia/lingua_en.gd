@@ -2728,7 +2728,7 @@ const EN := {
 	"Al posto del coltello ha l'ASCIA: fa più male e spacca i mobili di legno, ma sui nemici dopo un po' si rompe.": "Carries the AXE instead of the knife: hits harder and smashes wooden furniture, but breaks after a few hits on enemies.",
 	"Al posto del coltello ha il PIEDE DI PORCO: porte a chiave, barricate e vetri con un'azione sola. Non si rompe.": "Carries the CROWBAR instead of the knife: locked doors, barricades and glass in a single action. Never breaks.",
 	"Un'altra carica": "One more charge",
-	"danno 4. Regge 2 colpi. Spacca i mobili di legno, e contro il legno non si rovina": "4 damage. Takes 2 hits. Smashes wooden furniture, and wood doesn't wear it out",
+	"danno 3. Regge 2 colpi. Spacca i mobili di legno, e contro il legno non si rovina": "3 damage. Takes 2 hits. Smashes wooden furniture, and wood doesn't wear it out",
 	"danno 5: ne resta poco. Spacca i mobili di legno, e contro il legno non si rovina": "5 damage: not much of it left. Smashes wooden furniture, and wood doesn't wear it out",
 	"prepara un'altra carica di C4, da attaccare a un muro": "readies one more C4 charge to stick on a wall",
 	"Prepara un'altra carica di C4, da attaccare a un muro": "Readies one more C4 charge to stick on a wall",

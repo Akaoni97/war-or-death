@@ -23,9 +23,9 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-27 22:30 - Il filo a strappo esplode come una granata, Claymore a 3 danni (v0.156)
+### 2026-12-27 22:30 - Il filo a strappo esplode come una granata, Claymore e ascia a 3 danni (v0.156)
 - **Chi**: Luca + Claude
-- **Cosa e cambiato**: chi passa sul filo a strappo lo fa scoppiare. Stessa strada della granata (danni, spinta, ripari, barili, porte, vetri, rumore), ma su tutto il filo e una casella attorno: 5x3 se e intero. Prende anche gli amici. Prima faceva 1 danno a uno solo. La Claymore passa da 2 a 3 danni, sempre a uno solo.
+- **Cosa e cambiato**: chi passa sul filo a strappo lo fa scoppiare. Stessa strada della granata (danni, spinta, ripari, barili, porte, vetri, rumore), ma su tutto il filo e una casella attorno: 5x3 se e intero. Prende anche gli amici. Prima faceva 1 danno a uno solo. La Claymore passa da 2 a 3 danni, sempre a uno solo. L'ascia contro gli operatori passa da 4 a 3 (`carte/arsenale.gd`, `IN_PARTITA`); contro i morti resta 5.
 - **File/aree**: `carte/battaglia_tattica.gd` (`zona_filo`, `_salta_filo`), numeri in `carte/carte.gd`, schermata in `partita/partita_tattica.gd`, merito in `partita/cronaca.gd`; protocollo online 42; regole in `prova-luca/CARTE.md`.
 - **Computer**: lo tende solo se gli resta un'azione per togliersi, e non si ferma nella zona del proprio filo. Chi difende un posto fisso usa solo la Claymore.
 - **Test**: nuova `tests/prova_filo.gd`, scoppio provato anche sullo schermo, schermate guardate.

@@ -132,7 +132,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 |---|---|---|---|
 | Piede di porco | 3 | sempre | rompe il vetro e toglie le schegge in una volta; porte a chiave e barricate con 1 azione |
 | Mazza chiodata | 2 | 4 colpi | toglie un'azione al turno dopo |
-| Ascia | 4 | 2 colpi | |
+| Ascia | 3 (erano 4 fino alla v0.155) | 2 colpi | spacca i mobili di legno |
 
 - Di sorpresa +1, Ombra +1, col giubbotto 1 solo danno, come per il coltello.
 - **Pallini**: un colpo a segno col fucile a pompa toglie 1 anche a chi sta attaccato al bersaglio, **amici compresi**, se chi spara lo vede e non è al riparo. Si legge prima di sparare.
@@ -262,7 +262,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 | Comincia con | Chi | A cosa serve |
 |---|---|---|
-| Ascia | Pesante, Assalto | danno 4 (5 ai morti), spacca il legno. Si rompe dopo 2 colpi ai nemici, 6 ai morti: poi coltello |
+| Ascia | Pesante, Assalto | danno 3 (5 ai morti), spacca il legno. Si rompe dopo 2 colpi ai nemici, 6 ai morti: poi coltello |
 | Piede di porco | Guastatore, Esploratore | danno 3, non si rompe. Porta a chiave e barricata: 1 azione invece di 2. Vetro senza schegge |
 | Coltello | tutti gli altri | danno 2, l'Ombra 3 |
 

@@ -17,7 +17,7 @@ const ARMI := {
 const IN_PARTITA := {
 	Arma.PIEDE: {danno = 3, dura = 0, dice = "danno 3, non si rompe. Porte a chiave, barricate e vetri con un'azione sola"},
 	Arma.MAZZA: {danno = 2, dura = 4, dice = "danno 2 e lo stordisce: un'azione in meno al suo turno. Regge 4 colpi"},
-	Arma.ASCIA: {danno = 4, dura = 2, dice = "danno 4. Regge 2 colpi. Spacca i mobili di legno, e contro il legno non si rovina"}}
+	Arma.ASCIA: {danno = 3, dura = 2, dice = "danno 3. Regge 2 colpi. Spacca i mobili di legno, e contro il legno non si rovina"}}
 
 ## Il ferro del mestiere: chi ce l'ha comincia con quello al posto del coltello (Luca, 26/12/2026). Chi non e in lista ha il coltello. Nell'Estrazione no: li si entra senza niente.
 ## Attrezzo nuovo: una voce in Arma, ARMI e IN_PARTITA, e qui chi lo porta. Non deve uscire dalle casse? peso = 0. IN PROVA (SOSPESI.md 53)
