@@ -59,6 +59,24 @@ Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata,
 - Le immagini vere ci sono dalla v0.137 (`strumenti/carte_arte2.py`, stesse luci e materiali di `carte_arte.py`), anche per il Colpo speciale.
 - File: `carte/battaglia_potenziata.gd` (regole), `carte/potenziamenti.gd` (il computer), `carte/bottino.gd` (cosa c'è dove), `carte/icone_bottino.gd` e `carte/punti.gd` (simboli). Mappa zombie con un posto nuovo: una voce in `Bottino.GENERI`.
 
+## Passo vero (v0.147, idea di Luca e Morpheus, in prova)
+
+Vale per gli operatori in tutte le modalità, computer compreso. I conti stanno in `carte/andatura.gd`, i segni in `interfaccia/passo_vista.gd`. L'andatura si sceglie cliccando la casella, senza tasti in più.
+
+| Andatura | Dove arriva | Mira | Rumore | Fiato |
+|---|---|---|---|---|
+| Cauto (tondo verde) | metà passo, per eccesso | +10 | mai | non costa |
+| Normale | fino al passo pieno | 0 | come prima, secondo il ruolo | il secondo passo pieno del turno costa 1 |
+| Corsa (frecce arancio) | 2 caselle oltre, 1 se la strada ha una curva | -10 | sempre | costa 1 |
+
+- **Slancio**: di corsa si va dritto o con una curva sola, in piano. Con due curve, in salita o in discesa niente corsa. Il Pesante, chi ha un'arma pesante e chi porta il giubbotto prendono 1 casella di slancio in meno.
+- **Dopo una corsa**: niente guardia in quel turno, e +10 a chi gli spara fino al suo turno dopo.
+- **Fiato**: fresco; affannato (mira -5); sfiancato (mira -15, non corre, si sente a ogni passo che non sia cauto). Un turno fermo lo rimette fresco; un turno solo di mosse caute fa scendere di un gradino.
+- **Pesante**: a passo pieno o di corsa altri -10. Una casella in meno e arriva mirato.
+- **Scatto e Bibita**: chi usa le caselle che danno in più trema, altri -10.
+- **Negli zombie**: gamba ferita, non si corre; busto ferito o febbre, la fatica conta doppio.
+- La mira del passo resta fino alla mossa dopo o al turno dopo. I morti e il cane non hanno andatura.
+
 ## Punti strategici (v0.89, in prova)
 
 Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa ha i suoi, in proporzione al luogo.
