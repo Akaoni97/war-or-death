@@ -637,6 +637,13 @@ func _guarda_barricate() -> void:
 		for k in tav.barricate: if not sbarre_note[t].has(k) and tav.barricate[k].any(func(b: Array) -> bool: return _vede(t, b[0]) or _vede(t, b[1])): sbarre_note[t][k] = true
 
 
+## La barra dell'allarme ascolta? (BattagliaDeathmatch)
+func conta_rumore() -> bool: return true
+
+
+func _ora_dell_arma() -> bool: return current_team == _first_team and round_number == Carte.ARMA_ROUND
+
+
 ## Al centro, a distanza pari dalle due partenze.
 func _posa_arma() -> Array[Dictionary]:
 	var buone: Array = _posti.keys().filter(func(c: Vector2i) -> bool: return absi(_posti[c]) <= 1 and board.is_walkable(c) and not _is_occupied(c) and not trappole.has(c))
@@ -665,7 +672,7 @@ func _end_turn() -> Array[Dictionary]:
 	for id: int in ricordi[current_team].keys(): if ricordi[current_team][id].has("uscito"): ricordi[current_team].erase(id)
 	var ev := super()
 	if is_over: return ev
-	if current_team == _first_team and round_number == Carte.ARMA_ROUND: ev.append_array(_posa_arma())
+	if _ora_dell_arma(): ev.append_array(_posa_arma())
 	if soglia > 0 and allarme >= soglia: allarme = 0; ev.append_array(_rifornisci())
 	var morti := []
 	for u: UnitaCarte in living(current_team):

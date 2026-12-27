@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 20:00 - DeathMatch: poche casse e alla pari (v0.152)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: nel DeathMatch restano due casse normali in tutta la mappa, alla stessa distanza dalle due squadre e con dentro la stessa cosa. Dal round 4 cade solo la cassa speciale, una alla volta: ricarica la squadra, +2 colpi a ogni fucile, una carta forte. La prossima la chiama la barra dell'allarme. Via rifornimenti a tempo, infermerie, armerie, vestiari, cassette e nascondiglio. Al posto delle casse tolte ci sono scatoloni, sacchi, pallet e simili, che riparano uguale ma si rompono.
+- **File/aree**: nuovi `carte/casse_dm.gd` e `carte/battaglia_deathmatch.gd`; casse in `mappe/mappa*.gd`; `carte/punti.gd` (tabella vuota), `carte/cpu_carte.gd`, `partita/partita_{allarme,operatori,munizioni}.gd`, testi in italiano e inglese; protocollo online 39.
+- **Test**: tutte le 157 prove verdi (`prova_effetti` caduta una volta a macchina carica, poi verde cinque volte su cinque); nuova `tests/prova_bottino_dm.gd`; 352 partite fra computer; guardate le schermate di inizio partita e della cassa speciale nel Magazzino, e l'inizio in Favela.
+- **Da provare**: se due casse bastano, se la cassa verde vale la corsa, se il ritmo regge quando finiscono i colpi.
+- **Note/rischi**: numeri scelti da Claude in SOSPESI 62. Non provato online fra due PC veri. Incursione, Estrazione e zombie tengono le loro casse.
+
 ### 2026-12-27 19:45 - I morti: contatto, presa e morso (v0.151)
 - **Chi**: Claude, per Luca. Seconda e ultima parte di PASSO-VERO: la nota e tolta dalla bacheca.
 - **Cosa**: `carte/presa.gd` (numeri e conti), agganci in `battaglia_zombie`, `battaglia_orda`, `battaglia_razze`, `cpu_zombie`, `cpu_superstite`, `unita_zombie`, `partita_zombie`, `partita_superstiti`, HUD, manuale e inglese. Protocollo online 38.

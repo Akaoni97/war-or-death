@@ -27,7 +27,7 @@ func _init() -> void:
 	nome = "Ospedale"; stipiti = Color(0.40, 0.46, 0.45); dimensione = Vector2i(24, 16); lastra = 4; base = TERRA
 	partenze = [[Vector2i(3, 6), Vector2i(2, 9), Vector2i(1, 5), Vector2i(3, 10), Vector2i(1, 10), Vector2i(0, 6)], []]
 	for c: Vector2i in partenze[0]: partenze[1].append(_specchio(c))
-	for c in [Vector2i(5, 0), Vector2i(23, 0), Vector2i(16, 0), Vector2i(13, 0), Vector2i(7, 8)]: casse_carte.append_array([c, _specchio(c)])
+	casse_carte = [Vector2i(16, 0), _specchio(Vector2i(16, 0))]   # una per parte, a meta strada: CasseDM
 	pattuglia = [[Vector2i(7, 6), Vector2i(11, 6), Vector2i(16, 5), Vector2i(20, 8)], [Vector2i(16, 9), Vector2i(12, 9), Vector2i(7, 10), Vector2i(3, 7)]]
 	giri = [[[Vector2i(6, 3), Vector2i(8, 3), Vector2i(13, 3), Vector2i(17, 3)], [Vector2i(6, 9), Vector2i(10, 9), Vector2i(12, 7), Vector2i(16, 6)], [Vector2i(6, 12), Vector2i(8, 12), Vector2i(13, 12), Vector2i(17, 12)]], []]
 	for k in giri[0]: giri[1].append(k.map(_specchio))
@@ -84,7 +84,7 @@ func _layout() -> void:
 func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte. Se da una parte si rompe, si deve rompere anche dall'altra
 	var l := [
-		["p_cassa_armi_m", [Vector2i(5, 0)], 5, "p_cassa_armi_m", -6], ["p_cassa_armi_m", [Vector2i(23, 0)], -4, "p_cassa_armi_m", 6], ["p_cassa_armi_m", [Vector2i(16, 0)], 5, "p_cassa_armi_m", -6], ["p_cassa_armi_m", [Vector2i(13, 0)], -5, "p_cassa_armi_m", 4], ["p_cassa_armi_m", [Vector2i(7, 8)], 5, "p_cassa_armi_m", -6],
+		["p_scatoloni_m", [Vector2i(5, 0)], 5, "p_scatoloni_m", -6], ["p_sacchi_m", [Vector2i(23, 0)], -4, "p_sacchi_m", 6], ["p_cassa_armi_m", [Vector2i(16, 0)], 5, "p_cassa_armi_m", -6], ["p_scatoloni_m", [Vector2i(13, 0)], -5, "p_scatoloni_m", 4], ["p_sacchi_m", [Vector2i(7, 8)], 5, "p_sacchi_m", -6],
 		# corsia e farmacia
 		["p_letto_m", [Vector2i(0, 0), Vector2i(0, 1)], 0, "p_farmaci_m", 0], ["p_letto_m", [Vector2i(2, 0), Vector2i(2, 1)], 0, "p_farmaci_m", 0], ["p_letto_m", [Vector2i(4, 0), Vector2i(4, 1)], 0, "p_farmaci_m", 0],
 		["p_letto_giu_m", [Vector2i(2, 3), Vector2i(3, 3)], 0, "p_banco_farmacia_m", 0], ["p_armadio_m", [Vector2i(0, 3)], 90, "p_armadio_m", -90],

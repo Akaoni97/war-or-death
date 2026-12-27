@@ -132,6 +132,12 @@ func _largo(c: Vector2i) -> bool:
 	return lati.all(func(n: Vector2i) -> bool: return n in giro)
 
 
+## Quelle che il computer va a prendere anche da lontano.
+func contese() -> Array: return rifornimenti.keys()
+## Nel DeathMatch non arrivano piu (BattagliaDeathmatch).
+func _rifornisci_a_tempo() -> Array[Dictionary]: return _rifornisci()
+
+
 ## Due casse lontane tra loro e, sommate, alla pari per le due squadre.
 func _rifornisci() -> Array[Dictionary]:
 	var liberi: Array = _posti.keys().filter(func(c: Vector2i) -> bool: return _non_chiude(c) and not units.any(func(u: UnitaCarte) -> bool: return u.cell == c and (u.is_alive() or u.a_terra > 0)))
@@ -372,7 +378,7 @@ func _end_turn() -> Array[Dictionary]:
 	current_team = 1 - current_team; _start_team_turn()
 	var ev: Array[Dictionary] = [{type = "turn", team = current_team, round = round_number, seen_by = [0, 1]}]
 	ev.append_array(_refresh_sight())
-	if current_team == _first_team and (round_number - 1) % Carte.RIFORNIMENTO_OGNI == 0: ev.append_array(_rifornisci())
+	if current_team == _first_team and (round_number - 1) % Carte.RIFORNIMENTO_OGNI == 0: ev.append_array(_rifornisci_a_tempo())
 	return ev
 
 

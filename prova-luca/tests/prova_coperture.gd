@@ -19,7 +19,7 @@ func _run() -> void:
 	await _schermo(); m.free(); print("ERRORI %d" % bad); quit(bad)
 func _regole() -> void:
 	var nomi := {}; for c in m.board.rompibili: nomi[m.board.rompibili[c].nome] = true
-	ok("si rompono: %s" % [nomi.keys()], nomi.size() == 8 and not nomi.has("p_jersey_m") and not nomi.has("p_militare_m") and not nomi.has(CassaArmi.NOME))
+	ok("si rompono: %s" % [nomi.keys()], nomi.size() == 9 and not nomi.has("p_jersey_m") and not nomi.has("p_militare_m") and not nomi.has(CassaArmi.NOME))
 	var c := Vector2i(10, 7); var b := campo({1: Vector2i(10, 5), 6: Vector2i(10, 8)}); var a := b.units[1]; var n := b.units[6]
 	ok("dietro la cassa: 1 danno", b.preview_shot(a, n).get("damage") == 1)
 	var danni := []; var giu := []
@@ -40,7 +40,7 @@ func _regole() -> void:
 	# scaffale: due caselle, un oggetto solo
 	b = campo({}); var o := b.board.rompibili[Vector2i(13, 5)]; ok("lo scaffale e uno solo", o == b.board.rompibili[Vector2i(14, 5)]); o.colpi = 2; ok("e cede tutto insieme", b._cede(o, Vector2i(13, 8), true).celle.size() == 2 and b.board.is_walkable(Vector2i(13, 5)) and b.board.is_walkable(Vector2i(14, 5)))
 	# esplosioni
-	b = campo({}); var ev3 := b._esplode(Vector2i(13, 11)); ok("la granata: il bancale giu, le due casse armi e il muro no", di(ev3, "cover").size() == 1 and b.board.is_walkable(Vector2i(13, 12)) and b.board.is_crate(Vector2i(14, 12)) and b.board.is_crate(Vector2i(12, 12)) and b.board.rompibili.has(Vector2i(13, 9)))
+	b = campo({}); var ev3 := b._esplode(Vector2i(13, 11)); ok("la granata: il bancale e gli scatoloni giu, la cassa armi e il muro no", di(ev3, "cover").size() == 2 and b.board.is_walkable(Vector2i(13, 12)) and b.board.is_walkable(Vector2i(14, 12)) and b.board.is_crate(Vector2i(12, 12)) and b.board.rompibili.has(Vector2i(13, 9)))
 	b = campo({}); b._scoppia(Vector2i(7, 5), ev3); ok("il barile butta giu lo scaffale accanto, non la cassa armi", b.board.is_walkable(Vector2i(8, 4)) and b.board.is_crate(Vector2i(9, 4)))
 	for e in ev3: if e.type == "cover": ok("lo sanno tutti", e.seen_by == [0, 1]); break
 func _computer() -> void:

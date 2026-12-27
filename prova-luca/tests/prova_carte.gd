@@ -66,10 +66,17 @@ func _casse() -> void:
 	ok("la seconda volta e vuota", b.apply({type = "search", unit = 1, to = c}).is_empty() and b.vuote_note[0].has(c)); ok("il nemico non lo sa finche non la vede", not b.vuote_note[1].has(c))
 	a.cell = Vector2i(12, 11); a.mano = [0, 0, 0] as Array[int]; a.caricatore = Munizioni.MASSIMO; ok("mano e colpi pieni: non si cerca", b.apply({type = "search", unit = 1, to = Vector2i(12, 12)}).is_empty())
 
+## Le regole senza il bottino contato del DeathMatch (BattagliaDeathmatch): li i rifornimenti a tempo ci sono ancora.
+func _di_base(sd: int) -> BattagliaCarte:
+	var us: Array[Unit] = []
+	for id in Battle.IN_SQUADRA * 2: us.append(UnitaCarte.new(id, Battle.lato(id), Battle.SQUAD[Battle.posto(id)], P.START[Battle.lato(id)][Battle.posto(id)]))
+	Vista.schiera(us); return BattagliaVetri.new(TavolaCarte.da(m.board), us, sd)
+
 func _rifornimenti() -> void:
+	var dm: BattagliaCarte = P.crea(TavolaCarte.da(m.board), 3); passa(dm, 22); ok("nel DeathMatch non arrivano piu", dm.rifornimenti.is_empty() and dm.round_number == 12)
 	var luoghi := {}
 	for sd in 60:
-		var b: BattagliaCarte = P.crea(TavolaCarte.da(m.board), sd); passa(b, 9); if not b.rifornimenti.is_empty(): ok("niente rifornimenti prima del round 6", false)
+		var b := _di_base(sd); passa(b, 9); if not b.rifornimenti.is_empty(): ok("niente rifornimenti prima del round 6", false)
 		var ev := b.apply({type = "end_turn"}); var c: Array = b.rifornimenti.keys(); var via := [[], []]
 		for u in b.units: via[u.team].append(u.cell)
 		if not (b.round_number == 6 and c.size() == 2 and ev.any(func(e): return e.type == "supply" and e.seen_by == [0, 1])): ok("2 casse al round 6 (seme %d)" % sd, false); continue
@@ -101,7 +108,7 @@ func _medico() -> void:
 	b.units[2].cell = Vector2i(3, 10); ok("il medico non ci cammina sopra", not b.reachable(med).has(a.cell)); med.hp = 0; b._cade(med); ok("morto il medico non si salva piu nessuno", b.a_terra(0).is_empty())
 
 func _partite() -> void:
-	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {rifornimenti = 0, search = 0, dart = 0, revive = 0, guard = 0, suppress = 0, barrel = 0, disarm = 0, force = 0, bandage = 0, loot = 0}
+	var wins := {-1: 0, 0: 0, 1: 0}; var rounds: Array[int] = []; var usate := {}; var lenta := 0; var extra := {speciali = 0, search = 0, dart = 0, revive = 0, guard = 0, suppress = 0, barrel = 0, disarm = 0, force = 0, bandage = 0, loot = 0}
 	for id in Carte.ELENCO: usate[Carte.ELENCO[id].nome] = 0
 	for g in 40:
 		var b: BattagliaPotenziata = P.crea(TavolaCarte.da(m.board), g); var ai := [P.crea_cpu(0), P.crea_cpu(1)]; var n := 0; var aperti := 0
@@ -110,8 +117,9 @@ func _partite() -> void:
 			n += 1; var t0 := Time.get_ticks_usec(); var a: Dictionary = ai[b.current_team].choose(b); lenta = maxi(lenta, Time.get_ticks_usec() - t0)
 			if a.type == "card": usate[Carte.ELENCO[b.units[a.unit].mano[a.card]].nome] += 1
 			if extra.has(a.type): extra[a.type] += 1
-			if a.type == "search" and b.rifornimenti.has(a.to): extra.rifornimenti += 1; aperti += int(b.units[a.unit].mano.size() < Carte.MANO_MASSIMA)   # a mano piena si prendono solo i colpi (Munizioni)
-			if b.apply(a).is_empty(): ok("azione CPU valida %s" % a, false); break
+			if a.type == "ricarica": extra.speciali += 1
+			var ev := b.apply(a); if ev.is_empty(): ok("azione CPU valida %s" % a, false); break
+			if a.type in ["search", "ricarica"]: aperti += ev.filter(func(e: Dictionary) -> bool: return e.type == "drew" and not e.get("mangiata", false)).size()   # le carte di queste casse sono in piu, non vengono dai mazzi (CasseDM)
 			var a_terra := 0
 			for z: Array in b.zaini.values(): a_terra += z.size()
 			if b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra != inizio + aperti: ok("nessuna carta persa: partita %d, mossa %d, %s, da %d a %d" % [g, n, a, inizio + aperti, b.in_mano(0) + b.in_mano(1) + b.mazzi[0].size() + b.mazzi[1].size() + b.scarti[0].size() + b.scarti[1].size() + a_terra], false); break

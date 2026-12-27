@@ -126,7 +126,7 @@ func _arma() -> void:
 	for mappa: Array in [[m.board, P.START, Carte.CASSE]]:
 		var luoghi := {}
 		for sd in 40:
-			var b: BattagliaTattica = P.crea(TavolaCarte.da(mappa[0]), sd, mappa[1], mappa[2]); passa(b, 3)
+			var b: BattagliaTattica = P.crea(TavolaCarte.da(mappa[0]), sd, mappa[1], mappa[2]); passa(b, 4)
 			if b.arma_cella != BattagliaTattica.NESSUNA: ok("non prima del round 3", false)
 			var ev := passa(b); if di(ev, "weapon").size() != 1 or di(ev, "weapon")[0].seen_by != [0, 1] or not b.board.is_walkable(b.arma_cella): ok("arma al round 3 (seme %d)" % sd, false)
 			luoghi[b.arma_cella] = true

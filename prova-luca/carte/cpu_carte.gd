@@ -2,6 +2,10 @@ class_name CpuCarte
 extends Cpu
 ## La CPU attuale che, quando conviene, gioca una carta. Guarda solo le carte dei suoi e non sa chi ha il giubbotto.
 
+## Passi, al massimo, per andare a prendere una cassa contesa: di piu e si fa sparare per una carta. Nelle mappe a piani la strada porta anche in alto, e allora ne vale la pena.
+const LONTANO_CASSA := 5
+const LONTANO_PIANI := 10
+
 func choose(battle: Battle) -> Dictionary:
 	if not battle.is_over and battle.current_team == team:
 		var b := battle as BattagliaCarte
@@ -41,17 +45,17 @@ func _casse(b: BattagliaCarte) -> Dictionary:
 	var m := CpuMunizioni.cerca(self, b); return m if not m.is_empty() else _rifornimento(b)
 
 
-## Il piu vicino va a prendere il rifornimento, se non e troppo lontano.
+## Il piu vicino va a prendere il rifornimento (o la cassa contesa, nel DeathMatch), se non e troppo lontano.
 func _rifornimento(b: BattagliaCarte) -> Dictionary:
-	for c in b.rifornimenti:
+	var chi: UnitaCarte = null; var passi := {}; var lontano := LONTANO_CASSA if b.board.quote.is_empty() else LONTANO_PIANI
+	for c: Vector2i in b.contese():
 		if b.vuote_note[team].has(c): continue
-		var meta: Array[Vector2i] = [c]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null
-		for u: UnitaCarte in b.living(team): if (u.mano.size() < Carte.MANO_MASSIMA or CpuMunizioni.serve(b, u)) and passi.get(u.cell, 99) <= 10 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
-		if chi == null or chi.ap < 1: continue
-		var dove := chi.cell
-		for v: Vector2i in b.vie_calme(chi): if passi.get(v, 99) < passi[dove]: dove = v
-		if dove != chi.cell: return {type = "move", unit = chi.id, to = dove}
-	return {}
+		var meta: Array[Vector2i] = [c]; var p := Cpu.distances(b.board, meta)
+		for u: UnitaCarte in b.living(team): if not u is UnitaCane and (u.mano.size() < Carte.MANO_MASSIMA or CpuMunizioni.serve(b, u)) and p.get(u.cell, 99) <= lontano and (chi == null or p[u.cell] < passi[chi.cell]): chi = u; passi = p
+	if chi == null or chi.ap < 1: return {}
+	var dove := chi.cell
+	for v: Vector2i in b.vie_calme(chi): if passi.get(v, 99) < passi[dove]: dove = v
+	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}
 
 
 ## Il giubbotto avversario e segreto anche per il computer.

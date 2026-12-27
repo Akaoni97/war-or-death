@@ -1,7 +1,8 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_punti.gd
-## I punti strategici: ci sono in ogni mappa, alla pari per le due squadre, danno quello che dicono, e senza di loro si gioca come prima.
+## I punti strategici: nel DeathMatch di adesso non ce ne sono; una mappa che li ha da quello che dicono, e senza di loro si gioca come prima.
 const P := preload("res://partita/partita_carte.gd")
+const Finti := preload("res://tests/punti_finti.gd")
 const M := [Unit.Role.ASSAULT, Unit.Role.MEDIC, Unit.Role.HEAVY, Unit.Role.SNIPER, Unit.Role.ENGINEER]
 const CASSA := Vector2i(6, 5)
 const FERMO := Vector2i(5, 5)
@@ -41,33 +42,10 @@ func _init() -> void: await process_frame; _mappe(); _casse_(); _bende(); _nasco
 
 
 func _mappe() -> void:
-	for m in mappe():
-		m.build_rules(); var p := Punti.di(m); ok("%s ha i suoi punti" % m.nome, not p.is_empty())
-		if p.is_empty(): m.free(); continue
-		var b := P.crea(TavolaCarte.da(m.board), 3, m.partenze, casse(m), [Battle.SQUAD, Battle.SQUAD], p) as BattagliaPunti; var tav := b.board as TavolaCarte; var passi := []
-		for t in 2:
-			var via: Array[Vector2i] = []; for u in b.units: if u.team == t: via.append(u.cell)
-			passi.append(Cpu.distances(b.board, via))
-		var arriva := func(c: Vector2i, t: int) -> int:
-			var n := 99
-			for x in range(-1, 2): for y in range(-1, 2):
-				var v := c + Vector2i(x, y); if v != c and passi[t].has(v) and not tav.is_crate(v) and tav.muri_liberi(v, c): n = mini(n, passi[t][v])
-			return n
-		var generi := {}; for c in p.casse: generi[p.casse[c]] = generi.get(p.casse[c], 0) + 1
-		ok("%s: infermeria, armeria e vestiario, una per parte almeno, e restano casse miste %s" % [m.nome, generi], [Punti.INFERMERIA, Punti.ARMERIA, Punti.VESTIARIO].all(func(g: String) -> bool: return generi.get(g, 0) >= 2 and generi[g] % 2 == 0) and p.casse.size() < casse(m).size() and p.casse.keys().all(func(c: Vector2i) -> bool: return c in casse(m)))
-		var fuori: Array = p.bende.duplicate(); for n in p.nascosti: fuori.append_array(n)
-		ok("%s: cassette e nascondigli su un mobile vero, uno diverso ciascuno, non su una cassa" % m.nome, fuori.all(func(c: Vector2i) -> bool: return tav.is_crate(c) and c not in casse(m) and fuori.count(c) == 1))
-		ok("%s: ci si arriva da tutte e due le parti" % m.nome, (fuori + p.casse.keys()).all(func(c: Vector2i) -> bool: return arriva.call(c, 0) < 99 and arriva.call(c, 1) < 99))
-		ok("%s: due nascondigli possibili, con la loro frase" % m.nome, p.nascosti.size() >= 2 and p.nascosti.all(func(n: Array) -> bool: return n.size() == 2 and p.motivi.get(n[0], "") != "" and p.motivi.get(n[1], "") != ""))
-		# alla pari: i passi per arrivare al punto piu comodo di ogni genere
-		var gruppi := {}; for c in p.casse: gruppi[p.casse[c]] = gruppi.get(p.casse[c], []) + [c]
-		gruppi[Punti.BENDE] = p.bende; for i in p.nascosti.size(): gruppi["nascosto %d" % i] = p.nascosti[i]
-		for g: String in gruppi:
-			var d := range(2).map(func(t: int) -> int: return gruppi[g].map(func(c: Vector2i) -> int: return arriva.call(c, t)).min())
-			ok("%s, %s: %d passi il blu, %d il rosso" % [m.nome, g, d[0], d[1]], absi(d[0] - d[1]) <= 4)
-		m.free()
-	var o := Punti.di(MappaOspedale.new()); var t := Punti.di(MappaTrincee.new()); var s := Punti.di(MappaSupermercato.new())
-	ok("in proporzione: l'ospedale ha piu cure, le trincee piu armi", o.casse.values().count(Punti.INFERMERIA) > s.casse.values().count(Punti.INFERMERIA) and o.bende.size() > s.bende.size() and t.casse.values().count(Punti.ARMERIA) > s.casse.values().count(Punti.ARMERIA))
+	for m in mappe(): ok("%s: niente punti, il bottino e quello di CasseDM" % m.nome, Punti.di(m).is_empty()); m.free()
+	Punti.DOVE = Finti.UFFICI; var u := Finti.Pieni.new(); u.build_rules(); var p := Punti.di(u)
+	ok("una mappa che li ha: tre generi, due casse ciascuno, e i nascondigli a coppie con la loro frase", p.casse.size() == 6 and p.bende.size() == 2 and p.nascosti.size() == 2 and p.nascosti.all(func(n: Array) -> bool: return n.size() == 2 and p.motivi[n[0]] != "" and p.motivi[n[1]] != ""))
+	ok("le altre casse restano miste", u.casse_carte.size() == 10 and p.casse.keys().all(func(c: Vector2i) -> bool: return c in u.casse_carte)); u.free()
 
 
 func _casse_() -> void:
@@ -104,7 +82,7 @@ func _nascosto() -> void:
 	b = campo(Punti.NASCOSTO); un(b, 0).pistola = Punti.ORO; ok("a chi ne ha gia una d'oro non serve", b.casse_vicine(un(b, 0)).is_empty())
 	b = campo(Punti.NASCOSTO, 7, [] as Array[String]); ok("c'e anche per chi non ha sbloccato niente", uno(cerca(b), "arma_trovata").get("quale") == Punti.ORO)
 	ok("la pistola d'oro non si sceglie, non si sblocca, non sta nelle altre casse", Armeria.nascosta(Punti.ORO) and Armeria.ARMI.keys()[-1] == Punti.ORO and Libreria.NOMI.keys().all(func(r: int) -> bool: return Punti.ORO not in Armeria.di(r)) and Punti.ORO not in tutte() and not Ondate.DA_ORDA.has(Punti.ORO))
-	var m := MappaUffici.new(); m.build_rules(); var usciti := {}
+	var m := Finti.Pieni.new(); m.build_rules(); var usciti := {}
 	for sd in 30:
 		var q := P.crea(TavolaCarte.da(m.board), sd, m.partenze, casse(m), [Battle.SQUAD, Battle.SQUAD], Punti.di(m)) as BattagliaPunti; var dove := q.sparsi.keys().filter(func(c: Vector2i) -> bool: return q.sparsi[c] == Punti.NASCOSTO); usciti[str(dove)] = dove.size()
 	ok("il posto cambia da una partita all'altra, uno per parte %s" % [usciti], usciti.size() == 2 and usciti.values().all(func(n: int) -> bool: return n == 2)); m.free()
@@ -140,21 +118,20 @@ func _computer() -> void:
 		b.apply(a); fatto = fatto or a.type == "search"
 		if u.ap < 1: u.ap = 2
 	ok("ferito: ci va e si cura", fatto and u.hp == u.max_hp - 1)
-	# partite intere: finiscono tutte, e i punti si usano. Al vestiario il computer passa in una partita su quindici: si gioca finche li ha usati tutti e tre, al massimo dieci giri di mappe.
-	var usati := {}; var n := 0; var giocate := 0; var sale := mappe(); var servono := [Punti.INFERMERIA, Punti.ARMERIA, Punti.VESTIARIO]
-	for m in sale: m.build_rules()
-	for g in 10:
-		if g >= 2 and servono.all(func(x: String) -> bool: return usati.get(x, 0) > 0): break
-		for m in sale:
-			seed(g); var q := P.crea(TavolaCarte.da(m.board), 500 + g, m.partenze, casse(m), [Battle.SQUAD, Battle.SQUAD], Punti.di(m)) as BattagliaPunti; q.trovabili = tutte(); Inizio.applica(q, m.nome, g % 2)
-			var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0
-			while not q.is_over and k < 3000:
-				var a: Dictionary = ai[q.current_team].choose(q); k += 1
-				if a.type == "search": usati[q.genere(a.to)] = usati.get(q.genere(a.to), 0) + 1
-				if q.apply(a).is_empty() and a.type != "end_turn": ok("%s: mossa rifiutata %s" % [m.nome, a], false); break
-			n += int(q.is_over); giocate += 1
-	for m in sale: m.free()
-	ok("%d partite del computer finiscono, aperti %s" % [giocate, usati], n == giocate and giocate >= 12 and servono.all(func(x: String) -> bool: return usati.get(x, 0) > 0))
+	# partite intere: finiscono tutte, e i punti si usano
+	var usati := {}; var n := 0; var giocate := 0; var servono := [Punti.INFERMERIA, Punti.ARMERIA, Punti.VESTIARIO]; var m := Finti.Pieni.new(); m.build_rules()
+	for g in 60:
+		if g >= 8 and servono.all(func(x: String) -> bool: return usati.get(x, 0) > 0): break
+		var p := Punti.di(m); for c in p.casse: p.casse[c] = servono[(servono.find(p.casse[c]) + g) % 3]   # i tre generi a turno nei posti comodi
+		seed(g); var q := P.crea(TavolaCarte.da(m.board), 500 + g, m.partenze, casse(m), [Battle.SQUAD, Battle.SQUAD], p) as BattagliaPunti; q.trovabili = tutte(); Inizio.applica(q, m.nome, g % 2)
+		var ai := [P.crea_cpu(0, m.pattuglia), P.crea_cpu(1, m.pattuglia)]; var k := 0
+		while not q.is_over and k < 3000:
+			var a: Dictionary = ai[q.current_team].choose(q); k += 1
+			if a.type == "search": usati[q.genere(a.to)] = usati.get(q.genere(a.to), 0) + 1
+			if q.apply(a).is_empty() and a.type != "end_turn": ok("%s: mossa rifiutata %s" % [m.nome, a], false); break
+		n += int(q.is_over); giocate += 1
+	m.free()
+	ok("%d partite del computer finiscono, aperti %s" % [giocate, usati], n == giocate and giocate >= 8 and servono.all(func(x: String) -> bool: return usati.get(x, 0) > 0))
 
 
 ## Nella sopravvivenza zombie: armeria, vestiario e scrivania del capo sono sempre li.

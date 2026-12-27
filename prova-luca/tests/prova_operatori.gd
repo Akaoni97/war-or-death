@@ -111,14 +111,15 @@ func _carta() -> void:
 func _cassa() -> void:
 	var m := Mappa.new(); m.build_rules(); var b := P.crea(TavolaCarte.da(m.board), 5, m.partenze, m.casse_carte if not m.casse_carte.is_empty() else Carte.CASSE, [CON, CON]) as BattagliaOperatori; m.free(); var ev: Array[Dictionary] = []
 	while uno(ev, "cassa_speciale").is_empty() and b.round_number < 9: ev = passa(b)
-	ok("arriva al round %d, alla pari" % Lanciagranate.CASSA_ROUND, b.round_number == Lanciagranate.CASSA_ROUND and b.speciale != b.NESSUNA and absi(b._posti[b.speciale]) <= 1)
+	ok("arriva al round %d, alla pari" % CasseDM.ROUND, b.round_number == CasseDM.ROUND and b.speciale != b.NESSUNA and absi(b._posti[b.speciale]) <= 1)
+	if b.current_team == 1: passa(b)   # cade nel turno di chi va secondo
 	var u := un(b, 3); u.ap = 2
 	for d: Vector2i in [DX, SX, Vector2i.UP, Vector2i.DOWN]:
 		if b.board.is_walkable(b.speciale + d) and b._accanto(b.speciale + d, b.speciale): u.cell = b.speciale + d
 	un(b, 2).dardi = 0; b.perse[0] = true; b.cane_dal[0] = 99; var dove := b.speciale
 	ev = b.apply({type = "ricarica", unit = 3, to = dove}); var x := b.speciale
-	ok("chi la apre ricarica tutti", uno(ev, "ricarica").get("chi", []).size() == 4 and Array(un(b, G).colpi) == [2, 2, 1] and un(b, 2).dardi == Scorte.DARDI_CASSA and not b.perse[0] and b.cane_dal[0] == b.round_number)
-	ok("vuota, e un'altra dopo %d round" % Lanciagranate.CASSA_OGNI, x == b.NESSUNA and dove in b.speciali_vuote and b.speciale_round == b.round_number + Lanciagranate.CASSA_OGNI and Array(un(b, 6).colpi) == [1, 1, 1])
+	ok("chi la apre ricarica tutti", uno(ev, "ricarica").get("chi", []).filter(func(q: Array) -> bool: return not q[1].ends_with(" COLPI")).size() == 4 and Array(un(b, G).colpi) == [2, 2, 1] and un(b, 2).dardi == Scorte.DARDI_CASSA and not b.perse[0] and b.cane_dal[0] == b.round_number)
+	ok("vuota, e agli altri niente", x == b.NESSUNA and dove in b.speciali_vuote and Array(un(b, 6).colpi) == [1, 1, 1])   # quando arriva la prossima: prova_bottino_dm.gd
 
 func via(b: Battle) -> Array[Dictionary]: return b.apply({type = "sparisce", unit = 0})
 func ordine(b: Battle, a: int, chi := 1) -> Array[Dictionary]: return b.apply({type = "ordine", unit = chi, target = a})

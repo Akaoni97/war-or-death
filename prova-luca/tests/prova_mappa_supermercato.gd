@@ -19,7 +19,7 @@ func _pianta(m: MappaSupermercato) -> void:
 	ok("grande come il Magazzino", b.size == Mappa.SIZE)
 	ok("sei partenze a testa, libere e specchiate", range(2).all(func(t: int) -> bool: return m.partenze[t].size() == 6 and m.partenze[t].all(func(c: Vector2i) -> bool: return b.is_walkable(c) and m._specchio(c) in m.partenze[1 - t])))
 	ok("alla partenza nessuno in vista", m.partenze[0].all(func(a: Vector2i) -> bool: return m.partenze[1].all(func(c: Vector2i) -> bool: return not b.has_line_of_sight(a, c))))
-	ok("10 casse di carte vere, raggiungibili, specchiate", m.casse_carte.size() == 10 and m.casse_carte.all(func(c: Vector2i) -> bool: return b.is_crate(c) and m._specchio(c) in m.casse_carte and Board.DIRS.any(func(d: Vector2i) -> bool: return b.is_walkable(c + d) and not b.has_wall(c, c + d))))
+	ok("2 casse di carte vere, una per parte, raggiungibili, specchiate", m.casse_carte.size() == 2 and m.casse_carte.all(func(c: Vector2i) -> bool: return b.is_crate(c) and m._specchio(c) in m.casse_carte and Board.DIRS.any(func(d: Vector2i) -> bool: return b.is_walkable(c + d) and not b.has_wall(c, c + d))))
 	var passi := Cpu.distances(b, [m.partenze[0][0]] as Array[Vector2i]); var fuori := 0; var sim := true; var rompe := true
 	for y in b.size.y: for x in b.size.x:
 		var c := Vector2i(x, y); var s := m._specchio(c); fuori += int(b.is_walkable(c) and not passi.has(c)); sim = sim and b.is_crate(c) == b.is_crate(s) and b.barili.has(c) == b.barili.has(s); rompe = rompe and b.rompibili.has(c) == b.rompibili.has(s)

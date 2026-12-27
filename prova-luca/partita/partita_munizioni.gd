@@ -21,7 +21,9 @@ func _indosso(u: UnitaCarte) -> String: return _mu().addosso(u) if _mu() != null
 func _applica(a: Dictionary) -> Array[Dictionary]:
 	_fermi.clear(); if _mu() != null: for u: UnitaCarte in _mu().units: if not u is UnitaCane: _fermi[u.id] = _stato(u)
 	var ev := super(a); _solo_colpi = false
-	for e in ev: if e.type in SUOI: _indietro[e.unit] = true
+	for e in ev:
+		if e.type in SUOI: _indietro[e.unit] = true
+		elif e.type == "ricarica": for q: Array in e.chi: _indietro[q[0]] = true
 	if a.get("type") == "search" and not _con_carta and ev.any(func(e: Dictionary) -> bool: return e.type == "colpi"): _solo_colpi = true; _con_carta = true   # non era vuota
 	return ev
 
@@ -43,6 +45,16 @@ func _play(events: Array[Dictionary]) -> void:
 		_indietro.erase(e.unit); _allinea(); _refresh()
 	if not resto.is_empty() or events.is_empty(): await super(resto)
 	elif g == game: _versi(); _fog(); _ricorda()
+
+
+## La cassa speciale da colpi a tutti: chi era a secco riprende il fucile.
+func _si_ricarica(e: Dictionary, d: Vector3) -> void:
+	var g := game; await super(e, d)
+	if g != game: return
+	for q: Array in e.chi:
+		var p := pieces[q[0]]; var u := battle.get_unit(q[0]) as UnitaCarte; _indietro.erase(u.id)
+		if p.visible and u.is_alive() and not u is UnitaCane and p.arma.nome != u.arma_nome(): p.scambia(u.arma_nome(), _indosso(u))
+	_allinea(); _refresh()
 
 
 func _trova_colpi(e: Dictionary) -> void:

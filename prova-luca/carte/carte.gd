@@ -8,7 +8,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.151"
+const VERSIONE := "v0.152"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -27,14 +27,11 @@ const KIT_VITA := 2
 const DRONE_RAGGIO := 2       # 2 = area 5x5
 const GIUBBOTTO_ROUND := 6
 
-## Casse da cercare: oggetti gia presenti sulla mappa. Una carta ciascuna, una volta sola.
-## Scelte a distanze simili: 7-10 passi dalla propria partenza, due in mezzo.
-const CASSE: Array[Vector2i] = [
-	Vector2i(9, 1), Vector2i(9, 4), Vector2i(9, 12), Vector2i(8, 15),
-	Vector2i(12, 9), Vector2i(12, 12),
-	Vector2i(16, 8), Vector2i(12, 17), Vector2i(14, 3), Vector2i(14, 12)]
+## Casse da cercare: oggetti gia presenti sulla mappa. Una volta sola. Due in tutto, una per squadra, alla stessa distanza dalle due partenze (Luca, 27/12/2026; cosa c'e dentro: CasseDM).
+## Queste sono quelle del Magazzino: 9 passi il blu e 11 il rosso, l'altra 12 e 10.
+const CASSE: Array[Vector2i] = [Vector2i(12, 9), Vector2i(12, 12)]
 
-## Rifornimenti: casse nuove che arrivano durante la partita, solo equipaggiamento forte.
+## Rifornimenti: casse nuove che arrivano durante la partita, solo equipaggiamento forte. Dal 27/12/2026 nel DeathMatch non arrivano piu: al loro posto la cassa speciale (CasseDM).
 const RIFORNIMENTO_OGNI := 5      # round; ogni volta 2 casse
 const RIFORNIMENTO_SCARTO := 3    # differenza massima di passi dalle due partenze
 const RIFORNIMENTO_LONTANE := 5   # caselle tra una cassa e l'altra

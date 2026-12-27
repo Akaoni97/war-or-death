@@ -26,7 +26,7 @@ func _init() -> void:
 	nome = "Favela"; stipiti = Color(0.30, 0.20, 0.12); dimensione = Vector2i(24, 16); lastra = 4
 	partenze = [[Vector2i(1, 7), Vector2i(2, 5), Vector2i(2, 9), Vector2i(1, 5), Vector2i(1, 9), Vector2i(2, 7)], []]
 	for c: Vector2i in partenze[0]: partenze[1].append(_specchio(c))
-	for c in [Vector2i(4, 6), Vector2i(5, 1), Vector2i(12, 3), Vector2i(17, 1), Vector2i(9, 4)]: casse_carte.append_array([c, _specchio(c)])
+	casse_carte = [Vector2i(12, 3), _specchio(Vector2i(12, 3))]   # una per parte, a meta strada: CasseDM
 	pattuglia = [[Vector2i(8, 5), Vector2i(12, 5), Vector2i(17, 10), Vector2i(21, 8)], [Vector2i(15, 10), Vector2i(11, 10), Vector2i(6, 5), Vector2i(2, 7)]]
 	# per i tetti a nord, o per la strada a sud
 	giri = [[[Vector2i(4, 2), Vector2i(9, 2), Vector2i(13, 3), Vector2i(16, 4)], [Vector2i(6, 11), Vector2i(10, 10), Vector2i(12, 9), Vector2i(15, 11)]], []]
@@ -59,7 +59,7 @@ func _layout() -> void:
 func _props() -> Array:
 	# modello, caselle, rotazione, modello e rotazione dall'altra parte. Se da una parte si rompe, si deve rompere anche dall'altra
 	var l := [
-		["p_cassa_armi_m", [Vector2i(4, 6)], 5, "p_cassa_armi_m", -6], ["p_cassa_armi_m", [Vector2i(5, 1)], -4, "p_cassa_armi_m", 7], ["p_cassa_armi_m", [Vector2i(12, 3)], 8, "p_cassa_armi_m", -5], ["p_cassa_armi_m", [Vector2i(17, 1)], -6, "p_cassa_armi_m", 4], ["p_cassa_armi_m", [Vector2i(9, 4)], 3, "p_cassa_armi_m", 9],
+		["p_gomme_m", [Vector2i(4, 6)], 5, "p_gomme_m", -6], ["p_gomme_m", [Vector2i(5, 1)], -4, "p_gomme_m", 7], ["p_cassa_armi_m", [Vector2i(12, 3)], 8, "p_cassa_armi_m", -5], ["p_mattoni_m", [Vector2i(17, 1)], -6, "p_pallet_m", 4], ["p_pallet_m", [Vector2i(9, 4)], 3, "p_mattoni_m", 9],
 		["p_sacchi_m", [Vector2i(3, 5)], 90, "p_sacchi_m", 90], ["p_sacchi_m", [Vector2i(8, 1)], 90, "p_sacchi_m", 90], ["p_fusca_m", [Vector2i(3, 2), Vector2i(3, 3)], 90, "p_fusca_m", 90],
 		["p_bombole_m", [Vector2i(16, 4)], 12, "p_gomme_m", -8], ["p_barile_m", [Vector2i(15, 2)], 0, "p_barile_m", 0], ["p_divano_m", [Vector2i(6, 4)], 180, "p_frigo_rotto_m", 180],
 		["p_serbatoio_m", [Vector2i(13, 7)], 0, "p_serbatoio_m", 130], ["p_cassa_m", [Vector2i(7, 3)], -5, "p_cassa_m", 7], ["p_sacchi_m", [Vector2i(20, 1)], 0, "p_sacchi_m", 0], ["p_macerie_m", [Vector2i(10, 0)], 0, "p_macerie_m", 90],
