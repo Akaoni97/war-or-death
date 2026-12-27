@@ -31,6 +31,12 @@ func comandi() -> void:
 	for f in DirAccess.get_files_at("res://carte"): if f.begins_with("cpu_") and f.ends_with(".gd") and not ["compagno", "zombie", "incursione", "orda", "ondate", "superstite", "razze", "infezione", "difendi"].any(func(z: String) -> bool: return z in f): testi.append((load("res://carte/" + f) as Script).source_code)
 	for t in testi: for m in r.search_all(t): if m.get_string(1) not in load("res://partita/partita.gd").ONLINE_AZIONI: mancano[m.get_string(1)] = true
 	ok("online passano tutti i comandi %s" % str(mancano.keys()), mancano.is_empty() and testi.size() > 20)
+	# lo stesso per i morti: quello che sanno chiedere le loro schermate e il quinto operatore. La presa era rimasta fuori (v0.151)
+	var notte: Node = load("res://partita/partita_zombie.tscn").instantiate(); var passano: Array = notte._online_azioni() + notte._online_liberi(); s = notte.get_script(); testi.clear(); mancano.clear()
+	while s != null: testi.append(s.source_code); s = s.get_base_script()
+	for f in ["superstite", "compagno", "soccorso", "verso"]: testi.append((load("res://carte/cpu_%s.gd" % f) as Script).source_code)
+	for t in testi: for m in r.search_all(t): if m.get_string(1) not in passano: mancano[m.get_string(1)] = true
+	ok("e contro i morti pure %s" % str(mancano.keys()), mancano.is_empty() and testi.size() > 20); notte.free()
 
 
 ## La strada vera, quella del menu.

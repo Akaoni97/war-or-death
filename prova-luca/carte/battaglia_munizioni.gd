@@ -132,7 +132,7 @@ func in_mano_ora(u: UnitaCarte) -> String: return "fondina" if u.in_pugno else "
 ## Cosa puo prendere in mano adesso, senza spendere azioni.
 func prendibili(u: UnitaCarte) -> Array[String]:
 	var out: Array[String] = []
-	if u == null or u is UnitaCane or is_over or not u.is_alive() or u.team != current_team or u.arma > 0: return out
+	if u == null or u is UnitaCane or is_over or not u.is_alive() or u.team != current_team or u.arma > 0 or in_soccorso(u): return out
 	if not ha_fucile(u):
 		if u.altra != "" and not u.scambiato: out.append("altra")
 		return out

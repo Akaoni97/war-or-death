@@ -81,7 +81,8 @@ func _carica(u: UnitaCarte) -> bool: return g._z().ha_colpi(u) if morti else u.a
 func stato() -> Dictionary:
 	if not _mio() or (g._z() if morti else g._mu()) == null: return {}
 	var u: UnitaCarte = g._scelto(); var ap := maxi(u.ap, 0); var s := {azioni = ap, tiro = "TIRO PRONTO", si = true, passo = maxi(1, g.battle.passo_di(u) + u.scatto), rumore = u.mosse > 0 and Passo.la_prossima(u)}
-	if u.guardia: s.tiro = "IN GUARDIA"
+	if g._so() != null and g._so().in_soccorso(u): s.tiro = "MANI OCCUPATE"; s.si = false; s.fermo = true
+	elif u.guardia: s.tiro = "IN GUARDIA"
 	elif u.has_shot: s.tiro = "TIRO USATO"; s.si = false
 	elif not _carica(u): s.tiro = "SENZA COLPI"; s.si = false
 	elif ap < 1: s.tiro = "NIENTE TIRO"; s.si = false
@@ -94,6 +95,7 @@ func motivo(b: Button) -> Array:
 	var u: UnitaCarte = g._scelto(); var i: int = g.tasti.find(b); var reazione: bool = b == g.reagisci and not morti
 	var mossa := "guardia" if i == 0 else ("soppressione" if i == 1 else ("reazione" if reazione else ""))
 	if mossa != "" and g._chiusa(mossa): return ["livello %d" % Carriera.quando(mossa), false]
+	if g._so() != null and g._so().in_soccorso(u): return ["in ginocchio", false]
 	if i == 0 and u.guardia or reazione and u.reazione != Reazione.NIENTE or i == 3 and u.attorno: return ["già attiva", true]
 	if g.battle.current_team != g.viewer: return []
 	if morti and b == g.reagisci: return ["azioni finite" if u.ap < 1 else ("niente da dare" if g.battle.living(u.team).any(func(x: UnitaCarte) -> bool: return x != u and g.battle._accanto(u.cell, x.cell)) else "nessuno accanto"), false]
@@ -139,7 +141,7 @@ func _fondo() -> void:
 	T.scrivi(fondo, T.FORTE, "%d AZIONI" % ap if ap != 1 else "1 AZIONE", Vector2(da + 10 + l, y), 18, v.t.testo if ap > 0 else SPENTO)
 	T.centro(fondo, T.FORTE, s.tiro, Vector2(r.size.x * 0.47, y), 18, (v.t.vita as Color).lightened(0.15) if s.si else SPENTO)
 	var m := "MOSSA %d CASELLE" % s.passo if s.passo != 1 else "MOSSA 1 CASELLA"
-	if ap < 1: m = "FERMO"
+	if ap < 1 or s.has("fermo"): m = "FERMO"
 	elif s.rumore: m = "MOSSA %d · FA RUMORE" % s.passo
 	T.destra(fondo, T.FORTE, m, Vector2(r.size.x - da, y), 18, grigio if ap < 1 else (RUMORE if s.rumore else v.t.testo))
 	var corto := PassoVista.fiatone(g._scelto())

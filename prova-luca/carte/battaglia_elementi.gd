@@ -1,5 +1,5 @@
 class_name BattagliaElementi
-extends BattagliaTelecamera
+extends BattagliaSoccorso
 ## FUOCO VIVO, BENZINA, ACQUA E CORRENTE (idee di Luca, 25/12/2026, docs/proposta-fisica.md §4 e §5). Numeri in Incendio e Corrente.
 ## Sta sotto a BattagliaFisica, che chiama _elementi() quando crolli e spinte sono finiti: prima l'acqua, poi la corrente, poi la benzina.
 ## La Sopravvivenza zombie non passa di qui.

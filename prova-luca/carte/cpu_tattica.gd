@@ -18,9 +18,15 @@ func choose(battle: Battle) -> Dictionary:
 	for id: int in b.avvistati[team]: _last_seen[id] = b.avvistati[team][id]
 	b.avvistati[team].clear()
 	for c: Vector2i in b.rumori[team]: _last_seen[b.rumori[team][c]] = c
+	var su := CpuSoccorso.si_rialza(b, team)
+	if su.is_empty(): su = CpuSoccorso.si_inginocchia(b, team)
+	if not su.is_empty(): return su
 	var lama := _coltello(b)
 	if not lama.is_empty(): return lama
+	var fermi := {}
+	for u in CpuSoccorso.fermi(b, team): fermi[u] = u.ap; u.ap = 0
 	var a := super(battle); var meglio := {}
+	for u: Unit in fermi: u.ap = fermi[u]
 	match a.type:
 		"shoot": meglio = _invece_di_sparare(b, a)
 		"end_turn": meglio = _prima_di_finire(b)

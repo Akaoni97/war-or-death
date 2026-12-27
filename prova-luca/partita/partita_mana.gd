@@ -37,7 +37,7 @@ func _scegli_carta(i: int) -> void: mira_potere = false; await super(i)
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and not cover.visible:
 		if ev.keycode == KEY_ESCAPE and mira_potere: mira_potere = false; _refresh(); return
-		if ev.keycode == KEY_T: _premi_potere(); return
+		if ev.keycode == KEY_T and not _suo_soccorso(): _premi_potere(); return
 	super(ev)
 
 
@@ -288,7 +288,7 @@ func _scheda(x: Unit) -> Dictionary:
 	var d := super(x)
 	if _bm() == null or not _bm().cariche.has(x.id) or not x.is_alive() or x.id in _z().salvi: return d
 	if (x as UnitaCarte).nascosto: d.nota = "SPARITO"; d.nota_colore = IconePoteri.COLORI[P.SPARISCI]
-	elif d.nota == "": var q := Mana.di(x.role); d.nota = "%s %d/%d" % [Mana.ELENCO[q].corto, _bm().cariche[x.id], Mana.ELENCO[q].massimo]; d.nota_colore = IconePoteri.COLORI[q] if _bm().cariche[x.id] > 0 else Stile.POCA
+	elif d.nota == "" and Mana.di(x.role) >= 0: var q := Mana.di(x.role); d.nota = "%s %d/%d" % [Mana.ELENCO[q].corto, _bm().cariche[x.id], Mana.ELENCO[q].massimo]; d.nota_colore = IconePoteri.COLORI[q] if _bm().cariche[x.id] > 0 else Stile.POCA
 	return d
 
 

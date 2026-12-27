@@ -247,6 +247,17 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
 - **Si trova** come prima, oppure ce l'ha di serie chi la porta per mestiere (v0.131, qui sotto).
 
+**Medico tattico** (v0.153, idea di Luca con Morpheus, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
+
+- Vita 6, passo 3, Levriero di serie. Spara come tutti. Niente dardi, niente rianimazione, niente antidoto: quelli restano del Medico. Non ha super mossa.
+- **Apri il kit** (T), 1 azione: si inginocchia e apre un **punto di stabilizzazione** di 3x3. A ogni inizio di turno della sua squadra, chi sta in una delle otto caselle attorno riprende **1 vita**, fino al suo massimo. Non attraverso i muri, non a se stesso, non al cane robot.
+- Chi arriva nel punto aspetta il turno dopo. Il sangue si perde prima: chi sanguina va in pari, e continua a sanguinare. Morso, febbre e ferite restano.
+- In ginocchio ha le mani occupate: non si muove, non spara, niente guardia, reazione, coltello o carte. **Rialzarsi** (T) costa 1 azione.
+- Arrivato **di corsa** o col fiato corto comincia a curare un turno dopo. Lo dicono il tasto e la scritta sopra la testa.
+- **Fa rumore** quando apre il kit e ogni volta che cura: entro 6 caselle il nemico sa dov'è, e i morti lo sentono.
+- **Si interrompe** se lo spingono, lo afferrano, lo prende uno scoppio o uno stordente, o brucia. Un proiettile no. Per riprendere paga di nuovo l'azione.
+- Il computer apre il kit solo senza nemici in vista e con almeno 2 vite da ridare attorno; se spunta un nemico si rialza. Intanto i feriti lo aspettano fermi.
+
 **Ferri di serie** (v0.131, idea di Luca, 26/12/2026; in `carte/arsenale.gd`, `DI_SERIE`)
 
 | Comincia con | Chi | A cosa serve |

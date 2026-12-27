@@ -3,7 +3,8 @@ extends Node3D
 ## Un operatore sul tavolo. Ogni ruolo ha il suo modello (strumenti/ruoli.py), mosso da uno scheletro (scheletro.gd).
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
-const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore"}
+const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore",
+	Unit.Role.FIELD_MEDIC: "medico"}   # il Medico tattico aspetta il suo modello (Nicholas): per ora e quello del Medico
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
@@ -240,9 +241,10 @@ func face(d: Vector2i) -> void:
 
 func _orienta() -> void: fig.basis = Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * _size)
 
+var in_ginocchio := false      # tiene aperto il punto di stabilizzazione (partita_soccorso.gd)
 ## A riposo: in ginocchio se accanto c'e un riparo, altrimenti in piedi.
 func rest(board: Board) -> void:
-	_riposo = "kneel" if Board.DIRS.any(func(d: Vector2i) -> bool: return board.is_crate(cell + d) and board.in_bounds(cell + d)) else "ready"
+	_riposo = "kneel" if in_ginocchio or Board.DIRS.any(func(d: Vector2i) -> bool: return board.is_crate(cell + d) and board.in_bounds(cell + d)) else "ready"
 	pose(_riposo)
 
 func step(to: Vector2i, animate: bool) -> void:

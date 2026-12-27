@@ -1,4 +1,4 @@
-extends "res://partita/partita_coppia.gd"
+extends "res://partita/partita_soccorso.gd"
 ## IL GIOCO, con fuoco vivo, benzina, acqua e corrente. Regole: carte/battaglia_elementi.gd. Da vedere: effetti/liquidi.gd.
 ## Sta sotto a partita_fisica.gd. Un barile si puo far saltare o bucare: cliccandolo si sceglie.
 

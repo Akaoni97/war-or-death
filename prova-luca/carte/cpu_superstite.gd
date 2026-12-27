@@ -14,8 +14,12 @@ func _init() -> void: super(0, [] as Array[Vector2i])
 func choose(battle: Battle) -> Dictionary:
 	var b := battle as BattagliaZombie
 	if b.is_over or b.current_team != team: return {type = "end_turn"}
+	var su := CpuSoccorso.si_rialza(b, team)
+	if su.is_empty(): su = CpuSoccorso.si_inginocchia(b, team)
+	if not su.is_empty(): return su
+	var fermi := CpuSoccorso.fermi(b, team)
 	for u: UnitaCarte in b.living(team):
-		if u.ap < 1: continue
+		if u.ap < 1 or b.in_soccorso(u) or u in fermi: continue
 		var a := _pensa(b, u)
 		if a.get("type", "") == "move" and u.ap > 1 and b.afferrato(u): return {type = "wrest", unit = u.id}   # vuole andarsene: prima si libera, poi si muove a passo intero
 		if not a.is_empty(): return CpuVerso.scegli(b, a)

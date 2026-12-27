@@ -99,6 +99,7 @@ func _tasti() -> void:
 	if not _morti(): for k in g.tipi.size(): _voce(g.tipi[k], func() -> Dictionary: return {i = "colpo", nome = g.TARGHE[k], k = "x%d" % (g._scelto().colpi[k] if g._scelto() != null else 0), acceso = g.tipo_scelto == k, c = Lanciagranate.COLORI[k]}, false)
 	if not _morti(): _voce(g.speciale, _speciale, false)
 	if q.size() > 4: _voce(q[4], func() -> Dictionary: return {i = "guardati", nome = "RIPRENDI" if not q[4].disabled and g._riprende() else "TELECAMERA", k = "T", acceso = g.fase != g.Fase.NIENTE}, false)
+	_voce(g.soccorso_btn, func() -> Dictionary: return {i = "disinf", nome = g._nome_soccorso(), k = "T", c = g.CURA}, false)
 	_voce(g.taglio, func() -> Dictionary: return {i = "coltello", nome = _lama(), k = "K"}, false)
 	_voce(g.c4_btn, func() -> Dictionary: return {i = "c4", nome = g._nome_c4(), k = "M"}, false)
 	_voce(g.salta_btn, func() -> Dictionary: return {i = "scoppio", nome = "FAI SALTARE", k = "Y"}, false)

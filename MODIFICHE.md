@@ -23,6 +23,16 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 20:25 - Medico tattico, l'operatore che cura chi gli sta vicino (v0.153)
+- **Chi**: Luca (con Morpheus) + Claude. La nota OPERATORE-AURA e tolta dalla bacheca.
+- **PR/commit**: PR #195
+- **Cosa e cambiato**: dodicesimo operatore. Con T si inginocchia e apre il kit: a ogni turno della squadra chi sta nelle otto caselle attorno riprende 1 vita. In ginocchio non fa altro. Scoppi, fuoco, spinte e prese lo interrompono. Vale in tutte le modalita dove si sceglie la squadra. Modello, ritratto e voce sono per ora quelli del Medico: chiesti a Nicholas in `AVVISI.md`.
+- **Corretto**: online contro i morti la mossa per liberarsi dalla presa (v0.151) veniva rifiutata. Ora passa, e `tests/prova_online_due.gd` controlla anche le mosse contro i morti.
+- **File/aree**: nuovi `carte/{soccorso,battaglia_soccorso,cpu_soccorso}.gd`, `partita/partita_soccorso.gd`, `tests/prova_soccorso.gd`; protocollo online 40; regole in `prova-luca/CARTE.md`.
+- **Test**: nuova prova verde, schermate guardate. Computer contro computer: DeathMatch 9,3 round col Medico tattico (156 partite) e 10,2 col Medico (151), nessuno stallo; Supermercato zombie 33 notti vinte su 40 contro 34 su 39.
+- **Da provare**: quanto e forte in mano a una persona. Il computer apre il kit di rado (0,1 volte a partita), quindi questi numeri non lo dicono.
+- **Note/rischi**: `prova_ruoli.gd` accetta il modello doppio solo per lui, da togliere quando arriva quello nuovo. Non provato online tra due PC veri. Numeri in prova, voce 63 di `SOSPESI.md`.
+
 ### 2026-12-27 20:00 - DeathMatch: poche casse e alla pari (v0.152)
 - **Chi**: Luca + Claude
 - **Cosa e cambiato**: nel DeathMatch restano due casse normali in tutta la mappa, alla stessa distanza dalle due squadre e con dentro la stessa cosa. Dal round 4 cade solo la cassa speciale, una alla volta: ricarica la squadra, +2 colpi a ogni fucile, una carta forte. La prossima la chiama la barra dell'allarme. Via rifornimenti a tempo, infermerie, armerie, vestiari, cassette e nascondiglio. Al posto delle casse tolte ci sono scatoloni, sacchi, pallet e simili, che riparano uguale ma si rompono.

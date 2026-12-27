@@ -1,5 +1,5 @@
 class_name BattagliaZombie
-extends BattagliaTelecamera
+extends BattagliaSoccorso
 ## SOPRAVVIVENZA ZOMBIE: cinque soldati contro i morti. Numeri in Zombie, il resto e quello del DeathMatch.
 ## Cambia questo: i colpi sono contati, la benda e un oggetto, si fruga nei mobili e nei cadaveri, il rumore attira i morti,
 ## l'allarme pieno chiama un'orda, il morso sanguina finche non lo si chiude, chi cade si rialza dalla parte sbagliata.
@@ -653,6 +653,7 @@ func addosso_a(u: Unit) -> Array[UnitaZombie]:
 	return out
 
 
+func _bloccato(u: Unit) -> bool: return afferrato(u)
 func afferrato(u: Unit) -> bool: return presa.get(u.id, 0) >= Presa.TIENE and u.is_alive() and not addosso_a(u).is_empty()
 
 
