@@ -35,7 +35,7 @@ func _init() -> void:
 		ok("raffica %s: %.2f s, ultimo colpo a %.2f" % [n, s, ultimo], s > ultimo + 0.18 and s < ultimo + coda)
 	# chi spara: un suono per attacco, l'eco del posto, e chi non si vede si sente solo da lontano
 	for caso in [["Magazzino", "capannone"], ["Uffici", "uffici"], ["Supermercato", "sala"], ["Favela", "strada"], ["Trincee", "monte"], ["Ospedale", "uffici"]]:
-		ag.imposta_mappa(caso[0]); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(0.5, 0, 0.5), la)
+		ag.imposta_mappa(caso[0]); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(12, 0, 8) if caso[0] == "Magazzino" else Vector3(0.5, 0, 0.5), la)   # nel Magazzino l'eco cambia per zona (acustica_be.gd): l'angolo e in strada, il capannone sta al centro
 		ok("eco in %s" % caso[0], armi.suonati[0].begins_with("sparo_cecchino_") and armi.suonati[1] == "coda_cecchino_" + caso[1])
 	ag.imposta_mappa("Ospedale"); armi.suonati.clear(); ag.sparo(Unit.Role.SNIPER, Vector3(11.5, 0, 5.5), la); ok("nel cortile dell'ospedale l'eco e aperta", armi.suonati[1] == "coda_cecchino_strada")
 	ag.imposta_mappa("Magazzino"); armi.suonati.clear(); ag.sparo(Unit.Role.HEAVY, qui, la, true, 6, 0.08); ok("la raffica e un suono solo", armi.suonati.size() == 1 and armi.suonati[0].begins_with("raffica_pesante_")); await create_timer(0.55).timeout; ok("poi l'eco", "coda_pesante_capannone" in armi.suonati)
