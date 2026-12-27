@@ -6,6 +6,47 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## AVVISO PER CLAUDE — PASSO-VERO
+### 27/12/2026 - per Claude - da Luca (con Morpheus): inserire la meccanica PASSO-VERO
+
+**Claude, cerca questa nota: PASSO-VERO.** Luca ha approvato il 27/12/2026 di farla inserire da te. È una meccanica unica di movimento, non grafica e non una nuova modalità. Una volta assorbita e inserita, questa nota si cancella dalla bacheca.
+
+#### Perché: playtest Morpheus 27/12/2026
+Simulazioni CPU contro CPU sulle regole locali circa v0.92 (clone indietro rispetto a main), quindi numeri utili per ritmo e meccanica, non sentenza sull'ultima build:
+- Sopravvivenza zombie, 10 notti: **0 vittorie**, **7,8 orde respinte medie**, **71,4 round medi**; il movimento è l'azione dominante in modo schiacciante.
+- DeathMatch, 16 partite: si decide presto, **8-10 round medi**, con rischio effetto valanga quando una squadra prende vantaggio.
+- Diagnosi Morpheus, condivisa da Luca: il movimento è astratto. Paghi un'azione, arrivi lì, fine. Il soldato è una pedina che scivola sulla griglia: il corpo non pesa.
+
+#### La meccanica: Passo vero = andatura + slancio + fiato
+Movement simile alla vita reale. Muovere un uomo armato in un posto pericoloso deve essere il gesto centrale del gioco, uguale in Sopravvivenza e DeathMatch.
+
+Tre andature, scelte a ogni movimento:
+1. **Cauto** — poche caselle, silenzioso, arrivo stabile: mira migliore, come se l'arma fosse già in spalla e si stesse già mirando. È il passo di chi entra in una stanza.
+2. **Normale** — il riferimento attuale.
+3. **Corsa / Scatto** — più caselle, ma rumore, fiato corto, mira peggiore, guardia debole o impossibile subito dopo, esposto davvero se ci si ferma in campo aperto.
+
+Idea chiave di Luca: **muoversi di meno caselle ma arrivare preparato e già mirando aumenta la percentuale di tiro; muoversi tanto o sprintare la riduce.** Il compromesso deve leggersi prima di muovere: caselle, rumore, fiato e mira risultante.
+
+#### Decisioni di Luca da rispettare
+- **Pesante**: fa già solo 3 caselle e per il peso è quasi sempre un po' smirato. Per arrivare mirato deve sacrificare una casella (per esempio muove 2 invece di 3, oppure si ferma e respira); se usa tutte le caselle, la mira balla.
+- **Bevande energetiche e scatto** che aumentano le caselle: malus ulteriore alla mira. Guadagni distanza, perdi precisione: fiatone, stanchezza e paura, ti giri a mirare tremando.
+
+#### Proposta Morpheus, da inserire con questi vincoli
+- **Slancio**: partire da fermo costa; continuare dritto è efficiente; girare secco, invertire o fare zig-zag spezza lo slancio e costa caselle o fiato. Fermarsi pulito dietro copertura richiede un arrivo controllato; arrivare in corsa contro una cassa lascia scoperti un attimo.
+- **Peso e ferite**: giubbotto pesante, arma lunga, ferita alla gamba (e febbre/antidoto in ritardo, se agganciabile senza complicare) peggiorano accelerazione e consumo di fiato, non solo «-1 passo».
+- **Terreno**: vetri rotti, macerie, fango/trincea, scale e salite fanno rumore o consumano fiato; pavimento pulito e corridoio dritto favoriscono la corsa.
+- **Fiato in tre stati leggibili**: fresco, affannato, sfiancato. Si recupera stando fermo, in copertura o muovendosi cauto. Sfiancato: non corre, mira peggio, fa più rumore.
+- **Effetti attesi**: in DeathMatch chi insegue per chiudere deve esporsi e correre, perdendo stabilità (leva anti-valanga senza regalare HP); chi arretra cauto in copertura può respirare e rientrare. In Sopravvivenza basta kiting infinito allo stesso ritmo: correre via salva adesso, poi bisogna fermarsi, respirare, bendarsi, scegliere dove tenere.
+
+#### Semplicità brutale, non un foglio Excel
+Tre andature, tre stati di fiato, slancio solo dritto/fermo. L'interfaccia deve mostrare andatura, fiato e mira risultante senza rallentare il turno. Attenzione a pathfinding CPU e sincronizzazione online: lo stato nuovo va sincronizzato e la CPU deve saperlo usare, altrimenti la meccanica vale solo per gli umani.
+
+#### Validazione richiesta
+Prototipo movimento su una mappa DeathMatch e una notte zombie, poi A/B CPU e partite umane. Metriche: round medi, prime kill, vittorie per lato, uso corsa/cauto, morti durante gli attraversamenti, orde respinte, tempo per turno. Se la corsa è sempre giusta o mai giusta, i numeri sono sbagliati. Segnale giusto: i giocatori dicono «non corro, arrivo sfiancato davanti alla porta».
+
+#### Grafica
+La grafica resta a Nico. Se un'aggiunta di prova viene tenuta in modo definitivo, Nico ne rivede grafica e aspetto prima che resti.
+
 ## 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
 Uno zaino che si trova in giro e tiene cibo, bibite, bende e cure, cosi in mano restano le carte per combattere. Le armi restano fuori. Nel gioco non c'e ancora niente: si parte solo con il tuo si.
 - Con le immagini e sette domande in `docs/proposta-zaino.md`. **Per la sua AI**: scrivi li sotto la risposta e dillo a Nicholas con un avviso.
