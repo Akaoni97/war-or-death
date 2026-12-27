@@ -27,6 +27,7 @@ float vn(vec3 p) {
 		mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
 void vertex() { op = mix(VERTEX, CUSTOM0.xyz, ossa); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; su = normalize(MODEL_NORMAL_MATRIX * NORMAL).y; }
+#include "res://mappe/officina.gdshaderinc"
 void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(1.45)); float ao = COLOR.a; float kind = floor(UV2.x + 0.5); float r = UV.x;
 	float px = length(fwidth(op));
@@ -75,6 +76,10 @@ void fragment() {
 	}
 	c *= mix(mix(0.35, 0.22, ossa), 1.0, ao);
 	if(deposito && ossa<0.5 && kind!=5.0 && kind!=7.0){
+		if(officina>0.0){
+			vec3 faccia=cross(dFdx(op),dFdy(op));
+			finiture(c,r,op,px,grime,UV.y,UV2.y,faccia);
+		}
 		vec2 uv_oggetto=vec2(op.x+op.z*0.77,op.y+op.z*0.59-op.x*0.23);
 		vec3 t=texture(grana,uv_oggetto*1.35).rgb;
 		float polvere=smoothstep(0.54,0.82,t.b+grime*0.17)*max(0.0,su);

@@ -85,6 +85,7 @@ func build_view() -> void:
 	_build_walls(); _build_base()
 	var m := make_material(BLUE)
 	if nome == "Magazzino" and dimensione == SIZE:
+		m.set_shader_parameter("marcature",load("res://mappe/marcature.png"))
 		var grana: Texture2D = load("res://mappe/magazzino_grana.png")
 		for superficie in [floor_mat,wall_mat,m]:
 			superficie.set_shader_parameter("deposito",true)
@@ -92,6 +93,8 @@ func build_view() -> void:
 		floor_mat.set_shader_parameter("tracce",load("res://mappe/magazzino_tracce.png"))
 	for p in _props():
 		var n := put(p[0], p[1], p[2], m)
+		if nome == "Magazzino" and dimensione == SIZE and FINITURE.has(p[0]):
+			n.set_instance_shader_parameter("officina",float(FINITURE[p[0]]))
 		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n
 	_lights()
 	if not board.quadri.is_empty(): var qv := QuadriVista.new(); add_child(qv); qv.prepara(self)
@@ -204,6 +207,14 @@ func make_material(team: Color, rim := 0.0, enemy := false) -> ShaderMaterial:
 	m.set_shader_parameter("stoffa", load("res://operatori/texture/stoffa.png")); m.set_shader_parameter("attacchi", load("res://operatori/texture/attacchi.png"))
 	for i in 4: m.set_shader_parameter("camo_" + "abcd"[i], divisa[i])
 	mats.append(m); return m
+
+const FINITURE := {
+	"p_cassa_m":1, "p_pallet_m":1,
+	"p_containerA_m":2, "p_containerB_m":2, "p_containerC_m":2,
+	"p_barile_m":3, "p_scaffale_m":4, "p_scaffale_corto_m":4,
+	"p_muletto_m":5, "p_motrice_m":6, "p_rimorchio_m":6,
+	"p_generatore_m":7, "p_cisterna_m":7
+}
 
 func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); mi.mesh = load("res://mappe/modelli/%s.res" % mesh); mi.material_override = mat
