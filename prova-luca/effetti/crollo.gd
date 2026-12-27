@@ -1,9 +1,8 @@
 extends Node3D
 ## BE-024. Solo la transizione fra le due pose decise da Ripari.
 const R:=preload("res://effetti/ripari.gd")
-const TIPI:=["p_scaffale_m","p_scaffale_corto_m","p_server_m","p_scrivania_m","p_libreria_m","p_armadio_m","p_schedario_m"]
 const MASSIMO:=3
-const MAX_PARTI:=24
+const MAX_PARTI:=96
 var attivi:Array[Dictionary]=[]
 var modelli:Dictionary={}
 var rottami:Node3D
@@ -43,12 +42,16 @@ func _parti(m:Mesh,s:Dictionary,dopo:Array) -> Dictionary:
 	return forme
 
 func avvia(c:Dictionary,stadio:int,via:Vector3) -> void:
-	if not abilitato.call() or c.nome not in TIPI or c.has("casa"): return
-	if attivi.size()>=MASSIMO: _chiudi(0)
+	if not abilitato.call() or not R.PEZZO.has(c.nome) or c.has("casa"): return
 	var s:=R.smonta(c.intera)
 	var prima:=R.posti(c.nome,c.intera,stadio)
 	var dopo:=R.posti(c.nome,c.intera,3)
-	if dopo.size()-dopo.count(null)>MAX_PARTI: return
+	var carico:=dopo.size()-dopo.count(null)
+	if carico>MAX_PARTI: return
+	for a in attivi: carico+=a.parti.size()
+	while attivi.size()>=MASSIMO or carico>MAX_PARTI:
+		carico-=attivi[0].parti.size()
+		_chiudi(0)
 	var forme:=_parti(c.intera,s,dopo)
 	var parti:Array[Dictionary]=[]
 	var base:Transform3D=c.base
@@ -57,6 +60,7 @@ func avvia(c:Dictionary,stadio:int,via:Vector3) -> void:
 	gruppo.transform=base
 	add_child(gruppo)
 	var lastre:=0
+	var profilo:Variant=c.resti.get_instance_shader_parameter("officina")
 	for i in prima.size():
 		if prima[i]==null: continue
 		var b:AABB=s.box[i]
@@ -74,6 +78,7 @@ func avvia(c:Dictionary,stadio:int,via:Vector3) -> void:
 		var n:=MeshInstance3D.new()
 		n.mesh=forme[i]
 		n.material_override=c.resti.material_override
+		if profilo!=null: n.set_instance_shader_parameter("officina",profilo)
 		n.transform=da
 		gruppo.add_child(n)
 		var fine:Transform3D=dopo[i]

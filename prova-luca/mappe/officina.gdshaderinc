@@ -24,6 +24,45 @@ void finiture(inout vec3 c,inout float r,vec3 p,float px,float grigio,float meta
 	float sporco=grigio*0.46+t.b*0.54;
 	float striscia=texture(grana,uv*vec2(0.19,7.3)).b;
 	float graffi=smoothstep(0.62,0.76,striscia)*vis;
+	// BE-027. Materiali condivisi, senza le tracce del pavimento del deposito.
+	if(officina>=8.0){
+		float spigolo=smoothstep(0.52,0.92,bordo);
+		float scalfito=spigolo*smoothstep(0.44,0.74,t.b);
+		float grana_fine=(t.b-0.5)*vis;
+		if(officina==8.0 && metallo<0.44){
+			float fibra=sin(uv.y*129.0+2.6*t.b+sin(uv.x*13.0+uv.y*4.0));
+			c*=1.0+vis*(0.092*fibra+0.53*(striscia-0.5));
+			c=mix(c,vec3(0.44,0.29,0.16),0.38*scalfito+0.16*graffi);
+			r=mix(r,0.68+0.18*t.b,0.65);
+		}else if(officina==9.0){
+			// Smalto sanitario e segni di lavaggio.
+			c*=1.0+0.33*grana_fine;
+			c=mix(c,vec3(0.19,0.24,0.26),0.48*scalfito+0.075*graffi);
+			r=clamp(r*0.78+0.18*segni+0.11*graffi,0.21,0.86);
+		}else if(officina==10.0){
+			float trama=sin(uv.x*210.0)*sin(uv.y*187.0);
+			c*=0.97+0.6*grana_fine+0.16*trama*(1.0-smoothstep(0.006,0.014,px));
+			c=mix(c,vec3(0.32,0.22,0.12),base*segni*0.38);
+			r=0.93;
+		}else if(officina==11.0){
+			float pori=smoothstep(0.62,0.76,texture(grana,uv*3.1).b);
+			c*=0.99+0.68*grana_fine-0.32*pori*vis+0.15*scalfito;
+			r=0.88+0.1*segni;
+		}else if(officina==12.0){
+			c*=1.0+0.38*grana_fine;
+			c=mix(c,vec3(0.45,0.38,0.26),scalfito*0.26+graffi*0.12);
+			r=clamp(r+0.25*grana_fine,0.29,0.9);
+		}else{
+			float colata=texture(grana,uv*vec2(4.5,0.23)).b;
+			float ruggine=smoothstep(0.61,0.86,colata+base*0.08+spigolo*0.09);
+			c*=1.0+0.45*grana_fine;
+			c=mix(c,vec3(0.29,0.102,0.037),0.32*ruggine+0.19*scalfito);
+			c+=vec3(0.058)*graffi;
+			r=clamp(r+0.21*ruggine-0.14*graffi,0.15,0.98);
+		}
+		c*=1.0-base*0.18;
+		return;
+	}
 	if(officina==1.0 && metallo<0.44){
 		float vena=uv.y*112.0+sin(uv.x*10.0+uv.y*7.0)+t.b*1.6;
 		float fibra=sin(vena)+0.48*sin(vena*2.85);

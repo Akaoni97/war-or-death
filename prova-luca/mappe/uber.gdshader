@@ -75,11 +75,13 @@ void fragment() {
 		c *= mix(0.86, 1.10, smoothstep(0.1, 1.5, op.y)) * mix(0.88, 1.30, smoothstep(0.0, 0.9, su));
 	}
 	c *= mix(mix(0.35, 0.22, ossa), 1.0, ao);
-	if(deposito && ossa<0.5 && kind!=5.0 && kind!=7.0){
+	if((deposito || officina>0.0) && ossa<0.5 && kind!=5.0 && kind!=7.0){
 		if(officina>0.0){
 			vec3 faccia=cross(dFdx(op),dFdy(op));
 			finiture(c,r,op,px,grime,UV.y,UV2.y,faccia);
 		}
+	}
+	if(deposito && ossa<0.5 && kind!=5.0 && kind!=7.0){
 		vec2 uv_oggetto=vec2(op.x+op.z*0.77,op.y+op.z*0.59-op.x*0.23);
 		vec3 t=texture(grana,uv_oggetto*1.35).rgb;
 		float polvere=smoothstep(0.54,0.82,t.b+grime*0.17)*max(0.0,su);

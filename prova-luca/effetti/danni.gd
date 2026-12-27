@@ -87,6 +87,7 @@ func prepara(m: Mappa) -> void:
 			n.material_override = rotta; casse[n] = {scavi = [], base = n.transform, posa = n.transform, sfondata = false}
 		if Ripari.PEZZO.has(nome):
 			var resti := MeshInstance3D.new(); resti.mesh = Ripari.mesh(nome, n.mesh, 3); resti.material_override = m.mats[0]; resti.transform = n.transform; resti.visible = false; add_child(resti)
+			if Mappa.FINITURE.has(nome): resti.set_instance_shader_parameter("officina",float(Mappa.FINITURE[nome]))
 			for k in [1, 2]: Ripari.mesh(nome, n.mesh, k)   # pronti prima: a meta partita sarebbe uno scatto
 			ripari[n] = {nome = nome, intera = n.mesh, stadio = 0, resti = resti, centro = n.position, base = n.transform}
 	_su.resize(FORI); var q := Effetti._q(); _fori = _tanti(q, FORI, preload("res://effetti/danni.gdshader")); add_child(rottami); rottami.prepara(m, _muri, _cose); pulisci()

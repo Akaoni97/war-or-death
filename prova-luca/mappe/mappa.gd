@@ -93,8 +93,6 @@ func build_view() -> void:
 		floor_mat.set_shader_parameter("tracce",load("res://mappe/magazzino_tracce.png"))
 	for p in _props():
 		var n := put(p[0], p[1], p[2], m)
-		if nome == "Magazzino" and dimensione == SIZE and FINITURE.has(p[0]):
-			n.set_instance_shader_parameter("officina",float(FINITURE[p[0]]))
 		if p[0] == "p_barile_m": barili_vista[Vector2i(floori(p[1].x), floori(p[1].z))] = n
 	_lights()
 	if not board.quadri.is_empty(): var qv := QuadriVista.new(); add_child(qv); qv.prepara(self)
@@ -213,11 +211,23 @@ const FINITURE := {
 	"p_containerA_m":2, "p_containerB_m":2, "p_containerC_m":2,
 	"p_barile_m":3, "p_scaffale_m":4, "p_scaffale_corto_m":4,
 	"p_muletto_m":5, "p_motrice_m":6, "p_rimorchio_m":6,
-	"p_generatore_m":7, "p_cisterna_m":7
+	"p_generatore_m":7, "p_cisterna_m":7,
+	"p_scrivania_m":8, "p_tavolo_m":8, "p_ribaltata_m":8, "p_bancone_m":8, "p_banconeA_m":8, "p_libreria_m":8, "p_tavola_m":8, "p_cassapanca_m":8, "p_carretto_m":8, "p_bancarella_m":8, "p_munizioni_m":8, "p_letto_legno_m":8, "p_officina_m":8, "p_frutta_m":8, "p_tronco_m":8,
+	"p_accettazione_m":9, "p_farmaci_m":9, "p_banco_farmacia_m":9, "p_barella_m":9, "p_operatorio_m":9, "p_sedie_m":9, "p_letto_m":9, "p_letto_giu_m":9, "p_armadio_m":9, "p_monitor_m":9, "p_obitorio_m":9, "p_ambulanza_m":9,
+	"p_sacchi_m":10, "p_tenda_m":10, "p_fieno_m":10, "p_divano_m":10, "p_branda_m":10,
+	"p_jersey_m":11, "p_mattoni_m":11, "p_pilastro_m":11, "p_masso_m":11, "p_macerie_m":11, "p_vaso_m":11, "p_scale_m":11,
+	"p_corsiaA_m":12, "p_corsiaB_m":12, "p_corsiaC_m":12, "p_banco_m":12, "p_frigo_m":12, "p_distributore_m":12, "p_scatoloni_m":12,
+	"p_cubicolo_m":13, "p_schedario_m":13, "p_fotocopiatrice_m":13, "p_ups_m":13, "p_server_m":13, "p_frigo_rotto_m":13, "p_moto_m":13, "p_serbatoio_m":13, "p_armadietti_m":13, "p_pickup_m":13, "p_militare_m":13, "p_fusca_m":13, "p_furgone_m":13, "p_antenna_m":13, "p_faro_m":13, "p_lampione_m":13, "p_riflettore_m":13, "p_caldaia_m":13, "p_taniche_m":13, "p_bombole_m":13, "p_cannone_m":13, "p_carrelli_m":13, "p_stufa_m":13, "p_cucina_m":13, "p_frisia_m":13, "p_ascensore_m":13, "p_deposito_m":13
 }
 
 func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); mi.mesh = load("res://mappe/modelli/%s.res" % mesh); mi.material_override = mat
+	if FINITURE.has(mesh) and mat is ShaderMaterial and mat in mats:
+		if not mat.has_meta("be027"):
+			mat.set_shader_parameter("grana",load("res://mappe/magazzino_grana.png"))
+			mat.set_shader_parameter("marcature",load("res://mappe/marcature.png"))
+			mat.set_meta("be027",true)
+		mi.set_instance_shader_parameter("officina",float(FINITURE[mesh]))
 	mi.position = pos; mi.rotation_degrees.y = rot; mi.scale = Vector3.ONE * s; add_child(mi); return mi
 
 func _arch(w: bool) -> ShaderMaterial:
