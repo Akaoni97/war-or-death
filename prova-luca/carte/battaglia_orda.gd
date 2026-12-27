@@ -244,8 +244,8 @@ func _corrode(u: UnitaCarte, ev: Array[Dictionary]) -> void: var d := u.subisci(
 
 
 func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
-	var avanti := super(u, from, ev)
-	if u is UnitaZombie or not u.is_alive() or not acido.has(u.cell) or is_over: return avanti
+	var qui := u.cell; var avanti := super(u, from, ev)
+	if u is UnitaZombie or not u.is_alive() or u.cell != qui or not acido.has(u.cell) or is_over: return avanti
 	_corrode(u, ev)
 	if u.is_alive(): return avanti
 	_muoiono([u], ev); return false

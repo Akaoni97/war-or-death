@@ -225,7 +225,7 @@ func _mina(b: BattagliaTattica) -> Dictionary:
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1 or (u.cell - _posti.get(u.id, u.cell)).length_squared() > 2: continue
 		for pos in u.mano.size():
-			if u.mano[pos] not in [Carte.Id.CLAYMORE, Carte.Id.FILO]: continue
+			if u.mano[pos] != Carte.Id.CLAYMORE: continue   # il filo no: chi difende un posto resta li, e salterebbe col nemico
 			var fine: Array[Vector2i] = [_strada[-1]]; var passi := Cpu.distances(b.board, fine); var dove := u.cell
 			for c in b.bersagli(u, u.mano[pos]): if passi.get(c, LONTANO) < passi.get(dove, LONTANO): dove = c
 			if dove != u.cell: return {type = "card", unit = u.id, card = pos, to = dove}

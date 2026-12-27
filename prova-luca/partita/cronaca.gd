@@ -60,7 +60,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 				autore = _chi(e.unit); causa = "granata" if e.id == Carte.Id.GRANATA else "carta"
 				if e.id in [Carte.Id.CLAYMORE, Carte.Id.FILO]: _trappole.push_front({to = e.to, da = autore, team = Battle.lato(e.unit)})
 				elif e.id == Carte.Id.MOLOTOV: _molotov.push_front({to = e.to, da = autore})
-			"trap": _danno(_di_trappola(e), e.unit, e, "claymore" if e.tipo == Carte.Id.CLAYMORE else "filo")
+			"trap": autore = _di_trappola(e); causa = "claymore" if e.tipo == Carte.Id.CLAYMORE else "filo"; _danno(autore, e.unit, e, causa)   # il filo ferisce dopo, con lo scoppio
 			"hurt":
 				match e.get("causa", ""):
 					"fuoco": _danno(_molotov[0].da if not _molotov.is_empty() else NESSUNO, e.unit, e, "fuoco")
