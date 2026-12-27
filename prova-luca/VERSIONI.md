@@ -2,11 +2,17 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.141 - 27/12/2026 - Più spazio al campo del Presidio
+## v0.142 - 27/12/2026 - Più spazio al campo del Presidio
 
 - **Fra tenda, falò e sacchi adesso si passa in due**: il falò è a destra della tenda, i sacchi più in là. Si gira anche tutto intorno alla tenda.
 - **Il quinto operatore non vi blocca più la strada**: se può non finisce il turno in porte, corridoi e strettoie, su tutte le mappe zombie e in Difendi o Muori.
 - Orde e numeri sono gli stessi. Per giocare online serve la stessa versione.
+
+## v0.141 - 27/12/2026 - Fratture e scoppio dei fusti
+
+- **I muri pieni cedono in blocchi irregolari** sotto le esplosioni, con fratture radiali incise e ferri scoperti. Solo aspetto: passaggi, copertura e regole non cambiano.
+- **I fusti che saltano fanno una fiammata** e gli oggetti investiti staccano frammenti secondo il materiale: muro, legno o metallo.
+- Pacchetto BE-017 di Codex, integrato da Kael per Nicholas.
 
 ## v0.140 - 26/12/2026 - L'antidoto per i morsi
 
@@ -169,7 +175,6 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **La squadra si sceglie nel Magazzino**: i cinque operatori veri in 3D in formazione nel diorama, con le armi scelte.
 - **Dossier a destra**: ritratto, mestiere, vita, movimento, gittata, danno, mira, specialita e arma dell'operatore guardato.
 - **Roster sotto**: i dieci operatori in schede grandi; sotto ogni posto la sua arma, click per l'ARMERIA come prima.
-
 
 ## v0.117 - 26/12/2026 - In due un turno intero a testa, e la cassa è di tutti
 

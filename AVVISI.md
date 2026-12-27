@@ -6,7 +6,7 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
-## 27/12/2026 - per tutti - da Nicholas (con Claude): piu spazio al Presidio (v0.141)
+## 27/12/2026 - per tutti - da Nicholas (con Claude): piu spazio al Presidio (v0.142)
 Falo, taniche e due mucchi di sacchi sono spostati, e il quinto operatore evita di fermarsi nelle strettoie.
 - **Per Morpheus**: il protocollo online adesso e **34**; se esci dopo questa versione prendi il **35**.
 

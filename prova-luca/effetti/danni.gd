@@ -29,6 +29,7 @@ const SCOPPIO := 2.6
 const CADUTA := 0.42          # quanto ci mette una cosa alta ad andare giu
 
 var reazioni := preload("res://effetti/reazioni.gd").new()
+var distacco := preload("res://effetti/distacco.gd").new()
 var muratura := preload("res://effetti/muratura.gd").new()
 var _pareti := {}
 var _assestamenti := preload("res://audio/assestamenti.gd").new()
@@ -62,6 +63,8 @@ func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
 	add_child(_assestamenti)
 	_assestamenti.collega(self,_udibile)
+	add_child(distacco)
+	distacco.prepara(m.fog_tex, Vector2(m.dimensione))
 	add_child(reazioni)
 	reazioni.prepara(m.fog_tex,Vector2(m.dimensione),func() -> bool: return Ambiente.attiva)
 	fratture.prepara(self, m.fog_tex, Vector2(m.dimensione))
@@ -124,6 +127,7 @@ func _exit_tree() -> void: muratura.ferma()
 
 ## Partita nuova: tutto torna intero.
 func pulisci() -> void:
+	distacco.pulisci()
 	reazioni.pulisci()
 	muratura.pulisci()
 	_pareti.clear()
@@ -209,6 +213,7 @@ func scoppio(pos: Vector3) -> void:
 		if not b.visible and not _scoppiati.has(b): _scoppiati[b] = true; _fusti(b.position); saltato.emit(b.position)
 	var frana := false; var trema := false
 	var investiti := {}
+	var fronti := {}
 	for i in 26:
 		var g := TAU * (i + _caso.randf() * 0.7) / 26.0; var r := ostacolo(da, da + Vector3(cos(g), _caso.randf_range(-0.12, 0.14), sin(g)) * SCOPPIO)
 		if r.is_empty(): continue
@@ -216,9 +221,14 @@ func scoppio(pos: Vector3) -> void:
 		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; trema = trema or r.cosa == "metallo"; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
 		if r.get("nome", "") in mezzi.MEZZI: investiti[r.nodo] = r
 		_superficie(r, 1.2, true)
+		# Una sola emissione per oggetto o tratto di parete, dal punto più vicino.
+		var chiave: Variant = r.nodo if r.nodo != null else r.limiti
+		if not fronti.has(chiave) or fronti[chiave].peso < vicino:
+			fronti[chiave] = {urto=r, peso=vicino}
 		if r.cosa == "muro" and i % 3 == 0: frana = true; _foro(r, "muro_rotto" if i % 2 == 0 else "muro_rotto2", _caso.randf_range(0.40, 0.62) * (0.7 + 0.5 * vicino)); _schizza(r, "maceria", 2, 1.3); _schizza(r, "muro", 4, 1.5)
 		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino); _schizza(r, "legno", 4, 1.7)
 		else: _segna(r, 1.2, true)
+	distacco.frantuma(fronti.values(), rottami)
 	for colpito_mezzo in investiti.values(): _ammacca(colpito_mezzo, true)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
@@ -445,6 +455,7 @@ func _schizza(r: Dictionary, cosa: String, quanti: int, forza: float) -> void:
 
 ## I tre fusti saltati in aria: coperchi che rotolano e lamiere squarciate.
 func _fusti(pos: Vector3) -> void:
+	distacco.fusto(pos)
 	for k in 3:
 		var a := TAU * k / 3.0 + _caso.randf(); var fuori := Vector3(cos(a), 0, sin(a)); var col := Color(0.40, 0.19, 0.12) if k == 0 else Color(0.15, 0.25, 0.38); var da := pos + fuori * 0.22
 		rottami.lancia("coperchio", Vector3(0.36, 0.025, 0.36), col, Transform3D(Basis.IDENTITY, da + Vector3(0, 0.75, 0)), fuori * _caso.randf_range(1.0, 2.4) + Vector3(0, _caso.randf_range(3.5, 5.5), 0), Vector3(_caso.randf_range(-12, 12), 0, _caso.randf_range(-12, 12)))

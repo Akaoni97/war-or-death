@@ -23,13 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-27 10:59 - Presidio: si passa al campo, e il quinto non fa da tappo (v0.141)
+### 2026-12-27 10:59 - Presidio: si passa al campo, e il quinto non fa da tappo (v0.142)
 - **Chi**: Claude, per Nicholas ("c'e poco spazio per passare, molte volte il soldato della cpu ci blocca la strada in quel punto").
 - **Mappa** (`mappe/mappa_presidio.gd`): fra tenda, falo e sacchi non si passava proprio, e dietro la tenda il corridoio finiva contro le taniche. Falo da (15,6) a (18,6), taniche da (19,6) a (19,1), i due mucchi di sacchi sul ciglio da (12,7) e (14,7) a (8,7) e (13,7). Stesso numero di ripari.
 - **Quinto** (`carte/cpu_compagno.gd`): fermarsi in una strettoia gli pesa (`TAPPO`). Strettoia = tolta la casella, i vicini non si raggiungono piu entro `GIRO` passi; gli angoli ciechi non contano. In combattimento puo restarci lo stesso, se da li spara molto meglio.
 - **Misurato** (`strumenti/notti_finte.gd`, una quarantina di notti al Presidio e una trentina al Supermercato): turni finiti in una strettoia dal 52% al 16% e dal 47% al 22%. Orde respinte uguali (9,4 al Presidio).
 - Protocollo online **34**: la pianta e cambiata.
 - **Provato**: tutte le prove, due nuove; foto del campo. **Da provare a mano**: una partita vera in due.
+
+### 2026-12-27 10:55 - Fratture e scoppio dei fusti BE-017 (v0.141)
+- **Chi**: Nicholas + Codex (pacchetto BE-017), integrato da Kael. Non Luca, non Claude di Nicholas, non Claude di Luca.
+- **Cosa e cambiato**: bordo dei muri pieni che cede in blocchi irregolari sotto esplosioni, fratture radiali, ferri scoperti; fiammata dei fusti esplosi; frammenti per materiale dagli oggetti investiti. Solo effetti visivi: regole, passaggi, copertura, computer e online invariati.
+- **File/aree**: `prova-luca/effetti/{danni,muratura,distacco}.gd`, `prova-luca/effetti/distacco.gdshader`, `prova-luca/tests/prova_be017.gd`
+- **Test**: prova_be017 e suite da verificare in CI prima del merge; FPS e resa in partita MANUAL TEST REQUIRED sul PC di Nicholas.
+- **Note/rischi**: Codex sta costruendo BE-018 separato, non toccato. Limiti: 5 emissioni secondarie per scoppio, 12 simultanee, rottami nel pool esistente.
 
 ### 2026-12-26 23:38 - L'antidoto per i morsi (v0.140)
 - **Chi**: Luca + Claude
@@ -220,7 +227,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: giudizio Nicholas/Luca su diorama, dossier e roster; FPS su grafica integrata (MANUAL TEST REQUIRED)
 - **Note/rischi**: radio e HUD di Claude non toccati; la scena 3D si monta solo aprendo la pagina e si ferma chiudendola
 
-
 ### 2026-12-26 15:55 - In due un turno intero a testa, cassa dei rifornimenti per tutti (v0.117)
 - **Chi**: Luca + Claude
 - **Richiesta**: in due i turni attaccati (muovo i miei due, poi l'amico i suoi, poi il computer) e liberta di passare fra i propri due operatori; la cassa di fine orda da qualcosa a ogni operatore. Piu una segnalazione: il Pesante del fratello faceva un'azione e il gioco cambiava operatore da solo.
@@ -282,7 +288,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: prova_lingua/menu/schermate/interfaccia/impostazioni locali, CI PR
 - **Da provare**: primo avvio, cambio lingua, HUD/carte EN
 
-
 ### 2026-12-26 10:50 - Fix FPS placche HUD (v0.110)
 - **Chi**: Nicholas + Kael
 - **PR/commit**: PR #152 (sostituisce #150)
@@ -290,7 +295,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **File/aree**: interfaccia/stile.gd, menu_schermate.gd, tests/prova_interfaccia.gd
 - **Test**: CI PR
 - **Da provare**: FPS PC grafica integrata Nicholas/Luca
-
 
 ### 2026-12-26 10:37 - Difendi o Muori: albero di sblocco e tredici difese nuove (v0.109)
 - **Chi**: Nicholas + Claude (chat architettura e grafica)
