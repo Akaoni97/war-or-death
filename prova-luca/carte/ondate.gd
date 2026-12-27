@@ -20,17 +20,18 @@ const S := Zombie.Tipo.SPOROSO
 const QUANTE := 10
 const PAUSA := 1               # round interi senza arrivi dopo ogni orda
 ## chi: quanti di ogni razza. mandate: in quanti round entrano. lati: da quanti bordi della mappa. capi: quanti boss, entrano con l'ultima mandata.
+## Dalla quarta in poi due vaganti in piu (Luca, 27/12/2026): con la presa (Presa) i morti infettano meno.
 const ORDE: Array[Dictionary] = [
 	{chi = {V: 3}, mandate = 1, lati = 1},
 	{chi = {V: 3, C: 1}, mandate = 1, lati = 1},
 	{chi = {V: 2, F: 1, C: 2, K: 1}, mandate = 1, lati = 2},
-	{chi = {V: 2, S: 1, R: 1, C: 1, U: 1, G: 2}, mandate = 2, lati = 2},
-	{chi = {V: 1, F: 1, H: 1, C: 1, K: 1}, mandate = 1, lati = 2, capi = 1},
-	{chi = {V: 2, S: 1, X: 1, C: 2, Z: 1, O: 1}, mandate = 1, lati = 2},
-	{chi = {V: 1, F: 1, E: 1, R: 1, C: 2, K: 1, G: 1, B: 1}, mandate = 2, lati = 2},
-	{chi = {V: 1, F: 1, H: 1, E: 1, X: 1, C: 2, Z: 1, O: 1, U: 1, G: 1}, mandate = 2, lati = 3},
-	{chi = {V: 1, F: 1, S: 1, E: 1, R: 1, X: 1, C: 1, K: 2, Z: 1, B: 1}, mandate = 2, lati = 4},
-	{chi = {V: 1, F: 1, H: 1, S: 1, E: 1, R: 1, X: 1, C: 2, O: 1, G: 1}, mandate = 2, lati = 4, capi = 2}]
+	{chi = {V: 4, S: 1, R: 1, C: 1, U: 1, G: 2}, mandate = 2, lati = 2},
+	{chi = {V: 3, F: 1, H: 1, C: 1, K: 1}, mandate = 1, lati = 2, capi = 1},
+	{chi = {V: 4, S: 1, X: 1, C: 2, Z: 1, O: 1}, mandate = 1, lati = 2},
+	{chi = {V: 3, F: 1, E: 1, R: 1, C: 2, K: 1, G: 1, B: 1}, mandate = 2, lati = 2},
+	{chi = {V: 3, F: 1, H: 1, E: 1, X: 1, C: 2, Z: 1, O: 1, U: 1, G: 1}, mandate = 2, lati = 3},
+	{chi = {V: 3, F: 1, S: 1, E: 1, R: 1, X: 1, C: 1, K: 2, Z: 1, B: 1}, mandate = 2, lati = 4},
+	{chi = {V: 3, F: 1, H: 1, S: 1, E: 1, R: 1, X: 1, C: 2, O: 1, G: 1}, mandate = 2, lati = 4, capi = 2}]
 
 const INGRESSO := 5            # passi in piu, rispetto all'ingresso piu vicino alla squadra, da cui possono ancora entrare
 const FUGA := [2, 1]           # con l'uscita aperta: quanti ne entrano a ogni round, e quanti di questi sono vaganti (gli altri corrono)

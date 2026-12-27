@@ -89,6 +89,7 @@ Vale in Sopravvivenza zombie e Difendi o Muori. Numeri e conti in `carte/presa.g
 - **Protezioni**: il colpo parato non fa salire la presa e non morde.
 - **Corridore**: travolge e rompe un osso (40%) solo arrivando lanciato, e solo se il colpo era un graffio.
 - **Bestione e Macellaio**: possono mancare e fanno presa, ma pugno e mannaia non infettano, come prima.
+- **Orde**: dalla quarta in poi 2 vaganti in più (`carte/ondate.gd`), perché i morti infettano meno. Vale anche in Difendi o Muori.
 - I danni non cambiano, l'attacco resta uno a turno. Chi muore sotto un morto che morde si rialza come prima. I morti preferiscono chi hanno già in presa.
 
 ## Punti strategici (v0.89, in prova)
