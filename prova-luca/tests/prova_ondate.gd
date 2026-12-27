@@ -46,6 +46,7 @@ func _orde() -> void:
 	# mandate, cani, boss
 	b = nuova(3); b.ondata = 3; passa(b); var dentro := b.living(1).size(); ok("la quarta entra in due volte (%d di %d)" % [dentro, Ondate.quanti(4)], dentro < Ondate.quanti(4) and b.rimasti() == Ondate.quanti(4))
 	passa(b); passa(b); ok("e la seconda volta sono tutti dentro", b.in_arrivo.is_empty())
+	ok("dalla quarta orda due vaganti in piu, e la tabella non si sporca", Ondate.orda(3).chi == Ondate.ORDE[2].chi and range(4, 11).all(func(n: int) -> bool: return Ondate.orda(n).chi[Zombie.Tipo.VAGANTE] == Ondate.ORDE[n - 1].chi[Zombie.Tipo.VAGANTE] + Ondate.VAGANTI_PIU) and Ondate.orda(7, 0) == Ondate.ORDE[6])
 	b = nuova(4); b.ondata = 4; ev = passa(b); ok("alla quinta c'e un boss", b.living(1).filter(func(z: UnitaZombie) -> bool: return z.boss()).size() == 1 and di(ev, "boss").size() == 1 and b.living(1).size() == Ondate.quanti(5))
 	b.ondata = 9; strage(b); b.fase = b.Fase.PAUSA; b.riposo = 1; b.ondata = 9; b.current_team = 0; b._capi = Bestiario.BOSS.duplicate(); passa(b); passa(b); passa(b); ok("alla decima tutti e due", b.living(1).filter(func(z: UnitaZombie) -> bool: return z.boss()).size() == 2)
 	# rumore

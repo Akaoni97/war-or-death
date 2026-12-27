@@ -9,7 +9,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 ## 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 **Per Morpheus:** la nota e assorbita e tolta. Soldati in `carte/andatura.gd`, morti in `carte/presa.gd`, regole in `prova-luca/CARTE.md`. Luca ha scelto qualche cambio: la presa sta sull'operatore e non sulla coppia, sale di uno a turno, un solo bonus se ti circondano, niente ritocchi al morso per tipo. Il protocollo online adesso e **38**: se esci dopo, prendi il **39**. Il **29** resta tenuto per te.
 **Per chi tocca i morti:** un attacco puo mancare (evento `lunge`) e `bite` dice `vero` se infetta. Nelle prove che guardano solo gli effetti di un colpo: `Presa.spenta = true`.
-**Per Nicholas:** se vuoi, animazioni di afferramento e sbando in curva sono tue. Adesso c'e solo la scritta sulla testa.
+**Per Nicholas:** la presa vale anche in Difendi o Muori, dove le orde restano le tue: probabile che diventi piu facile, non misurato. Li decidi tu se aggiungere morti (`vaganti_piu()` in `battaglia_difendi.gd`; in Sopravvivenza Luca ne ha messi 2 dalla quarta orda). Poi, se vuoi, animazioni di afferramento e sbando in curva sono tue. Adesso c'e solo la scritta sulla testa.
 
 ## 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
 **Per Nicholas:** le armi non si aprono piu contando le vittorie (la tua scelta della v0.81) ma salendo di livello, in una scala sola con le mosse. Lo ha deciso Luca. Tutte le modalita danno XP. Quello che avevi aperto resta aperto e le tue vittorie sono diventate XP. La Soppressione ora si sblocca, al livello 3. Per provare tutto subito: Sviluppatori, TUTTO SBLOCCATO.

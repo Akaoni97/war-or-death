@@ -28,7 +28,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Cosa**: `carte/presa.gd` (numeri e conti), agganci in `battaglia_zombie`, `battaglia_orda`, `battaglia_razze`, `cpu_zombie`, `cpu_superstite`, `unita_zombie`, `partita_zombie`, `partita_superstiti`, HUD, manuale e inglese. Protocollo online 38.
 - **Diverso dalla nota, scelto da Luca**: la presa sta sull'operatore e sale al massimo di uno a turno; un solo bonus se ti circondano; niente ritocchi al morso per tipo; Bestione e Macellaio non infettano, come prima.
 - **Prove**: `tests/prova_presa.gd`. `Presa.spenta` serve alle prove degli effetti e ai confronti (`SENZA_PRESA=1` in `strumenti/notti_finte.gd`). Non provato online tra due PC veri.
-- **Note/rischi**: notti piu facili. Tra computer, al supermercato: 77% vinte senza la presa (69 notti), 98% con (116). Alzare il contatto fino a 95 non cambia niente (98% su 41): pesano sangue e febbre, non i colpi. Con 2 o 3 vaganti in piu per orda dalla quarta, circa 87% (54 notti): Luca ha scelto 2 vaganti in piu, `carte/ondate.gd`. Le orde sono le stesse in Difendi o Muori.
+- **Note/rischi**: notti piu facili. Tra computer, al supermercato: 77% vinte senza la presa (69 notti), 98% con (116). Alzare il contatto fino a 95 non cambia niente (98% su 41): pesano sangue e febbre, non i colpi. Con 2 o 3 vaganti in piu per orda dalla quarta, circa 87% (54 notti): Luca ha scelto 2 vaganti in piu, `carte/ondate.gd`, solo in Sopravvivenza. In Difendi o Muori vale la presa ma le orde sono quelle di prima.
 
 ### 2026-12-27 19:20 - Passo vero: andatura, slancio e fiato (v0.150)
 - **Chi**: Luca (con Morpheus) + Claude

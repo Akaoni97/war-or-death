@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (per Luca) | **Bottino del DeathMatch**: due casse normali in tutta la mappa e una sola cassa potente dal round 4. Nuovi `carte/{casse_dm,battaglia_deathmatch}.gd`; `carte/{battaglia_carte,battaglia_tattica,battaglia_operatori,battaglia_vetri,allarme,carte,munizioni,lanciagranate,punti,cpu_operatori,cpu_carte}.gd`, `partita/{partita_carte,partita_allarme,partita_operatori,partita_punti,partita_munizioni}.gd`, casse in `mappe/mappa*.gd` (DeathMatch, Estrazione, Supermercato zombie), `interfaccia/{pianta_mappa,selezione_mappa,menu,lingua_en}.gd`. In `online/rete.gd` solo il numero (39) | `claude/amazing-edison-mypmc6` | in lavorazione | Richiesta di Luca del 27/12 |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 
