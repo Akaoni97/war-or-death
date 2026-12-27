@@ -38,10 +38,10 @@ func _leva() -> void:
 	var p := campo(true, A.PIEDE); p._tav().metti_porta(QUA, LA, Porte.Tipo.LEGNO, Porte.Stato.ACCOSTATA); ok("accostata: sempre 1", p.costo_porta(s(p, 0), Porte.Stato.ACCOSTATA) == 1)
 
 
-## Il computer conta il danno del ferro che ha in mano: con 4 di vita davanti e l'ascia usa quella, col coltello no.
+## Il computer conta il danno del ferro che ha in mano: con 3 di vita davanti e l'ascia usa quella, col coltello no.
 func _computer() -> void:
 	for f: int in [-1, A.ASCIA]:
-		var b := campo(true, f, Vector2i(3, 5)); var x := s(b, 5); x.hp = 4; x.scudo = 0; x.verso = Vector2i.UP; s(b, 0).ap = 2; b._refresh_sight()
+		var b := campo(true, f, Vector2i(3, 5)); var x := s(b, 5); x.hp = 3; x.scudo = 0; x.verso = Vector2i.UP; s(b, 0).ap = 2; b._refresh_sight()
 		var a: Dictionary = CpuTattica.new(0, [Vector2i(9, 9)])._coltello(b); ok("il computer col ferro %d %s" % [f, "affonda" if f >= 0 else "aspetta"], a.is_empty() == (f < 0))
 
 

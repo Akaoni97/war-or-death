@@ -132,7 +132,7 @@ Richiesta di Luca: quello che è nato nella Sopravvivenza zombie ed è neutro va
 |---|---|---|---|
 | Piede di porco | 3 | sempre | rompe il vetro e toglie le schegge in una volta; porte a chiave e barricate con 1 azione |
 | Mazza chiodata | 2 | 4 colpi | toglie un'azione al turno dopo |
-| Ascia | 4 | 2 colpi | |
+| Ascia | 3 (erano 4 fino alla v0.155) | 2 colpi | spacca i mobili di legno |
 
 - Di sorpresa +1, Ombra +1, col giubbotto 1 solo danno, come per il coltello.
 - **Pallini**: un colpo a segno col fucile a pompa toglie 1 anche a chi sta attaccato al bersaglio, **amici compresi**, se chi spara lo vede e non è al riparo. Si legge prima di sparare.
@@ -262,7 +262,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 | Comincia con | Chi | A cosa serve |
 |---|---|---|
-| Ascia | Pesante, Assalto | danno 4 (5 ai morti), spacca il legno. Si rompe dopo 2 colpi ai nemici, 6 ai morti: poi coltello |
+| Ascia | Pesante, Assalto | danno 3 (5 ai morti), spacca il legno. Si rompe dopo 2 colpi ai nemici, 6 ai morti: poi coltello |
 | Piede di porco | Guastatore, Esploratore | danno 3, non si rompe. Porta a chiave e barricata: 1 azione invece di 2. Vetro senza schegge |
 | Coltello | tutti gli altri | danno 2, l'Ombra 3 |
 
@@ -442,8 +442,8 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 | Kit medico | +2 vita a sé o a un compagno accanto |
 | Drone | scopre i nemici in 5x5 per quel turno, ovunque |
 | Giubbotto | per 6 round i tiri fanno 1 danno, come in copertura. La tua squadra vede un simbolo e una barra blu che si accorcia a ogni round. **L'avversario non sa chi lo porta**, nemmeno il computer: contro di lui legge "danno fino a 2" |
-| Claymore | si piazza accanto: 2 danni e ferma chi ci passa |
-| Filo a strappo | fino a 3 caselle di traverso: 1 danno e ferma. Non rende visibile chi inciampa |
+| Claymore | si piazza accanto: **3 danni** (erano 2 fino alla v0.155) e ferma chi ci passa, lui solo |
+| Filo a strappo | fino a 3 caselle di traverso. Chi ci passa si ferma e lo fa **esplodere come una granata** (2 danni, rompe, spinge, fa saltare i barili), una casella attorno a **tutto** il filo: 5x3 se è intero. Amici compresi, anche chi l'ha teso. I muri riparano. Fa rumore e riempie l'allarme come una granata. Non rende visibile chi inciampa (v0.156, richiesta di Luca) |
 | Molotov | fuoco in 3x3 per 2 round: 1 danno a chi ci entra o ci comincia il turno, amici compresi. Lancio 5 caselle |
 | Barricata | chiude un passaggio largo al massimo 2 caselle: blocca passo e vista. Si sfonda con 2 azioni, una granata o un barile |
 

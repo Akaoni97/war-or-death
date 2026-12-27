@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.156 - 27/12/2026 - Il filo a strappo esplode
+- **Filo a strappo come una granata**: chi ci passa lo fa saltare, tutto il filo e una casella attorno. 2 danni, spinge, rompe i ripari. **Prende anche i tuoi**: teso il filo, levati. In rosso vedi fin dove arriva.
+- **Claymore: 3 danni** invece di 2, a uno solo.
+- **Ascia: 3 danni** agli operatori invece di 4. Ai morti sempre 5.
+- **Suoni nuovi** di Nicholas: spari nel Magazzino e macerie.
+
 ## v0.155 - 27/12/2026 - Menu e schermate piu fluidi
 - **Niente doppio 3D**: sotto le schermate a tutto schermo (mappa, avversario, scelta squadra, impostazioni, giocatori, stanza) il diorama del menu si spegne e non consuma scheda video dietro.
 - **Cielo non rigenerato a vuoto**: nel menu e sulla radio la luce d'ambiente e l'esposizione vengono aggiornate solo quando cambiano davvero, evitando il ricalcolo dei riflessi a ogni fotogramma. Nessun cambiamento visivo.

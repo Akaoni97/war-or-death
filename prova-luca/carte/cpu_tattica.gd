@@ -75,6 +75,7 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 	if CpuFisica.in_bilico(b, c, foes): v -= 1.5
 	v -= CpuFisica.scomodo(b, c, foes)
 	if _fuoco(b as BattagliaTattica, c): v -= 2.0 if (u as UnitaCarte).hp > 1 else 6.0
+	if (b as BattagliaTattica).sotto_filo(team, c): v -= 2.0   # se lo strappano, salta anche lui
 	return v
 
 
@@ -160,7 +161,7 @@ func _carta_tattica(b: BattagliaTattica) -> Dictionary:
 						if p > migliore: migliore = p; dove = c
 				Carte.Id.CLAYMORE, Carte.Id.FILO:
 					# finito di sparare, sul lato da cui arriva il nemico
-					if _ha_tiro(b, u) or _vicino(b, u.cell) > 9: continue
+					if _ha_tiro(b, u) or _vicino(b, u.cell) > 9 or (id == Carte.Id.FILO and u.ap < 2): continue   # il filo esplode: gli serve un'azione per togliersi
 					var meno := _vicino(b, u.cell)
 					for c in ok: if _vicino(b, c) < meno: meno = _vicino(b, c); dove = c
 				Carte.Id.BARRICATA:

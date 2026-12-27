@@ -29,6 +29,7 @@ extends BattagliaCarte
 
 const NESSUNA := Vector2i(-1, -1)
 
+var _larghi := {}              # centro di uno scoppio piu largo di una granata -> le sue caselle (il filo a strappo)
 var trappole: Dictionary[Vector2i, Dictionary] = {}   # casella -> {team, tipo, celle}; un filo sta su piu caselle
 var trappole_note: Array[Dictionary] = [{}, {}]       # trappole nemiche scoperte da ogni squadra
 var zaini: Dictionary[Vector2i, Array] = {}           # casella -> carte lasciate da chi e caduto
@@ -193,6 +194,30 @@ func caselle_filo(da: Vector2i, c: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## Dove arriva lo scoppio di un filo: una granata su ognuna delle sue caselle, tutta insieme. Filo intero = 5x3.
+func zona_filo(celle: Array) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for q: Vector2i in celle: for c in super.area_granata(q): if c not in out: out.append(c)
+	return out
+
+
+func area_granata(centro: Vector2i) -> Array[Vector2i]:
+	if not _larghi.has(centro): return super(centro)
+	var out: Array[Vector2i] = []; out.assign(_larghi[centro]); return out
+
+
+## Casella che salta in aria insieme a un filo della squadra.
+func sotto_filo(team: int, c: Vector2i) -> bool:
+	for q in trappole: if trappole[q].team == team and trappole[q].tipo == Carte.Id.FILO and maxi(absi(q.x - c.x), absi(q.y - c.y)) <= Carte.RAGGIO_AREA and _tav().muri_liberi(q, c): return true
+	return false
+
+
+## Rompe, spinge e ferisce come una granata: e la stessa strada, solo con piu caselle.
+func _salta_filo(celle: Array, ev: Array[Dictionary]) -> void:
+	var c: Vector2i = celle[0]   # quella di mezzo: vedi caselle_filo
+	_larghi[c] = zona_filo(celle); ev.append({type = "boom", to = c, celle = celle, seen_by = [0, 1]}); ev.append_array(_esplode(c)); _larghi.erase(c)
+
+
 func _posabile(c: Vector2i) -> bool: return board.is_walkable(c) and not _is_occupied(c) and not trappole.has(c)
 
 
@@ -308,8 +333,11 @@ func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	_raccogli(u, ev)
 	if trappola_di(1 - u.team, u.cell):
 		var t := trappole[u.cell]; _togli_trappola(u.cell); avanti = false
-		var d := u.subisci(Carte.CLAYMORE_DANNO if t.tipo == Carte.Id.CLAYMORE else Carte.FILO_DANNO)
+		var filo: bool = t.tipo == Carte.Id.FILO; var d := {vita = 0, scudo = 0} if filo else u.subisci(Carte.CLAYMORE_DANNO)
 		ev.append({type = "trap", unit = u.id, to = u.cell, tipo = t.tipo, celle = t.celle, damage = d.vita, absorbed = d.scudo, seen_by = [0, 1]})
+		if filo:
+			var qui := u.cell; _salta_filo(t.celle, ev)
+			if is_over or not u.is_alive() or u.cell != qui: return false   # dove e volato ha gia fatto i conti (_atterra, _finisce_li)
 	if u.is_alive() and _tav().fuoco.has(u.cell) and not _tav().fuoco.has(from): _brucia(u, ev)
 	if not u.is_alive(): _muoiono([u], ev); return false
 	for g: UnitaCarte in living(1 - u.team):
