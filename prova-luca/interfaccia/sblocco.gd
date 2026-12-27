@@ -1,7 +1,7 @@
 class_name Sblocco
 extends ColorRect
-## La finestra al centro dopo una vittoria: cosa si e aperto. Una mossa: il soldato e come si usa (Luca). Un'arma: lei in 3D, i numeri e chi la porta (Nicholas, 25/12/2026).
-## Una finestra per cosa nuova; l'ultima dice cosa apre la prossima vittoria.
+## La finestra al centro quando si sale di livello: cosa si e aperto. Una mossa: il soldato e come si usa (Luca). Un'arma: lei in 3D, i numeri e chi la porta (Nicholas, 25/12/2026).
+## Una finestra per cosa nuova; l'ultima dice cosa si apre dopo.
 
 signal chiuso
 const FOGLIO := Vector2(1080, 596)     # la finestra di un'arma
@@ -14,7 +14,8 @@ var vetrina: VetrinaArma
 var prova: Button
 var _coda: Array[Dictionary] = []
 var _quante := 0
-var _poi := []                         # cosa apre la prossima vittoria
+var _poi := {}                         # cosa si apre dopo: Carriera.prossima()
+var _livello := 0
 var _box := PanelContainer.new()
 var _foglio: Control
 var _luce: GradientTexture2D
@@ -34,7 +35,7 @@ func _ready() -> void:
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 
 
-## cose: quello che restituisce Carriera.vince().
+## cose: quello che mette in `cose` Carriera.registra().
 func mostra(cose: Array[Dictionary]) -> void:
 	_coda = cose.duplicate(); _quante = _coda.size(); visibility_layer = 1   # a fine partita la scena nasconde il resto dell'interfaccia
 	move_to_front()   # i click vanno per ordine nella scena e non per z_index: senza questo li prende lo sfondo di fine partita
@@ -47,11 +48,14 @@ func _svuota() -> void:
 
 
 func _apri(m: Dictionary) -> void:
-	_svuota(); arma = m.get("arma", "")
+	_svuota(); arma = m.get("arma", ""); _livello = m.get("livello", 0)
 	if arma == "": _mossa(m)
 	else: _arma_nuova()
 	visible = true; modulate.a = 0.0; create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
 	if arma != "" and _ag(): _ag().armi.carica([Armeria.ARMI[arma].suono]); _ag().armi.ricarica(Armeria.ARMI[arma].suono, Vector3.INF, Vector3.INF)
+
+
+func _testa(t: String) -> String: return "LIVELLO %d  ·  %s" % [_livello, Lingua.t(t)] if _livello > 0 else t
 
 
 # --- una mossa
@@ -64,7 +68,7 @@ func _mossa(m: Dictionary) -> void:
 		foto.draw_texture_rect(Stile.ritratto(m.ruolo, 0), Rect2(Vector2(7, 7) * k, Vector2(286, 410) * k), false); foto.draw_texture_rect(Stile.CORNICE, r, false))
 	foto.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); v.custom_minimum_size.x = 470; v.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(v)
-	_riga(v, "HAI SBLOCCATO UNA NUOVA MOSSA", 17, Stile.ORO, true); _riga(v, m.nome, 50, Stile.CHIARO, true); _riga(v, m.frase, 18, Stile.GRIGIO)
+	_riga(v, _testa("NUOVA MOSSA SBLOCCATA"), 17, Stile.ORO, true); _riga(v, m.nome, 50, Stile.CHIARO, true); _riga(v, m.frase, 18, Stile.GRIGIO)
 	for t in m.come: _riga(v, t, 18, Stile.CHIARO)
 	_riga(v, "In partita: tasto %s, oppure il pulsante in basso a destra." % m.tasto, 16, Stile.ORO)
 	var b := _bottone(v, "RICEVUTO", _avanti, 220); b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -82,7 +86,7 @@ func _bottone(su: Control, t: String, premi: Callable, largo: float) -> Button:
 # --- un'arma
 
 func _arma_nuova() -> void:
-	_poi = Carriera.prossime() if _coda.is_empty() else []; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); _box.add_child(v)
+	_poi = Carriera.prossima() if _coda.is_empty() else {}; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); _box.add_child(v)
 	_foglio = Control.new(); _foglio.custom_minimum_size = FOGLIO; _foglio.draw.connect(_disegna); v.add_child(_foglio)
 	vetrina = VetrinaArma.new(); _foglio.add_child(vetrina); vetrina.position.x = -SBORDA; vetrina.size = Vector2(FOGLIO.x + SBORDA * 2, MOSTRA.get_center().y * 2); vetrina.mostra(arma, MOSTRA.size)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 16); v.add_child(h)
@@ -115,7 +119,7 @@ func _process(dt: float) -> void:
 func _disegna() -> void:
 	var c := _foglio; var w := FOGLIO.x; var x := w / 2; var a: Dictionary = Armeria.ARMI[arma]; var r := _chi(); var s: Dictionary = Armeria.ARMI[Armeria.DI_SERIE[r]]
 	# testata
-	Stile.centro(c, Stile.TITOLI, "NUOVA ARMA SBLOCCATA", Vector2(x, 18), 18, Stile.ORO); var m := Stile.largo(Stile.TITOLI, "NUOVA ARMA SBLOCCATA", 18) / 2 + 18
+	var testa := _testa("NUOVA ARMA SBLOCCATA"); Stile.centro(c, Stile.TITOLI, testa, Vector2(x, 18), 18, Stile.ORO); var m := Stile.largo(Stile.TITOLI, testa, 18) / 2 + 18
 	for k: float in [-1.0, 1.0]: Stile.sfuma(c, Vector2(x + k * m, 12), Vector2(x + k * (m + 300), 12), Stile.ORO)
 	if _quante > 1: var n := "%d di %d" % [_quante - _coda.size(), _quante]; Stile.scrivi(c, Stile.PIANO, n, Vector2(w - Stile.largo(Stile.PIANO, n, 15), 18), 15, Stile.GRIGIO, 3)
 	Stile.centro(c, Stile.TITOLI, a.nome, Vector2(x, 76), 56, Stile.CHIARO); Stile.centro(c, Stile.PIANO, Armeria.CLASSE_DI[a.classe] + ("  ·  silenziata" if a.muta else ""), Vector2(x, 104), 17, Stile.KAKI, 3)
@@ -127,7 +131,7 @@ func _disegna() -> void:
 	NumeriArma.disegna(c, x, 418, arma, Armeria.DI_SERIE[r], r, func(q: float) -> float: return _su(0.45 + q))
 	Stile.centro(c, Stile.PIANO, "In mano a: %s. In verde e in rosso la differenza con %s, la sua arma di serie." % [Libreria.NOMI[r], s.nome], Vector2(x, 516), 14, Color(Stile.GRIGIO, 0.8 * _su(0.9)), 3)
 	_portano(c, x, 548, Color(Stile.CHIARO, _su(1.0)))
-	Stile.centro(c, Stile.PIANO, DOVE + (" La prossima vittoria apre %s." % Carriera.elenco(_poi) if not _poi.is_empty() else ""), Vector2(x, 584), 15, Color(Stile.ORO, _su(1.1)), 3)
+	Stile.centro(c, Stile.PIANO, DOVE + (" Al livello %d si apre %s." % [_poi.livello, Carriera.cosa(_poi.nome)] if not _poi.is_empty() else ""), Vector2(x, 584), 15, Color(Stile.ORO, _su(1.1)), 3)
 
 
 ## Chi la puo portare, col simbolo del ruolo.

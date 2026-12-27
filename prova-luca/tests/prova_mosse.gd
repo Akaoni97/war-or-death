@@ -57,6 +57,7 @@ func _regole() -> void:
 	b = pronto(5, Reazione.RIPARO); un(b, 0).hp = 9; ev = b.apply({type = "shoot", unit = 5, target = 0})
 	ok("senza ripari resta li, ancora pronto", un(b, 0).cell == Vector2i(10, 9) and di(ev, "reacted").is_empty() and un(b, 0).reazione == Reazione.RIPARO)
 	# mosse chiuse
+	b = campo(6); var chi := b.current_team * 5; ok("la Soppressione si usa solo se e aperta", not b.sopprimibili(un(b, chi)).is_empty()); b.sbloccate[b.current_team].erase("soppressione"); ok("chiusa: niente, azioni intatte", b.sopprimibili(un(b, chi)).is_empty() and b.apply({type = "suppress", unit = chi, target = 5 - chi}).is_empty() and un(b, chi).ap == 2)
 	b = campo(6); b.sbloccate[1] = {}
 	ok("mosse chiuse rifiutate, azioni intatte", b.apply({type = "guard", unit = 5}).is_empty() and b.apply({type = "react", unit = 5, modo = Reazione.RISPONDI}).is_empty() and un(b, 5).ap == 2)
 	# allarme
@@ -103,6 +104,8 @@ func fino(f: Callable, s := 40.0) -> bool:
 		if Time.get_ticks_msec() - t > s * 1000: return false
 		await process_frame
 	return true
+## La partita finisce adesso, con questo vincitore.
+func fine(chi: int) -> void: g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = chi; g._finish()
 ## Ferma la lancetta a distanza d dalla frequenza giusta.
 func tira(d: float) -> void: g.sorteggio._t = clampf(g.sorteggio.bersaglio + d, 0, 1); await tasto(KEY_SPACE)
 
@@ -116,7 +119,7 @@ func _scena() -> void:
 	await tira(0.0); ok("preso in pieno, tocca al computer", S.tiri[0] >= 0 and S.fase == Sorteggio.Fase.NEMICO)
 	await fino(func() -> bool: return S.fase == Sorteggio.Fase.SCEGLI); ok("vince il piu vicino e sceglie", S.vince == 0); await snap("2_scelta")
 	S._scegli(0); await process_frame; ok("comincia chi ha scelto", g.battle.current_team == 0 and g._my_turn() and not S.visible)
-	ok("mosse chiuse all'inizio", g.tasti[0].disabled and g.reagisci.disabled and g._chiusa("guardia") and g._chiusa("reazione"))
+	ok("mosse chiuse all'inizio", g.tasti[0].disabled and g.reagisci.disabled and g._chiusa("guardia") and g._chiusa("reazione") and g._chiusa("soppressione"))
 	g._spiega_reagisci(); await snap("3_chiuse")
 	# scelta: prima loro
 	g.start(true); await tira(0.0); await fino(func() -> bool: return S.fase == Sorteggio.Fase.SCEGLI); S._scegli(1)
@@ -124,24 +127,24 @@ func _scena() -> void:
 	# mancato di brutto: decide il computer, da solo
 	g.start(true); await tira(0.5 if S.bersaglio < 0.5 else -0.5); await fino(func() -> bool: return not S.visible); ok("se vince il computer comincia lui", S.vince == 1 and g.battle.current_team == 1)
 	g.start(true); await tasto(KEY_ESCAPE); ok("Esc salta", not S.visible)
-	# due vittorie: ognuna apre una mossa e un'arma, una finestra dopo l'altra
-	for giro in 2:
-		g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish()
-		await fino(func() -> bool: return g.sblocco.visible, 10); ok("vittoria %d: si apre la finestra" % (giro + 1), g.sblocco.visible and Carriera.vittorie() == giro + 1); await snap("4_sblocco_%d" % giro)
-		ok("prima il riepilogo intero, poi la mossa", g.sblocco.arma == "" and g.cover_box.get_children().any(func(c: Node) -> bool: return c is Riepilogo and c.finito())); await tasto(KEY_ENTER); ok("poi l'arma: " + g.sblocco.arma, g.sblocco.visible and [g.sblocco.arma] == Carriera.ARMI[giro]); await snap("4_sblocco_%d_arma" % giro)
-		await tasto(KEY_ENTER); ok("si chiude", not g.sblocco.visible and g.sblocco.visibility_layer == 1)
-		ok("sbloccate giuste", Carriera.sbloccate().has("guardia") and Carriera.sbloccate().has("reazione") == (giro == 1))
-	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 1; g._finish(); ok("la sconfitta non conta", Carriera.vittorie() == 2)
+	# si finisce una partita: la barra degli XP sotto il riepilogo, poi una finestra per livello
+	await fine(0); await process_frame; var barra: Array = g.cover_box.get_children().filter(func(c: Node) -> bool: return c is BarraXp)
+	ok("la barra degli XP sta fra il riepilogo e i pulsanti", barra.size() == 1 and g._fila.get_index() == barra[0].get_index() + 1 and barra[0]._d.xp >= Carriera.PARTITA + Carriera.VITTORIA)
+	await fino(func() -> bool: return g.sblocco.visible, 10); ok("la prima vittoria porta al livello 3", g.sblocco.visible and Carriera.livello() == 3); await snap("4_sblocco_0")
+	ok("prima il riepilogo intero, poi la mossa", g.sblocco.arma == "" and g.cover_box.get_children().all(func(c: Node) -> bool: return not (c is Riepilogo or c is BarraXp) or c.finito())); await tasto(KEY_ENTER); await snap("4_sblocco_1"); ok("poi la seconda", g.sblocco.visible)
+	await tasto(KEY_ENTER); ok("si chiude", not g.sblocco.visible and g.sblocco.visibility_layer == 1); ok("aperte GUARDIA e SOPPRESSIONE, non la REAZIONE", Carriera.sbloccate().keys() == ["guardia", "soppressione"])
+	var avuti := Carriera.xp(); await fine(1); ok("anche la sconfitta da XP, meno", Carriera.xp() - avuti == Carriera.PARTITA and Carriera.conti("deathmatch") == {giocate = 2, vinte = 1, perse = 1, pari = 0, uccisioni = 0}); g._mostra_sblocco(); while g.sblocco.visible: await tasto(KEY_ENTER)
+	g.start(false); avuti = Carriera.xp(); g.battle.is_over = true; g.battle.winner = 0; g._finish(); ok("in due sullo stesso PC, uno contro l'altro: non conta", Carriera.xp() == avuti and g._xp.is_empty())
 	# chi apre un'altra schermata prima della finestra non se la trova coperta: arriva quando la chiude
-	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); g.scelta_squadra.apri("DEATHMATCH"); await fino(func() -> bool: return g.sblocco.visible, 4)
+	Carriera.metti_xp(Carriera.soglia(7) - 5); g.start(true); await tasto(KEY_ESCAPE); g.cronaca.soldati[0].giu = 5; g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); ok("le uccisioni danno XP e restano nel conto", Carriera.xp() == Carriera.soglia(7) - 5 + 250 and Carriera.conti("deathmatch").uccisioni == 5); g.scelta_squadra.apri("DEATHMATCH"); await fino(func() -> bool: return g.sblocco.visible, 4)
 	ok("con la scelta squadra aperta la finestra aspetta", not g.sblocco.visible and g.scelta_squadra._nuove.has("istrice")); g.scelta_squadra._indietro(); ok("poi si apre", await fino(func() -> bool: return g.sblocco.visible, 4) and g.sblocco.arma == "istrice")
 	for i in 30: await process_frame   # la finestra finisce di comparire
 	await click("PROVALA"); ok("col mouse: PROVALA spara", g.sblocco.vetrina.occupata()); await click("RICEVUTO"); ok("col mouse: RICEVUTO passa alla seconda", g.sblocco.visible and g.sblocco.arma == "gheppio"); await click("RICEVUTO"); ok("col mouse: RICEVUTO chiude", not g.sblocco.visible)
 	while g.sblocco.visible: await tasto(KEY_ENTER)
 	# chi ha fretta: preme Rigioca prima della finestra, la vede subito e poi comincia davvero
-	g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); await process_frame; var partita: int = g.game
+	Carriera.metti_xp(Carriera.soglia(9) - 50); g.start(true); await tasto(KEY_ESCAPE); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); await process_frame; var partita: int = g.game
 	g._fila.get_children().filter(func(b: Button) -> bool: return b.text == "Rigioca")[0].pressed.emit(); await process_frame
-	ok("Rigioca subito: prima la finestra", g.sblocco.visible and g.sblocco.arma == Carriera.ARMI[3][0] and g.game == partita); await tasto(KEY_ENTER); await tasto(KEY_ENTER)
+	ok("Rigioca subito: prima la finestra", g.sblocco.visible and g.sblocco.arma == "raganella" and g.game == partita); await tasto(KEY_ENTER)
 	ok("poi la partita nuova", not g.sblocco.visible and g.game == partita + 1 and not g.battle.is_over); await tasto(KEY_ESCAPE); await create_timer(5.0).timeout; ok("e la finestra non torna", not g.sblocco.visible)
 	# si usano
 	Sorteggio.attivo = false; g.start(true); g._select(0); await process_frame
@@ -177,7 +180,7 @@ func _scena() -> void:
 	g = load("res://partita/partita_coop.tscn").instantiate(); root.add_child(g); await process_frame; S = g.sorteggio
 	g.start(true); await tira(0.0); await fino(func() -> bool: return S.fase == Sorteggio.Fase.SCEGLI); S._scegli(1)
 	ok("cooperativa: dopo il nemico tocca al primo giocatore", await fino(func() -> bool: return g._my_turn() or g.battle.is_over) and g.tocca == 0 and g.battle.round_number == 1)
-	g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); ok("cooperativa: la vittoria apre le armi", await fino(func() -> bool: return g.sblocco.visible, 10) and g.sblocco.arma == Carriera.ARMI[4][0])
+	Carriera.metti_xp(Carriera.soglia(10) - 50); g.game += 1; g.battle.is_over = true; g.battle.winner = 0; g._finish(); ok("cooperativa: la vittoria apre le armi", await fino(func() -> bool: return g.sblocco.visible, 10) and g.sblocco.arma == "molosso" and Carriera.conti("coop").vinte == 1)
 	for i in 30: await process_frame
 	await click("RICEVUTO"); await click("RICEVUTO"); ok("cooperativa: si chiude col mouse", not g.sblocco.visible)
 	g.queue_free(); await process_frame; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file))

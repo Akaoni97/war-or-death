@@ -1,14 +1,15 @@
 extends "res://partita/partita_varchi.gd"
-## IL GIOCO: chi comincia lo decide l'intercettazione radio, e le mosse e le armi si sbloccano vincendo contro il computer.
+## IL GIOCO: chi comincia lo decide l'intercettazione radio. A fine partita si contano XP e statistiche, e salendo di livello si sbloccano mosse e armi.
 ## Regole e numeri: carte/inizio.gd, interfaccia/carriera.gd.
 
 var sorteggio := Sorteggio.new()
 var sblocco := Sblocco.new()
 var _da_dire: Array[Dictionary] = []   # appena sbloccate e non ancora mostrate
+var _xp := {}                          # quello che ha reso questa partita: Carriera.registra()
 
 
 func start(vs_cpu: bool) -> void:
-	super(vs_cpu); var g := game; sblocco.visible = false
+	_xp = {}; super(vs_cpu); var g := game; sblocco.visible = false
 	for t in 2:
 		if _online():
 			_b().sbloccate[t] = {}
@@ -74,9 +75,29 @@ func _play(events: Array[Dictionary]) -> void:
 
 
 func _finish() -> void:
-	var g := game; super()
-	if cpu == null or battle.winner != viewer: return
-	_da_dire = Carriera.vince()
+	_registra(1 if battle.winner == viewer else (0 if battle.winner < 0 else -1)); super(); _poi_lo_sblocco()
+
+
+## Segna la partita finita, prima che si disegni il riepilogo. Uno contro l'altro sullo stesso PC non conta: vincerebbe sempre chi gioca.
+func _registra(esito: int) -> void:
+	_xp = {}
+	if cpu == null and not _online(): return
+	_xp = Carriera.registra(modo, esito, _uccisioni(), "%s %d %s" % [modo, _online_seme(), _online_config().get("primo", 0)] if _online() else ""); _da_dire = _xp.get("cose", [] as Array[Dictionary])
+
+
+func _uccisioni() -> int: return cronaca.squadra(viewer).giu
+
+
+## La barra degli XP sta fra il riepilogo e i pulsanti.
+func _menu(head: String, sub: String, resume := false, swap := false) -> void:
+	super(head, sub, resume, swap)
+	if _xp.is_empty() or resume or swap or battle == null or not battle.is_over: return
+	var b := BarraXp.new(); b.prepara(_xp); cover_box.add_child(b)
+	if _fila != null: cover_box.move_child(b, _fila.get_index())
+
+
+func _poi_lo_sblocco() -> void:
+	var g := game
 	if _da_dire.is_empty(): return
 	await _aspetta(2.4)
 	while g == game and _guarda_altro(): await get_tree().process_frame
@@ -99,7 +120,7 @@ func _prima_lo_sblocco(f: Callable) -> void:
 
 ## Prima il riepilogo fino in fondo. E chi ha gia aperto un'altra schermata non se la trova coperta.
 func _guarda_altro() -> bool:
-	return scelta_squadra.visible or scelta_avversario.visible or impostazioni.visible or cover_box.get_children().any(func(c: Node) -> bool: return c is Riepilogo and not c.finito())
+	return scelta_squadra.visible or scelta_avversario.visible or impostazioni.visible or cover_box.get_children().any(func(c: Node) -> bool: return (c is Riepilogo or c is BarraXp) and not c.finito())
 
 
 # --- pulsanti delle mosse ancora chiuse
@@ -112,6 +133,7 @@ func _puo_tasto(i: int) -> bool: return super(i) and (i != 0 or _b().puo_guardia
 
 func _disegna_tasto(i: int) -> void:
 	if i == 0 and _chiusa("guardia"): _lucchetto(tasti[0], "GUARDIA", "guardia")
+	elif i == 1 and _chiusa("soppressione"): _lucchetto(tasti[1], "SOPPRIMI", "soppressione")
 	else: super(i)
 
 
@@ -122,6 +144,7 @@ func _disegna_reagisci() -> void:
 
 func _spiega_tasto(i: int) -> void:
 	if i == 0 and _chiusa("guardia"): _spiega_chiusa("guardia")
+	elif i == 1 and _chiusa("soppressione"): _spiega_chiusa("soppressione")
 	else: super(i)
 
 
@@ -131,14 +154,14 @@ func _spiega_reagisci() -> void:
 
 
 func _spiega_chiusa(id: String) -> void:
-	var n := Carriera.mancano(id); _ag().ui_hover(); info.visible = true
-	info.text = "%s: mossa da sbloccare. %s contro il computer" % [Carriera.mossa(id).nome, "Vinci una partita" if n < 2 else "Vinci ancora %d partite" % n]
+	_ag().ui_hover(); info.visible = true
+	info.text = "%s: si sblocca al livello %d. Ogni partita finita dà XP" % [Carriera.mossa(id).nome, Carriera.quando(id)]
 
 
 func _lucchetto(b: Button, nome: String, id: String) -> void:
-	var n := Carriera.mancano(id); var spento := Color(0.5, 0.52, 0.55); Stile.fascia(b, Rect2(Vector2.ZERO, b.size), Color(0.3, 0.32, 0.35), 12.0)
+	var spento := Color(0.5, 0.52, 0.55); Stile.fascia(b, Rect2(Vector2.ZERO, b.size), Color(0.3, 0.32, 0.35), 12.0)
 	Stile.centro(b, Stile.TITOLI, nome, Vector2(b.size.x / 2 + 8, 26), 14, spento); Stile.lucchetto(b, Vector2(b.size.x / 2 - Stile.largo(Stile.TITOLI, nome, 14) / 2 - 5, 23))
-	Stile.centro(b, Stile.PIANO, "%d vittori%s" % [n, "a" if n == 1 else "e"], Vector2(b.size.x / 2, 45), 12, Color(Stile.ORO, 0.9), 3)
+	Stile.centro(b, Stile.PIANO, "livello %d" % Carriera.quando(id), Vector2(b.size.x / 2, 45), 12, Color(Stile.ORO, 0.9), 3)
 
 
 func _build_ui() -> void:

@@ -20,9 +20,9 @@ func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0; await process_frame
 	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame; g.start(false)
 	ok("la partita gioca con le armi nelle casse", g.battle is BattagliaArmi); ok("nelle prove si trovano tutte quelle da sbloccare, nessuna di serie", g.battle.trovabili.size() == Armeria.ARMI.keys().filter(func(n: String) -> bool: return n not in Armeria.DI_SERIE.values() and not Armeria.nascosta(n)).size() and g.battle.trovabili.all(func(n: String) -> bool: return n not in Armeria.DI_SERIE.values()))
-	Carriera.attiva = true; Carriera.file = "user://prova_carriera_casse.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file)); g.start(false); ok("senza vittorie le casse danno solo carte", g.battle.trovabili.is_empty())
-	for i in 3: Carriera.vince()
-	g.start(false); ok("dopo tre vittorie: solo le quattro aperte", g.battle.trovabili == (["grillo", "calabrone", "istrice", "gheppio"] as Array[String])); Carriera.attiva = false; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file))
+	Carriera.attiva = true; Carriera.file = "user://prova_carriera_casse.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file)); g.start(false); ok("al livello 1 le casse danno solo carte", g.battle.trovabili.is_empty())
+	Carriera.metti_xp(Carriera.soglia(Carriera.quando("gheppio")))
+	g.start(false); ok("saliti di livello: solo le quattro aperte", g.battle.trovabili == (["grillo", "calabrone", "istrice", "gheppio"] as Array[String])); Carriera.attiva = false; DirAccess.remove_absolute(ProjectSettings.globalize_path(Carriera.file))
 	# la trova l'Assalto
 	var a: AperturaCassa = g.apertura; var c := Vector2i(12, 9); var b := pronti(c, 1, ["istrice"]); var u: UnitaCarte = b.units[1]; var p: Pedina = g.pieces[1]; var sua := u.arma_nome()
 	ok("la targa c'e sempre: il suo fucile e la pistola nella fondina", g.cambio.visible and addosso(1) == Munizioni.PISTOLA); g.hover = c; g._refresh(); ok("lo dice prima di aprire", g.info.text == "CERCA NELLA CASSA: 1 azione, una carta e 2 colpi, a volte un'arma")

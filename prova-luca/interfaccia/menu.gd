@@ -41,6 +41,8 @@ var _coppia := "" ## come si gioca la modalita scelta: "", "locale" o "online"
 var stanza := StanzaOnline.new() ## stanza online coop/DeathMatch
 var schermata_amici := SchermataAmici.new()
 var targa := TargaAmici.new()         ## in alto a destra: gli amici in linea, o la stanza che mi aspetta
+var progressi := SchermataProgressi.new()
+var livello := TargaLivello.new()     ## accanto agli amici: livello e XP
 var _online_crea := true
 var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
 
@@ -72,6 +74,7 @@ func _ready() -> void:
 				"sviluppatori": _show_sviluppatori()
 				"amici": schermata_amici.apri.call_deferred()
 				"crediti": _show_credits()
+				"progressi": _apri_progressi.call_deferred()
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--screenshot="))
@@ -196,6 +199,8 @@ func _build_ui() -> void:
 		rete.partita_da_avviare.connect(func(_c: Dictionary) -> void: Musica.vai_online())
 		rete.snapshot_ricevuto.connect(func(_s: Dictionary) -> void: if rete.avviata and is_inside_tree(): Musica.vai_online())
 	_amici_nel_menu(ui, rete)
+	ui.add_child(livello); ui.add_child(progressi); livello.pressed.connect(_apri_progressi)
+	for f: Control in [stanza, schermata_amici]: f.visibility_changed.connect(func() -> void: livello.visible = not stanza.visible and not schermata_amici.visible)
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	get_viewport().size_changed.connect(_layout)
@@ -396,12 +401,16 @@ func _avvia_online() -> void:
 		"campo": str(rete.config.get("campo", CampiZombie.scelto())), "gioco": gioco, "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
 	})
 
+func _apri_progressi() -> void: _ag().ui_click(); progressi.apri()
+
+
 func _show_help() -> void:
 	_ritorno_gioca = false
 	_open_panel("COME SI GIOCA", "aiuto", "Regole, carte e comandi  ·  manuale da campo")
 	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
 	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
-	_body_text("DA SBLOCCARE: le armi di serie ci sono da subito, le altre si aprono vincendo contro il computer, anche in cooperativa. In %d vittorie le hai tutte. Quelle col lucchetto le puoi già provare nell'ARMERIA, e il nemico usa solo quelle che hai aperto tu." % Carriera.ARMI.size())
+	_body_text("LIVELLI: ogni partita finita dà XP, vinta o persa, in tutte le modalità. In più: la vittoria, le uccisioni, e la prima volta che provi o vinci una modalità. Una partita lasciata a metà non conta. La targa col livello, in alto nel menu, apre partite, vittorie e uccisioni.")
+	_body_text("DA SBLOCCARE: ogni livello apre una cosa. Prima le mosse, GUARDIA, SOPPRESSIONE e REAZIONE, poi le armi: al livello %d hai tutto. Quelle di serie ci sono da subito, quelle col lucchetto le puoi già provare nell'ARMERIA, e il nemico usa solo quello che hai aperto tu." % (Carriera.SCALA.size() + 1))
 	_body_text("ARMI NELLE CASSE: quelle che hai sbloccato si trovano anche in partita, circa una cassa armi ogni %d. Chi la trova la impugna subito e la sua gli resta sulla schiena: N le scambia, gratis, una volta a turno. Due fucili a testa, non di più: una pistola trovata va nella fondina. Le trova anche il nemico." % roundi(100.0 / BattagliaArmi.TROVA))
 	_body_text("COLPI CONTATI: la pistola non finisce mai, il fucile sì. In DeathMatch si comincia col fucile e %d colpi, gli altri stanno nelle casse armi. Contro gli zombie si comincia con la pistola, e ogni arma trovata ha da 4 a 6 colpi. I proiettili sopra ogni operatore dicono quanti ne restano. N, o un clic sulla targa delle armi, tira fuori la pistola: gratis." % Munizioni.FUCILE)
 	_body_text("PUNTI STRATEGICI: ogni mappa ha le sue casse sempre allo stesso posto, coi simboli anche sulla pianta. INFERMERIA verde: un Kit. ARMERIA arancione: un'arma lunga. VESTIARIO azzurro: Giubbotto o Piastra. Le cassette del PRONTO SOCCORSO sparse in giro ridanno %d vita e fermano il sangue. E da qualche parte qualcuno ha nascosto una pistola d'oro: la vede solo chi ci passa accanto." % Punti.BENDE_VITA)
@@ -436,7 +445,7 @@ func _show_help() -> void:
 func _show_sviluppatori() -> void:
 	_ritorno_gioca = false
 	_open_panel("SVILUPPATORI", "sviluppatori", "Le cose in prova di Luca e Nicholas. Si accendono e si spengono qui")
-	panel_body.add_child(Sviluppatori.new())
+	var s := Sviluppatori.new(); panel_body.add_child(s); s.cambiata.connect(func(_v: String) -> void: livello.aggiorna())
 
 
 func _show_options() -> void:
