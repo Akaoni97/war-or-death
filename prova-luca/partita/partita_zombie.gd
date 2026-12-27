@@ -52,7 +52,7 @@ func start(_vs_cpu: bool) -> void:
 	busy = true
 	for p in pieces: p.queue_free()
 	pieces.clear(); scudi.clear(); _materiali.clear(); map.board = map.tavola(tavola_pulita) if map.has_method("tavola") else TavolaZombie.nuova(tavola_pulita, []); var seme := _online_seme()
-	_notte(seme); _dai_ferri(); _b().sbloccate[0] = {guardia = true}
+	_notte(seme); _dai_ferri(); _b().sbloccate[0] = {guardia = true, soppressione = true}
 	if _modelli.is_empty(): for m in PedinaZombie.MODELLI.values(): _modelli.append(load("res://operatori/modelli/%s_m.res" % m))
 	var mat := map.make_material(Mappa.BLUE, 0.16)
 	for u in battle.living(0): var p := _soldato_nuovo(); add_child(p); p.setup(u, mat, Mappa.BLUE); p.rest(map.board); p.hp = u.hp; pieces.append(p); scudi.append((u as UnitaCarte).scudo)
@@ -690,8 +690,7 @@ func _soldato(p: Vector2, c: Color) -> void:
 
 # --- fine e pausa
 
-func _finish() -> void:
-	var c := cpu; cpu = null; super(); cpu = c   # senza avversario non conta per le mosse da sbloccare
+func _uccisioni() -> int: return _z().abbattuti
 
 
 func _dice_modo() -> String: return "Resistete %d round, poi scappate." % Zombie.ROUND_USCITA

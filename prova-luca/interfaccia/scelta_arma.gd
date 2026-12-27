@@ -27,10 +27,10 @@ var effetti: Effetti
 var _guarda := ""              # arma sotto il mouse: la scheda mostra i suoi numeri
 var _chiuse := {}              # armi ancora da sbloccare -> quante vittorie mancano
 var _nuove := []               # aperte dall'ultima vittoria e mai guardate
-var _vinte := 0                # quante righe di Carriera.ARMI sono gia aperte
-var _poi := []                 # cosa apre la prossima vittoria
+var _livello := 1              # quello di chi gioca
+var _poi := {}                 # la prossima arma: Carriera.prossima()
 var _chi := Label.new()
-var _scala := Control.new()    # le vittorie fatte e cosa apre la prossima
+var _scala := Control.new()    # il livello, le armi aperte e la prossima
 var _elenco := VBoxContainer.new()
 var _scheda := Control.new()
 var _cornice := SubViewportContainer.new()
@@ -97,7 +97,7 @@ func _monta() -> void:
 # --- apri, scegli, chiudi
 
 func apri(r: int) -> void:
-	ruolo = r; _guarda = ""; _spara = false; _verso = 0.0; _spinta = 0.0; _ora = 0.0; _largo = 0.0; visible = true; _monta(); _chiuse = Carriera.chiuse(); _nuove = Carriera.nuove(); _vinte = mini(Carriera.vittorie(), Carriera.ARMI.size()) if Carriera.attiva else Carriera.ARMI.size(); _poi = Carriera.prossime(); in_mano = sua()
+	ruolo = r; _guarda = ""; _spara = false; _verso = 0.0; _spinta = 0.0; _ora = 0.0; _largo = 0.0; visible = true; _monta(); _chiuse = Carriera.chiuse(); _nuove = Carriera.nuove(); _livello = Carriera.livello(); _poi = Carriera.prossima(true); in_mano = sua()
 	for n in _elenco.get_children(): _elenco.remove_child(n); n.queue_free()
 	carte.clear(); var sue := Armeria.di(r); var prima: int = Armeria.ARMI[sue[0]].classe
 	for c: int in [prima] + Armeria.CLASSI.keys().filter(func(k: int) -> bool: return k != prima):
@@ -185,14 +185,14 @@ func _fuoco() -> void:
 
 # --- disegno
 
-## Una tacca per vittoria: piene quelle fatte. Con il mouse su un'arma chiusa si accende il bordo di quella che la apre.
+## Una tacca per arma da sbloccare: piene quelle aperte. Con il mouse su una chiusa si accende il bordo della sua.
 func _disegna_scala() -> void:
-	var c := _scala; var tutte := Carriera.ARMI.size(); var t := Vector2(26, 12); var passo := t.x + 6.0; var y := 15.0; var prime := "VITTORIE CONTRO IL COMPUTER"
-	var fine := "la prossima apre %s" % Carriera.elenco(_poi) if not _poi.is_empty() else "hai aperto tutte le armi"; var x := (c.size.x - Stile.largo(Stile.PIANO, prime, 14) - Stile.largo(Stile.PIANO, fine, 15) - passo * tutte - 28) / 2
-	Stile.scrivi(c, Stile.PIANO, prime, Vector2(x, y), 14, Stile.KAKI, 3); x += Stile.largo(Stile.PIANO, prime, 14) + 14; var questa := Carriera.quando(_guarda) if _chiuse.has(_guarda) else 0
+	var c := _scala; var armi := Carriera.armi(); var tutte := armi.size(); var t := Vector2(16, 12); var passo := t.x + 5.0; var y := 15.0; var prime := "LIVELLO %d" % _livello
+	var fine := "al livello %d si apre %s" % [_poi.livello, Carriera.cosa(_poi.nome)] if not _poi.is_empty() else "hai aperto tutte le armi"; var x := (c.size.x - Stile.largo(Stile.PIANO, prime, 14) - Stile.largo(Stile.PIANO, fine, 15) - passo * tutte - 28) / 2
+	Stile.scrivi(c, Stile.PIANO, prime, Vector2(x, y), 14, Stile.KAKI, 3); x += Stile.largo(Stile.PIANO, prime, 14) + 14; var questa := armi.find(_guarda) if _chiuse.has(_guarda) else -1
 	for i in tutte:
-		var r := Rect2(Vector2(x + i * passo, y - 11), t); if i + 1 == questa: Stile.tacca(c, r.grow(2.5), Stile.CHIARO)
-		Stile.tacca(c, r, Stile.ORO if i < _vinte else (Color(0.27, 0.29, 0.32) if i + 1 != questa else Color(0.42, 0.36, 0.22)))
+		var r := Rect2(Vector2(x + i * passo, y - 11), t); if i == questa: Stile.tacca(c, r.grow(2.5), Stile.CHIARO)
+		Stile.tacca(c, r, Stile.ORO if not _chiuse.has(armi[i]) else (Color(0.27, 0.29, 0.32) if i != questa else Color(0.42, 0.36, 0.22)))
 	Stile.scrivi(c, Stile.PIANO, fine, Vector2(x + passo * tutte + 8, y), 15, Stile.CHIARO, 3)
 
 
@@ -201,7 +201,7 @@ func _disegna_carta(b: Button, n: String) -> void:
 	b.draw_rect(r, FONDO_CARTA.lightened(0.07) if sopra else (FONDO_CARTA.darkened(0.35) if chiusa_ancora else FONDO_CARTA)); b.draw_rect(Rect2(0, 0, r.size.x, r.size.y * 0.6), Color(0.35, 0.42, 0.52, 0.05 if chiusa_ancora else 0.13)); b.draw_rect(r, Stile.ORO if mia else (Color(Stile.CHIARO, 0.7) if sopra or n == in_mano else Color(0.34, 0.37, 0.41, 0.8)), false, 2.0 if mia else 1.0)
 	b.draw_texture_rect(immagine(n), Rect2(21, -2, 184, 64.4), false, Color(0.55, 0.60, 0.70, 0.5) if chiusa_ancora else Color.WHITE); Stile.scrivi(b, Stile.TITOLI, a.nome, Vector2(9, r.size.y - 8), 16, Stile.ORO if mia else (Color(0.58, 0.60, 0.62) if chiusa_ancora else Stile.CHIARO), 4)
 	if chiusa_ancora:
-		var fra := "fra " + Carriera.quante(_chiuse[n]); var x := r.size.x - 9 - Stile.largo(Stile.PIANO, fra, 12); Stile.scrivi(b, Stile.PIANO, fra, Vector2(x, r.size.y - 9), 12, Stile.ORO, 3); Stile.lucchetto(b, Vector2(x - 11, r.size.y - 12), 1.0); return
+		var fra := "livello %d" % Carriera.quando(n); var x := r.size.x - 9 - Stile.largo(Stile.PIANO, fra, 12); Stile.scrivi(b, Stile.PIANO, fra, Vector2(x, r.size.y - 9), 12, Stile.ORO, 3); Stile.lucchetto(b, Vector2(x - 11, r.size.y - 12), 1.0); return
 	if n in _nuove: Stile.scrivi(b, Stile.TITOLI, "NUOVA", Vector2(r.size.x - 9 - Stile.largo(Stile.TITOLI, "NUOVA", 12), 17), 12, Stile.ORO, 4)
 	var nota := ("IN MANO" if in_mano == n else "IN PARTITA") if mia else ("DI SERIE" if n == Armeria.DI_SERIE[ruolo] else ""); if nota != "": Stile.scrivi(b, Stile.PIANO, nota, Vector2(r.size.x - 9 - Stile.largo(Stile.PIANO, nota, 12), r.size.y - 9), 12, Stile.ORO if mia else Stile.GRIGIO, 3)
 
@@ -210,7 +210,7 @@ func _disegna_scheda() -> void:
 	if ruolo < 0: return
 	var n := _guarda if _guarda != "" else in_mano; var a: Dictionary = Armeria.ARMI[n]; var s: Dictionary = Armeria.ARMI[Armeria.DI_SERIE[ruolo]]; var c := _scheda; var w := LARGA
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Stile.FONDO); c.draw_rect(Rect2(0, 0, w, 196), Color(0.35, 0.42, 0.52, 0.10)); c.draw_rect(Rect2(0, 0, w, 3), Stile.ORO); c.draw_texture_rect(immagine(n), Rect2(12, 16, 456, 159.6), false)
-	if _chiuse.has(n): var fra := "SI APRE FRA " + Carriera.quante(_chiuse[n]).to_upper(); var m := Stile.largo(Stile.TITOLI, fra, 15) / 2; Stile.fascia(c, Rect2(w / 2 - m - 44, 166, m * 2 + 88, 30), Stile.ORO, 12.0); Stile.centro(c, Stile.TITOLI, fra, Vector2(w / 2 + 10, 187), 15, Stile.ORO, 3); Stile.lucchetto(c, Vector2(w / 2 - m - 10, 183), 1.25)
+	if _chiuse.has(n): var fra := "SI APRE AL LIVELLO %d" % Carriera.quando(n); var m := Stile.largo(Stile.TITOLI, fra, 15) / 2; Stile.fascia(c, Rect2(w / 2 - m - 44, 166, m * 2 + 88, 30), Stile.ORO, 12.0); Stile.centro(c, Stile.TITOLI, fra, Vector2(w / 2 + 10, 187), 15, Stile.ORO, 3); Stile.lucchetto(c, Vector2(w / 2 - m - 10, 183), 1.25)
 	Stile.scrivi(c, Stile.TITOLI, a.nome, Vector2(20, 232), 38, Stile.CHIARO); var cl: String = Armeria.CLASSE_DI[a.classe]; Stile.scrivi(c, Stile.PIANO, cl, Vector2(w - 20 - Stile.largo(Stile.PIANO, cl, 16), 230), 16, Stile.KAKI, 3)
 	c.draw_multiline_string(Stile.PIANO, Vector2(20, 262), Lingua.t(a.dice), HORIZONTAL_ALIGNMENT_LEFT, w - 40, 17, 2, Stile.GRIGIO)
 	var y := 326.0; var passo: int = Unit.MOVE[ruolo]

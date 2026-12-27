@@ -1,5 +1,5 @@
 extends SceneTree
-## Le armi che si sbloccano vincendo contro il computer (interfaccia/carriera.gd): la scala, cosa puo scegliere chi gioca, cosa pesca il nemico, l'ARMERIA coi lucchetti e la finestra dell'arma nuova.
+## Le armi che si sbloccano salendo di livello (interfaccia/carriera.gd): la scala, cosa puo scegliere chi gioca, cosa pesca il nemico, l'ARMERIA coi lucchetti e la finestra dell'arma nuova.
 ## Le mosse e la vittoria in una partita vera le prova prova_mosse.gd. Uso: godot --headless --path . -s tests/prova_carriera.gd
 const R := Unit.Role
 var bad := 0
@@ -25,36 +25,35 @@ func nemico() -> bool:
 func _init() -> void:
 	await process_frame
 	Carriera.file = "user://prova_carriera_armi.cfg"; Libreria.file = "user://prova_carriera_opzioni.cfg"; for f: String in [Carriera.file, Libreria.file]: via(f)
-	var serie: Array = Armeria.DI_SERIE.values(); var scala: Array = Carriera.ARMI.reduce(func(t: Array, x: Array) -> Array: return t + x, [])
+	var serie: Array = Armeria.DI_SERIE.values(); var scala: Array = Carriera.armi()
 	# la scala
-	ok("ogni arma non di serie si apre una volta sola: %d in %d vittorie" % [scala.size(), Carriera.ARMI.size()], Armeria.ARMI.keys().all(func(n: String) -> bool: return scala.count(n) == (0 if n in serie or Armeria.nascosta(n) else 1)) and scala.all(func(n: String) -> bool: return Armeria.ARMI.has(n)))
-	ok("ogni vittoria apre due cose, mosse comprese", range(Carriera.ARMI.size()).all(func(i: int) -> bool: return Carriera.ARMI[i].size() + Carriera.MOSSE.filter(func(m: Dictionary) -> bool: return m.vittorie == i + 1).size() == 2))
-	ok("con le prime quattro vittorie ogni operatore ha almeno due armi nuove", Libreria.ELENCO.all(func(v: Dictionary) -> bool: return Carriera.ARMI.slice(0, 4).reduce(func(t: Array, x: Array) -> Array: return t + x, []).filter(func(n: String) -> bool: return Armeria.puo(v.ruolo, n)).size() >= 2))
-	ok("nelle altre prove tutto e aperto", not Carriera.attiva and Carriera.chiuse().is_empty() and Carriera.aperta("talpa") and Carriera.prossime().is_empty())
+	ok("ogni arma non di serie si apre una volta sola: %d in %d livelli" % [scala.size(), Carriera.SCALA.size() + 1], Armeria.ARMI.keys().all(func(n: String) -> bool: return scala.count(n) == (0 if n in serie or Armeria.nascosta(n) else 1)))
+	ok("ogni voce della scala e un'arma o una mossa, e ogni mossa c'e una volta", Carriera.SCALA.all(func(n: String) -> bool: return Carriera.e_arma(n) or Carriera.MOSSE.any(func(m: Dictionary) -> bool: return m.id == n)) and Carriera.MOSSE.all(func(m: Dictionary) -> bool: return Carriera.SCALA.count(m.id) == 1 and Carriera.quando(m.id) <= 5))
+	ok("al livello 10 ogni operatore ha almeno due armi nuove", Libreria.ELENCO.all(func(v: Dictionary) -> bool: return scala.filter(func(n: String) -> bool: return Carriera.quando(n) <= 10 and Armeria.puo(v.ruolo, n)).size() >= 2))
+	ok("nelle altre prove tutto e aperto", not Carriera.attiva and Carriera.chiuse().is_empty() and Carriera.aperta("talpa") and Carriera.prossima().is_empty() and Carriera.registra("DeathMatch", 1, 3).is_empty())
 	# si comincia: solo quelle di serie
 	Carriera.attiva = true; Libreria.sorteggio = true; Libreria.armi = {}
-	ok("all'inizio sono chiuse tutte e solo quelle da sbloccare", Carriera.chiuse().keys() == scala and Carriera.chiuse().grillo == 1 and Carriera.chiuse().nibbio == Carriera.ARMI.size() and serie.all(func(n: String) -> bool: return Carriera.aperta(n)))
+	ok("all'inizio sono chiuse tutte e solo quelle da sbloccare", Carriera.livello() == 1 and Carriera.chiuse().keys() == scala and Carriera.chiuse().grillo == 3 and Carriera.sbloccate().is_empty() and serie.all(func(n: String) -> bool: return Carriera.aperta(n)))
 	Libreria.impugna(R.ENGINEER, "talpa"); ok("un'arma chiusa non si impugna", Libreria.armi.is_empty())
 	var c := ConfigFile.new(); c.set_value("squadra", "armi", {"Genio": "talpa", "Assalto": "grillo", "Cecchino": "airone"}); c.save(Libreria.file); Libreria.ricorda_armi(); ok("le scelte di prima ancora chiuse tornano di serie", Libreria.armi == {R.SNIPER: "airone"})
 	ok("il nemico ha solo armi di serie", nemico() and Libreria.armamenti([Battle.SQUAD, Battle.SQUAD])[1] == Battle.SQUAD.map(func(r: int) -> String: return Armeria.DI_SERIE[r]))
-	# si vince, e si apre
-	for v in range(1, Carriera.ARMI.size() + 3):
-		var cose := Carriera.vince(); var armi := cose.filter(func(x: Dictionary) -> bool: return x.has("arma")).map(func(x: Dictionary) -> String: return x.arma); var attese: Array = Carriera.ARMI[v - 1] if v <= Carriera.ARMI.size() else []
-		var aperte: Array = scala.filter(func(n: String) -> bool: return Carriera.aperta(n)); ok("vittoria %d: %s" % [v, "apre " + Carriera.elenco(armi) if not armi.is_empty() else "non c'e piu niente da aprire"], Carriera.vittorie() == v and armi == attese and Carriera.nuove() == attese and aperte.size() == Carriera.ARMI.slice(0, v).reduce(func(t: Array, x: Array) -> Array: return t + x, []).size() and Carriera.prossime() == (Carriera.ARMI[v] if v < Carriera.ARMI.size() else []))
-		ok("  il nemico usa quelle, tutte quelle e nient'altro", nemico())
-		Carriera.viste(attese); ok("  guardate, non sono piu nuove", Carriera.nuove().is_empty() and Carriera.vittorie() == v)
+	# si sale, e si apre
+	Carriera.registra("DeathMatch", -1, 0); Carriera.metti_xp(0); Carriera.viste(Carriera.nuove())
+	for l in range(2, Carriera.SCALA.size() + 3):
+		Carriera.metti_xp(Carriera.soglia(l) - 1); var d := Carriera.registra("DeathMatch", -1, 0); var n: String = Carriera.SCALA[l - 2] if l < Carriera.SCALA.size() + 2 else ""
+		var aperte: Array = Carriera.SCALA.filter(func(x: String) -> bool: return Carriera.aperta(x)); ok("livello %d: %s" % [l, "apre " + Carriera.cosa(n) if n != "" else "non c'e piu niente da aprire"], Carriera.livello() == l and aperte == Carriera.SCALA.slice(0, l - 1) and d.cose.map(func(x: Dictionary) -> String: return x.get("arma", x.get("id", ""))) == ([n] if n != "" else []) and Carriera.nuove() == ([n] if Carriera.e_arma(n) else []))
+		ok("  il nemico usa quelle, tutte quelle e nient'altro", nemico()); Carriera.viste([n]); ok("  guardate, non sono piu nuove", Carriera.nuove().is_empty() and Carriera.livello() == l)
 	Libreria.ricorda_armi(); ok("aperte, tornano le scelte di prima", Libreria.armi == {R.ASSAULT: "grillo", R.ENGINEER: "talpa", R.SNIPER: "airone"})
-	c = ConfigFile.new(); c.set_value("carriera", "vittorie", "tante"); c.set_value("carriera", "nuove", ["bazooka", 3, "grillo"]); c.save(Carriera.file); ok("file rovinato: si riparte da zero senza errori", Carriera.vittorie() == 0 and Carriera.nuove() == ["grillo"])
 	await _armeria(); await _finestra()
 	for f: String in [Carriera.file, Libreria.file]: via(f)
 	print("PROVA CARRIERA: ", "OK" if bad == 0 else "ERRORI %d" % bad); quit(bad)
 
 
-## SCEGLI LA SQUADRA e ARMERIA con due vittorie: GRILLO vista, CALABRONE nuova, il resto col lucchetto.
+## SCEGLI LA SQUADRA e ARMERIA al livello 6: GRILLO aperta, CALABRONE nuova, il resto col lucchetto.
 func _armeria() -> void:
-	via(Carriera.file); via(Libreria.file); Libreria.armi = {}; Carriera.vince(); Carriera.vince(); Carriera.viste(["grillo"])
+	via(Carriera.file); via(Libreria.file); Libreria.armi = {}; Carriera.metti_xp(Carriera.soglia(6) - 1); Carriera.registra("DeathMatch", -1, 0)
 	var s := SelezioneSquadra.new(); root.add_child(s); await process_frame; s.apri("PROVA"); await process_frame; ok("il segno di arma nuova", s._nuove == ["calabrone"])
-	var a := s.armeria; a.apri(R.ASSAULT); await process_frame; ok("ARMERIA: chiuse quelle giuste", a._chiuse.has("istrice") and a._chiuse.istrice == 1 and not a._chiuse.has("calabrone") and not a._chiuse.has("mastino") and a._vinte == 2)
+	var a := s.armeria; a.apri(R.ASSAULT); await process_frame; ok("ARMERIA: chiuse quelle giuste", a._chiuse.has("istrice") and a._chiuse.istrice == 1 and not a._chiuse.has("grillo") and not a._chiuse.has("calabrone") and not a._chiuse.has("mastino") and a._livello == 6)
 	a._sceglie("istrice"); await process_frame; ok("una chiusa si prova soltanto: " + a._chi.text, a.in_mano == "istrice" and a.soldato.arma.nome == "istrice" and a.sua() == "mastino" and Libreria.armi.is_empty() and "MASTINO" in a._chi.text)
 	a._mostra("istrice"); a._scala.queue_redraw(); await process_frame
 	a._sceglie("calabrone"); await process_frame; ok("una aperta si impugna", a.sua() == "calabrone" and Libreria.armi == {R.ASSAULT: "calabrone"} and a.in_mano == "calabrone")
@@ -62,16 +61,16 @@ func _armeria() -> void:
 	ok("in partita ci va quella scelta", Libreria.armamenti([[R.ASSAULT], [R.MEDIC]])[0] == ["calabrone"]); s.queue_free(); await process_frame
 
 
-## Dopo la vittoria: una finestra per arma, in ordine.
+## Saliti di livello: una finestra per arma, in ordine.
 func _finestra() -> void:
 	var s := Sblocco.new(); root.add_child(s); await process_frame; var chiusa := [false]; s.chiuso.connect(func() -> void: chiusa[0] = true)
-	s.mostra(Carriera.vince()); await process_frame; ok("si apre la prima: " + s.arma, s.visible and s.arma == "istrice" and s.vetrina.nome == "istrice" and s._quante == 2 and s._poi.is_empty())
+	Carriera.metti_xp(Carriera.soglia(7) - 1); s.mostra(Carriera.registra("DeathMatch", 1, 15).cose); await process_frame; ok("si apre la prima: " + s.arma, s.visible and s.arma == "istrice" and s.vetrina.nome == "istrice" and s._quante == 2 and s._poi.is_empty())
 	for i in 4: s._process(0.5); s.vetrina._process(0.5); await process_frame
 	s.prova.pressed.emit(); ok("PROVALA spara", s.vetrina.occupata() and s.vetrina._colpo > 0.0)
-	await tasto(KEY_ENTER); ok("Invio passa alla seconda", s.visible and s.arma == "gheppio" and s.vetrina.nome == "gheppio" and not s.vetrina.occupata() and s._poi == Carriera.ARMI[3] and not chiusa[0])
+	await tasto(KEY_ENTER); ok("Invio passa alla seconda", s.visible and s.arma == "gheppio" and s.vetrina.nome == "gheppio" and not s.vetrina.occupata() and s._poi == {nome = "raganella", livello = 9} and not chiusa[0])
 	await tasto(KEY_ENTER); ok("poi si chiude, e non resta niente in memoria", not s.visible and chiusa[0] and s.vetrina == null and s._box.get_child_count() == 0)
-	# le scritte ci stanno, qualunque cosa apra la prossima vittoria
-	ok("le righe della finestra ci stanno", Carriera.ARMI.all(func(x: Array) -> bool: return Stile.largo(Stile.PIANO, Sblocco.DOVE + " La prossima vittoria apre %s." % Carriera.elenco(x), 15) < Sblocco.FOGLIO.x) and Armeria.ARMI.values().all(func(a: Dictionary) -> bool: return Stile.largo(Stile.PIANO, a.dice, 18) < Sblocco.FOGLIO.x))
+	# le scritte ci stanno, qualunque cosa si apra dopo
+	ok("le righe della finestra ci stanno", Carriera.SCALA.all(func(x: String) -> bool: return Stile.largo(Stile.PIANO, Sblocco.DOVE + " Al livello %d si apre %s." % [Carriera.quando(x), Carriera.cosa(x)], 15) < Sblocco.FOGLIO.x) and Armeria.ARMI.values().all(func(a: Dictionary) -> bool: return Stile.largo(Stile.PIANO, a.dice, 18) < Sblocco.FOGLIO.x))
 	# tutte stanno nel loro spazio fra le scritte, da ogni lato in cui girano: i vertici veri, senza i guanti
 	var misure := []
 	for n: String in Armeria.ARMI:

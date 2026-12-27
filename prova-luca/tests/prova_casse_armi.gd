@@ -11,10 +11,7 @@ func ok(n: String, v: bool) -> void:
 	print("OK      " if v else "ERRORE  ", n)
 	if not v: bad += 1
 
-func tutte() -> Array[String]:
-	var v: Array[String] = []
-	for r: Array in Carriera.ARMI: v.append_array(r)
-	return v
+func tutte() -> Array[String]: return Carriera.armi()
 
 ## Campo aperto, chi non serve sta chiuso oltre il muro.
 func campo(posti: Dictionary, sd := 7, pool: Array[String] = tutte(), casse := [CASSA]) -> BattagliaArmi:

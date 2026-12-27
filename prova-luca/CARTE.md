@@ -287,7 +287,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 80 partite per squadra e per mappa, con le regole della v0.49. Sulla Città, 24 partite: 33, 21, 71, 62, 62%: qui la GIS è la più debole e le altre tre sono alla pari. Sulla Cittadina, 16 partite: SWAT 19%, SAS 88%, Delta 75%; GIS e Spetsnaz non rimisurate dopo l'ultimo ritocco. Sono partite tra computer: contro una persona va provato.
 - **Con le gittate della v0.65**, 40 partite per squadra e mappa, Magazzino e Supermercato: SWAT 35 e 32%, GIS 45 e 30%, SPETSNAZ 65 e 48%, SAS 70 e 60%, DELTA 72 e 62%. L'ordine resta lo stesso; su 40 partite il margine è di circa 15 punti.
-- Finché la GUARDIA non è sbloccata non la usa nemmeno il computer: SWAT e GIS nelle prime partite sono più deboli di così.
+- Finché GUARDIA e SOPPRESSIONE non sono sbloccate non le usa nemmeno il computer: SWAT e GIS nelle prime partite sono più deboli di così.
 
 **La squadra** (v0.41, richiesta di Luca)
 
@@ -309,7 +309,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 - 22 armi in sei famiglie, con nomi di animali dei nostri boschi. **Nessuna copia un'arma vera**: forme disegnate da noi, nessun marchio nelle scritte, suoni da registrazioni libere (`docs/CREDITI-AUDIO.md`).
 - Si scelgono in SCEGLI LA SQUADRA: click sull'arma sotto ogni operatore e si apre l'**ARMERIA**. La scelta resta salvata. Chi non sceglie ha l'arma di serie, che vale come prima.
-- **Si sbloccano vincendo** (v0.81, scelta di Nicholas; ordine e numero scelti da Claude, in prova): quelle di serie ci sono da subito, le altre 16 si aprono con le vittorie contro il computer, cooperativa compresa. Ogni vittoria apre due cose, contando GUARDIA e REAZIONE: in 9 vittorie si ha tutto. Valgono anche le vittorie già fatte. Quelle chiuse hanno il lucchetto: nell'ARMERIA si guardano e si provano, in partita non ci vanno. L'ordine sta in `interfaccia/carriera.gd`.
+- **Si sbloccano salendo di livello** (v0.147, scelta di Luca; dalla v0.81 si contavano le vittorie): quelle di serie ci sono da subito, le altre 16 stanno sulla scala dei livelli con le mosse. Tutto il resto in **Livelli e XP**, qui sotto. Quelle chiuse hanno il lucchetto: nell'ARMERIA si guardano e si provano, in partita non ci vanno.
 - Ogni ruolo porta solo alcune armi: le cinque pistole le portano tutti. Cinofilo e Ombra hanno di serie il LEVRIERO, Granatiere e Comandante il MULO. Ogni arma guadagna qualcosa e paga qualcosa rispetto a quella di serie.
 - **Passo**: caselle in più o in meno per ogni movimento. **Mira**: probabilità di colpire prima di contare riparo, distanza e luce (più sopra, «Tiro variabile»). **Riparo**: danno a chi è in copertura.
 - **Silenziata**: chi non ti vede non sente lo sparo, e non riempie la barra dell'allarme.
@@ -320,32 +320,32 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 
 | Arma | Si apre | Famiglia | Chi la porta | Gittata | Passo | Mira | Danno | Riparo | |
 |---|---|---|---|---|---|---|---|---|---|
-| **Grillo** | 1ª vittoria | Pistola | tutti | 5 | +1 | 80% | 2 | 1 | |
-| **Civetta** | 8ª vittoria | Pistola | tutti | 5 | +1 | 70% | 2 | 1 | silenziata |
-| **Tasso** | 5ª vittoria | Pistola | tutti | 4 | +1 | 80% | 2 | 2 | |
-| **Cinghiale** | 7ª vittoria | Pistola | tutti | 5 | = | 60% | 3 | 2 | |
-| **Raganella** | 4ª vittoria | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
+| **Grillo** | livello 4 | Pistola | tutti | 5 | +1 | 80% | 2 | 1 | |
+| **Civetta** | livello 17 | Pistola | tutti | 5 | +1 | 70% | 2 | 1 | silenziata |
+| **Tasso** | livello 11 | Pistola | tutti | 4 | +1 | 80% | 2 | 2 | |
+| **Cinghiale** | livello 15 | Pistola | tutti | 5 | = | 60% | 3 | 2 | |
+| **Raganella** | livello 9 | Pistola | tutti | 4 | +1 | 90% | 2 | 1 | |
 | **Furetto** (di serie) | da subito | Mitra | Medico | 6 | = | 75% | 2 | 1 | |
-| **Calabrone** | 2ª vittoria | Mitra | Assalto, Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | +1 | 70% | 2 | 1 | |
-| **Locusta** | 8ª vittoria | Mitra | Assalto, Genio, Cinofilo, Ombra | 5 | = | 95% | 2 | 1 | |
-| **Falena** | 6ª vittoria | Mitra | Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | = | 70% | 2 | 1 | silenziata |
+| **Calabrone** | livello 6 | Mitra | Assalto, Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | +1 | 70% | 2 | 1 | |
+| **Locusta** | livello 18 | Mitra | Assalto, Genio, Cinofilo, Ombra | 5 | = | 95% | 2 | 1 | |
+| **Falena** | livello 13 | Mitra | Medico, Esploratore, Cinofilo, Ombra, Comandante | 6 | = | 70% | 2 | 1 | silenziata |
 | **Mastino** (di serie) | da subito | Fucile d'assalto | Assalto | 6 | = | 75% | 2 | 1 | |
 | **Levriero** (di serie) | da subito | Fucile d'assalto | Esploratore, Cinofilo, Ombra | 6 | = | 75% | 2 | 1 | |
 | **Mulo** (di serie) | da subito | Fucile d'assalto | Genio, Granatiere, Comandante | 6 | = | 75% | 2 | 1 | |
-| **Volpe** | 5ª vittoria | Fucile d'assalto | Assalto, Esploratore, Cinofilo, Ombra, Comandante | 5 | = | 85% | 2 | 1 | |
-| **Muflone** | 7ª vittoria | Fucile d'assalto | Assalto | 8 | = | 65% | 2 | 1 | |
-| **Istrice** | 3ª vittoria | Fucile a pompa | Assalto, Genio, Granatiere, Comandante | 4 | = | 85% | 3 | 1 | |
-| **Talpa** | 9ª vittoria | Fucile a pompa | Genio, Granatiere | 3 | +1 | 90% | 4 | 2 | |
-| **Bufalo** | 6ª vittoria | Fucile a pompa | Genio, Pesante, Granatiere, Comandante | 5 | = | 75% | 3 | 1 | |
+| **Volpe** | livello 12 | Fucile d'assalto | Assalto, Esploratore, Cinofilo, Ombra, Comandante | 5 | = | 85% | 2 | 1 | |
+| **Muflone** | livello 16 | Fucile d'assalto | Assalto | 8 | = | 65% | 2 | 1 | |
+| **Istrice** | livello 7 | Fucile a pompa | Assalto, Genio, Granatiere, Comandante | 4 | = | 85% | 3 | 1 | |
+| **Talpa** | livello 19 | Fucile a pompa | Genio, Granatiere | 3 | +1 | 90% | 4 | 2 | |
+| **Bufalo** | livello 14 | Fucile a pompa | Genio, Pesante, Granatiere, Comandante | 5 | = | 75% | 3 | 1 | |
 | **Airone** (di serie) | da subito | Fucile di precisione | Cecchino | 10 | = | 75% | 2 | 1 | |
-| **Gheppio** | 3ª vittoria | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
-| **Nibbio** | 9ª vittoria | Fucile di precisione | Cecchino | 10 | -1 | 55% | 2 | 2 | |
+| **Gheppio** | livello 8 | Fucile di precisione | Cecchino | 8 | +1 | 85% | 2 | 1 | |
+| **Nibbio** | livello 20 | Fucile di precisione | Cecchino | 10 | -1 | 55% | 2 | 2 | |
 | **Orso** (di serie) | da subito | Mitragliatrice | Pesante | 7 | = | 75% | 2 | 1 | |
-| **Molosso** | 4ª vittoria | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
+| **Molosso** | livello 10 | Mitragliatrice | Pesante | 6 | +1 | 75% | 2 | 1 | |
 
 **Armi nelle casse** (v0.85, idea di Nicholas; numeri scelti da Claude, in prova: `carte/battaglia_armi.gd`)
 
-- Una cassa armi su tre dà un'arma al posto della carta. Escono **solo quelle già sbloccate** vincendo, e sempre una che quel ruolo può portare e non ha in mano. Chi non ha ancora sbloccato niente trova solo carte.
+- Una cassa armi su tre dà un'arma al posto della carta. Escono **solo quelle già sbloccate**, e sempre una che quel ruolo può portare e non ha in mano. Chi non ha ancora sbloccato niente trova solo carte.
 - Chi la trova la impugna subito e la sua gli resta **addosso**: le lunghe sulla schiena, le corte nella fondina. Si vede sul soldato, anche sul nemico.
 - **N** scambia le due armi: gratis, una volta a turno, anche a zero azioni e anche dopo aver sparato (il tiro resta uno). Non con l'ARMA SPECIALE in mano: un'arma trovata in quel momento va addosso.
 - Due armi a testa al massimo, per tutta la partita: chi ne ha già due trova carte. Chi cade non le lascia nello zaino.
@@ -409,6 +409,18 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 - **Corrente:** server, frigoriferi, distributori, respiratori e lampioni, distrutti accanto a una pozza, la mettono sotto tensione per 2 round. Chi c'è dentro, ci entra o ci comincia il turno prende 1 danno e al turno dopo ha 1 azione in meno, una volta per turno. Non si somma alla soppressione. Il quadro staccato toglie la corrente nella sua zona. Numeri in `carte/corrente.gd`.
 - **Il computer** cerca la spinta contro il muro ed evita di spingere i suoi. Finisce a colpi un riparo che sta per cadere su un nemico, mette in conto i crolli quando lancia, e non si ferma dietro a qualcosa che sta per cadergli addosso, sull'acqua sotto tensione o accanto a quello che brucia. Accende la benzina con un nemico sopra, e buca un barile se un compagno può accenderla.
 
+## Livelli e XP (v0.147, scelte di Luca; numeri di Claude, in prova)
+
+- **Una scala sola**: ogni livello apre una cosa, mossa o arma, dal 2 al 20. L'ordine è `SCALA` in `interfaccia/carriera.gd`. Finita la scala si continua a salire, pronti per cose nuove.
+- **Contano tutte le modalità** contro il computer, da soli o in due, e il DeathMatch online. Non contano l'uno contro l'altro sullo stesso PC e le partite lasciate a metà.
+- **XP di una partita**: finita 100, vinta altri 100, ogni uccisione 10 (uno zombie 2), al massimo 150 di uccisioni. In più 100 la prima volta in ogni modalità e 100 la prima vittoria in ognuna.
+- **Costo dei livelli**: 120 il primo, 17 in più ogni volta, fino a 500. Con metà partite vinte si apre tutto in circa 26 partite; dopo 6 si è almeno al livello 7. È un conto con partite sorteggiate, non misurato su persone.
+- **Vittoria**: Zombie, Difendi o Muori ed Estrazione se ne esce almeno uno; Incursione al meglio di tre.
+- **Chi aveva già giocato** non perde niente: le vecchie vittorie diventano 200 XP l'una, e quello che era aperto resta aperto, Soppressione compresa con almeno una vittoria.
+- **Dove sta**: `user://carriera.cfg`, fuori dalla cartella del gioco, con una copia di riserva (`.prima`). Gli aggiornamenti non lo toccano.
+- **TUTTO SBLOCCATO** in Sviluppatori apre ogni cosa, anche al computer, senza cambiare XP, livello e statistiche.
+- **Online** le mosse sono quelle aperte da chi ospita. Ognuno si tiene i suoi XP.
+
 ## Chi comincia, allarme, reazione, mosse da sbloccare (v0.49, scelte di Luca)
 
 - **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
@@ -417,14 +429,14 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 - **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
   - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
   - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.
-- **Mosse da sbloccare:** la prima vittoria contro il computer apre GUARDIA, la seconda REAZIONE. Conta anche la cooperativa, non le partite in due uno contro l'altro. Il computer usa solo quelle già aperte da chi gioca. Per aggiungerne una basta una riga in `interfaccia/carriera.gd`. Dalla v0.81 con le stesse vittorie si aprono anche le armi (paragrafo Le armi).
+- **Mosse da sbloccare:** GUARDIA al livello 2, SOPPRESSIONE al 3, REAZIONE al 5 (v0.147). Il computer usa solo quelle già aperte da chi gioca. Vedi **Livelli e XP**.
 
 ## Sopravvivenza zombie (scelte di Luca, 24/12/2026)
 
 Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercato di notte. In DeathMatch vince chi vede prima; qui campa chi fa meno rumore e sa quando smettere di sparare. Movimento, vista, coperture, carte e ferite sono quelli di sempre. DeathMatch non cambia. Tutti i numeri stanno in `carte/zombie.gd`.
 
 - **Come finisce:** si resiste 15 round, poi si apre un'uscita larga 3 caselle sul bordo della mappa. Chi ci arriva e salvo, basta uno per vincere, chi resta indietro e perso. Limite a 30 round.
-- **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA c'e sempre. Le vittorie qui non sbloccano mosse.
+- **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA e SOPPRESSIONE ci sono sempre, a qualunque livello. Dalla v0.147 anche queste notti danno XP.
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
 - **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il simbolo dice cosa c'e (v0.135). Gli scaffali si frugano stando nella loro casella, il resto da accanto.
 - **Bottino (v0.86, richiesta di Luca; numeri scelti da Claude, in prova: `carte/bottino.gd`, pesi in `Zombie.POSTI`):**

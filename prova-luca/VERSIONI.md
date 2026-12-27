@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.147 - 27/12/2026 - Livelli, XP e statistiche
+- Ogni partita finita dà XP, in tutte le modalità, vinta o persa. Ogni livello apre una mossa o un'arma: tutto in circa 25 partite. La Soppressione si apre al livello 3.
+- In alto nel menu la barra col livello: cliccala per partite, vittorie, sconfitte e uccisioni.
+- Quello che avevi già aperto resta tuo.
+- In Sviluppatori, TUTTO SBLOCCATO apre ogni mossa e arma senza toccare gli XP.
+- Online serve la stessa versione su tutti e due i PC.
+
 ## v0.146 - 27/12/2026 - La plancia in tutte le modalità
 - Armi, azioni e mossa in un pannello solo anche in Zombie, Incursione, Difendi o Muori ed Estrazione. Ognuna il suo: lamiera arrugginita, cemento, quadro elettrico, uffici.
 - In Zombie e di notte nella casa: danno, mira e gittata dell'arma in mano, i colpi delle altre, la lama, le tasche e le cure.

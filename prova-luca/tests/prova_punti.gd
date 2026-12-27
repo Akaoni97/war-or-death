@@ -14,10 +14,7 @@ func uno(ev: Array[Dictionary], t: String) -> Dictionary:
 	for e in ev: if e.type == t: return e
 	return {}
 func cerca(b: Battle, chi := 0, c := CASSA) -> Array[Dictionary]: return b.apply({type = "search", unit = chi, to = c})
-func tutte() -> Array[String]:
-	var v: Array[String] = []
-	for r: Array in Carriera.ARMI: v.append_array(r)
-	return v
+func tutte() -> Array[String]: return Carriera.armi()
 func casse(m: Mappa) -> Array: return m.casse_carte if not m.casse_carte.is_empty() else Carte.CASSE
 static func mappe() -> Array[Mappa]: return [Mappa.new(), MappaSupermercato.new(), MappaUffici.new(), MappaFavela.new(), MappaTrincee.new(), MappaOspedale.new()]
 
