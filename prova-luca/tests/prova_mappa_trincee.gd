@@ -87,6 +87,6 @@ func _schermo() -> void:
 	# un colpo attraverso la feritoia del bunker passa, uno piu basso si pianta nel muro
 	var muri := Danni.muri_di(m); var libero := func(y: float) -> bool: var da := Vector3(7.5, 2.4 + y, 2.5); return not muri.any(func(x: AABB) -> bool: return x.intersects_segment(da, da + Vector3(0, 0, 1.0)) != null)
 	ok("dalla feritoia i colpi passano, dal muro no", libero.call(0.56) and not libero.call(0.30) and not libero.call(0.80))
-	d.rovina([Vector2i(3, 4)], 3, Vector3(4, 1.2, 6)); d.rovina([Vector2i(4, 9), Vector2i(5, 9)], 3, Vector3(4, 1.2, 11)); for n in ["p_munizioni_m", "p_carretto_m"]: ok("si distrugge: " + n, d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == n and r.stadio == 3 and r.resti.visible))
+	d.rovina([Vector2i(3, 4)], 3, Vector3(4, 1.2, 6)); d.rovina([Vector2i(4, 9), Vector2i(5, 9)], 3, Vector3(4, 1.2, 11)); d.crollo.pulisci(); for n in ["p_munizioni_m", "p_carretto_m"]: ok("si distrugge: " + n, d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == n and r.stadio == 3 and r.resti.visible))
 	ok("passi giusti per terreno", MappaTrincee.superficie(Vector3(7.5, 2, 1.5)) == "cemento" and MappaTrincee.superficie(Vector3(12.5, 0, 3.5)) == "ghiaia" and MappaTrincee.superficie(Vector3(19.5, 1, 1.5)) == "legno" and MappaTrincee.superficie(Vector3(2.5, 1, 7.5)) == "ghiaia"); ok("campioni nuovi", ["passo_neve_1", "passo_neve_2", "passo_neve_3", "amb_vento_monte"].all(func(n: String) -> bool: return ResourceLoader.exists("res://audio/effetti/" + n + ".ogg")))
 	g.free()

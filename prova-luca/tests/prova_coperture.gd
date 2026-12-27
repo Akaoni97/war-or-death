@@ -62,7 +62,7 @@ func _schermo() -> void:
 	ok("e al posto giusto", trovati == quanti.size())
 	var c := Vector2i(10, 7); var nodo: MeshInstance3D; for n in d.ripari: if n.position.distance_to(Mappa.at(c)) < 0.2: nodo = n
 	for i in 3:
-		var ev: Array[Dictionary] = [{type = "cover", to = c, celle = [c], nome = "p_cassa_m", colpi = i + 1, giu = i == 2, da = Vector2i(10, 5), seen_by = [0, 1]}]; g._crolli = ev.duplicate(); await g._play(ev); ok("a schermo, stadio %d" % (i + 1), d.ripari[nodo].stadio == i + 1 and nodo.visible == (i < 2) and d.ripari[nodo].resti.visible == (i == 2))
+		var ev: Array[Dictionary] = [{type = "cover", to = c, celle = [c], nome = "p_cassa_m", colpi = i + 1, giu = i == 2, da = Vector2i(10, 5), seen_by = [0, 1]}]; g._crolli = ev.duplicate(); await g._play(ev); d.crollo.pulisci(); ok("a schermo, stadio %d" % (i + 1), d.ripari[nodo].stadio == i + 1 and nodo.visible == (i < 2) and d.ripari[nodo].resti.visible == (i == 2))
 	# in diretta: cede mentre arrivano i colpi, prima che si veda il danno
 	g.start(false); await create_timer(0.2).timeout; Engine.time_scale = 1.0; var dove := {1: Vector2i(10, 5), 6: Vector2i(10, 8)}
 	for id in dove: g.battle.units[id].cell = dove[id]; g.pieces[id].cell = dove[id]; g.pieces[id].position = Mappa.at(dove[id]); g.battle.units[id].hp = 20; g.pieces[id].hp = 20

@@ -63,7 +63,13 @@ void finiture(inout vec3 c,inout float r,vec3 p,float px,float grigio,float meta
 		c*=1.0-base*0.18;
 		return;
 	}
-	if(officina==1.0 && metallo<0.44){
+	// I sacchi sul pallet sono tela, non assi: si riconoscono dal colore, meno carico del legno.
+	bool tela=officina==1.0 && metallo<0.44 && c.r>c.b*1.15 && c.r<c.b*2.2;
+	if(tela){
+		float trama=sin(uv.x*210.0)*sin(uv.y*187.0);
+		c*=0.97+0.6*(t.b-0.5)*vis+0.16*trama*(1.0-smoothstep(0.006,0.014,px));
+		r=0.93;
+	}else if(officina==1.0 && metallo<0.44){
 		float vena=uv.y*112.0+sin(uv.x*10.0+uv.y*7.0)+t.b*1.6;
 		float fibra=sin(vena)+0.48*sin(vena*2.85);
 		c*=1.02+vis*(0.14*fibra+0.8*(striscia-0.5));

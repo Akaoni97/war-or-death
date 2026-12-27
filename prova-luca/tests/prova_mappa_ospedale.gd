@@ -118,6 +118,7 @@ func _atmosfera(g: Node, m: MappaOspedale, d: Danni) -> void:
 	d.rovina(monitor[0].celle, 1, Vector3.ZERO); ok("colpito, un monitor si spegne %s" % [o._spenti], o._spenti.size() == 1)
 	var viste := {}
 	for c in m.board.rompibili: var r: Dictionary = m.board.rompibili[c]; if r.nome in NUOVI and not viste.has(r.nome): viste[r.nome] = true; d.rovina(r.celle, 3, Mappa.at(c) + Vector3(1, 0, 0))
+	d.crollo.pulisci()   # i resti si vedono a crollo finito
 	for n in NUOVI: ok("si distrugge: " + n, viste.has(n) and d.ripari.values().any(func(r: Dictionary) -> bool: return r.nome == n and r.stadio == 3 and r.resti.visible))
 	Ambiente.attiva = false; o.aggiorna(); ok("si spegne dalle impostazioni, luci e vetri restano", not o.visible and not o.is_processing() and is_equal_approx(o._luna.light_energy, piano) and o.vetrate.is_visible_in_tree()); Ambiente.attiva = true; o.aggiorna()
 	g.start(false); await process_frame; ok("partita nuova: monitor accesi", o._spenti.is_empty())

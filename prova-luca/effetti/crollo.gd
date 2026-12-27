@@ -4,7 +4,7 @@ const R:=preload("res://effetti/ripari.gd")
 const MASSIMO:=3
 const MAX_PARTI:=96
 var attivi:Array[Dictionary]=[]
-var modelli:Dictionary={}
+static var modelli:Dictionary={}   # restano da una partita all'altra
 var rottami:Node3D
 var abilitato:Callable
 
@@ -40,6 +40,11 @@ func _parti(m:Mesh,s:Dictionary,dopo:Array) -> Dictionary:
 	for i in sezioni: forme[i]=sezioni[i].commit()
 	modelli[m]=forme
 	return forme
+
+## I pezzi staccati si fanno mentre si carica la mappa: al primo colpo costerebbero un fotogramma intero.
+func pronto(nome:String,m:Mesh) -> void:
+	var dopo:=R.posti(nome,m,3)
+	if dopo.size()-dopo.count(null)<=MAX_PARTI: _parti(m,R.smonta(m),dopo)
 
 func avvia(c:Dictionary,stadio:int,via:Vector3) -> void:
 	if not abilitato.call() or not R.PEZZO.has(c.nome) or c.has("casa"): return
