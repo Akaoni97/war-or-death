@@ -468,6 +468,7 @@ func _refresh() -> void:
 	elif foe != null and not battle.preview_shot(u, foe).is_empty():
 		var p := bc.tiro_noto(u, foe); info.text = "SPARA A %s: %d%%, danno %s%d%s" % [NAMES[foe.role].to_upper(), p.chance, "fino a " if p.damage > Battle.DAMAGE_COVERED and not u.perforante else "", p.damage, ", ha %d di scudo" % foe.scudo if foe.scudo > 0 else ""]
 	elif (map.board as TavolaCarte).fumo.has(hover): info.text = "Fumo: blocca la vista, ancora %d round" % ceili((map.board as TavolaCarte).fumo[hover] / 2.0)
+	elif foe == null and vestito != null and vestito.plancia != null: info.text = "GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else ""   # il resto e gia nella plancia
 	elif foe == null: info.text = "%s, %s: movimento %d, gittata %d%s" % [NAMES[u.role], u.imbracciata().nome.capitalize(), u.passo() + u.scatto, u.gittata(), _effetti(u, "   ") + ("   GIUBBOTTO: %d round, ogni tiro fa 1 danno" % _giubbotto(u) if u.giubbotto > 0 else "")]
 	if foe != null and not foe is UnitaZombie and not foe is UnitaCane: info.text += "   ·   imbraccia %s, gittata %d" % [foe.imbracciata().nome, foe.gittata()]   # con chi si ha davanti si decide quanto avvicinarsi
 
@@ -531,7 +532,8 @@ func _draw_over() -> void:
 	if reach.has(hover):
 		var full := reach.duplicate(); full[a.cell] = a.cell; var pts := PackedVector2Array([rig.cam.unproject_position(Mappa.at(a.cell) + up)])
 		for c in Board.path_to(hover, full): pts.append(rig.cam.unproject_position(Mappa.at(c) + up))
-		over.draw_polyline(pts, Color(0.75, 0.93, 1), 4, true); over.draw_circle(pts[-1], 7, Color(0.75, 0.93, 1), true, -1, true)
+		if vestito != null and vestito.plancia != null: vestito.plancia.strada(pts, a as UnitaCarte)
+		else: over.draw_polyline(pts, Color(0.75, 0.93, 1), 4, true); over.draw_circle(pts[-1], 7, Color(0.75, 0.93, 1), true, -1, true)
 		if a.ap >= 2 and not a.has_shot:
 			for f in battle.visible_enemies(viewer):
 				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)

@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (per Nicholas) | **HUD del DeathMatch: la plancia** (armi, azioni e mossa). `interfaccia/hud/{vestito_hud,plancia_hud,strada_hud}.gd`, `interfaccia/lingua_en.gd`, `partita/{partita_munizioni,partita_carte}.gd`, `tests/prova_hud.gd` | `claude/confident-lamport-dcprd3` | in corso | dal 27/12 |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 

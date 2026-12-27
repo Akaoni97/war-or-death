@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 13:35 - HUD del DeathMatch: la plancia (v0.145)
+- Chi: Claude, per Nicholas (scelta A su tre disegni; a Luca non convincevano armi, azioni e mossa)
+- Cosa: un pannello solo con azioni, tiro e mossa in alto, l'arma in mano coi numeri, le altre col cambio gratis, i tasti divisi fra "al posto del tiro" e "il tiro ti resta", il motivo su quelli spenti. Sulla mappa la strada con costo, tiro e rumore. In tutte le modalita FINE TURNO dice "azioni" e non piu "mosse". Regole, tasti e carte uguali; le altre modalita tengono il loro HUD.
+- File: `interfaccia/hud/plancia_hud.gd` (nuovo), `interfaccia/hud/{vestito_hud.gd,HUD.md}`, `interfaccia/lingua_en.gd`, `partita/partita_munizioni.gd`, `partita/partita_carte.gd`, `tests/prova_hud.gd`, `tests/prova_armeria.gd` (il nome dell'arma ora si legge nella plancia)
+- Provato: tutte le prove, foto del gioco vero in sei situazioni e in inglese. Non provato: una partita intera a mano, gli FPS sul PC di Nicholas.
+
 ### 2026-12-27 12:34 - Pacchetti BE-024 ... BE-027 di Codex (v0.144)
 - **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas
 - **Cosa**: i ripari crollano con un'animazione di un secondo invece di cambiare di colpo; i detriti rispondono a esplosioni e cadute secondo peso, materiale e ostacoli; finiture su 86 modelli in tutte le mappe. Corretto nell'integrazione: i pezzi del crollo si preparano al caricamento della mappa (al primo colpo costavano fino a 15 ms); i sacchi sul pallet hanno la tela, non le venature del legno.

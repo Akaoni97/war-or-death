@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.145 - 27/12/2026 - DeathMatch: armi, azioni e mossa in una plancia sola
+- In alto quante azioni restano, se il tiro è pronto e di quante caselle ci si muove. L'arma in mano mostra danno, mira e gittata; accanto le altre, col cambio gratis (N).
+- I tasti sono divisi: quelli al posto del tiro e quelli che lo lasciano. Se uno è spento, dice perché.
+- Sulla mappa: la strada fino alla casella, quanto costa, se poi si può ancora sparare e se si fa rumore.
+- FINE TURNO conta le azioni, non più le "mosse".
+
 ## v0.144 - 27/12/2026 - I ripari crollano pezzo per pezzo
 Quando un riparo cede non sparisce piu di colpo: assi, cassetti, ripiani e scatole vengono giu uno dopo l'altro, in tutte le mappe. Le esplosioni spostano i rottami in base al peso. Mobili, letti, sacchi, scaffali e veicoli hanno superfici nuove: legno, tela, metallo graffiato. Le regole non cambiano. Lavoro di Codex.
 

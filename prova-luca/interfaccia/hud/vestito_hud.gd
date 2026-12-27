@@ -16,6 +16,7 @@ var t: Dictionary
 var schede: SchedeHud
 var giorno: GiornoHud                  # solo Difendi o Muori
 var uscite: EstrazioneHud               # solo Estrazione
+var plancia: PlanciaHud                # solo DeathMatch: armi, azioni e mossa (plancia_hud.gd)
 var rimedi := Control.new()            # bende, antidoto, stecche
 var _comandi: Array[Button] = []       # i cinque fissi, da sinistra a destra
 var _altri: Array[Button] = []         # quelli che compaiono solo quando servono
@@ -66,6 +67,7 @@ func _vesti() -> void:
 	if not _morti(): _ridisegna(g.cambio, _armi)
 	_ridisegna(g.barra, _onda_rumore if tema == "zombie" else _allarme)
 	_tasti(); _scritte()
+	if tema == "dm": plancia = PlanciaHud.new(); plancia.v = self; plancia.vesti()
 	if tema == "inc": _via(g.punteggio)
 	if _morti(): _vesti_morti()
 	if tema == "dif": giorno = GiornoHud.new(); giorno.v = self; giorno.vesti()
@@ -168,13 +170,14 @@ func disponi() -> void:
 	schede.disponi(giu)
 	# armi e azioni
 	var largo := 448.0 if morti else 496.0; var passo := 91.0 if morti else 100.0; var alto := giu - 80
-	for i in _comandi.size(): _posa(_comandi[i], Rect2(MEZZO + i * passo + (float(5 - _comandi.size()) * passo if _comandi.size() < 5 else 0.0), giu - 80, passo - (7 if morti else 8), 80))
+	if plancia == null: for i in _comandi.size(): _posa(_comandi[i], Rect2(MEZZO + i * passo + (float(5 - _comandi.size()) * passo if _comandi.size() < 5 else 0.0), giu - 80, passo - (7 if morti else 8), 80))
 	alto -= 72
 	if morti:
 		alto -= 2; _posa(g.rastrelliera, Rect2(MEZZO, alto, largo, 66)); _rastrelliera(); alto -= 41; _posa(g.zaino, Rect2(Vector2(LATO, giu - 300 - ZainoZombie.MISURA.y), ZainoZombie.MISURA))
 		_posa(g.tasca, Rect2(MEZZO, alto, 260, 34)); var x := 0.0
 		for i in 3: var l: float = [122.0, 62.0, 62.0][i]; _posa(g.tasca.posti[i], Rect2(x, 0, l, 34)); x += l + 7
 		_posa(rimedi, Rect2(MEZZO + largo - 150, alto, 150, 34))
+	elif plancia != null: alto = plancia.disponi(giu)
 	else: _posa(g.cambio, Rect2(MEZZO, alto, largo, 64))
 	if uscite != null and uscite.si_esce(): alto -= 64; _posa(g.esci, Rect2(MEZZO, alto, largo, 56))
 	alto -= 48; var dove := MEZZO; var fin: float = minf(destra, g.mano[0].posto.position.x - 8) if g._scelto() != null and not g._scelto().mano.is_empty() else destra
@@ -212,7 +215,8 @@ func _aggiorna() -> void:
 	var b: Battle = g.battle; var u: UnitaCarte = g._scelto(); var io: Array = [g.selected, b.current_team, g.viewer, b.round_number, g.busy, accento(), Lingua.codice]
 	for i in g.cards.size(): if g.cards[i].visible: _se_cambia(g.cards[i], schede.firma(i))
 	_se_cambia(g.title, io + _stato_alto())
-	for c in _comandi + _altri: if c.visible: _se_cambia(c, [_voci[c].call(), c.disabled, c.is_hovered(), accento(), Lingua.codice])
+	for c in _comandi + _altri: if c.visible: _se_cambia(c, [_voci[c].call(), c.disabled, c.is_hovered(), accento(), Lingua.codice, plancia.motivo(c) if plancia != null else null])
+	if plancia != null: plancia.aggiorna()
 	if _morti():
 		if u != null: _se_cambia(rimedi, [g.selected, g._z().bende.get(u.id, 0), g._z().antidoti.get(u.id, 0), g._z().stecche.get(u.id, 0)])
 		rimedi.visible = g.tasca.visible and not _di_giorno(); _per_giorno()
@@ -240,6 +244,7 @@ func _per_giorno() -> void:
 # --- pezzi comuni
 
 func _tasto(b: Button) -> void:
+	if plancia != null: plancia.tasto(b); return
 	var d: Dictionary = _voci[b].call(); var si := not b.disabled; var acceso: bool = si and (b.is_hovered() or d.get("acceso", false)); var r := Rect2(Vector2.ZERO, b.size); var a := 1.0 if si else 0.5; var velo := Color(1, 1, 1, 1) if si else Color(0.55, 0.55, 0.55, 0.88)   # spento: scuro ma pieno, sulla mappa si legge
 	var n := "%s_tasto%d" % [tema, 1 + _comandi.find(b) % {zombie = 3, inc = 2}.get(tema, 1)]
 	if acceso and tema == "dm": T.pezzo(b, "dm_tasto_su", r)
@@ -267,14 +272,14 @@ func _fine() -> void:
 	if finito: for i in 3: b.draw_rect(r.grow(1 + i * 2), Color(accento(), (0.35 - i * 0.10) * batte), false, 2.0)
 	T.pezzo(b, "dif_fine_n" if tema == "dif" else tema + "_fine", r, Color(luce, luce, luce) if si else Color(0.42, 0.42, 0.44))
 	var scura := tema in ["dm", "inc", "est"]; var c := Color(0.09, 0.06, 0.02) if scura else Color("fff2dc"); var titolo: String = g._testo_fine()[0] if si else "ATTENDI"; var x := r.size.x / 2; var n: int = g._mosse_rimaste()
-	var sotto := "" if not si else ("SPAZIO · mosse finite" if finito else ("SPAZIO · %d mosse" if n != 1 else "SPAZIO · %d mossa") % n)
+	var sotto := "" if not si else ("SPAZIO · azioni finite" if finito else (("SPAZIO · alla squadra restano %d azioni" if plancia != null else "SPAZIO · %d azioni") if n != 1 else "SPAZIO · resta %d azione") % n)
 	var y: float = {zombie = 45, dm = 46, inc = 53, dif = 41, est = 45}[tema]; T.centro(b, t.titoli, titolo, Vector2(x, y), T.adatta(t.titoli, titolo, {zombie = 31, dm = 46, inc = 40, dif = 28, est = 38}[tema], r.size.x - 24), Color(c, 1.0 if si else 0.7))
 	T.centro(b, T.TESTO, sotto, Vector2(x, {zombie = 65, dm = 69, inc = 73, dif = 62, est = 67}[tema]), 17, c)
 
 
 func _mosse_finite() -> void:
 	if g._avviso_t < 0.0 or not _s.is_empty(): return
-	var a := clampf(minf(g._avviso_t / 0.28, (2.6 - g._avviso_t) / 0.7), 0.0, 1.0); _strappo(g.avviso_fine, Rect2(Vector2.ZERO, g.avviso_fine.size), "MOSSE FINITE", "premi SPAZIO", false, "sole", a)
+	var a := clampf(minf(g._avviso_t / 0.28, (2.6 - g._avviso_t) / 0.7), 0.0, 1.0); _strappo(g.avviso_fine, Rect2(Vector2.ZERO, g.avviso_fine.size), "AZIONI FINITE", "premi SPAZIO", false, "sole", a)
 
 
 # --- in alto
@@ -397,6 +402,7 @@ func _alto_dif() -> void: if giorno != null: giorno.alto()
 # --- le armi
 
 func _armi() -> void:
+	if plancia != null: plancia.armi(); return
 	var u: UnitaCarte = g._scelto(); var b: Button = g.cambio
 	if u == null or g._mu() == null: return
 	var ora: Dictionary = g._vedi(u); var sue: Array[Dictionary] = ora.sue; var si := not b.disabled; var sopra: int = g._sotto_il_mouse(sue); var puo: Array = g._mu().prendibili(u) if si else []; var dopo: String = g._mu().prossima(u) if si else ""; T.piastra(b, tema + "_piastra", Rect2(Vector2.ZERO, b.size))

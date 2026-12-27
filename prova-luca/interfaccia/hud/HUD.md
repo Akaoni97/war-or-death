@@ -12,6 +12,7 @@ Ogni modalita ha il suo aspetto, approvato da Nicholas il 26/12/2026. Lo schema 
 
 - `tema_hud.gd`: colori, caratteri, pezzi, icone. `vestito_hud.gd`: posti e disegno. `schede_hud.gd`: la squadra. `giorno_hud.gd`: Difendi o Muori. `estrazione_hud.gd`: Estrazione, si accende da solo se c'e la scena `partita_estrazione.tscn`.
 - Il vestito non decide niente: prende i comandi che i `partita_*.gd` hanno gia preparato, li sposta e li ridisegna. Tasti, regole e spiegazioni restano la.
+- `plancia_hud.gd`: armi, azioni e mossa in un pannello solo, per ora solo nel DeathMatch (scelta di Nicholas del 27/12/2026). I numeri vengono dalla partita; perche un tasto e spento lo dice `motivo()`: una regola nuova che ne spegne uno va aggiunta la.
 - **Una modalita nuova**: una riga in `TemaHud.SCENE` (nome della scena -> tema). Senza, tiene l'interfaccia di prima. Le scene che non hanno le carte non possono usarlo.
 - **Un comando nuovo**: una riga `_voce(...)` in `VestitoHud._tasti()`, con icona, nome e lettera. Con `false` in fondo compare solo quando serve.
 - **Uno striscione**: `vestito.striscione("TITOLO", "sotto", rosso, "icona")`. Dura due secondi e non ferma niente.

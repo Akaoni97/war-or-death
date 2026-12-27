@@ -62,6 +62,27 @@ func _estrazione() -> void:
 	Lingua.codice = "it"; Lingua._cache.clear()
 
 
+## La plancia del DeathMatch: numeri veri, e ogni tasto spento dice il motivo giusto.
+func _plancia() -> void:
+	await apri("partita"); var p: PlanciaHud = g.vestito.plancia; var b: Battle = g.battle; g._select(1); var u: UnitaCarte = b.units[1]; u.ap = 2; u.mosse = 0; g._refresh()
+	var s := p.stato(); ok("plancia: azioni, tiro e mossa %s" % s, s.azioni == 2 and s.si and s.passo == u.passo() + u.scatto and not s.rumore)
+	ok("dopo una mossa si puo ancora sparare; con una sola azione no", p.dopo_la_mossa(u) == ["poi puoi ancora sparare", true])
+	for k in ["guardia", "reazione"]: b.sbloccate[0][k] = true
+	u.sangue = 0; g._refresh(); ok("benda spenta: non sanguina", p.motivo(g.tasti[2]) == ["non sanguina", false]); ok("tasto acceso: nessun motivo", not g.tasti[0].disabled and p.motivo(g.tasti[0]).is_empty())
+	u.has_shot = true; g._refresh(); ok("tiro fatto: guardia e sopprimi lo dicono", not p.stato().si and p.motivo(g.tasti[0]) == ["tiro usato", false] and p.motivo(g.tasti[1]) == ["tiro usato", false]); ok("reazione e guardati restano", not g.reagisci.disabled and not g.tasti[3].disabled)
+	u.has_shot = false; u.caricatore = 0; g._refresh(); ok("fucile vuoto: senza colpi %s" % p.stato().tiro, p.stato().tiro == "SENZA COLPI" and p.dopo_la_mossa(u) == ["poi ti resta 1 azione", true]); u.caricatore = 3
+	u.mosse = Passo.zitte(u.role); g._refresh(); ok("la prossima mossa fa rumore", p.stato().rumore); u.mosse = 0
+	b.units[2].reazione = Reazione.RISPONDI; g._refresh(); ok("reazione gia presa da un compagno", p.motivo(g.reagisci) == ["già un altro", false]); b.units[2].reazione = Reazione.NIENTE
+	b.sbloccate[0].erase("guardia"); g._refresh(); ok("guardia chiusa: quante vittorie mancano %s" % [p.motivo(g.tasti[0])], "vittori" in str(p.motivo(g.tasti[0]))); b.sbloccate[0].guardia = true
+	u.ap = 0; g._refresh(); ok("senza azioni ogni tasto dice perche", p.stato().azioni == 0 and [g.tasti[0], g.tasti[1], g.reagisci, g.tasti[3]].all(func(t: Button) -> bool: return p.motivo(t) == ["azioni finite", false])); u.ap = 2
+	u.altra = "grillo"; g._refresh()
+	for quante in [1, 2, 3]: var l: Array = range(quante).map(func(i: int) -> Rect2: return p.posto_arma(i, quante)); ok("%d armi riempiono la targa" % quante, is_equal_approx(l[-1].end.x, g.cambio.size.x) and l.all(func(q: Rect2) -> bool: return q.size.x > 110))
+	ok("la plancia sta sotto i suoi tasti e dentro lo schermo", p.fondo.get_index() < g.cambio.get_index() and (g.vestito._comandi + [g.cambio]).all(func(c: Control) -> bool: return r(p.fondo).encloses(r(c)))); g._select(1); await posti("DeathMatch, tre armi")
+	Lingua.codice = "en"; Lingua._cache.clear()
+	for t in ["TIRO PRONTO", "TIRO USATO", "SENZA COLPI", "NIENTE TIRO", "IN GUARDIA", "FERMO", "2 AZIONI", "1 AZIONE", "MOSSA 3 CASELLE", "MOSSA 3 · FA RUMORE", "AL POSTO DEL TIRO", "IL TIRO TI RESTA", "gratis", "danno 2 · mira 65% · gittata 4", "danno 2 · 65%", "3 vittorie", "già attiva", "non sanguina", "tiro usato", "azioni finite", "è in reazione", "è in guardia", "senza colpi", "già fatto", "nessuno a tiro", "già un altro", "VAI QUI", "è l'ultima azione", "poi puoi ancora sparare", "poi ti resta 1 azione", "poi ti restano 2 azioni", "fa rumore: ti sentono", "SPAZIO · alla squadra restano 10 azioni", "SPAZIO · 8 azioni", "SPAZIO · resta 1 azione", "AZIONI FINITE"]: ok("in inglese: %s = %s" % [t, Lingua.t(t)], Lingua.t(t) != t)
+	Lingua.codice = "it"; Lingua._cache.clear()
+
+
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni_hud.cfg"; Libreria.file = "user://prova_opzioni_hud.cfg"; Mappa.file = "user://prova_mappa_hud.cfg"; await process_frame; Engine.time_scale = 10.0
 	await apri("partita_base"); ok("chi non ha un tema tiene l'interfaccia di prima", g.vestito == null and g.help.modulate.a == 1.0)
@@ -84,6 +105,7 @@ func _run() -> void:
 		v.disponi(); var giusti := v._altri.filter(func(b: Button) -> bool: return not b.has_meta("via") and b.modulate.a > 0); ok("i comandi del momento, anche tutti insieme, stanno nello schermo e in fila", giusti.all(func(b: Button) -> bool: return Rect2(0, 0, 1600, 900).encloses(r(b)) and giusti.all(func(c: Button) -> bool: return c == b or not r(b).intersects(r(c)))))
 		g._refresh(); v.striscione("PROVA", "sotto"); for i in 3: await process_frame
 		ok("lo striscione non prende i clic", v.mouse_filter == Control.MOUSE_FILTER_IGNORE and not v._s.is_empty())
+	await _plancia()
 	if ResourceLoader.exists("res://partita/partita_estrazione.tscn"): await _estrazione()   # finche non arriva su main non c'e niente da provare
 	for scena in ["partita_zombie", "partita_difendi"]:   # il foglio della prima volta: HO CAPITO usciva dallo schermo e non si chiudeva
 		await apri(scena); g.regole.visible = true
@@ -100,6 +122,6 @@ func _run() -> void:
 	var x5: Pedina = g.pieces[5]; x5.hp = 0; ok("nemico caduto: uno in meno", w._in_piedi(1) == 4); x5.hp = 3; x5.visible = false; ok("si rialza al buio: non lo si dice", w._in_piedi(1) == 4); x5.visible = true; ok("quando lo si vede torna nel conto", w._in_piedi(1) == 5)
 	# inglese
 	Lingua.codice = "en"; Lingua._cache.clear()
-	for s in ["DAI COLPI", "TOCCA A TE", "TOCCA AI MORTI", "PORTA APERTA", "in piedi", "vuoto", "senza", "COSA COSTRUIAMO?", "MURA", "ALBERO", "nessun progetto", "P · si fa notte", "SPAZIO · mosse finite", "rottami", "energia", "generatore"]: ok("in inglese: " + s, Lingua.t(s) != s)
+	for s in ["DAI COLPI", "TOCCA A TE", "TOCCA AI MORTI", "PORTA APERTA", "in piedi", "vuoto", "senza", "COSA COSTRUIAMO?", "MURA", "ALBERO", "nessun progetto", "P · si fa notte", "SPAZIO · azioni finite", "rottami", "energia", "generatore"]: ok("in inglese: " + s, Lingua.t(s) != s)
 	Lingua.codice = "it"; Lingua._cache.clear()
 	print("FALLITE: ", bad) if bad > 0 else print("HUD: TUTTO OK"); quit(1 if bad > 0 else 0)
