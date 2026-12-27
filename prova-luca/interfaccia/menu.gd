@@ -208,6 +208,12 @@ func _build_ui() -> void:
 
 func _process(_dt: float) -> void:
 	radio.buio = vivo.scene.oscuro
+	# Sotto queste schermate piene (quasi tutte opache) il diorama non si vede
+	# piu: si spegne, cosi non si disegna due volte lo stesso Magazzino.
+	var coperto := false
+	for s: Control in [giocatori, nomi, notte, selezione, avversario, squadra, spedizione, impostazioni]:
+		if s.visible: coperto = true; break
+	vivo.coperto = coperto
 	if get_viewport().get_visible_rect().size != _ultimo_vp: _layout()
 
 func _layout() -> void:

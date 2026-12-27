@@ -30,6 +30,7 @@ var freq := 47.9
 
 var _vista := SubViewport.new()
 var _foto := TextureRect.new()
+var _aria_luce := -1.0                    # ultima luce d'ambiente scritta nel cielo della radio
 var _cam := Camera3D.new()
 var _corpo := Node3D.new()
 var _tasti := []                          # {nodo, scritta, bordo, spia, fuoco, giu, nome, riga}
@@ -235,7 +236,13 @@ func _process(dt: float) -> void:
 	_gira = _gira.lerp(Vector2(m.x * 11.0 + sin(_t * 0.5) * 0.9, m.y * 6.0 + sin(_t * 0.37 + 1.0) * 0.6), piano * 0.6)
 	_corpo.rotation_degrees = Vector3(POSA.y + _gira.y, POSA.x + _gira.x, 1.6 + sin(_t * 0.31) * 0.25 + sin(_t * 71.0) * 0.18 * s); _antenna.rotation_degrees = Vector3(sin(_t * 0.9) * 0.8 - _gira.y * 0.3, 0, sin(_t * 0.7) * 1.1 + sin(_t * 23.0) * 1.2 * s)
 	_pezzi.cornetta.rotation_degrees.z = sin(_t * 0.6) * 0.5 + sin(_t * 60.0) * 1.2 * s
-	_faro.light_energy = 9.0 * lerpf(1.0, 0.62, buio); _aria.ambient_light_energy = 0.55 * lerpf(1.0, 0.6, buio)
+	_faro.light_energy = 9.0 * lerpf(1.0, 0.62, buio)
+	# La luce d'ambiente cambia solo con la dissolvenza: riscriverla sempre
+	# rifaceva calcolare i riflessi del cielo della radio a ogni fotogramma.
+	var luce_aria := 0.55 * lerpf(1.0, 0.6, buio)
+	if not is_equal_approx(luce_aria, _aria_luce):
+		_aria_luce = luce_aria
+		_aria.ambient_light_energy = luce_aria
 	var qui := scelto(); if qui < 0 and _ultimo >= 0: qui = _ultimo
 	_ultimo = qui
 	for i in _tasti.size():
