@@ -10,6 +10,8 @@ class_name Libreria
 const ELENCO := [
 	{ruolo = Unit.Role.MEDIC, nome = "Medico", fa = "Cura i compagni da lontano con i dardi e rialza chi è a terra.",
 		esperto = "Esperto in cure sotto il fuoco"},
+	{ruolo = Unit.Role.FIELD_MEDIC, nome = "Medico tattico", fa = "Si inginocchia e apre il kit: chi gli sta attaccato riprende vita, un po' per turno.",
+		esperto = "Esperto in feriti da tenere in piedi"},
 	{ruolo = Unit.Role.ASSAULT, nome = "Assalto", fa = "Fucile e buona vita. Il soldato per ogni situazione.",
 		esperto = "Esperto in assalti frontali"},
 	{ruolo = Unit.Role.ENGINEER, nome = "Genio", fa = "Disinnesca le trappole gratis. Il suo fumogeno dura il doppio.",
@@ -32,7 +34,7 @@ const ELENCO := [
 		esperto = "Esperto in muri di troppo"},
 ]
 const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore",
-	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante", Unit.Role.BREACHER: "Guastatore"}
+	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante", Unit.Role.BREACHER: "Guastatore", Unit.Role.FIELD_MEDIC: "Medico tattico"}
 
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
@@ -60,6 +62,7 @@ static func speciali(r: int) -> Array[String]:
 	match r:
 		Unit.Role.ASSAULT: out = ["Equilibrato: niente punti deboli"]
 		Unit.Role.MEDIC: out = ["%d dardi curanti: +%d vita" % [Carte.DARDI, Carte.DARDO_VITA], "Ne porta fino a %d" % Scorte.DARDI_MASSIMI, "Cura chi è accanto, senza limite", "Rialza chi è a terra"]
+		Unit.Role.FIELD_MEDIC: out = ["Punto di stabilizzazione: 3x3", "+%d vita a turno a chi ci sta dentro" % Soccorso.VITA, "In ginocchio non fa altro", "Niente dardi, non rianima"]
 		Unit.Role.ENGINEER: out = ["Disinnesca trappole gratis", "Fumogeno: %d round" % Carte.FUMO_ROUND_GENIO]
 		Unit.Role.HEAVY: out = ["SOPPRIMI: due nemici vicini"]
 		Unit.Role.SCOUT: out = ["Telecamera da piazzare"]

@@ -9,7 +9,7 @@ class_name Armeria
 enum Classe { PISTOLA, MITRA, ASSALTO, POMPA, PRECISIONE, MITRAGLIATRICE }
 const CLASSI := {Classe.PISTOLA: "PISTOLE", Classe.MITRA: "MITRA", Classe.ASSALTO: "FUCILI D'ASSALTO", Classe.POMPA: "A POMPA", Classe.PRECISIONE: "DI PRECISIONE", Classe.MITRAGLIATRICE: "MITRAGLIATRICI"}
 const CLASSE_DI := {Classe.PISTOLA: "Pistola", Classe.MITRA: "Mitra", Classe.ASSALTO: "Fucile d'assalto", Classe.POMPA: "Fucile a pompa", Classe.PRECISIONE: "Fucile di precisione", Classe.MITRAGLIATRICE: "Mitragliatrice"}
-const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero", Unit.Role.HANDLER: "levriero", Unit.Role.GRENADIER: "mulo", Unit.Role.SHADOW: "levriero", Unit.Role.COMMANDER: "mulo", Unit.Role.BREACHER: "mulo", Unit.Role.DOG: "levriero"}
+const DI_SERIE := {Unit.Role.ASSAULT: "mastino", Unit.Role.MEDIC: "furetto", Unit.Role.HEAVY: "orso", Unit.Role.SNIPER: "airone", Unit.Role.ENGINEER: "mulo", Unit.Role.SCOUT: "levriero", Unit.Role.HANDLER: "levriero", Unit.Role.GRENADIER: "mulo", Unit.Role.SHADOW: "levriero", Unit.Role.COMMANDER: "mulo", Unit.Role.BREACHER: "mulo", Unit.Role.DOG: "levriero", Unit.Role.FIELD_MEDIC: "levriero"}
 const A := Unit.Role.ASSAULT
 const M := Unit.Role.MEDIC
 const P := Unit.Role.HEAVY
@@ -21,33 +21,34 @@ const L := Unit.Role.GRENADIER
 const O := Unit.Role.SHADOW
 const D := Unit.Role.COMMANDER
 const B := Unit.Role.BREACHER
+const T := Unit.Role.FIELD_MEDIC
 
 ## chi: i ruoli che la possono portare. gittata: caselle. passo: caselle in piu o in meno per ogni movimento. mira: per cento. danno, coperto: vita tolta allo scoperto e dietro un riparo.
 ## muta: non sveglia i nemici lontani. raffica: [colpi, secondi fra l'uno e l'altro], solo scena. grosso: vampa e rinculo. ferita: come colpisce chi la prende (Corpo.MODI, Sangue).
 ## nascosta: non si sceglie e non si sblocca, sta in un posto strano della mappa (Punti). Resta l'ultima della lista: il posto nella lista e il suo numero.
 ## gesto: come si ricarica (operatori/ricarica.gd). lento: quanto ci mette rispetto a quel gesto. suono: i file di audio/armi/.
 const ARMI := {
-	grillo = {nome = "GRILLO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B], gittata = 5, passo = 1, mira = 80, danno = 2, coperto = 1, muta = false,
+	grillo = {nome = "GRILLO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B, T], gittata = 5, passo = 1, mira = 80, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.15], grosso = 0.75, ferita = "carabina", gesto = "pistola", suono = "grillo", dice = "Leggera e svelta: chi la porta fa più strada."},
-	civetta = {nome = "CIVETTA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B], gittata = 5, passo = 1, mira = 70, danno = 2, coperto = 1, muta = true,
+	civetta = {nome = "CIVETTA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B, T], gittata = 5, passo = 1, mira = 70, danno = 2, coperto = 1, muta = true,
 		raffica = [2, 0.18], grosso = 0.3, ferita = "carabina", gesto = "pistola", lento = 1.05, suono = "civetta", dice = "Silenziata: da lontano nessuno la sente."},
-	tasso = {nome = "TASSO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B], gittata = 4, passo = 1, mira = 80, danno = 2, coperto = 2, muta = false,
+	tasso = {nome = "TASSO", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B, T], gittata = 4, passo = 1, mira = 80, danno = 2, coperto = 2, muta = false,
 		raffica = [2, 0.24], grosso = 1.1, ferita = "leggera", gesto = "pistola", lento = 1.1, suono = "tasso", dice = "Palla grossa e lenta: i ripari non la fermano."},
-	cinghiale = {nome = "CINGHIALE", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B], gittata = 5, passo = 0, mira = 60, danno = 3, coperto = 2, muta = false,
+	cinghiale = {nome = "CINGHIALE", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B, T], gittata = 5, passo = 0, mira = 60, danno = 3, coperto = 2, muta = false,
 		raffica = [1, 0.12], grosso = 1.7, ferita = "precisa", gesto = "tamburo", suono = "cinghiale", dice = "Un colpo solo, che fa malissimo. Se va a segno."},
-	raganella = {nome = "RAGANELLA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B], gittata = 4, passo = 1, mira = 90, danno = 2, coperto = 1, muta = false,
+	raganella = {nome = "RAGANELLA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B, T], gittata = 4, passo = 1, mira = 90, danno = 2, coperto = 1, muta = false,
 		raffica = [7, 0.058], grosso = 0.8, ferita = "leggera", gesto = "pistola", lento = 0.95, suono = "raganella", dice = "Vuota il caricatore in un fiato. Ma da vicino."},
 	furetto = {nome = "FURETTO", classe = Classe.MITRA, chi = [M], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.12], grosso = 1.0, ferita = "carabina", gesto = "medico", suono = "medico", dice = "La carabina del Medico: corta, sincera, fa tutto."},
-	calabrone = {nome = "CALABRONE", classe = Classe.MITRA, chi = [A, M, E, K, O, D, B], gittata = 6, passo = 1, mira = 70, danno = 2, coperto = 1, muta = false,
+	calabrone = {nome = "CALABRONE", classe = Classe.MITRA, chi = [A, M, E, K, O, D, B, T], gittata = 6, passo = 1, mira = 70, danno = 2, coperto = 1, muta = false,
 		raffica = [5, 0.095], grosso = 0.9, ferita = "leggera", gesto = "caricatore", suono = "calabrone", dice = "Lamiera e molle: pesa poco e corre con te."},
 	locusta = {nome = "LOCUSTA", classe = Classe.MITRA, chi = [A, G, K, O, B], gittata = 5, passo = 0, mira = 95, danno = 2, coperto = 1, muta = false,
 		raffica = [8, 0.066], grosso = 1.0, ferita = "pesante", gesto = "caricatore", lento = 1.2, suono = "locusta", dice = "Un tamburo pieno: da vicino è difficile mancarli."},
-	falena = {nome = "FALENA", classe = Classe.MITRA, chi = [M, E, K, O, D], gittata = 6, passo = 0, mira = 70, danno = 2, coperto = 1, muta = true,
+	falena = {nome = "FALENA", classe = Classe.MITRA, chi = [M, E, K, O, D, T], gittata = 6, passo = 0, mira = 70, danno = 2, coperto = 1, muta = true,
 		raffica = [4, 0.08], grosso = 0.3, ferita = "leggera", gesto = "caricatore", lento = 1.05, suono = "falena", dice = "La canna è tutta silenziatore: colpisce e nessuno sente."},
 	mastino = {nome = "MASTINO", classe = Classe.ASSALTO, chi = [A], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [3, 0.09], grosso = 1.0, ferita = "leggera", gesto = "assalto", suono = "assalto", dice = "Il fucile dell'Assalto: non eccelle in niente e non tradisce mai."},
-	levriero = {nome = "LEVRIERO", classe = Classe.ASSALTO, chi = [E, K, O], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
+	levriero = {nome = "LEVRIERO", classe = Classe.ASSALTO, chi = [E, K, O, T], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [2, 0.11], grosso = 1.0, ferita = "carabina", gesto = "esploratore", suono = "esploratore", dice = "La carabina dell'Esploratore, magra come lui."},
 	mulo = {nome = "MULO", classe = Classe.ASSALTO, chi = [G, L, D, B], gittata = 6, passo = 0, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [3, 0.1], grosso = 1.0, ferita = "leggera", gesto = "genio", suono = "genio", dice = "Lamiera, legno e nastro adesivo: non si rompe mai."},
@@ -71,7 +72,7 @@ const ARMI := {
 		raffica = [6, 0.08], grosso = 1.35, ferita = "pesante", gesto = "pesante", suono = "pesante", dice = "La mitragliatrice del Pesante, col nastro dallo zaino."},
 	molosso = {nome = "MOLOSSO", classe = Classe.MITRAGLIATRICE, chi = [P], gittata = 6, passo = 1, mira = 75, danno = 2, coperto = 1, muta = false,
 		raffica = [5, 0.095], grosso = 1.25, ferita = "pesante", gesto = "caricatore", lento = 1.25, suono = "molosso", dice = "Mitragliatrice a caricatore: il Pesante torna a muoversi."},
-	gazza = {nome = "GAZZA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B], gittata = 5, passo = 1, mira = 85, danno = 3, coperto = 2, muta = false, nascosta = true,
+	gazza = {nome = "GAZZA", classe = Classe.PISTOLA, chi = [A, M, P, C, G, E, K, L, O, D, B, T], gittata = 5, passo = 1, mira = 85, danno = 3, coperto = 2, muta = false, nascosta = true,
 		raffica = [1, 0.12], grosso = 1.5, ferita = "precisa", gesto = "pistola", lento = 1.1, suono = "gazza", dice = "Tutta d'oro, col rubino nel calcio. Qualcuno l'aveva imboscata bene."},
 }
 

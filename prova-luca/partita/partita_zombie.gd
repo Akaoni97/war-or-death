@@ -1,4 +1,4 @@
-extends "res://partita/partita_coppia.gd"
+extends "res://partita/partita_soccorso.gd"
 ## SOPRAVVIVENZA ZOMBIE (Luca, 24/12/2026): la schermata. Regole: carte/battaglia_zombie.gd, numeri: carte/zombie.gd, morti: operatori/pedina_zombie.gd.
 ## Comandi, mappa ed effetti sono quelli del DeathMatch; qui solo cio che cambia. Non c'e sorteggio, non c'e avversario da scegliere,
 ## e le vittorie non sbloccano mosse: quelle si guadagnano in DeathMatch.

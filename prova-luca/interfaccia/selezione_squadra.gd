@@ -12,7 +12,7 @@ signal indietro
 const QUADRO := Vector2(1600, 900)
 const POSTO := Vector2(192, 48)        # targhetta del posto, sotto il diorama
 const ARMA := Vector2(192, 42)         # la sua arma, sotto la targhetta
-const CARTA := Vector2(133, 208)       # un operatore del roster: undici in fila
+const CARTA := Vector2(121, 208)       # un operatore del roster: dodici in fila
 const FERRO := Vector2(106, 26)        # sopra ogni posto, in fondo al diorama: con cosa mena da vicino (Arsenale.DI_SERIE)
 const LAME := {-1: ["COLTELLO", preload("res://interfaccia/hud/icone/coltello.svg")], Arsenale.Arma.ASCIA: ["ASCIA", preload("res://interfaccia/hud/icone/ascia.svg")], Arsenale.Arma.PIEDE: ["PIEDE", preload("res://interfaccia/hud/icone/piede.svg")]}
 const CELLE := [Vector2i(8, 6), Vector2i(9, 9), Vector2i(11, 7), Vector2i(12, 10), Vector2i(14, 8)]
@@ -218,7 +218,7 @@ func _mostra(ruolo: int) -> void:
 	if ruolo >= 0:
 		var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0); var a := _arma(ruolo)
 		_nome.text = "%s   ·   vita %d%s   ·   movimento %d   ·   gittata %d" % [Libreria.NOMI[ruolo].to_upper(), UnitaCarte.VITA[ruolo], " + scudo %d" % scudo if scudo > 0 else "", Unit.MOVE[ruolo] + a.passo, a.gittata]; _testo.text = Libreria.voce(ruolo).fa
-		if not _con_armi: var v: Dictionary = Mana.ELENCO[Mana.di(ruolo)]; _testo.text = "Contro i morti: %s, %d mana. %s." % [v.nome.to_upper(), v.mana, v.dice[0].to_upper() + v.dice.substr(1)]
+		if not _con_armi and Mana.di(ruolo) >= 0: var v: Dictionary = Mana.ELENCO[Mana.di(ruolo)]; _testo.text = "Contro i morti: %s, %d mana. %s." % [v.nome.to_upper(), v.mana, v.dice[0].to_upper() + v.dice.substr(1)]
 	else:
 		_nome.text = "SQUADRA PRONTA" if mancano == 0 else ("MANCA 1 OPERATORE" if mancano == 1 else "MANCANO %d OPERATORI" % mancano); _testo.text = "Click su un operatore per metterlo in squadra, click di nuovo per toglierlo." + (" Online si combatte alla pari: armi di serie per tutti e due." if _alla_pari else " Click sull'arma per cambiarla." if _con_armi else "")
 	for i in ferri.size():
@@ -346,7 +346,7 @@ func _disegna_dossier() -> void:
 	var scarti := Libreria.scarti(ruolo)
 	if not scarti.is_empty(): righe.append(["  ·  ".join(scarti.map(func(s: Array) -> String: return s[0])), Stile.VITA])
 	for s in Libreria.speciali(ruolo): righe.append([s, Stile.CHIARO])
-	if not _con_armi:
+	if not _con_armi and Mana.di(ruolo) >= 0:
 		var m: Dictionary = Mana.ELENCO[Mana.di(ruolo)]; righe = [["%s · %d mana" % [m.nome.to_upper(), m.mana], Stile.ORO], [m.dice, Stile.CHIARO]]
 	for riga in righe.slice(0, 4):
 		c.draw_circle(Vector2(30, y - 5), 3.5, Stile.ORO, true, -1, true)

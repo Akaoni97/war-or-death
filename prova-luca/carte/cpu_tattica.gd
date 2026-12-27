@@ -18,6 +18,8 @@ func choose(battle: Battle) -> Dictionary:
 	for id: int in b.avvistati[team]: _last_seen[id] = b.avvistati[team][id]
 	b.avvistati[team].clear()
 	for c: Vector2i in b.rumori[team]: _last_seen[b.rumori[team][c]] = c
+	var su := CpuSoccorso.si_rialza(b, team)
+	if not su.is_empty(): return su
 	var lama := _coltello(b)
 	if not lama.is_empty(): return lama
 	var a := super(battle); var meglio := {}
@@ -222,6 +224,7 @@ func _luce(b: BattagliaTattica, u: UnitaCarte) -> Dictionary:
 
 func _prima_di_finire(b: BattagliaTattica) -> Dictionary:
 	var v := CpuVetri.prima_di_finire(self, b)
+	if v.is_empty(): v = CpuSoccorso.si_inginocchia(b, team)
 	if not v.is_empty(): return v
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1: continue

@@ -75,6 +75,7 @@ func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 			"cover": if e.giu: _conta(autore, "ripari")
 			"revive": _conta(_chi(e.unit), "rialzati")
 			"dart", "medica": _conta(_chi(e.unit), "curati", e.amount)
+			"stabilizza": if not e.chi.is_empty(): _conta(_chi(e.unit), "curati", e.quanto * e.chi.size())
 			"heal", "sollievo": if autore.u >= 0: _conta(autore, "curati", e.amount)
 
 

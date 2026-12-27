@@ -4,7 +4,7 @@ extends BoneAttachment3D
 ## E lo stesso modello di quando la impugna, senza i guanti.
 
 const CORTA := 0.46            # metri: fin qui sta nella fondina
-const SCHIENA := {Unit.Role.MEDIC: 0.325, Unit.Role.ENGINEER: 0.310, Unit.Role.GRENADIER: 0.355, Unit.Role.SHADOW: 0.235, Unit.Role.BREACHER: 0.330}   # quanto sporge il carico di chi non sta a 0,285
+const SCHIENA := {Unit.Role.MEDIC: 0.325, Unit.Role.ENGINEER: 0.310, Unit.Role.GRENADIER: 0.355, Unit.Role.SHADOW: 0.235, Unit.Role.BREACHER: 0.330, Unit.Role.FIELD_MEDIC: 0.325}   # quanto sporge il carico di chi non sta a 0,285
 const COSCIA := 0.095          # quanto sta in fuori la fondina
 
 static var _nude := {}         # arma -> il modello senza guanti
