@@ -29,6 +29,7 @@ const COPIE := 4                     # quante cose uguali stanno in un ripiano
 const CAMBIO := 0.95                 # secondi da una stanza all'altra
 
 var muri := ComandoMuri.new()
+var viaggio := ViaggioComando.new()  # la partenza e il ritorno
 var pedine: Array[Pedina] = []       # i cinque
 var armi: Array[Dictionary] = []     # {nome, scatola, prima}
 var roba: Array[Dictionary] = []     # {id, scatola}
@@ -53,6 +54,7 @@ var _da := {}
 var _k := 1.0                        # quanto del passaggio e fatto
 var _t := 0.0
 var _ombre := true
+var _riapre := 0.0                   # dopo il viaggio si riapre dal nero
 
 
 func _init() -> void: own_world_3d = true; handle_input_locally = false; msaa_3d = Viewport.MSAA_2X; positional_shadow_atlas_size = 1024; render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -63,7 +65,7 @@ func _ready() -> void:
 	_mappa = Mappa.new(); _uber = _mappa.make_material(Mappa.BLUE); _divisa = _mappa.make_material(Mappa.BLUE, 0.05, false)
 	for m: ShaderMaterial in [_uber, _divisa]: m.set_shader_parameter("fog_on", 0.0)
 	_uber.set_shader_parameter("grana", load("res://mappe/magazzino_grana.png")); _uber.set_shader_parameter("marcature", load("res://mappe/marcature.png"))
-	add_child(muri); muri.costruisci(); add_child(_cose); _aria(); _mobili(); _lavagna(); _gente(); add_child(_cam); _cam.current = true; _inquadra()
+	add_child(muri); muri.costruisci(); add_child(_cose); _aria(); _mobili(); _lavagna(); _gente(); add_child(viaggio); viaggio.prepara(_uber, pedine, _di_guardia[0], _schiera); add_child(_cam); _cam.current = true; _inquadra()
 
 
 ## La mappa serve solo per i materiali e non sta nell'albero: se la porta via chi muore.
@@ -106,7 +108,7 @@ func _mobili() -> void:
 		var t := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.86, 0.17, 0.03); t.mesh = b; t.position = Vector3(dove.x, SU + 1.36, DIETRO + 0.02); t.layers = ComandoMuri.strato(Z.CAMERATA); add_child(t); _targhe.append(t)
 		_scritta(chi.to_upper(), Vector3(dove.x, SU + 1.36, DIETRO + 0.04), 0.0018 if chi.length() < 9 else 0.0015, Color(0.80, 0.74, 0.58))
 	_metti("p_tavolo_piano_m", Vector3(4.75, SU, -0.75), 0, 0.92, Z.UFFICIO); _metti("p_libreria_m", Vector3(6.44, SU, DIETRO + 0.30), 0, 1.0, Z.UFFICIO); _metti("p_schedario_m", Vector3(3.74, SU, DIETRO + 0.42), 0, 0.86, Z.UFFICIO)
-	_metti("p_pickup_m", Vector3(4.25, 0, 5.4), 172, 1.25); _metti("p_cassa_armi_m", Vector3(6.35, 0, 4.15), 20, 0.85); _metti("p_scatoloni_m", Vector3(7.15, 0, 5.0), -15, 0.8); _metti("p_stufa_m", Vector3(-1.6, 0, 4.7), 20, 0.95)
+	_metti("p_cassa_armi_m", Vector3(6.35, 0, 4.15), 20, 0.85); _metti("p_scatoloni_m", Vector3(7.15, 0, 5.0), -15, 0.8); _metti("p_stufa_m", Vector3(-1.6, 0, 4.7), 20, 0.95)
 	for q: Array in [[-7.3, 6.9, 0], [-6.25, 6.95, 4], [-0.6, 7.0, -3], [0.35, 6.95, 2], [7.3, 6.9, 0], [8.3, 6.95, -5]]: _metti("d_sacchi_m", Vector3(q[0], 0, q[1]), q[2], 1.05)
 	_metti("p_generatore_m", Vector3(8.2, 0, 2.6), -70); _metti("p_barile_m", Vector3(8.9, 0, 3.5), 0, 0.9); _metti("p_munizioni_m", Vector3(-6.4, 0, 3.4), 15, 0.9); _metti("p_tronco_m", Vector3(8.4, 0, 5.4), 70, 0.8)
 	for i in 3: var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.55, 0.75); f.mesh = q; var m := ShaderMaterial.new(); m.shader = load("res://effetti/fiamma.gdshader"); f.material_override = m; f.position = Vector3(-1.72 + 0.08 * (i - 1), 0.36, 4.72 + 0.05 * i); f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(f)
@@ -124,7 +126,7 @@ func _branda_vuota(dove: Vector3) -> Node3D:
 	m.da_a(Vector3(-0.34, 0.30, -0.78), Vector3(0.34, 0.325, 0.78), T.TINTA, Color(0.25, 0.27, 0.20))
 	for i in 3: m.da_a(Vector3(-0.24, 0.33 + i * 0.05, -0.70), Vector3(0.24, 0.375 + i * 0.05, -0.36), T.TINTA, Color(0.32, 0.32, 0.29).darkened(0.12 * (i % 2)))
 	m.chiudi(); m.position = dove; m.visible = false; add_child(m)
-	var e := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 0.15; s.height = 0.15; s.is_hemisphere = true; e.mesh = s; e.material_override = ComandoMuri.materiale(T.TINTA).duplicate(); (e.material_override as ShaderMaterial).set_shader_parameter("elmetto", 1.0); e.layers = ComandoMuri.strato(Z.CAMERATA); e.position = Vector3(0, 0.475, -0.53); m.add_child(e); return m
+	var e := ViaggioComando.elmetto(Z.CAMERATA); e.position = Vector3(0, 0.475, -0.53); m.add_child(e); return m
 
 
 ## Le tre storie sulla lavagna: quella di stavolta ha la puntina accesa.
@@ -164,7 +166,7 @@ func _schiera() -> void:
 	for i in pedine.size():
 		var letto := Vector3(LETTO + i * PASSO + 0.50, SU, 0.42); var q := [POSTI[i][1], POSTI[i][2], VISTE[POSTI[i][0]].zona]
 		if vista == "camerata": q = [letto, 8.0 - 8.0 * i, Z.CAMERATA]
-		elif vista == "cortile": q = [Vector3(1.85 + 0.62 * i, 0, 4.25 + 0.22 * i), 14.0 - 6.0 * i, Z.FUORI] if i < 3 else [Vector3(5.22 + 0.56 * (i - 3), 0, 4.45 + 0.35 * (i - 3)), -10.0 - 8.0 * (i - 3), Z.FUORI]
+		elif vista == "cortile": q = [ViaggioComando.fila(i), ViaggioComando.verso(i), Z.FUORI]
 		elif DAVANTI.has(vista) and i == _scelto: q = [DAVANTI[vista][0], DAVANTI[vista][1], VISTE[vista].zona]
 		elif vista != "base": q = [letto, 8.0 - 8.0 * i, Z.CAMERATA]
 		_sta(pedine[i], q[0], q[1], q[2])
@@ -172,7 +174,7 @@ func _schiera() -> void:
 
 func scegli(i: int) -> void:
 	if i == _scelto: return
-	_scelto = i; if _k >= 0.5: _schiera()
+	_scelto = i; if _k >= 0.5 and not viaggio.attivo(): _schiera()
 
 
 # --- quello che c'e in casa
@@ -258,7 +260,8 @@ func _accendi() -> void: for s: String in _lampade: _lampade[s].shadow_enabled =
 
 func _inquadra() -> void:
 	var q := _posa(vista)
-	if _k < 1.0:
+	if viaggio.attivo(): q = viaggio.camera()
+	elif _k < 1.0:
 		var k := _k * _k * (3.0 - 2.0 * _k); q = {da = _da.da.lerp(q.da, k), a = _da.a.lerp(q.a, k), fov = lerpf(_da.fov, q.fov, k)}
 	var lontano: float = q.da.distance_to(q.a); var lato: Vector3 = (q.a - q.da).cross(Vector3.UP).normalized(); _cam.fov = q.fov
 	_cam.look_at_from_position(q.da + (lato * mouse.x * 0.030 - Vector3.UP * mouse.y * 0.014) * lontano, q.a)
@@ -278,9 +281,16 @@ func sagoma(i: int) -> AABB: return AABB(pedine[i].position + Vector3(-0.30, 0, 
 
 
 func passa(dt: float) -> void:
-	_t += dt; var prima := _k; _k = minf(_k + dt / CAMBIO, 1.0)
+	_t += dt
+	if viaggio.attivo():
+		viaggio.passa(dt); buio = viaggio.buio; _riapre = 1.0; for p in pedine + _di_guardia: p.respira(dt)
+		_brace(); _inquadra(); return
+	var prima := _k; _k = minf(_k + dt / CAMBIO, 1.0)
 	if prima < 0.5 and _k >= 0.5: _schiera(); _accendi()
 	if _k >= 1.0 and vista != "base": giro = 0.0
-	buio = 0.0 if _k >= 1.0 else pow(sin(_k * PI), 3.0)
+	_riapre = maxf(_riapre - dt / 0.45, 0.0); buio = maxf(0.0 if _k >= 1.0 else pow(sin(_k * PI), 3.0), _riapre)
 	for p in pedine + _di_guardia: p.respira(dt)
-	_fuoco.light_energy = 2.7 + 0.35 * sin(_t * 7.3) + 0.25 * sin(_t * 12.7 + 1.0); _inquadra()
+	_brace(); _inquadra()
+
+
+func _brace() -> void: _fuoco.light_energy = 2.7 + 0.35 * sin(_t * 7.3) + 0.25 * sin(_t * 12.7 + 1.0)

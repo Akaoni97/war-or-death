@@ -211,14 +211,20 @@ func _cortile() -> void:
 	var g := Vector3(1.75, 0, 6.75); const V := Color(0.20, 0.25, 0.16); blocco(g + Vector3(0, 0.85, -0.40), Vector3(0.86, 1.7, 0.05), T.ASSI, V)   # la garitta
 	for k: float in [-1.0, 1.0]: blocco(g + Vector3(0.42 * k, 0.85, 0), Vector3(0.05, 1.7, 0.85), T.ASSI, V)
 	blocco(g + Vector3(0, 1.78, 0.05), Vector3(1.12, 0.07, 1.12), T.ASSI, Color(0.13, 0.13, 0.12), Vector3(7, 0, 0))
-	blocco(Vector3(5.62, 0.62, M - 0.25), Vector3(0.16, 1.25, 0.16), T.TINTA, Color(0.10, 0.10, 0.10)); var s := Transform3D(Basis(Vector3.BACK, deg_to_rad(74)), Vector3(5.62, 1.05, M - 0.25))   # la sbarra, alzata
-	for i in 10: _scatola(s * Transform3D(Basis(), Vector3(0.15 + i * 0.30, 0, 0)), Vector3(0.30, 0.085, 0.07), T.TINTA, Color(0.52, 0.07, 0.04) if i % 2 else Color(0.62, 0.60, 0.54))
+	blocco(Vector3(5.62, 0.62, M - 0.25), Vector3(0.16, 1.25, 0.16), T.TINTA, Color(0.10, 0.10, 0.10))   # il palo della sbarra
 	for i in 3: blocco(ASTA + Vector3(0, 0.08 + 0.16 * i, 0), Vector3(1.2 - 0.32 * i, 0.17, 1.2 - 0.32 * i), T.PIETRA)
 	trave(ASTA + Vector3(0, 0.4, 0), ASTA + Vector3(0, 5.3, 0), 0.07, Color(0.55, 0.52, 0.45)); da_a(Vector3(-2.75, 0, 5.35), Vector3(-1.0, 0.30, 5.62), T.ASSI, Color(0.27, 0.19, 0.12))
 	for q: Array in [[-9.1, -2.6, 4.4], [-8.4, -3.9, 5.2], [8.7, -1.8, 4.8], [9.2, 0.6, 3.7], [8.3, -3.8, 5.6], [-9.2, 1.0, 3.3]]: pino(Vector3(q[0], 0, q[1]), q[2])
 
 
 const ASTA := Vector3(-8.2, 0, 4.2)
+const PERNO := Vector3(5.62, 1.05, 7.45)
+
+## La sbarra sta da sola perche si alza e si abbassa (viaggio.gd): qui e distesa verso destra, col perno nell'origine.
+func costruisci_sbarra() -> void:
+	for i in 10: blocco(Vector3(0.15 + i * 0.30, 0, 0), Vector3(0.30, 0.085, 0.07), T.TINTA, Color(0.52, 0.07, 0.04) if i % 2 else Color(0.62, 0.60, 0.54))
+	blocco(Vector3(-0.22, 0, 0), Vector3(0.30, 0.20, 0.13), T.TINTA, Color(0.12, 0.12, 0.12)); chiudi()
+
 
 ## Lo stemma e nostro: nessun esercito vero.
 func _bandiera() -> void:

@@ -280,7 +280,8 @@ func _button(t: String, f: Callable) -> void:
 	super(t, func() -> void: _abbandona(); f.call()) if t in ["Menu", "Menu principale", "Esci"] else super(t, f)
 
 
-func _torna_armadio() -> void: preparazione.apri(Armadio.apri(armadio.proprietario if armadio != null else "casa"))
+## A spedizione finita si vede chi scende dal mezzo; se la si e abbandonata no.
+func _torna_armadio() -> void: preparazione.apri(Armadio.apri(armadio.proprietario if armadio != null else "casa"), armadio != null and battle != null and battle.is_over)
 
 
 ## INDIETRO dall'armadio: a partita finita si torna al riepilogo; se la si e abbandonata non c'e piu niente da riprendere.

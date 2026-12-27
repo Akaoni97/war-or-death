@@ -38,6 +38,9 @@ var _nota := ""
 var _avviso := 0.0                       # finche dura, la nota non la cambia nessuno
 var _mosso := 0.0                        # quanto si e trascinato: oltre un po' non e piu un click
 var _spento := false
+var _tornano := false                    # il viaggio di adesso e un ritorno
+var _notte := AudioStreamPlayer.new()    # il cortile: vento, grilli, generatore
+var _fuoco := AudioStreamPlayer.new()
 
 
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
@@ -59,9 +62,10 @@ func _ready() -> void:
 		schede[s] = _casella(self, _disegna_scheda.bind(s), _entra.bind(s))
 	for i in Battle.IN_SQUADRA: soldati.append(_casella(_sopra, _disegna_soldato.bind(i), _scegli.bind(i)))
 	for i in Estrazione.STORIE.size(): fogli.append(_casella(_sopra, _disegna_foglio.bind(i), _storia.bind(i)))
-	for x in [[btn_indietro, "INDIETRO", _torna], [inizia, "INIZIA LA SPEDIZIONE", _via], [riponi, "RIPONI TUTTO", _riponi]]:
+	for x in [[btn_indietro, "INDIETRO", _torna], [inizia, "INIZIA LA SPEDIZIONE", _parti], [riponi, "RIPONI TUTTO", _riponi]]:
 		var b: Button = x[0]; b.text = x[1]; b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 20 if b != riponi else 14); b.pressed.connect(x[2]); add_child(b); b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), VERDE))
 	riponi.mouse_entered.connect(_dice.bind("Tutti rimettono a posto quello che indossano, e restano con la pistola di servizio."))
+	for s: AudioStreamPlayer in [_notte, _fuoco]: s.bus = "Effetti" if AudioServer.get_bus_index("Effetti") >= 0 else "Master"; add_child(s)
 	visibility_changed.connect(_acceso); resized.connect(_disponi)
 
 
@@ -77,6 +81,8 @@ func _acceso() -> void:
 	var si := is_visible_in_tree(); var vp := get_viewport() if is_inside_tree() else null
 	if scena != null: scena.render_target_update_mode = SubViewport.UPDATE_ALWAYS if si else SubViewport.UPDATE_DISABLED
 	if vp != null and si != _spento: _spento = si; vp.disable_3d = si
+	if si and _ag() != null and not _notte.playing: _ag()._loop_su(_notte, "amb_avamposto", -8.0); _ag()._loop_su(_fuoco, "comando_fuoco", -30.0)
+	elif not si: _notte.stop(); _fuoco.stop()
 
 
 func _exit_tree() -> void: if _spento: _spento = false; get_viewport().disable_3d = false
@@ -84,12 +90,14 @@ func _exit_tree() -> void: if _spento: _spento = false; get_viewport().disable_3
 
 # --- scelte
 
-func apri(a: Armadio) -> void:
+## torna: si rientra adesso da una spedizione, e prima si guarda chi scende dal mezzo.
+func apri(a: Armadio, torna := false) -> void:
 	armadio = a; var tornata := a.recupera(); storia = Estrazione.STORIE.pick_random(); scelto = 0
-	if scena == null: scena = ComandoScena.new(); scena.size = Vector2i(1600, 900); add_child(scena); _quadro.texture = scena.get_texture()
-	visible = true; _acceso(); _misura(); scena.scegli(0); scena.vai("base", true); scena.segna_storia(storia.id); _aggiorna(); _disponi(); _consiglio()
+	if scena == null: scena = ComandoScena.new(); scena.size = Vector2i(1600, 900); add_child(scena); _quadro.texture = scena.get_texture(); scena.viaggio.finito.connect(_arrivati)
+	visible = true; _acceso(); _misura(); scena.viaggio.riponi(); scena.scegli(0); scena.vai("base", true); scena.segna_storia(storia.id); _aggiorna(); _disponi(); _consiglio()
 	if tornata: _dice("L'ultima spedizione si è interrotta: quello che era partito da casa è tornato nell'armadio.", 9.0)
 	inizia.grab_focus()
+	if torna and a.ultimi.size() == Battle.IN_SQUADRA: _tornano = true; scena.viaggio.torna(a.ultimi); _buio.color.a = 1.0; _disponi()
 
 
 func _suona(nome := "") -> void:
@@ -134,7 +142,22 @@ func _prendi_roba(id: int) -> void:
 	if not si: _dice("%s ha le tasche piene: prima rimetti qualcosa nell'armadio." % _nome(scelto), 3.0)
 
 
+## INIZIA: la squadra sale e il mezzo esce dal cancello. Poi si entra in gioco (_via). L'armadio cambia solo li: chi chiude il gioco adesso non ha perso niente.
+func _parti() -> void:
+	if scena.viaggio.attivo(): return
+	_suona(); _tornano = false; scena.viaggio.parti(); _disponi()
+
+
+func _arrivati() -> void:
+	if _tornano: _tornano = false; _disponi(); _consiglio(); inizia.grab_focus()
+	else: _via()
+
+
+func _in_viaggio() -> bool: return scena != null and scena.viaggio.attivo()
+
+
 func _via() -> void:
+	scena.viaggio.riponi()
 	_suona(); var partita := load("res://partita/partita_estrazione.gd"); partita.prossima = {armadio = armadio, equip = armadio.parte(), storia = storia.id}; visible = false; pronta.emit()
 
 
@@ -149,6 +172,9 @@ func _torna() -> void:
 
 func _input(ev: InputEvent) -> void:
 	if not is_visible_in_tree() or scena == null: return
+	if _in_viaggio():
+		if (ev is InputEventKey or ev is InputEventMouseButton) and ev.pressed and not ev.is_echo(): scena.viaggio.salta()
+		get_viewport().set_input_as_handled(); return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_ESCAPE: _torna(); get_viewport().set_input_as_handled()
 		elif ev.keycode >= KEY_1 and ev.keycode < KEY_1 + Battle.IN_SQUADRA: _scegli(ev.keycode - KEY_1); get_viewport().set_input_as_handled()
@@ -160,7 +186,7 @@ func _input(ev: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	if not is_visible_in_tree() or scena == null: return
-	_misura(); scena.passa(minf(dt, 0.1)); _buio.color.a = scena.buio * 0.96; _avviso = maxf(_avviso - dt, 0.0); _segui()
+	_misura(); scena.passa(minf(dt, 0.1)); _buio.color.a = scena.buio * (1.0 if scena.viaggio.attivo() else 0.96); _fuoco.volume_db = lerpf(_fuoco.volume_db, -3.0 if scena.vista in ["base", "cortile"] or _in_viaggio() else -17.0, minf(dt * 4.0, 1.0)); _avviso = maxf(_avviso - dt, 0.0); _segui()
 
 
 # --- posti
@@ -171,7 +197,7 @@ func _misura() -> void:
 	scena.scaling_3d_scale = vp.scaling_3d_scale; scena.msaa_3d = vp.msaa_3d
 
 
-func _con_squadra() -> bool: return scena != null and scena.vista in ["camerata", "armeria", "magazzino", "cortile"]
+func _con_squadra() -> bool: return scena != null and not _in_viaggio() and scena.vista in ["camerata", "armeria", "magazzino", "cortile"]
 
 
 func _disponi() -> void:
@@ -179,6 +205,7 @@ func _disponi() -> void:
 	var y := size.y - SOTTO + 6; var a := SOTTO - BORDO; btn_indietro.position = Vector2(BORDO, y); btn_indietro.size = Vector2(190, a); inizia.size = Vector2(370, a); inizia.position = Vector2(size.x - BORDO - 370, y)
 	var da := BORDO + 202; var largo := (size.x - BORDO - 382 - da) / STANZE.size()
 	for i in STANZE.size(): var b: Button = schede[STANZE[i]]; b.position = Vector2(da + i * largo, y); b.size = Vector2(largo - 6, a)
+	for b: Button in [btn_indietro, inizia] + schede.values(): b.visible = not _in_viaggio()
 	_squadra.visible = _con_squadra(); var col := (size.x - BORDO * 2 - 10.0 * 4) / 5; var su := size.y - SOTTO - ALTO - 2
 	riponi.visible = _squadra.visible; riponi.size = Vector2(170, 32); riponi.position = Vector2(size.x - BORDO - 170, su - 40)
 	for i in Battle.IN_SQUADRA:
@@ -194,7 +221,8 @@ func _disponi() -> void:
 
 ## I pulsanti sopra il 3D seguono la camera. Mentre ci si sposta non si clicca niente.
 func _segui() -> void:
-	_sopra.visible = scena.ferma()
+	_sopra.visible = scena.ferma() and not _in_viaggio()
+	if _in_viaggio(): _carta.queue_redraw()
 	if not _sopra.visible: return
 	if scena.vista == "base": for s: String in stanze: _posa(stanze[s], ComandoScena.VISTE[s].scatola)
 	elif scena.vista == "camerata": for i in soldati.size(): _posa(soldati[i], scena.sagoma(i))
@@ -317,6 +345,7 @@ func _disegna_cosa(b: Button, quale: Variant, prima: bool) -> void:
 
 func _disegna_carta() -> void:
 	if scena == null or armadio == null: return
+	if _in_viaggio(): _disegna_viaggio(); return
 	var c := _carta; var v := scena.vista
 	for i in 8: c.draw_rect(Rect2(0, i * 15, size.x, 15), Color(0.0, 0.004, 0.003, 0.55 * (1.0 - i / 8.0)))
 	Stile.scrivi(c, Stile.TITOLI, NOMI[v], Vector2(BORDO + 6, 56), 42, VERDE if v == "base" else Stile.CHIARO, 6)
@@ -325,6 +354,23 @@ func _disegna_carta() -> void:
 	if v == "ufficio": _disegna_missione()
 	var y := size.y - SOTTO - (ALTO + 22 if _con_squadra() else (162.0 if v == "ufficio" else 14.0)); var w := Stile.largo(Stile.PIANO, _nota, 17); var x := BORDO if _con_squadra() else (size.x - w - 32) / 2
 	c.draw_rect(Rect2(x, y - 22, w + 32, 34), Color(0.02, 0.028, 0.025, 0.86)); c.draw_rect(Rect2(x, y - 22, 4, 34), Stile.ORO if _avviso > 0.0 else Color(VERDE, 0.7)); Stile.scrivi(c, Stile.PIANO, _nota, Vector2(x + 16, y), 17, Stile.CHIARO, 3)
+
+
+## Due bande nere, la missione o chi e tornato, e come si salta.
+func _disegna_viaggio() -> void:
+	var c := _carta; var g := scena.viaggio; var banda := size.y * 0.085; c.draw_rect(Rect2(0, 0, size.x, banda), Color.BLACK); c.draw_rect(Rect2(0, size.y - banda, size.x, banda), Color.BLACK)
+	var salta := "Clicca per saltare"; Stile.scrivi(c, Stile.PIANO, salta, Vector2(size.x - BORDO - Stile.largo(Stile.PIANO, salta, 15), size.y - banda / 2 + 5), 15, Stile.GRIGIO, 0)
+	if g.buio > 0.9: return
+	if not _tornano:
+		Stile.scrivi(c, Stile.PIANO, "LA SQUADRA PARTE", Vector2(BORDO + 8, size.y - banda - 52), 17, Stile.GRIGIO, 5); Stile.scrivi(c, Stile.TITOLI, storia.titolo, Vector2(BORDO + 8, size.y - banda - 20), 30, Stile.ORO, 6); return
+	var k := size.x / scena.size.x; var vivi := g.salvi.count(true)
+	var titolo: String = "NON È TORNATO NESSUNO" if vivi == 0 else ("TORNATI TUTTI" if vivi == Battle.IN_SQUADRA else "TORNATI IN %d SU %d" % [vivi, Battle.IN_SQUADRA])
+	if g.t > 1.0: Stile.scrivi(c, Stile.TITOLI, titolo, Vector2(BORDO + 8, size.y - banda - 22), 34, VERDE if vivi == Battle.IN_SQUADRA else (Stile.ORO if vivi > 0 else Stile.POCA), 6)
+	for i in g.salvi.size():
+		if (g.salvi[i] and not g.arrivati[i]) or (not g.salvi[i] and g.t < 3.6 and vivi > 0): continue
+		var r := scena.rettangolo(AABB(ViaggioComando.fila(i) + Vector3(-0.30, 0, -0.1), Vector3(0.60, 1.38, 0.2))); var p := Vector2(r.get_center().x, r.position.y - 26 if g.salvi[i] else r.end.y - 58 * r.size.y / 170.0) * k
+		var nome := _nome(i).to_upper(); var w := Stile.largo(Stile.TITOLI, nome, 14) + 20; var q := Rect2(p - Vector2(w / 2, 0), Vector2(w, 22)); var tinta := VERDE if g.salvi[i] else Stile.POCA
+		c.draw_rect(q, Color(0.02, 0.028, 0.025, 0.86)); c.draw_rect(Rect2(q.position, Vector2(3, 22)), tinta); Stile.scrivi(c, Stile.TITOLI, nome, q.position + Vector2(11, 16), 14, Stile.CHIARO if g.salvi[i] else tinta, 3)
 
 
 func _disegna_missione() -> void:
