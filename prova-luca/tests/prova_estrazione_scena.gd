@@ -23,9 +23,9 @@ func _run() -> void:
 	# l'armadio
 	var a := Armadio.apri(); a.armi = {"mulo": 1, "tasso": 1}; a.roba = {Carte.Id.KIT: 2}; a.salva()
 	var p := PreparazioneEstrazione.new(); root.add_child(p); await process_frame; p.apri(Armadio.apri()); await process_frame
-	var cose := func() -> Array: return p.ripiani.get_children().filter(func(b: Node) -> bool: return b is Button).map(func(b: Node) -> Variant: return b.get_meta("cosa"))
-	ok("l'armadio mostra armi e roba, e la storia di stavolta", cose.call().size() == 3 and p._titolo.text == p.storia.titolo and p._testo.text == p.storia.testo)
-	for b in p.ripiani.get_children(): if b.get_meta("cosa") is String and b.get_meta("cosa") == "mulo": b.pressed.emit(); break
+	var cose := func() -> Array: return p.cose.map(func(b: Button) -> Variant: return b.get_meta("cosa"))
+	ok("il Comando mostra armi e roba, e ha la storia di stavolta", cose.call().size() == 3 and p.storia in Estrazione.STORIE)
+	for b in p.cose: if b.get_meta("cosa") is String and b.get_meta("cosa") == "mulo": b.pressed.emit(); break
 	ok("un click e il fucile e suo", p.armadio.posti[0].arma == "mulo" and "mulo" not in cose.call()); p._bottone_disegnato(0, 0).pressed.emit(); ok("un altro e torna a posto", p.armadio.posti[0].arma == "" and "mulo" in cose.call())
 	p.operatori[2].pressed.emit(); p._prendi_arma("mulo"); p._prendi_roba(Carte.Id.KIT); ok("si veste chi si e scelto", p.armadio.posti[2].arma == "mulo" and Array(p.armadio.posti[2].roba) == [Carte.Id.KIT]); ok("ed e gia salvato", Armadio.apri().posti[2].arma == "mulo")
 	var via := [false]; p.pronta.connect(func() -> void: via[0] = true); p._via(); ok("si parte", via[0] and not p.visible and Armadio.apri().fuori.size() == 5); p.queue_free()
@@ -54,10 +54,10 @@ func _run() -> void:
 	var u0: Vector2i = Estrazione.USCITE[0].celle[0]; metti(2, u0); ok("si legge: " + guarda(u0), "chiusa" in g.info.text)
 	c = b.storia.cella; metti(0, accanto(c)); ok("si legge: " + guarda(c), b.storia.cosa in g.info.text); await g._click(c); await fermo(); ok("chiave presa: uscite verdi", b.chiave and not g.vista_e._chiave.visible and g.vista_e._uscite[1].visible and g.esci.visible and g.esci.disabled)
 	metti(2, u0); ok("sull'uscita ESCI si accende", not g.esci.disabled); await g._esce(); await fermo(); ok("Como e fuori: sparisce, ma non e morto", b.units[2].uscito and not g.pieces[2].visible and g._scheda(b.units[2]).nota == "FUORI" and not b.is_over)
-	g._menu("PAUSA", "", true); await process_frame; var t := testi(g.cover_box); ok("in pausa si avvisa e niente cambio mappa %s" % [t], "Abbandona e torna all'armadio" in t and not t.any(func(x: String) -> bool: return x.begins_with("Mappa") or x.begins_with("Ricomincia"))); g.cover.visible = false
+	g._menu("PAUSA", "", true); await process_frame; var t := testi(g.cover_box); ok("in pausa si avvisa e niente cambio mappa %s" % [t], "Abbandona e torna al Comando" in t and not t.any(func(x: String) -> bool: return x.begins_with("Mappa") or x.begins_with("Ricomincia"))); g.cover.visible = false
 	for i in [0, 1, 3]: b.units[i].hp = 0; b._cade(b.units[i])
 	metti(4, u0); await g._esce(); for i in 20: await process_frame
-	ok("finita: fuori in due", b.is_over and b.winner == 0 and g.cover.visible); t = testi(g.cover_box); ok("si torna all'armadio, non a un'altra mappa %s" % [t], "Armadio" in t and not t.any(func(x: String) -> bool: return x.begins_with("Cambia") or x == "Rigioca"))
+	ok("finita: fuori in due", b.is_over and b.winner == 0 and g.cover.visible); t = testi(g.cover_box); ok("si torna all'armadio, non a un'altra mappa %s" % [t], "Il Comando" in t and not t.any(func(x: String) -> bool: return x.begins_with("Cambia") or x == "Rigioca"))
 	a = Armadio.apri(); ok("Como tiene fucile e kit, la pistola di Bologna e persa", a.fuori.is_empty() and a.posti[2].arma == "mulo" and Array(a.posti[2].roba) == [Carte.Id.KIT] and a.posti[1] == Armadio.VUOTO and a.armi == {"tasso": 1} and a.conti == {spedizioni = 1, usciti = 2, caduti = 3})
 	g._torna_armadio(); await process_frame; ok("l'armadio si riapre da li", g.preparazione.visible and g.preparazione.armadio.posti[2].arma == "mulo"); g.preparazione._via(); await fermo()
 	ok("e si riparte, porte di nuovo chiuse", not g.cover.visible and g.battle != b and g.battle.units[2].armamento == "mulo" and g.battle._tav().barricate.size() == Estrazione.PORTE.size() and g.vista_e._chiave.visible)

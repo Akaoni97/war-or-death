@@ -1,107 +1,137 @@
 class_name PreparazioneEstrazione
-extends ColorRect
-## Prima di una spedizione: la storia, i cinque operatori con quello che indossano, e sotto l'armadio di casa (carte/armadio.gd).
-## Click su un operatore = e lui che si veste. Click su una cosa dell'armadio = la prende lui. Click su una cosa che indossa = torna nell'armadio.
+extends Control
+## IL COMANDO (idea di Nicholas, 27/12/2026): la base dell'Estrazione, dove finisce quello che si riporta a casa e da dove si parte. Sostituisce la finestra dell'armadio, con le stesse regole.
+## Da fuori si vede tutta la base: un click su una stanza e ci si entra. Il 3D e in interfaccia/comando/, qui ci sono i comandi e le scritte.
+## Il quadro in basso e la squadra: click su un operatore = e lui che si veste. Click su un'arma al muro o su una cosa negli scaffali = la prende lui. Click su una cosa che indossa = torna al suo posto.
 ## INIZIA porta via dall'armadio quello che hanno addosso: da li in poi e in gioco.
 
 signal pronta
 signal indietro
 
-const CARTA := Vector2(120, 170)
-const COLONNA := 268.0
 const VERDE := Color(0.45, 1.0, 0.62)
+const STANZE := ["base", "camerata", "armeria", "magazzino", "ufficio", "cortile"]
+const NOMI := {"base": "IL COMANDO", "camerata": "CAMERATA", "armeria": "ARMERIA", "magazzino": "MAGAZZINO", "ufficio": "UFFICIO", "cortile": "CORTILE"}
+const ALTO := 176.0              # il quadro della squadra
+const SOTTO := 78.0              # la riga dei pulsanti
+const BORDO := 24.0
 
 var armadio: Armadio
 var storia := {}
 var scelto := 0
+var scena: ComandoScena                  # nasce la prima volta che si apre
 var operatori: Array[Button] = []
 var slot: Array[Button] = []             # per operatore, di fila: arma, seconda arma, tasche
-var ripiani := HFlowContainer.new()
+var stanze := {}                         # nome -> il pulsante sopra la casa
+var schede := {}                         # nome -> la linguetta in basso
+var cose: Array[Button] = []             # una per ogni arma al muro e per ogni ripiano pieno. meta "cosa": nome dell'arma o Carte.Id
+var fogli: Array[Button] = []            # le tre storie
+var soldati: Array[Button] = []          # in camerata, sopra ognuno
 var inizia := Button.new()
 var btn_indietro := Button.new()
-var _titolo := Label.new()
-var _testo := Label.new()
-var _nota := Label.new()
-var _conta := Label.new()
+var riponi := Button.new()
+var _quadro := TextureRect.new()
+var _buio := ColorRect.new()
+var _sopra := Control.new()              # i pulsanti appoggiati al 3D
+var _carta := Control.new()              # titolo, scritte, fondi
+var _squadra := Control.new()
+var _nota := ""
+var _avviso := 0.0                       # finche dura, la nota non la cambia nessuno
+var _mosso := 0.0                        # quanto si e trascinato: oltre un po' non e piu un click
+var _spento := false
 
 
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
 
 
-func _init() -> void: visible = false; color = Color(0.010, 0.014, 0.012, 0.95); theme = Stile.tema(); z_index = 20
+func _init() -> void: visible = false; theme = Stile.tema(); z_index = 20; mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var centro := CenterContainer.new(); centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); add_child(centro)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); centro.add_child(v)
-	_riga(v, _titolo, 32, VERDE, true); _riga(v, _testo, 17, Stile.CHIARO); _testo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _testo.custom_minimum_size = Vector2(1180, 48)
-	var su := HBoxContainer.new(); su.alignment = BoxContainer.ALIGNMENT_CENTER; su.add_theme_constant_override("separation", 14); v.add_child(su)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var nero := ColorRect.new(); nero.color = Color(0.007, 0.009, 0.012); nero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quadro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _buio.color = Color(0.004, 0.006, 0.006, 0.0)
+	for c: Control in [nero, _quadro, _buio, _sopra, _carta, _squadra]: c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c)
+	_carta.draw.connect(_disegna_carta); _squadra.draw.connect(_disegna_fondo_squadra)
 	for i in Battle.IN_SQUADRA:
-		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 5); su.add_child(col)
-		operatori.append(_casella(col, Vector2(COLONNA, CARTA.y), _disegna_operatore.bind(i), _scegli.bind(i), ""))
-		for k in 2: slot.append(_casella(col, Vector2(COLONNA, 52), _disegna_arma.bind(i, k), _togli.bind(i, k), ""))
-		var tasche := HBoxContainer.new(); tasche.add_theme_constant_override("separation", 5); col.add_child(tasche)
-		for k in Estrazione.TASCHE: slot.append(_casella(tasche, Vector2((COLONNA - 5.0 * (Estrazione.TASCHE - 1)) / Estrazione.TASCHE, 46), _disegna_tasca.bind(i, k), _togli.bind(i, 2 + k), ""))
-	_riga(v, _conta, 20, Stile.ORO, true)
-	var scorri := ScrollContainer.new(); scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scorri.custom_minimum_size = Vector2(COLONNA * 5 + 56, 178); scorri.follow_focus = true; v.add_child(scorri)
-	ripiani.add_theme_constant_override("h_separation", 8); ripiani.add_theme_constant_override("v_separation", 8); ripiani.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scorri.add_child(ripiani)
-	_riga(v, _nota, 16, Stile.GRIGIO)
-	var giu := HBoxContainer.new(); giu.alignment = BoxContainer.ALIGNMENT_CENTER; giu.add_theme_constant_override("separation", 16); v.add_child(giu)
-	for x in [[btn_indietro, "INDIETRO", _indietro, 240], [inizia, "INIZIA LA SPEDIZIONE", _via, 420]]:
-		var b: Button = x[0]; b.text = x[1]; b.custom_minimum_size = Vector2(x[3], 54); b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 22); b.pressed.connect(x[2]); giu.add_child(b); b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), VERDE))
+		operatori.append(_casella(_squadra, _disegna_operatore.bind(i), _scegli.bind(i)))
+		for k in 2 + Estrazione.TASCHE: slot.append(_casella(_squadra, (_disegna_arma if k < 2 else _disegna_tasca).bind(i, k if k < 2 else k - 2), _togli.bind(i, k)))
+	for s: String in STANZE:
+		if s != "base": stanze[s] = _casella(_sopra, _disegna_stanza.bind(s), _entra.bind(s))
+		schede[s] = _casella(self, _disegna_scheda.bind(s), _entra.bind(s))
+	for i in Battle.IN_SQUADRA: soldati.append(_casella(_sopra, _disegna_soldato.bind(i), _scegli.bind(i)))
+	for i in Estrazione.STORIE.size(): fogli.append(_casella(_sopra, _disegna_foglio.bind(i), _storia.bind(i)))
+	for x in [[btn_indietro, "INDIETRO", _torna], [inizia, "INIZIA LA SPEDIZIONE", _via], [riponi, "RIPONI TUTTO", _riponi]]:
+		var b: Button = x[0]; b.text = x[1]; b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 20 if b != riponi else 14); b.pressed.connect(x[2]); add_child(b); b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), VERDE))
+	riponi.mouse_entered.connect(_dice.bind("Tutti rimettono a posto quello che indossano, e restano con la pistola di servizio."))
+	visibility_changed.connect(_acceso); resized.connect(_disponi)
 
 
-func _riga(v: Node, l: Label, corpo: int, c: Color, titolo := false) -> void:
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_font_size_override("font_size", corpo); l.add_theme_color_override("font_color", c); v.add_child(l)
-	if titolo: l.add_theme_font_override("font", Stile.TITOLI)
-
-
-func _casella(su: Node, mis: Vector2, disegna: Callable, premi: Callable, dice: String) -> Button:
-	var b := Button.new(); b.custom_minimum_size = mis; b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+func _casella(su: Node, disegna: Callable, premi: Callable) -> Button:
+	var b := Button.new(); b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for k in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
-	if disegna.is_valid(): b.draw.connect(disegna)
-	b.pressed.connect(premi)
-	if dice != "": b.mouse_entered.connect(func() -> void: _nota.text = dice)
-	b.mouse_exited.connect(_consiglio); su.add_child(b); return b
+	b.draw.connect(disegna); b.pressed.connect(func() -> void: if _mosso < 12.0: premi.call())
+	b.mouse_entered.connect(func() -> void: if _ag(): _ag().ui_hover()); su.add_child(b); return b
 
 
-## Una cosa sul ripiano: si disegna da se, con quante ce ne sono.
-func _cosa(mis: Vector2, disegna: Callable, quale: Variant, quante: int, premi: Callable, dice: String) -> void:
-	var b := _casella(ripiani, mis, Callable(), premi.bind(quale), dice); b.set_meta("cosa", quale); b.draw.connect(func() -> void: disegna.call(b, quale, quante))
+## Mentre si guarda il Comando la scena che sta dietro non si vede: non la si disegna.
+func _acceso() -> void:
+	var si := is_visible_in_tree(); var vp := get_viewport() if is_inside_tree() else null
+	if scena != null: scena.render_target_update_mode = SubViewport.UPDATE_ALWAYS if si else SubViewport.UPDATE_DISABLED
+	if vp != null and si != _spento: _spento = si; vp.disable_3d = si
+
+
+func _exit_tree() -> void: if _spento: _spento = false; get_viewport().disable_3d = false
 
 
 # --- scelte
 
 func apri(a: Armadio) -> void:
-	armadio = a; var tornata := a.recupera(); storia = Estrazione.STORIE.pick_random(); scelto = 0; visible = true
-	_titolo.text = storia.titolo; _testo.text = storia.testo; _aggiorna()
-	if tornata: _nota.text = "L'ultima spedizione si è interrotta: quello che era partito da casa è tornato nell'armadio."
+	armadio = a; var tornata := a.recupera(); storia = Estrazione.STORIE.pick_random(); scelto = 0
+	if scena == null: scena = ComandoScena.new(); scena.size = Vector2i(1600, 900); add_child(scena); _quadro.texture = scena.get_texture()
+	visible = true; _acceso(); _misura(); scena.scegli(0); scena.vai("base", true); scena.segna_storia(storia.id); _aggiorna(); _disponi(); _consiglio()
+	if tornata: _dice("L'ultima spedizione si è interrotta: quello che era partito da casa è tornato nell'armadio.", 9.0)
 	inizia.grab_focus()
 
 
-func _suona() -> void: if _ag(): _ag().ui_click()
+func _suona(nome := "") -> void:
+	if _ag() == null: return
+	if nome == "": _ag().ui_click()
+	else: _ag().suona(nome)
 
 
-func _scegli(i: int) -> void: scelto = i; _suona(); _aggiorna()
+func _entra(s: String) -> void:
+	_suona(); scena.vai(s); _disponi(); _consiglio(); schede[s].grab_focus()
+
+
+func _scegli(i: int) -> void: scelto = i; scena.scegli(i); _suona(); _aggiorna(); _consiglio()
+
+
+func _storia(i: int) -> void: storia = Estrazione.STORIE[i]; scena.segna_storia(storia.id); _suona(); _aggiorna()
 
 
 func _togli(i: int, k: int) -> void:
-	scelto = i; var fatto := armadio.togli_arma(i, ["arma", "altra"][k]) if k < 2 else armadio.togli_roba(i, k - 2)
-	if fatto: armadio.salva()
-	_suona(); _aggiorna()
+	scelto = i; scena.scegli(i); var fatto := armadio.togli_arma(i, ["arma", "altra"][k]) if k < 2 else armadio.togli_roba(i, k - 2)
+	if fatto: armadio.salva(); _suona("equipaggiamento")
+	else: _suona()
+	_aggiorna(); _consiglio()
+
+
+func _riponi() -> void:
+	for i in armadio.posti.size():
+		for k in 2: armadio.togli_arma(i, "arma")
+		while armadio.togli_roba(i, 0): pass
+	armadio.salva(); _suona("equipaggiamento"); _aggiorna()
 
 
 func _prendi_arma(nome: String) -> void:
-	if armadio.dai_arma(scelto, nome): armadio.salva(); _suona()
+	if armadio.dai_arma(scelto, nome): armadio.salva(); _suona("equipaggiamento")
 	_aggiorna()
 
 
 func _prendi_roba(id: int) -> void:
 	var si := armadio.dai_roba(scelto, id)
-	if si: armadio.salva(); _suona()
+	if si: armadio.salva(); _suona("equipaggiamento")
 	_aggiorna()
-	if not si: _nota.text = "%s ha le tasche piene: prima rimetti qualcosa nell'armadio." % _nome(scelto)
+	if not si: _dice("%s ha le tasche piene: prima rimetti qualcosa nell'armadio." % _nome(scelto), 3.0)
 
 
 func _via() -> void:
@@ -111,8 +141,71 @@ func _via() -> void:
 func _indietro() -> void: _suona(); visible = false; indietro.emit()
 
 
+## Da una stanza si torna a guardare tutta la base; da li si esce.
+func _torna() -> void:
+	if scena.vista != "base": _entra("base")
+	else: _indietro()
+
+
 func _input(ev: InputEvent) -> void:
-	if is_visible_in_tree() and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE: _indietro(); get_viewport().set_input_as_handled()
+	if not is_visible_in_tree() or scena == null: return
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.keycode == KEY_ESCAPE: _torna(); get_viewport().set_input_as_handled()
+		elif ev.keycode >= KEY_1 and ev.keycode < KEY_1 + Battle.IN_SQUADRA: _scegli(ev.keycode - KEY_1); get_viewport().set_input_as_handled()
+	elif ev is InputEventMouseButton and ev.pressed: _mosso = 0.0
+	elif ev is InputEventMouseMotion:
+		scena.mouse = (ev.position / size * 2.0 - Vector2.ONE).clampf(-1.0, 1.0)
+		if ev.button_mask != 0: _mosso += absf(ev.relative.x); if scena.vista == "base" and scena.ferma(): scena.giro = clampf(scena.giro - ev.relative.x * 0.0035, -0.62, 0.62)
+
+
+func _process(dt: float) -> void:
+	if not is_visible_in_tree() or scena == null: return
+	_misura(); scena.passa(minf(dt, 0.1)); _buio.color.a = scena.buio * 0.96; _avviso = maxf(_avviso - dt, 0.0); _segui()
+
+
+# --- posti
+
+func _misura() -> void:
+	var vp := get_viewport(); var fitto := minf(vp.get_screen_transform().get_scale().y, 1.6); var pixel := Vector2i((size * fitto).max(Vector2(8, 8)))
+	if scena.size != pixel: scena.size = pixel
+	scena.scaling_3d_scale = vp.scaling_3d_scale; scena.msaa_3d = vp.msaa_3d
+
+
+func _con_squadra() -> bool: return scena != null and scena.vista in ["camerata", "armeria", "magazzino", "cortile"]
+
+
+func _disponi() -> void:
+	if scena == null: return
+	var y := size.y - SOTTO + 6; var a := SOTTO - BORDO; btn_indietro.position = Vector2(BORDO, y); btn_indietro.size = Vector2(190, a); inizia.size = Vector2(370, a); inizia.position = Vector2(size.x - BORDO - 370, y)
+	var da := BORDO + 202; var largo := (size.x - BORDO - 382 - da) / STANZE.size()
+	for i in STANZE.size(): var b: Button = schede[STANZE[i]]; b.position = Vector2(da + i * largo, y); b.size = Vector2(largo - 6, a)
+	_squadra.visible = _con_squadra(); var col := (size.x - BORDO * 2 - 10.0 * 4) / 5; var su := size.y - SOTTO - ALTO - 2
+	riponi.visible = _squadra.visible; riponi.size = Vector2(170, 32); riponi.position = Vector2(size.x - BORDO - 170, su - 40)
+	for i in Battle.IN_SQUADRA:
+		var x := BORDO + i * (col + 10); operatori[i].position = Vector2(x, su); operatori[i].size = Vector2(col, 78)
+		for k in 2: var b := _bottone_disegnato(i, k); b.position = Vector2(x + k * (col + 4) / 2, su + 82); b.size = Vector2((col - 4) / 2, 52)
+		var t := (col + 4) / Estrazione.TASCHE
+		for k in Estrazione.TASCHE: var b := _bottone_disegnato(i, 2 + k); b.position = Vector2(x + k * t, su + 138); b.size = Vector2(t - 4, 34)
+	for l: Array in [[fogli, "ufficio"], [soldati, "camerata"]]: for b: Button in l[0]: b.visible = scena.vista == l[1]
+	for s: String in stanze: stanze[s].visible = scena.vista == "base"
+	for b in cose: b.visible = scena.vista == b.get_meta("stanza")
+	_segui(); _ridisegna()
+
+
+## I pulsanti sopra il 3D seguono la camera. Mentre ci si sposta non si clicca niente.
+func _segui() -> void:
+	_sopra.visible = scena.ferma()
+	if not _sopra.visible: return
+	if scena.vista == "base": for s: String in stanze: _posa(stanze[s], ComandoScena.VISTE[s].scatola)
+	elif scena.vista == "camerata": for i in soldati.size(): _posa(soldati[i], scena.sagoma(i))
+	elif scena.vista == "ufficio": for i in fogli.size(): _posa(fogli[i], scena.fogli[i])
+	else: for b in cose: if b.visible: _posa(b, b.get_meta("scatola"))
+	_carta.queue_redraw()
+
+
+func _posa(b: Button, s: AABB) -> void:
+	var r := scena.rettangolo(s); var k := size.x / scena.size.x; b.position = r.position * k
+	if not b.size.is_equal_approx(r.size * k): b.size = r.size * k; b.queue_redraw()
 
 
 # --- disegno
@@ -121,59 +214,155 @@ func _nome(i: int) -> String: return Estrazione.NOMI[Estrazione.ASPETTI[i]]
 static func _numeri(n: String) -> String: var a: Dictionary = Armeria.ARMI[n]; return "%s: danno %d, ai ripari %d, mira %d%%, gittata %d, movimento %d%s" % [a.nome, a.danno, a.coperto, a.mira, a.gittata, maxi(1, Estrazione.PASSO + a.passo), ", silenziata" if a.muta else ""]
 
 
-func _consiglio() -> void: _nota.text = "Si veste %s: clicca una cosa nell'armadio per dargliela, clicca quello che indossa per rimetterla a posto. Chi non torna perde tutto." % _nome(scelto)
+func _dice(s: String, dura := 0.0) -> void:
+	if _avviso > 0.0 and dura == 0.0: return
+	_nota = s; _avviso = dura; _carta.queue_redraw()
+
+
+func _consiglio() -> void:
+	var chi := _nome(scelto); var testo := ""
+	match scena.vista:
+		"base": testo = "Clicca una stanza per entrare. Trascina per girare intorno alla base."
+		"camerata": testo = "Clicca un operatore per scegliere chi si veste. Chi non torna da una spedizione perde tutto quello che ha addosso."
+		"armeria": testo = "Il muro è vuoto: le armi che portate fuori vivi finiscono qui. Per ora si parte con le pistole di servizio." if armadio.armi.is_empty() else "Si veste %s: clicca un'arma per dargliela, clicca quello che indossa per rimetterla a posto." % chi
+		"magazzino": testo = "Gli scaffali sono vuoti: la roba che portate fuori vivi finisce qui." if armadio.roba.is_empty() else "Si veste %s: clicca una cosa per dargliela, clicca quello che indossa per rimetterla a posto." % chi
+		"ufficio": testo = "Clicca un foglio sulla lavagna per scegliere la missione."
+		"cortile": testo = "Quello che hanno addosso parte con loro, e torna solo con chi esce vivo."
+	_dice(testo)
+
+
+static func _somma(d: Dictionary) -> int: return d.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
 func _aggiorna() -> void:
-	for c in ripiani.get_children(): ripiani.remove_child(c); c.queue_free()
-	var tot := 0
-	for n: String in Armeria.ARMI: if armadio.armi.has(n): tot += armadio.armi[n]; _cosa(Vector2(210, 82), _disegna_ripiano, n, armadio.armi[n], _prendi_arma, _numeri(n))
-	for id: int in Carte.ELENCO: if armadio.roba.has(id): tot += armadio.roba[id]; var v: Dictionary = Carte.ELENCO[id]; _cosa(Vector2(156, 82), _disegna_roba, id, armadio.roba[id], _prendi_roba, "%s: %s %s. %s" % [v.nome, v.valore, v.unita.to_lower(), v.testo])
-	if tot == 0: var l := Label.new(); l.text = "Vuoto. Quello che portate fuori vivi finisce qui: per ora si parte con le pistole di servizio."; l.add_theme_color_override("font_color", Stile.GRIGIO); l.add_theme_font_size_override("font_size", 17); ripiani.add_child(l)
-	_conta.text = "ARMADIO  ·  %d COS%s  ·  SPEDIZIONI %d, USCITI %d, PERSI %d" % [tot, "A" if tot == 1 else "E", armadio.conti.spedizioni, armadio.conti.usciti, armadio.conti.caduti]
-	for b in operatori + slot: b.queue_redraw()
-	_consiglio()
+	scena.aggiorna(armadio)
+	for b in cose: b.queue_free()
+	cose.clear()
+	for x in scena.armi: _cosa("armeria", x.nome, x.scatola, x.prima, _prendi_arma, _numeri(x.nome))
+	for x in scena.roba: var v: Dictionary = Carte.ELENCO[x.id]; _cosa("magazzino", x.id, x.scatola, true, _prendi_roba, "%s: %s %s. %s" % [v.nome, v.valore, v.unita.to_lower(), v.testo])
+	_segui(); _ridisegna()
+
+
+func _cosa(stanza: String, quale: Variant, scatola: AABB, prima: bool, premi: Callable, dice: String) -> void:
+	var b := _casella(_sopra, Callable(self, "_niente"), premi.bind(quale)); b.draw.disconnect(_niente); b.draw.connect(func() -> void: _disegna_cosa(b, quale, prima)); b.mouse_entered.connect(_dice.bind(dice)); b.focus_entered.connect(_dice.bind(dice)); b.mouse_exited.connect(_consiglio)
+	b.set_meta("cosa", quale); b.set_meta("stanza", stanza); b.set_meta("scatola", scatola); b.visible = scena.vista == stanza; cose.append(b)
+
+
+func _niente() -> void: pass
+
+
+func _ridisegna() -> void:
+	for b: Button in operatori + slot + soldati + fogli + cose + stanze.values() + schede.values(): b.queue_redraw()
+	_carta.queue_redraw(); _squadra.queue_redraw()
 
 
 func _bottone_disegnato(i: int, k: int) -> Button: return slot[i * (2 + Estrazione.TASCHE) + k]
 
 
+## Una targhetta scura con il bordo verde a sinistra: nome sopra, una riga sotto.
+func _targa(su: CanvasItem, p: Vector2, titolo: String, sotto: String, acceso: bool, corpo := 20) -> void:
+	var w := maxf(Stile.largo(Stile.TITOLI, titolo, corpo), Stile.largo(Stile.PIANO, sotto, corpo - 5) if sotto != "" else 0.0) + 26; var h := corpo + 12.0 + (corpo if sotto != "" else 0); var r := Rect2(p - Vector2(w / 2, 0), Vector2(w, h))
+	su.draw_rect(r, Color(0.02, 0.028, 0.025, 0.93 if acceso else 0.80)); su.draw_rect(Rect2(r.position, Vector2(4, h)), VERDE if acceso else Color(VERDE, 0.55)); if acceso: su.draw_rect(r, Color(VERDE, 0.7), false, 1.0)
+	Stile.scrivi(su, Stile.TITOLI, titolo, r.position + Vector2(15, corpo + 3), corpo, VERDE if acceso else Stile.CHIARO, 3)
+	if sotto != "": Stile.scrivi(su, Stile.PIANO, sotto, r.position + Vector2(15, corpo * 2 + 3), corpo - 5, Stile.CHIARO if acceso else Stile.GRIGIO, 3)
+
+
+func _angoli(b: Button, c: Color) -> void:
+	var l := minf(minf(b.size.x, b.size.y) * 0.22, 26.0)
+	for q: Array in [[Vector2.ZERO, 1, 1], [Vector2(b.size.x, 0), -1, 1], [Vector2(0, b.size.y), 1, -1], [b.size, -1, -1]]: b.draw_line(q[0], q[0] + Vector2(l * q[1], 0), c, 2.5); b.draw_line(q[0], q[0] + Vector2(0, l * q[2]), c, 2.5)
+
+
+func _sotto_mouse(b: Button) -> bool: return b.is_hovered() or b.has_focus()
+
+
+func _disegna_stanza(s: String) -> void:
+	var b: Button = stanze[s]; var si := _sotto_mouse(b); var sotto := ""
+	match s:
+		"camerata": var fermi := armadio.ultimi.count(false); sotto = "cinque operatori" if fermi == 0 else ("una branda vuota" if fermi == 1 else "%d brande vuote" % fermi)
+		"armeria": var n := _somma(armadio.armi); sotto = "ancora vuota" if n == 0 else ("1 arma" if n == 1 else "%d armi" % n)
+		"magazzino": var n := _somma(armadio.roba); sotto = "ancora vuoto" if n == 0 else ("1 cosa" if n == 1 else "%d cose" % n)
+		"ufficio": sotto = "scegli la missione"
+		"cortile": sotto = "da qui si parte"
+	if si: b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(VERDE, 0.06)); _angoli(b, VERDE)
+	_targa(b, Vector2(b.size.x / 2, b.size.y - 54 if s == "cortile" else -26.0), NOMI[s], sotto, si, 18)
+
+
+func _disegna_scheda(s: String) -> void:
+	var b: Button = schede[s]; var qui: bool = scena != null and scena.vista == s; var si := _sotto_mouse(b); var r := Rect2(Vector2.ZERO, b.size)
+	b.draw_rect(r, Color(0.05, 0.075, 0.065, 0.95) if qui else Color(Stile.FONDO, 0.92)); b.draw_rect(Rect2(0, 0, b.size.x, 3), VERDE if qui else Color(VERDE, 0.55 if si else 0.18)); if si: b.draw_rect(r, Color(VERDE, 0.6), false, 1.0)
+	var t: String = "LA BASE" if s == "base" else NOMI[s]; var corpo := 17
+	while corpo > 10 and Stile.largo(Stile.TITOLI, t, corpo) > b.size.x - 12: corpo -= 1
+	Stile.centro(b, Stile.TITOLI, t, b.size / 2 + Vector2(0, 7), corpo, VERDE if qui else (Stile.CHIARO if si else Stile.GRIGIO), 3)
+
+
+func _disegna_soldato(i: int) -> void:
+	var b := soldati[i]; var si := _sotto_mouse(b); if si or i == scelto: _angoli(b, VERDE if i == scelto else Stile.CHIARO)
+	_targa(b, Vector2(b.size.x / 2, b.size.y + 4), _nome(i).to_upper(), "", i == scelto or si, 14)
+
+
+func _disegna_foglio(i: int) -> void:
+	var b := fogli[i]; var qui: bool = storia.get("id", "") == Estrazione.STORIE[i].id
+	if qui or _sotto_mouse(b): _angoli(b, VERDE if qui else Stile.CHIARO)
+
+
+func _disegna_cosa(b: Button, quale: Variant, prima: bool) -> void:
+	var si := _sotto_mouse(b); if si: b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(VERDE, 0.07)); _angoli(b, VERDE)
+	if not prima and not si: return
+	var n: int = armadio.armi.get(quale, 0) if quale is String else armadio.roba.get(quale, 0); var t: String = Armeria.ARMI[quale].nome if quale is String else Carte.ELENCO[quale].nome.to_upper()
+	if n < 1: return
+	t += "  x%d" % n if n > 1 else ""; var corpo := 13
+	while corpo > 9 and Stile.largo(Stile.TITOLI, t, corpo) + 20 > b.size.x: corpo -= 1
+	_targa(b, Vector2(b.size.x / 2, b.size.y - 12), t, "", si, corpo)
+
+
+func _disegna_carta() -> void:
+	if scena == null or armadio == null: return
+	var c := _carta; var v := scena.vista
+	for i in 8: c.draw_rect(Rect2(0, i * 15, size.x, 15), Color(0.0, 0.004, 0.003, 0.55 * (1.0 - i / 8.0)))
+	Stile.scrivi(c, Stile.TITOLI, NOMI[v], Vector2(BORDO + 6, 56), 42, VERDE if v == "base" else Stile.CHIARO, 6)
+	var conti := "SPEDIZIONI %d, USCITI %d, PERSI %d" % [armadio.conti.spedizioni, armadio.conti.usciti, armadio.conti.caduti]; Stile.scrivi(c, Stile.PIANO, conti, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, conti, 17), 40), 17, Stile.GRIGIO, 4)
+	Stile.scrivi(c, Stile.PIANO, "MISSIONE", Vector2(BORDO + 8, 86), 15, Stile.GRIGIO, 4); Stile.scrivi(c, Stile.TITOLI, storia.titolo, Vector2(BORDO + 16 + Stile.largo(Stile.PIANO, "MISSIONE", 15), 86), 16, Stile.ORO, 4)
+	if v == "ufficio": _disegna_missione()
+	var y := size.y - SOTTO - (ALTO + 22 if _con_squadra() else (162.0 if v == "ufficio" else 14.0)); var w := Stile.largo(Stile.PIANO, _nota, 17); var x := BORDO if _con_squadra() else (size.x - w - 32) / 2
+	c.draw_rect(Rect2(x, y - 22, w + 32, 34), Color(0.02, 0.028, 0.025, 0.86)); c.draw_rect(Rect2(x, y - 22, 4, 34), Stile.ORO if _avviso > 0.0 else Color(VERDE, 0.7)); Stile.scrivi(c, Stile.PIANO, _nota, Vector2(x + 16, y), 17, Stile.CHIARO, 3)
+
+
+func _disegna_missione() -> void:
+	var c := _carta; var w := minf(1180.0, size.x - 80); var r := Rect2((size.x - w) / 2, size.y - SOTTO - 138, w, 128); c.draw_rect(r, Color(Stile.FONDO, 0.95)); c.draw_rect(r, Color(VERDE, 0.4), false, 1.0); c.draw_rect(Rect2(r.position, Vector2(5, r.size.y)), VERDE)
+	Stile.scrivi(c, Stile.TITOLI, storia.titolo, r.position + Vector2(24, 38), 24, VERDE, 4); c.draw_multiline_string_outline(Stile.PIANO, r.position + Vector2(24, 68), Lingua.t(storia.testo), HORIZONTAL_ALIGNMENT_LEFT, w - 48, 17, 3, 3, Color(0, 0, 0, 0.8)); c.draw_multiline_string(Stile.PIANO, r.position + Vector2(24, 68), Lingua.t(storia.testo), HORIZONTAL_ALIGNMENT_LEFT, w - 48, 17, 3, Stile.CHIARO)
+
+
+func _disegna_fondo_squadra() -> void: var y := size.y - SOTTO - ALTO - 10; _squadra.draw_rect(Rect2(0, y, size.x, ALTO + SOTTO + 10), Color(0.012, 0.017, 0.015, 0.90)); _squadra.draw_rect(Rect2(0, y, size.x, 2), Color(VERDE, 0.35))
+
+
 func _disegna_operatore(i: int) -> void:
-	var b := operatori[i]; var r := Rect2(Vector2.ZERO, b.size); var mio := i == scelto; var ruolo: int = Estrazione.ASPETTI[i]
-	b.draw_rect(r, Color(Stile.FONDO, 0.92)); b.draw_texture_rect_region(Stile.ritratto(ruolo, 0), Rect2(6, 6, CARTA.x + 34, r.size.y - 12), Rect2(0, 30, 304, 312), Color.WHITE if mio or b.is_hovered() else Color(0.68, 0.70, 0.70))
-	b.draw_rect(r, VERDE if mio else Color(0.42, 0.45, 0.48, 0.6), false, 2.5 if mio else 1.0); var x := CARTA.x + 50
-	Stile.scrivi(b, Stile.TITOLI, str(i + 1), Vector2(x, 42), 30, VERDE if mio else Stile.GRIGIO); var corpo := 17; var nome := _nome(i).to_upper()
-	while Stile.largo(Stile.TITOLI, nome, corpo) > r.size.x - x - 8: corpo -= 1
-	Stile.scrivi(b, Stile.TITOLI, nome, Vector2(x, 72), corpo, Stile.CHIARO, 4); Stile.scrivi(b, Stile.PIANO, "vita %d" % Estrazione.VITA, Vector2(x, 98), 14, Stile.GRIGIO, 3)
-	var a: Dictionary = Armeria.ARMI[_in_mano(armadio.posti[i])]; Stile.scrivi(b, Stile.PIANO, "passo %d" % maxi(1, Estrazione.PASSO + a.passo), Vector2(x, 118), 14, Stile.GRIGIO, 3)
-	if mio: Stile.scrivi(b, Stile.PIANO, "SI VESTE", Vector2(x, 150), 14, VERDE, 3)
+	var b := operatori[i]; var r := Rect2(Vector2.ZERO, b.size); var mio := i == scelto; var ruolo: int = Estrazione.ASPETTI[i]; var perso: bool = i < armadio.ultimi.size() and not armadio.ultimi[i]
+	b.draw_rect(r, Color(0.05, 0.075, 0.065, 0.96) if mio else Color(Stile.FONDO, 0.96)); b.draw_texture_rect_region(Stile.ritratto(ruolo, 0), Rect2(4, 4, 84, r.size.y - 8), Rect2(0, 30, 304, 253), Color.WHITE if mio or _sotto_mouse(b) else Color(0.68, 0.70, 0.70))
+	b.draw_rect(r, VERDE if mio else (Stile.CHIARO if _sotto_mouse(b) else Color(0.42, 0.45, 0.48, 0.6)), false, 2.5 if mio else 1.0); var corpo := 19; var nome := "%d  %s" % [i + 1, _nome(i).to_upper()]
+	while Stile.largo(Stile.TITOLI, nome, corpo) > r.size.x - 106: corpo -= 1
+	var a: Dictionary = Armeria.ARMI[_in_mano(armadio.posti[i])]; Stile.scrivi(b, Stile.TITOLI, nome, Vector2(98, 28), corpo, VERDE if mio else Stile.CHIARO, 4); Stile.scrivi(b, Stile.PIANO, "vita %d" % Estrazione.VITA + "  ·  " + "passo %d" % maxi(1, Estrazione.PASSO + a.passo), Vector2(98, 48), 14, Stile.GRIGIO, 3)
+	Stile.scrivi(b, Stile.PIANO, "SI VESTE" if mio else ("perso l'ultima volta" if perso else ""), Vector2(98, 67), 13, VERDE if mio else Stile.POCA, 3)
 
 
 func _fondo(b: Button, pieno: bool, c := Stile.ORO) -> void:
-	var r := Rect2(Vector2.ZERO, b.size); var sopra := (b.is_hovered() or b.has_focus()) and pieno
+	var r := Rect2(Vector2.ZERO, b.size); var sopra := _sotto_mouse(b) and pieno
 	b.draw_rect(r, Color(0.09, 0.10, 0.11, 0.95) if pieno else Color(Stile.FONDO, 0.6)); b.draw_rect(r, c if sopra else (Color(c, 0.45) if pieno else Color(0.42, 0.45, 0.48, 0.3)), false, 1.5 if sopra else 1.0)
 
 
 func _disegna_arma(i: int, k: int) -> void:
 	var b := _bottone_disegnato(i, k); var n: String = armadio.posti[i][["arma", "altra"][k]]; _fondo(b, n != "")
 	if n == "" and k == 1: Stile.centro(b, Stile.PIANO, "seconda arma", b.size / 2 + Vector2(0, 5), 13, Color(Stile.GRIGIO, 0.6)); return
-	var vera := n if n != "" else Estrazione.SERVIZIO; FotoArma.disegna(b, vera, Vector2(66, b.size.y / 2), Vector2(112, 40), 0.0, Color.WHITE if n != "" else Color(0.55, 0.57, 0.6))
-	Stile.scrivi(b, Stile.TITOLI, Armeria.ARMI[vera].nome, Vector2(134, 24), 14, Stile.CHIARO if n != "" else Stile.GRIGIO, 3); Stile.scrivi(b, Stile.PIANO, "di servizio" if n == "" else "danno %d  gittata %d" % [Armeria.ARMI[n].danno, Armeria.ARMI[n].gittata], Vector2(134, 42), 12, Stile.GRIGIO, 3)
+	var vera := n if n != "" else Estrazione.SERVIZIO; FotoArma.disegna(b, vera, Vector2(b.size.x / 2, 19), Vector2(b.size.x - 26, 31), 0.0, Color.WHITE if n != "" else Color(0.55, 0.57, 0.6)); var t: String = Armeria.ARMI[vera].nome if n != "" else "di servizio"
+	Stile.centro(b, Stile.TITOLI if n != "" else Stile.PIANO, t, Vector2(b.size.x / 2, 47), 12, Stile.CHIARO if n != "" else Stile.GRIGIO, 3)
 
 
 func _disegna_tasca(i: int, k: int) -> void:
 	var b := _bottone_disegnato(i, 2 + k); var r: Array = armadio.posti[i].roba; var pieno := k < r.size(); var c := CartaVista.colore(r[k]) if pieno else Stile.ORO; _fondo(b, pieno, c)
-	if pieno: _stretto(b, Carte.ELENCO[r[k]].nome, b.size / 2 + Vector2(0, 5), 13, c)
-	else: Stile.centro(b, Stile.PIANO, "tasca", b.size / 2 + Vector2(0, 5), 12, Color(Stile.GRIGIO, 0.5))
-
-
-func _stretto(b: Button, t: String, p: Vector2, corpo: int, c: Color) -> void:
-	while corpo > 9 and Stile.largo(Stile.PIANO, t, corpo) > b.size.x - 8: corpo -= 1
-	Stile.centro(b, Stile.PIANO, t, p, corpo, c, 3)
-
-
-func _disegna_ripiano(b: Button, n: String, quante: int) -> void:
-	_fondo(b, true); FotoArma.disegna(b, n, Vector2(b.size.x / 2, 32), Vector2(150, 48)); Stile.scrivi(b, Stile.TITOLI, Armeria.ARMI[n].nome, Vector2(9, 73), 14, Stile.CHIARO, 3); _quante(b, quante)
+	if not pieno: Stile.centro(b, Stile.PIANO, "tasca", b.size / 2 + Vector2(0, 5), 12, Color(Stile.GRIGIO, 0.5)); return
+	var foto := _immagine(r[k]); var m := foto.get_size(); var q := b.size - Vector2(4, 4); b.draw_texture_rect_region(foto, Rect2(Vector2(2, 2), q), Rect2(0, m.y * 0.36 - m.x * q.y / q.x / 2, m.x, m.x * q.y / q.x), Color(0.62, 0.62, 0.62))
+	var t: String = Carte.ELENCO[r[k]].nome; var corpo := 13
+	while corpo > 9 and Stile.largo(Stile.PIANO, t, corpo) > b.size.x - 6: corpo -= 1
+	Stile.centro(b, Stile.PIANO, t, b.size / 2 + Vector2(0, 5), corpo, Color.WHITE, 5)
 
 
 ## Tenute da parte: una texture che nessuno tiene sparisce prima di essere disegnata, e resta un rettangolo bianco.
@@ -181,15 +370,6 @@ static var _immagini := {}
 static func _immagine(id: int) -> Texture2D:
 	if not _immagini.has(id): _immagini[id] = load("res://carte/immagini/%s.jpg" % CartaVista.ASPETTO[id][0])
 	return _immagini[id]
-
-
-func _disegna_roba(b: Button, id: int, quante: int) -> void:
-	var c := CartaVista.colore(id); _fondo(b, true, c); var foto := _immagine(id); var m := foto.get_size(); var q := Vector2(b.size.x - 8, 52)
-	b.draw_texture_rect_region(foto, Rect2(Vector2(4, 4), q), Rect2(0, m.y * 0.36 - m.x * q.y / q.x / 2, m.x, m.x * q.y / q.x))
-	_stretto(b, Carte.ELENCO[id].nome, Vector2(b.size.x / 2 - 12, 74), 14, c); _quante(b, quante)
-
-
-func _quante(b: Button, n: int) -> void: Stile.scrivi(b, Stile.TITOLI, "x%d" % n, Vector2(b.size.x - 12 - Stile.largo(Stile.TITOLI, "x%d" % n, 16), 73), 16, Stile.ORO, 3)
 
 
 ## Quella che avra in mano entrando: se ha un fucile, quello (BattagliaEstrazione._veste).
