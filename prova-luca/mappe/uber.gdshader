@@ -8,6 +8,7 @@ uniform vec3 camo_c : source_color = vec3(0.45, 0.39, 0.28);
 uniform vec3 camo_d : source_color = vec3(0.13, 0.12, 0.09);
 uniform float detail = 1.0;
 instance uniform vec4 carbonizzato = vec4(0.0);
+instance uniform float materia_cotta = 0.0;
 instance uniform float calore_residuo = 0.0;
 uniform float rim = 0.0;
 uniform float fog_on = 0.0;
@@ -99,16 +100,46 @@ void fragment() {
 	float brace = 0.0;
 	if (carbonizzato.w > 0.0 && ossa < 0.5) {
 		vec3 v = op-carbonizzato.xyz;
-		float cenere = vn(op*vec3(19.0,41.0,23.0));
-		float d = length(v*vec3(1.0,0.81,1.0))+0.24*(cenere-0.5);
-		float bordo = carbonizzato.w-d;
-		float strato = smoothstep(-0.15,0.12,bordo);
-		ALBEDO *= mix(vec3(1.0),vec3(0.17,0.12,0.093)+cenere*0.15,strato);
-		r = mix(r,0.97,strato);
-		// brace solo nelle crepe e a chiazze: accesa dappertutto la cassa sembra di plastica arancione
-		float crepe = 1.0-smoothstep(0.015,0.075,abs(cenere-0.5));
-		float chiazze = smoothstep(0.42,0.68,vn(op*vec3(5.0,6.5,5.0)+7.3));
-		brace = calore_residuo*(0.6*strato*crepe*chiazze+0.5*(1.0-smoothstep(0.0,0.05,abs(bordo)))*smoothstep(0.5,0.75,cenere));
+		float cenere=vn(op*vec3(19.0,41.0,23.0));
+		float vena=vn(op*vec3(12.0,88.0,17.0));
+		float grumo=vn(op*7.0+vec3(4.5));
+		float bordo=carbonizzato.w-length(v*vec3(1.,.88,1.))-.16*(cenere-.5)-.12*(grumo-.5);
+		float strato=smoothstep(-.073,.14,bordo);
+		float bordo_vivo=1.-smoothstep(.0,.056,abs(bordo));
+		float crepa=1.-smoothstep(.013,.072,abs(vena-.5));
+		vec3 patina=vec3(.14,.11,.09)+.26*cenere;
+		float rugoso=.96;
+		float vivo=crepa*.53+bordo_vivo*.45;
+		if(materia_cotta==1.0){
+			// Cartone sfaldato e cenere sul fronte caldo.
+			patina=vec3(.095,.062,.032)+.34*smoothstep(.4,.82,cenere);
+			patina+=vec3(.42,.33,.23)*bordo_vivo;
+			vivo=crepa*.34+bordo_vivo;
+		}else if(materia_cotta==2.0){
+			float banda=sin(bordo*44.+cenere*3.)*.5+.5;
+			patina=mix(vec3(.34,.24,.14),vec3(.14,.20,.27),banda)*(.61+grumo*.67);
+			rugoso=.47+.31*cenere;
+			vivo=0.;
+		}else if(materia_cotta==3.0){
+			patina=vec3(.23,.22,.21)+.36*cenere;
+			vivo=0.;
+		}else if(materia_cotta==4.0){
+			patina=vec3(.085)+.21*vena+.12*cenere;
+			vivo=crepa*.28+bordo_vivo*.3;
+		}else if(materia_cotta==5.0){
+			patina=vec3(.095,.083,.073)+.22*grumo;
+			rugoso=.28+.38*vena;
+			vivo=0.;
+		}else{
+			patina*=1.0-.54*crepa;
+		}
+		// Cenere opaca nelle cavità. Conserva la lettura delle assi anche a freddo.
+		float cenere_fredda=smoothstep(.32,.72,cenere+.16*vena)*(1.-.78*crepa);
+		vec3 polvere=vec3(.165,.156,.148)*cenere_fredda*mix(.11,1.,seen);
+		if(materia_cotta==2. || materia_cotta==5.) polvere*=.35;
+		ALBEDO=mix(ALBEDO,ALBEDO*patina+polvere,strato);
+		r=mix(r,rugoso,strato);
+		brace=calore_residuo*vivo*strato*smoothstep(.55,.79,grumo+.14*cenere);
 	}
 	AO = ao; AO_LIGHT_AFFECT = 0.55;
 	if (ossa > 0.5 && (kind == 1.0 || kind == 2.0 || kind == 6.0 || kind == 8.0)) { r = 1.0; SPECULAR = 0.12 * mix(0.15, 1.0, seen); } else SPECULAR = 0.45 * mix(0.15, 1.0, seen);

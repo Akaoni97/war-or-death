@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 18:20 - Pacchetti BE-032/033, BE-044/045 e BE-046/047 di Codex (v0.149)
+- **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas
+- **Cosa**: fuoco e fumo rifatti, bruciature diverse per sei materiali, condotte d'acqua e vapore ai muri del Magazzino, calce e pannelli dal soffitto dopo gli scoppi. Solo da vedere: niente danni, percorsi o CPU, e il protocollo online resta 36. Cambiato nell'integrazione: le condotte coprivano i cartelli di uscita, estintore e divieto. Ora stanno su pareti libere (`TRATTI` in `effetti/condotte.gd`) e una prova lo controlla.
+- **Per chi mette cartelli nel Magazzino**: le condotte occupano le pareti (8.5 e 9.5, 3), (7, 11.5 e 12.5) verso est e (11, 10.5 e 11.5) verso ovest.
+- **Mancano**: i pacchetti da BE-034 a BE-043 non sono arrivati. Questi tre non ne hanno bisogno.
+- **File**: `effetti/{fiamma,fuoco,residui,bagnato,condotta,perdita,calce}.gdshader`, `effetti/{residui,condotte,guasti,ricadute,soffitto}.gd`, `mappe/uber.gdshader`, prove `prova_be032_033`, `prova_be044_045`, `prova_be046_047`
+- **Provato**: tutte le prove, piu quelle online; foto di tubi, fuoco (prima e dopo) e soffitto nel Magazzino. **Non provato**: FPS su un PC vero, otto fuochi insieme, il crollo dei pannelli in una partita vera.
+
 ### 2026-12-27 17:03 - Pacchetti BE-028 ... BE-031 di Codex (v0.148)
 - **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas
 - **Cosa**: i muri accanto a un varco finiscono strappati e i mattoni hanno rilievo e grana; dopo uno scoppio si staccano altri pezzi, la polvere corre a terra, le lampade dondolano, le porte tremano e il vetro si rompe. Corretto nell'integrazione: il bordo nuovo finiva dietro al moncone che `VarchiVista` lasciava ai lati e si vedeva una riga bianca in mezzo al muro. Ora dove il bordo lo fa `Muratura` (`fianchi()`) il moncone e i mattoni impilati non ci sono, e i buchi sul bordo strappato si tolgono.

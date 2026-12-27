@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.149 - 27/12/2026 - Fuoco, tubi e soffitto del Magazzino
+- **Fuoco**: fiamme più nitide, con le punte che si staccano, e illuminano quello che hanno vicino. Il fumo copre meno.
+- **Bruciature**: legno, cartone, metallo, cemento, stoffa e plastica si anneriscono ognuno a modo suo.
+- **Magazzino**: tubi ai muri. Se li colpisci, dal blu esce acqua e dal giallo vapore. Con gli scoppi cade calce dal soffitto, e se insisti vengono giù i pannelli.
+Le regole non cambiano. Lavoro di Codex.
+
 ## v0.148 - 27/12/2026 - Muri strappati e polvere dopo gli scoppi
 - **Varchi**: il muro sfondato finisce strappato, con i mattoni e la malta in vista.
 - **Muri rotti**: laterizio in rilievo, con le fughe e la grana. Dopo lo scoppio si staccano ancora pezzi, per qualche secondo.
