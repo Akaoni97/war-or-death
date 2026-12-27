@@ -246,7 +246,7 @@ func _online_intercetta(a: Dictionary) -> bool:
 		busy = false; _refresh()
 	return true
 ## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
-const ONLINE_AZIONI := ["c4", "salta", "spacca", "move", "gira", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "end_turn", "passa"]
+const ONLINE_AZIONI := ["c4", "salta", "spacca", "move", "gira", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "inginocchia", "rialza", "end_turn", "passa"]
 func _online_azioni() -> Array: return ONLINE_AZIONI   # chi aggiunge comandi li mette qui
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if battle == null or battle.is_over or not _online(): return false

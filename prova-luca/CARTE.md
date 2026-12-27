@@ -256,7 +256,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - Arrivato **di corsa** o col fiato corto comincia a curare un turno dopo. Lo dicono il tasto e la scritta sopra la testa.
 - **Fa rumore** quando apre il kit e ogni volta che cura: entro 6 caselle il nemico sa dov'è, e i morti lo sentono.
 - **Si interrompe** se lo spingono, lo afferrano, lo prende uno scoppio o uno stordente, o brucia. Un proiettile no. Per riprendere paga di nuovo l'azione.
-- Il computer apre il kit solo senza nemici in vista e con almeno 2 vite da ridare attorno; se spunta un nemico si rialza.
+- Il computer apre il kit solo senza nemici in vista e con almeno 2 vite da ridare attorno; se spunta un nemico si rialza. Intanto i feriti lo aspettano fermi.
 
 **Ferri di serie** (v0.131, idea di Luca, 26/12/2026; in `carte/arsenale.gd`, `DI_SERIE`)
 

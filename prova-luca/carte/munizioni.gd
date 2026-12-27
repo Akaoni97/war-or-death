@@ -13,7 +13,7 @@ const PISTOLA := "grillo"
 const SERVIZIO := {nome = "PISTOLA", mira = 65, gittata = 4}
 
 ## Sopravvivenza zombie: colpi dentro a un'arma trovata, secondo chi la prende.
-const ZOMBIE := {Unit.Role.HEAVY: 6, Unit.Role.ASSAULT: 6, Unit.Role.COMMANDER: 6, Unit.Role.MEDIC: 5, Unit.Role.ENGINEER: 5, Unit.Role.SCOUT: 5, Unit.Role.HANDLER: 5, Unit.Role.SNIPER: 4, Unit.Role.GRENADIER: 4, Unit.Role.SHADOW: 4, Unit.Role.BREACHER: 5}
+const ZOMBIE := {Unit.Role.HEAVY: 6, Unit.Role.ASSAULT: 6, Unit.Role.COMMANDER: 6, Unit.Role.MEDIC: 5, Unit.Role.ENGINEER: 5, Unit.Role.SCOUT: 5, Unit.Role.HANDLER: 5, Unit.Role.SNIPER: 4, Unit.Role.GRENADIER: 4, Unit.Role.SHADOW: 4, Unit.Role.BREACHER: 5, Unit.Role.FIELD_MEDIC: 5}
 
 static var _servizio := {}
 

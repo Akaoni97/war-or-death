@@ -102,9 +102,9 @@ func _morti() -> void:
 func _computer() -> void:
 	var b := campo({1: Vector2i(11, 10)}); un(b, 1).hp = 1
 	ok("il computer lo mette giu accanto a un ferito", CpuSoccorso.si_inginocchia(b, 0).get("type", "") == "inginocchia"); giu(b)
-	ok("e ce lo lascia finche serve", CpuSoccorso.si_rialza(b, 0).is_empty())
+	ok("e ce lo lascia finche serve", CpuSoccorso.si_rialza(b, 0).is_empty()); ok("il ferito aspetta li", CpuSoccorso.fermi(b, 0) .has(un(b, 1)))
 	un(b, 1).hp = un(b, 1).max_hp; ok("poi si rialza", CpuSoccorso.si_rialza(b, 0).get("type", "") == "rialza")
-	un(b, 1).hp = 1; un(b, 5).cell = Vector2i(15, 10); b._refresh_sight(); ok("col nemico in vista si rialza subito", CpuSoccorso.si_rialza(b, 0).get("type", "") == "rialza")
+	un(b, 1).hp = 1; un(b, 5).cell = Vector2i(15, 10); b._refresh_sight(); ok("col nemico in vista si rialza subito", CpuSoccorso.si_rialza(b, 0).get("type", "") == "rialza" and CpuSoccorso.fermi(b, 0).is_empty())
 	b.apply({type = "rialza", unit = 0}); giro(b); ok("e non ci torna", CpuSoccorso.si_inginocchia(b, 0).is_empty())
 	b = campo({1: Vector2i(13, 10)}); un(b, 1).hp = 1; var a := CpuSoccorso.si_inginocchia(b, 0); ok("va da chi sta male", a.get("type", "") == "move" and b._accanto(a.to, Vector2i(13, 10)))
 	b.apply(a); ok("e apre il kit", CpuSoccorso.si_inginocchia(b, 0).get("type", "") == "inginocchia")

@@ -16,17 +16,28 @@ static func _manca(b: BattagliaSoccorso, u: UnitaCarte) -> int:
 	return n
 
 
+## Nessuno in vista e nessuna uscita da prendere: si puo stare fermi.
+static func _calma(b: BattagliaSoccorso, team: int) -> bool: return b.visible_enemies(team).is_empty() and not (b is BattagliaZombie and not (b as BattagliaZombie).uscita.is_empty())
+
+
+## Chi e nel punto e ne ha bisogno aspetta li, finche e tranquillo: senza, il ferito se ne va a spasso e il kit resta aperto per nessuno.
+static func fermi(battle: Battle, team: int) -> Array[Unit]:
+	var b := battle as BattagliaSoccorso; var u := suo(b, team) if b != null else null; var out: Array[Unit] = []
+	if u != null and b.in_soccorso(u) and _calma(b, team): out.assign(b.da_curare(u).filter(func(x: UnitaCarte) -> bool: return x.ap > 0 and x.sangue < 1 and not b._tav().fuoco.has(x.cell)))
+	return out
+
+
 ## Prima di tutto il resto: spunta qualcuno, o ha finito, e si rialza.
 static func si_rialza(battle: Battle, team: int) -> Dictionary:
 	var b := battle as BattagliaSoccorso; var u := suo(b, team) if b != null else null
 	if u == null or not b.puo_rialzarsi(u): return {}
-	return {type = "rialza", unit = u.id} if not b.visible_enemies(team).is_empty() or _manca(b, u) < 1 else {}
+	return {type = "rialza", unit = u.id} if not _calma(b, team) or _manca(b, u) < 1 else {}
 
 
-## Per ultimo, quando gli altri hanno gia fatto la loro mossa: chi gli e vicino adesso lo sara anche al prossimo turno.
+## Prima che la squadra si muova: chi e ferito e vicino poi lo aspetta (fermi).
 static func si_inginocchia(battle: Battle, team: int) -> Dictionary:
 	var b := battle as BattagliaSoccorso; var u := suo(b, team) if b != null else null
-	if u == null or not b.puo_soccorrere(u) or not b.visible_enemies(team).is_empty() or u.sangue > 0 or b._tav().fuoco.has(u.cell): return {}
+	if u == null or not b.puo_soccorrere(u) or not _calma(b, team) or u.sangue > 0 or b._tav().fuoco.has(u.cell): return {}
 	if _manca(b, u) >= SERVE: return {type = "inginocchia", unit = u.id}
 	if u.ap < 2: return {}
 	# nessuno accanto: con due azioni va da chi sta peggio

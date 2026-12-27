@@ -7,6 +7,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - **Ha le mani occupate**: non spara e non si muove finché non si rialza. Fa rumore, e una granata sul gruppo vi rovina tutti.
 - Niente dardi e niente rianimazione: quelli sono del Medico. In piedi spara come gli altri.
 - In tutte le modalità dove scegliete la squadra. Il suo modello arriva: per ora ha quello del Medico. Idea di Luca e Morpheus, in prova.
+- **Corretto**: online contro i morti adesso ci si libera dalla presa.
 
 ## v0.152 - 27/12/2026 - DeathMatch: poche casse, e alla pari
 - **Due casse normali** in tutta la mappa, a metà strada e alla stessa distanza dalle due squadre. Dentro c'è la **stessa cosa** per tutti e due.

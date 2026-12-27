@@ -240,7 +240,7 @@ func _chiude_in_fretta(a := {type = "end_turn"}) -> void:
 
 ## Online i morti non passano dalla rete: stesso seme e stesse mosse dei giocatori, e i due computer li muovono uguali.
 func _prepara_da_se() -> bool: return true
-func _online_azioni() -> Array: return super() + ["give", "swap", "finish", "gadget", "potere", "scarta"]
+func _online_azioni() -> Array: return super() + ["give", "swap", "finish", "gadget", "potere", "scarta", "wrest"]
 func _online_liberi() -> Array: return ["pronti"]
 func _online_sincronizza_pedine() -> void: super(); await _play([] as Array[Dictionary])   # finestre, corpi e armi: quello che c'e adesso
 func _online_hash() -> int: return [super(), battle._rng.state, battle.units.size(), _z().presa if _z() != null else {}].hash()
