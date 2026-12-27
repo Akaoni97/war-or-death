@@ -83,6 +83,34 @@ func _plancia() -> void:
 	Lingua.codice = "it"; Lingua._cache.clear()
 
 
+## La stessa plancia nelle altre modalita: il suo materiale, i comandi dentro, i motivi giusti. In Zombie e Difendi o Muori anche i quattro posti delle armi.
+func _plance() -> void:
+	for tema: String in ["inc", "zombie", "dif", "est"]: ok("%s: il materiale della plancia e lo stile" % tema, ResourceLoader.exists("res://interfaccia/hud/pezzi/%s_plancia.png" % tema) and PlanciaHud.STILE.has(tema))
+	await apri("partita_incursione"); var ids: Array = range(g.battle.units.size()).filter(func(i: int) -> bool: return Battle.lato(i) == 0 and g.battle.get_unit(i).is_alive()); g._select(ids[0]); var u: UnitaCarte = g._scelto(); u.altra = "volpe"; g._refresh(); _dentro("Incursione"); await posti("Incursione, tre armi")
+	await apri("partita_zombie"); g._select(1); u = g._scelto(); var b: BattagliaBottino = g._bo(); var p: PlanciaHud = g.vestito.plancia; var z: BattagliaZombie = g._z(); var nomi := Armeria.ARMI.keys(); u.ap = 2; u.mosse = 0; g._refresh(); _dentro("Zombie")
+	ok("i posti vuoti lo dicono e la pistola e in mano", p._posto(1) == ["vuoto"] and p._posto(0)[2]); ok("Zombie: la mossa e quella delle regole", p.stato().passo == maxi(1, u.passo() + u.scatto - z.meno_passo(u)))
+	b.armi[u.id].append({quale = Arsenale.ROSTER + nomi.find("mulo"), colpi = 5}); b.armi[u.id].append({quale = Arsenale.ROSTER + nomi.find("volpe"), colpi = 0}); g._refresh(); var posti_: Array = g.rastrelliera.posti
+	ok("le trovate hanno nome e colpi", p._posto(1).slice(0, 2) == ["mulo", 5] and p._posto(2).slice(0, 2) == ["volpe", 0]); ok("quattro posti in fila, quella in mano larga il doppio", posti_[0].size.x > posti_[1].size.x * 2 and is_equal_approx(posti_.map(func(c: Control) -> float: return c.size.x).reduce(func(x: float, y: float) -> float: return x + y), p.largo)); await posti("Zombie, tre armi")
+	z.ferite[u.id].clear(); u.sangue = 0; g._refresh(); ok("benda: nessuna ferita", p._senza_cura(u) == "nessuna ferita"); u.sangue = 2; z.bende[u.id] = 0; g._refresh(); ok("benda: senza bende", p._senza_cura(u) == "senza bende"); u.sangue = 0
+	u.has_shot = true; g._refresh(); ok("Zombie: tiro fatto", p.motivo(g.tasti[0]) == ["tiro usato", false]); u.has_shot = false; u.ap = 0; g._refresh(); ok("Zombie: senza azioni ogni tasto lo dice", [g.tasti[0], g.tasti[1], g.reagisci, g.tasti[3]].all(func(t: Button) -> bool: return p.motivo(t) == ["azioni finite", false]))
+	await apri("partita_difendi"); ok("di giorno la plancia non c'e", not g.vestito.plancia.fondo.visible); await _notte(); g._select(1); g._refresh(); ok("di notte si", g.vestito.plancia.fondo.visible); _dentro("notte")
+	Lingua.codice = "en"; Lingua._cache.clear()
+	for t in ["nessuna ferita", "senza bende", "senza antidoti", "senza stecche", "nessuno accanto", "niente da dare", "GITT.", "vuoto", "secondo posto"]: ok("in inglese: %s" % t, Lingua.t(t) != t)
+	Lingua.codice = "it"; Lingua._cache.clear()
+
+
+func _dentro(dove: String) -> void:
+	var v: VestitoHud = g.vestito; var c: Array = v._comandi + ([g.rastrelliera, g.tasca, v.rimedi] if v._morti() else [g.cambio]); ok("%s: i comandi stanno dentro la plancia" % dove, c.all(func(x: Control) -> bool: return r(v.plancia.fondo).encloses(r(x))))
+
+
+func _notte() -> void:
+	while g.busy: await process_frame
+	g.vestito.giorno.pronti.pressed.emit()
+	for i in 4: await process_frame
+	var t := Time.get_ticks_msec()
+	while (g.busy or not g._my_turn()) and Time.get_ticks_msec() - t < 9000: await process_frame
+
+
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni_hud.cfg"; Libreria.file = "user://prova_opzioni_hud.cfg"; Mappa.file = "user://prova_mappa_hud.cfg"; await process_frame; Engine.time_scale = 10.0
 	await apri("partita_base"); ok("chi non ha un tema tiene l'interfaccia di prima", g.vestito == null and g.help.modulate.a == 1.0)
@@ -105,7 +133,7 @@ func _run() -> void:
 		v.disponi(); var giusti := v._altri.filter(func(b: Button) -> bool: return not b.has_meta("via") and b.modulate.a > 0); ok("i comandi del momento, anche tutti insieme, stanno nello schermo e in fila", giusti.all(func(b: Button) -> bool: return Rect2(0, 0, 1600, 900).encloses(r(b)) and giusti.all(func(c: Button) -> bool: return c == b or not r(b).intersects(r(c)))))
 		g._refresh(); v.striscione("PROVA", "sotto"); for i in 3: await process_frame
 		ok("lo striscione non prende i clic", v.mouse_filter == Control.MOUSE_FILTER_IGNORE and not v._s.is_empty())
-	await _plancia()
+	await _plancia(); await _plance()
 	if ResourceLoader.exists("res://partita/partita_estrazione.tscn"): await _estrazione()   # finche non arriva su main non c'e niente da provare
 	for scena in ["partita_zombie", "partita_difendi"]:   # il foglio della prima volta: HO CAPITO usciva dallo schermo e non si chiudeva
 		await apri(scena); g.regole.visible = true

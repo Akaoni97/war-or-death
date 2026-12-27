@@ -7,7 +7,6 @@ extends Control
 const T := preload("res://interfaccia/hud/tema_hud.gd")
 const LATO := 22.0                     # dal bordo dello schermo
 const GIU := 20.0
-const MEZZO := 712.0                   # dove cominciano armi e azioni
 const CARTA := Vector2(140, 198)
 const DURA := 2.0                      # quanto resta uno striscione
 var g: Node3D                          # la partita
@@ -16,7 +15,7 @@ var t: Dictionary
 var schede: SchedeHud
 var giorno: GiornoHud                  # solo Difendi o Muori
 var uscite: EstrazioneHud               # solo Estrazione
-var plancia: PlanciaHud                # solo DeathMatch: armi, azioni e mossa (plancia_hud.gd)
+var plancia: PlanciaHud                # armi, azioni e mossa (plancia_hud.gd)
 var rimedi := Control.new()            # bende, antidoto, stecche
 var _comandi: Array[Button] = []       # i cinque fissi, da sinistra a destra
 var _altri: Array[Button] = []         # quelli che compaiono solo quando servono
@@ -64,10 +63,10 @@ func _vesti() -> void:
 	_ridisegna(g.title, {zombie = _alto_zombie, dm = _alto_dm, inc = _alto_inc, dif = _alto_dif, est = _alto_est}[tema]); _ridisegna(g.end_btn, _fine); _ridisegna(g.avviso_fine, _mosse_finite); _via(g.help)
 	schede = SchedeHud.new(); schede.v = self
 	for i in g.cards.size(): _ridisegna(g.cards[i], schede.disegna.bind(i)); g.ecg_strips[i].visible = false
-	if not _morti(): _ridisegna(g.cambio, _armi)
+	if not _morti(): _ridisegna(g.cambio, func() -> void: plancia.armi())
 	_ridisegna(g.barra, _onda_rumore if tema == "zombie" else _allarme)
 	_tasti(); _scritte()
-	if tema == "dm": plancia = PlanciaHud.new(); plancia.v = self; plancia.vesti()
+	plancia = PlanciaHud.new(); plancia.v = self; plancia.vesti()
 	if tema == "inc": _via(g.punteggio)
 	if _morti(): _vesti_morti()
 	if tema == "dif": giorno = GiornoHud.new(); giorno.v = self; giorno.vesti()
@@ -169,24 +168,16 @@ func disponi() -> void:
 	_posa(g.barra, Rect2((v.x - 376) / 2, 94, 376, 34) if tema == "zombie" else Rect2(94, 12, 224, 30))
 	schede.disponi(giu)
 	# armi e azioni
-	var largo := 448.0 if morti else 496.0; var passo := 91.0 if morti else 100.0; var alto := giu - 80
-	if plancia == null: for i in _comandi.size(): _posa(_comandi[i], Rect2(MEZZO + i * passo + (float(5 - _comandi.size()) * passo if _comandi.size() < 5 else 0.0), giu - 80, passo - (7 if morti else 8), 80))
-	alto -= 72
-	if morti:
-		alto -= 2; _posa(g.rastrelliera, Rect2(MEZZO, alto, largo, 66)); _rastrelliera(); alto -= 41; _posa(g.zaino, Rect2(Vector2(LATO, giu - 300 - ZainoZombie.MISURA.y), ZainoZombie.MISURA))
-		_posa(g.tasca, Rect2(MEZZO, alto, 260, 34)); var x := 0.0
-		for i in 3: var l: float = [122.0, 62.0, 62.0][i]; _posa(g.tasca.posti[i], Rect2(x, 0, l, 34)); x += l + 7
-		_posa(rimedi, Rect2(MEZZO + largo - 150, alto, 150, 34))
-	elif plancia != null: alto = plancia.disponi(giu)
-	else: _posa(g.cambio, Rect2(MEZZO, alto, largo, 64))
-	if uscite != null and uscite.si_esce(): alto -= 64; _posa(g.esci, Rect2(MEZZO, alto, largo, 56))
-	alto -= 48; var dove := MEZZO; var fin: float = minf(destra, g.mano[0].posto.position.x - 8) if g._scelto() != null and not g._scelto().mano.is_empty() else destra
+	var alto := plancia.disponi(giu)
+	if morti: _posa(g.zaino, Rect2(Vector2(LATO, giu - 300 - ZainoZombie.MISURA.y), ZainoZombie.MISURA))
+	if uscite != null and uscite.si_esce(): alto -= 64; _posa(g.esci, Rect2(PlanciaHud.X + 9, alto, 496, 56))
+	alto -= 48; var dove := PlanciaHud.X; var fin: float = minf(destra, g.mano[0].posto.position.x - 8) if g._scelto() != null and not g._scelto().mano.is_empty() else destra
 	for b in _altri:
 		if not b.visible or b.has_meta("via"): continue
 		var telecamera: bool = b == (g.tasti[4] if g.tasti.size() > 4 else null)
 		if telecamera: var suo: bool = g._scelto() != null and g._scelto().role == Unit.Role.SCOUT; b.modulate.a = float(suo); b.mouse_filter = Control.MOUSE_FILTER_STOP if suo else Control.MOUSE_FILTER_IGNORE; if not suo: continue
 		var w := _largo_gettone(b)
-		if dove > MEZZO and dove + w > fin: dove = MEZZO; alto -= 46
+		if dove > PlanciaHud.X and dove + w > fin: dove = PlanciaHud.X; alto -= 46
 		_posa(b, Rect2(dove, alto, w, 40)); dove += w + 7
 	# quello che si legge
 	_posa(g.info, Rect2(LATO, minf(alto - 46, giu - SchedeHud.GRANDE.y - (76 if g.in_due else 48)), 0, 36)); _posa(g._avviso, Rect2(v.x / 2 - 500, 172 if morti else 128, 1000, 40)); _posa(g._online_avviso, Rect2(v.x / 2 - 500, 212 if morti else 168, 1000, 42))
@@ -194,7 +185,7 @@ func disponi() -> void:
 	# carte, mana, fine turno
 	var fine := Vector2(226, 80) if morti else Vector2(290, 80); _posa(g.end_btn, Rect2(Vector2(destra, giu) - fine, fine)); var cima := giu - 90
 	if morti: _posa(g.potere_btn, Rect2(destra - fine.x - 182, giu - 80, 172, 80)); _posa(g.barra_mana, Rect2(destra - 408, giu - 124, 408, 34)); cima = giu - (156.0 if not di_giorno else giorno.alto_vassoio() + 28)
-	mano(cima, destra - MEZZO - largo - 10)
+	mano(cima, destra - PlanciaHud.X - plancia.largo - 8)
 	g.stato_mano.text = g.stato_mano.text.trim_prefix("   |   ")
 	_posa(g.stato_mano, Rect2(destra - 600, cima - (g.mano[0].posto.size.y if g._scelto() != null and not g._scelto().mano.is_empty() else 0.0) - 26, 600, 22))
 	if di_giorno: giorno.disponi(v)
@@ -215,8 +206,8 @@ func _aggiorna() -> void:
 	var b: Battle = g.battle; var u: UnitaCarte = g._scelto(); var io: Array = [g.selected, b.current_team, g.viewer, b.round_number, g.busy, accento(), Lingua.codice]
 	for i in g.cards.size(): if g.cards[i].visible: _se_cambia(g.cards[i], schede.firma(i))
 	_se_cambia(g.title, io + _stato_alto())
-	for c in _comandi + _altri: if c.visible: _se_cambia(c, [_voci[c].call(), c.disabled, c.is_hovered(), accento(), Lingua.codice, plancia.motivo(c) if plancia != null else null])
-	if plancia != null: plancia.aggiorna()
+	for c in _comandi + _altri: if c.visible: _se_cambia(c, [_voci[c].call(), c.disabled, c.is_hovered(), accento(), Lingua.codice, plancia.motivo(c)])
+	plancia.aggiorna()
 	if _morti():
 		if u != null: _se_cambia(rimedi, [g.selected, g._z().bende.get(u.id, 0), g._z().antidoti.get(u.id, 0), g._z().stecche.get(u.id, 0)])
 		rimedi.visible = g.tasca.visible and not _di_giorno(); _per_giorno()
@@ -243,19 +234,7 @@ func _per_giorno() -> void:
 
 # --- pezzi comuni
 
-func _tasto(b: Button) -> void:
-	if plancia != null: plancia.tasto(b); return
-	var d: Dictionary = _voci[b].call(); var si := not b.disabled; var acceso: bool = si and (b.is_hovered() or d.get("acceso", false)); var r := Rect2(Vector2.ZERO, b.size); var a := 1.0 if si else 0.5; var velo := Color(1, 1, 1, 1) if si else Color(0.55, 0.55, 0.55, 0.88)   # spento: scuro ma pieno, sulla mappa si legge
-	var n := "%s_tasto%d" % [tema, 1 + _comandi.find(b) % {zombie = 3, inc = 2}.get(tema, 1)]
-	if acceso and tema == "dm": T.pezzo(b, "dm_tasto_su", r)
-	else: T.pezzo(b, n, r, velo)
-	if acceso and tema != "dm": b.draw_rect(r.grow(-2), accento())
-	var c := Color(0.08, 0.07, 0.05) if acceso else Color(t.testo, a)
-	if not acceso and si and d.i == "benda" and tema == "zombie": c = Color("cfe07c")
-	T.icona(b, d.i, Vector2(r.size.x / 2, 31), 34, c); var corpo := T.adatta(t.nomi, d.nome, {zombie = 16, dif = 15}.get(tema, 18), r.size.x - 10); T.centro(b, t.nomi, d.nome, Vector2(r.size.x / 2, 65), corpo, c)
-	T.destra(b, T.FORTE, d.k, Vector2(r.size.x - 6, 17), 15, c if acceso else Color(accento(), a))
-
-
+func _tasto(b: Button) -> void: plancia.tasto(b)
 func _largo_gettone(b: Button) -> float: var d: Dictionary = _voci[b].call(); return 62 + T.largo(t.nomi, d.nome, 18) + T.largo(T.FORTE, d.k, 15)
 
 
@@ -272,7 +251,7 @@ func _fine() -> void:
 	if finito: for i in 3: b.draw_rect(r.grow(1 + i * 2), Color(accento(), (0.35 - i * 0.10) * batte), false, 2.0)
 	T.pezzo(b, "dif_fine_n" if tema == "dif" else tema + "_fine", r, Color(luce, luce, luce) if si else Color(0.42, 0.42, 0.44))
 	var scura := tema in ["dm", "inc", "est"]; var c := Color(0.09, 0.06, 0.02) if scura else Color("fff2dc"); var titolo: String = g._testo_fine()[0] if si else "ATTENDI"; var x := r.size.x / 2; var n: int = g._mosse_rimaste()
-	var sotto := "" if not si else ("SPAZIO · azioni finite" if finito else (("SPAZIO · alla squadra restano %d azioni" if plancia != null else "SPAZIO · %d azioni") if n != 1 else "SPAZIO · resta %d azione") % n)
+	var sotto := "" if not si else ("SPAZIO · azioni finite" if finito else (("SPAZIO · alla squadra restano %d azioni" if tema in ["dm", "inc", "est"] else "SPAZIO · %d azioni") if n != 1 else "SPAZIO · resta %d azione") % n)
 	var y: float = {zombie = 45, dm = 46, inc = 53, dif = 41, est = 45}[tema]; T.centro(b, t.titoli, titolo, Vector2(x, y), T.adatta(t.titoli, titolo, {zombie = 31, dm = 46, inc = 40, dif = 28, est = 38}[tema], r.size.x - 24), Color(c, 1.0 if si else 0.7))
 	T.centro(b, T.TESTO, sotto, Vector2(x, {zombie = 65, dm = 69, inc = 73, dif = 62, est = 67}[tema]), 17, c)
 
@@ -399,26 +378,6 @@ func _alto_est() -> void: uscite.alto()
 func _alto_dif() -> void: if giorno != null: giorno.alto()
 
 
-# --- le armi
-
-func _armi() -> void:
-	if plancia != null: plancia.armi(); return
-	var u: UnitaCarte = g._scelto(); var b: Button = g.cambio
-	if u == null or g._mu() == null: return
-	var ora: Dictionary = g._vedi(u); var sue: Array[Dictionary] = ora.sue; var si := not b.disabled; var sopra: int = g._sotto_il_mouse(sue); var puo: Array = g._mu().prendibili(u) if si else []; var dopo: String = g._mu().prossima(u) if si else ""; T.piastra(b, tema + "_piastra", Rect2(Vector2.ZERO, b.size))
-	for i in sue.size():
-		var a := sue[i]; var r: Rect2 = g._posto_arma(i, sue.size()); var viva: bool = i == 0 or a.q in puo; var luce := 1.0 if i == 0 or viva and i == sopra else (0.72 if viva else 0.45); var stretto := r.size.x < 190; var lf := 84.0 if stretto else 112.0
-		if i == 0 or viva and i == sopra: b.draw_rect(r.grow_individual(-1, -1, -1, -5), Color(t.accento, 0.14 if i == 0 else 0.2))
-		if i == 0 and tema in ["dm", "est"]: b.draw_rect(Rect2(0, 0, 4, r.size.y), t.accento)
-		FotoArma.disegna(b, a.quale, Vector2(r.position.x + 12 + lf / 2, 32), Vector2(lf, 40), 0.0, Color(1.25, 1.25, 1.25) * Color(luce, luce, luce)); var x := r.position.x + lf + 22; var nome: String = a.voce.nome; var spazio := r.end.x - x - 18
-		T.scrivi(b, t.nomi, nome, Vector2(x, 31), T.adatta(t.nomi, nome, 23, spazio), Color(t.testo, 1.0 if i == 0 else 0.35 + luce * 0.5))
-		if i == 0 and ora.speciale > 0: T.scrivi(b, T.FORTE, "SPECIALE x%d" % ora.speciale, Vector2(x, 50), 15, t.colpi)
-		elif a.corta: ColpiVista.infinito(b, Vector2(x + 10, 45), 1.0, Color(t.colpi, luce))
-		else: T.colpi(b, Vector2(x, 45), ora.colpi, Munizioni.FUCILE, 16, Color(t.colpi, luce))
-		if a.q == dopo and i > 0: T.destra(b, T.FORTE, "N", Vector2(r.end.x - 8, 17), 15, t.accento)
-	if tema == "est" and sue.size() == 1: T.scrivi(b, T.FORTE, "secondo posto", Vector2(300, 31), 20, Color(t.testo, 0.55)); T.scrivi(b, T.TESTO, "vuoto", Vector2(300, 50), 16, Color(t.testo, 0.45))
-
-
 # --- solo zombie e Difendi o Muori
 
 func _vesti_morti() -> void:
@@ -427,44 +386,9 @@ func _vesti_morti() -> void:
 	rimedi.gui_input.connect(func(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: g.zaino.chiudi())
 	g.rastrelliera.vesti = func(_su: Control) -> void: pass; g.barra_mana.vesti = _mana; g.potere_btn.vesti = _potere; g.orde.vesti = _ordine
 	for c: Control in [g.rastrelliera, g.barra_mana, g.potere_btn, g.tasca]: c.custom_minimum_size = Vector2.ZERO
-	for i in 4: _ridisegna(g.rastrelliera.posti[i], _posto_arma.bind(i))
+	for i in 4: _ridisegna(g.rastrelliera.posti[i], func() -> void: plancia.posto_morti(i))
 	for i in 3: _ridisegna(g.tasca.posti[i], _posto_tasca.bind(i))
 	for i in g.scarta_btn.size(): _ridisegna(g.scarta_btn[i], _scarta.bind(g.scarta_btn[i]))
-
-
-const ORDINE := [1, 0, 2, 3]            # prima l'arma trovata, poi la pistola, il secondo posto e la lama
-
-
-func _rastrelliera() -> void:
-	var u: UnitaCarte = g._scelto()
-	if u == null or not g._bo().armi.has(u.id): return
-	var mano_: int = g._bo().posto_in_mano(u) + 1; var x := 0.0
-	for i: int in ORDINE: var l := 153.0 if i == mano_ else 91.0; _posa(g.rastrelliera.posti[i], Rect2(x, 0, l, 66)); x += l + 7
-
-
-## i: 0 la pistola, 1 e 2 le armi trovate, 3 la lama.
-func _posto_arma(i: int) -> void:
-	var u: UnitaCarte = g._scelto(); var b: BattagliaBottino = g._bo(); var c: Button = g.rastrelliera.posti[i]; var r := Rect2(Vector2.ZERO, c.size)
-	if u == null or b == null or not b.armi.has(u.id): return
-	var a := accento(); var lampo: float = g.rastrelliera._lampi.get(i, 0.0); var sue: Array = b.armi[u.id]
-	if i == ArmiZombie.FERRO:
-		var l: Dictionary = b.lame[u.id]; var q: int = l.get("quale", -1); T.piastra(c, tema + "_piastra", r)
-		if q < 0: T.icona(c, "coltello", Vector2(51, 25), 32, t.testo)
-		else: c.draw_set_transform(Vector2(47, 24), -0.35, Vector2(0.72, 0.72)); ArmiZombie._sagoma(c, q, Vector2.ZERO); c.draw_set_transform(Vector2.ZERO)
-		var s := _lama(); T.scrivi(c, t.nomi, s, Vector2(8, 59), T.adatta(t.nomi, s, 15, 60), t.testo); T.scrivi(c, T.FORTE, "K", Vector2(8, 18), 15, a)
-		if l.get("dura", 0) > 0: T.destra(c, T.FORTE, "x%d" % l.dura, Vector2(r.size.x - 7, 59), 15, t.colpi)
-	elif i > sue.size(): c.draw_rect(r, Color(t.fondo, 0.45)); c.draw_rect(r.grow(-0.5), Color(1, 1, 1, 0.16), false, 1.0); T.centro(c, T.TESTO, "vuoto", r.size / 2 + Vector2(0, 6), 17, Color(t.testo, 0.45))
-	else:
-		var nome: String = b.pistole[u.id] if i == 0 else Arsenale.nome_roster(sue[i - 1].quale); var colpi: int = -1 if i == 0 else sue[i - 1].colpi; var in_mano: bool = b.posto_in_mano(u) == i - 1; var puo: bool = i - 1 in b.impugnabili(u); var luce := 1.0 if in_mano or puo else 0.55; T.piastra(c, tema + "_piastra", r)
-		if in_mano: c.draw_rect(r, Color(a, 0.10)); c.draw_rect(r.grow(1), a, false, 2.0)
-		elif puo and c.is_hovered(): c.draw_rect(r, Color(a, 0.16))
-		FotoArma.disegna(c, nome, Vector2(r.size.x * (0.62 if in_mano else 0.5), 21 if in_mano else 20), Vector2(96 if in_mano else 62, 34 if in_mano else 26), 0.0, Color(1.25, 1.25, 1.25) * Color(luce, luce, luce)); var voce: String = Armeria.ARMI[nome].nome; T.scrivi(c, t.nomi, voce, Vector2(8, 59), T.adatta(t.nomi, voce, 16, 70 if in_mano else 52), Color(t.testo, luce))
-		if colpi < 0: ColpiVista.infinito(c, Vector2(r.size.x - 19, 53), 0.9, Color(t.colpi, luce))
-		elif colpi == 0: T.destra(c, T.FORTE, "0", Vector2(r.size.x - 8, 59), 16, t.poca)
-		elif in_mano: var posti := maxi(Munizioni.in_zombie(u.role), colpi); T.colpi(c, Vector2(r.size.x - 9 - minf(posti, 8) * 11.7 if colpi <= 8 else r.size.x - 46, 52), colpi, posti, 15, t.colpi)
-		else: T.icona(c, "colpo", Vector2(r.size.x - 24, 53), 14, Color(t.colpi, luce)); T.destra(c, T.FORTE, str(colpi), Vector2(r.size.x - 7, 59), 15, Color(t.colpi, luce))
-		if not in_mano and puo and i - 1 == b.quella_giusta(u): T.scrivi(c, T.FORTE, "N", Vector2(8, 18), 15, a)
-	if lampo > 0: c.draw_rect(r, Color(1, 0.9, 0.6, 0.55 * lampo))
 
 
 ## 0 il giubbotto, 1 e 2 i gadget.

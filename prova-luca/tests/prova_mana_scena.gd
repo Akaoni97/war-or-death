@@ -27,8 +27,8 @@ func campo(ruolo: int, altri := LONTANI) -> void:
 ## Il posto scelto da Luca: BENDA, SUPER MOSSA, FINE TURNO, e il mana steso sopra. Con la mano piena non si tocca niente.
 func _posti() -> void:
 	b.units[0].mano = [Carte.Id.SCATTO, Carte.Id.FUMOGENO, Carte.Id.GRANATA] as Array[int]; b.mana = 5; g._refresh(); await process_frame; await process_frame; var r := func(c: Control) -> Rect2: return c.get_global_rect()
-	var benda: Rect2 = r.call(g.tasti[2]); var mossa: Rect2 = r.call(g.potere_btn); var fine: Rect2 = r.call(g.end_btn); var barra: Rect2 = r.call(g.barra_mana)
-	ok("in fila: benda, super mossa, fine turno", benda.end.x < mossa.position.x and mossa.position.x - benda.end.x < 12 and mossa.end.x < fine.position.x and fine.position.x - mossa.end.x < 12)
+	var benda: Rect2 = r.call(g.tasti[2]); var mossa: Rect2 = r.call(g.potere_btn); var fine: Rect2 = r.call(g.end_btn); var barra: Rect2 = r.call(g.barra_mana); var plancia: Rect2 = r.call(g.vestito.plancia.fondo)
+	ok("in fila: benda, super mossa, fine turno", plancia.encloses(benda) and plancia.end.x - benda.end.x < 12 and plancia.end.x < mossa.position.x and mossa.position.x - plancia.end.x < 12 and mossa.end.x < fine.position.x and fine.position.x - mossa.end.x < 12)
 	ok("il mana sta sopra a tutti e due", barra.position.x <= mossa.position.x and barra.end.x >= fine.end.x - 1 and barra.end.y < mossa.position.y and mossa.position.y - barra.end.y < 12)
 	var pezzi: Array = [g.potere_btn, g.barra_mana, g.end_btn, g.fruga_btn, g.reagisci, g.taglio] + g.tasti + g.mano + g.scarta_btn + g.cards; var urti := []
 	for i in pezzi.size(): for j in i: if pezzi[i].is_visible_in_tree() and pezzi[j].is_visible_in_tree() and r.call(pezzi[i]).grow(-1).intersects(r.call(pezzi[j]).grow(-1)): urti.append([pezzi[i], pezzi[j]])

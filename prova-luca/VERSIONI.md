@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.146 - 27/12/2026 - La plancia in tutte le modalità
+- Armi, azioni e mossa in un pannello solo anche in Zombie, Incursione, Difendi o Muori ed Estrazione. Ognuna il suo: lamiera arrugginita, cemento, quadro elettrico, uffici.
+- In Zombie e di notte nella casa: danno, mira e gittata dell'arma in mano, i colpi delle altre, la lama, le tasche e le cure.
+- Un tasto spento dice perché: senza bende, nessuno accanto, tiro usato.
+- Sulla mappa la strada, il costo e se poi puoi ancora sparare.
+
 ## v0.145 - 27/12/2026 - DeathMatch: armi, azioni e mossa in una plancia sola
 - In alto quante azioni restano, se il tiro è pronto e di quante caselle ci si muove. L'arma in mano mostra danno, mira e gittata; accanto le altre, col cambio gratis (N).
 - I tasti sono divisi: quelli al posto del tiro e quelli che lo lasciano. Se uno è spento, dice perché.

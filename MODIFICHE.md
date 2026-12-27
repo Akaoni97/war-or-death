@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 14:49 - La plancia nelle altre modalita (v0.146)
+- **Chi**: Nicholas + Claude ("porta la plancia nelle altre modalità ma con texture e palette a tema")
+- **Cosa**: armi, azioni e mossa in un pannello solo anche in Zombie, Incursione, Difendi o Muori (di notte) ed Estrazione, ognuno col suo materiale: lamiera, cemento con le strisce, quadro elettrico (niente legno, rosso di notte), uffici. In Zombie e Difendi ci stanno anche i quattro posti delle armi, la lama, le tasche e le cure. Le regole non cambiano: cambiare arma li costa sempre un'azione, e ora si vede dal segno accanto a N.
+- **File**: `interfaccia/hud/{plancia_hud,vestito_hud}.gd`, `interfaccia/hud/pezzi/*_plancia.png`, `HUD.md`, `interfaccia/lingua_en.gd`, `partita/{partita_carte,partita_munizioni}.gd`, prove `prova_hud`, `prova_mana_scena`, `prova_ondate_scena` (cercavano le scritte nel posto vecchio)
+- **Provato**: tutte le prove, piu quelle online; foto di ogni modalita, in due, in inglese e a 1280x720. Non provati: una partita intera a mano, i fotogrammi sul PC di Nicholas, l'online fra due case.
+
 ### 2026-12-27 13:35 - HUD del DeathMatch: la plancia (v0.145)
 - Chi: Claude, per Nicholas (scelta A su tre disegni; a Luca non convincevano armi, azioni e mossa)
 - Cosa: un pannello solo con azioni, tiro e mossa in alto, l'arma in mano coi numeri, le altre col cambio gratis, i tasti divisi fra "al posto del tiro" e "il tiro ti resta", il motivo su quelli spenti. Sulla mappa la strada con costo, tiro e rumore. In tutte le modalita FINE TURNO dice "azioni" e non piu "mosse". Regole, tasti e carte uguali; le altre modalita tengono il loro HUD.

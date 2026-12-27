@@ -30,7 +30,7 @@ func _run() -> void:
 	g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))
 	seed(4); g.start(true); ok("la partita usa le regole delle orde", g.battle is BattagliaOndate and g.cpu is CpuOndate); ok("la prima volta si leggono le regole", g.regole.visible); g._letto(); g.start(true); ok("la seconda no", not g.regole.visible)
 	campo(); Engine.time_scale = 12.0; ok("si comincia in pausa, e la barra lo dice", g._testo_turno()[1] == "l'orda entra a fine turno" and g.orde.fase == b.Fase.PAUSA and not g.pronti_btn.visible)
-	ok("la pistola: sopra la scheda e nella nota", b.carica(b.units[0]) == g.SENZA_FINE); g.hover = Vector2i(-1, -1); g._refresh(); ok("la gittata scritta e quella della pistola", ("gittata %d" % Armeria.ARMI[Ondate.PISTOLA].gittata) in g.info.text)
+	ok("la pistola: sopra la scheda e nella nota", b.carica(b.units[0]) == g.SENZA_FINE); g.hover = Vector2i(-1, -1); g._refresh(); ok("la gittata scritta e quella della pistola", g.vestito.plancia._posto(0)[2] and b.gittata(b.units[0]) == Armeria.ARMI[Ondate.PISTOLA].gittata and not "gittata" in g.info.text)
 	for i in 10: await process_frame
 	# entra la prima orda: turno vero, col computer
 	await g.end_turn(); ok("fine turno: entra l'orda, contata", b.ondata == 1 and g.orde.restano == b.rimasti() and g.orde._titolo == "ORDA 1" and uguali() and g._testo_turno()[1].begins_with("ne rest"))

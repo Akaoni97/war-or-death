@@ -2524,6 +2524,13 @@ const EN := {
 	"Cooperativa, soldato %d di %d": "Co-op, soldier %d of %d",
 	"Incursione, soldato %d di %d": "Raid, soldier %d of %d",
 	# HUD nuovo (interfaccia/hud/)
+	"nessuna ferita": "no wounds",
+	"senza bende": "no bandages",
+	"senza antidoti": "no antidotes",
+	"senza stecche": "no splints",
+	"nessuno accanto": "no one adjacent",
+	"niente da dare": "nothing to give",
+	"GITT.": "RANGE",
 	"SPAZIO · azioni finite": "SPACE · no actions left",
 	"SPAZIO · %d azioni": "SPACE · %d actions",
 	"SPAZIO · resta %d azione": "SPACE · %d action left",
