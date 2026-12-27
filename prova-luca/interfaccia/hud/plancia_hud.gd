@@ -18,6 +18,7 @@ const STILE := {
 	dm = {grigio = Color("9fb0bf"), bordo = 12.0, nome = 25, tasto = 20, numero = 28}, inc = {grigio = Color("cfd2cc"), bordo = 12.0, nome = 25, tasto = 18, numero = 29},
 	zombie = {grigio = Color("d6ccb4"), bordo = 14.0, nome = 17, tasto = 15, numero = 20}, dif = {grigio = Color("bcc6c8"), bordo = 26.0, nome = 17, tasto = 13, numero = 19},
 	est = {grigio = Color("bccabf"), bordo = 14.0, nome = 23, tasto = 17, numero = 26}}
+var cartello := Rect2()   # dove sta il cartellino della casella sotto il puntatore: li le scritte della mappa tacciono
 var v: VestitoHud
 var g: Node3D
 var st: Dictionary
@@ -257,14 +258,14 @@ func strada(p: PackedVector2Array, u: UnitaCarte) -> void:
 	for i in p.size() - 1: su.draw_dashed_line(p[i], p[i + 1], a, 5, 13, true, true)
 	for i in range(1, p.size()): su.draw_circle(p[i], 9.0 if i == p.size() - 1 else 7.0, Color(0.02, 0.03, 0.045, 0.8), true, -1, true); su.draw_circle(p[i], 7.0 if i == p.size() - 1 else 5.0, a, true, -1, true)
 	var vai: int = {dm = 22, inc = 21}.get(v.tema, 17); var s := dopo_la_mossa(u); var come := PassoVista.arrivo(g, g.hover); var fa: bool = come.rumore if not come.is_empty() else u.mosse >= Passo.zitte(u.role); var titolo: String = come.get("titolo", "VAI QUI")
-	var righe := [[s[0], v.t.vita if s[1] else SPENTO]] + come.get("righe", [])
+	var righe: Array = [[s[0], v.t.vita if s[1] else SPENTO]] + come.get("righe", [])
 	if fa: righe.append(["fa rumore: ti sentono", RUMORE])
 	var l := T.largo(v.t.nomi, titolo, vai) + 26 + T.largo(T.FORTE, "1 azione", 17)
 	for r: Array in righe: l = maxf(l, T.largo(T.FORTE, r[0], 16))
-	l += 24; var h := 31.0 + 19 * righe.size(); var q := Rect2(p[-1] + Vector2(-l / 2, 40), Vector2(l, h)); var fondo_mappa := fondo.position.y - 6
+	l += 24; var h: float = 31.0 + 19 * righe.size(); var q := Rect2(p[-1] + Vector2(-l / 2, 40), Vector2(l, h)); var fondo_mappa := fondo.position.y - (6 if PassoVista.fiatone(u).is_empty() else 54)   # sopra la plancia, o sopra il cartellino del fiato
 	if q.end.y > fondo_mappa:   # sotto c'e la plancia: di fianco, dalla parte dove non arriva la strada
 		var a_destra := p.size() < 2 or p[-2].x <= p[-1].x; q.position = Vector2(p[-1].x + 24 if a_destra else p[-1].x - 24 - l, minf(p[-1].y - h / 2, fondo_mappa - h))
-	q.position.x = clampf(q.position.x, 8, su.size.x - l - 8); su.draw_rect(q, Color(v.t.fondo, 0.94)); su.draw_rect(Rect2(q.position, Vector2(4, h)), come.get("tinta", a) if come.get("andatura", 2) != Andatura.Passo_.NORMALE else a); var x := q.position.x + 14; var y := q.position.y
+	q.position.x = clampf(q.position.x, 8, su.size.x - l - 8); cartello = q; su.draw_rect(q, Color(v.t.fondo, 0.94)); su.draw_rect(Rect2(q.position, Vector2(4, h)), come.get("tinta", a) if come.get("andatura", 2) != Andatura.Passo_.NORMALE else a); var x := q.position.x + 14; var y := q.position.y
 	T.scrivi(su, v.t.nomi, titolo, Vector2(x, y + 22), vai, come.tinta if come.get("andatura", 2) != Andatura.Passo_.NORMALE else v.t.testo); x += T.largo(v.t.nomi, titolo, vai) + 9; su.draw_rect(Rect2(x, y + 9, 12, 12), a); T.scrivi(su, T.FORTE, "1 azione", Vector2(x + 17, y + 21), 17, v.t.testo)
 	for i in righe.size(): T.scrivi(su, T.FORTE, righe[i][0], Vector2(q.position.x + 14, y + 42 + 19 * i), 16, righe[i][1])
 

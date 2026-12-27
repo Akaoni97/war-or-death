@@ -11,16 +11,17 @@ func rumori(ev: Array[Dictionary]) -> int: return ev.filter(func(e: Dictionary) 
 func _init() -> void: _run()
 
 
-## Quante mosse fa quel ruolo prima di farsi sentire, nello stesso turno.
+## Quante mosse a passo pieno fa quel ruolo prima di farsi sentire, nello stesso turno.
 func zitte(r: int, squadra := 0) -> int:
 	var tav := TavolaCarte.new(Vector2i(30, 24)); var us: Array[Unit] = []
 	for t in 2: for i in 5: us.append(UnitaCarte.new(t * 5 + i, t, r if t == squadra and i == 0 else Battle.SQUAD[i], Vector2i(4 + i * 2, 4 + t * 4)))
 	var b := BattagliaTattica.new(tav, us, 7, 0, [])
 	if squadra == 1: b.apply({type = "end_turn"})
 	var u: UnitaCarte = b.units[squadra * 5]
+	u.cell = Vector2i(15, 14)
 	for n in 4:
-		u.ap = 2
-		if rumori(b.apply({type = "move", unit = u.id, to = u.cell + (Vector2i(0, -1) if n % 2 == 0 else Vector2i(0, 1))})) > 0: return n
+		u.ap = 2; u.fiato = 0   # il fiato corto ha la sua prova (prova_andatura.gd)
+		if rumori(b.apply({type = "move", unit = u.id, to = u.cell + (Vector2i(0, -1) if n % 2 == 0 else Vector2i(0, 1)) * u.passo()})) > 0: return n
 	return 4
 
 
