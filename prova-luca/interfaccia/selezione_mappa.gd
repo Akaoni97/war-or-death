@@ -15,7 +15,7 @@ const ACCIAIO := Color(0.075, 0.08, 0.085, 0.98)
 const MAPPE := [
 	{"id": "magazzino", "nome": "MAGAZZINO", "misura": "la prima mappa",
 		"desc": "Deposito e uffici: corridoi stretti, scaffali e coperture ovunque. Il contatto arriva subito.",
-		"tattica": "RITMO ALTO  ·  ANGOLI CIECHI  ·  CASSE VICINE"},
+		"tattica": "RITMO ALTO  ·  ANGOLI CIECHI  ·  CASSE AL CENTRO"},
 	{"id": "supermercato", "nome": "SUPERMERCATO", "misura": "grande come il Magazzino",
 		"desc": "Corsie al posto dei muri: tolgono la vista e non si sfondano. Si entra dai due lati, ci si trova al centro.",
 		"tattica": "RITMO ALTO  ·  CORSIE  ·  SCONTRO AL CENTRO"},

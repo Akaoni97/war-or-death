@@ -88,7 +88,7 @@ func ha_piede(u: Unit) -> bool: return ferro(u) == Arsenale.Arma.PIEDE
 func _sfascia(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in fragili(u): return []
 	u.ap -= 1; var s: int = Finestre.Stato.PULITA if ha_piede(u) else Finestre.Stato.SCHEGGE; board.finestre[board._edge(u.cell, to)] = s
-	if soglia > 0: allarme = mini(soglia, allarme + Finestre.ALLARME)
+	if soglia > 0 and conta_rumore(): allarme = mini(soglia, allarme + Finestre.ALLARME)
 	var ev: Array[Dictionary] = [{type = "smash", unit = u.id, from = u.cell, to = to, stato = s, seen_by = [0, 1]}]
 	var nemico := 1 - u.team   # chi non lo vede sa almeno da dove viene il rumore
 	if not _visible[nemico].has(u.id) and living(nemico).any(func(x: Unit) -> bool: return (x.cell - u.cell).length_squared() <= Finestre.SENTE ** 2): rumori[nemico][u.cell] = u.id
@@ -294,7 +294,7 @@ func _spara_torretta(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if p.is_empty(): return []
 	u.ap -= 1; u.has_shot = true; u.mira = false; u.perforante = false; var muto := _muto(u); var hit := _rng.randi_range(1, 100) <= int(p.chance)
 	var ev: Array[Dictionary] = [{type = "turret_shot", unit = u.id, to = to, hit = hit, muto = muto, seen_by = [0, 1]}]
-	if soglia > 0 and not muto: allarme = mini(soglia, allarme + Allarme.SPARO)
+	if soglia > 0 and conta_rumore() and not muto: allarme = mini(soglia, allarme + Allarme.SPARO)
 	_vetri(u.cell, u.id, to, ev)
 	if hit: _via_torretta(to, "colpita", ev)
 	_sparo_sentito(u, ev, muto)

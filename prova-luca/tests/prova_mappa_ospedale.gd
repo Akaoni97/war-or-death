@@ -19,7 +19,7 @@ func _pianta(m: MappaOspedale) -> void:
 	var b := m.board; ok("24x16", b.size == Vector2i(24, 16))
 	ok("sei partenze a testa, a terra, libere, diverse, specchiate", range(2).all(func(t: int) -> bool: return m.partenze[t].size() == 6 and m.partenze[t].all(func(c: Vector2i) -> bool: return m.partenze[t].count(c) == 1 and b.is_walkable(c) and b.quota(c) == MappaOspedale.TERRA and m._specchio(c) in m.partenze[1 - t])))
 	ok("alla partenza nessuno in vista", m.partenze[0].all(func(a: Vector2i) -> bool: return m.partenze[1].all(func(c: Vector2i) -> bool: return not b.has_line_of_sight(a, c))))
-	ok("10 casse di carte vere, raggiungibili dal loro piano, specchiate", m.casse_carte.size() == 10 and m.casse_carte.all(func(c: Vector2i) -> bool: return b.is_crate(c) and m._specchio(c) in m.casse_carte and Board.DIRS.any(func(d: Vector2i) -> bool: return b.is_walkable(c + d) and not b.has_wall(c, c + d))))
+	ok("2 casse di carte vere, una per parte, raggiungibili dal loro piano, specchiate", m.casse_carte.size() == 2 and m.casse_carte.all(func(c: Vector2i) -> bool: return b.is_crate(c) and m._specchio(c) in m.casse_carte and Board.DIRS.any(func(d: Vector2i) -> bool: return b.is_walkable(c + d) and not b.has_wall(c, c + d))))
 	var occupate := {}; var doppie := []
 	for p in m._props(): for c: Vector2i in p[3]: if occupate.has(c): doppie.append(c)
 	else: occupate[c] = true

@@ -45,7 +45,7 @@ func _init() -> void:
 		sel.carte[i].grab_focus(); await create_timer(0.35).timeout
 		var id: String = SelezioneMappa.MAPPE[i].id; var m: Mappa = sel._pronte[id].get_meta("mappa")
 		ok("in 3D " + id, m.is_inside_tree() and m.get_child_count() > 20 and sel._vista.get_children().filter(func(n: Node) -> bool: return n.has_meta("mappa")).size() == 1 and sel._nome.text == SelezioneMappa.MAPPE[i].nome)
-		ok("pianta e numeri " + id, sel.pianta._casse.size() >= 8 and sel.pianta._via[0].size() >= 5 and sel._numeri[0].text == "%d×%d" % [m.dimensione.x, m.dimensione.y] and int(sel._numeri[1].text) == sel.pianta._casse.size() and int(sel._numeri[2].text) > 20)
+		ok("pianta e numeri " + id, sel.pianta._casse.size() == 2 and sel.pianta._via[0].size() >= 5 and sel._numeri[0].text == "%d×%d" % [m.dimensione.x, m.dimensione.y] and int(sel._numeri[1].text) == sel.pianta._casse.size() and int(sel._numeri[2].text) > 20)
 	# col mouse: il primo click mostra, il secondo sceglie
 	var clic := func(c: Control) -> void:
 		for giu in [true, false]:

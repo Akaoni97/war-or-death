@@ -3,7 +3,7 @@ class_name Punti
 ## INFERMERIA, ARMERIA e VESTIARIO sono casse della mappa con dentro sempre quel genere di roba. In piu, sparse: le cassette del PRONTO SOCCORSO e un nascondiglio con una pistola d'oro.
 ## Le regole sono in battaglia_punti.gd, cosa si vede in partita/partita_punti.gd ed effetti/punti_vista.gd. Tutti i numeri sono IN PROVA (SOSPESI.md).
 ##
-## MAPPA NUOVA: una voce in DOVE, pensata insieme al disegno. In proporzione al posto: un ospedale ha piu infermerie, un posto militare piu armerie. Le prime mappe sono generose; quelle aride avranno poche righe, o nessuna.
+## Per rimetterli su una mappa: una voce in DOVE, pensata insieme al disegno. In proporzione al posto: un ospedale ha piu infermerie, un posto militare piu armerie. Le prime mappe sono generose; quelle aride avranno poche righe, o nessuna.
 ## Un posto si scrive una volta sola: l'altro e il suo specchio. Dove la mappa non e specchiata (il Magazzino) si scrivono tutti e due, [uno, l'altro], a distanze simili.
 
 const INFERMERIA := "infermeria"
@@ -32,32 +32,9 @@ const VOCI := {
 	ATTREZZI: {nome = "ATTREZZI", colore = Color(0.45, 0.88, 0.92), dentro = "ferri, stecche, nastro e qualche colpo"},
 	MISTO: {nome = "CASSA", colore = Color(1.0, 0.80, 0.35), dentro = "un po' di tutto, a sorpresa"}}
 
-## casse: il genere di alcune casse della mappa; le altre restano miste. bende: mobili con sopra una cassetta. nascosti: i nascondigli possibili, a ogni partita ne vale uno; con la frase di chi ci fruga, da una parte e dall'altra.
-const DOVE := {
-	"Magazzino": {
-		casse = {INFERMERIA: [[Vector2i(12, 9), Vector2i(12, 12)]], ARMERIA: [[Vector2i(9, 12), Vector2i(14, 3)]], VESTIARIO: [[Vector2i(8, 15), Vector2i(14, 12)]]},
-		bende = [[Vector2i(10, 7), Vector2i(14, 15)]],
-		nascosti = [[Vector2i(11, 5), Vector2i(13, 12), "Sotto il sedile del muletto", "In mezzo a un bancale di sacchi"], [Vector2i(8, 12), Vector2i(13, 3), "Dietro gli scatoloni dello scaffale", "Dietro gli scatoloni dello scaffale"]]},
-	"Supermercato": {
-		casse = {INFERMERIA: [Vector2i(11, 10)], ARMERIA: [Vector2i(9, 1)], VESTIARIO: [Vector2i(8, 15)]},
-		bende = [Vector2i(10, 4)],
-		nascosti = [[Vector2i(5, 0), "Sotto la scrivania del capo", "Sotto un bancale mai ritirato"], [Vector2i(10, 10), "In uno scatolone con scritto FRAGILE", "In fondo alla cassetta delle mele"]]},
-	"Uffici": {
-		casse = {INFERMERIA: [Vector2i(11, 4)], ARMERIA: [Vector2i(8, 0)], VESTIARIO: [Vector2i(8, 15)]},
-		bende = [Vector2i(10, 11)],
-		nascosti = [[Vector2i(6, 1), "Sotto la scrivania del capo", "Sotto la scrivania del vice"], [Vector2i(9, 0), "Nello schedario, alla lettera P", "Nel cassetto della carta della fotocopiatrice"]]},
-	"Favela": {
-		casse = {INFERMERIA: [Vector2i(9, 4)], ARMERIA: [Vector2i(12, 3)], VESTIARIO: [Vector2i(17, 1)]},
-		bende = [Vector2i(7, 3)],
-		nascosti = [[Vector2i(11, 5), "Sotto il sellino della moto", "Sotto il sellino della moto"], [Vector2i(6, 4), "Tra i cuscini del divano", "Nel freezer del frigo rotto"]]},
-	"Trincee": {   # un posto militare: due armerie per parte
-		casse = {INFERMERIA: [Vector2i(12, 1)], ARMERIA: [Vector2i(6, 0), Vector2i(13, 6)], VESTIARIO: [Vector2i(6, 6)]},
-		bende = [Vector2i(5, 13)],
-		nascosti = [[Vector2i(9, 14), "Nel tronco cavo", "Nel tronco cavo"], [Vector2i(12, 12), "Sotto un sasso smosso da poco", "Sotto un sasso smosso da poco"]]},
-	"Ospedale": {   # due infermerie per parte e il doppio delle cassette
-		casse = {INFERMERIA: [Vector2i(5, 0), Vector2i(13, 0)], ARMERIA: [Vector2i(7, 8)], VESTIARIO: [Vector2i(16, 0)]},
-		bende = [Vector2i(8, 11), Vector2i(5, 7)],
-		nascosti = [[Vector2i(8, 0), "Nell'armadietto del primario", "Nell'armadietto del primario"], [Vector2i(10, 11), "Dietro lo sportello del generatore", "Dietro lo sportello del generatore"]]}}
+## nome della mappa -> {casse = {genere: [posti]}, bende = [posti], nascosti = [[posto, frase, frase dall'altra parte]]}.
+## Vuota dal 27/12/2026: Luca vuole molte meno scatole nel DeathMatch, e il bottino adesso e quello di CasseDM. I posti di prima sono nella storia del file (fino alla v0.150). La Sopravvivenza zombie ha i suoi (Bottino).
+static var DOVE := {}
 
 
 ## I punti di quella mappa: casse {casella: genere}, bende [caselle], nascosti [[casella, casella]...], motivi {casella: frase}. Vuoto = mappa senza punti, si gioca come prima.

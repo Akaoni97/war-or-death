@@ -10,9 +10,9 @@ func tasto(k: int) -> void: var e := InputEventKey.new(); e.keycode = k; e.press
 func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
 	for d in Board.DIRS: if b.board.is_walkable(c + d) and b._accanto(c + d, c) and not b._is_occupied(c + d): u.cell = c + d; break
 	u.ap = 2; g.pieces[u.id].cell = u.cell; g.pieces[u.id].position = Mappa.at(u.cell)
-## I dadi delle armi girati finche la prossima cassa ne da una (o no).
+## Le casse normali danno un'arma (o no): nel DeathMatch si decide all'inizio, uguale per tutte e due.
 func dadi(b: BattagliaArmi, esce: bool) -> void:
-	for s in 999: b._dado.seed = s; var v := b._dado.randi_range(1, 100) <= BattagliaArmi.TROVA; b._dado.seed = s; if v == esce: return
+	(b as BattagliaDeathmatch)._tiri = [1 if esce else 100, 100, 0]
 func pronti(c: Vector2i, i: int, quali: Array, esce := true) -> BattagliaArmi:
 	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; var u: UnitaCarte = b.units[i]; (b as BattagliaPunti).punti = {}; (b as BattagliaVetri).ferri = 0; b.trovabili.assign(quali); dadi(b, esce); u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(i); return b
 func addosso(i: int) -> String: return g.pieces[i].addosso.nome if g.pieces[i].addosso != null else ""
@@ -42,7 +42,7 @@ func _run() -> void:
 	g._dice_arma(1); ok("e lo dice", "già cambiato" in g.info.text); u.scambiato = false; u.ap = 0; g._refresh(); await tasto(KEY_N); ok("anche a zero azioni, e resta scelto", u.arma_nome() == "istrice" and g.selected == 1)
 	u.scambiato = false; u.arma = 2; g._refresh(); ok("con l'ARMA SPECIALE in mano no", g.cambio.disabled); u.arma = 0
 	# seconda cassa: chi ne ha due trova carte, e non passano armi
-	var c2 := Vector2i(16, 8); u.scambiato = false; dadi(b, true); vicino(b, u, c2); b._refresh_sight(); g._show_side(true); g._select(1); girate.clear(); g._act({type = "search", unit = 1, to = c2})
+	var c2 := Vector2i(12, 12); u.scambiato = false; dadi(b, true); vicino(b, u, c2); b._refresh_sight(); g._show_side(true); g._select(1); girate.clear(); g._act({type = "search", unit = 1, to = c2})
 	while g.busy:
 		for x in a._carte: if a.attiva and x.visible: girate[x.id] = true
 		await process_frame

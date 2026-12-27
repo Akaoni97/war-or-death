@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 20:00 - DeathMatch: poche casse e alla pari (v0.151)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: nel DeathMatch restano due casse normali in tutta la mappa, alla stessa distanza dalle due squadre e con dentro la stessa cosa. Dal round 4 cade solo la cassa speciale, una alla volta: ricarica la squadra, +2 colpi a ogni fucile, una carta forte. La prossima la chiama la barra dell'allarme. Via rifornimenti a tempo, infermerie, armerie, vestiari, cassette e nascondiglio. Al posto delle casse tolte ci sono scatoloni, sacchi, pallet e simili, che riparano uguale ma si rompono.
+- **File/aree**: nuovi `carte/casse_dm.gd` e `carte/battaglia_deathmatch.gd`; casse in `mappe/mappa*.gd`; `carte/punti.gd` (tabella vuota), `carte/cpu_carte.gd`, `partita/partita_{allarme,operatori,munizioni}.gd`, testi in italiano e inglese; protocollo online 39.
+- **Test**: @@TEST@@
+- **Da provare**: se due casse bastano, se la cassa verde vale la corsa, se il ritmo regge quando finiscono i colpi.
+- **Note/rischi**: numeri scelti da Claude in SOSPESI 62. Non provato online fra due PC veri. Incursione, Estrazione e zombie tengono le loro casse.
+
 ### 2026-12-27 19:20 - Passo vero: andatura, slancio e fiato (v0.150)
 - **Chi**: Luca (con Morpheus) + Claude
 - **PR/commit**: PR #187

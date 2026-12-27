@@ -88,6 +88,10 @@ Prototipo movimento su una mappa DeathMatch e una notte zombie, poi A/B CPU e pa
 #### Grafica
 La grafica resta a Nico. Se un'aggiunta di prova viene tenuta in modo definitivo, Nico ne rivede grafica e aspetto prima che resti.
 
+## 27/12/2026 - per tutti - da Luca (con Claude): nel DeathMatch molte meno casse (v0.151)
+**Per Nicholas:** Luca ha chiesto molto meno bottino e più equo. Cambiano due tue scelte: niente rifornimenti ogni 5 round, e le armi sbloccate stanno solo nelle due casse normali, uguali per le due squadre. Dal round 4 cade una cassa speciale alla volta. Numeri da rivedere giocando: SOSPESI 62.
+**Per le AI:** mappa DeathMatch nuova = una sola coppia in `casse_carte`, una lo specchio dell'altra, verso il centro. `partita_carte.crea` dà `BattagliaDeathmatch`; Incursione, Estrazione e zombie non ci passano. `Punti.DOVE` è vuota: chi rimette un'infermeria in una mappa la scrive li. Protocollo online 39; il 38 resta al passo vero dei nemici.
+
 ## 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
 **Per Nicholas:** le armi non si aprono piu contando le vittorie (la tua scelta della v0.81) ma salendo di livello, in una scala sola con le mosse. Lo ha deciso Luca. Tutte le modalita danno XP. Quello che avevi aperto resta aperto e le tue vittorie sono diventate XP. La Soppressione ora si sblocca, al livello 3. Per provare tutto subito: Sviluppatori, TUTTO SBLOCCATO.
 **Per le AI:** cosa nuova da sbloccare = un nome in `Carriera.SCALA` (`interfaccia/carriera.gd`), poi si chiede `Carriera.aperta("nome")`. Modalita nuova = una riga in `Carriera.MODALITA`, col suo `modo`; se il suo `_finish` non chiama `super`, chiami `_registra(esito)` prima del menu e `_poi_lo_sblocco()` dopo. `BattagliaTattica.sbloccate` ha anche `soppressione`: chi la riscrive a mano deve metterla. Protocollo online 36, il 35 resta al PASSO-VERO.

@@ -20,7 +20,7 @@ func solo(genere: String) -> Vector2i:
 	return Vector2i(-1, -1)
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_punti_imp.cfg"; Mappa.file = "user://prova_punti_mappa.cfg"; Engine.time_scale = 3.0; await process_frame
-	g = load("res://partita/partita.tscn").instantiate(); g.map = MappaUffici.new(); root.add_child(g); await process_frame; seed(3); g.start(false); await fermo()
+	g = load("res://partita/partita.tscn").instantiate(); Punti.DOVE = load("res://tests/punti_finti.gd").UFFICI; g.map = load("res://tests/punti_finti.gd").Pieni.new(); root.add_child(g); await process_frame; seed(3); g.start(false); await fermo()
 	var b: BattagliaPunti = g.battle; var u := b.units[0] as UnitaCarte; var bende := solo(Punti.BENDE); var oro := solo(Punti.NASCOSTO); var arm := solo(Punti.ARMERIA); var inf := solo(Punti.INFERMERIA)
 	ok("la partita gioca coi punti strategici", b is BattagliaPunti and g.punti_vista.cose.size() == b.sparsi.size())
 	ok("anche in cooperativa", load("res://partita/partita_coop.tscn").instantiate() is Node and _sopra("res://partita/partita_coop.gd", "partita_punti.gd"))

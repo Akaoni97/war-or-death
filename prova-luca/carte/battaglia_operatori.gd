@@ -258,6 +258,11 @@ func _ricarica(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	return [{type = "ricarica", unit = u.id, to = to, chi = chi, seen_by = [0, 1]}]
 
 
+## Al computer: vale la pena andarci?
+func vale_ricarica(t: int) -> bool: return not ricariche(t).is_empty()
+func _ora_della_cassa() -> bool: return current_team == _first_team and speciale == NESSUNA and round_number >= speciale_round
+
+
 ## In un punto alla pari per le due squadre.
 func _posa_speciale() -> Array[Dictionary]:
 	var serve := [Unit.Role.GRENADIER, Unit.Role.HANDLER, Unit.Role.MEDIC, Unit.Role.SCOUT]
@@ -288,5 +293,5 @@ func _end_turn() -> Array[Dictionary]:
 	if is_over: return ev
 	ev.append_array(super())
 	for u: UnitaCarte in living(current_team): if u.nascosto and not is_over: _riappare(u, "turno", ev)
-	if not is_over and current_team == _first_team and speciale == NESSUNA and round_number >= speciale_round: ev.append_array(_posa_speciale())
+	if not is_over and _ora_della_cassa(): ev.append_array(_posa_speciale())
 	return ev

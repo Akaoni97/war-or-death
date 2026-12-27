@@ -77,9 +77,21 @@ Vale per gli operatori in tutte le modalità, computer compreso. I conti stanno 
 - **Negli zombie**: gamba ferita, non si corre; busto ferito o febbre, la fatica conta doppio.
 - La mira del passo resta fino alla mossa dopo o al turno dopo. I morti e il cane non hanno andatura.
 
-## Punti strategici (v0.89, in prova)
+## Bottino del DeathMatch (v0.151, in prova)
 
-Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa ha i suoi, in proporzione al luogo.
+Richiesta di Luca (27/12/2026): molte meno scatole, in punti strategici ed equivalenti per le due squadre. Vale solo per il DeathMatch (da soli, in due, online). Numeri in `carte/casse_dm.gd`, regole in `carte/battaglia_deathmatch.gd`.
+
+- **Due casse normali** in tutta la mappa, una per parte, verso il centro: ogni squadra ha la sua agli stessi passi dalla partenza. Danno la **stessa cosa** a chi le apre: una carta, oppure un'arma (una volta su tre) o un ferro, più 2 colpi e la roba del mestiere.
+- **Dal round 4 cade la CASSA SPECIALE**, con la luce verde, una alla volta. Ricarica tutta la squadra come prima, dà **+2 colpi a ogni fucile** e **una carta forte** a chi la apre (Piastra, Giubbotto, Perforante, Granata, Mira fine o Kit chirurgico); a mano piena va al compagno più vicino che ha posto.
+- **La prossima la chiama il rumore**: dopo che è stata aperta, quando la barra dell'allarme è piena ne arriva un'altra, almeno 3 round dopo. Finché ce n'è una in campo la barra non conta. Chi gioca zitto non ne vede altre.
+- **Arma speciale**: una sola, round 3, al centro.
+- Cassa e arma speciale cadono alla stessa distanza dalle due partenze (1 passo di differenza al massimo, 2 nelle Trincee), mai a meno di 3 caselle da un soldato, e **all'inizio del turno di chi va secondo**: cadendo in quello di chi comincia, l'arma la prendeva quasi sempre lui (71 volte su 100).
+- Non ci sono più: rifornimenti ogni 5 round, casse dell'allarme, infermeria, armeria, vestiario, cassette e nascondiglio. Gli zaini di chi cade restano.
+- Computer contro computer, 352 partite: chi comincia vince il 49% (prima 46%), il blu il 52%, 10 round a partita, metà dei colpi con la pistola (prima il 54%). Per mappa ballano di più: chi comincia vince il 70% nelle Trincee e il 26% in Ospedale, su 45 partite l'una (prima 60% e 33%).
+
+## Punti strategici (v0.89; dalla v0.151 non più nel DeathMatch)
+
+Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa poteva avere i suoi, in proporzione al luogo. Dalla v0.151 valgono nella Sopravvivenza zombie; nel DeathMatch la regola c'è ancora ma nessuna mappa la usa (`Punti.DOVE` vuota).
 
 | Punto | Cosa dà | Colore |
 |---|---|---|
@@ -173,7 +185,7 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Una mano per operatore:** 1 carta a testa all'inizio, massimo 3. Le usa solo lui. A turno non si pesca. Chi cade le lascia nello zaino.
 - **Casse armi** (v0.85, scelta di Nicholas): contenitori di metallo già sulla mappa, segnati in giallo. Un operatore accanto spende 1 azione e trova 1 carta, a volte un'arma (più sotto, «Armi nelle casse»). La carta va a chi apre. Le **casse di legno** non si aprono: sono solo riparo, e si rompono. Ogni cassa vale una volta sola e poi resta vuota. L'avversario scopre che è vuota solo quando la vede.
 - **Cassone del camion** (Magazzino, riga Q, 12-16): si attraversa da una testa all'altra. Le sponde fermano vista e colpi come un muro; dalle teste chi è dentro si vede e non ha riparo. Non si rompe.
-- **Rifornimenti:** ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
+- **Rifornimenti** (fino alla v0.150, adesso c'è la cassa speciale): ogni 5 round (inizio dei round 6, 11, 16...) arrivano 2 casse nuove, annunciate a tutti. Contengono solo equipaggiamento forte: piastra, giubbotto, perforante o granata. Cadono a distanza simile dalle due partenze e non chiudono mai un passaggio. Restano sulla mappa come riparo.
 - **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
 - Mazzo di squadra di 30 carte, 2 copie per tipo (26 fino alla v0.91). Quando finisce si rimescolano le usate.
 - L'avversario vede quante carte ha la tua squadra, non quali.
@@ -184,7 +196,7 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Cane robot**: il Cinofilo lo mette a terra accanto con 1 azione. Vita 4. Non si comanda: a fine turno della sua squadra fa 5 caselle verso l'ultimo nemico a cui il Cinofilo ha sparato, se lo si vede ancora, altrimenti verso il più vicino in vista, e morde (75%, 2 danni). Senza nemici segue il Cinofilo. Fa scattare le trappole, non sanguina, non si cura con dardi e kit. Distrutto, ne arriva un altro dopo 3 round. Se resta in piedi solo lui la squadra ha perso.
 - **Lanciagranate**: 1 azione al posto del tiro, gittata 7 in linea libera, anche dove non si vede nessuno. Un colpo per tipo all'inizio, al massimo 5 in tutto (v0.129). Esplosivo come la granata; incendiario come la molotov; stordente, 3x3: chi è dentro ha 1 azione in meno e perde guardia e reazione. Colpiscono anche i compagni.
 - **Carta COLPO SPECIALE**: gratis, un colpo a caso al Granatiere ovunque sia. Quattro nel mazzo, solo se la squadra ha il Granatiere.
-- **Cassa speciale**: dal round 3, una sola, in un punto alla pari per le due squadre; la successiva 5 round dopo che qualcuno l'ha aperta. Con 1 azione ricarica tutta la squadra: un colpo per tipo al Granatiere finché ci stanno, 2 dardi al Medico, una C4 al Guastatore, la telecamera persa all'Esploratore, il cane al Cinofilo (vita piena, o subito uno nuovo).
+- **Cassa speciale**: quando e dove cade sta in «Bottino del DeathMatch». Con 1 azione ricarica tutta la squadra: un colpo per tipo al Granatiere finché ci stanno, 2 dardi al Medico, una C4 al Guastatore, la telecamera persa all'Esploratore, il cane al Cinofilo (vita piena, o subito uno nuovo).
 - Nella Sopravvivenza zombie il cane e il lanciagranate non ci sono ancora.
 
 **Ombra e Comandante** (v0.80, in prova, numeri scelti da Claude: `carte/ombra.gd`, `carte/comando.gd`)
@@ -443,7 +455,7 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 
 - **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
 - **Mappe pareggiate:** Supermercato e Ospedale (v0.87, scelta di Nicholas), il primo turno è corto: una sola azione a soldato per tutte e due le squadre, e chi comincia ha una carta in più a testa. Si legge prima di scegliere chi comincia e all'inizio del turno. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato. Le altre niente. Numeri in `carte/inizio.gd`.
-- **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Piena, a fine turno arrivano due casse di rifornimento viste da tutti e riparte da zero. Quelle ogni 5 round restano. Numeri in `carte/allarme.gd`.
+- **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Dalla v0.151 piena chiama la prossima cassa speciale, e conta solo quando in campo non ce n'è una (prima portava due rifornimenti). Numeri in `carte/allarme.gd`.
 - **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
   - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
   - RIPARO: se gli sparano allo scoperto, prima del colpo si butta nella casella accanto dove il colpo fa meno danno. Se non ce n'è una, resta pronto. Numeri in `carte/reazione.gd`.
@@ -579,6 +591,7 @@ v0.49, computer contro computer con le stesse squadre a parti invertite, 100-120
 - `carte/armeria.gd`: il roster, **tutti i numeri delle armi** e chi le porta; `interfaccia/scelta_arma.gd` la schermata ARMERIA, `operatori/arma.gd` l'arma in mano, `operatori/ricarica.gd` i gesti di ricarica. Modelli in `strumenti/armi.py`, immagini in `strumenti/icone_armi.gd`, suoni in `strumenti/suoni_armi.py`
 - `carte/battaglia_armi.gd`: le armi nelle casse, quante volte escono e il cambio arma; `carte/cpu_armi.gd` il computer, `partita/partita_armi.gd` scena, targa e tasto N, `operatori/arma_addosso.gd` l'arma sulla schiena o nella fondina, `effetti/apertura_cassa.gd` e `effetti/cassa_armi.gd` la cassa che si apre
 - `carte/traiettoria.gd`, `carte/urto.gd`, `carte/materiali.gd`: **i numeri della fisica**; `carte/battaglia_fisica.gd` le regole, `carte/cpu_fisica.gd` il computer, `partita/partita_fisica.gd` scena e anteprime, `effetti/traiettoria_vista.gd` la scia
+- `carte/casse_dm.gd`: i numeri del bottino del DeathMatch; `carte/battaglia_deathmatch.gd` le regole. Le due casse normali di ogni mappa stanno in `casse_carte` (Magazzino: `Carte.CASSE`)
 - `carte/unita_carte.gd`: vita e scudo
 - `carte/battaglia_carte.gd`: regole
 - `carte/battaglia_tattica.gd`: trappole, guardia, barili, barricate, rumore, sangue, zaini, fuoco, arma speciale, fuoco incrociato, soppressione

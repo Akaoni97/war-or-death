@@ -369,8 +369,11 @@ func _onda_rumore() -> void:
 
 func _allarme() -> void:
 	if not _pronta(): return
+	var attesa: String = "" if _morti() else g._attesa()   # DeathMatch: a che punto e la cassa speciale
+	if attesa != "":
+		g.barra.draw_rect(Rect2(Vector2.ZERO, g.barra.size), t.fondo); T.icona(g.barra, "cassa", Vector2(20, 15), 16, OperatoriVista.LUCE); T.scrivi(g.barra, T.TESTO, attesa, Vector2(35, 21), 16, OperatoriVista.LUCE if g.battle.speciale != BattagliaTattica.NESSUNA else Color("c4d0da")); return
 	var su: Control = g.barra; var tot: int = g._b().soglia if _morti() else Allarme.SOGLIA; var q := clampf(float(g._rumore) / maxi(1, tot), 0, 1); var piena := q >= 1.0; var c: Color = (t.vita as Color).lerp(t.accento, minf(q * 2, 1)).lerp(t.poca, maxf(q * 2 - 1, 0)); if piena: c.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.008)
-	su.draw_rect(Rect2(Vector2.ZERO, su.size), t.fondo); T.icona(su, "rumore", Vector2(20, 15), 16, Color("c4d0da")); T.scrivi(su, T.TESTO, ("ORDA IN ARRIVO" if _morti() else "CASSE IN ARRIVO") if piena else ("RUMORE" if _morti() else "ALLARME"), Vector2(35, 21), 16, c if piena else Color("c4d0da"))
+	su.draw_rect(Rect2(Vector2.ZERO, su.size), t.fondo); T.icona(su, "rumore", Vector2(20, 15), 16, Color("c4d0da")); T.scrivi(su, T.TESTO, ("ORDA IN ARRIVO" if _morti() else ("CASSA IN ARRIVO" if g.battle is BattagliaDeathmatch else "CASSE IN ARRIVO")) if piena else ("RUMORE" if _morti() else "ALLARME"), Vector2(35, 21), 16, c if piena else Color("c4d0da"))
 	if not piena: su.draw_rect(Rect2(92, 11, 120, 8), Color(0, 0, 0, 0.6)); su.draw_rect(Rect2(92, 11, 120 * q, 8), c)
 
 
