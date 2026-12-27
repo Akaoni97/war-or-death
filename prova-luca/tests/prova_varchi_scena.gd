@@ -53,6 +53,10 @@ func _run() -> void:
 	var pezzo: Vector3i = g.effetti.danni.muratura.chiave(parete.get_center()); ok("il muro si era scheggiato", g.effetti.danni.muratura.attivi.has(pezzo))
 	await tasto(KEY_Y); ok("Y la fa saltare da lontano", b.c4_poste.is_empty() and u.ap == 0 and not b.board.has_wall(l[0], l[1]))
 	ok("e il varco si vede", g.varchi.aperti.size() == 1)
+	var va := VarchiVista.volume(l[0], l[1]); var lungo: Vector3 = VarchiVista._posto(l[0], l[1]).basis.x; var mur = g.effetti.danni.muratura; var fatti: Array = mur.fianchi(va, lungo)
+	for i in 60: await process_frame
+	ok("i muri accanto finiscono strappati %s" % [fatti], not fatti.is_empty() and fatti.all(func(k: float) -> bool: var q: Vector3i = mur.chiave(parete.get_center() + lungo * k); return mur.tolti.has(q) or mur.attivi[q].mesh != null))
+	ok("e li non resta il moncone dritto", g.varchi._pezzi.all(func(n: MeshInstance3D) -> bool: return n.mesh.get_surface_count() == 0 or fatti.all(func(k: float) -> bool: return not (n.global_transform * n.mesh.get_aabb()).has_point(parete.get_center() + lungo * k * 0.49))))
 	ok("e il pezzo scheggiato non resta in aria", not g.effetti.danni.muratura.attivi[pezzo].visible and parete not in g.effetti.danni._muri)
 	for i in 10: ok("vita al passo", g.pieces[i].hp == un(i).hp) if g.pieces[i].hp != un(i).hp else null
 	# l'ascia sul legno, in mano al primo

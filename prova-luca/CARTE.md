@@ -59,7 +59,7 @@ Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata,
 - Le immagini vere ci sono dalla v0.137 (`strumenti/carte_arte2.py`, stesse luci e materiali di `carte_arte.py`), anche per il Colpo speciale.
 - File: `carte/battaglia_potenziata.gd` (regole), `carte/potenziamenti.gd` (il computer), `carte/bottino.gd` (cosa c'è dove), `carte/icone_bottino.gd` e `carte/punti.gd` (simboli). Mappa zombie con un posto nuovo: una voce in `Bottino.GENERI`.
 
-## Passo vero (v0.148, idea di Luca e Morpheus, in prova)
+## Passo vero (v0.149, idea di Luca e Morpheus, in prova)
 
 Vale per gli operatori in tutte le modalità, computer compreso. I conti stanno in `carte/andatura.gd`, i segni in `interfaccia/passo_vista.gd`. L'andatura si sceglie cliccando la casella, senza tasti in più.
 

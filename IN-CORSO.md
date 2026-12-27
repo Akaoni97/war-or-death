@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (per Nicholas) | **Pacchetti BE-028 ... BE-031 di Codex**: varchi e mattoni, ricadute, porte e lampade dopo gli scoppi. `effetti/{muratura,danni,porte_vista,ricadute}.gd`, `effetti/{fratture,ricadute}.gdshader`, prove nuove | `claude/confident-lamport-dcprd3` | in corso | dal 27/12 |
 | Claude (per Luca) | **PASSO-VERO**: andatura, slancio e fiato. `carte/andatura.gd` (nuovo), `regole/battle.gd`, `carte/` (`unita_carte`, `battaglia_carte`, `battaglia_tattica`, `battaglia_potenziata`, `battaglia_zombie`, `passo`, i `cpu*.gd`), `cpu.gd`, `partita/partita.gd`, `partita_carte.gd`, `partita_tattica.gd`, `interfaccia/hud/plancia_hud.gd`, `interfaccia/percento_tiro.gd`, `mappe/caselle.gdshaderinc`, `online/rete.gd` (protocollo 37), `strumenti/*_finte.gd` | `claude/charming-dirac-g4dx0m` | in lavorazione | Nota PASSO-VERO in `AVVISI.md` |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 

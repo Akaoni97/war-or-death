@@ -68,11 +68,12 @@ func _init() -> void:
 	var retro := false
 	var limiti := true
 	var quota_centrale := -INF
+	# dal BE-029 la cima rotta ha un gradino di mattoni che sporge di poco piu di un centimetro
 	for p in vertici:
 		if p.z > 0.0 and p.z < 0.03: fronte = true
 		if p.z < 0.0 and p.z > -0.03: retro = true
 		if absf(p.x)<0.001: quota_centrale = maxf(quota_centrale,p.y)
-		if not p.is_finite() or absf(p.z)>0.0601 or absf(p.x)>0.561 or absf(p.y)>0.461: limiti=false
+		if not p.is_finite() or absf(p.z)>0.0601 or absf(p.x)>0.561 or absf(p.y)>0.475: limiti=false
 	# dal BE-017 due scoppi abbassano il bordo fino a 0.41 (muratura.gd): piu in giu si aprirebbe un varco
 	verifica(fronte and retro and limiti and quota_centrale > 0.04 and quota_centrale < 0.43 and nuovo!=primo, "due facce scavate e sagoma contenuta")
 	verifica(m.colpo({pos=Vector3(1.06,1.45,3.5),normale=Vector3.RIGHT,limiti=AABB(Vector3(0.94,1,3),Vector3(0.12,0.92,1))},true), "muro ortogonale in quota")

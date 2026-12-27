@@ -2,8 +2,8 @@ extends RefCounted
 ## Sostituzione locale dei soli pannelli pieni standard. Le feritoie e le mappe
 ## con geometrie proprie mantengono le fratture superficiali.
 const MAX_PANNELLI := 24
-const X := 24
-const Y := 20
+const X := 32
+const Y := 28
 var catalogo := {}
 var danni := {}
 var attivi := {}
@@ -60,9 +60,23 @@ func pulisci() -> void:
 ## Il tratto non c'e piu (un varco): il pezzo scheggiato sparisce, fino a partita nuova.
 func togli(centro: Vector3) -> void:
 	var k := chiave(centro)
+	if tolti.has(k): return
 	tolti[k] = true
+	if catalogo.has(k):
+		_fianco(k,-1)
+		_fianco(k,1)
 	attesa.erase(k)
 	if attivi.has(k): attivi[k].visible = false
+
+## Da che parte del varco (+1, -1 lungo `asse`) il muro accanto finisce rotto: li VarchiVista non mette il suo bordo.
+func fianchi(v: AABB, asse: Vector3) -> Array:
+	var out := []
+	for k in tolti:
+		if not catalogo.has(k) or not v.has_point(catalogo[k].base.origin): continue
+		for lato: float in [-1.0, 1.0]:
+			var q := chiave(catalogo[k].base.origin + asse * lato)
+			if tolti.has(q) or attivi.has(q) and int(danni[q].get("taglio", 0)) != 0: out.append(lato)   # due varchi in fila: in mezzo non resta un pilastrino
+	return out
 
 func colpo(r: Dictionary, scoppio: bool) -> bool:
 	if not r.has("limiti") or absf(r.normale.y) > 0.1: return false
@@ -132,9 +146,9 @@ func pubblica() -> void:
 	if lavoro < 0 and not attesa.is_empty():
 		var k: Vector3i = attesa.keys()[0]
 		attesa.erase(k)
-		var q := {k=k, centri=danni[k].centri.duplicate(true), pezzi=[]}
+		var q := {k=k,taglio=int(danni[k].get("taglio",0)), centri=danni[k].centri.duplicate(true), pezzi=[]}
 		in_corso = q
-		lavoro = WorkerThreadPool.add_task(func() -> void: q.pezzi = _calcola(q.centri, q.k), true)
+		lavoro = WorkerThreadPool.add_task(func() -> void: q.pezzi = _calcola(q.centri, q.k, q.taglio), true)
 	if lavoro >= 0 and padre.is_inside_tree():
 		in_coda = true
 		var giro := padre.get_tree().process_frame
@@ -170,7 +184,97 @@ static func _quad(t: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3
 	_tri(t,a,b,c,verso,colore)
 	_tri(t,c,d,a,verso,colore)
 
-func _calcola(centri: Array, k: Vector3i) -> Array:
+# BE-028. Il taglio esiste solo quando il gioco ha già rimosso la sezione.
+func _fianco(k:Vector3i,segno:int) -> void:
+	var asse:=Vector3i(0,0,-1000) if catalogo[k].verticale else Vector3i(1000,0,0)
+	var vicino:=k-asse*segno
+	if not catalogo.has(vicino) or tolti.has(vicino): return
+	var s:Dictionary=catalogo[vicino]
+	if s.verticale!=catalogo[k].verticale: return
+	if not attivi.has(vicino):
+		if attivi.size()>=MAX_PANNELLI: return
+		var n:=MeshInstance3D.new()
+		n.transform=Transform3D(Basis(Vector3.UP,PI/2 if s.verticale else 0.0),s.base.origin)
+		n.custom_aabb=n.transform.affine_inverse()*s.luogo
+		padre.add_child(n)
+		attivi[vicino]=n
+	if not danni.has(vicino): danni[vicino]={centri=[],energia=0}
+	var q:Dictionary=danni[vicino]
+	q.taglio=int(q.get("taglio",0)) | (1 if segno<0 else 2)
+	attesa[vicino]=true
+	if not in_coda:
+		in_coda=true
+		pubblica.call_deferred()
+
+# BE-029. Laterizi chiusi sui fianchi, incastrati nel letto di malta.
+static func _cotto(t:SurfaceTool,k:Vector3i,lato:float,centri:Array,bordo:PackedFloat32Array,taglio:int) -> void:
+	var r:=RandomNumberGenerator.new()
+	for fila in 11:
+		for col in 7:
+			var x:=-0.48+0.188*col-0.095*(fila%2)
+			var y:=-0.414+0.080*fila
+			if absf(x)>0.464: continue
+			var sx0:=maxf(x-0.090,-0.422 if taglio&1 else -0.55)
+			var sx1:=minf(x+0.090,0.422 if taglio&2 else 0.55)
+			if sx1-sx0<0.035: continue
+			var semi:=(sx1-sx0)*0.5
+			x=(sx0+sx1)*0.5
+			var vicino:=false
+			var fuliggine:=0.0
+			for c in centri:
+				if c.lato!=lato: continue
+				var d:=Vector2(x,y).distance_to(c.p)
+				var raggio:=0.068+0.039*float(c.forza)
+				if d<raggio*1.22+0.105: vicino=true
+				if c.nero: fuliggine=maxf(fuliggine,1.0-smoothstep(0.0,raggio,d))
+			if not vicino: continue
+			var libero:=true
+			for i in X+1:
+				if absf(1.12*i/X-0.56-x)<semi+0.036 and y+0.045>0.46-bordo[i]: libero=false
+			if not libero: continue
+			r.seed=hash([k,fila,col])
+			var z:=r.randf_range(0.037,0.043)
+			var tono:=Color(0.93,0.88,0.82,0).darkened(0.43*fuliggine+r.randf_range(0.0,0.13))
+			var centro:=Vector3(x,y,z*lato)
+			var anello:=PackedVector3Array()
+			for sx:float in [-1.0,1.0]:
+				for sy:float in [-sx,sx]:
+					var angolo:=Vector3(sx*semi,sy*0.036,0)
+					var morso:=r.randf_range(0.002,0.012)
+					var a:=angolo-Vector3(sx*morso,0,0)
+					var b:=angolo-Vector3(0,sy*morso*0.77,0)
+					anello.append(a if sx*sy<0 else b)
+					anello.append(b if sx*sy<0 else a)
+			t.set_uv(Vector2(3,r.randf()))
+			for i in 8:
+				var a:=anello[i]
+				var b:=anello[(i+1)%8]
+				var u:=centro+a*Vector3(0.966,0.91,1)
+				var v:=centro+b*Vector3(0.966,0.91,1)
+				var e:=centro+a-Vector3.BACK*lato*0.004
+				var f:=centro+b-Vector3.BACK*lato*0.004
+				var fondo:=Vector3.BACK*lato*(z-0.006)
+				_tri(t,centro,u,v,Vector3.BACK*lato,tono)
+				_quad(t,u,v,f,e,Vector3.BACK*lato,tono.lightened(0.06))
+				_quad(t,e,f,f-fondo,e-fondo,a+b,tono.darkened(0.32))
+	t.set_uv(Vector2.ZERO)
+
+static func _costa(t:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,d:Vector3,n:Vector3,seme:float) -> void:
+	# Gradino esterno chiaro, nucleo di laterizio e costa spezzata.
+	var u:=a
+	var v:=b
+	for h in 4:
+		var s:float=[0.16,0.49,0.84,1.0][h]
+		var rilievo:float=[0.006,0.013,0.006,0.0][h]
+		var w:=a.lerp(d,s)+n*rilievo
+		var z:=b.lerp(c,s)+n*rilievo
+		t.set_uv(Vector2(4.0 if h in [1,2] else 1.0,seme))
+		_quad(t,u,v,z,w,n,Color(0.78,0.71,0.61,0) if h in [1,2] else Color(0.41,0.36,0.29,0))
+		u=w
+		v=z
+	t.set_uv(Vector2.ZERO)
+
+func _calcola(centri: Array, k: Vector3i, taglio:=0) -> Array:
 	var pelle := SurfaceTool.new()
 	var scavo := SurfaceTool.new()
 	pelle.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -209,11 +313,19 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 			for i in X+1:
 				var p := Vector2(1.12 * i / X - 0.56, 0.92 * j / Y - 0.46)
 				p.y -= bordo[i] * (smoothstep(-0.46,0.46,p.y) if cima>0.27 else smoothstep(0.0,0.46,p.y))
-				if i>0 and i<X and j>0 and j<Y:
-					p.x += rng.randf_range(-0.013,0.013)
-					p.y += rng.randf_range(-0.009,0.009) * maxf(0.0,1.0-bordo[i]*3.0)
+				if i>0 and i<X and j>0 and j<Y and (taglio==0 or mini(i,X-i)>6):
+					p.x += rng.randf_range(-0.009,0.009)
+					p.y += rng.randf_range(-0.006,0.006) * maxf(0.0,1.0-bordo[i]*3.0)
+				var strappo:=0.0
+				if taglio!=0:
+					var lato_x:=1 if i<X/2 else 2
+					var margine:=mini(i,X-i)
+					if (taglio & lato_x)!=0 and margine<6:
+						var scarto:=0.022+0.062*rng_blocco(k,j>>1,lato_x)+0.026*rng_blocco(k,j,7)
+						p.x+=scarto*(1.0-margine/6.0)*(1.0 if lato_x==1 else -1.0)
+						strappo=(1.0-smoothstep(0.0,3.8,float(margine)))*rng_blocco(k,j,11)
 				var rumore := rng.randf_range(0.78,1.19)
-				var forza := 0.0
+				var forza := strappo
 				var nero := 0.0
 				for z in centri:
 					if z.lato != lato: continue
@@ -228,7 +340,7 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 						var crepa := (1.0-smoothstep(0.07,0.34,vena))*(1.0-smoothstep(raggio,raggio+0.24,d))
 						forza = maxf(forza,crepa*0.52)
 						nero = maxf(nero,crepa)
-				var prof := forza * rng.randf_range(0.032,0.049) if j>0 else 0.0
+				var prof := forza * rng.randf_range(0.028,0.037) if j>0 else 0.0
 				punti.append(Vector3(p.x,p.y,lato * (0.06-prof)))
 				bruciato.append(nero)
 		facce.append(punti)
@@ -246,16 +358,17 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 				# Il canale UV distingue i corsi di laterizio dal fondo e dai ferri.
 				if rotto:
 					var blocco := minimo < 0.041 and j < Y-1
-					scavo.set_uv(Vector2(2,0) if blocco else Vector2.ZERO)
-					if blocco: tinta = Color(0.94,0.87,0.79,0).darkened(0.19*rng_blocco(k,i,j)+bruciato[a]*0.55)
+					scavo.set_uv(Vector2(2,0) if blocco else Vector2(1,0))
+					if blocco: tinta = Color(0.38,0.34,0.28,0).darkened(0.19*rng_blocco(k,i,j)+bruciato[a]*0.42)
 				_tri(t,punti[a],punti[a+1],punti[b+1],Vector3.BACK*lato,tinta)
 				_tri(t,punti[b+1],punti[b],punti[a],Vector3.BACK*lato,tinta.darkened(rng.randf_range(0.0,0.23)))
 		scavo.set_uv(Vector2.ZERO)
+		_cotto(scavo,k,lato,centri,bordo,taglio)
 		# Una sola gabbia per faccia. Le estremità restano sotto la superficie.
 		var scoperto := false
 		for z in centri:
-			if z.lato == lato and z.forza >= 5: scoperto = true
-		if scoperto:
+			if z.lato == lato and z.nero and z.forza >= 5: scoperto = true
+		if scoperto and taglio==0:
 			for i in 4:
 				var u := -0.36 + i * 0.24
 				var x := roundi((u+0.56)*X/1.12)
@@ -268,14 +381,18 @@ func _calcola(centri: Array, k: Vector3i) -> Array:
 	for i in X:
 		var a := Y*(X+1)+i
 		var t := scavo if bordo[i]+bordo[i+1]>0.01 else pelle
-		_quad(t,fronte[a],fronte[a+1],dietro[a+1],dietro[a],Vector3.UP,Color(0.42,0.39,0.33,0))
+		if t==scavo:
+			_costa(scavo,fronte[a],fronte[a+1],dietro[a+1],dietro[a],Vector3.UP,rng_blocco(k,i>>2,19))
+		else: _quad(t,fronte[a],fronte[a+1],dietro[a+1],dietro[a],Vector3.UP,Color(0.42,0.39,0.33,0))
 		_quad(pelle,fronte[i],fronte[i+1],dietro[i+1],dietro[i],Vector3.DOWN,Color.WHITE)
 	for j in Y:
 		for i: int in [0,X]:
 			var a := j*(X+1)+i
 			var b := a+X+1
 			var scheggia := absf(fronte[a].z) < 0.059 or absf(dietro[a].z) < 0.059 or absf(fronte[b].z) < 0.059 or absf(dietro[b].z) < 0.059
-			_quad(scavo if scheggia else pelle,fronte[a],fronte[b],dietro[b],dietro[a],Vector3.LEFT if i==0 else Vector3.RIGHT,Color(0.43,0.35,0.26,0))
+			if (taglio & (1 if i==0 else 2))!=0:
+				_costa(scavo,fronte[a],fronte[b],dietro[b],dietro[a],Vector3.LEFT if i==0 else Vector3.RIGHT,rng_blocco(k,i,j>>1))
+			else: _quad(scavo if scheggia else pelle,fronte[a],fronte[b],dietro[b],dietro[a],Vector3.LEFT if i==0 else Vector3.RIGHT,Color(0.43,0.35,0.26,0))
 	return [[pelle.commit_to_arrays(), intonaco], [scavo.commit_to_arrays(), anima], [_depositi(centri,k), anima]]
 
 static func _ferro(t: SurfaceTool, da: Vector3, a: Vector3) -> void:

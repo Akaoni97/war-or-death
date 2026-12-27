@@ -21,6 +21,7 @@ class Porta:
 	var nodo: Node3D
 	var cardine := Node3D.new()
 	var vetro: MeshInstance3D
+	var saltato_be031:=false
 	var lustro: ShaderMaterial
 	var chiave: Node3D
 	var stato := -1
@@ -33,6 +34,7 @@ var _st: SurfaceTool
 
 
 func prepara(m: Mappa, t: TavolaCarte) -> void:
+	m.set_meta("porte_be031",self)
 	for k in t.porte:
 		var p := t.porte[k]; var o := Porta.new(); _di[k] = o; var a: Vector2i = p.a; var b: Vector2i = p.b; var caso := absi(hash(k))
 		o.nodo = Node3D.new(); add_child(o.nodo); var z := (Mappa.at(b) - Mappa.at(a)).normalized(); o.nodo.transform = Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), (Mappa.at(a) + Mappa.at(b)) / 2)
@@ -163,7 +165,7 @@ func apri(k: Vector3i, s: int, da: Vector3) -> void:
 
 func _metti(o: Porta, s: int, subito: bool) -> void:
 	var aperta := o.stato == Porte.Stato.APERTA; o.stato = s; o.chiave.visible = s == Porte.Stato.CHIAVE
-	if o.vetro != null: o.vetro.visible = s != Porte.Stato.GIU
+	if o.vetro != null: o.vetro.visible = s != Porte.Stato.GIU and not o.saltato_be031
 	if o.tw != null: o.tw.kill()
 	var gira := Vector3.ZERO; var su := 0.0
 	match s:
@@ -188,3 +190,18 @@ func colpo(da: Vector3, a: Vector3) -> Array[Vector3]:
 		else: o.lustro.set_shader_parameter("crepe", 1.0)
 		out.append(centro(k))
 	return out
+
+
+func chiuse_be031() -> Array:
+	var chiuse:Array=[]
+	for o in _di.values():
+		if Porte.chiusa(o.stato) and o.nodo.is_visible_in_tree():chiuse.append(o)
+	return chiuse
+
+func ripristina_be031() -> void:
+	for o in _di.values():
+		if o.vetro==null or not o.vetro.has_meta("prima_be031"):continue
+		o.lustro.set_shader_parameter("crepe",o.vetro.get_meta("prima_be031"))
+		o.vetro.remove_meta("prima_be031")
+		o.saltato_be031=false
+		o.vetro.visible=o.stato!=Porte.Stato.GIU
