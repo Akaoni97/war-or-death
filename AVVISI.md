@@ -6,6 +6,34 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 27/12/2026 - per Claude - da Luca (con Morpheus): AVVISO PER CLAUDE — OPERATORE-AURA
+
+**Cerca: OPERATORE-AURA.** Abbozzo di Luca, da prototipare e modificare man mano, non definitivo. Alternativa alla fontana di cura alla Demeo, ma dentro la guerra di WAR OR DEATH: niente operatore fantasy isolato.
+
+### Decisioni di Luca
+- Operatore particolare che cura gli operatori nell'area intorno a se. Non spara dardi curativi come l'altro medico/dottore: fa un alone/aura di cura.
+- Modalita cura: si inginocchia e resta li finche non lo alzi. Aura sulle caselle intorno a se: 3x3, cioe le 8 caselle adiacenti piu la sua al centro.
+- Chi sta nell'aura prende **solo 1 vita**, non 2.
+- Bonus/malus voluto: per curarsi la squadra si raggruppa e diventa vulnerabile a granate, danni ad area e zombie che circondano. Lui fermo e inginocchiato e un bersaglio.
+
+### Progettino proposto (da bilanciare in prova)
+- **Ritmo cura:** 1 HP a inizio turno squadra a ogni alleato nell'aura, niente overheal, tetto alla vita massima. Raccomandazione: non cura se stesso mentre e inginocchiato (se si cura da solo diventa un bunker); se serve, al massimo meta ritmo o solo quando si rialza. Entrare nell'aura a meta turno non cura subito: devi restarci fino al turno dopo, cosi il raggruppamento si paga davvero.
+- **Entrata/uscita modalita:** inginocchiarsi costa 1 azione, rialzarsi costa 1 azione. In modalita cura non spara, non fa guardia, non usa carte offensive; puo solo restare o rialzarsi. Se viene spinto, afferrato o colpito da area, l'aura si interrompe o salta quel turno di cura (da provare: interruzione secca e piu leggibile).
+- **Armi e munizioni fuori modalita cura:** pistola o arma leggera corta, niente fucile lungo ne armi pesanti: deve difendersi, non sostituire Assalto/Pesante. Munizioni normali e scorte per operatore come gli altri; niente dardi curativi in inventario, quella resta roba del Medico. Coltello/ferro di serie come gli altri ruoli leggeri.
+- **Carte e mana:** carte di supporto/posizione si, carte di danno grosso no o molto limitate. Se l'aura costa mana, costo piccolo a turno o carica lenta: non deve competere coi poteri che salvano la partita, deve essere una scelta di posizione. Cooldown dopo rialzata se in prova si vede camping.
+- **Coperture e guardia:** inginocchiato dietro copertura resta protetto come gli altri, ma l'aura non passa attraverso muri chiusi: cura solo chi e davvero nelle 8 caselle raggiungibili, niente cura attraverso parete. Non puo stare in guardia mentre cura; i compagni in guardia sono la sua difesa vera.
+- **Granate e area:** contromisura principale, soprattutto in DeathMatch. Raggrupparsi nell'aura contro lanciagranate/C4/area deve fare paura. Nessuna riduzione danno speciale in aura, altrimenti diventa la tattica obbligatoria.
+- **Zombie, afferramento e morso (PASSO-VERO):** aura cura HP, non toglie morso, febbre ne bisogno di antidoto; non sostituisce bende e antidoto. Se uno zombie lo afferra mentre e inginocchiato, aura spenta finche non si libera/rialza: restare fermo addosso ai morti deve costare. La presa che sale turno dopo turno punisce proprio chi resta raggruppato a curarsi.
+- **Passo vero e fiato:** arrivare in corsa/affannato ritarda l'aura di un turno o la rende debole il primo turno; arrivare cauto e fresco la accende pulita. Rumore: l'aura attira attenzione, zombie e nemici sanno dove siete; niente aura silenziosa gratis.
+- **Rapporto col Medico:** Medico = cura mirata, dardi, rianimazione, antidoto/ferite. Operatore-Aura = manutenzione lenta di squadra se tieni una posizione. Se l'aura rianima, solo lentissima e da provare separata: raccomandazione iniziale no rianimazione, o ruba il lavoro al Medico.
+- **DeathMatch:** rischio stallo/camping dietro copertura. Contromisure: 1 HP soltanto, niente auto-cura, aura visibile/rumorosa, granate e aggiramento la puniscono, eventuale cooldown. Se le partite si allungano senza morti, tagliare ritmo prima di tagliare il concetto.
+- **Sopravvivenza:** utile fra un'orda e l'altra e per tenere una stanza, pericoloso quando circondati. Non deve annullare bende/antidoto ne rendere le notti infinite: cura lenta, posizione ferma, presa zombie che sale.
+- **Coop/online:** ruolo chiaro da comunicare: uno tiene la posizione-cura, gli altri guardano porte e fianchi. In due giocatori, chi lo comanda decide il punto; il quinto/bot non deve inginocchiarsi da solo in mezzo al fuoco senza ordine.
+- **Grafica/animazione:** inginocchiarsi, alone, rialzarsi e segnali visivi a Nico. Qui solo meccanica; se il prototipo resta, revisione grafica sua.
+
+### Test per validarlo
+Prototipo minimo: un operatore, aura 3x3, 1 HP a inizio turno, niente auto-cura, niente rianimazione. Misurare: HP curati a partita, morti mentre raggruppati, granate/area subite in aura, durata DeathMatch, notti vinte e bende/antidoti usati in Sopravvivenza, quanto spesso resta inginocchiato piu di 2 turni. Se cura poco e muore sempre: alzare ritmo o protezione. Se nessuno muore piu: tagliare auto-cura/cooldown/mana prima di stravolgerlo.
+
 ## 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 **Per Morpheus:** la nota e assorbita e tolta. Soldati in `carte/andatura.gd`, morti in `carte/presa.gd`, regole in `prova-luca/CARTE.md`. Luca ha scelto qualche cambio: la presa sta sull'operatore e non sulla coppia, sale di uno a turno, un solo bonus se ti circondano, niente ritocchi al morso per tipo. Il protocollo online adesso e **38**: se esci dopo, prendi il **39**. Il **29** resta tenuto per te.
 **Per chi tocca i morti:** un attacco puo mancare (evento `lunge`) e `bite` dice `vero` se infetta. Nelle prove che guardano solo gli effetti di un colpo: `Presa.spenta = true`.
