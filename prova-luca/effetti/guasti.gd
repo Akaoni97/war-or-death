@@ -84,14 +84,16 @@ func _colpo(q: Dictionary, p: Vector3, forte: bool) -> void:
 	var g: Dictionary = guasti[i]
 	if g.eta<0.12 and not forte: return
 	g.grado=mini(2,g.grado+(2 if forte else 1))
-	g.eta=0.0
+	# Una raffica non fa lampeggiare: il calo e uno solo, poi si aspetta. Mai lampi veloci, danno fastidio agli occhi.
+	var nuovo: bool = g.eta>=1.2
+	if nuovo: g.eta=0.0
 	g.segno.rotation.y=-0.16 if g.grado==1 else -0.74
 	if not _spento(i):
 		for j in mini(2,g.luci.size()):
 			var l: Light3D = g.luci[j]
 			if is_instance_valid(l) and not g.maschere.has(l) and l.light_cull_mask!=0:
 				g.maschere[l]=l.light_cull_mask
-		_getto(q,p,false)
+		if nuovo: _getto(q,p,false)
 	set_process(true)
 
 func _bruciatura(n: Node3D) -> Node3D:
@@ -169,10 +171,11 @@ func _ripristina(i: int) -> void:
 	guasti.erase(i)
 
 func pulisci() -> void:
+	var varia := not guasti.is_empty()   # a partita nuova l'atmosfera puo non avere ancora le sue luci
 	for i in guasti.keys(): _ripristina(i)
 	while not getti.is_empty(): _via(getti.size()-1)
 	set_process(false)
-	if is_inside_tree(): get_tree().call_group("atmosfera","segui_luci")
+	if varia and is_inside_tree(): get_tree().call_group("atmosfera","segui_luci")
 
 func _process(dt: float) -> void:
 	if not acceso.call():

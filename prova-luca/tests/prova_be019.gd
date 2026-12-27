@@ -76,6 +76,16 @@ func prova():
 	g._process(1.0)
 	assert(l.light_cull_mask==0)
 	b.intero.emit()
+	# una raffica fa un calo solo
+	var cali:=0
+	var prima:=73
+	for i in 40:
+		if i<20 and i%4==0: b.traccia.emit(da,a)
+		g._process(0.035)
+		if l.light_cull_mask==0 and prima!=0: cali+=1
+		prima=l.light_cull_mask
+	assert(cali<=2)
+	b.intero.emit()
 	assert(l.light_cull_mask==73 and g.getti.is_empty())
 	b.impianti[0].tipo="tubo"
 	b.traccia.emit(da,a)
@@ -85,5 +95,20 @@ func prova():
 	attivo=false
 	b.traccia.emit(da,a)
 	assert(g.getti.is_empty())
+	# Ospedale: i tubi stanno fuori dal muro, un colpo ci arriva
+	var o:=MappaOspedale.new()
+	root.add_child(o)
+	o.build_rules()
+	o.build_view()
+	var arredo:=DettagliOspedale.new()
+	root.add_child(arredo)
+	arredo.prepara(o)
+	var muri:=Danni.muri_di(o)
+	assert(o.impianti.size()>=4)
+	for q in o.impianti:
+		var p: Vector3=q.box.get_center()
+		for m in muri: assert(m.intersects_segment(p+q.verso*0.6,p)==null)
+	arredo.free()
+	o.free()
 	print("BE019 OK")
 	quit()

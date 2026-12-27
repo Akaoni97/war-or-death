@@ -115,7 +115,7 @@ func _process(dt: float) -> void:
 		if t>=90.0 or (not f.terra and (not is_instance_valid(f.n) or not f.n.is_visible_in_tree())):
 			_fine(i)
 			continue
-		var fase:=2 if t>=69.0 else (1 if t>=(33.0 if f.terra else 24.0) else 0)
+		var fase:=2 if t>=69.0 else (1 if t>=(8.0 if f.terra else 6.5) else 0)
 		if fase!=f.fase:
 			f.fase=fase
 			var fine:=32 if not f.terra else (44 if fase==0 else 43)

@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.143 - 27/12/2026 - Incendi, mezzi che si piegano e polvere
+
+- **Dopo uno scoppio il legno si brucia**: fiamme, fumo, poi brace e nero. Queste fiamme si spengono in pochi secondi e non fanno danno; quelle che restano sì.
+- **Magazzino rifinito**: container, camion, fusti, muletto e casse con matricole, ruggine e usura. I mezzi si accartocciano in tre stadi.
+- **Polvere che si ferma contro i muri**, quadri elettrici che si aprono, tubi dell'Ospedale che soffiano vapore.
+- Pacchetti BE-018...023 di Codex. Regole uguali.
+
 ## v0.142 - 27/12/2026 - Più spazio al campo del Presidio
 
 - **Fra tenda, falò e sacchi adesso si passa in due**: il falò è a destra della tenda, i sacchi più in là. Si gira anche tutto intorno alla tenda.

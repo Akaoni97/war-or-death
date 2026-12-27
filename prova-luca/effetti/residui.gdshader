@@ -34,7 +34,8 @@ void vertex(){
 	float t=eta;
 	float ritardo=max(0.0,t-urto.z);
 	vec2 spinta=urto.xy*(smoothstep(0.0,0.28,ritardo)*(1.0-smoothstep(0.28,1.94,ritardo)));
-	float caldo=1.0-smoothstep(terra?8.0:5.0,terra?33.0:24.0,t);
+	// Fiamme vive solo per poco: quelle che restano sono il fuoco vero (carte/incendio.gd), che fa danno. Dopo: brace e fumo.
+	float caldo=1.0-smoothstep(terra?3.0:2.0,terra?8.0:6.5,t);
 	float cenere=1.0-smoothstep(35.0,90.0,t);
 	float guizzo=0.84+0.12*sin(14.1*t+seme)+0.085*sin(22.7*t+a);
 	vec2 off=VERTEX.xy;

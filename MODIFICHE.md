@@ -23,6 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 11:47 - Pacchetti BE-018 ... BE-023 di Codex (v0.143)
+- **Chi**: fatti da Codex, integrati da Claude per Nicholas, in ordine di numero. Solo effetti visivi: regole, computer e protocollo online (34) uguali.
+- **Cosa**: 018 incendi e legno carbonizzato, 019 quadri elettrici e tubi che si guastano, 020 finiture del Magazzino, 021 cinque mezzi che si piegano, 022 polvere degli scoppi, 023 riuso di nodi e materiali.
+- **File**: `effetti/{residui,guasti,aria,riserva_fx}.gd` e shader (nuovi), `effetti/{danni,cedimenti,distacco}.gd`, `mappe/{mappa.gd,uber.gdshader,officina.gdshaderinc,marcature.png}`, `tests/prova_be018 ... be022_023`.
+- **Corretto integrando** (Codex, se rifai questi file parti da qui):
+  - `guasti.gd` chiamava l'atmosfera prima che fosse pronta: errore a ogni partita nuova.
+  - Una raffica sul quadro faceva lampeggiare le lampade a ogni colpo: adesso un calo solo.
+  - Le fiamme finte duravano 24-33 secondi ed erano uguali a quelle vere, che fanno danno (`carte/incendio.gd`): adesso si spengono in 6-8, poi brace e fumo.
+  - Con il motore del gioco la cassa bruciata era tutta arancione: brace solo nelle crepe (`uber.gdshader`).
+  - Ospedale: i sei pluviali erano dentro il muro e il vapore non partiva mai. Adesso sono quattro, fra le finestre (`dettagli_ospedale.gd`), con una prova.
+  - `prova_danni` contava le righe dello shader: aggiornata.
+- **Da sapere**: un quadro rotto lascia spenta una lampada, ma per le regole quel punto resta illuminato (la spia verde dice il vero).
+- **Provato**: tutte le prove, foto nel gioco vero. **Da provare a mano**: FPS sul PC di Nicholas.
+
 ### 2026-12-27 10:59 - Presidio: si passa al campo, e il quinto non fa da tappo (v0.142)
 - **Chi**: Claude, per Nicholas ("c'e poco spazio per passare, molte volte il soldato della cpu ci blocca la strada in quel punto").
 - **Mappa** (`mappe/mappa_presidio.gd`): fra tenda, falo e sacchi non si passava proprio, e dietro la tenda il corridoio finiva contro le taniche. Falo da (15,6) a (18,6), taniche da (19,6) a (19,1), i due mucchi di sacchi sul ciglio da (12,7) e (14,7) a (8,7) e (13,7). Stesso numero di ripari.

@@ -103,7 +103,10 @@ void fragment() {
 		float strato = smoothstep(-0.15,0.12,bordo);
 		ALBEDO *= mix(vec3(1.0),vec3(0.17,0.12,0.093)+cenere*0.15,strato);
 		r = mix(r,0.97,strato);
-		brace = calore_residuo*(0.43*strato+0.84*(1.0-smoothstep(0.0,0.073,abs(bordo)))*smoothstep(0.43,0.7,cenere));
+		// brace solo nelle crepe e a chiazze: accesa dappertutto la cassa sembra di plastica arancione
+		float crepe = 1.0-smoothstep(0.015,0.075,abs(cenere-0.5));
+		float chiazze = smoothstep(0.42,0.68,vn(op*vec3(5.0,6.5,5.0)+7.3));
+		brace = calore_residuo*(0.6*strato*crepe*chiazze+0.5*(1.0-smoothstep(0.0,0.05,abs(bordo)))*smoothstep(0.5,0.75,cenere));
 	}
 	AO = ao; AO_LIGHT_AFFECT = 0.55;
 	if (ossa > 0.5 && (kind == 1.0 || kind == 2.0 || kind == 6.0 || kind == 8.0)) { r = 1.0; SPECULAR = 0.12 * mix(0.15, 1.0, seen); } else SPECULAR = 0.45 * mix(0.15, 1.0, seen);
