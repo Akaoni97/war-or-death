@@ -2,11 +2,17 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.149 - 27/12/2026 - Passo vero: adesso il corpo pesa
+## v0.150 - 27/12/2026 - Passo vero: adesso il corpo pesa
 - **Come ti muovi lo decide la casella.** Vicino (tondo verde) vai cauto: zitto e mira +10. A passo pieno tutto come prima. Oltre (frecce arancio) corri: fino a 2 caselle in più, ma mira -10, rumore, niente guardia e più facile da colpire.
 - **Fiato**: chi corre o fa due passi pieni si affanna, poi è sfiancato e non corre. Passa stando fermo o andando cauto.
 - Il cartellino dice tutto prima di muovere. Il Pesante a passo pieno mira peggio; Scatto e Bibita fanno tremare le mani.
 - Vale in tutte le modalità, anche per il computer. Idea di Luca e Morpheus, numeri in prova.
+
+## v0.149 - 27/12/2026 - Fuoco, tubi e soffitto del Magazzino
+- **Fuoco**: fiamme più nitide, con le punte che si staccano, e illuminano quello che hanno vicino. Il fumo copre meno.
+- **Bruciature**: legno, cartone, metallo, cemento, stoffa e plastica si anneriscono ognuno a modo suo.
+- **Magazzino**: tubi ai muri. Se li colpisci, dal blu esce acqua e dal giallo vapore. Con gli scoppi cade calce dal soffitto, e se insisti vengono giù i pannelli.
+Le regole non cambiano. Lavoro di Codex.
 
 ## v0.148 - 27/12/2026 - Muri strappati e polvere dopo gli scoppi
 - **Varchi**: il muro sfondato finisce strappato, con i mattoni e la malta in vista.

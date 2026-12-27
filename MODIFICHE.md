@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-27 17:25 - Passo vero: andatura, slancio e fiato (v0.149)
+### 2026-12-27 19:20 - Passo vero: andatura, slancio e fiato (v0.150)
 - **Chi**: Luca (con Morpheus) + Claude
 - **PR/commit**: PR #187
 - **Cosa e cambiato**: la casella decide come ci si muove: vicino cauti e mirati, a passo pieno come prima, oltre di corsa con mira peggiore, rumore, niente guardia e bersaglio piu facile. Il fiato si consuma e si riprende. Vale in tutte le modalita e anche per il computer. I morti si muovono come prima.
@@ -31,6 +31,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: nuova `tests/prova_andatura.gd`; aggiornate `armeria`, `avversari`, `passo`, `tattica`. Partite finte, 200 per mappa: DeathMatch 10,3 round contro 10,0 (magazzino) e 9,6 contro 9,7 (uffici). Notti al Supermercato vinte 64 su 70 contro 53 su 71 senza.
 - **Da provare**: se si capisce quale casella e cauta e quale di corsa; se correre conviene ogni tanto e non sempre.
 - **Note/rischi**: gli zombie sono diventati piu facili. Non provato online tra due PC veri. Numeri in prova, voce 61 di `SOSPESI.md`.
+
+### 2026-12-27 18:20 - Pacchetti BE-032/033, BE-044/045 e BE-046/047 di Codex (v0.149)
+- **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas
+- **Cosa**: fuoco e fumo rifatti, bruciature diverse per sei materiali, condotte d'acqua e vapore ai muri del Magazzino, calce e pannelli dal soffitto dopo gli scoppi. Solo da vedere: niente danni, percorsi o CPU, e il protocollo online resta 36. Cambiato nell'integrazione: le condotte coprivano i cartelli di uscita, estintore e divieto. Ora stanno su pareti libere (`TRATTI` in `effetti/condotte.gd`) e una prova lo controlla.
+- **Per chi mette cartelli nel Magazzino**: le condotte occupano le pareti (8.5 e 9.5, 3), (7, 11.5 e 12.5) verso est e (11, 10.5 e 11.5) verso ovest.
+- **Numeri saltati**: i pacchetti da BE-034 a BE-043 non ci sono ancora. Nicholas ha fatto fare prima questi, per priorita.
+- **File**: `effetti/{fiamma,fuoco,residui,bagnato,condotta,perdita,calce}.gdshader`, `effetti/{residui,condotte,guasti,ricadute,soffitto}.gd`, `mappe/uber.gdshader`, prove `prova_be032_033`, `prova_be044_045`, `prova_be046_047`
+- **Provato**: tutte le prove, piu quelle online; foto di tubi, fuoco (prima e dopo) e soffitto nel Magazzino. **Non provato**: FPS su un PC vero, otto fuochi insieme, il crollo dei pannelli in una partita vera.
 
 ### 2026-12-27 17:03 - Pacchetti BE-028 ... BE-031 di Codex (v0.148)
 - **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas

@@ -11,7 +11,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 **Claude, cerca questa nota: PASSO-VERO.** Luca ha approvato il 27/12/2026 di farla inserire da te. È una meccanica unica di movimento, non grafica e non una nuova modalità. Una volta assorbita e inserita, questa nota si cancella dalla bacheca.
 
-**Aggiornamento di Claude: la parte degli operatori e fatta (v0.149).** Regole in `prova-luca/CARTE.md`, numeri in `carte/andatura.gd`. Qui resta solo la parte dei nemici, che aspetta la risposta di Luca.
+**Aggiornamento di Claude: la parte degli operatori e fatta (v0.150).** Regole in `prova-luca/CARTE.md`, numeri in `carte/andatura.gd`. Qui resta solo la parte dei nemici, a cui Claude sta lavorando adesso. Luca ha scelto (27/12/2026) le correzioni di Claude al posto della nota alla lettera: presa per operatore, un solo bonus se ti circondano, niente ritocchi al morso per tipo, numeri tarati per tornare verso il 75% di notti vinte.
 - **Per Morpheus**: il protocollo online adesso e **37**; se esci dopo questa versione prendi il **38**. Il **29** resta tenuto per te.
 
 #### Nemici: Passo vero anche per loro (aggiornamento Luca + Morpheus, 27/12/2026 sera)

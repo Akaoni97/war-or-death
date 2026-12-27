@@ -10,10 +10,12 @@ void vertex() {
 	VERTEX = (VIEW_MATRIX * vec4(o + (lato * VERTEX.x + su * (VERTEX.y + 0.5)) * length(MODEL_MATRIX[0].xyz), 1.0)).xyz;
 }
 void fragment() {
-	vec2 p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y); float t = TIME * 1.5 + seme;
+	vec2 p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y); float t = TIME * 1.86 + seme;
 	float r = n(vec2(p.x * 2.4 + seme, p.y * 2.6 - t)) * 0.65 + n(vec2(p.x * 5.0, p.y * 5.5 - t * 1.8)) * 0.35;
 	p.x += (r - 0.5) * 0.75 * p.y;
-	float largo = 0.62 * (1.0 - p.y) * smoothstep(-0.15, 0.22, p.y);
+	float largo = 0.57 * (1.0 - p.y) * smoothstep(-0.15, 0.22, p.y);
 	float f = smoothstep(0.0, 0.34, largo - abs(p.x) + (r - 0.52) * 0.55) * (1.0 - smoothstep(0.6, 1.0, p.y)) * smoothstep(0.0, 0.08, p.y);
-	ALBEDO = mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.72, 0.28), smoothstep(0.45, 1.0, f)) * f * 1.5; ALPHA = 1.0;
+	float anima=n(vec2(p.x*6.4+r,p.y*7.7-t*2.3));
+	f*=.74+.26*anima;
+	ALBEDO = mix(vec3(1.0, 0.16, 0.02), vec3(1.22, 0.78, 0.25), smoothstep(0.45, 1.0, f)) * f * 1.5; ALPHA = 1.0;
 }

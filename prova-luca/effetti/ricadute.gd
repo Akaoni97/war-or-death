@@ -5,6 +5,7 @@ const FUMO:=preload("res://effetti/texture/fumo.png")
 const MAX_NUVOLE:=10
 const MAX_CODE:=8
 const MAX_MOTI:=8
+var soffitto := preload("res://effetti/soffitto.gd").new()
 var mappa:Node3D
 var rottami:Node3D
 var suoni:Node
@@ -87,6 +88,7 @@ func scoppio(pos:Vector3,fronti:Array) -> void:
 	origine=pos
 	fine_urti=tempo+4.0
 	_ambiente(pos)
+	soffitto.scoppio(self,pos,fronti)
 	_nube(pos+Vector3.UP*0.045,true,1.0)
 	var presi:=0
 	var elenco:=fronti.duplicate()
@@ -192,6 +194,7 @@ func _process(dt:float) -> void:
 		pulisci(false)
 		return
 	tempo+=dt
+	soffitto.avanza(self,dt)
 	for i in range(moti.size()-1,-1,-1):
 		var q:=moti[i]
 		q.t+=dt
@@ -231,6 +234,7 @@ func pulisci(ripristina:=true) -> void:
 		if is_instance_valid(porte):porte.ripristina_be031()
 	for q in moti:
 		if is_instance_valid(q.n):q.n.position=q.base
+	soffitto.pulisci()
 	moti.clear()
 	attese.clear()
 	while not nuvole.is_empty():_riponi(nuvole.size()-1)

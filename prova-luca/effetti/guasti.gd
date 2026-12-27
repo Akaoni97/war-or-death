@@ -22,6 +22,10 @@ func prepara(d: Node3D, attivo: Callable) -> void:
 	d.traccia.connect(_traccia)
 	d.scoppiato.connect(_scoppio)
 	d.intero.connect(pulisci)
+	if mappa.get("nome") == "Magazzino" and mappa.dimensione == Vector2i(24,18) and "_muri" in d:
+		var rete := preload("res://effetti/condotte.gd").new()
+		add_child(rete)
+		rete.prepara(d,attivo,FUMO)
 	process_priority = 12
 	set_process(false)
 

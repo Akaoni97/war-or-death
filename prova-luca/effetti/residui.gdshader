@@ -42,10 +42,12 @@ void vertex(){
 	colore=vec4(1);
 	if(s.w<0.24){
 		tipo=0.0;
-		pos.xz+=d*s.y*0.48*forza;
-		off.y+=0.425;
-		off*=vec2(0.49+0.21*s.x,0.57+0.64*(1.0-s.y))*forza*caldo*guizzo;
-		off.x+=off.y*0.13*sin(6.7*t+seme);
+		pos.xz+=d*s.y*0.31*forza;
+		off.y+=0.31+0.19*s.y;
+		float tratto=0.5+0.5*sin(5.3*t+seme+s.y*7.0);
+		pos.xz+=(corrente*0.052+spinta*0.19)*caldo;
+		off*=vec2(0.39+0.18*s.x,0.48+0.47*(1.0-s.y)+0.23*tratto)*forza*caldo*guizzo;
+		off.x+=off.y*(0.10*sin(6.7*t+seme)+0.05*sin(11.0*t+a));
 		colore.a=caldo*smoothstep(0.0,0.52,t);
 	}else if(s.w<0.45){
 		tipo=1.0;
@@ -55,19 +57,19 @@ void vertex(){
 		pos.xz+=d*(0.14+u*0.31)+(corrente+vec2(0.13*sin(t*0.88),0.11*cos(t*0.73)))*u*u+spinta*u;
 		pos.y+=u*(2.5+0.8*s.y)*forza;
 		off=mat2(vec2(cos(a2),sin(a2)),vec2(-sin(a2),cos(a2)))*off;
-		off*=forza*(0.45+1.75*u)*(0.47+0.53*caldo);
-		colore=vec4(mix(vec3(0.079,0.071,0.069),vec3(0.42,0.41,0.39),u),smoothstep(0.0,0.21,u)*(1.0-smoothstep(0.35,1.0,u))*smoothstep(0.0,1.5,t)*(0.40+0.41*caldo)*(1.0-smoothstep(28.0,69.0,t)));
+		off*=forza*(0.39+1.42*u)*(0.47+0.53*caldo);
+		colore=vec4(mix(mix(vec3(0.27,0.26,0.25),vec3(0.081,0.068,0.057),caldo),vec3(0.42,0.41,0.39),u),smoothstep(0.0,0.21,u)*(1.0-smoothstep(0.35,1.0,u))*smoothstep(0.0,1.5,t)*(0.23+0.38*caldo)*(1.0-smoothstep(28.0,69.0,t)));
 	}else if(s.w<0.72){
 		tipo=2.0;
 		float u=fract(t*(0.45+0.51*s.z)+s.y);
 		pos.xz+=d*forza*(0.18+0.35*u)+vec2(0.26*u*u,0.054*sin(t*8.0+a));
 		pos.xz+=(corrente*0.25+spinta*0.74)*u;
 		pos.y+=u*(1.0+s.z)*forza;
-		off*=vec2(0.018,0.041)*guizzo;
-		colore=vec4(2.9,0.55+0.62*s.z,0.068,sin(3.14159*u)*cenere*(0.24+0.76*caldo));
+		off*=vec2(0.012,0.027+0.017*s.y)*guizzo;
+		colore=vec4(2.9,0.55+0.62*s.z,0.068,sin(3.14159*u)*cenere*(0.15+0.85*caldo));
 	}else{
 		tipo=3.0;
-		pos.xz+=d*(0.12+0.48*s.y)*forza;
+		pos.xz+=d*(0.11+0.36*s.y)*forza;
 		off*=vec2(0.018+0.034*s.x,0.028+0.068*s.y);
 		off=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)))*off;
 		colore=vec4(1.7,0.17,0.008,cenere*guizzo*(terra?1.0:0.0));
@@ -88,15 +90,24 @@ void fragment(){
 	vec4 c=colore;
 	if(tipo<0.5){
 		float h=1.0-UV.y;
-		vec2 q=vec2(p.x*2.0+seme,h*3.1-eta*4.4);
-		float n=rumore(q)*0.68+rumore(q*2.32)*0.32;
-		float x=p.x+(n-0.5)*(0.52+1.35*h);
-		float b=0.88-abs(x)-h*1.14+(n-0.5)*1.12;
-		c.rgb=mix(vec3(1.2,0.055,0.003),vec3(2.8,0.58,0.023),smoothstep(0.0,0.59,b));
-		c.rgb=mix(c.rgb,vec3(3.1,2.1,0.65),smoothstep(0.57,1.08,b));
-		c.a*=smoothstep(-0.15,0.26,b)*smoothstep(0.01,0.24,h-0.12*abs(x)+0.085*(n-0.5))*(1.0-smoothstep(0.72,1.0,h))*(1.0-smoothstep(0.73,1.0,abs(p.x)));
+		float t=eta*(1.0+0.09*sin(seme));
+		vec2 q=vec2(p.x*1.67+seme,h*3.2-t*3.7);
+		float a=rumore(q);
+		float b=rumore(q*2.24+vec2(a*1.23,t*.57));
+		float turbolenza=(a-.5)*.81+(b-.5)*.45;
+		float x=p.x+turbolenza*(.25+1.08*h)+.12*sin(7.*h-t*6.+seme)*h;
+		float strappo=rumore(vec2(x*4.2+seme,h*6.4-t*5.6));
+		float f=.78-abs(x)-h*.94+turbolenza*.67+.38*(strappo-.47)*h;
+		float velo=smoothstep(-.105,.075,f);
+		float filo=smoothstep(.57,.84,strappo)*smoothstep(-.26,.0,f)*h;
+		float cuore=smoothstep(.11,.64,f+.23*b-.21*h);
+		c.rgb=mix(vec3(.91,.047,.003),vec3(2.35,.44,.014),smoothstep(-.1,.25,f));
+		c.rgb=mix(c.rgb,vec3(2.1,1.04,.17),cuore*smoothstep(.04,.21,h));
+		c.rgb+=vec3(.44,.49,.33)*smoothstep(.84,.98,cuore)*(1.-smoothstep(.16,.51,h));
+		c.a*=.83*max(velo,filo)*smoothstep(.01,.245,h-.115*abs(x)+.11*(a-.5))*(1.-smoothstep(.73,1.,h))*(1.-smoothstep(.74,1.,abs(p.x)));
 	}else if(tipo<1.5){
-		c.a*=texture(fumo,UV).a;
+		vec2 onda=vec2(sin(eta*7.0+seme+p.y*5.0),cos(eta*4.6+p.x*4.0));
+		c.a*=texture(fumo,UV+onda*.018).a;
 	}else{
 		c.a*=pow(max(0.0,1.0-dot(p,p)),2.0);
 	}
