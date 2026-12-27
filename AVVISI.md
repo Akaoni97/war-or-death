@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
+Luca vuole dividere gli operatori in rami a livelli: vinci un tot di partite con uno e si apre il successivo (3 vittorie, poi altre 5). Cecchino e Comandante sono speciali: si aprono solo col livello generale. Chi ha gia giocato non perde niente. Nel gioco non c'e ancora nulla.
+- Tutto in `docs/proposta-rami.md`, con quattro domande aperte: di' la tua, soprattutto sulla divisione.
+- Quattro operatori nuovi da fare: Soccorritore, Juggernaut, Arciere, Balestriere.
+**Per le AI:** operatore nuovo = si pensa dentro un ramo, regola in `AGENTS.md`.
+
 ## 27/12/2026 - per Nicholas - da Luca (con Claude): il soldato del Medico tattico lo fai tu?
 C'e un operatore nuovo, il **Medico tattico** (v0.153): si inginocchia, apre il kit e cura piano chi gli sta attaccato. Funziona gia, ma **gira col modello e il ritratto del Medico**. Luca chiede a te il soldato vero.
 - **Modello 3D**: medico da campo militare, niente magia. Deve distinguersi dal Medico anche da lontano. Si aggancia in `FILES` di `operatori/pedina.gd` (adesso punta a "medico") e l'arma sulla schiena in `SCHIENA` di `operatori/arma_addosso.gd`.
