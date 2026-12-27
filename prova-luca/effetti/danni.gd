@@ -48,6 +48,7 @@ var _fori: MultiMesh
 var _dondola := {}            # oggetto colpito -> oscillazione in corso
 var _su := []                 # foro -> oggetto su cui sta
 var _cadono := {}             # nodo -> animazione della caduta
+var residui := preload("res://effetti/residui.gd").new()
 var _scoppiati := {}          # barili gia saltati
 var _caso := RandomNumberGenerator.new()
 
@@ -69,6 +70,10 @@ func prepara(m: Mappa) -> void:
 	reazioni.prepara(m.fog_tex,Vector2(m.dimensione),func() -> bool: return Ambiente.attiva)
 	fratture.prepara(self, m.fog_tex, Vector2(m.dimensione))
 	muratura.prepara(m, self, m.wall_mat, fratture.materiale)
+	add_child(residui)
+	residui.prepara(m.fog_tex,Vector2(m.dimensione),func() -> bool: return Ambiente.attiva)
+	saltato.connect(residui.fusto)
+	intero.connect(residui.pulisci)
 	traccia.connect(_impianti)
 	_muri = muri_di(m); _cose = cose_di(m)
 	var rotta: ShaderMaterial
@@ -207,6 +212,7 @@ func colpo(bocca: Vector3, dove: Vector3, dir: Vector3, preso: bool, grosso: flo
 ## Granata, claymore, barile: schegge tutto intorno, dove arrivano.
 func scoppio(pos: Vector3) -> void:
 	var da := pos + Vector3(0, 0.45, 0); var prese := {}; var scossi := {}; rottami.spinta(pos, SCOPPIO, 5.5)   # prima quelli gia a terra, poi i nuovi
+	residui.inizia()
 	scoppiato.emit(pos)
 	for c in mappa.barili_vista:
 		var b: Node3D = mappa.barili_vista[c]
@@ -218,6 +224,7 @@ func scoppio(pos: Vector3) -> void:
 		var g := TAU * (i + _caso.randf() * 0.7) / 26.0; var r := ostacolo(da, da + Vector3(cos(g), _caso.randf_range(-0.12, 0.14), sin(g)) * SCOPPIO)
 		if r.is_empty(): continue
 		var vicino := 1.0 - da.distance_to(r.pos) / SCOPPIO; r.nero = clampf(vicino * 1.3, 0.0, 0.8)
+		if r.nodo != null: residui.investi(r,vicino)
 		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; trema = trema or r.cosa == "metallo"; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
 		if r.get("nome", "") in mezzi.MEZZI: investiti[r.nodo] = r
 		_superficie(r, 1.2, true)
@@ -232,6 +239,7 @@ func scoppio(pos: Vector3) -> void:
 	for colpito_mezzo in investiti.values(): _ammacca(colpito_mezzo, true)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
+	residui.accendi()
 
 
 # --- cosa resta

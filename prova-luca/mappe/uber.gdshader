@@ -7,6 +7,8 @@ uniform vec3 camo_b : source_color = vec3(0.23, 0.26, 0.17);
 uniform vec3 camo_c : source_color = vec3(0.45, 0.39, 0.28);
 uniform vec3 camo_d : source_color = vec3(0.13, 0.12, 0.09);
 uniform float detail = 1.0;
+instance uniform vec4 carbonizzato = vec4(0.0);
+instance uniform float calore_residuo = 0.0;
 uniform float rim = 0.0;
 uniform float fog_on = 0.0;
 uniform sampler2D fog_map : filter_linear, repeat_disable, hint_default_white;
@@ -87,12 +89,24 @@ void fragment() {
 	seen = smoothstep(0.15, 0.85, seen);
 	// fuori dalla vista: scuro, spento e un po' freddo. L'inizio della riga serve a effetti/danni.gd, che ci mette prima i buchi.
 	ALBEDO = c * mix(vec3(0.05, 0.06, 0.074), vec3(mix(1.0, 1.15, fog_on)), seen) + dot(c, vec3(0.3, 0.59, 0.11)) * vec3(0.094, 0.11, 0.136) * (1.0 - seen);
+	float brace = 0.0;
+	if (carbonizzato.w > 0.0 && ossa < 0.5) {
+		vec3 v = op-carbonizzato.xyz;
+		float cenere = vn(op*vec3(19.0,41.0,23.0));
+		float d = length(v*vec3(1.0,0.81,1.0))+0.24*(cenere-0.5);
+		float bordo = carbonizzato.w-d;
+		float strato = smoothstep(-0.15,0.12,bordo);
+		ALBEDO *= mix(vec3(1.0),vec3(0.17,0.12,0.093)+cenere*0.15,strato);
+		r = mix(r,0.97,strato);
+		brace = calore_residuo*(0.43*strato+0.84*(1.0-smoothstep(0.0,0.073,abs(bordo)))*smoothstep(0.43,0.7,cenere));
+	}
 	AO = ao; AO_LIGHT_AFFECT = 0.55;
 	if (ossa > 0.5 && (kind == 1.0 || kind == 2.0 || kind == 6.0 || kind == 8.0)) { r = 1.0; SPECULAR = 0.12 * mix(0.15, 1.0, seen); } else SPECULAR = 0.45 * mix(0.15, 1.0, seen);
 	METALLIC = UV.y; ROUGHNESS = clamp(r + (grime - 0.5) * 0.25, 0.04, 1.0);
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// contorno: poco colore di squadra e un filo di luce fredda dall'alto, non un neon
 	EMISSION = mix(team * fr * rim, (team * 0.5 * rim + vec3(0.17, 0.20, 0.25) * smoothstep(-0.3, 0.7, su)) * fr, ossa) * seen;
+	EMISSION += vec3(1.0,0.21,0.024)*brace*seen;
 	if (kind == 5.0) EMISSION += c * 0.25;
 	if (kind == 7.0) { SPECULAR = 0.0; EMISSION = (team + 0.02) * 1.0 * seen; }
 }
