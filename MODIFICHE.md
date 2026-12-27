@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 00:37 - Partenza e ritorno animati nel Comando (v0.159)
+- **Chi**: Claude per Nicholas.
+- **Cosa e cambiato**: INIZIA mostra la squadra che sale sulla jeep ed esce dal cancello (6 secondi). A spedizione finita la jeep rientra e scende solo chi e vivo; per gli altri resta un fucile piantato con l'elmetto e il nome in rosso (7 secondi). Click o tasto salta. Chi abbandona non vede il ritorno. L'armadio cambia solo quando la jeep e uscita. In cortile: suono del fuoco e della notte, scintille, fumo, guardie che si voltano. Regole invariate.
+- **File/aree**: `interfaccia/comando/viaggio.gd` (nuovo), `interfaccia/comando/{comando_scena,comando_muri}.gd`, `interfaccia/preparazione_estrazione.gd` (`apri(armadio, torna)`), `partita/partita_estrazione.gd` (una riga), `interfaccia/lingua_en.gd`, suoni `comando_*` creati da `strumenti/suoni_comando.py`.
+- **Test**: `prova_comando` (partenza, ritorno in 0, 1, 4 e 5, salto) e `prova_estrazione_scena`, suite completa e prove online OK; guardati i fotogrammi delle due scene. NOT VERIFIED: suoni all'orecchio, FPS su grafica integrata.
+- **Da provare**: volume del motore e del fuoco; fluidita delle due scene.
+
 ### 2026-12-27 23:43 - Il Soccorritore, primo livello dei medici (v0.158)
 - **Chi**: Luca, con Claude
 - **Cosa**: operatore nuovo, il tredicesimo. Vita 6, passo 3, Furetto. Cura +2 un compagno accanto, 1 azione, una volta per turno, e rialza chi e a terra. Niente dardi, niente aura. Aperto a tutti finche non ci sono gli sblocchi dei rami.

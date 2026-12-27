@@ -55,7 +55,7 @@ def fuoco(dur=14., giunta=1.5):
     y = filtra(rumore(d)[:N], 70, 420) * onda * .30 + filtra(rumore(d)[:N], 500, 1800, 1) * onda * .05
     for q in np.sort(rg().uniform(0, dur + giunta - .1, 120)):
         l = rg().uniform(.004, .020); f = rg().uniform(900, 4200); i = int(q * R); v = np.arange(n(.05)) / R; x = np.sin(2 * np.pi * f * v) * np.exp(-v / l) * rg().standard_normal(len(v)) * rg().uniform(.1, 1.) ** 2.2 * .55; x = x[: N - i]; y[i:i + len(x)] += x
-    g = n(giunta); w = np.sqrt(np.linspace(0, 1, g)); y[:g] = y[:g] * w + y[-g:] * w[::-1]; return y[:-g]
+    g = n(giunta); w = np.sqrt(np.linspace(0, 1, g)); y[:g] = y[:g] * w + y[-g:] * w[::-1]; y = y[:-g]; k = 3.2 * y.std(); return k * np.tanh(y / k)   # gli schiocchi si sentono ma non spaventano
 
 if __name__ == "__main__":
     for nome, (f, media, picco) in S.items():

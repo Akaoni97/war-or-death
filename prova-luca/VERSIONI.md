@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.159 - 28/12/2026 - La squadra parte e torna
+- **INIZIA LA SPEDIZIONE**: la squadra corre alla jeep, la sbarra si alza e si esce dal cancello.
+- **Al ritorno scende chi si è salvato.** Per chi manca c'è un fucile piantato con l'elmetto.
+- **Un click salta la scena.**
+- **Cortile più vivo**: fuoco che scoppietta, scintille, notte che si sente, guardie che si voltano.
+- Le regole non cambiano.
+
 ## v0.158 - 27/12/2026 - Il Soccorritore
 - **Operatore nuovo**: cura chi gli sta accanto, +2 vita con 1 azione, una volta per turno. Da vicino è il migliore.
 - **Rialza chi è a terra**, come il Medico. Niente dardi e niente aura.
