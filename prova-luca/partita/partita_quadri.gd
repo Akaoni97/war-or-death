@@ -75,4 +75,7 @@ func _draw_over() -> void:
 	if _b() == null or cover.visible or decisivo.attivo or scudi.size() < pieces.size(): return
 	for i in map.board.quadri.size():
 		var q: Dictionary = map.board.quadri[i]; var p := Mappa.at(q.cella) + Vector3(q.su.x * 0.37, 0.95, q.su.y * 0.37)
-		if not rig.cam.is_position_behind(p): _scritta("QUADRO", rig.cam.unproject_position(p), ELETTRICO if _accese(i) else ROSSO, 12)
+		if rig.cam.is_position_behind(p): continue
+		var dove := rig.cam.unproject_position(p)
+		if vestito != null and reach.has(hover) and vestito.plancia.cartello.grow(26).has_point(dove): continue   # non sopra al cartellino della mossa
+		_scritta("QUADRO", dove, ELETTRICO if _accese(i) else ROSSO, 12)

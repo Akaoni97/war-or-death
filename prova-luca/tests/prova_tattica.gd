@@ -95,9 +95,9 @@ func _barricate() -> void:
 
 func _rumore() -> void:
 	var t := TavolaCarte.new(Vector2i(30, 24)); for x in 30: t.add_wall(Vector2i(x, 5), Vector2i(x, 6))
-	var b := campo({1: Vector2i(5, 7), 6: Vector2i(8, 3)}, 7, t); ok("un movimento non si sente", di(muovi(b, 1, Vector2i(6, 7)), "noise").is_empty())
-	var ev := di(muovi(b, 1, Vector2i(7, 7)), "noise"); ok("il secondo si, entro 6 caselle", ev.size() == 1 and ev[0].seen_by == [0, 1] and b.rumori[1] == {Vector2i(7, 7): 1}); passa(b, 1); ok("resta nel turno di chi ha sentito", b.rumori[1].size() == 1); passa(b); ok("poi svanisce", b.rumori[1].is_empty())
-	b = campo({1: Vector2i(5, 7), 6: Vector2i(20, 3)}, 7, t); muovi(b, 1, Vector2i(6, 7)); ev = di(muovi(b, 1, Vector2i(7, 7)), "noise"); ok("da lontano nessuno sente", ev[0].seen_by == [0] and b.rumori[1].is_empty())
+	var b := campo({1: Vector2i(5, 7), 6: Vector2i(8, 3)}, 7, t); ok("un movimento a passo pieno non si sente", di(muovi(b, 1, Vector2i(5 + un(b, 1).passo(), 7)), "noise").is_empty())
+	var ev := di(muovi(b, 1, Vector2i(5, 7)), "noise"); ok("il secondo si, entro 6 caselle", ev.size() == 1 and ev[0].seen_by == [0, 1] and b.rumori[1] == {Vector2i(5, 7): 1}); passa(b, 1); ok("resta nel turno di chi ha sentito", b.rumori[1].size() == 1); passa(b); ok("poi svanisce", b.rumori[1].is_empty())
+	b = campo({1: Vector2i(5, 7), 6: Vector2i(20, 3)}, 7, t); muovi(b, 1, Vector2i(5 + un(b, 1).passo(), 7)); ev = di(muovi(b, 1, Vector2i(5, 7)), "noise"); ok("da lontano nessuno sente", ev[0].seen_by == [0] and b.rumori[1].is_empty())
 
 func _sangue() -> void:
 	var ferite := 0; var pieni := 0

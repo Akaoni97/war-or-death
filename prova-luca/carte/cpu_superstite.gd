@@ -142,5 +142,5 @@ func _va(b: BattagliaZombie, u: UnitaCarte, mete: Array[Vector2i]) -> Dictionary
 		if a.get("type") == "climb" and a.to in b.ripulibili(u) and not b.vesti[u.id].has(Ferite.Parte.BRACCIA) and not b.living(1).any(func(z: Unit) -> bool: return b._accanto(z.cell, u.cell)): a.type = "clear"   # i vetri si tolgono, se c'e il tempo
 		if not a.is_empty(): return a
 	var meglio := u.cell; var meno: int = passi.get(u.cell, 999)
-	for c: Vector2i in b.reachable(u): if passi.get(c, 999) < meno: meno = passi[c]; meglio = c
+	for c: Vector2i in (b.reachable(u) if not b.uscita.is_empty() else b.vie_calme(u)): if passi.get(c, 999) < meno: meno = passi[c]; meglio = c
 	return {} if meglio == u.cell else {type = "move", unit = u.id, to = meglio}

@@ -52,20 +52,23 @@ func _run() -> void:
 	var mag := Mappa.new(); mag.build_rules()
 	var b0 := nuova(mag, 5); Avversari.equipaggia(b0, 1, "delta"); ok("Delta: due carte in piu a testa, vita uguale", b0.in_mano(0) == 6 and b0.units.slice(5).all(func(u: UnitaCarte) -> bool: return u.mano.size() == 3) and range(5).all(func(i: int) -> bool: return b0.units[i].hp == b0.units[i + 5].hp))
 	for id: String in ids:
-		var mosse := {}
-		for caso: String in ["vero", "celle", "mano"]:
-			seed(3); var b := nuova(mag, 5); b.current_team = 1
-			for u in b.units: u.ap = 2
-			for u: UnitaCarte in b.living(0):
-				if caso == "mano": u.mano.clear(); u.giubbotto = 2
-				if caso == "celle" and b.board.is_walkable(u.cell + Vector2i(0, 1)): u.cell += Vector2i(0, 1)
-			var ai := cpu(1, mag, id); var fatte := []; var cieco := 0   # cieco: mosse decise prima di aver visto qualcuno
-			while b.current_team == 1 and fatte.size() < 40:
-				if b.visible_enemies(1).is_empty() and ai._last_seen.is_empty() and cieco == fatte.size(): cieco += 1
-				var az := ai.choose(b); fatte.append(str(az))
-				if b.apply(az).is_empty(): break
-			mosse[caso] = [fatte, cieco]
-		var n: int = mini(mosse.vero[1], mosse.celle[1])
+		var mosse := {}; var n := 0
+		for giu: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 2), Vector2i(0, -2), Vector2i(-1, 1), Vector2i(-1, -1)]:   # spostati cosi, il primo che gli lascia almeno tre mosse alla cieca: se li vede subito non c'e niente da confrontare
+			mosse.clear()
+			for caso: String in ["vero", "celle", "mano"]:
+				seed(3); var b := nuova(mag, 5); b.current_team = 1
+				for u in b.units: u.ap = 2
+				for u: UnitaCarte in b.living(0):
+					if caso == "mano": u.mano.clear(); u.giubbotto = 2
+					if caso == "celle" and b.board.is_walkable(u.cell + giu): u.cell += giu
+				var ai := cpu(1, mag, id); var fatte := []; var cieco := 0   # cieco: mosse decise prima di aver visto qualcuno
+				while b.current_team == 1 and fatte.size() < 40:
+					if b.visible_enemies(1).is_empty() and ai._last_seen.is_empty() and cieco == fatte.size(): cieco += 1
+					var az := ai.choose(b); fatte.append(str(az))
+					if b.apply(az).is_empty(): break
+				mosse[caso] = [fatte, cieco]
+			n = mini(mosse.vero[1], mosse.celle[1])
+			if n >= 3: break
 		ok("%s: non sa niente di chi non vede" % id, n >= 3 and mosse.vero[0].slice(0, n) == mosse.celle[0].slice(0, n) and mosse.vero[0] == mosse.mano[0])
 	# partite intere, e i modi si vedono nei numeri
 	var dati := {}

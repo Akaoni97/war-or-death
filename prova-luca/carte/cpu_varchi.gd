@@ -45,7 +45,7 @@ static func _si_sposta(cpu: CpuTattica, b: BattagliaVarchi) -> Dictionary:
 		for u: UnitaCarte in b.presi_da(x):
 			if u.team != cpu.team or u.ap < 1 or cpu._ha_tiro(b, u): continue
 			var dove := u.cell; var meno := LONTANO
-			for c: Vector2i in b.reachable(u):
+			for c: Vector2i in b.vie_calme(u):
 				if c == x.a or c == x.b or cpu._fuoco(b, c): continue
 				var d := absi(c.x - x.a.x) + absi(c.y - x.a.y); if d < meno: meno = d; dove = c
 			if dove != u.cell: return {type = "move", unit = u.id, to = dove}
@@ -71,7 +71,7 @@ static func _ci_va(cpu: CpuTattica, b: BattagliaVarchi) -> Dictionary:
 	for u: UnitaCarte in b.living(cpu.team):
 		if b.cariche_di(u) < 1 or u.ap < 1 or not b.mie_cariche(u).is_empty() or cpu._ha_tiro(b, u): continue
 		var con := _strada(cpu, b); var qui: Array[Vector2i] = [u.cell]; var passi := Cpu.distances(b.board, qui); var meglio := GUADAGNO - 1; var dove := u.cell
-		for q: Vector2i in b.reachable(u):
+		for q: Vector2i in b.vie_calme(u):
 			if cpu._fuoco(b, q): continue
 			for d in Board.DIRS:
 				if not Cariche.sfondabile(b._tav(), q, q + d): continue

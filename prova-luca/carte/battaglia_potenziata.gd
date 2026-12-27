@@ -30,17 +30,34 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
 	if p.incrociato and u.mira > 0: p.chance = Tiro.percento(board, u.cell, target.cell, arma_in_mano(u), gittata(u), true)
-	p.chance += u.mira; p.damage += u.danno_piu; return p
+	p.chance = clampi(p.chance + Andatura.mira(u) + Andatura.esposto(target), Tiro.MINIMO, Tiro.MASSIMO) + u.mira; p.damage += u.danno_piu; return p
 
 
 func motivi_tiro(u: Unit, t: Unit) -> Array:
 	var x := u as UnitaCarte
-	if x.mira < 1: return super(u, t)
-	var out := Tiro.motivi(board, u.cell, t.cell, arma_in_mano(u), gittata(u), tiro_noto(u, t).get("incrociato", false)); out.append(["CARTA MIRA", x.mira]); return out
+	if x.mira < 1: return super(u, t) + Andatura.motivi(x, t)
+	var out := Tiro.motivi(board, u.cell, t.cell, arma_in_mano(u), gittata(u), tiro_noto(u, t).get("incrociato", false)); out.append_array(Andatura.motivi(x, t)); out.append(["CARTA MIRA", x.mira]); return out
 
 
-func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return super(u, da, t) + (u as UnitaCarte).mira
-func _mira_cosa(u: UnitaCarte, c: Vector2i) -> int: return Tiro.cosa(board, u, c) + u.mira
+func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return clampi(super(u, da, t) + mira_da(u, da) + Andatura.esposto(t), Tiro.MINIMO, Tiro.MASSIMO) + (u as UnitaCarte).mira
+func _mira_cosa(u: UnitaCarte, c: Vector2i) -> int: return clampi(Tiro.cosa(board, u, c) + Andatura.mira(u), Tiro.MINIMO, Tiro.MASSIMO) + u.mira
+
+
+## Quanto gli balla la mira se spara da li. Le strade dell'ultimo chiesto restano a mente fino alla prossima azione: il computer lo chiede per ogni casella.
+var _strade_di := []; var _strade := {}
+func mira_da(u: Unit, da: Vector2i) -> int:
+	if da == u.cell or not Andatura.vale(u): return Andatura.mira(u)
+	return mira_arrivo(u as UnitaCarte, andatura_per(u as UnitaCarte, da))
+
+
+func andatura_per(u: UnitaCarte, da: Vector2i) -> int:
+	var chi := [u.id, u.cell, u.ap, u.fiato, u.scatto, u.mosse]
+	if chi != _strade_di: impara(u, reachable(u))
+	return _strade.get(da, Andatura.Passo_.NORMALE)
+
+
+## Chi ha gia chiesto le strade le passa qui, e non si rifanno.
+func impara(u: UnitaCarte, vie: Dictionary[Vector2i, Vector2i]) -> void: _strade = andature(u, vie); _strade_di = [u.id, u.cell, u.ap, u.fiato, u.scatto, u.mosse]
 func _muto(u: UnitaCarte) -> bool: return u.silenzio or super(u)
 
 
@@ -50,7 +67,7 @@ func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], perc
 
 ## Ha sparato, a un nemico o a un oggetto: quello che aveva preparato e andato. La guardia e la soppressione non contano.
 func apply(a: Dictionary) -> Array[Dictionary]:
-	var u: UnitaCarte = get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null; var prima := u != null and u.has_shot; var ev := super(a)
+	_strade_di = []; var u: UnitaCarte = get_unit(a.unit) as UnitaCarte if a.get("unit") is int else null; var prima := u != null and u.has_shot; var ev := super(a); _strade_di = []
 	if u != null and u.has_shot and not prima and a.get("type") not in ["guard", "suppress"]: u.spegni()
 	return ev
 

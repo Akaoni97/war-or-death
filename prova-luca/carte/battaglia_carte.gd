@@ -281,7 +281,41 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	# il medico non calpesta chi deve rianimare
 	if unit.role == Unit.Role.MEDIC: for x in a_terra(unit.team): blocked[x.cell] = true
 	for c in _evita(unit): blocked[c] = true
-	return board.reachable(unit.cell, unit.passo() + (unit as UnitaCarte).scatto, blocked)
+	var u := unit as UnitaCarte; var passi := passo_di(u) + u.scatto
+	return Andatura.raggio(board, u.cell, passi, corsa_di(u), blocked) if Andatura.vale(u) else board.reachable(u.cell, passi, blocked)
+
+
+# --- passo vero (Andatura): cosa ci mettono le regole di ogni modalita
+
+## Il suo passo pieno adesso, senza le caselle di Scatto e Bibita.
+func passo_di(u: UnitaCarte) -> int: return u.passo()
+## Caselle in piu correndo dritto, e quanto fiato gli costa ogni sforzo.
+func corsa_di(u: UnitaCarte) -> int: return Andatura.slancio(u)
+func fatica_di(_u: UnitaCarte) -> int: return 1
+
+
+## Con che andatura arriverebbe in ognuna delle caselle dove puo andare. `vie`: quello che ha detto reachable().
+func andature(u: UnitaCarte, vie: Dictionary[Vector2i, Vector2i]) -> Dictionary:
+	var out := {}; var passo := passo_di(u); var passi := {u.cell: 0}
+	for c in vie:
+		var fila: Array[Vector2i] = []; var q := c
+		while not passi.has(q): fila.append(q); q = vie[q]
+		for i in range(fila.size() - 1, -1, -1): passi[fila[i]] = passi[vie[fila[i]]] + 1
+		out[c] = Andatura.quale(passi[c], passo)
+	return out
+
+
+## Quanto gli cambia la mira se ci va: le caselle oltre il passo sono di Scatto e Bibita, se ne ha.
+func mira_arrivo(u: UnitaCarte, andatura: int) -> int: return Andatura.conto(u, andatura, Andatura.dopo(u, andatura, fatica_di(u)), andatura == Andatura.Passo_.CORSA and u.scatto > 0)
+
+
+## Le caselle dove va chi non ha fretta: senza correre, a meno che abbia appena bevuto o giocato Scatto. Per il computer.
+func vie_calme(u: Unit) -> Dictionary[Vector2i, Vector2i]:
+	var vie := reachable(u)
+	if not Andatura.vale(u) or (u as UnitaCarte).scatto > 0: return vie
+	var come := andature(u as UnitaCarte, vie)
+	for c: Vector2i in come: if come[c] == Andatura.Passo_.CORSA: vie.erase(c)
+	return vie
 
 
 ## Altre caselle su cui non si passa: le trappole che la squadra conosce (BattagliaTattica).

@@ -39,6 +39,6 @@ static func cerca(cpu: Cpu, battle: BattagliaCarte) -> Dictionary:
 		if mete.is_empty(): return {}
 		var passi := Cpu.distances(b.board, mete); var dove := u.cell
 		if passi.get(u.cell, 99) > LONTANO: continue
-		for v: Vector2i in b.reachable(u): if passi.get(v, 99) < passi[dove]: dove = v
+		for v: Vector2i in b.vie_calme(u): if passi.get(v, 99) < passi[dove]: dove = v
 		if dove != u.cell: return {type = "move", unit = u.id, to = dove}
 	return {}

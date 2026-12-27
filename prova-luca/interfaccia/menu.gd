@@ -431,6 +431,7 @@ func _show_help() -> void:
 	_body_text("FUOCO INCROCIATO: se due compagni sparano allo stesso nemico da lati opposti, il secondo ignora la copertura.")
 	_body_text("FERITE: un colpo pieno puo far sanguinare: -1 vita a turno per %d turni. Si chiude con BENDA (B, 1 azione), un kit o un dardo." % Carte.SANGUE_TURNI)
 	_body_text("BARILI: sparaci e scoppiano, %d danni in 3x3. FUOCO: brucia chi ci entra o ci resta. BARRICATE: chiudono un passaggio; %d azioni o un'esplosione per buttarle giu." % [Carte.BARILE_DANNO, Carte.SFONDA_COSTO])
+	_body_text("PASSO VERO: la casella decide come ti muovi. Tondo verde: vai cauto, zitto e con mira +10. Senza segno: passo normale. Frecce arancio: corri, più lontano ma con mira -10, rumore, niente guardia e più facile da colpire. Chi corre o fa due passi pieni si affanna, poi è sfiancato: passa stando fermo o andando cauto.")
 	_body_text("RUMORE: chi si muove due volte nello stesso turno si fa sentire entro %d caselle. Cecchino, Esploratore e Ombra hanno il passo felpato: due mosse in silenzio, si sentono dalla terza. ZAINI: chi cade lascia le sue carte, 1 azione per prenderne una." % Carte.RUMORE_RAGGIO)
 	_body_text("ARMA SPECIALE: dal round %d, una sola, al centro. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])

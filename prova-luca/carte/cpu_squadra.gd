@@ -187,11 +187,11 @@ func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary
 
 ## Quello che da quella casella si guadagna in piu del tiro semplice: alle spalle, incrociato, o di coltello.
 func _mestiere(b: BattagliaTattica, u: UnitaCarte, c: Vector2i, foes: Array[Unit]) -> float:
-	var semplice := 0.0; var vero := 0.0; var qui := u.cell; var mia := u.imbracciata(); u.cell = c
+	var semplice := 0.0; var vero := 0.0; var qui := u.cell; var balla := Andatura.mira(u); var mia := u.imbracciata(); u.cell = c
 	for f in foes:
 		if not b.board.a_gittata(c, f.cell, u.gittata()): continue
 		if not u.has_shot and b.board.has_line_of_sight(c, f.cell):
-			semplice = maxf(semplice, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, Tiro.percento(b.board, c, f.cell, mia, u.gittata()))); var p := _tiro(b, u, f)
+			semplice = maxf(semplice, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, clampi(Tiro.percento(b.board, c, f.cell, mia, u.gittata()) + balla, Tiro.MINIMO, Tiro.MASSIMO))); var p := _tiro(b, u, f)
 			if not p.is_empty(): vero = maxf(vero, _shot(p.damage, f, p.chance))
 		if not u.accoltellato and b._accanto(c, f.cell): vero = maxf(vero, _shot(b.lama_piena(u, f), f) * 100.0 / Battle.HIT_CHANCE)
 	u.cell = qui; return (vero - semplice) * 0.9

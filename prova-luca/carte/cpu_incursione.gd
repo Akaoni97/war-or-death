@@ -71,7 +71,7 @@ func _porta(b: BattagliaTattica) -> Dictionary:
 	for u in b.living(team): if u.ap > 0 and (chi == null or passi.get(u.cell, LONTANO) < passi.get(chi.cell, LONTANO)): chi = u
 	if chi == null: return {}
 	var dove := chi.cell
-	for c: Vector2i in b.reachable(chi): if passi.get(c, LONTANO) < passi.get(dove, LONTANO): dove = c
+	for c: Vector2i in b.vie_calme(chi): if passi.get(c, LONTANO) < passi.get(dove, LONTANO): dove = c
 	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}
 
 

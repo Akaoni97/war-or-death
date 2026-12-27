@@ -19,6 +19,7 @@ var hover := Vector2i(-1, -1)
 var busy := true
 var game := 0
 var reach: Dictionary[Vector2i, Vector2i] = {}
+var reach_da := Vector2i(-1, -1)   # da che casella e stato calcolato: appena uno si muove quello vecchio non vale piu
 var ui := CanvasLayer.new()
 var over := Control.new()
 var cards: Array[Panel] = []
@@ -312,6 +313,7 @@ func _online_hash() -> int:
 		if x != null and x.role == Unit.Role.BREACHER and battle is BattagliaVarchi: pezzi.append(str((battle as BattagliaVarchi).cariche_di(x)))
 		if x != null and x.altra != "": pezzi.append(x.altra + str(x.scambiato))
 		if x != null: pezzi.append("%d%s%d" % [x.caricatore, x.pistola, int(x.in_pugno)])
+		if x != null: pezzi.append("%d%d%d%d" % [x.andatura, x.fiato, int(x.trema), x.sforzi])
 		if x != null and (x.nascosto or x.comandato): pezzi.append("%d%d" % [int(x.nascosto), int(x.comandato)])
 	return ("|".join(pezzi)).hash()
 func _online_connessione(connesso: bool) -> void:
@@ -644,7 +646,7 @@ func _refresh() -> void:
 	var marks := {}; reach = {}; var u := battle.get_unit(selected); var text := ""
 	if u != null and _my_turn() and u.is_alive():
 		if u.ap > 0:
-			reach = battle.reachable(u); reach.erase(u.cell)
+			reach = battle.reachable(u); reach.erase(u.cell); reach_da = u.cell
 			for c in reach: marks[c] = 1
 		for f in battle.visible_enemies(viewer): if not battle.preview_shot(u, f).is_empty(): marks[f.cell] = 4
 		text = "%s: movimento %d, gittata %d" % [NAMES[u.role], u.passo(), u.gittata()]

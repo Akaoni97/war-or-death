@@ -585,9 +585,14 @@ func _rifornisci() -> Array[Dictionary]: return []
 
 # --- i morti
 
+func passo_di(u: UnitaCarte) -> int: return maxi(1, u.passo() - meno_passo(u))
+func corsa_di(u: UnitaCarte) -> int: return 0 if ferite.get(u.id, {}).has(Ferite.Parte.GAMBE) else super(u)   # con la gamba andata non si corre
+func fatica_di(u: UnitaCarte) -> int: return 2 if febbre(u) or ferite.get(u.id, {}).has(Ferite.Parte.BUSTO) else 1   # col busto aperto o la febbre il fiato finisce subito
+
+
 func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	if not unit is UnitaZombie:
-		var u := unit as UnitaCarte; var s := u.scatto; u.scatto = maxi(1 - u.passo(), s - meno_passo(u)); var out := super(unit); u.scatto = s; return out
+		return super(unit)
 	var chiuse: Dictionary[Vector2i, bool] = {}
 	for x in living(1) + visible_enemies(1): if x != unit: chiuse[x.cell] = true
 	return board.reachable(unit.cell, Zombie.TIPI[(unit as UnitaZombie).tipo].passo, chiuse)

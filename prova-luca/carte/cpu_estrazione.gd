@@ -38,7 +38,7 @@ func _pensa(b: BattagliaEstrazione, u: UnitaEstrazione) -> Dictionary:
 	var mete := _mete(b, u, nemici)
 	if not mete.is_empty():
 		var passi := _passi(b, mete); var qui := _value(b, u, u.cell, nemici, passi, u.ap); var casa := _da_casa(b, u)
-		for c: Vector2i in b.reachable(u):
+		for c: Vector2i in b.vie_calme(u):
 			if c == u.cell or (u.modo != Estrazione.Modo.CACCIATORE and casa.get(c, LONTANO) > Estrazione.GUINZAGLIO): continue
 			var v := _value(b, u, c, nemici, passi, u.ap - 1) - qui
 			if v > voto: voto = v; out = {type = "move", unit = u.id, to = c}

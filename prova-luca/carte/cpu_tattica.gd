@@ -48,7 +48,7 @@ func _aggira(b: BattagliaTattica) -> Dictionary:
 		if _tappa[id] >= giro.size(): _tappa.erase(id); continue
 		if u.ap < 1: continue
 		var passi := Cpu.distances(b.board, [giro[_tappa[id]]] as Array[Vector2i]); var dove := u.cell
-		for c: Vector2i in b.reachable(u): if passi.get(c, LONTANO) < passi.get(dove, LONTANO) and not _fuoco(b, c): dove = c
+		for c: Vector2i in b.vie_calme(u): if passi.get(c, LONTANO) < passi.get(dove, LONTANO) and not _fuoco(b, c): dove = c
 		if dove != u.cell: return {type = "move", unit = id, to = dove}
 	return {}
 
@@ -171,7 +171,7 @@ func _arma(b: BattagliaTattica) -> Dictionary:
 	for u: UnitaCarte in b.living(team): if passi.get(u.cell, LONTANO) <= 14 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
 	if chi == null or chi.ap < 1 or (_ha_tiro(b, chi) and passi[chi.cell] > chi.passo()): return {}
 	var dove := chi.cell
-	for v: Vector2i in b.reachable(chi): if not _fuoco(b, v) and passi.get(v, LONTANO) < passi[dove]: dove = v
+	for v: Vector2i in b.vie_calme(chi): if not _fuoco(b, v) and passi.get(v, LONTANO) < passi[dove]: dove = v
 	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}
 
 
@@ -208,7 +208,7 @@ func _riaccendi(b: BattagliaTattica) -> Dictionary:
 		for i in b.quadri_vicini(u): if spenti.has(i): return {type = "quadro", unit = u.id, to = b.board.quadri[i].cella}
 	for u: UnitaCarte in b.living(team):
 		if u.ap < 1 + Quadri.COSTO: continue
-		for v: Vector2i in b.reachable(u): for i: int in spenti: if v != u.cell and b._vicina(v, b.board.quadri[i].cella) and not _fuoco(b, v): return {type = "move", unit = u.id, to = v}
+		for v: Vector2i in b.vie_calme(u): for i: int in spenti: if v != u.cell and b._vicina(v, b.board.quadri[i].cella) and not _fuoco(b, v): return {type = "move", unit = u.id, to = v}
 	return {}
 
 
