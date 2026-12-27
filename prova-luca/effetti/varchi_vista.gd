@@ -42,9 +42,19 @@ static func volume(a: Vector2i, b: Vector2i) -> AABB:
 
 
 ## Toglie il muro fra le due caselle. `k` e il bordo della tavola: chiamarla due volte non fa niente.
-func apri(k: Vector3i, a: Vector2i, b: Vector2i) -> bool:
+## fatti: da che parte (+1, -1 lungo il muro) il bordo rotto lo disegna gia Muratura: li il moncone e i mattoni non servono.
+func apri(k: Vector3i, a: Vector2i, b: Vector2i, fatti := []) -> bool:
 	if aperti.has(k) or _mappa == null: return false
-	var v := volume(a, b); _taglia_in(_mappa, v); var m := _macerie(k, a, b); add_child(m); aperti[k] = m; return true
+	var v := volume(a, b); var prima := _pezzi.size(); _taglia_in(_mappa, v); for lato: float in fatti: _moncone(prima, a, b, v, lato)
+	var m := _macerie(k, a, b, fatti); add_child(m); aperti[k] = m; return true
+
+
+## Quel che resta del tratto aperto oltre il varco, da quella parte: va via, il muro accanto finisce gia rotto.
+func _moncone(da: int, a: Vector2i, b: Vector2i, v: AABB, lato: float) -> void:
+	var x := _posto(a, b).basis.x * lato; var q := AABB(v.position + x * LARGO / 2, v.size).grow(0.01)
+	for i in range(da, _pezzi.size()):
+		var n: MeshInstance3D = _pezzi[i]; if not v.has_point(Vector3(n.global_position.x, v.get_center().y, n.global_position.z)): continue
+		var m := taglia(n.mesh, n.global_transform, q); if m != null: n.mesh = m
 
 
 func _taglia_in(n: Node, v: AABB) -> void:
@@ -158,10 +168,11 @@ static func _posto(a: Vector2i, b: Vector2i) -> Transform3D:
 	var z := Vector3(b.x - a.x, 0, b.y - a.y); var o := (Mappa.at(a) + Mappa.at(b)) / 2; o.y = minf(Mappa.at(a).y, Mappa.at(b).y); return Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), o)
 
 
-func _macerie(k: Vector3i, a: Vector2i, b: Vector2i) -> Node3D:
+func _macerie(k: Vector3i, a: Vector2i, b: Vector2i, fatti := []) -> Node3D:
 	var r := RandomNumberGenerator.new(); r.seed = hash(k); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var alta := Mappa.WALL_H / FILE; var spesso := maxf(_mappa.spessore, 0.12)
 	var tinta := func() -> Color: return Color((MATTONI[r.randi() % MATTONI.size()] as Color).lightened(r.randf_range(0.0, 0.1)), 0.5)
 	for lato: float in [-1.0, 1.0]:
+		if lato in fatti: continue
 		for i in FILE:
 			var lungo := lerpf(0.22, 0.05, float(i) / (FILE - 1)) * r.randf_range(0.35, 1.0) + 0.03
 			_blocco(st, Transform3D(Basis(Vector3.UP, r.randf_range(-0.06, 0.06)), Vector3(lato * (LARGO / 2 + 0.02 - lungo / 2), (i + 0.5) * alta, 0)), Vector3(lungo + 0.04, alta * 0.94, spesso * r.randf_range(0.86, 1.02)), tinta.call())

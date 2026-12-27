@@ -101,9 +101,10 @@ func _terreno() -> void:
 
 
 func _apre(a: Vector2i, b: Vector2i) -> void:
-	if not varchi.apri(map.board._edge(a, b), a, b): return
-	var v := VarchiVista.volume(a, b); sangue.apri_muro(v)
-	if effetti.danni != null: effetti.danni.apri_muro(v)
+	var k := map.board._edge(a, b); if varchi.aperti.has(k): return
+	var v := VarchiVista.volume(a, b); var fatti := []; sangue.apri_muro(v)
+	if effetti.danni != null: effetti.danni.apri_muro(v); fatti = effetti.danni.muratura.fianchi(v, varchi._posto(a, b).basis.x)
+	varchi.apri(k, a, b, fatti)
 
 
 func _nuovo(e: Dictionary, seen: bool) -> void:

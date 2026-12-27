@@ -29,6 +29,7 @@ const SCOPPIO := 2.6
 const CADUTA := 0.42          # quanto ci mette una cosa alta ad andare giu
 
 var reazioni := preload("res://effetti/reazioni.gd").new()
+var ricadute:=preload("res://effetti/ricadute.gd").new()
 var distacco := preload("res://effetti/distacco.gd").new()
 var muratura := preload("res://effetti/muratura.gd").new()
 var _pareti := {}
@@ -67,6 +68,8 @@ func prepara(m: Mappa) -> void:
 	crollo.prepara(rottami,func() -> bool: return Ambiente.attiva)
 	add_child(_assestamenti)
 	_assestamenti.collega(self,_udibile)
+	add_child(ricadute)
+	ricadute.prepara(m,rottami,_assestamenti,func() -> bool: return Ambiente.attiva,_udibile,ostacolo)
 	add_child(distacco)
 	distacco.prepara(m.fog_tex, Vector2(m.dimensione))
 	add_child(reazioni)
@@ -137,6 +140,7 @@ func _exit_tree() -> void: muratura.ferma()
 
 ## Partita nuova: tutto torna intero.
 func pulisci() -> void:
+	ricadute.pulisci()
 	crollo.pulisci()
 	distacco.pulisci()
 	reazioni.pulisci()
@@ -163,7 +167,8 @@ func pulisci() -> void:
 func apri_muro(v: AABB) -> void:
 	var prima := _muri; _muri = senza(_muri, v); rottami.apri(v)
 	for m in prima: if m not in _muri: varco(m)
-	for i in mini(fori, FORI): if v.has_point(_fori.get_instance_transform(i).origin): _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+	var bordo := v.grow(0.28)   # il muro accanto finisce strappato: i buchi li resterebbero in aria
+	for i in mini(fori, FORI): if bordo.has_point(_fori.get_instance_transform(i).origin): _su[i] = null; _fori.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
 
 
 ## I muri senza quelli che stanno nel varco.
@@ -242,6 +247,7 @@ func scoppio(pos: Vector3) -> void:
 		elif r.nodo != null and casse.has(r.nodo) and not prese.has(r.nodo): prese[r.nodo] = true; _rompi(r, 0.13 + 0.12 * vicino); _schizza(r, "legno", 4, 1.7)
 		else: _segna(r, 1.2, true)
 	distacco.frantuma(fronti.values(), rottami)
+	ricadute.scoppio(pos,fronti.values())
 	for colpito_mezzo in investiti.values(): _ammacca(colpito_mezzo, true)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
@@ -275,6 +281,7 @@ func _impianti(da: Vector3, a: Vector3) -> void:
 ## Chi apre un varco vero in un muro chiama questa con il suo ingombro (vedi muri_di): via
 ## il pezzo scheggiato, le crepe e i fori, che se no resterebbero in aria.
 func varco(limiti: AABB) -> void:
+	ricadute.varco(limiti)
 	muratura.togli(limiti.get_center())
 	_ripulisci(limiti)
 

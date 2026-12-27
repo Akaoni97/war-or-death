@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 17:03 - Pacchetti BE-028 ... BE-031 di Codex (v0.148)
+- **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas
+- **Cosa**: i muri accanto a un varco finiscono strappati e i mattoni hanno rilievo e grana; dopo uno scoppio si staccano altri pezzi, la polvere corre a terra, le lampade dondolano, le porte tremano e il vetro si rompe. Corretto nell'integrazione: il bordo nuovo finiva dietro al moncone che `VarchiVista` lasciava ai lati e si vedeva una riga bianca in mezzo al muro. Ora dove il bordo lo fa `Muratura` (`fianchi()`) il moncone e i mattoni impilati non ci sono, e i buchi sul bordo strappato si tolgono.
+- **Per chi tocca i varchi**: in `_apre` prima `danni.apri_muro`, poi `varchi.apri(k, a, b, fatti)`. Ospedale e Trincee hanno muri propri e tengono il bordo di prima.
+- **File**: `effetti/{muratura,danni,porte_vista,varchi_vista,ricadute}.gd`, `effetti/{fratture,ricadute}.gdshader`, `partita/partita_varchi.gd`, prove `prova_be028_029`, `prova_be030_031`, `prova_varchi_scena`, `prova_muratura` (la cima rotta sporge un centimetro in piu)
+- **Provato**: tutte le prove, piu quelle online; foto di varchi in Magazzino e Uffici, scoppi davanti alle porte in Supermercato, Uffici e Ospedale. **Non provato**: FPS su un PC vero, due scoppi insieme in partita.
+
 ### 2026-12-27 16:35 - Build: piu tempo alle prove
 - **Chi**: Luca + Claude
 - **PR/commit**: ramo `claude/amazing-edison-mypmc6`
