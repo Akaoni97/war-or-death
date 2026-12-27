@@ -147,5 +147,6 @@ func _raggiunti(m: Mappa) -> bool:
 
 
 func _run() -> void:
-	_colpi(); _roba(); _morsi(); _infezione(); _rumore(); _uscita(); _notti()
+	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
+	_colpi(); _roba(); _morsi(); _infezione(); _rumore(); _uscita(); Presa.spenta = false; _notti()
 	print("--- %d errori" % bad); quit(1 if bad else 0)

@@ -274,7 +274,7 @@ func _brucia(u: UnitaCarte, ev: Array[Dictionary]) -> void:
 ## Chi viene morso da lui prende fuoco dove sta: se non si leva di li, brucia.
 func _morde(z: UnitaZombie, id: Variant) -> Array[Dictionary]:
 	var ev := super(z, id)
-	if ev.is_empty() or not razza(z, Zombie.Tipo.BRUCIATO): return ev
+	if ev.is_empty() or ev[0].type != "bite" or not razza(z, Zombie.Tipo.BRUCIATO): return ev
 	var t := get_unit(id)
 	if t.is_alive() and _da_fuoco(t.cell, Bestiario.SCIA): ev.insert(1, {type = "trail", unit = z.id, to = t.cell, preso = t.id, seen_by = [0, 1]})
 	return ev

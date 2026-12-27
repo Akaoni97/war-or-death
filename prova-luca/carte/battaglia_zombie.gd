@@ -9,7 +9,8 @@ extends BattagliaTelecamera
 ##   {type = "give", unit, target}      passa colpi al compagno accanto
 ##   {type = "bandage", unit, target}   target si puo tacere: la benda e per se
 ##                                      con = "benda", "antidoto" o "stecca" (vedi Ferite); senza, la piu urgente
-##   {type = "bite", unit, target}      solo gli zombie
+##   {type = "bite", unit, target}      solo gli zombie. Puo mancare (Presa): evento "lunge" {unit, target}. "bite" dice vero = morso, falso = graffio
+##   {type = "wrest", unit}             chi e afferrato si divincola: la presa torna a zero
 ##   {type = "smash", unit, to}         rompe la finestra verso quella casella (vedi Finestre)
 ##   {type = "clear", unit, to}         toglie le schegge col fucile
 ##   {type = "climb", unit, to}         scavalca una finestra rotta; sulle schegge ci si taglia
@@ -36,6 +37,8 @@ var lame: Dictionary[int, Dictionary] = {}          # soldato -> {quale, dura}. 
 var fianco: Dictionary[int, Dictionary] = {}        # soldato -> {quale, colpi}: la seconda arma da fuoco
 var seconda: Dictionary[int, bool] = {}             # vero = usa quella
 var infetti: Dictionary[int, bool] = {}             # soldati caduti che si rialzeranno
+var presa: Dictionary[int, int] = {}          # operatore -> quanto lo tengono, 1-3 (Presa)
+var _stretti := {}                           # a chi e gia salita in questo turno
 var salvi: Array[int] = []
 var uscita: Array[Vector2i] = []
 var abbattuti := 0
@@ -96,6 +99,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 		"climb": return _scavalca(u, a.get("to"))
 		"swap": return _cambia(u)
 		"bite": return _morde(u as UnitaZombie, a.get("target"))
+		"wrest": return _divincola(u)
 		"scream": return _urla(u as UnitaZombie)
 	return super(a)
 
@@ -585,8 +589,8 @@ func _rifornisci() -> Array[Dictionary]: return []
 
 # --- i morti
 
-func passo_di(u: UnitaCarte) -> int: return maxi(1, u.passo() - meno_passo(u))
-func corsa_di(u: UnitaCarte) -> int: return 0 if ferite.get(u.id, {}).has(Ferite.Parte.GAMBE) else super(u)   # con la gamba andata non si corre
+func passo_di(u: UnitaCarte) -> int: return maxi(1, u.passo() - meno_passo(u) - (Presa.FRENO if afferrato(u) else 0))
+func corsa_di(u: UnitaCarte) -> int: return 0 if ferite.get(u.id, {}).has(Ferite.Parte.GAMBE) or afferrato(u) else super(u)   # con la gamba andata, o con un morto attaccato, non si corre
 func fatica_di(u: UnitaCarte) -> int: return 2 if febbre(u) or ferite.get(u.id, {}).has(Ferite.Parte.BUSTO) else 1   # col busto aperto o la febbre il fiato finisce subito
 
 
@@ -600,7 +604,10 @@ func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 
 func _move(unit: Unit, to: Variant) -> Array[Dictionary]:
 	if unit is UnitaZombie and not Zombie.TIPI[(unit as UnitaZombie).tipo].baccano: (unit as UnitaCarte).mosse = 0   # i vaganti non li senti arrivare
+	var z := unit as UnitaZombie; var vita := z.hp if z != null else 0; var via: Dictionary[Vector2i, Vector2i] = {}
+	if z != null: via = reachable(z)
 	var ev := super(unit, to)
+	if z != null and not ev.is_empty() and via.has(to): var q := Andatura.curve_di(via, to); z.corsi += q[0]; z.curve += q[1]; z.scomposto = z.scomposto or z.hp < vita
 	return ev if unit == null or unit.team != 0 or not vesti[unit.id].has(Ferite.Parte.GAMBE) else ev.filter(func(e: Dictionary) -> bool: return e.type != "noise" or e.unit != unit.id or e.get("sparo", false))   # con gli stivali buoni si corre zitti
 
 
@@ -618,16 +625,75 @@ func _morde(z: UnitaZombie, id: Variant) -> Array[Dictionary]:
 	if z == null or not id is int: return []
 	var t := get_unit(id) as UnitaCarte
 	if t == null or t not in mordibili(z): return []
-	z.ap -= 1; z.accoltellato = true; var parte := Ferite.dove(_rng.randi_range(1, 100)); var coda: Array[Dictionary] = []
+	z.ap -= 1; z.accoltellato = true
+	if _manca(z, t): return _a_vuoto(z, t)
+	var parte := Ferite.dove(_rng.randi_range(1, 100)); var coda: Array[Dictionary] = []
 	var para := _para(t, parte, coda); var d := t.subisci(maxi(0, Zombie.TIPI[z.tipo].morso - (Arsenale.DIFESA if not para.is_empty() else 0)))
-	var ev: Array[Dictionary] = [{type = "bite", unit = z.id, target = t.id, damage = d.vita, absorbed = d.scudo, parte = parte, para = not para.is_empty(), seen_by = [0, 1]}]
+	var ev: Array[Dictionary] = [{type = "bite", unit = z.id, target = t.id, damage = d.vita, absorbed = d.scudo, parte = parte, para = not para.is_empty(), vero = false, seen_by = [0, 1]}]
 	if para.is_empty():
-		var travolge := z.tipo == Zombie.Tipo.CORRIDORE and _rng.randi_range(1, 100) <= Ferite.TRAVOLGE
-		ev[0].travolge = travolge; _apre(t, parte, Ferite.Tipo.FRATTURA if travolge else Ferite.Tipo.MORSO, ev)
+		var vero := _affonda(t)
+		var travolge := z.tipo == Zombie.Tipo.CORRIDORE and (Presa.spenta or (not vero and Presa.lanciato(z))) and _rng.randi_range(1, 100) <= Ferite.TRAVOLGE
+		ev[0].travolge = travolge; ev[0].vero = vero and not travolge
+		if travolge or vero: _apre(t, parte, Ferite.Tipo.FRATTURA if travolge else Ferite.Tipo.MORSO, ev)
 	ev.append_array(coda); _gira(z, t.cell); _gira(t, z.cell)
 	if t.is_alive(): ev.append_array(_refresh_sight())
 	else: infetti[t.id] = true; _muoiono([t], ev)
 	return ev
+
+
+
+# --- la presa (Presa): chi ti resta addosso ti morde davvero
+
+## Chi lo sta tenendo: un morto accanto che morde e non e stordito.
+func addosso_a(u: Unit) -> Array[UnitaZombie]:
+	var out: Array[UnitaZombie] = []
+	for x in living(1):
+		var z := x as UnitaZombie
+		if z != null and Zombie.TIPI[z.tipo].morso > 0 and not z.finge and not z.stordito and not z.soppresso and _vicina(z.cell, u.cell) and not dorme(z): out.append(z)
+	return out
+
+
+func afferrato(u: Unit) -> bool: return presa.get(u.id, 0) >= Presa.TIENE and u.is_alive() and not addosso_a(u).is_empty()
+
+
+## Quanto ha da cento di prenderlo, se ci prova adesso.
+func contatto(z: UnitaZombie, t: Unit) -> int: return Presa.contatto(z, _vicina(z.inizio, t.cell), addosso_a(t).filter(func(x: UnitaZombie) -> bool: return x != z).size())
+
+
+func _manca(z: UnitaZombie, t: UnitaCarte) -> bool: return not Presa.spenta and _rng.randi_range(1, 100) > contatto(z, t)
+
+
+func _a_vuoto(z: UnitaZombie, t: UnitaCarte) -> Array[Dictionary]:
+	_gira(z, t.cell); _gira(t, z.cell)
+	var ev: Array[Dictionary] = [{type = "lunge", unit = z.id, target = t.id, seen_by = [0, 1]}]; ev.append_array(_refresh_sight()); return ev
+
+
+## Un colpo passato: la presa sale, una volta sola a turno.
+func _stringe(t: UnitaCarte) -> void:
+	if not Presa.spenta and not _stretti.has(t.id): _stretti[t.id] = true; presa[t.id] = mini(Presa.PIENA, presa.get(t.id, 0) + 1)
+
+
+## E poi il dado: true = morso vero, false = graffio.
+func _affonda(t: UnitaCarte) -> bool:
+	if Presa.spenta: return true
+	_stringe(t); return _rng.randi_range(1, 100) <= Presa.MORSO[presa[t.id]]
+
+
+func _divincola(u: UnitaCarte) -> Array[Dictionary]:
+	if u == null or u is UnitaZombie or not _puo(u) or not afferrato(u): return []
+	u.ap -= 1; presa.erase(u.id); return [{type = "wrest", unit = u.id, seen_by = [0, 1]}]
+
+
+## Comincia il turno dei morti: chi non ha piu nessuno addosso si libera, un po' alla volta o tutto insieme se e lontano.
+func _allenta() -> void:
+	_stretti.clear()
+	for id: int in presa.keys():
+		var u := get_unit(id)
+		if not u.is_alive(): presa.erase(id); continue
+		if not addosso_a(u).is_empty(): continue
+		var vicino := living(1).any(func(z: Unit) -> bool: return maxi(absi(z.cell.x - u.cell.x), absi(z.cell.y - u.cell.y)) < Presa.LONTANO)
+		if vicino and presa[id] > 1: presa[id] -= 1
+		else: presa.erase(id)
 
 
 ## L'equipaggiamento su quella parte ferma il colpo e si consuma. Vuoto = non c'era niente.
@@ -752,7 +818,7 @@ func _end_turn() -> Array[Dictionary]:
 	if is_over: return ev
 	for id: int in infetti.keys(): if not units[id].is_alive() and (units[id] as UnitaCarte).a_terra < 1: _rialza(units[id], ev)
 	if current_team == 1:
-		var prima := units.size()
+		_allenta(); var prima := units.size()
 		if piena:
 			for t in 2: for i in Zombie.ORDA[t]: _entra([Zombie.Tipo.VAGANTE, Zombie.Tipo.CORRIDORE][t], ultimo_rumore)
 			ev.append({type = "horde", quanti = units.size() - prima, cell = ultimo_rumore, seen_by = [0, 1]})

@@ -37,6 +37,7 @@ func colpo_di_coltello(i: int, z: UnitaZombie) -> Array[Dictionary]: z.hp = 1; g
 
 
 func _run() -> void:
+	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
 	await process_frame; Mappa.file = "user://prova_mappa_infezione.cfg"; Impostazioni.percorso = "user://prova_impostazioni_infezione.cfg"
 	g = load("res://partita/partita_zombie.tscn").instantiate(); g.file = "user://prova_infezione_scena.cfg"; DirAccess.remove_absolute(ProjectSettings.globalize_path(g.file)); root.add_child(g)
 	await aspetta(3); g.child_entered_tree.connect(func(n: Node) -> void: if n is Label3D: scritte.append(n.text))

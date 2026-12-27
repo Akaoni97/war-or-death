@@ -77,6 +77,20 @@ Vale per gli operatori in tutte le modalità, computer compreso. I conti stanno 
 - **Negli zombie**: gamba ferita, non si corre; busto ferito o febbre, la fatica conta doppio.
 - La mira del passo resta fino alla mossa dopo o al turno dopo. I morti e il cane non hanno andatura.
 
+### I morti: contatto, presa e morso
+
+Vale in Sopravvivenza zombie e Difendi o Muori. Numeri e conti in `carte/presa.gd`, prova in `tests/prova_presa.gd`.
+
+1. **Contatto**: il morto ti prende o ti manca (`SCHIVATO`: niente danno, ma resta lì). Chi arriva lanciato (almeno 2 caselle e metà del suo passo, tutte dritte) prende il 50% delle volte se Vagante, 60% Corridore, 65% Cane, 45% Bestione, 55% gli altri. Chi arriva corto o girando +20. Chi ti era già accanto a inizio turno 90%. Ferito arrivando -10. Ogni altro morto addosso allo stesso +5, fino a +15. Mai sotto 30 né sopra 95.
+2. **Presa** (0-3, sta sull'operatore): sale di 1 al primo colpo non parato di ogni turno dei morti, chiunque lo dia. Cala di 1 se il turno dei morti comincia senza nessuno addosso; sparisce se il più vicino è a 3 caselle.
+3. **Graffio o morso**: con presa 1 è un morso vero il 40% delle volte, con 2 il 60%, con 3 l'85%. Il graffio toglie la stessa vita ma non sanguina e non infetta.
+
+- **Afferrato** (presa 2 o 3 e un morto addosso non stordito): 2 caselle in meno, minimo 1, e niente corsa. Con **C** ci si libera: 1 azione, riesce sempre, presa a zero. Anche abbattere o stordire chi tiene basta per muoversi.
+- **Protezioni**: il colpo parato non fa salire la presa e non morde.
+- **Corridore**: travolge e rompe un osso (40%) solo arrivando lanciato, e solo se il colpo era un graffio.
+- **Bestione e Macellaio**: possono mancare e fanno presa, ma pugno e mannaia non infettano, come prima.
+- I danni non cambiano, l'attacco resta uno a turno. Chi muore sotto un morto che morde si rialza come prima. I morti preferiscono chi hanno già in presa.
+
 ## Punti strategici (v0.89, in prova)
 
 Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa ha i suoi, in proporzione al luogo.

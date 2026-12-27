@@ -216,6 +216,7 @@ func _trovato(e: Dictionary, p: Pedina, seen: bool) -> void:
 
 func _morso(e: Dictionary) -> void:
 	await super(e)
+	if e.get("modo", "morso") == "morso" and not e.get("para", false) and not e.get("travolge", false): _pop(pieces[e.target].position + Vector3(0, 0.6, 0), "MORSO" if e.vero else "GRAFFIO", ROSSO if e.vero else OSSA)
 	if e.get("travolge", false): _pop(pieces[e.target].position + Vector3(0, 0.6, 0), "TRAVOLTO", ROSSO)
 
 
