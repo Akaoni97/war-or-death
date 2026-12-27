@@ -82,8 +82,10 @@ func _sporoso() -> void:
 
 
 func _notti() -> void:
-	var m := MappaSupermercatoZombie.new(); m.build_rules(); var vuote := 0; var finite := 0; var fatto := {}
-	for sd in 4:
+	var m := MappaSupermercatoZombie.new(); m.build_rules(); var vuote := 0; var finite := 0; var fatto := {}; var sd := 0
+	var cosa := ["hatch", "lash", "cieco", "spores", "cough"]; var visti := func() -> bool: return cosa.all(func(k: String) -> bool: return fatto.has(k))
+	# la frustata capita in una notte su tre: se dopo quattro manca ancora qualcuno si gioca avanti, fino a dodici
+	while sd < 4 or (sd < 12 and not visti.call()):
 		var b := BattagliaMana.crea(m, m.tavola(m.board), 960 + sd, Battle.SQUAD); var c := [CpuSuperstite.new(), CpuOndate.new(sd)]; var n := 0
 		while not b.is_over and n < 6000:
 			n += 1; var ev := b.apply(c[b.current_team].choose(b)); vuote += int(ev.is_empty())
@@ -91,9 +93,9 @@ func _notti() -> void:
 			for e in ev:
 				fatto[e.type] = fatto.get(e.type, 0) + 1
 				if e.type == "step" and BattagliaInfezione.cieco(b.units[e.unit]): fatto.cieco = fatto.get("cieco", 0) + 1
-		finite += int(b.is_over)
-	ok("quattro notti a orde intere, nessuna mossa rifiutata", finite == 4 and vuote == 0)
-	var cosa := ["hatch", "lash", "cieco", "spores", "cough"]; ok("si sono visti tutti e tre all'opera %s" % [cosa.map(func(k: String) -> String: return "%s %d" % [k, fatto.get(k, 0)])], cosa.all(func(k: String) -> bool: return fatto.has(k)))
+		finite += int(b.is_over); sd += 1
+	ok("%d notti a orde intere, nessuna mossa rifiutata" % sd, finite == sd and vuote == 0)
+	ok("si sono visti tutti e tre all'opera %s" % [cosa.map(func(k: String) -> String: return "%s %d" % [k, fatto.get(k, 0)])], visti.call())
 	m.free()
 
 
