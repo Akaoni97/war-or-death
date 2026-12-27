@@ -64,7 +64,7 @@ const ROBA := {
 const MOBILI := [
 	["p_libreria_m", [Vector2i(4, 0)], 0], ["p_scrivania_m", [Vector2i(5, 0)], 0], ["p_scrivania_m", [Vector2i(7, 0)], 0], ["p_schedario_m", [Vector2i(8, 0)], 0], ["p_scrivania_m", [Vector2i(9, 1)], -90], ["p_divano_m", [Vector2i(4, 2)], 180], ["p_vaso_m", [Vector2i(9, 2)], 0],
 	["p_distributore_m", [Vector2i(14, 0)], 0], ["p_divano_m", [Vector2i(15, 0)], 0], ["p_divano_m", [Vector2i(16, 0)], 0], ["p_armadietti_m", [Vector2i(18, 0)], 0], ["p_armadietti_m", [Vector2i(15, 2)], 180], ["p_tavolo_m", [Vector2i(19, 2)], 0],
-	["p_scaffale_m", [Vector2i(4, 17), Vector2i(5, 17)], 180], ["p_pallet_m", [Vector2i(7, 17)], 4], ["p_scatoloni_m", [Vector2i(8, 17)], -8], ["p_muletto_m", [Vector2i(9, 16)], 0], ["p_scatoloni_m", [Vector2i(4, 15)], 12],
+	["p_scaffale_m", [Vector2i(4, 17), Vector2i(5, 17)], 180], ["p_pallet_m", [Vector2i(7, 17)], 4], ["p_sacchi_m", [Vector2i(8, 17)], -8], ["p_muletto_m", [Vector2i(9, 16)], 0], ["p_sacchi_m", [Vector2i(4, 15)], 12],
 	["p_frigo_m", [Vector2i(14, 17), Vector2i(15, 17)], 180], ["p_frutta_m", [Vector2i(16, 17)], 180], ["p_frutta_m", [Vector2i(18, 17)], 180], ["p_frutta_m", [Vector2i(14, 16)], 90], ["p_frigo_rotto_m", [Vector2i(19, 15)], 180], ["p_pallet_m", [Vector2i(19, 17)], -5]]
 
 

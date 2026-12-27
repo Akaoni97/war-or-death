@@ -54,7 +54,7 @@ func _varco(c: Vector2i, d: Vector2i) -> bool:
 	var lato := Vector2i(d.y, d.x); return board.has_wall(c + lato, c + lato + d) and board.has_wall(c - lato, c - lato + d)
 
 
-func _scaffale(c: Vector2i) -> bool: return super(c) or posti.get(c, "") == Bottino.FARMACIA
+func _scaffale(c: Vector2i) -> bool: return super(c) or posti.get(c, "") == Bottino.FARMACIA and not mobili.has(c)
 
 
 # --- cosa si trova

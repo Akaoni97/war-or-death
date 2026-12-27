@@ -43,6 +43,7 @@ var salvi: Array[int] = []
 var uscita: Array[Vector2i] = []
 var abbattuti := 0
 var ultimo_rumore := NESSUNA
+var mobili: Dictionary[Vector2i, bool] = {}         # posti che riempiono la casella: non ci si puo stare sopra
 var dormono: Dictionary[int, Vector3i] = {}          # morti che aspettano dietro una porta chiusa (Porte) -> quale
 
 
@@ -51,7 +52,7 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_p
 	for u in us: if u.team == 0: colpi[u.id] = Zombie.COLPI; bende[u.id] = Scorte.bende(u.role); antidoti[u.id] = Scorte.antidoti(u.role); stecche[u.id] = 0; ferite[u.id] = {}; vesti[u.id] = {}; lame[u.id] = {}; fianco[u.id] = {}; seconda[u.id] = false
 	super(b, us, sd, 0, casse_mappa); soglia = Zombie.ALLARME
 	for c in casse_mappa: posti[c] = "cassa"
-	for c: Vector2i in altri_posti: casse[c] = true; posti[c] = altri_posti[c]
+	for c: Vector2i in altri_posti: casse[c] = true; posti[c] = altri_posti[c]; if not b.is_walkable(c): mobili[c] = true
 	_nasconde()
 	mazzi[0] = mazzi[0].filter(func(id: int) -> bool: return id not in Zombie.CARTE_VIA)
 	for u: UnitaCarte in living(0): u.mano.assign(u.mano.filter(func(id: int) -> bool: return id not in Zombie.CARTE_VIA))
@@ -482,7 +483,8 @@ func _muro_giu(x: Dictionary) -> void:
 
 # --- frugare
 
-func _scaffale(c: Vector2i) -> bool: return posti.get(c, "") == "scaffale"
+## Scaffali e farmaci delle corsie stanno sul bordo della casella: si frugano stando li. Se invece il mobile la riempie (Presidio), si apre da accanto come una cassa.
+func _scaffale(c: Vector2i) -> bool: return posti.get(c, "") == "scaffale" and not mobili.has(c)
 
 
 ## Tutto quello che si puo aprire da qui. La mano piena non ferma nessuno: si cercano anche colpi e bende.
@@ -507,7 +509,7 @@ func _nasconde() -> void:
 
 func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if u == null or not to is Vector2i or to not in casse_vicine(u): return []
-	u.ap -= 1; casse[to] = false
+	u.ap -= 1; casse[to] = false; vuote_note[0][to] = true   # chi ci ha messo le mani lo sa, anche nel fumo
 	var ev: Array[Dictionary] = [{type = "search", unit = u.id, to = to, posto = posti[to], seen_by = _chi_vede(u)}]
 	if to in nascosti: nascosti.erase(to); _prende(u, "antidoto", 1, to, ev)
 	else: _trova(u, posti[to], to, ev)

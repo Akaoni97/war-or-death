@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (per Luca) | **Posti che non si aprono nella Sopravvivenza**: `prova-luca/carte/{battaglia_zombie,battaglia_bottino}.gd`, `partita/partita_zombie.gd`, `mappe/{mappa_presidio,mappa_supermercato_zombie}.gd`, `interfaccia/lingua_en.gd`, `online/rete.gd` (solo il numero), nuova `tests/prova_posti_zombie.gd` | `claude/amazing-edison-mypmc6` | in corso | Segnalato da Luca |
 | Nicholas (OpenCode) | **FPS di menu e anteprime**: niente diorama dietro i pannelli che lo coprono, cielo non rigenerato a ogni fotogramma, niente disegni inutili. File esatti: `prova-luca/interfaccia/menu_vivo.gd`, `prova-luca/interfaccia/radio_menu.gd`, `prova-luca/interfaccia/selezione_squadra.gd`, `prova-luca/tests/prova_fps_menu.gd` (nuovo), `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd` (solo VERSIONE), `MODIFICHE.md` | `nicholas/fps-menu` | in corso | Misure su build v0.152 con `--gpu-profile`: menu 48 FPS, scelta squadra 33 FPS; in partita 60 FPS |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
