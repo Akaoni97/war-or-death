@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 23:15 - Il Comando, la base 3D dell'Estrazione (v0.157)
+- **Chi**: Claude per Nicholas.
+- **Cosa e cambiato**: "Prepara la spedizione" apre una casa in 3D al posto della finestra dell'armadio. Cinque stanze: Camerata, Armeria, Magazzino, Ufficio, Cortile. Le armi salvate sono al muro e la roba sugli scaffali; chi non e tornato lascia la branda vuota. La missione si sceglie in Ufficio (all'apertura ne viene proposta una a caso). Tasto RIPONI TUTTO. Regole, numeri e salvataggi di prima.
+- **File/aree**: `interfaccia/preparazione_estrazione.gd` (rifatto, stesso nome e stessi segnali), `interfaccia/comando/` (nuova), `carte/armadio.gd` (`ultimi`: chi e tornato), `partita/partita_estrazione.gd` (due scritte), `interfaccia/lingua_en.gd`.
+- **Test**: `prova_comando` (nuova) e `prova_estrazione_scena`, suite completa e prove online OK; guardate le schermate di tutte le stanze, piene e vuote. NOT VERIFIED: FPS su grafica integrata, partita intera a mano.
+- **Da provare**: fluidita aprendo la base e passando da una stanza all'altra.
+
 ### 2026-12-27 22:50 - Anche la prova del colpo decisivo segue i filtri nuovi del Magazzino
 - **Chi**: Claude per Nicholas.
 - **Cosa e cambiato**: niente nel gioco. La prova contava tutti i filtri sonori, compresi i cinque fissi aggiunti da BE-050 per i muri, e fermava la build. Ora conta solo quelli del colpo decisivo.
