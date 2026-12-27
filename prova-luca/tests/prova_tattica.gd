@@ -42,7 +42,7 @@ func _trappole() -> void:
 	var ev := gioca(b, 1, I.CLAYMORE, Vector2i(6, 5)); ok("claymore: 1 azione, il nemico in vista non lo sa", a.ap == 1 and ev[0].seen_by == [0] and b.trappole.has(Vector2i(6, 5)))
 	muovi(b, 1, Vector2i(6, 5)); ok("i compagni ci passano sopra", a.hp == 6 and b.trappole.size() == 1); a.cell = Vector2i(1, 9); b._refresh_sight(); passa(b)
 	ok("il nemico la crede una casella libera", b.reachable(n).has(Vector2i(6, 5)))
-	ev = muovi(b, 6, Vector2i(5, 5)); ok("chi ci passa sopra: 2 danni e si ferma li", n.cell == Vector2i(6, 5) and n.hp == 4 and di(ev, "trap").size() == 1 and b.trappole.is_empty())
+	ev = muovi(b, 6, Vector2i(5, 5)); ok("chi ci passa sopra: 3 danni e si ferma li", n.cell == Vector2i(6, 5) and n.hp == 3 and di(ev, "trap").size() == 1 and b.trappole.is_empty())
 	b = campo({1: Vector2i(5, 5), 6: Vector2i(10, 5), 7: Vector2i(10, 8)}); gioca(b, 1, I.CLAYMORE, Vector2i(6, 5)); un(b, 1).cell = Vector2i(1, 9); b._refresh_sight(); passa(b); n = un(b, 6); n.scatto = 3
 	ev = muovi(b, 6, Vector2i(7, 4)); ok("finendo il movimento accanto la scopre", di(ev, "found").size() == 1 and di(ev, "found")[0].seen_by == [1] and b.trappole_note[1].has(Vector2i(6, 5)))
 	ok("e non ci cammina piu sopra", not b.reachable(n).has(Vector2i(6, 5))); b.apply({type = "disarm", unit = 6, to = Vector2i(6, 5)}); ok("disinnescare costa 1 azione", n.ap == 0 and b.trappole.is_empty() and b.trappole_note[1].is_empty())
@@ -52,7 +52,7 @@ func _trappole() -> void:
 
 func _filo() -> void:
 	var b := campo({1: Vector2i(5, 5), 6: Vector2i(8, 6)}); gioca(b, 1, I.FILO, Vector2i(6, 5)); ok("filo su 3 caselle di traverso", b.trappole.keys().size() == 3 and [4, 5, 6].all(func(y: int) -> bool: return b.trappole.has(Vector2i(6, y))))
-	un(b, 1).cell = Vector2i(1, 9); b._refresh_sight(); passa(b); var ev := muovi(b, 6, Vector2i(5, 6)); ok("filo: 1 danno, si ferma, il filo sparisce tutto", un(b, 6).hp == 5 and un(b, 6).cell == Vector2i(6, 6) and b.trappole.is_empty())
+	un(b, 1).cell = Vector2i(1, 9); b._refresh_sight(); passa(b); var ev := muovi(b, 6, Vector2i(5, 6)); ok("filo: esplode, 2 danni, il filo sparisce tutto", un(b, 6).hp == 4 and b.trappole.is_empty() and di(ev, "boom").size() == 1)
 	ok("chi inciampa non resta visibile", not b.visible_enemies(0).has(un(b, 6)) or b.board.has_line_of_sight(un(b, 1).cell, un(b, 6).cell)); ok("un evento solo", di(ev, "trap").size() == 1)
 	var t := TavolaCarte.new(Vector2i(30, 24)); t.add_crate(Vector2i(6, 4)); b = campo({1: Vector2i(5, 5)}, 7, t); gioca(b, 1, I.FILO, Vector2i(6, 5)); ok("il filo si ferma contro gli oggetti", b.trappole.size() == 2)
 
