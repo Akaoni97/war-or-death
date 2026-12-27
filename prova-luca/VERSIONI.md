@@ -2,6 +2,9 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.144 - 27/12/2026 - I ripari crollano pezzo per pezzo
+Quando un riparo cede non sparisce piu di colpo: assi, cassetti, ripiani e scatole vengono giu uno dopo l'altro, in tutte le mappe. Le esplosioni spostano i rottami in base al peso. Mobili, letti, sacchi, scaffali e veicoli hanno superfici nuove: legno, tela, metallo graffiato. Le regole non cambiano. Lavoro di Codex.
+
 ## v0.143 - 27/12/2026 - Incendi, mezzi che si piegano e polvere
 
 - **Dopo uno scoppio il legno si brucia**: fiamme, fumo, poi brace e nero. Queste fiamme si spengono in pochi secondi e non fanno danno; quelle che restano sì.

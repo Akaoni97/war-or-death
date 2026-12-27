@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 12:34 - Pacchetti BE-024 ... BE-027 di Codex (v0.144)
+- **Chi**: Codex (pacchetti) e Claude (integrazione), per Nicholas
+- **Cosa**: i ripari crollano con un'animazione di un secondo invece di cambiare di colpo; i detriti rispondono a esplosioni e cadute secondo peso, materiale e ostacoli; finiture su 86 modelli in tutte le mappe. Corretto nell'integrazione: i pezzi del crollo si preparano al caricamento della mappa (al primo colpo costavano fino a 15 ms); i sacchi sul pallet hanno la tela, non le venature del legno.
+- **Per chi scrive prove**: dopo `rovina(..., 3)` i resti si vedono a crollo finito; `danni.crollo.pulisci()` lo fa finire subito.
+- **File**: `effetti/{crollo,danni,rottami}.gd`, `mappe/{mappa.gd,officina.gdshaderinc,uber.gdshader}`, `tests/prova_be024_025.gd`, `tests/prova_be026_027.gd` e cinque prove adattate
+- **Provato**: tutte le prove; foto prima e dopo di sette mappe e sedici crolli in quattro mappe. **Non provato**: FPS su un PC vero.
+
 ### 2026-12-27 11:47 - Pacchetti BE-018 ... BE-023 di Codex (v0.143)
 - **Chi**: fatti da Codex, integrati da Claude per Nicholas, in ordine di numero. Solo effetti visivi: regole, computer e protocollo online (34) uguali.
 - **Cosa**: 018 incendi e legno carbonizzato, 019 quadri elettrici e tubi che si guastano, 020 finiture del Magazzino, 021 cinque mezzi che si piegano, 022 polvere degli scoppi, 023 riuso di nodi e materiali.
