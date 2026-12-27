@@ -51,6 +51,10 @@ func _run() -> void:
 	await click(cell(Vector2i(10, 8))); await calm(); ok("carta presa dallo zaino col click", a.mano == [I.MIRA]); await click(cell(Vector2i(9, 7))); await calm(); ok("trappola nemica disinnescata col click", not b.trappole.has(Vector2i(9, 7)) and cose("claymore") == 1)
 	# trappola che scatta, ferita, spiegazione
 	b.trappole[Vector2i(9, 9)] = {team = 1, tipo = I.CLAYMORE, celle = [Vector2i(9, 9)] as Array[Vector2i]}; g._select(1); var vita := a.hp; await g._act({type = "move", unit = 1, to = Vector2i(9, 9)}); ok("claymore nemica: vita sullo schermo giusta", a.hp == vita - 2 and uguali())
+	# il filo esplode: chi e nella zona perde vita e vola via, anche sullo schermo
+	b.units[1].cell = Vector2i(11, 10); g.pieces[1].cell = Vector2i(11, 10); g.pieces[1].position = Mappa.at(Vector2i(11, 10)); a.hp = a.max_hp; a.scudo = 0; g.pieces[1].hp = a.hp; g.scudi[1] = 0; a.ap = 2; b._refresh_sight()
+	var filo: Array[Vector2i] = [Vector2i(11, 9), Vector2i(12, 9), Vector2i(10, 9)]; for c in filo: b.trappole[c] = {team = 1, tipo = I.FILO, celle = filo}
+	g._select(1); await g._act({type = "move", unit = 1, to = Vector2i(11, 9)}); ok("filo nemico: scoppia, vita e posto giusti sullo schermo", a.hp <= a.max_hp - 2 and not filo.any(func(c: Vector2i) -> bool: return b.trappole.has(c)) and uguali()); a.sangue = 0
 	a.sangue = 3; await g._play([{type = "bleed", unit = 1, seen_by = [0, 1]}] as Array[Dictionary]); g._refresh(); for i in 4: await process_frame
 	ok("prima ferita: c'e la spiegazione", g.spiega.visible); await snap("5_ferita")
 	ok("la benda si accende", not g.tasti[2].disabled); await click(ctr(g.spiega.get_child(0).get_child(-1))); ok("HO CAPITO la chiude", not g.spiega.visible); await g._play([{type = "bleed", unit = 1, seen_by = [0, 1]}] as Array[Dictionary]); ok("e non torna piu", not g.spiega.visible)

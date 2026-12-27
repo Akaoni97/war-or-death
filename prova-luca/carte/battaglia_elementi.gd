@@ -247,8 +247,8 @@ func _start_team_turn() -> void:
 
 
 func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
-	var avanti := super(u, from, ev)
-	if not is_over and u.is_alive() and _tav().corrente.has(u.cell): _folgora([u.cell], ev, u.team)
+	var qui := u.cell; var avanti := super(u, from, ev)
+	if not is_over and u.is_alive() and u.cell == qui and _tav().corrente.has(u.cell): _folgora([u.cell], ev, u.team)
 	return avanti and u.is_alive() and not is_over
 
 

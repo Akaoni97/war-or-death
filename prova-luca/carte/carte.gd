@@ -8,7 +8,7 @@ enum Id { MIRA, PERFORANTE, GRANATA, FUMOGENO, SCATTO, PIASTRA, KIT, DRONE, GIUB
 enum Bersaglio { SE, ALLEATO, ZONA }
 
 ## Uguale alla prima voce di VERSIONI.md
-const VERSIONE := "v0.155"
+const VERSIONE := "v0.156"
 
 const MANO_INIZIALE := 1      # ogni operatore ha la sua mano
 const MANO_MASSIMA := 3
@@ -47,7 +47,7 @@ const MEDICA_VITA := 1        # a mano, a un compagno accanto: 1 azione, senza d
 
 ## Trappole, fuoco e barricate (scelte di Luca, 22/12/2026). Regole: BattagliaTattica
 const CLAYMORE_DANNO := 2
-const FILO_DANNO := 1
+const FILO_DANNO := GRANATA_DANNO   # esplode come una granata, attorno a tutto il filo (Luca, 27/12/2026)
 const FILO_LARGO := 3         # caselle
 const MOLOTOV_DANNO := 1      # a chi entra nel fuoco o ci comincia il turno
 const MOLOTOV_ROUND := 2
@@ -104,7 +104,7 @@ const ELENCO := {
 	Id.DRONE: {nome = "Drone", valore = "5x5", unita = "CASELLE VISTE", testo = "Scopre i nemici nell'area per questo turno", costo = 1, su = Bersaglio.ZONA},
 	Id.GIUBBOTTO: {nome = "Giubbotto", valore = "%d" % GIUBBOTTO_ROUND, unita = "ROUND PROTETTO", testo = "Ogni tiro subìto fa solo 1 danno", costo = 1, su = Bersaglio.SE},
 	Id.CLAYMORE: {nome = "Claymore", valore = "%d" % CLAYMORE_DANNO, unita = "DANNI A CHI PASSA", testo = "Nascosta su una casella accanto: ferisce e ferma il nemico", costo = 1, su = Bersaglio.ZONA},
-	Id.FILO: {nome = "Filo a strappo", valore = "%d" % FILO_DANNO, unita = "DANNO A CHI PASSA", testo = "Nascosto, largo fino a %d caselle: ferisce e ferma il nemico" % FILO_LARGO, costo = 1, su = Bersaglio.ZONA},
+	Id.FILO: {nome = "Filo a strappo", valore = "%d" % FILO_DANNO, unita = "DANNI IN AREA", testo = "Nascosto, largo fino a %d caselle. Chi ci passa lo fa esplodere: colpisce tutto attorno, anche gli amici" % FILO_LARGO, costo = 1, su = Bersaglio.ZONA},
 	Id.MOLOTOV: {nome = "Molotov", valore = "%d" % MOLOTOV_ROUND, unita = "ROUND DI FUOCO", testo = "3x3: %d danno a chi ci entra o ci comincia il turno" % MOLOTOV_DANNO, costo = 1, su = Bersaglio.ZONA},
 	Id.BARRICATA: {nome = "Barricata", valore = "%d" % SFONDA_COSTO, unita = "AZIONI PER SFONDARLA", testo = "Sbarra una porta o una strettoia: né passo né vista", costo = 1, su = Bersaglio.ZONA},
 	Id.COLPO: {nome = "Colpo speciale", valore = "+1", unita = "PER IL GRANATIERE", testo = "Un colpo a caso per il lanciagranate, ovunque sia", costo = 0, su = Bersaglio.SE, solo = Unit.Role.GRENADIER},

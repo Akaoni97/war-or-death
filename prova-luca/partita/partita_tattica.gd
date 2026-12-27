@@ -218,17 +218,17 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			# chi inciampa non viene svelato: del filo si sa solo che e saltato
 			var dove := Mappa.at(e.to) if su or clay else Mappa.at(e.celle[0]); rig.look(dove)
 			if clay: suoni.suona("mat_claymore", dove); effetti.esplosione(dove); rig.scossa(0.8)
-			else: suoni.suona("mat_filo", dove); effetti.polvere(dove, 1.2); rig.scossa(0.3)
-			if su: _colpito_da(e.unit, "scoppio" if clay else "sfinito", Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) if clay else Vector3.ZERO, e.damage)
+			else: suoni.suona("mat_filo", dove); effetti.polvere(dove, 0.8)
+			if not clay: _avvisa("FILO A STRAPPO" + (": ci sei finito sopra" if Battle.lato(p.unit_id) == viewer else ": il nemico ci è finito sopra")); _autore = -1; await _aspetta(0.35); return   # ora tocca allo scoppio (boom)
+			if su: _colpito_da(e.unit, "scoppio", Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU), e.damage)
 			if p.hp > 0 and p.hp <= e.damage: _muore_ora(e.unit)
 			p.hp -= e.damage; scudi[e.unit] -= e.absorbed
 			_autore = -1; _lamenta(e.unit, e.damage)
 			if su: _parato = e.absorbed; _pop(p.position, "-%d" % e.damage, ROSSO); _parato = 0
 			if su and e.damage > 0:
-				if clay: sangue.scoppio(p.position, dove, e.damage / 3.0, _chi_vede(e.unit))
-				else: sangue.gocciola(p.position, _chi_vede(e.unit))
+				sangue.scoppio(p.position, dove, e.damage / 3.0, _chi_vede(e.unit))
 				sangue.ferite[e.unit] = 1.0
-			_avvisa(("CLAYMORE" if clay else "FILO A STRAPPO") + (": ci sei finito sopra" if Battle.lato(p.unit_id) == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
+			_avvisa("CLAYMORE" + (": ci sei finito sopra" if Battle.lato(p.unit_id) == viewer else ": il nemico ci è finito sopra")); await _aspetta(0.7)
 		"found":
 			if seen: _ag().suona("radio_click"); _terreno(); rig.look(Mappa.at(e.cells[0])); _pop(Mappa.at(e.cells[0]), "TRAPPOLA!", ROSSO); _parla("attenti", _vicino(Mappa.at(e.cells[0]), viewer)); await _aspetta(0.6)
 		"disarm":
@@ -240,7 +240,8 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 			for id in e.targets: _invece = "SOPPRESSO: -1 AZIONE"; await _shot({unit = e.unit, target = id, hit = false, damage = 0, absorbed = 0, sopprime = true, ancora = id != e.targets[-1]}); _invece = ""
 		"barrel": _autore = e.unit; await _colpo_al_barile(e)
 		"boom":
-			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().armi.granata(d, rig.goal); _centro_scoppio = d; effetti.esplosione(d); _scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
+			var d := Mappa.at(e.to); rig.look(d); _terreno(); _ag().armi.granata(d, rig.goal); _centro_scoppio = d; effetti.esplosione(d); for c: Vector2i in e.get("celle", []): if c != e.to: effetti.esplosione(Mappa.at(c))
+			_scoppiato(); rig.scossa(1.0); _fog(); await _aspetta(0.25)
 		"force", "broken":
 			var d := Mappa.at(e.to); _terreno(); suoni.suona("mat_crepa", d); _ag().suona_ritardato("mat_asse_1", 0.18, d, rig.goal); _ag().suona_ritardato("mat_asse_3", 0.34, d, rig.goal); effetti.polvere(d, 1.6); rig.scossa(0.4); _fog(); _pop(d, "BARRICATA GIÙ", GIALLO); await _aspetta(0.5)
 		"cover":
@@ -422,7 +423,9 @@ func _zona_carta(id: int, c: Vector2i) -> Dictionary:
 	var z := {}; var u := _scelto()
 	match id:
 		Carte.Id.MOLOTOV: for q in _b().caselle_fuoco(c): z[q] = 4
-		Carte.Id.FILO: for q in _b().caselle_filo(u.cell, c): z[q] = 2
+		Carte.Id.FILO: 
+			for q in _b().zona_filo(_b().caselle_filo(u.cell, c)): z[q] = 4   # fin dove scoppia
+			for q in _b().caselle_filo(u.cell, c): z[q] = 2
 		Carte.Id.BARRICATA: for q in (map.board as TavolaCarte).varco(u.cell, c, Carte.BARRICATA_LARGA): z[q[0]] = 2; z[q[1]] = 2
 	return z
 

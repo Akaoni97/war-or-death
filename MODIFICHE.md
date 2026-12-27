@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:30 - Il filo a strappo esplode come una granata (v0.156)
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: chi passa sul filo a strappo lo fa scoppiare. Stessa strada della granata (danni, spinta, ripari, barili, porte, vetri, rumore), ma su tutto il filo e una casella attorno: 5x3 se e intero. Prende anche gli amici. Prima faceva 1 danno a uno solo.
+- **File/aree**: `carte/battaglia_tattica.gd` (`zona_filo`, `_salta_filo`), numeri in `carte/carte.gd`, schermata in `partita/partita_tattica.gd`, merito in `partita/cronaca.gd`; protocollo online 42; regole in `prova-luca/CARTE.md`.
+- **Computer**: lo tende solo se gli resta un'azione per togliersi, e non si ferma nella zona del proprio filo. Chi difende un posto fisso usa solo la Claymore.
+- **Test**: nuova `tests/prova_filo.gd`, scoppio provato anche sullo schermo, schermate guardate.
+- **Note/rischi**: la Claymore adesso vale meno del filo, voce 64 di `SOSPESI.md`. Il filo spinato di Difendi o Muori non e toccato. Non provato online tra due PC veri.
+
 ### 2026-12-27 22:05 - Menu e schermate piu fluidi senza perdita visiva (v0.155)
 - **Chi**: Nicholas + Warro (OpenBot)
 - **Cosa e cambiato**: nessuna differenza visiva. Sotto le schermate piene (mappa, avversario, scelta squadra, impostazioni, nomi, giocatori, stanza) il diorama 3D del menu si spegne e non si disegna piu dietro un'altra scena 3D. In piu, nel menu e nella radio, esposizione e luce d'ambiente vengono riscritte solo quando cambiano durante le dissolvenze, evitando di rigenerare la mappa dei riflessi del cielo a ogni fotogramma (circa 2 ms di GPU risparmiati nel menu).

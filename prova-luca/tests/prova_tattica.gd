@@ -52,7 +52,7 @@ func _trappole() -> void:
 
 func _filo() -> void:
 	var b := campo({1: Vector2i(5, 5), 6: Vector2i(8, 6)}); gioca(b, 1, I.FILO, Vector2i(6, 5)); ok("filo su 3 caselle di traverso", b.trappole.keys().size() == 3 and [4, 5, 6].all(func(y: int) -> bool: return b.trappole.has(Vector2i(6, y))))
-	un(b, 1).cell = Vector2i(1, 9); b._refresh_sight(); passa(b); var ev := muovi(b, 6, Vector2i(5, 6)); ok("filo: 1 danno, si ferma, il filo sparisce tutto", un(b, 6).hp == 5 and un(b, 6).cell == Vector2i(6, 6) and b.trappole.is_empty())
+	un(b, 1).cell = Vector2i(1, 9); b._refresh_sight(); passa(b); var ev := muovi(b, 6, Vector2i(5, 6)); ok("filo: esplode, 2 danni, il filo sparisce tutto", un(b, 6).hp == 4 and b.trappole.is_empty() and di(ev, "boom").size() == 1)
 	ok("chi inciampa non resta visibile", not b.visible_enemies(0).has(un(b, 6)) or b.board.has_line_of_sight(un(b, 1).cell, un(b, 6).cell)); ok("un evento solo", di(ev, "trap").size() == 1)
 	var t := TavolaCarte.new(Vector2i(30, 24)); t.add_crate(Vector2i(6, 4)); b = campo({1: Vector2i(5, 5)}, 7, t); gioca(b, 1, I.FILO, Vector2i(6, 5)); ok("il filo si ferma contro gli oggetti", b.trappole.size() == 2)
 
