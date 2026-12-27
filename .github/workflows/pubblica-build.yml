@@ -39,7 +39,7 @@ env:
 jobs:
   prova:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40   # le prove sono 149 e una macchina lenta passa i 20
     steps:
       - uses: actions/checkout@v4
 

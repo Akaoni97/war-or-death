@@ -32,6 +32,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: se si capisce quale casella e cauta e quale di corsa; se correre conviene ogni tanto e non sempre.
 - **Note/rischi**: gli zombie sono diventati piu facili. Non provato online tra due PC veri. Numeri in prova, voce 61 di `SOSPESI.md`.
 
+### 2026-12-27 16:35 - Build: piu tempo alle prove
+- **Chi**: Luca + Claude
+- **PR/commit**: ramo `claude/amazing-edison-mypmc6`
+- **Cosa e cambiato**: la build della v0.147 su `main` e stata annullata da GitHub al limite di 20 minuti, con le prove ancora in corso e nessuna fallita. Il limite passa a 40. Le prove restano tutte. Con questo caricamento riparte la build e porta fuori la v0.147
+- **File/aree**: `.github/workflows/pubblica-build.yml`
+- **Test**: lo stesso codice sul ramo era verde in 16 minuti e mezzo
+- **Da provare**: niente nel gioco
+
 ### 2026-12-27 16:02 - Livelli, XP e statistiche (v0.147)
 - **Chi**: Luca + Claude (direzione artistica)
 - **PR/commit**: ramo `claude/amazing-edison-mypmc6`
