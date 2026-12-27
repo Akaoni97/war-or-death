@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 10:55 - Fratture e scoppio dei fusti BE-017 (v0.141)
+- **Chi**: Nicholas + Codex (pacchetto BE-017), integrato da Kael. Non Luca, non Claude di Nicholas, non Claude di Luca.
+- **Cosa e cambiato**: bordo dei muri pieni che cede in blocchi irregolari sotto esplosioni, fratture radiali, ferri scoperti; fiammata dei fusti esplosi; frammenti per materiale dagli oggetti investiti. Solo effetti visivi: regole, passaggi, copertura, computer e online invariati.
+- **File/aree**: `prova-luca/effetti/{danni,muratura,distacco}.gd`, `prova-luca/effetti/distacco.gdshader`, `prova-luca/tests/prova_be017.gd`
+- **Test**: prova_be017 e suite da verificare in CI prima del merge; FPS e resa in partita MANUAL TEST REQUIRED sul PC di Nicholas.
+- **Note/rischi**: Codex sta costruendo BE-018 separato, non toccato. Limiti: 5 emissioni secondarie per scoppio, 12 simultanee, rottami nel pool esistente.
+
 ### 2026-12-26 23:38 - L'antidoto per i morsi (v0.140)
 - **Chi**: Luca + Claude
 - **PR/commit**: branch `claude/charming-dirac-g4dx0m`
