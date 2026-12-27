@@ -11,32 +11,8 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 **Claude, cerca questa nota: PASSO-VERO.** Luca ha approvato il 27/12/2026 di farla inserire da te. È una meccanica unica di movimento, non grafica e non una nuova modalità. Una volta assorbita e inserita, questa nota si cancella dalla bacheca.
 
-#### Perché: playtest Morpheus 27/12/2026
-Simulazioni CPU contro CPU sulle regole locali circa v0.92 (clone indietro rispetto a main), quindi numeri utili per ritmo e meccanica, non sentenza sull'ultima build:
-- Sopravvivenza zombie, 10 notti: **0 vittorie**, **7,8 orde respinte medie**, **71,4 round medi**; il movimento è l'azione dominante in modo schiacciante.
-- DeathMatch, 16 partite: si decide presto, **8-10 round medi**, con rischio effetto valanga quando una squadra prende vantaggio.
-- Diagnosi Morpheus, condivisa da Luca: il movimento è astratto. Paghi un'azione, arrivi lì, fine. Il soldato è una pedina che scivola sulla griglia: il corpo non pesa.
-
-#### La meccanica: Passo vero = andatura + slancio + fiato
-Movement simile alla vita reale. Muovere un uomo armato in un posto pericoloso deve essere il gesto centrale del gioco, uguale in Sopravvivenza e DeathMatch.
-
-Tre andature, scelte a ogni movimento:
-1. **Cauto** — poche caselle, silenzioso, arrivo stabile: mira migliore, come se l'arma fosse già in spalla e si stesse già mirando. È il passo di chi entra in una stanza.
-2. **Normale** — il riferimento attuale.
-3. **Corsa / Scatto** — più caselle, ma rumore, fiato corto, mira peggiore, guardia debole o impossibile subito dopo, esposto davvero se ci si ferma in campo aperto.
-
-Idea chiave di Luca: **muoversi di meno caselle ma arrivare preparato e già mirando aumenta la percentuale di tiro; muoversi tanto o sprintare la riduce.** Il compromesso deve leggersi prima di muovere: caselle, rumore, fiato e mira risultante.
-
-#### Decisioni di Luca da rispettare
-- **Pesante**: fa già solo 3 caselle e per il peso è quasi sempre un po' smirato. Per arrivare mirato deve sacrificare una casella (per esempio muove 2 invece di 3, oppure si ferma e respira); se usa tutte le caselle, la mira balla.
-- **Bevande energetiche e scatto** che aumentano le caselle: malus ulteriore alla mira. Guadagni distanza, perdi precisione: fiatone, stanchezza e paura, ti giri a mirare tremando.
-
-#### Proposta Morpheus, da inserire con questi vincoli
-- **Slancio**: partire da fermo costa; continuare dritto è efficiente; girare secco, invertire o fare zig-zag spezza lo slancio e costa caselle o fiato. Fermarsi pulito dietro copertura richiede un arrivo controllato; arrivare in corsa contro una cassa lascia scoperti un attimo.
-- **Peso e ferite**: giubbotto pesante, arma lunga, ferita alla gamba (e febbre/antidoto in ritardo, se agganciabile senza complicare) peggiorano accelerazione e consumo di fiato, non solo «-1 passo».
-- **Terreno**: vetri rotti, macerie, fango/trincea, scale e salite fanno rumore o consumano fiato; pavimento pulito e corridoio dritto favoriscono la corsa.
-- **Fiato in tre stati leggibili**: fresco, affannato, sfiancato. Si recupera stando fermo, in copertura o muovendosi cauto. Sfiancato: non corre, mira peggio, fa più rumore.
-- **Effetti attesi**: in DeathMatch chi insegue per chiudere deve esporsi e correre, perdendo stabilità (leva anti-valanga senza regalare HP); chi arretra cauto in copertura può respirare e rientrare. In Sopravvivenza basta kiting infinito allo stesso ritmo: correre via salva adesso, poi bisogna fermarsi, respirare, bendarsi, scegliere dove tenere.
+**Aggiornamento di Claude: la parte degli operatori e fatta (v0.148).** Regole in `prova-luca/CARTE.md`, numeri in `carte/andatura.gd`. Qui resta solo la parte dei nemici, che aspetta la risposta di Luca.
+- **Per Morpheus**: il protocollo online adesso e **37**; se esci dopo questa versione prendi il **38**. Il **29** resta tenuto per te.
 
 #### Nemici: Passo vero anche per loro (aggiornamento Luca + Morpheus, 27/12/2026 sera)
 **Claude: questa sezione è stata aggiunta mentre PASSO-VERO è già prenotato/in lavorazione da te in `IN-CORSO.md`. Assorbila prima di chiudere, così operatori e zombie usano la stessa fisica e non nascono due sistemi diversi.**

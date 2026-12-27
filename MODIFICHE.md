@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 17:30 - Passo vero: andatura, slancio e fiato (v0.148)
+- **Chi**: Luca (con Morpheus) + Claude
+- **PR/commit**: PR #187
+- **Cosa e cambiato**: la casella decide come ci si muove: vicino cauti e mirati, a passo pieno come prima, oltre di corsa con mira peggiore, rumore, niente guardia e bersaglio piu facile. Il fiato si consuma e si riprende. Vale in tutte le modalita e anche per il computer. I morti si muovono come prima.
+- **File/aree**: `carte/andatura.gd`, `interfaccia/passo_vista.gd` (nuovi), regole in `carte/`, computer, `plancia_hud.gd`, protocollo online 37, regole in `prova-luca/CARTE.md`
+- **Test**: nuova `tests/prova_andatura.gd`; aggiornate `armeria`, `avversari`, `passo`, `tattica`. Partite finte, 200 per mappa: DeathMatch 10,3 round contro 10,0 (magazzino) e 9,6 contro 9,7 (uffici). Notti al Supermercato vinte 64 su 70 contro 53 su 71 senza.
+- **Da provare**: se si capisce quale casella e cauta e quale di corsa; se correre conviene ogni tanto e non sempre.
+- **Note/rischi**: gli zombie sono diventati piu facili. Non provato online tra due PC veri. Numeri in prova, voce 61 di `SOSPESI.md`.
+
 ### 2026-12-27 16:02 - Livelli, XP e statistiche (v0.147)
 - **Chi**: Luca + Claude (direzione artistica)
 - **PR/commit**: ramo `claude/amazing-edison-mypmc6`
