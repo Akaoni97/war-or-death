@@ -9,7 +9,7 @@ Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, t
 - **Operatori**: cinque uguali, vita 6, passo 3 più quello dell'arma, nessuna specialità. Portano due armi buone e tre oggetti. La pistola di servizio c'è sempre e non occupa posto.
 - **Colpi**: la pistola non finisce mai. Un fucile, portato o trovato, ha 5 colpi; ogni cassa militare ne dà 2, anche a tasche piene o a chi il fucile non ce l'ha ancora. Massimo 6. Con 3, come nel DeathMatch, nelle partite di prova portarsi il fucile da casa rendeva meno della pistola.
 - **Giro**: si fruga (1 azione, il mobile dice cosa può dare), si trova la chiave o il codice vicino al centro (tre storie), si aprono quattro uscite, si esce (X, 1 azione). Nessun limite di round.
-- **Armadio**: chi esce vivo tiene tutto, chi resta dentro perde tutto. Sta sul computer di chi gioca (`user://armadio_casa.cfg`).
+- **Armadio**: chi esce vivo tiene tutto, chi resta dentro perde tutto. Sta sul computer di chi gioca (`user://armadio_casa.cfg`). A schermo è **il Comando** (`interfaccia/preparazione_estrazione.gd` e `interfaccia/comando/`): armi al muro, roba sugli scaffali, brande in camerata, missione scelta in ufficio (la prima è a caso).
 - **Nemici**: undici, vita 4, mira 10 punti sotto. Sette dietro porte chiuse (1 azione per sfondarle), due imboscati, due che cercano. Si sveglia un gruppo alla volta.
 - **Partite di prova** (60 per riga, giocate dal computer, che gioca peggio di una persona): dritti all'uscita 100% con quasi 5 usciti su 5; frugando solo le stanze aperte 100% con 4,6; aprendo le porte chiuse 53% con 0,8; con le porte e i fucili portati da casa 70% con 1,1.
 
@@ -247,7 +247,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
 - **Si trova** come prima, oppure ce l'ha di serie chi la porta per mestiere (v0.131, qui sotto).
 
-**Soccorritore** (v0.157, idea di Luca, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
+**Soccorritore** (v0.158, idea di Luca, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
 
 - Primo livello del ramo dei medici (`docs/proposta-rami.md`). Vita 6, passo 3, Furetto di serie e le stesse armi del Medico.
 - **Cura a mano** un compagno accanto: **+2 vita**, 1 azione, **una volta per turno**. Ferma il sangue; contro i morti i morsi restano. Il Medico a mano fa +1, senza limite.

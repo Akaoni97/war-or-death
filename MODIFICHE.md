@@ -23,13 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-27 22:55 - Il Soccorritore, primo livello dei medici (v0.157)
+### 2026-12-27 23:43 - Il Soccorritore, primo livello dei medici (v0.158)
 - **Chi**: Luca, con Claude
 - **Cosa**: operatore nuovo, il tredicesimo. Vita 6, passo 3, Furetto. Cura +2 un compagno accanto, 1 azione, una volta per turno, e rialza chi e a terra. Niente dardi, niente aura. Aperto a tutti finche non ci sono gli sblocchi dei rami.
 - **Cambia anche**: con Soccorritore e Medico insieme, chi dei due cade si puo rialzare. Le carte della scelta squadra sono un po' piu strette, per farne stare tredici.
 - **Online**: protocollo 43, serve la stessa versione per tutti e due.
 - **Prove**: `prova_suoni_materiali` falliva a caso da quando nella nebbia i pezzi tacciono: ora guarda il barile con la mappa in vista.
 - **Da fare**: modello e ritratti (Nicholas, in `AVVISI.md`).
+
+### 2026-12-27 23:15 - Il Comando, la base 3D dell'Estrazione (v0.157)
+- **Chi**: Claude per Nicholas.
+- **Cosa e cambiato**: "Prepara la spedizione" apre una casa in 3D al posto della finestra dell'armadio. Cinque stanze: Camerata, Armeria, Magazzino, Ufficio, Cortile. Le armi salvate sono al muro e la roba sugli scaffali; chi non e tornato lascia la branda vuota. La missione si sceglie in Ufficio (all'apertura ne viene proposta una a caso). Tasto RIPONI TUTTO. Regole, numeri e salvataggi di prima.
+- **File/aree**: `interfaccia/preparazione_estrazione.gd` (rifatto, stesso nome e stessi segnali), `interfaccia/comando/` (nuova), `carte/armadio.gd` (`ultimi`: chi e tornato), `partita/partita_estrazione.gd` (due scritte), `interfaccia/lingua_en.gd`.
+- **Test**: `prova_comando` (nuova) e `prova_estrazione_scena`, suite completa e prove online OK; guardate le schermate di tutte le stanze, piene e vuote. NOT VERIFIED: FPS su grafica integrata, partita intera a mano.
+- **Da provare**: fluidita aprendo la base e passando da una stanza all'altra.
 
 ### 2026-12-27 22:50 - Anche la prova del colpo decisivo segue i filtri nuovi del Magazzino
 - **Chi**: Claude per Nicholas.

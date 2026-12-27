@@ -2,11 +2,18 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.157 - 27/12/2026 - Il Soccorritore
+## v0.158 - 27/12/2026 - Il Soccorritore
 - **Operatore nuovo**: cura chi gli sta accanto, +2 vita con 1 azione, una volta per turno. Da vicino è il migliore.
 - **Rialza chi è a terra**, come il Medico. Niente dardi e niente aura.
 - **Due medici in squadra** adesso si salvano a vicenda.
 - È il primo passo dei rami: per ora è aperto a tutti, col modello del Medico.
+
+## v0.157 - 27/12/2026 - Il Comando, la vostra base
+- **Estrazione ha una base in 3D** al posto della vecchia finestra: clicca una stanza ed entri.
+- **Il bottino si vede**: armi al muro, roba sugli scaffali. Clicchi una cosa e la prende l'operatore.
+- **Camerata**: chi non e tornato lascia la branda vuota.
+- **Ufficio**: la missione adesso la scegli tu.
+- **Cortile**: la squadra pronta accanto alla jeep. Le regole non cambiano.
 
 ## v0.156 - 27/12/2026 - Il filo a strappo esplode
 - **Filo a strappo come una granata**: chi ci passa lo fa saltare, tutto il filo e una casella attorno. 2 danni, spinge, rompe i ripari. **Prende anche i tuoi**: teso il filo, levati. In rosso vedi fin dove arriva.

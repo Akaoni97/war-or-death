@@ -275,8 +275,8 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 ## I pulsanti delle altre modalita che qui non hanno senso spariscono; quelli che chiudono la partita prima fanno i conti con l'armadio.
 func _button(t: String, f: Callable) -> void:
 	if t.begins_with("Mappa:") or t.begins_with("Cambia"): return
-	if t.begins_with("Ricomincia"): super("Abbandona e torna all'armadio", func() -> void: _abbandona(); _torna_armadio()); return
-	if t == "Rigioca" or t == modo: super("Armadio", _torna_armadio); return
+	if t.begins_with("Ricomincia"): super("Abbandona e torna al Comando", func() -> void: _abbandona(); _torna_armadio()); return
+	if t == "Rigioca" or t == modo: super("Il Comando", _torna_armadio); return
 	super(t, func() -> void: _abbandona(); f.call()) if t in ["Menu", "Menu principale", "Esci"] else super(t, f)
 
 

@@ -7,9 +7,15 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 Formato: `## data - per chi - da chi` e due o tre righe.
 
 ## 27/12/2026 - per Nicholas - da Luca (con Claude): il Soccorritore cerca il suo soldato
-Dalla v0.157 c'e il **Soccorritore**, primo livello dei medici: cura solo chi ha accanto. Funziona, ma gira col modello e il ritratto del Medico, come il Medico tattico.
+Dalla v0.158 c'e il **Soccorritore**, primo livello dei medici: cura solo chi ha accanto. Funziona, ma gira col modello e il ritratto del Medico, come il Medico tattico.
 - **Modello**: `FILES` in `operatori/pedina.gd`. **Ritratti** blu e rosso: `FILE` in `interfaccia/stile.gd`. Deve sembrare il piu semplice dei tre.
 **Per le AI:** fatti i modelli, togliere l'eccezione in `tests/prova_ruoli.gd`.
+
+## 27/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una base (v0.157)
+Al posto della finestra dell'armadio c'e **il Comando**, una casa in 3D con cinque stanze: quello che portate fuori si vede al muro e sugli scaffali. Le tue regole e i tuoi numeri sono gli stessi, e l'armadio che avevi resta.
+- **Una cosa sola cambia**: la missione si puo scegliere in Ufficio, prima era a caso. Se la preferivi a caso, dillo.
+- **Idee per dopo, da decidere insieme**: migliorare le stanze coi materiali portati a casa (SOSPESI).
+- **Per la sua AI**: `PreparazioneEstrazione` ha gli stessi segnali e `apri()`; `Armadio.ultimi` dice chi e tornato l'ultima volta.
 
 ## 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 Luca vuole dividere gli operatori in rami a livelli: vinci un tot di partite con uno e si apre il successivo (3 vittorie, poi altre 5). Cecchino e Comandante sono speciali: si aprono solo col livello generale. Chi ha gia giocato non perde niente. Nel gioco non c'e ancora nulla.

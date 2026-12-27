@@ -13,6 +13,7 @@ var armi := {}                                   # nome -> quante
 var roba := {}                                   # Carte.Id -> quante
 var posti: Array[Dictionary] = []                # uno per operatore: {arma, altra, roba}
 var fuori: Array[Dictionary] = []                # in spedizione adesso; vuoto = tutti a casa
+var ultimi: Array[bool] = []                    # chi e tornato dall'ultima spedizione, uno per operatore: al Comando chi manca lascia la branda vuota
 var conti := {spedizioni = 0, usciti = 0, caduti = 0}
 
 
@@ -75,8 +76,9 @@ func parte() -> Array[Dictionary]:
 ## esiti: BattagliaEstrazione.esiti(). Chi e uscito resta vestito com'era; quello degli altri e perso.
 func rientra(esiti: Array) -> void:
 	if fuori.is_empty(): return
+	ultimi.clear()
 	for i in mini(esiti.size(), posti.size()):
-		var e: Dictionary = esiti[i]; conti["usciti" if e.vivo else "caduti"] += 1
+		var e: Dictionary = esiti[i]; ultimi.append(e.vivo); conti["usciti" if e.vivo else "caduti"] += 1
 		if e.vivo: posti[i] = _pulito(e)
 	fuori.clear(); salva()
 
@@ -103,7 +105,7 @@ func salva() -> bool:
 	var c := ConfigFile.new(); var r := {}
 	for id: int in roba: r[_nome(id)] = roba[id]
 	c.set_value("armadio", "armi", armi); c.set_value("armadio", "roba", r); c.set_value("armadio", "conti", conti)
-	c.set_value("operatori", "posti", posti.map(_scrivi)); c.set_value("operatori", "fuori", fuori.map(_scrivi))
+	c.set_value("operatori", "posti", posti.map(_scrivi)); c.set_value("operatori", "fuori", fuori.map(_scrivi)); c.set_value("operatori", "ultimi", ultimi)
 	var prima := percorso() + ".nuovo"   # prima intero da parte, poi al posto del vecchio: se salta la corrente ne resta sempre uno buono
 	if c.save(prima) != OK: push_warning("Armadio: non si riesce a salvare"); return false
 	return DirAccess.rename_absolute(prima, percorso()) == OK
@@ -129,3 +131,5 @@ func _leggi() -> void:
 	var p: Variant = c.get_value("operatori", "posti", []); var f: Variant = c.get_value("operatori", "fuori", [])
 	if p is Array: for i in mini(p.size(), posti.size()): posti[i] = _da_file(p[i])
 	if f is Array and f.size() == posti.size(): for x: Variant in f: fuori.append(_da_file(x))
+	var u: Variant = c.get_value("operatori", "ultimi", [])
+	if u is Array and u.size() == posti.size(): for x: Variant in u: ultimi.append(x is not bool or x)
