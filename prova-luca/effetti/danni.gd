@@ -38,6 +38,7 @@ var fratture := preload("res://effetti/fratture.gd").new()
 var mappa: Mappa
 var fori := 0
 var rottami := Rottami.new()
+var crollo:=preload("res://effetti/crollo.gd").new()
 var pezzi: int:
 	get: return rottami.lanciati
 var casse := {}               # nodo -> {scavi: Array[Vector4], base: Transform3D, posa: Transform3D (dove sta adesso), sfondata: bool}
@@ -62,6 +63,8 @@ func _udibile(pos: Vector3) -> bool:
 
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
+	add_child(crollo)
+	crollo.prepara(rottami,func() -> bool: return Ambiente.attiva)
 	add_child(_assestamenti)
 	_assestamenti.collega(self,_udibile)
 	add_child(distacco)
@@ -132,6 +135,7 @@ func _exit_tree() -> void: muratura.ferma()
 
 ## Partita nuova: tutto torna intero.
 func pulisci() -> void:
+	crollo.pulisci()
 	distacco.pulisci()
 	reazioni.pulisci()
 	muratura.pulisci()
@@ -360,8 +364,13 @@ func rovina(celle: Array, stadio: int, da: Vector3) -> void:
 		_butta(n, c, stadio, via)
 		_stacca_fori(n)
 		if _cadono.has(n): _cadono[n].kill(); _cadono.erase(n); c.resti.visible = true
+		var precedente:int=c.stadio
 		c.stadio = stadio; _dondola.erase(n)
-		if stadio >= 3: n.visible = false; c.resti.visible = true; rottami.cambia(n, null)
+		if stadio >= 3:
+			n.visible = false
+			c.resti.visible = true
+			rottami.cambia(n,null)
+			if _udibile(qui): crollo.avvia(c,precedente,via)
 		elif casse.has(n): _sfonda(n, stadio, via)
 		else: n.transform = c.base; _forma(n, Ripari.mesh(c.nome, c.intera, stadio)); _scuoti(n, via, 0.9)
 		ceduto.emit(c.nome, qui, stadio >= 3); return
@@ -386,6 +395,7 @@ func cade(celle: Array, nuove: Array, verso: Vector2i, a_piedi: bool, da: Vector
 			n.transform = Transform3D(ruota.basis * (fine.basis.inverse() * giu.basis if t > 0.98 else Basis.IDENTITY), ruota.origin.lerp(giu.origin, t * t)), 0.0, 1.0, CADUTA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func() -> void:
 			_cadono.erase(n); n.transform = giu; c.resti.visible = true; caduto.emit(c.nome, c.centro)
+			if Ambiente.attiva and _udibile(c.centro): rottami.ricaduta(c.centro)
 			_butta(n, c.merged({stadio = 1}, true), 2, via)
 			if a_piedi: n.visible = false
 			else: _scuoti(n, via, 0.5))

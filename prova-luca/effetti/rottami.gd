@@ -28,6 +28,7 @@ const STANCO := 6.0           # secondi: chi trema ancora viene fermato
 const PASSO := 0.30           # raggio dei piedi che spostano i pezzi
 
 var gente := Callable()       # i soldati in partita (Array di Node3D), per non passarci attraverso
+var _ricadute:Array[Vector3]=[]
 var lanciati := 0
 var _mm := {}                 # forma -> MultiMesh
 var _dopo := {}               # forma -> prossimo posto
@@ -72,6 +73,7 @@ func _exit_tree() -> void:
 
 ## Partita nuova: via tutti i pezzi, e gli oggetti spariti tornano solidi.
 func pulisci() -> void:
+	_ricadute.clear()
 	for f in _corpi: for c in _corpi[f]: PhysicsServer3D.free_rid(c.rid); PhysicsServer3D.free_rid(c.shape)
 	for f in _corpi: _corpi[f] = []; _dopo[f] = 0; _mm[f].visible_instance_count = 0
 	lanciati = 0; _svegli.clear(); set_physics_process(false); _solidi(true)
@@ -123,14 +125,57 @@ func _posa(c: Dictionary, t: Transform3D) -> void: c.dove = t; c.mm.set_instance
 
 ## Esplosione: tutto quello che c'e a terra li intorno riparte, piu forte da vicino. I muri riparano.
 func spinta(pos: Vector3, raggio: float, forza: float) -> void:
-	_solidi(); var spazio := get_world_3d().direct_space_state; var da := pos + Vector3(0, 0.3, 0)
-	for f in _corpi: for c in _corpi[f]:
-		var v: Vector3 = c.dove.origin - pos; var d := v.length()
-		if d > raggio or not spazio.intersect_ray(PhysicsRayQueryParameters3D.create(da, c.dove.origin + Vector3(0, 0.12, 0), MONDO)).is_empty(): continue
-		var k := forza * (1.0 - d / raggio) * randf_range(0.7, 1.2); _moto(c, v.normalized() * k + Vector3(0, k * 0.75, 0), Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * k * 3.0)
+	_solidi()
+	_onda(pos,raggio,forza,false)
 
+# Le ricadute arrivano dalla scena. La verifica degli ostacoli avviene nel passo fisico.
+func ricaduta(pos:Vector3) -> void:
+	if lanciati==0 or _ricadute.size()>=4: return
+	for p in _ricadute:
+		if p.distance_squared_to(pos)<0.16: return
+	_ricadute.append(pos)
+	set_physics_process(true)
+
+static func risposta(forma:String,g:Vector3) -> float:
+	var volume:=maxf(0.00001,g.x*g.y*g.z)
+	var peso:=clampf(volume*900.0,0.02,3.0)
+	var materiale:=1.0
+	match forma:
+		"sacco","sasso": materiale=0.67
+		"scatola","scheggia": materiale=1.14
+		"lamiera","coperchio": materiale=1.05
+		"bossolo": materiale=0.80
+	return clampf(materiale/sqrt(0.63+0.61*peso),0.38,1.30)
+
+func _onda(pos:Vector3,raggio:float,forza:float,bassa:bool) -> void:
+	if raggio<=0.0 or forza<=0.0: return
+	var spazio:=get_world_3d().direct_space_state
+	var da:=pos+Vector3.UP*(0.14 if bassa else 0.30)
+	var r2:=raggio*raggio
+	for f in _corpi:
+		for c in _corpi[f]:
+			var p:Vector3=c.dove.origin
+			var v:=p-pos
+			if v.length_squared()>=r2 or (bassa and absf(v.y)>0.42): continue
+			var ray:=PhysicsRayQueryParameters3D.create(da,p+Vector3.UP*0.075,MONDO)
+			if not spazio.intersect_ray(ray).is_empty(): continue
+			var d:=v.length()
+			var risposta_massa:=risposta(f,c.misura)
+			var k:=forza*(1.0-d/raggio)*risposta_massa
+			if k<0.095: continue
+			var via:=Vector3(v.x,0.0,v.z).normalized()
+			if via.is_zero_approx(): via=Vector3.RIGHT.rotated(Vector3.UP,float(c.i)*2.4)
+			var leva:=via.cross(Vector3.UP)
+			var impulso:=(via+Vector3.UP*(0.44 if bassa else 0.68+0.24*v.y/maxf(0.1,d)))*k
+			var vel:Vector3=PhysicsServer3D.body_get_state(c.rid,PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY)
+			var gira:Vector3=PhysicsServer3D.body_get_state(c.rid,PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY)
+			var braccio:=clampf(0.54/maxf(c.misura.length(),0.05),0.75,3.3)
+			var torsione:=leva*k*braccio+Vector3.UP*(sin(2.4*float(c.i))*k)
+			_moto(c,(vel+impulso).limit_length(VELOCE),(gira+torsione).limit_length(24.0))
 
 func _physics_process(dt: float) -> void:
+	for centro in _ricadute: _onda(centro,1.85,2.1,true)
+	_ricadute.clear()
 	_piedi()
 	for r: RID in _svegli.keys():
 		var c: Dictionary = _svegli[r]; c.t += dt; var t: Transform3D = PhysicsServer3D.body_get_state(r, PhysicsServer3D.BODY_STATE_TRANSFORM); _posa(c, t)
