@@ -62,7 +62,7 @@ func _fiato() -> void:
 func _mani() -> void:
 	var b := campo({5: Vector2i(14, 10), 6: Vector2i(11, 10)}); var u := un(b, 0); u.mano.assign([Carte.Id.GRANATA]); b._refresh_sight()
 	ok("in piedi spara come tutti", not b.preview_shot(u, un(b, 5)).is_empty() and b.puo_guardia(u) and not b.accoltellabili(u).is_empty())
-	giu(b); ok("in ginocchio: niente tiro, guardia, coltello, carte, movimento", b.preview_shot(u, un(b, 5)).is_empty() and not b.puo_guardia(u) and b.accoltellabili(u).is_empty() and b.bersagli(u, Carte.Id.GRANATA).is_empty() and b.reachable(u).size() == 1)
+	giu(b); ok("in ginocchio: niente tiro, guardia, coltello, carte, movimento", b.preview_shot(u, un(b, 5)).is_empty() and not b.puo_guardia(u) and b.accoltellabili(u).is_empty() and b.bersagli(u, Carte.Id.GRANATA).is_empty() and b.reachable(u).size() == 1 and not b.puo_guardarsi(u) and not b.puo_girarsi(u) and not b.puo_scambiare(u))
 	var fatte := 0
 	for a: Dictionary in [{type = "move", to = Vector2i(10, 11)}, {type = "shoot", target = 5}, {type = "guard"}, {type = "knife", target = 6}, {type = "card", card = 0, to = Vector2i(14, 10)}, {type = "react", modo = Reazione.RISPONDI}, {type = "look"}, {type = "gira", verso = Vector2i.UP}, {type = "bandage"}, {type = "inginocchia"}]:
 		a.unit = 0; fatte += b.apply(a).size()

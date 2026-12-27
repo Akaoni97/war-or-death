@@ -59,6 +59,15 @@ func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 	return super(u, id)
 
 
+func puo_girarsi(u: UnitaCarte) -> bool: return not in_soccorso(u) and super(u)
+func puo_guardarsi(u: UnitaCarte) -> bool: return not in_soccorso(u) and super(u)
+
+
+func disinnescabili(u: UnitaCarte) -> Array[Vector2i]:
+	if in_soccorso(u): return []
+	return super(u)
+
+
 func reachable(unit: Unit) -> Dictionary[Vector2i, Vector2i]:
 	if in_soccorso(unit): return {unit.cell: unit.cell}
 	return super(unit)

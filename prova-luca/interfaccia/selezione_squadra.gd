@@ -2,7 +2,7 @@ class_name SelezioneSquadra
 extends ColorRect
 ## Prima della partita, concetto B scelto da Nicholas (26/12/2026): la squadra vera
 ## in 3D nel diorama del Magazzino, il dossier dell'operatore guardato a destra,
-## il roster degli undici sotto. Click su un operatore = entra nel primo posto libero;
+## il roster dei dodici sotto. Click su un operatore = entra nel primo posto libero;
 ## click su chi e gia in squadra = esce. Click sull'arma sotto il posto = ARMERIA.
 ## Si parte a squadra piena. Funzioni e numeri sono quelli di prima.
 
