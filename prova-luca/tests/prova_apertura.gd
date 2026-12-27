@@ -11,7 +11,7 @@ func vicino(b: BattagliaCarte, u: UnitaCarte, c: Vector2i) -> void:
 	u.ap = 2; g.pieces[u.id].cell = u.cell; g.pieces[u.id].position = Mappa.at(u.cell)
 ## Rifa la partita con l'operatore 1 accanto alla cassa.
 func pronti(c: Vector2i) -> BattagliaCarte:   # casse miste: i punti strategici li prova prova_punti_scena.gd
-	g.start(false); g.rig.dist = 20.0; var b: BattagliaArmi = g.battle; (b as BattagliaPunti).punti = {}; (b as BattagliaVetri).ferri = 0; b.trovabili.clear(); var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
+	g.start(false); g.rig.dist = 20.0; var b: BattagliaDeathmatch = g.battle; (b as BattagliaPunti).punti = {}; (b as BattagliaVetri).ferri = 0; b.trovabili.clear(); b._dentro_c = Carte.Id.PIASTRA; var u: UnitaCarte = b.units[1]; u.mano = [Carte.Id.MIRA] as Array[int]; vicino(b, u, c); b._refresh_sight(); g._show_side(true); g._select(1); return b
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_impostazioni.cfg"; Engine.time_scale = 3.0
 	for f in ["mappa", "mappa_supermercato", "mappa_uffici", "mappa_favela", "mappa_trincee", "mappa_ospedale"]:
@@ -19,7 +19,7 @@ func _run() -> void:
 		ok(f + ": si aprono solo le casse armi, e tutte", posti.all(func(x: Vector2i) -> bool: return q.board.cose[x] == CassaArmi.NOME) and cose.count(CassaArmi.NOME) == posti.size()); ok("   non si rompono; %d casse di legno fanno da riparo" % cose.count("p_cassa_m"), not Ripari.PEZZO.has(CassaArmi.NOME) and cose.has("p_cassa_m")); q.free()
 	g = load("res://partita/partita.tscn").instantiate(); g.map = Mappa.new(); root.add_child(g); await process_frame
 	var a: AperturaCassa = g.apertura; var c := Vector2i(12, 9); var b := pronti(c); var u: UnitaCarte = b.units[1]; var cassa: MeshInstance3D = g._modello(c); var intera := cassa.mesh
-	ok("la cassa della mappa si trova", cassa != null and intera == CassaArmi.CHIUSA and a.armi.size() == 10); var ca: CassaArmi = a.armi[c]; ok("piena: chiusa, con la luce accesa", not ca.vuota and ca._anello.visible)
+	ok("la cassa della mappa si trova", cassa != null and intera == CassaArmi.CHIUSA and a.armi.size() == 2); var ca: CassaArmi = a.armi[c]; ok("piena: chiusa, con la luce accesa", not ca.vuota and ca._anello.visible)
 	var prima_suona := a.suona; var sentiti: Array[String] = []; a.suona = func(n: String, d: Vector3, db: float) -> void: sentiti.append(n); prima_suona.call(n, d, db)
 	var ferro := false; var spiata := false; var girate := {}; g._act({type = "search", unit = 1, to = c})
 	while g.busy:
@@ -35,7 +35,7 @@ func _run() -> void:
 	await create_timer(1.5).timeout; ok("la vista torna dov'era", absf(g.rig.dist - 20.0) < 0.01 and not a.visible and not a.is_processing_input())
 	ok("chi ha aperto torna al suo posto, senza ferri e senza luce", g.pieces[1].position.is_equal_approx(Mappa.at(u.cell)) and g.pieces[1].posa != "gesto" and not is_instance_valid(a._ferri) and not is_instance_valid(a._fascio))
 	# aperta dal nemico senza che lo si veda: resta chiusa finche non lo si scopre
-	var altra := Vector2i(16, 8); b.casse[altra] = false; g._refresh(); ok("svuotata di nascosto: sembra ancora piena", not a.armi[altra].vuota); b.vuote_note[0][altra] = true; g._refresh(); ok("quando la si vede, e aperta", a.armi[altra].vuota)
+	var altra := Vector2i(12, 12); b.casse[altra] = false; g._refresh(); ok("svuotata di nascosto: sembra ancora piena", not a.armi[altra].vuota); b.vuote_note[0][altra] = true; g._refresh(); ok("quando la si vede, e aperta", a.armi[altra].vuota)
 	# partita nuova: tutto chiuso, anche a meta scena
 	b = pronti(c); g._act({type = "search", unit = 1, to = c}); await create_timer(1.2).timeout; ok("a meta scena i petali si muovono", a.attiva and (ca.in_moto or ca.vuota))
 	b = pronti(c); await process_frame; ok("ricominciando tornano tutte chiuse", not a.attiva and a.armi.values().all(func(x: CassaArmi) -> bool: return not x.vuota and not x.in_moto and x.cassa.mesh == intera and x._anello.visible) and in_mano() == 1 and not g.busy)

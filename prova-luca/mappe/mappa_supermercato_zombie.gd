@@ -2,6 +2,12 @@ class_name MappaSupermercatoZombie
 extends MappaSupermercato
 ## Il Supermercato della SOPRAVVIVENZA ZOMBIE: la stessa pianta e le stesse vetrine, con altre cose sugli scaffali.
 
+## Qui si fruga in dieci casse come prima: nel DeathMatch ne sono rimaste due (CasseDM).
+func _init() -> void:
+	super(); casse_carte.clear()
+	for c in [Vector2i(9, 1), Vector2i(8, 4), Vector2i(8, 7), Vector2i(8, 15), Vector2i(11, 10)]: casse_carte.append_array([c, _specchio(c)])
+
+
 ## La tavola di una partita nuova, con i vetri interi.
 func tavola(pulita: Board) -> TavolaZombie:
 	var t := TavolaZombie.nuova(pulita, finestre)
@@ -31,11 +37,12 @@ func _props() -> Array:
 	var out: Array = []; var dove := dove_si_fruga()
 	for p in super():
 		if stanze and Porte.stanza(Vector2i(floori(p[1].x), floori(p[1].z))) >= 0: continue
-		if p[0] not in [CassaArmi.NOME, "p_cassa_m", "p_frutta_m"]: out.append(p); continue
+		if p[0] not in [CassaArmi.NOME, "p_cassa_m", "p_frutta_m", "p_scatoloni_m"]: out.append(p); continue
 		var c := Vector2i(floori(p[1].x), floori(p[1].z)); var n := "p_pallet_m"
 		var posto: String = dove.get(c, "")
-		if posto == Bottino.MILITARE: board.add_crate(c); continue   # l'armeria: il modello e CassaMilitare
-		if posto == Bottino.VESTIARIO: p[0] = "p_armadietti_m"; board.add_crate(c); out.append(p); continue
+		if posto in [Bottino.MILITARE, Bottino.VESTIARIO]: board.add_crate(c, CassaArmi.NOME); board.rompibili.erase(c)   # metallo: riparo buono, non si rompe
+		if posto == Bottino.MILITARE: continue   # l'armeria: il modello e CassaMilitare
+		if posto == Bottino.VESTIARIO: p[0] = "p_armadietti_m"; out.append(p); continue
 		if posto == "cibo": n = "p_frutta_m"
 		elif c in casse_carte: n = "p_cassa_m"
 		p[0] = n; board.add_crate(c, n); board.rompibili[c] = {celle = [c], nome = n, colpi = 0}; out.append(p)   # il metallo non si rompe, questi si

@@ -233,13 +233,14 @@ func _si_ricarica(e: Dictionary, d: Vector3) -> void:
 	if g != game: return
 	_cassa_nota = BattagliaTattica.NESSUNA; _terreno(); effetti.onda(d, OperatoriVista.LUCE, 2.2, 0.5); _ag().suona("op_ricarica", d, rig.goal);
 	if not mia: _pop(d, "PRESA DAL NEMICO", ROSSO)
+	var nomi: Array[String] = []; var righe := {}   # lo stesso soldato puo avere due cose: una scritta sopra all'altra
 	for q: Array in e.chi:
-		var p := pieces[q[0]]
+		var p := pieces[q[0]]; var n: String = NAMES[battle.get_unit(q[0]).role]; if n not in nomi: nomi.append(n)
 		if q[1] == "CANE":
 			var k := battle.units[Battle.IN_SQUADRA * 2 + Battle.lato(q[0])] as UnitaCarte
 			if k.is_alive(): pieces[k.id].hp = k.hp
-		if p.visible: effetti.aura(p.position, OperatoriVista.LUCE); _pop(p.position + Vector3(0, 0.3, 0), q[1], OperatoriVista.LUCE)
-	if mia: _avvisa("Ricaricati: " + ", ".join(e.chi.map(func(q: Array) -> String: return NAMES[battle.get_unit(q[0]).role])) if not e.chi.is_empty() else "Eravate già tutti pieni")
+		if p.visible: effetti.aura(p.position, OperatoriVista.LUCE); _pop(p.position + Vector3(0, 0.3 + 0.35 * righe.get(q[0], 0), 0), q[1], OperatoriVista.LUCE); righe[q[0]] = righe.get(q[0], 0) + 1
+	if mia: _avvisa("Ricaricati: " + ", ".join(nomi) if not nomi.is_empty() else "Eravate già tutti pieni")
 	else: _avvisa("Il nemico ha aperto la cassa speciale")
 	await _aspetta(1.0)
 
@@ -348,8 +349,8 @@ func _refresh() -> void:
 	elif ordina: _mira_ordine(u)
 	elif tipo_scelto >= 0: _mira_granata(u)
 	elif _azione(hover).get("type", "") == "ricarica":
-		var chi := _o().ricariche(viewer); info.text = "CASSA SPECIALE: 1 azione. " + ("Ricarica " + ", ".join(chi.map(func(q: Array) -> String: return "%s (%s)" % [NAMES[battle.get_unit(q[0]).role], q[1].to_lower()])) if not chi.is_empty() else "Adesso non serve a nessuno, ma la togli al nemico")
-	elif hover == _o().speciale and hover != BattagliaTattica.NESSUNA: info.text = "CASSA SPECIALE: vai accanto e la apri. Ricarica tutta la squadra"
+		var chi := _o().ricariche(viewer); info.text = "CASSA SPECIALE: 1 azione. " + ("Ricarica " + ", ".join(chi.map(func(q: Array) -> String: return "%s (%s)" % [NAMES[battle.get_unit(q[0]).role], q[1].to_lower()])) if not chi.is_empty() else "" if _o() is BattagliaDeathmatch else "Adesso non serve a nessuno, ma la togli al nemico") + ("   ·   +%d colpi a ogni fucile e una carta forte" % CasseDM.COLPI if _o() is BattagliaDeathmatch else "")
+	elif hover == _o().speciale and hover != BattagliaTattica.NESSUNA: info.text = "CASSA SPECIALE: vai accanto e la apri. Ricarica tutta la squadra" + ("   ·   +%d colpi a ogni fucile e una carta forte" % CasseDM.COLPI if _o() is BattagliaDeathmatch else "")
 	elif _foe(hover) == null:
 		var k := _o().cane(viewer)
 		if k != null and k.is_alive() and k.cell == hover: info.text = "CANE ROBOT: " + _stato_cane(viewer)

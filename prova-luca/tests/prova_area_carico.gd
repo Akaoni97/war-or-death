@@ -1,5 +1,5 @@
 extends SceneTree
-## L'area di carico del Magazzino: regole del cassone, strade, cassa premio, luci che si rompono, computer che ci passa.
+## L'area di carico del Magazzino: regole del cassone, strade, luci che si rompono, computer che ci passa.
 ## Uso: godot --headless --path . -s res://tests/prova_area_carico.gd
 var bad := 0
 func ok(n: String, v: bool) -> void:
@@ -20,12 +20,6 @@ func _run() -> void:
 	ok("nessuna casella isolata (%d libere) %s" % [libere, isolate], isolate.is_empty() and libere > 35)
 	ok("le due porte del capannone restano aperte", passi(b, Vector2i(10, 13), Vector2i(10, 14)) == 1 and passi(b, Vector2i(17, 13), Vector2i(17, 14)) == 1)
 	for c in Carte.CASSE: if not (b.is_crate(c) and Board.DIRS.any(func(d: Vector2i) -> bool: return vie.has(c + d) and not b.has_wall(c, c + d))): ok("cassa con carta raggiungibile %s" % c, false)
-	var premio := Vector2i(12, 17); var quanto := []
-	for s in 2:
-		var corta := 999
-		for u: Vector2i in m.partenze[s]: for d in Board.DIRS: if b.in_bounds(premio + d) and b.is_walkable(premio + d) and not b.has_wall(premio, premio + d): corta = mini(corta, passi(b, u, premio + d))
-		quanto.append(corta)
-	ok("la cassa premio e alla stessa distanza, passo piu passo meno: blu %d, rossi %d passi" % quanto, premio in Carte.CASSE and absi(quanto[0] - quanto[1]) <= 1)
 	for t in 2: for i in Mappa.GIRO[t].size(): if not vie.has(Mappa.GIRO[t][i]): ok("tappa del computer raggiungibile", false)
 	# il computer ci passa davvero, e con tutta la squadra
 	var P: GDScript = load("res://partita/partita_carte.gd"); var passate := 0; var insieme := 0; var partite := 0

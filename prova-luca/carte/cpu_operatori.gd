@@ -77,7 +77,7 @@ static func _sparisce(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:
 
 
 static func _cassa(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:
-	if b.speciale == BattagliaTattica.NESSUNA or b.ricariche(cpu.team).is_empty(): return {}
+	if b.speciale == BattagliaTattica.NESSUNA or not b.vale_ricarica(cpu.team): return {}
 	for u: UnitaCarte in b.living(cpu.team): if b.puo_ricaricare(u) and (u.has_shot or not cpu._ha_tiro(b, u)): return {type = "ricarica", unit = u.id, to = b.speciale}
 	if not b.visible_enemies(cpu.team).is_empty(): return {}
 	var meta: Array[Vector2i] = [b.speciale]; var passi := Cpu.distances(b.board, meta); var chi: UnitaCarte = null

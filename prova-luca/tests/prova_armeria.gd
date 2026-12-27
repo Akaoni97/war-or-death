@@ -15,8 +15,8 @@ func ok(nome: String, cond: bool) -> void: bad += int(not cond); print("OK " if 
 func duello(ruolo: int, arma: String, lontano: int, riparo := false) -> BattagliaTelecamera:
 	var t := TavolaCarte.new(Vector2i(30, 24)); if riparo: t.add_crate(Vector2i(4 + lontano, 5))
 	var blu: Array = [ruolo] + Libreria.ELENCO.map(func(v: Dictionary) -> int: return v.ruolo).filter(func(r: int) -> bool: return r != ruolo).slice(0, 4)
-	var b: BattagliaTelecamera = P.crea(t, 7, [[Vector2i(5, 5), Vector2i(0, 20), Vector2i(1, 20), Vector2i(2, 20), Vector2i(3, 20)], [Vector2i(5 + lontano, 5), Vector2i(26, 22), Vector2i(27, 22), Vector2i(28, 22), Vector2i(29, 22)]], [], [blu, Battle.SQUAD])
-	b.units[0].armamento = arma; b.units[0].ap = 2; b.units[0].has_shot = false; b._visible[0][5] = true; return b
+	var b: BattagliaDeathmatch = P.crea(t, 7, [[Vector2i(5, 5), Vector2i(0, 20), Vector2i(1, 20), Vector2i(2, 20), Vector2i(3, 20)], [Vector2i(5 + lontano, 5), Vector2i(26, 22), Vector2i(27, 22), Vector2i(28, 22), Vector2i(29, 22)]], [], [blu, Battle.SQUAD])
+	b.units[0].armamento = arma; b.units[0].ap = 2; b.units[0].has_shot = false; b._visible[0][5] = true; b.cadute = 1; return b   # cadute: con la prima cassa speciale gia aperta il rumore conta
 
 
 ## Il tiro all'ultima casella della gittata, dove tutte le armi finiscono fra 50 e 65 (carte/tiro.gd). Dietro una cassetta la distanza pesa meta.

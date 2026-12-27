@@ -44,7 +44,7 @@ func _run() -> void:
 	g.start(false); await fermo(); b = g.battle; u = un(0); var c := Vector2i(-1, -1)
 	for x in b.casse: if b.genere(x) == "" and c.x < 0: c = x
 	for x in range(-1, 2): for y in range(-1, 2): var q := c + Vector2i(x, y); if q != c and b.board.is_walkable(q) and b._accanto(q, c) and not b._is_occupied(q): metti(0, q)
-	for k in 500: b._dado_v.seed = k; if b._dado_v.randi_range(1, 100) <= Carte.FERRO_PERCENTO: b._dado_v.seed = k; break
+	(b as BattagliaDeathmatch)._tiri = [100, 1, 0]   # nelle due casse normali, a questo giro, un ferro
 	u.ap = 2; turno(); await g._act({type = "search", unit = 0, to = c}); await fermo(); ok("dalla cassa esce un ferro: " + g._avviso.text, b.ferro(u) >= 0 and not g.apertura.attiva and Arsenale.voce(b.ferro(u)).nome in g._avviso.text)
 	g.start(false); await fermo(); ok("partita nuova: vetri interi, niente torrette", g._vetrate()._di.values().all(func(f: FinestreVista.Finestra) -> bool: return f.stato == Finestre.Stato.INTERA) and g.gadget._torrette.is_empty())
 	g.queue_free(); await process_frame; print("PROVA VETRI SCENA: ", "OK" if bad == 0 else "ERRORI %d" % bad); quit(bad)

@@ -50,10 +50,13 @@ func _run() -> void:
 	g._select(1); await move(cell(Vector2i(12, 9))); ok("anteprima: " + g.info.text, "CERCA" in g.info.text); await click(cell(Vector2i(12, 9))); await calm(); ok("cassa aperta col click", b.units[1].mano.size() == 2 and not b.casse[Vector2i(12, 9)] and uguali())
 	for i in 40: await process_frame
 	await snap("cassa")
-	# rifornimenti: si arriva al round 6 passando i turni in due
+	# rifornimenti: nel DeathMatch non arrivano piu a tempo, ma la regola di base resta. Al round 6 passando i turni in due
 	g.start(false)
 	for i in 10: g.end_turn(); await process_frame; bottoni()[0].pressed.emit(); await process_frame
-	b = g.battle; ok("rifornimenti sulla mappa al round 6", b.round_number == 6 and g.rifornite.size() == 2 and g.rifornite.keys() == b.rifornimenti.keys()); g.rig.look(Mappa.at(b.rifornimenti.keys()[0])); g.rig.dist = 16; for i in 60: await process_frame
+	b = g.battle; ok("nel DeathMatch non arrivano", b.round_number == 6 and g.rifornite.is_empty()); 
+	for x in [Vector2i(11, 9), Vector2i(13, 10)]: b.board.add_crate(x); b.casse[x] = true; b.rifornimenti[x] = Carte.Id.GIUBBOTTO   # come fa BattagliaCarte._rifornisci
+	g._arrivi()
+	ok("rifornimenti sulla mappa al round 6", b.round_number == 6 and g.rifornite.size() == 2 and g.rifornite.keys() == b.rifornimenti.keys()); g.rig.look(Mappa.at(b.rifornimenti.keys()[0])); g.rig.dist = 16; for i in 60: await process_frame
 	await snap("rifornimenti"); g.start(false); ok("nuova partita: mappa pulita", g.rifornite.is_empty() and g.segni.size() == Carte.CASSE.size() and not g.map.board.is_crate(b.rifornimenti.keys()[0]))
 	g.end_turn(); await snap("cambio"); ok("cambio giocatore: carte coperte", g.cover.visible and is_equal_approx(g.cover.color.a, 1.0) and g.mano.all(func(b): return b.get_index() < g.cover.get_index()))
 	bottoni()[0].pressed.emit(); await process_frame; ok("tocca al rosso con la sua mano", g.viewer == 1 and g._my_turn())
