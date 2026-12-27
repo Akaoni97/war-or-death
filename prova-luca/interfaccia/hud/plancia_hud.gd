@@ -62,7 +62,7 @@ func _in_fila() -> Array[Button]:
 
 
 func aggiorna() -> void:
-	v._se_cambia(fondo, [stato(), v.accento(), Lingua.codice]); if g.info.text.begins_with(" "): g.info.text = g.info.text.strip_edges()
+	v._se_cambia(fondo, [stato(), g._scelto().fiato if g._scelto() != null else 0, v.accento(), Lingua.codice]); if g.info.text.begins_with(" "): g.info.text = g.info.text.strip_edges()
 	if morti: for i in 4: v._se_cambia(g.rastrelliera.posti[i], [g.selected, stato(), _posto(i), g.rastrelliera.posti[i].size, g.rastrelliera.posti[i].is_hovered(), v.accento(), Lingua.codice])
 	else: v._se_cambia(g.cambio, [g.selected, _sue(), g._scelto().altra if g._scelto() != null else "", g.cambio.disabled, Lingua.codice])
 	g.info.modulate.a = float(g.info.text != "")
@@ -99,6 +99,7 @@ func motivo(b: Button) -> Array:
 	if morti and i == 2: return [_senza_cura(u), false]
 	if i == 2 and u.sangue < 1: return ["non sanguina", false]
 	if i in [0, 1] and u.has_shot: return ["tiro usato", false]
+	if i == 0 and Andatura.vale(u) and u.andatura == Andatura.Passo_.CORSA: return ["hai corso", false]
 	if u.ap < 1: return ["azioni finite", false]
 	if i == 0 and u.reazione != Reazione.NIENTE: return ["è in reazione", false]
 	if i in [0, 1] and not _carica(u): return ["senza colpi", false]
@@ -140,6 +141,10 @@ func _fondo() -> void:
 	if ap < 1: m = "FERMO"
 	elif s.rumore: m = "MOSSA %d · FA RUMORE" % s.passo
 	T.destra(fondo, T.FORTE, m, Vector2(r.size.x - da, y), 18, grigio if ap < 1 else (RUMORE if s.rumore else v.t.testo))
+	var corto := PassoVista.fiatone(g._scelto())
+	if not corto.is_empty():   # il fiato corto sta appoggiato sopra la plancia: cosa toglie e quanto dura
+		var lf := maxf(T.largo(T.FORTE, corto[0], 17), T.largo(T.TESTO, corto[1], 16)) + 24; var qf := Rect2(r.size.x - lf, -48, lf, 45)
+		fondo.draw_rect(qf, Color(v.t.fondo, 0.94)); fondo.draw_rect(Rect2(qf.position, Vector2(4, 45)), corto[2]); T.scrivi(fondo, T.FORTE, corto[0], qf.position + Vector2(13, 19), 17, corto[2]); T.scrivi(fondo, T.TESTO, corto[1], qf.position + Vector2(13, 37), 16, v.t.testo)
 	var sotto := alto - TASTO - 14; T.scrivi(fondo, T.TESTO, "AL POSTO DEL TIRO", Vector2(9, sotto), 15, grigio); T.scrivi(fondo, T.TESTO, "IL TIRO TI RESTA", Vector2(_in_fila()[2].position.x - X + 1, sotto), 15, grigio)
 
 
@@ -251,14 +256,17 @@ func strada(p: PackedVector2Array, u: UnitaCarte) -> void:
 	var su: Control = g.over; var a: Color = v.t.colpi; su.draw_polyline(p, Color(0.02, 0.03, 0.045, 0.6), 10, true)
 	for i in p.size() - 1: su.draw_dashed_line(p[i], p[i + 1], a, 5, 13, true, true)
 	for i in range(1, p.size()): su.draw_circle(p[i], 9.0 if i == p.size() - 1 else 7.0, Color(0.02, 0.03, 0.045, 0.8), true, -1, true); su.draw_circle(p[i], 7.0 if i == p.size() - 1 else 5.0, a, true, -1, true)
-	var vai: int = {dm = 22, inc = 21}.get(v.tema, 17); var s := dopo_la_mossa(u); var fa: bool = u.mosse >= Passo.zitte(u.role); var l := maxf(T.largo(v.t.nomi, "VAI QUI", vai) + 26 + T.largo(T.FORTE, "1 azione", 17), maxf(T.largo(T.FORTE, s[0], 16), T.largo(T.FORTE, "fa rumore: ti sentono", 16) if fa else 0.0)) + 24
-	var h := 70.0 if fa else 50.0; var q := Rect2(p[-1] + Vector2(-l / 2, 40), Vector2(l, h)); var fondo_mappa := fondo.position.y - 6
+	var vai: int = {dm = 22, inc = 21}.get(v.tema, 17); var s := dopo_la_mossa(u); var come := PassoVista.arrivo(g, g.hover); var fa: bool = come.rumore if not come.is_empty() else u.mosse >= Passo.zitte(u.role); var titolo: String = come.get("titolo", "VAI QUI")
+	var righe := [[s[0], v.t.vita if s[1] else SPENTO]] + come.get("righe", [])
+	if fa: righe.append(["fa rumore: ti sentono", RUMORE])
+	var l := T.largo(v.t.nomi, titolo, vai) + 26 + T.largo(T.FORTE, "1 azione", 17)
+	for r: Array in righe: l = maxf(l, T.largo(T.FORTE, r[0], 16))
+	l += 24; var h := 31.0 + 19 * righe.size(); var q := Rect2(p[-1] + Vector2(-l / 2, 40), Vector2(l, h)); var fondo_mappa := fondo.position.y - 6
 	if q.end.y > fondo_mappa:   # sotto c'e la plancia: di fianco, dalla parte dove non arriva la strada
 		var a_destra := p.size() < 2 or p[-2].x <= p[-1].x; q.position = Vector2(p[-1].x + 24 if a_destra else p[-1].x - 24 - l, minf(p[-1].y - h / 2, fondo_mappa - h))
-	q.position.x = clampf(q.position.x, 8, su.size.x - l - 8); su.draw_rect(q, Color(v.t.fondo, 0.94)); su.draw_rect(Rect2(q.position, Vector2(4, h)), a); var x := q.position.x + 14; var y := q.position.y
-	T.scrivi(su, v.t.nomi, "VAI QUI", Vector2(x, y + 22), vai, v.t.testo); x += T.largo(v.t.nomi, "VAI QUI", vai) + 9; su.draw_rect(Rect2(x, y + 9, 12, 12), a); T.scrivi(su, T.FORTE, "1 azione", Vector2(x + 17, y + 21), 17, v.t.testo)
-	T.scrivi(su, T.FORTE, s[0], Vector2(q.position.x + 14, y + 42), 16, v.t.vita if s[1] else SPENTO)
-	if fa: T.scrivi(su, T.FORTE, "fa rumore: ti sentono", Vector2(q.position.x + 14, y + 61), 16, RUMORE)
+	q.position.x = clampf(q.position.x, 8, su.size.x - l - 8); su.draw_rect(q, Color(v.t.fondo, 0.94)); su.draw_rect(Rect2(q.position, Vector2(4, h)), come.get("tinta", a) if come.get("andatura", 2) != Andatura.Passo_.NORMALE else a); var x := q.position.x + 14; var y := q.position.y
+	T.scrivi(su, v.t.nomi, titolo, Vector2(x, y + 22), vai, come.tinta if come.get("andatura", 2) != Andatura.Passo_.NORMALE else v.t.testo); x += T.largo(v.t.nomi, titolo, vai) + 9; su.draw_rect(Rect2(x, y + 9, 12, 12), a); T.scrivi(su, T.FORTE, "1 azione", Vector2(x + 17, y + 21), 17, v.t.testo)
+	for i in righe.size(): T.scrivi(su, T.FORTE, righe[i][0], Vector2(q.position.x + 14, y + 42 + 19 * i), 16, righe[i][1])
 
 
 ## [scritta, e una buona notizia]

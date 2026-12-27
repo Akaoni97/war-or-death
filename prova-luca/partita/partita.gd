@@ -312,6 +312,7 @@ func _online_hash() -> int:
 		if x != null and x.role == Unit.Role.BREACHER and battle is BattagliaVarchi: pezzi.append(str((battle as BattagliaVarchi).cariche_di(x)))
 		if x != null and x.altra != "": pezzi.append(x.altra + str(x.scambiato))
 		if x != null: pezzi.append("%d%s%d" % [x.caricatore, x.pistola, int(x.in_pugno)])
+		if x != null: pezzi.append("%d%d%d%d" % [x.andatura, x.fiato, int(x.trema), x.sforzi])
 		if x != null and (x.nascosto or x.comandato): pezzi.append("%d%d" % [int(x.nascosto), int(x.comandato)])
 	return ("|".join(pezzi)).hash()
 func _online_connessione(connesso: bool) -> void:

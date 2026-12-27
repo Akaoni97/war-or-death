@@ -39,9 +39,12 @@ func choose(battle: Battle) -> Dictionary:
 				var pv := _tiro(battle, u, f)
 				if not pv.is_empty() and _shot(pv.damage, f, pv.chance) + 0.4 > best_score: best_score = _shot(pv.damage, f, pv.chance) + 0.4; best = {type = "shoot", unit = u.id, target = f.id}
 		var here := _value(battle, u, u.cell, foes, walk, u.ap)
-		for c: Vector2i in battle.reachable(u):
+		var vie := battle.reachable(u); var tk := battle as BattagliaPotenziata if Andatura.vale(u) else null
+		if tk != null: tk.impara(u as UnitaCarte, vie)
+		for c: Vector2i in vie:
 			if c == u.cell: continue
 			var gain := _value(battle, u, c, foes, walk, u.ap - 1) - here
+			if tk != null and gain > best_score: gain -= Andatura.prezzo(u as UnitaCarte, tk.andatura_per(u as UnitaCarte, c), tk.fatica_di(u as UnitaCarte), foes.any(func(f: Unit) -> bool: return battle.board.has_line_of_sight(c, f.cell)))
 			if gain > best_score: best_score = gain; best = {type = "move", unit = u.id, to = c}
 	return best
 
@@ -51,10 +54,10 @@ func _fermo(u: Unit, foes: Array[Unit]) -> float: return minf(u.gittata() - 1.0,
 
 func _value(b: Battle, u: Unit, c: Vector2i, foes: Array[Unit], walk: Dictionary, ap_left: int) -> float:
 	var reach := u.gittata(); var mia := u.imbracciata()
-	var v := -maxf(float(walk.get(c, 60)), _fermo(u, foes)) * 0.2; var shot := 0.0
+	var v := -maxf(float(walk.get(c, 60)), _fermo(u, foes)) * 0.2; var shot := 0.0; var balla := (b as BattagliaPotenziata).mira_da(u, c) if b is BattagliaPotenziata else 0
 	for f in foes:
 		var sees := b.board.has_line_of_sight(c, f.cell); var sua := f.imbracciata()
-		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, Tiro.percento(b.board, c, f.cell, mia, reach)))
+		if sees and b.board.a_gittata(c, f.cell, reach) and ap_left > 0 and not u.has_shot: shot = maxf(shot, _shot(mia.coperto if b.board.is_covered(f.cell, c) else mia.danno, f, clampi(Tiro.percento(b.board, c, f.cell, mia, reach) + balla, Tiro.MINIMO, Tiro.MASSIMO)))
 		if sees and b.board.a_gittata(f.cell, c, sua.gittata): v -= PAURA * (sua.coperto if b.board.is_covered(c, f.cell) else sua.danno) * Tiro.percento(b.board, f.cell, c, sua, sua.gittata) / 100.0
 	return v + shot * 0.9
 

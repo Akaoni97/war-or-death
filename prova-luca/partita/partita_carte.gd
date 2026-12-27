@@ -501,6 +501,7 @@ func _effetti(u: UnitaCarte, prima := "") -> String:
 	if u.silenzio: t.append("MUTO")
 	if u.perforante: t.append("PERF")
 	if u.scatto > 0: t.append("SCATTO")
+	if Andatura.vale(u) and u.fiato > 0: t.append(Andatura.FIATI[u.fiato])
 	return prima + " ".join(t) if not t.is_empty() else ""
 
 
@@ -529,6 +530,7 @@ func _draw_over() -> void:
 		if giub > 0: Stile.simbolo_giubbotto(over, Vector2(x0 - 13, s.y + 1), 9)
 	if not _my_turn() or selected < 0 or in_uso >= 0: return
 	var a := battle.get_unit(selected); var up := Vector3(0, 0.05, 0)
+	PassoVista.segni(self)
 	if reach.has(hover):
 		var full := reach.duplicate(); full[a.cell] = a.cell; var pts := PackedVector2Array([rig.cam.unproject_position(Mappa.at(a.cell) + up)])
 		for c in Board.path_to(hover, full): pts.append(rig.cam.unproject_position(Mappa.at(c) + up))

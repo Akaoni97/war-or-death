@@ -78,7 +78,7 @@ func _dal_compagno(c: Vector2i) -> int:
 
 ## Le caselle dove arriva senza passare nel fuoco. La sua c'e sempre.
 func _libere(b: BattagliaZombie, u: UnitaCarte) -> Array[Vector2i]:
-	var da := b.reachable(u); var out: Array[Vector2i] = [u.cell]
+	var da := b.reachable(u) if not b.uscita.is_empty() or _paura.get(u.cell, 0.0) > 0.0 else b.vie_calme(u); var out: Array[Vector2i] = [u.cell]
 	for c: Vector2i in da:
 		var q := c; var pulita := c != u.cell
 		while pulita and q != u.cell: pulita = not _brutte.has(q); q = da[q]

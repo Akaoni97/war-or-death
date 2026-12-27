@@ -11,7 +11,15 @@ const FELPATO := 2
 static func zitte(r: int) -> int: return FELPATO if r in FELPATI else SOLITO
 
 ## La mossa appena fatta si e sentita?
-static func si_sente(u: UnitaCarte) -> bool: return u.mosse > zitte(u.role)
+## Cauti non si sente niente, di corsa si sente sempre, e chi e sfiancato ansima: quello si sente anche al passo (Andatura).
+static func si_sente(u: UnitaCarte) -> bool: return sentito(u, u.andatura, u.fiato, u.mosse - 1)
 
-## Se si muove ancora, si sente?
+
+static func sentito(u: UnitaCarte, andatura: int, fiato: int, gia: int) -> bool:
+	if Andatura.vale(u):
+		if andatura == Andatura.Passo_.CAUTO: return false
+		if andatura == Andatura.Passo_.CORSA or fiato == Andatura.Fiato.SFIANCATO: return true
+	return gia >= zitte(u.role)
+
+## Se si muove ancora a passo pieno, si sente?
 static func la_prossima(u: UnitaCarte) -> bool: return u.mosse >= zitte(u.role)

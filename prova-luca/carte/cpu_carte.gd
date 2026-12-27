@@ -20,7 +20,7 @@ func _medico(b: BattagliaCarte) -> Dictionary:
 		if u.role != Unit.Role.MEDIC or u.ap < 1: continue
 		for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
 		if u.ap >= 2:
-			var vie := b.reachable(u)
+			var vie := b.vie_calme(u)
 			for x in b.a_terra(team):
 				if not b._is_occupied(x.cell): for c: Vector2i in vie: if c != u.cell and b._accanto(c, x.cell): return {type = "move", unit = u.id, to = c}
 		for x: UnitaCarte in b.curabili(u): if x.max_hp - x.hp >= Carte.DARDO_VITA + 1: return {type = "dart", unit = u.id, target = x.id}
@@ -35,7 +35,7 @@ func _casse(b: BattagliaCarte) -> Dictionary:
 		if u.ap < 1 or not (calmo or u.has_shot) or (u.mano.size() >= Carte.MANO_MASSIMA and not CpuMunizioni.serve(b, u)): continue
 		for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
 		if not calmo or u.ap < 2: continue
-		var vie := b.reachable(u)
+		var vie := b.vie_calme(u)
 		for c in b.casse: if not b.vuote_note[team].has(c) and not b.living(team).any(func(x: Unit) -> bool: return x.cell == c): for v: Vector2i in vie: if v != u.cell and b._accanto(v, c): return {type = "move", unit = u.id, to = v}
 	if not calmo: return {}
 	var m := CpuMunizioni.cerca(self, b); return m if not m.is_empty() else _rifornimento(b)
@@ -49,7 +49,7 @@ func _rifornimento(b: BattagliaCarte) -> Dictionary:
 		for u: UnitaCarte in b.living(team): if (u.mano.size() < Carte.MANO_MASSIMA or CpuMunizioni.serve(b, u)) and passi.get(u.cell, 99) <= 10 and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
 		if chi == null or chi.ap < 1: continue
 		var dove := chi.cell
-		for v: Vector2i in b.reachable(chi): if passi.get(v, 99) < passi[dove]: dove = v
+		for v: Vector2i in b.vie_calme(chi): if passi.get(v, 99) < passi[dove]: dove = v
 		if dove != chi.cell: return {type = "move", unit = chi.id, to = dove}
 	return {}
 

@@ -29,7 +29,7 @@ static func voci(g: Node3D) -> Array[Dictionary]:
 			v.n = -1; v.da_li = -1; v.prende = -1; var c: Vector2i = g.hover
 			if b.board.has_line_of_sight(c, f.cell):
 				if u.ap > 1 and not u.has_shot and b.board.a_gittata(c, f.cell, b.gittata(u)): v.da_li = b.percento_da(u, c, f)
-				if not (f is UnitaZombie or f is UnitaCane) and b.board.a_gittata(f.cell, c, f.gittata()): v.prende = Tiro.percento(b.board, f.cell, c, f.imbracciata(), f.gittata())
+				if not (f is UnitaZombie or f is UnitaCane) and b.board.a_gittata(f.cell, c, f.gittata()): v.prende = clampi(Tiro.percento(b.board, f.cell, c, f.imbracciata(), f.gittata()) + (Andatura.ESPOSTO if PassoVista.arrivo(g, c).get("andatura", 0) == Andatura.Passo_.CORSA else 0), Tiro.MINIMO, Tiro.MASSIMO)
 		out.append(v)
 	return out
 

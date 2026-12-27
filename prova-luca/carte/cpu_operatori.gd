@@ -84,5 +84,5 @@ static func _cassa(cpu: CpuTattica, b: BattagliaOperatori) -> Dictionary:
 	for u: UnitaCarte in b.living(cpu.team): if not u is UnitaCane and passi.get(u.cell, 99) <= ENTRO and (chi == null or passi[u.cell] < passi[chi.cell]): chi = u
 	if chi == null or chi.ap < 1: return {}
 	var dove := chi.cell
-	for c: Vector2i in b.reachable(chi): if not cpu._fuoco(b, c) and passi.get(c, 99) < passi[dove]: dove = c
+	for c: Vector2i in b.vie_calme(chi): if not cpu._fuoco(b, c) and passi.get(c, 99) < passi[dove]: dove = c
 	return {type = "move", unit = chi.id, to = dove} if dove != chi.cell else {}

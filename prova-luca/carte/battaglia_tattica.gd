@@ -280,6 +280,7 @@ func _move(unit: Unit, to: Variant) -> Array[Dictionary]:
 	if unit == null or not to is Vector2i: return []
 	var u := unit as UnitaCarte; var path := Board.path_to(to, reachable(u))
 	if path.is_empty(): return []
+	if Andatura.vale(u): var come := Andatura.quale(path.size(), passo_di(u)); Andatura.parte(u, come, come == Andatura.Passo_.CORSA and u.scatto > 0, fatica_di(u))
 	u.ap -= 1; u.scatto = 0; u.mosse += 1
 	var ev: Array[Dictionary] = []; var nemico := 1 - u.team
 	for cell in path:
@@ -393,7 +394,7 @@ func _ferisce(t: UnitaCarte, danno: int, ev: Array[Dictionary], dove: int) -> vo
 	t.sangue = Carte.SANGUE_TURNI; ev.insert(dove, {type = "bleed", unit = t.id, seen_by = [0, 1]})
 
 
-func puo_guardia(u: UnitaCarte) -> bool: return _puo(u) and sbloccate[u.team].has("guardia") and not u.has_shot and u.reazione == 0
+func puo_guardia(u: UnitaCarte) -> bool: return _puo(u) and sbloccate[u.team].has("guardia") and not u.has_shot and u.reazione == 0 and not (Andatura.vale(u) and u.andatura == Andatura.Passo_.CORSA)   # chi arriva di corsa non ha l'arma in spalla
 
 
 func _guardia(u: UnitaCarte) -> Array[Dictionary]:
@@ -408,7 +409,7 @@ func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], perc
 	var pieno := not board.is_covered(t.cell, g.cell); var x := Passante.secondo(self, g, t) if pieno and t.giubbotto < 1 else null
 	var danno := _danno(g, pieno) + Passante.alle_spalle(self, g, t); var spalle := Passante.alle_spalle(self, g, t) > 0; g.arma = maxi(0, g.arma - 1)
 	if t.giubbotto > 0: danno = DAMAGE_COVERED
-	var hit := _rng.randi_range(1, 100) <= Tiro.al_volo(board, g.cell, t.cell, g.mano_ferma(percento), gittata(g)); var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
+	var hit := _rng.randi_range(1, 100) <= Tiro.al_volo(board, g.cell, t.cell, g.mano_ferma(percento) + Andatura.mira(g), gittata(g)); var d := t.subisci(danno) if hit else {vita = 0, scudo = 0}
 	ev.append({type = "shot", unit = g.id, target = t.id, hit = hit, damage = d.vita, absorbed = d.scudo, spalle = spalle, seen_by = [0, 1]}); ev[-1][modo] = true; ev[-1].muto = muto
 	var dopo := ev.size()
 	if t.is_alive(): _ferisce(t, danno, ev, dopo)

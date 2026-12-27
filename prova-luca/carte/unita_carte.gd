@@ -23,6 +23,10 @@ var guardia := false          # spara al primo che entra nel suo tiro
 var reazione := 0             # si e preparato a essere preso di mira (Reazione)
 var soppresso := false        # al prossimo turno ha un'azione in meno
 var mosse := 0                # movimenti fatti in questo turno
+var andatura := 0             # come si e mosso l'ultima volta (Andatura), fino al suo prossimo turno
+var fiato := 0                # fresco, affannato, sfiancato
+var trema := false            # e arrivato fin li con Scatto o Bibita
+var sforzi := 0               # movimenti non cauti in questo turno
 var arma := 0                 # colpi rimasti dell'arma speciale
 var colpi: Array[int] = [0, 0, 0]   # del lanciagranate, uno per tipo (Lanciagranate): solo il Granatiere
 var verso := Vector2i.ZERO    # da che parte guarda (Vista); ZERO = tutto intorno
@@ -59,6 +63,7 @@ func spegni() -> void: mira = 0; danno_piu = 0; portata = 0; silenzio = false
 
 func start_turn() -> void:
 	super(); if soppresso: ap -= 1
+	Andatura.respira(self)
 	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false; scambiato = false
 
 
