@@ -35,7 +35,7 @@ var _alone := MeshInstance3D.new()
 var _polvere: CPUParticles3D
 var _scarico: CPUParticles3D
 var _voce := AudioStreamPlayer.new()
-var _elmetti: Array[MeshInstance3D] = []
+var _elmetti: Array[Node3D] = []
 var _tratti: Array = []              # per ognuno dei cinque: [{t0, t1, da, a, alto}]
 var _sedile: Array[int] = []         # quale sedile, -1 se non c'e
 var _fatti: Array[Dictionary] = []   # {t, fa}: cosa succede e quando
@@ -56,7 +56,7 @@ func prepara(uber: Material, pedine: Array[Pedina], guardia: Pedina, schiera: Ca
 	_polvere = _nuvola(Color(0.34, 0.29, 0.22, 0.30), 26, 1.5, 0.55); _polvere.position = Vector3(0, 0.12, -1.25); _polvere.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _polvere.emission_box_extents = Vector3(0.55, 0.03, 0.15); mezzo.add_child(_polvere)
 	_scarico = _nuvola(Color(0.42, 0.43, 0.46, 0.26), 16, 1.1, 0.26); _scarico.position = Vector3(-0.38, 0.30, -1.76); _scarico.direction = Vector3(0, 0.25, -1); mezzo.add_child(_scarico)
 	var s := ComandoMuri.new(); s.costruisci_sbarra(); _barra.position = ComandoMuri.PERNO; _barra.add_child(s); add_child(_barra)
-	for i in pedine.size(): var e := elmetto(ComandoMuri.Z.FUORI); e.visible = false; add_child(e); _elmetti.append(e)
+	for i in pedine.size(): var e := _ricordo(uber); e.visible = false; add_child(e); _elmetti.append(e)
 	_voce.bus = "Effetti" if AudioServer.get_bus_index("Effetti") >= 0 else "Master"; add_child(_voce); riponi()
 
 
@@ -91,6 +91,13 @@ static func _smonta(m: Mesh) -> Array[ArrayMesh]:
 
 static func elmetto(zona: int) -> MeshInstance3D:
 	var e := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 0.15; s.height = 0.15; s.is_hemisphere = true; e.mesh = s; e.material_override = ComandoMuri.materiale(ComandoMuri.T.TINTA).duplicate(); (e.material_override as ShaderMaterial).set_shader_parameter("elmetto", 1.0); e.layers = ComandoMuri.strato(zona); return e
+
+
+## Al posto di chi manca: il fucile piantato a terra con l'elmetto sopra.
+static func _ricordo(uber: Material) -> Node3D:
+	var n := Node3D.new(); var a := MeshInstance3D.new(); a.mesh = ArmaAddosso.senza_guanti("mulo"); a.material_override = uber; a.layers = ComandoMuri.strato(ComandoMuri.Z.FUORI); var g: AABB = a.mesh.get_meta("ingombro"); var k := 1.02 / g.size.z
+	var b := Basis(Vector3.RIGHT, PI / 2 if g.get_center().z > 0.0 else -PI / 2) * Basis.from_scale(Vector3.ONE * k); a.transform = Transform3D(b, Vector3(0, 0.44, 0) - b * g.get_center()); n.add_child(a)
+	var e := elmetto(ComandoMuri.Z.FUORI); e.position = Vector3(0, 0.90, 0); e.rotation_degrees = Vector3(7, 0, -6); e.scale = Vector3.ONE * 1.15; n.add_child(e); return n
 
 
 static var _macchia: GradientTexture2D
@@ -135,7 +142,7 @@ func torna(quali: Array[bool]) -> void:
 	var fermo := Transform3D(Basis(Vector3.UP, deg_to_rad(SOSTA_GRADI)), SOSTA)
 	for i in 5:
 		var qui := fila(i)
-		if not quali[i]: _sedile[i] = -1; _pedine[i].visible = false; _elmetti[i].position = qui + Vector3(0, 0.02, 0); _elmetti[i].rotation_degrees = Vector3(0, 30.0 * i, 0); _elmetti[i].visible = true; continue
+		if not quali[i]: _sedile[i] = -1; _pedine[i].visible = false; _elmetti[i].position = qui; _elmetti[i].rotation_degrees = Vector3(0, 60.0 + 17.0 * i, 3.0); _elmetti[i].visible = true; continue
 		var lato: int = RIENTRO[i]; _sedile[i] = 0 if i == guida else lato; if i == guida and i < 3: lato = 3   # qualcuno deve pur guidare: scende comunque dalla parte giusta
 		var giu: Vector3 = fermo * PORTE[lato]; var su: Dictionary = SEDILI[_sedile[i]]; var k: float = 2.4 + [0.75, 0.20, 0.55, 0.0, 0.40][i]; _balza(i, fermo * su.dove, giu, k, su.dentro); _corri(i, giu, qui, k + 0.40)
 	passa(0.0)

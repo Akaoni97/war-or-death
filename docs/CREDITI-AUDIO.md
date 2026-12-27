@@ -175,6 +175,10 @@ https://opengameart.org/content/50-rpg-sound-effects
 
 `amb_avamposto` (vento nei campi, grilli, generatore lontano, 30 s, si richiude da solo), `amb_civetta`, `amb_lamiera` (un foglio che sbatte): creati da zero con `prova-luca/strumenti/suoni_avamposto.py`, nessun campione esterno.
 
+## Comando 28/12/2026
+
+`comando_motore_parte`, `comando_motore_torna` (la jeep), `comando_sbarra`, `comando_pianale` (stivali sul cassone), `comando_fuoco` (il bidone acceso, 14 s, si richiude da solo): creati da zero con `prova-luca/strumenti/suoni_comando.py`, nessun campione esterno.
+
 ## Spari, ricariche e voci 24/12/2026 (v0.66, richiesta Nicholas)
 
 Spari, ricariche, grida e voci inglesi sono registrazioni vere: niente sintesi. **Le voci italiane sono create** (scelta di Nicholas del 24/12/2026,

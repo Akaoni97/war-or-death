@@ -65,7 +65,7 @@ func _ready() -> void:
 	_mappa = Mappa.new(); _uber = _mappa.make_material(Mappa.BLUE); _divisa = _mappa.make_material(Mappa.BLUE, 0.05, false)
 	for m: ShaderMaterial in [_uber, _divisa]: m.set_shader_parameter("fog_on", 0.0)
 	_uber.set_shader_parameter("grana", load("res://mappe/magazzino_grana.png")); _uber.set_shader_parameter("marcature", load("res://mappe/marcature.png"))
-	add_child(muri); muri.costruisci(); add_child(_cose); _aria(); _mobili(); _lavagna(); _gente(); add_child(viaggio); viaggio.prepara(_uber, pedine, _di_guardia[0], _schiera); add_child(_cam); _cam.current = true; _inquadra()
+	add_child(muri); muri.costruisci(); add_child(_cose); _aria(); _mobili(); _lavagna(); _gente(); _braciere(); add_child(viaggio); viaggio.prepara(_uber, pedine, _di_guardia[0], _schiera); add_child(_cam); _cam.current = true; _inquadra()
 
 
 ## La mappa serve solo per i materiali e non sta nell'albero: se la porta via chi muore.
@@ -293,4 +293,19 @@ func passa(dt: float) -> void:
 	_brace(); _inquadra()
 
 
-func _brace() -> void: _fuoco.light_energy = 2.7 + 0.35 * sin(_t * 7.3) + 0.25 * sin(_t * 12.7 + 1.0)
+## Scintille e fumo dal bidone, e lo scarico del generatore: si vedono solo da fuori.
+func _braciere() -> void:
+	var s := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * 0.022; var m := ViaggioComando._morbido(Color(1.0, 0.55, 0.16)); m.albedo_texture = null; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; q.material = m; s.mesh = q
+	s.position = Vector3(-1.6, 0.80, 4.7); s.amount = 14; s.lifetime = 1.9; s.lifetime_randomness = 0.5; s.randomness = 1.0; s.direction = Vector3.UP; s.spread = 16; s.gravity = Vector3(0.10, 0.25, 0); s.initial_velocity_min = 0.35; s.initial_velocity_max = 0.9; s.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; s.emission_sphere_radius = 0.14; s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var g := Gradient.new(); g.offsets = PackedFloat32Array([0.0, 0.7, 1.0]); g.colors = PackedColorArray([Color.WHITE, Color(1.0, 0.5, 0.3), Color(0.4, 0.05, 0, 0)]); s.color_ramp = g; s.preprocess = 2.0; s.emitting = false; s.ready.connect(func() -> void: s.emitting = true); add_child(s)
+	var f := ViaggioComando._nuvola(Color(0.36, 0.36, 0.40, 0.13), 14, 3.6, 0.85); f.position = Vector3(-1.6, 1.25, 4.7); f.spread = 10; f.gravity = Vector3(0.10, 0.12, 0); f.initial_velocity_min = 0.35; f.initial_velocity_max = 0.55; f.preprocess = 4.0; f.ready.connect(func() -> void: f.emitting = true); add_child(f)
+
+
+## Chi sta al fuoco non e una statua: ogni tanto si volta a guardare il cancello o il compagno.
+func _guardie() -> void:
+	for i in [1, 2]:
+		var p := _di_guardia[i]; var y: float = p.get_meta("verso", p._yaw_meta); p.set_meta("verso", y); var k := sin(_t * 0.23 + i * 2.1); var meta := y + (0.75 if k > 0.72 else (-0.55 if k < -0.80 else 0.0)) * (1.0 if i == 1 else -1.0)
+		if not is_equal_approx(p._yaw_meta, meta): p._yaw_meta = meta; p.set_process(true)
+
+
+func _brace() -> void: _guardie(); _fuoco.light_energy = 2.7 + 0.35 * sin(_t * 7.3) + 0.25 * sin(_t * 12.7 + 1.0)

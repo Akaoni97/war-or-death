@@ -44,6 +44,26 @@ func _run() -> void:
 	# chi non torna
 	a.parte(); a.rientra(range(5).map(func(i: int) -> Dictionary: return {vivo = i != 2, arma = "", altra = "", roba = []})); a = Armadio.apri(); ok("chi manca resta scritto", str(a.ultimi) == str([true, true, false, true, true])); p.apri(a); await process_frame
 	ok("la sua branda e vuota, le altre no", s._letti[5].visible and not s._letti[4].visible and s._letti[0].visible and not s._letti[1].visible)
+	# la partenza: l'armadio cambia solo quando il mezzo e uscito
+	var g := s.viaggio; var parti := [0]; p.pronta.connect(func() -> void: parti[0] += 1); a = p.armadio; p.inizia.pressed.emit(); await process_frame
+	ok("INIZIA: si guarda la partenza, senza bottoni", g.attivo() and p.visible and parti[0] == 0 and not p.inizia.visible and not p._sopra.visible and Armadio.apri().fuori.is_empty()); p.inizia.pressed.emit(); ok("un secondo INIZIA non ricomincia", g.t < 1.0 and g.stato == ViaggioComando.PARTE)
+	while g.t < 2.9: p._process(0.05)
+	ok("tutti a bordo, sbarra che si alza", s.pedine.filter(func(x: Pedina) -> bool: return x.visible).size() == 3 and s.pedine[1].position.y > 0.6 and g._barra.rotation_degrees.z < 150.0 and g.mezzo.position == ViaggioComando.PRONTO + Vector3(0, g.mezzo.position.y, 0)); var z := 0.0
+	while g.attivo() and parti[0] == 0: z = maxf(z, g.mezzo.position.z); p._process(0.05)
+	ok("il mezzo esce dal cancello, poi si parte una volta sola", z > 9.0 and parti[0] == 1 and not p.visible and Armadio.apri().fuori.size() == 5 and not g.attivo())
+	# il ritorno: chi c'e scende, per gli altri un fucile e un elmetto
+	for quali: Array in [[true, true, false, true, true], [false, false, false, false, true], [true, false, false, false, false], [false, false, false, false, false], [true, true, true, true, true]]:
+		a = Armadio.apri(); if a.fuori.is_empty(): a.parte()
+		a.rientra(quali.map(func(v: bool) -> Dictionary: return {vivo = v, arma = "", altra = "", roba = []})); p.apri(Armadio.apri(), true); await process_frame; var pari := true
+		while g.t < 5.5: p._process(0.05)
+		for i in 5: pari = pari and s.pedine[i].visible == quali[i] and g._elmetti[i].visible != quali[i] and g.arrivati[i] == quali[i] and (not quali[i] or s.pedine[i].position.is_equal_approx(ViaggioComando.fila(i)))
+		ok("tornano in %d: ognuno al suo posto" % quali.count(true), pari and g.mezzo.visible == quali.has(true) and not p.inizia.visible)
+		while g.attivo(): p._process(0.05)
+		await process_frame; await process_frame; ok("e poi la base di sempre", p.visible and p.inizia.visible and g.mezzo.visible and s.pedine.all(func(x: Pedina) -> bool: return x.visible and x.posa == "ready") and not g._elmetti.any(func(e: Node3D) -> bool: return e.visible))
+	# saltare
+	p.apri(Armadio.apri(), true); var click := InputEventMouseButton.new(); click.button_index = MOUSE_BUTTON_LEFT; click.pressed = true; p._input(click); for i in 8: p._process(0.05)
+	ok("un click salta il ritorno", not g.attivo() and p.visible and p.inizia.visible); p.inizia.pressed.emit(); var esc := InputEventKey.new(); esc.keycode = KEY_ESCAPE; esc.pressed = true; p._input(esc); for i in 8: p._process(0.05)
+	ok("ESC salta la partenza e si parte", parti[0] == 2 and not p.visible); a = Armadio.apri(); a.rientra(range(5).map(func(_i: int) -> Dictionary: return {vivo = true, arma = "", altra = "", roba = []})); p.apri(Armadio.apri()); ok("dal menu si entra senza film", not g.attivo()); await aspetta(p)
 	# si esce
 	var via := [false]; p.indietro.connect(func() -> void: via[0] = true); p.btn_indietro.pressed.emit(); ok("INDIETRO da fuori chiude, e il gioco torna a disegnarsi", via[0] and not p.visible and not root.disable_3d and s.render_target_update_mode == SubViewport.UPDATE_DISABLED)
 	p.queue_free(); await process_frame; await process_frame; ok("chiusa la finestra non resta niente", not root.disable_3d); print("ERRORI: ", bad); quit(bad)

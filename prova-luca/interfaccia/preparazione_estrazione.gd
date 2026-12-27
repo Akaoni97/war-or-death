@@ -368,7 +368,7 @@ func _disegna_viaggio() -> void:
 	if g.t > 1.0: Stile.scrivi(c, Stile.TITOLI, titolo, Vector2(BORDO + 8, size.y - banda - 22), 34, VERDE if vivi == Battle.IN_SQUADRA else (Stile.ORO if vivi > 0 else Stile.POCA), 6)
 	for i in g.salvi.size():
 		if (g.salvi[i] and not g.arrivati[i]) or (not g.salvi[i] and g.t < 3.6 and vivi > 0): continue
-		var r := scena.rettangolo(AABB(ViaggioComando.fila(i) + Vector3(-0.30, 0, -0.1), Vector3(0.60, 1.38, 0.2))); var p := Vector2(r.get_center().x, r.position.y - 26 if g.salvi[i] else r.end.y - 58 * r.size.y / 170.0) * k
+		var r := scena.rettangolo(AABB(ViaggioComando.fila(i) + Vector3(-0.30, 0, -0.1), Vector3(0.60, 1.38, 0.2))); var p := Vector2(r.get_center().x, r.position.y - 26 if g.salvi[i] else r.end.y - r.size.y * 0.80 - 28) * k
 		var nome := _nome(i).to_upper(); var w := Stile.largo(Stile.TITOLI, nome, 14) + 20; var q := Rect2(p - Vector2(w / 2, 0), Vector2(w, 22)); var tinta := VERDE if g.salvi[i] else Stile.POCA
 		c.draw_rect(q, Color(0.02, 0.028, 0.025, 0.86)); c.draw_rect(Rect2(q.position, Vector2(3, 22)), tinta); Stile.scrivi(c, Stile.TITOLI, nome, q.position + Vector2(11, 16), 14, Stile.CHIARO if g.salvi[i] else tinta, 3)
 
