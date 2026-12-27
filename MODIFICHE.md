@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:41 - Rami degli operatori: come si sbloccano
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Scelta di Luca: si vince un tot di partite con un operatore per aprire il successivo del ramo; gli speciali si aprono solo col livello generale. Numeri e speciali proposti da Claude, da confermare.
+- **File/aree**: `docs/proposta-rami.md`, `SOSPESI.md` (voce 65)
+- **Test**: solo testi, nessuna prova da fare
+
 ### 2026-12-27 22:40 - Proposta: gli operatori divisi in rami
 - **Chi**: Luca + Claude
 - **Cosa e cambiato**: niente nel gioco. Idea di Luca: operatori divisi in rami a livelli. Scritta la divisione dei 12 di oggi, con i quattro da fare e sei domande. In `AGENTS.md` la regola: ogni operatore nuovo si pensa dentro un ramo.
