@@ -23,6 +23,31 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-27 22:50 - Anche la prova del colpo decisivo segue i filtri nuovi del Magazzino
+- **Chi**: Claude per Nicholas.
+- **Cosa e cambiato**: niente nel gioco. La prova contava tutti i filtri sonori, compresi i cinque fissi aggiunti da BE-050 per i muri, e fermava la build. Ora conta solo quelli del colpo decisivo.
+- **File/aree**: `prova-luca/tests/prova_finale.gd`.
+- **Test**: `prova_finale` tutta OK.
+
+### 2026-12-27 22:43 - Rami degli operatori: Luca conferma gli sblocchi
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Confermati 3 e 5 vittorie, Cecchino e Comandante speciali, i cinque di partenza e il Soccorritore che rianima. Avviso per Nicholas.
+- **File/aree**: `docs/proposta-rami.md`, `SOSPESI.md` (voce 65), `AVVISI.md`
+- **Test**: solo testi, nessuna prova da fare
+
+### 2026-12-27 22:41 - Rami degli operatori: come si sbloccano
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Scelta di Luca: si vince un tot di partite con un operatore per aprire il successivo del ramo; gli speciali si aprono solo col livello generale. Numeri e speciali proposti da Claude, da confermare.
+- **File/aree**: `docs/proposta-rami.md`, `SOSPESI.md` (voce 65)
+- **Test**: solo testi, nessuna prova da fare
+
+### 2026-12-27 22:40 - Proposta: gli operatori divisi in rami
+- **Chi**: Luca + Claude
+- **Cosa e cambiato**: niente nel gioco. Idea di Luca: operatori divisi in rami a livelli. Scritta la divisione dei 12 di oggi, con i quattro da fare e sei domande. In `AGENTS.md` la regola: ogni operatore nuovo si pensa dentro un ramo.
+- **File/aree**: `docs/proposta-rami.md` (nuovo), `AGENTS.md`, `SOSPESI.md` (voce 65)
+- **Test**: solo testi, nessuna prova da fare
+- **Note/rischi**: si costruisce dopo le risposte di Luca e Nicholas
+
 ### 2026-12-27 22:39 - La prova delle armi segue la nuova eco del Magazzino
 - **Chi**: Claude per Nicholas.
 - **Cosa e cambiato**: niente nel gioco. Con BE-050 l'eco del Magazzino dipende dalla zona, e la prova sparava da un angolo che adesso e "strada": dava errore e fermava la build. Ora spara dal capannone.
