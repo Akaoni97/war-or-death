@@ -14,6 +14,8 @@ Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non d
 
 **Struttura: dungeon di 3 mappe.** Campagna zombie a dungeon di tre mappe in sequenza logica. Esempio primo dungeon: **casa → strada → supermercato** (ti difendi in casa, esci in strada, vai a saccheggiare/combattere nel supermercato). Struttura: **mappa → negozio/market → mappa → negozio → mappa**.
 
+**Non saranno le uniche tre mappe** (precisazione di Luca, 28/12/2026): casa/strada/supermercato sono solo il primo blocco. Ci saranno **altri blocchi/dungeon da tre mappe**, temi ancora da decidere: magari **cinque sezioni da tre mappe con cinque dinamiche completamente diverse**. Quindi la struttura (dungeon di 3 mappe, market in mezzo, accumulo dentro il blocco, reset totale a nuovo blocco) deve essere **generica e riusabile per i blocchi futuri**, non cucita solo su queste tre mappe.
+
 **Dentro il dungeon ti porti dietro tutto**: fucili, roba accumulata e potenziamenti. È un proseguo unico: il senso è accumulare roba e potenza nelle tre mappe per arrivare bello potente all'ultima sezione e al boss finale. **Finito il dungeon si riparte da zero**: nuovo dungeon (stesse tre mappe rigiocate o altro territorio), niente portato dietro, si riaccumula tutto per arrivare potenti alla terza mappa.
 
 **Market stile Demeo** tra una mappa e l'altra: carte e potenziamenti permanenti dentro il dungeon. Esempi di Luca: mira +20% permanente, una mossa in più, +1 danno permanente.
