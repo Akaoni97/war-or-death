@@ -74,6 +74,7 @@ func _modalita(s: String) -> void:
 	if morti: g.vestito.rimedi.gui_input.emit(_clic()); await fr(3); ok("%s: un clic sui rimedi fa vedere le ferite, accanto" % s, not g.zaino._chiuso and g.zaino.position.x >= v._figura.position.x + v._figura.size.x)
 	u.has_shot = not u.has_shot; await fr(2); ok("%s: dopo il tiro si chiude" % s, not v.aperta); await fino(false); ok("%s: chiusa, la targa torna" % s, v._targa.visible and v._targa.modulate.a == 1.0 and not v._chiudi.visible)
 	v._targa.pressed.emit(); await fino(true); ok("%s: anche con un clic" % s, v.aperta and v._chiudi.visible); v._chiudi.pressed.emit(); await fr(2); ok("%s: CHIUDI la chiude" % s, not v.aperta)
+	await tasto(); await fino(true); g.in_mostra.visible = true; await fr(2); ok("%s: una carta giocata la chiude, sta nello stesso posto" % s, not v.aperta); g.in_mostra.visible = false; await fr(2)
 	g.cover.visible = true; await fr(2); ok("%s: sotto a una pagina non c'e" % s, not v.visible); g.cover.visible = false
 
 

@@ -24,6 +24,7 @@ var _firma := []
 var _chi := -1
 var _stato := []
 var _pari := false
+var _carta := false                      # la carta appena giocata, in grande, sta nello stesso posto
 var _sporca := 3                         # quante volte va ancora ridisegnata
 
 
@@ -112,6 +113,8 @@ func segui(dt: float) -> void:
 	if aperta and not _stato.is_empty():
 		if g.battle.current_team != _stato[3] or (g.selected == _stato[0] and (u.cell != _stato[1] or u.has_shot != _stato[2])): chiudi()
 		elif g.selected != _stato[0]: _segna()
+	if g.in_mostra.visible and not _carta: chiudi()
+	_carta = g.in_mostra.visible
 	var prima := _t; _t = clampf(_t + (dt / ValigettaScena.DURA if aperta else -dt / ValigettaScena.CHIUDE), 0.0, 1.0)
 	if aperta: for q: Array in RUMORI: if prima < q[0] and _t >= q[0]: g._ag().suona(q[1], Vector3.INF, Vector3.INF, q[2])
 	var posto := _posto_aperta(); VestitoHud._posa(_figura, posto); VestitoHud._posa(_scritte, posto); VestitoHud._posa(_targa, chiusa()); var k := clampf(get_viewport().get_final_transform().get_scale().y, 1.0, 1.6); var misura := Vector2i(posto.size * k)
