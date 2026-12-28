@@ -9,7 +9,7 @@ const DIR := "res://audio/armi/"
 const NOMI := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore",
 	Unit.Role.HANDLER: "genio", Unit.Role.GRENADIER: "pesante", Unit.Role.DOG: "cane", Unit.Role.SHADOW: "cecchino", Unit.Role.COMMANDER: "assalto", Unit.Role.BREACHER: "pesante", Unit.Role.FIELD_MEDIC: "medico", Unit.Role.RESCUER: "medico"}   # i nuovi parlano con la voce di un altro finche non ne hanno una; il cane tace
 const SPECIALE := "speciale"
-const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte", "ospedale": "uffici"}   # le altre mappe: strada
+const LUOGHI := {"magazzino": "capannone", "uffici": "uffici", "supermercato": "sala", "trincee": "monte", "ospedale": "uffici", "banca": "sala"}   # le altre mappe: strada
 const VARIANTI := {sparo_cecchino = 3, sparo_speciale = 3, sparo_cinghiale = 3, sparo_istrice = 3, sparo_nibbio = 3, passaggio = 3, rimbalzo = 5, imbraccia = 4, granata = 3}   # raffiche 3, il resto 2
 const LETTORI := 12
 const LONTANO := 18.0         # metri oltre i quali si sente solo il colpo sordo
@@ -51,7 +51,7 @@ func carica(quali: Array) -> void:
 
 func _posto(pos: Vector3) -> String:
 	if mappa=="magazzino":return Acustica.zona(pos)
-	for m in LUOGHI: if m in mappa: return "uffici" if m == "trincee" and MappaTrincee.superficie(pos) == "cemento" else "strada" if m == "ospedale" and MappaOspedale.all_aperto(pos) else LUOGHI[m]   # nei bunker l'eco e corta, nel cortile dell'ospedale e aperta
+	for m in LUOGHI: if m in mappa: return "uffici" if m == "trincee" and MappaTrincee.superficie(pos) == "cemento" else "strada" if m == "ospedale" and MappaOspedale.all_aperto(pos) or m == "banca" and MappaBanca.all_aperto(pos) else LUOGHI[m]   # nei bunker l'eco e corta, nel cortile dell'ospedale e aperta
 	return "strada"
 
 

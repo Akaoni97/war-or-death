@@ -513,13 +513,17 @@ func _scoppia(c: Vector2i, ev: Array[Dictionary]) -> void:
 	_tav().togli_barile(c); ev.append({type = "boom", to = c, seen_by = [0, 1]}); ev.append_array(_esplode(c))
 
 
+## Una barricata che nessuno scoppio butta giu: il caveau della Banca.
+func _tiene(_bordi: Array) -> bool: return false
+
+
 ## Granate e barili distruggono i ripari che si rompono, buttano giu le barricate e fanno saltare gli altri barili vicini.
 func _esplode(centro: Vector2i) -> Array[Dictionary]:
 	var zona := area_granata(centro); var ev := super(centro); var giu := false
 	for k: Vector3i in _tav().barricate.keys():
 		if not _tav().barricate.has(k): continue
 		var bordi: Array = _tav().barricate[k]
-		if bordi.any(func(b: Array) -> bool: return b[0] in zona or b[1] in zona): _tav().libera(bordi); giu = true; ev.append({type = "broken", to = bordi[0][0], seen_by = [0, 1]})
+		if not _tiene(bordi) and bordi.any(func(b: Array) -> bool: return b[0] in zona or b[1] in zona): _tav().libera(bordi); giu = true; ev.append({type = "broken", to = bordi[0][0], seen_by = [0, 1]})
 	if giu: ev.append_array(_refresh_sight())
 	for c in zona: if board.rompibili.has(c): ev.append(_cede(board.rompibili[c], centro, true))
 	for c in zona: if not is_over and board.barili.has(c): _scoppia(c, ev)

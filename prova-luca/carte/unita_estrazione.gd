@@ -5,6 +5,9 @@ extends UnitaCarte
 var uscito := false              # e fuori, vivo: non sta piu sulla mappa
 var modo := -1                   # Estrazione.Modo; -1 = e dei nostri
 var gruppo := ""
+var sacco := false               # Banca: ha un sacco di soldi in spalla
+var ondata := -1                 # Banca: rinforzi. Finche non arrivano non stanno sulla mappa
+var arrivato := true
 var casa := Vector2i.ZERO        # il posto che tiene chi e appostato
 var _scarsa := {}                # la sua arma, con la mira di chi non e un gran tiratore
 
@@ -22,8 +25,12 @@ func imbracciata() -> Dictionary:
 
 
 ## Con la pistola in pugno il fucile lo porta lo stesso: il passo resta quello.
-func passo() -> int: return maxi(1, Estrazione.PASSO + _arma.passo)
+func passo() -> int: return maxi(1, Estrazione.PASSO + _arma.passo - (Banca.SACCO_PASSO if sacco else 0))
+
+
+## Quante cose puo tenere.
+func tasche() -> int: return Estrazione.TASCHE - (Banca.SACCO_TASCA if sacco else 0)
 
 
 ## Vivo e ancora dentro. Chi e uscito tiene la sua vita, ma per le regole non c'e piu.
-func is_alive() -> bool: return hp > 0 and not uscito
+func is_alive() -> bool: return hp > 0 and not uscito and arrivato

@@ -49,6 +49,7 @@ const COSE := {
 	p_schedario_m = G, p_libreria_m = G, p_farmaci_m = G, p_operatorio_m = G, p_ambulanza_m = G, p_scale_m = G, p_banco_m = G, p_muletto_m = G, p_scaffale_m = G, p_scaffale_corto_m = G, p_furgone_m = G, p_pickup_m = G,
 	p_containerA_m = G, p_containerB_m = G, p_containerC_m = G, p_motrice_m = G, p_rimorchio_m = G, p_ascensore_m = G,
 	basso = P,   # pezzi piccoli che la mappa disegna da se (Presidio: pompe, falo, pannelli) e casse militari
+	banca_sacco = P, banca_lampadario = P, banca_sportello = M, banca_colonna = G, banca_furgone = G,   # Banca: li disegna la mappa
 	terra = G}   # le caselle chiuse dal terreno, senza modello (Trincee, Ospedale)
 ## Quello che non e un oggetto.
 const MURO := G

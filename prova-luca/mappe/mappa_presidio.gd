@@ -236,13 +236,6 @@ func _parete(w: Array, r: RandomNumberGenerator) -> void:
 			rivestimenti[a + z + Vector2i.ONE] = "cemento"; _blocco(p + Vector3(0, h / 2 - 0.02, 0), l + s * 0.14 + Vector3(0, h - 0.04, 0), P.CEMENTO); _blocco(p + Vector3(0, h, 0), l * 1.02 + s * 0.22 + Vector3(0, 0.06, 0), P.CEMENTO)
 
 
-## Il cornicione di un piano alto dove sotto si cade: basso, ci si spara sopra.
-func _bordi(area: Rect2i, y: float, disegna: Callable) -> void:
-	for cx in range(area.position.x, area.end.x): for cy in range(area.position.y, area.end.y): for d in Board.DIRS:
-		var c := Vector2i(cx, cy)
-		if roundi(y / M) == board.quota(c) and board._salti.has(board._edge(c, c + d)) or (roundi(y / M) == board.quota(c) and not board.in_bounds(c + d)): var n := Vector3(d.x, 0, d.y); disegna.call(Vector3(cx + 0.5, y, cy + 0.5) + n * 0.45, Vector3(absf(n.z), 0, absf(n.x)), n)
-
-
 ## A: mattoni, il tetto piano dove si sta di guardia, davanti le stanze aperte.
 func _casa(r: RandomNumberGenerator) -> void:
 	var dietro := Rect2i(8, 1, 6, 2)

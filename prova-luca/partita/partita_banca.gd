@@ -1,0 +1,129 @@
+extends "res://partita/partita_estrazione.gd"
+## IL COLPO IN BANCA: l'Estrazione di sempre, con caveau, sacchi e allarme. Regole: carte/battaglia_banca.gd. Mappa: mappe/mappa_banca.gd.
+
+const SOLDI := Color(0.62, 0.95, 0.42)
+var ambiente: AmbienteBanca
+var _a_terra: Dictionary[Vector2i, Node3D] = {}      # i sacchi di chi e caduto
+
+
+func _ba() -> BattagliaBanca: return battle as BattagliaBanca
+func _mb() -> MappaBanca: return map as MappaBanca
+func _luogo() -> String: return "banca"
+func _compito() -> String: return "trovate la combinazione, aprite il caveau, uscite coi sacchi"
+func _cosa_serve() -> String: return "Si sblocca quando suona l'allarme, al primo sacco"
+func _apre(fatto: bool) -> String: return "adesso aprite il caveau" if fatto else "apre il caveau"
+
+
+func _init() -> void: super(); MIEI_E = MIEI_E + ["caveau", "breccia", "sacco", "sacco_giu", "sirena", "rinforzi"]
+
+
+func _atmosfera() -> void: super(); ambiente = AmbienteBanca.new(); add_child(ambiente); ambiente.prepara(map)
+
+
+func start(vs_cpu: bool) -> void:
+	_mb().richiudi(); ambiente.allarme(false); for c in _a_terra: _a_terra[c].queue_free()
+	_a_terra.clear(); super(vs_cpu)
+
+
+# --- cosa succede
+
+func _succede(e: Dictionary) -> void:
+	match e.type:
+		"chiave":
+			var d := Mappa.at(e.to); _ag().suona("equipaggiamento", d, rig.goal); vista_e.presa(); effetti.onda(d, EstrazioneVista.ORO, 2.4, 0.6); _pop(d, "COMBINAZIONE", EstrazioneVista.ORO); _avvisa(_es().storia.trovato); await _aspetta(1.0)
+		"caveau":
+			var d := MappaBanca.TONDA; rig.look(d); pieces[e.unit].fruga(); await _aspetta(0.45); _ag().suona("banca_caveau", d, rig.goal); _mb().spalanca(); _pop(d, "SI APRE", EstrazioneVista.ORO); await _aspetta(MappaBanca.APRE_IN)
+			rig.scossa(0.10); effetti.polvere(d + Vector3(-0.3, -0.7, 1.9), 1.2); await _aspetta(0.5); _avvisa("Caveau aperto. Al primo sacco suona l'allarme")
+		"breccia":
+			var d := (Mappa.at(Banca.BRECCIA[0][0]) + Mappa.at(Banca.BRECCIA[0][1])) / 2; rig.look(d); rig.scossa(0.14); for i in 3: effetti.polvere(d + Vector3(0.2 * i - 0.2, 0.2 * i, 0.2 - 0.2 * i), 1.4)
+			await _aspetta(0.5)
+		"sirena":
+			_ag().suona("banca_allarme"); ambiente.allarme(true); vista_e.apri(); _avvisa("ALLARME! Le uscite si sbloccano, arrivano i rinforzi"); await _aspetta(1.4)
+		"sacco":
+			var d := Mappa.at(e.to); var p := pieces[e.unit]; rig.look(d)
+			if not e.da_terra: p.fruga(); await _aspetta(0.35)
+			_ag().suona("banca_sacco", d, rig.goal); SaccoAddosso.metti(p, true); _via_sacco(e.to, e.da_terra); effetti.onda(p.position, SOLDI, 1.3, 0.5); _pop(p.position, "SACCO PRESO", SOLDI); await _aspetta(0.7)
+		"sacco_giu":
+			for p in pieces: if p.cell == e.to and p.hp <= 0: SaccoAddosso.metti(p, false)
+			_posa_sacco(e.to); _ag().suona("banca_sacco_giu", Mappa.at(e.to), rig.goal); _pop(Mappa.at(e.to), "SACCO A TERRA", SOLDI); await _aspetta(0.5)
+		"rinforzi":
+			for id: int in e.chi: var p := pieces[id]; var u := battle.get_unit(id); p.cell = u.cell; p.position = Mappa.at(u.cell); p.hp = u.hp; p.rest(map.board)
+			_ag().suona("banca_allarme_corto"); _avvisa("RINFORZI da %s: sono in %d" % [_LATO[e.lato], e.chi.size()]); _fog(); await _aspetta(0.9)
+		_: await super(e)
+
+const _LATO := {"NORD": "nord", "SUD": "sud", "OVEST": "ovest"}
+
+
+func _via_sacco(c: Vector2i, da_terra: bool) -> void:
+	if not da_terra: if _mb().sacchi.has(c): _mb().sacchi[c].visible = false
+	elif not _ba().a_terra_sacchi.has(c) and _a_terra.has(c): _a_terra[c].queue_free(); _a_terra.erase(c)
+
+
+func _posa_sacco(c: Vector2i) -> void:
+	if _a_terra.has(c): return
+	var n := Node3D.new(); n.position = Mappa.at(c); map.add_child(n); var s := SaccoSoldi.nuovo(1.15); s.position = Vector3(0.24, 0.0, 0.20); s.rotation = Vector3(0, -0.4, 0.25); n.add_child(s); _a_terra[c] = n
+	var t := TorusMesh.new(); t.inner_radius = 0.30; t.outer_radius = 0.34; t.rings = 28; t.ring_segments = 4; var a := MeshInstance3D.new(); a.mesh = t; a.material_override = Pedina.glow(SOLDI, 1.0); a.position = Vector3(0.24, 0.02, 0.20); a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(a)
+
+
+## Il sacco si prende al volo: niente cassa che si apre e niente carte che girano.
+func _apri_cassa(e: Dictionary) -> void:
+	if _es().genere_di(e.to) == Estrazione.Genere.SACCO: return
+	await super(e)
+
+
+# --- cosa si vede
+
+## Il caveau ha la sua porta, che fa parte della mappa; la breccia e un mucchio di macerie. Le altre sono porte di legno.
+func _altre_cose(v: Dictionary) -> void:
+	super(v)
+	for k: Array in v.keys():
+		if k[0] != "barricata": continue
+		if BattagliaBanca._e(k[1][0], k[1][1], Banca.CAVEAU): v[k][0] = func(_b: Array) -> Node3D: return Node3D.new()
+		elif BattagliaBanca._e(k[1][0], k[1][1], Banca.BRECCIA): v[k][0] = vista_e.breccia
+
+
+func _refresh() -> void:
+	super(); var b := _ba()
+	if b == null: return
+	for i in pieces.size(): if i < b.units.size() and (b.units[i] as UnitaEstrazione).ondata >= 0 and not (b.units[i] as UnitaEstrazione).arrivato: pieces[i].visible = false
+	var u := _scelto()
+	if u == null or u.team != viewer or not _my_turn() or in_uso >= 0 or sopprime or _foe(hover) != null: return
+	var a := _azione(hover); var suo := u as UnitaEstrazione
+	if a.get("type", "") == "force" and b.e_caveau(u.cell, hover): info.text = "APRI IL CAVEAU: %d azione. La porta fa rumore, chi è vicino vi sente" % Banca.APRE
+	elif a.get("type", "") == "force" and b.e_breccia(u.cell, hover): info.text = "BUTTA GIÙ LA BRECCIA: %d azioni. Si entra senza combinazione, ma suona subito l'allarme e i rinforzi arrivano prima" % Banca.FORZA
+	elif b.caveau_chiuso() and hover in [Banca.CAVEAU[0][0], Banca.CAVEAU[1][0]] and a.is_empty(): info.text = "CAVEAU: " + ("vai qui davanti e clicca dentro" if b.chiave else "chiuso. Serve la combinazione, oppure la breccia sul retro")
+	elif b.breccia_chiusa() and hover == Banca.BRECCIA[0][0] and a.is_empty(): info.text = "BRECCIA MURATA: da qui, con %d azioni, si entra nel caveau senza combinazione. Suona subito l'allarme" % Banca.FORZA
+	elif b.a_terra_sacchi.has(hover): info.text = "SACCO A TERRA: " + ("ne porta già uno" if suo.sacco else ("tasche piene, prima usa qualcosa" if not b._ci_sta_sacco(suo) else "passaci sopra e lo prendi, gratis"))
+
+
+func _draw_over() -> void:
+	super(); var b := _ba()
+	if b == null or cover.visible or decisivo.attivo or apertura.attiva or scudi.size() < pieces.size(): return
+	for q in [[b.caveau_chiuso(), MappaBanca.TONDA + Vector3(-0.3, 1.15, 0), "CAVEAU" if b.chiave else "CAVEAU CHIUSO"], [b.breccia_chiusa(), (Mappa.at(Banca.BRECCIA[0][0]) + Mappa.at(Banca.BRECCIA[0][1])) / 2 + Vector3(0.3, 1.2, 0), "BRECCIA MURATA"]]:
+		if q[0] and not rig.cam.is_position_behind(q[1]): _scritta(q[2], rig.cam.unproject_position(q[1]), EstrazioneVista.ORO if b.chiave else GIALLO, 12)
+	for c in b.a_terra_sacchi: var d := Mappa.at(c) + Vector3(0, 0.8, 0); if not rig.cam.is_position_behind(d): _scritta("SACCO" if b.a_terra_sacchi[c] < 2 else "%d SACCHI" % b.a_terra_sacchi[c], rig.cam.unproject_position(d), SOLDI, 13)
+
+
+func _scheda(x: Unit) -> Dictionary:
+	var d := super(x); var u := x as UnitaEstrazione
+	if u != null and u.sacco: d.nota = "FUORI COL SACCO" if u.uscito else "HA UN SACCO"; d.nota_colore = SOLDI
+	return d
+
+
+func _testo_turno() -> Array:
+	var t := super(); var b := _ba()
+	if b != null: t[1] = "%s: %s" % [(b.passo_hud()[0] as String).to_lower(), (b.passo_hud()[1] as String).to_lower()]
+	return t
+
+
+# --- fine
+
+func _menu(head: String, sub: String, resume := false, swap := false) -> void:
+	var b := _ba()
+	if b != null and b.is_over and not resume and not swap: var n := b.sacchi_fuori(); sub = ("%d sacchi portati al Comando. " % n if n > 1 else ("Un sacco portato al Comando. " if n == 1 else "Niente soldi stavolta. ")) + sub
+	super(head, sub, resume, swap)
+
+
+func _disegna_esito(c: Control, i: int, e: Dictionary) -> void:
+	super(c, i, e)
+	if e.vivo and e.get("sacco", false): c.draw_rect(Rect2(0, c.size.y - 34, c.size.x, 34), Color(0.10, 0.24, 0.10, 0.95)); Stile.centro(c, Stile.TITOLI, "+1 SACCO DI SOLDI", Vector2(c.size.x / 2, c.size.y - 11), 15, SOLDI)

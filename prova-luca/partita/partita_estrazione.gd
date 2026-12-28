@@ -2,7 +2,7 @@ extends "res://partita/partita_vetri.gd"
 ## ESTRAZIONE (idea di Luca, 25/12/2026), la partita. Regole: carte/battaglia_estrazione.gd. Numeri e posti: carte/estrazione.gd. Armadio: carte/armadio.gd.
 ## Sotto c'e il gioco di sempre: qui cambiano nomi, bottino, porte, chiave, uscite, fine partita. L'equipaggiamento lo prepara interfaccia/preparazione_estrazione.gd.
 
-const MIEI_E := ["chiave", "estratto", "sveglia", "pulito"]
+var MIEI_E: Array = ["chiave", "estratto", "sveglia", "pulito"]
 const ESCE := Color(0.35, 1.0, 0.55)
 
 static var prossima := {}                    # {armadio, equip, storia}: lo lascia pronto la preparazione. Vuoto = si parte con le pistole di servizio e niente armadio
@@ -19,13 +19,18 @@ func _es() -> BattagliaEstrazione: return battle as BattagliaEstrazione
 
 func _init() -> void:
 	NAMES = Estrazione.NOMI; modo = "Estrazione"
-	map.free(); map = MappaEstrazione.new()
+	map.free(); Estrazione.usa(_luogo()); map = Estrazione.mappa(_luogo())
+
+
+## Che posto e questa scena: la Banca ha la sua (partita_banca.gd).
+func _luogo() -> String: return "uffici"
+func _storie() -> Array: return Estrazione.STORIE.filter(func(s: Dictionary) -> bool: return s.get("luogo", "uffici") == _luogo())
 
 
 func _ready() -> void:
 	add_child(vista_e)
 	var musica := get_node_or_null("/root/Musica")
-	if musica != null: musica.mappa_fissa = "uffici"
+	if musica != null: musica.mappa_fissa = _luogo()
 	super()
 	if battle == null: _torna_armadio()   # scena aperta da sola, senza passare dal menu
 
@@ -40,17 +45,20 @@ func start(_vs_cpu: bool) -> void:
 	var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima; busy = true
 	for p in pieces: p.queue_free()
 	pieces.clear(); scudi.clear(); _uscito.clear(); _indietro.clear()
-	armadio = prossima.get("armadio"); _portato = prossima.get("equip", []); var storia: String = prossima.get("storia", Estrazione.STORIE.pick_random().id); prossima = {}
+	armadio = prossima.get("armadio"); _portato = prossima.get("equip", []); var storia: String = prossima.get("storia", _storie().pick_random().id); prossima = {}
 	battle = BattagliaEstrazione.crea(tavola_pulita, map.partenze[0], randi(), storia, _portato); map.board = battle.board; cpu = CpuEstrazione.new()
 	_es().trovabili = _trovabili(); round_max = 0; cronaca = Cronaca.new(battle.units.size())
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u: UnitaCarte in battle.units:
-		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); p.hp = u.hp; pieces.append(p); scudi.append(0)
+		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); p.hp = u.hp; p.visible = u.arrivato; pieces.append(p); scudi.append(0)
 	_ag().armi.carica(pieces.map(func(p: Pedina) -> String: return p.voce.suono)); FotoArma.prepara(Estrazione.bottino_armi())
 	_svelati.clear(); _aprendo = BattagliaTattica.NESSUNA; _cassette(); vista_e.prepara(_es().storia); terreno.pulisci()
 	for c in segni: segni[c].visible = true; apertura.colora(c, _anello(c))
 	busy = false; selected = -1; _show_side(true); _allinea(); _select_next(); _si_parte()
-	_avvisa(_es().storia.titolo + ": trovate " + ("i codici" if _es().storia.codici else "la chiave") + " e uscite")
+	_avvisa(_es().storia.titolo + ": " + _compito())
+
+
+func _compito() -> String: return "trovate " + ("i codici" if _es().storia.codici else "la chiave") + " e uscite"
 
 
 ## Sui mobili del pronto soccorso c'e la cassetta vera, come nelle altre modalita: la cornice a terra ce l'hanno gia.
@@ -168,23 +176,27 @@ func _refresh() -> void:
 	super(); var b := _es()
 	if b == null: return
 	if tasti.size() > TELECAMERA: tasti[TELECAMERA].visible = false
-	esci.visible = b.chiave and not cover.visible; esci.disabled = not _puo_uscire(); esci.queue_redraw()
+	esci.visible = b.aperte() and not cover.visible; esci.disabled = not _puo_uscire(); esci.queue_redraw()
 	for c in segni: if not b.vuote_note[viewer].has(c): segni[c].material_override = _anello(c)
 	for c in punti_vista.cose: punti_vista.mostra(c, not b.vuote_note[viewer].has(c))
-	var u := _scelto(); stato_mano.text = "TASCHE DI %s  %d/%d" % [NAMES[u.role].to_upper(), u.mano.size(), Estrazione.TASCHE] if u != null and u.team == viewer else ""
+	var u := _scelto(); stato_mano.text = "TASCHE DI %s  %d/%d" % [NAMES[u.role].to_upper(), u.mano.size(), (u as UnitaEstrazione).tasche()] if u != null and u.team == viewer else ""
 	if u == null or u.team != viewer or not _my_turn() or in_uso >= 0 or sopprime: return
 	var a := _azione(hover)
 	if a.get("type", "") == "force": info.text = "SFONDA LA PORTA: %d azione. Dietro può esserci qualcuno che aspetta" % Estrazione.SFONDA
 	elif _foe(hover) != null: return
-	elif b.casse.has(hover) and hover == b.storia.cella: info.text = "%s: %s" % [b.storia.cosa, "fatto, le uscite sono aperte" if b.chiave else ("1 azione, apre tutte le uscite" if a.get("type", "") == "search" else "vai accanto. Apre tutte le uscite")]
+	elif b.casse.has(hover) and hover == b.storia.cella: info.text = "%s: %s" % [b.storia.cosa, "fatto, %s" % _apre(true) if b.chiave else ("1 azione, %s" % _apre(false) if a.get("type", "") == "search" else "vai accanto: %s" % _apre(false))]
 	elif b.casse.has(hover): info.text = _spiega_mobile(b, u, hover, a)
-	elif BattagliaEstrazione.uscita_su(hover) >= 0: info.text = "%s: %s" % [Estrazione.USCITE[BattagliaEstrazione.uscita_su(hover)].nome, "aperta. Arrivaci e premi ESCI, 1 azione" if b.chiave else "chiusa. Prima serve " + ("il codice" if b.storia.codici else "la chiave")]
+	elif BattagliaEstrazione.uscita_su(hover) >= 0: info.text = "%s: %s" % [Estrazione.USCITE[BattagliaEstrazione.uscita_su(hover)].nome, "aperta. Arrivaci e premi ESCI, 1 azione" if b.aperte() else "chiusa. " + _cosa_serve()]
+
+
+func _cosa_serve() -> String: return "Prima serve " + ("il codice" if _es().storia.codici else "la chiave")
+func _apre(fatto: bool) -> String: return "le uscite sono aperte" if fatto else "apre tutte le uscite"
 
 
 func _spiega_mobile(b: BattagliaEstrazione, u: UnitaCarte, c: Vector2i, a: Dictionary) -> String:
 	var v := _voce(c); var tav := map.board as TavolaCarte; var coda := "   " + _riparo(tav.rompibili[c]) if tav.rompibili.has(c) else ""
 	if b.vuote_note[viewer].has(c): return "%s: vuoto%s" % [v.nome, coda]
-	var piene := b.genere_di(c) == Estrazione.Genere.MUNIZIONI and u.mano.size() >= Estrazione.TASCHE
+	var piene := b.genere_di(c) == Estrazione.Genere.MUNIZIONI and b.pieno(u)
 	if a.get("type", "") == "search": return "FRUGA, 1 azione   ·   %s: %s" % [v.nome, "tasche piene, prende solo i colpi di fucile (%d)" % mini(Munizioni.CASSA, Munizioni.MASSIMO - u.caricatore) if piene else v.dentro]
 	var no := b.perche_no(u, c); return "%s: %s   ·   %s%s" % [v.nome, v.dentro, no if no != "" else "vai accanto", coda]
 
@@ -206,7 +218,7 @@ func _draw_over() -> void:
 	if b == null or cover.visible or decisivo.attivo or apertura.attiva or scudi.size() < pieces.size(): return
 	for x in Estrazione.USCITE:
 		var d: Vector3 = (Mappa.at(x.celle[0]) + Mappa.at(x.celle[1])) / 2 + Vector3(0, 0.9, 0)
-		if not rig.cam.is_position_behind(d): _scritta(x.nome + ("" if b.chiave else " · CHIUSO"), rig.cam.unproject_position(d), ESCE if b.chiave else EstrazioneVista.CHIUSA, 14 if b.chiave else 12)
+		if not rig.cam.is_position_behind(d): _scritta(x.nome + ("" if b.aperte() else " · CHIUSO"), rig.cam.unproject_position(d), ESCE if b.aperte() else EstrazioneVista.CHIUSA, 14 if b.aperte() else 12)
 	for p in Estrazione.PORTE:
 		var d: Vector3 = (Mappa.at(p[0]) + Mappa.at(p[1])) / 2 + Vector3(0, 1.1, 0)
 		if b.board.has_wall(p[0], p[1]) and not rig.cam.is_position_behind(d): _scritta("PORTA CHIUSA", rig.cam.unproject_position(d), GIALLO, 11)
@@ -245,7 +257,13 @@ func _testo_turno() -> Array:
 func _build_ui() -> void:
 	super(); barra.visible = false
 	var r := _posto_tasto(5); _bottone(esci, r, _esce, func() -> void: _targa(esci, "ESCI", "X", ESCE, false), _spiega_esci); esci.visible = false
-	cover.add_child(preparazione); preparazione.pronta.connect(func() -> void: start(true)); preparazione.indietro.connect(_dall_armadio); ui.move_child(cover, -1)
+	cover.add_child(preparazione); preparazione.pronta.connect(_riparte); preparazione.indietro.connect(_dall_armadio); ui.move_child(cover, -1)
+
+
+## Un'altra spedizione: nello stesso posto si ricomincia, se no si cambia scena.
+func _riparte() -> void:
+	if Estrazione.dove(prossima.get("storia", "")) == _luogo(): start(true)
+	else: get_node("/root/Musica").vai_estrazione()
 
 
 func _spiega_esci() -> void:

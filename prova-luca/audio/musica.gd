@@ -16,6 +16,7 @@ const CANZONI_MAPPA := {
 	"favela": "res://audio/Siege_of_the_Hilltop.mp3",
 	"uffici": "res://audio/Unattended_Terminal.mp3",
 	"supermercato": "res://audio/Lights_Off_at_Aisle_Nine.mp3",
+	"banca": "res://audio/Unattended_Terminal.mp3",
 }
 const TITOLI_MAPPA := {
 	"magazzino": "Before the First Shell Falls",
@@ -239,7 +240,7 @@ func vai_incursione() -> void:
 func vai_estrazione() -> void:
 	modalita_zombie = false
 	pending = 1
-	cambia_scena("res://partita/partita_estrazione.tscn")
+	cambia_scena("res://partita/partita_%s.tscn" % ("banca" if Estrazione.dove(load("res://partita/partita_estrazione.gd").prossima.get("storia", "")) == "banca" else "estrazione"))
 
 func vai_online() -> void:
 	modalita_zombie = false

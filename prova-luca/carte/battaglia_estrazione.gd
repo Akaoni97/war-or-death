@@ -20,15 +20,17 @@ var _vuoto := false                                     # nemici finiti, gia det
 
 ## equip: uno per operatore, {arma, altra, roba} come li prepara l'Armadio. Vuoto = pistola di servizio e basta.
 static func crea(b: Board, partenze: Array, seme: int, quale_storia: String, equip: Array = []) -> BattagliaEstrazione:
-	var us: Array[Unit] = []
+	var st := Estrazione.storia(quale_storia); Estrazione.usa(st.get("luogo", "uffici")); var us: Array[Unit] = []
 	for i in Battle.IN_SQUADRA:
 		var u := UnitaEstrazione.new(i, 0, Estrazione.ASPETTI[i], partenze[i]); var e: Dictionary = equip[i] if i < equip.size() else {}
 		_veste(u, [e.get("arma", ""), e.get("altra", "")]); u.mano.assign(e.get("roba", [])); us.append(u)
 	for n in Estrazione.NEMICI:
 		var u := UnitaEstrazione.new(us.size(), 1, n.ruolo, n.cella, Estrazione.NEMICO_VITA); _veste(u, [n.arma]); u.modo = n.modo; u.gruppo = n.gruppo; u.mano.assign(n.tasche); us.append(u)
+	if Estrazione.luogo == "banca": us.append_array(BattagliaBanca.rinforzi(us.size()))
 	Vista.schiera(us)
 	for i in Estrazione.NEMICI.size(): (us[Battle.IN_SQUADRA + i] as UnitaCarte).verso = Estrazione.NEMICI[i].verso
-	return BattagliaEstrazione.new(MappaEstrazione.chiudi(b), us, seme, Estrazione.storia(quale_storia))
+	var t := MappaEstrazione.chiudi(b)
+	return BattagliaBanca.new(t, us, seme, BattagliaBanca.scegli(st, seme)) if Estrazione.luogo == "banca" else BattagliaEstrazione.new(t, us, seme, st)
 
 
 ## Torretta e adrenalina delle altre modalita finiscono nel mazzo o al posto di una carta in mano. Qui il mazzo non c'e e le tasche vengono dall'armadio: non si tocca niente.
@@ -103,6 +105,7 @@ func _ascoltano(ev: Array[Dictionary], vite: Dictionary) -> void:
 		match e.type:
 			"shot", "barrel", "suppress": if not e.get("muto", false): spari.append(units[e.unit].cell)
 			"boom": spari.append(e.to)
+			"caveau": spari.append(e.to)   # la porta blindata non e silenziosa
 			"card": if e.id == Carte.Id.GRANATA: spari.append(e.to)
 			"force", "broken": for p in Estrazione.PORTE: if not board.has_wall(p[0], p[1]) and (e.to in [p[0], p[1]] or (e.has("unit") and units[e.unit].cell in [p[0], p[1]])): gruppi[p[2]] = true
 	var passi := Cpu.distances(board, spari) if not spari.is_empty() else {}
@@ -138,6 +141,11 @@ func _sfonda(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 
 # --- frugare
 
+## Quante cose puo tenere ancora: chi porta un sacco ha una tasca in meno.
+func pieno(u: UnitaCarte) -> bool: return u.mano.size() >= (u as UnitaEstrazione).tasche()
+func frugabili(u: UnitaCarte) -> Array[Vector2i]: return super(u) if u != null and not pieno(u) else ([] as Array[Vector2i])
+
+
 func genere_di(c: Vector2i) -> int: return Estrazione.POSTI.get(c, -1)
 
 
@@ -155,7 +163,7 @@ func perche_no(u: UnitaCarte, c: Vector2i) -> String:
 		Estrazione.Genere.ARMA, Estrazione.Genere.PISTOLA: return "" if posto_arma(u) else "ha già due armi buone"
 		Estrazione.Genere.MUNIZIONI: if u.caricatore < Munizioni.MASSIMO: return ""   # a tasche piene si prendono solo i colpi
 		Estrazione.Genere.SPUNTINO: return "" if u.hp < u.max_hp or u.sangue > 0 else "sta bene, non ha fame"
-	return "" if u.mano.size() < Estrazione.TASCHE else "tasche piene: usa qualcosa"
+	return "tasche piene: usa qualcosa" if pieno(u) else ""
 
 
 func posto_arma(u: UnitaCarte) -> bool: return armi_buone(u).size() < 2
@@ -182,7 +190,7 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	var ev: Array[Dictionary] = [{type = "search", unit = u.id, to = to, seen_by = _chi_vede(u)}]
 	if to == storia.cella: chiave = true; ev.append({type = "chiave", unit = u.id, to = to, seen_by = [0, 1]})
 	else:
-		if genere_di(to) != Estrazione.Genere.MUNIZIONI or u.mano.size() < Estrazione.TASCHE: ev.append_array(_dentro(u, to))
+		if genere_di(to) != Estrazione.Genere.MUNIZIONI or not pieno(u): ev.append_array(_dentro(u, to))
 		_ricarica_fucile(u, quanti_colpi(to), to, ev)
 	ev.append_array(_refresh_sight()); return ev
 
@@ -212,7 +220,17 @@ static func uscita_su(c: Vector2i) -> int:
 	return -1
 
 
-func puo_estrarre(u: UnitaCarte) -> bool: return _puo(u) and u.team == 0 and chiave and uscita_su(u.cell) >= 0
+# quello che l'insegna in alto scrive: [a che punto si e, cosa], una coda accanto al turno, e il titolo quando si aprono le uscite
+func passo_hud() -> Array: return ["DA TROVARE" if not chiave else ("TROVATI" if storia.codici else "TROVATO"), storia.cosa]
+func coda_hud() -> String: return ""
+func annuncio_hud() -> String: return "USCITE APERTE"
+
+
+## Le uscite sono aperte?
+func aperte() -> bool: return chiave
+
+
+func puo_estrarre(u: UnitaCarte) -> bool: return _puo(u) and u.team == 0 and aperte() and uscita_su(u.cell) >= 0
 
 
 func _estrai(u: UnitaEstrazione) -> Array[Dictionary]:

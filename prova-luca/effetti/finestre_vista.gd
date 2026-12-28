@@ -36,7 +36,8 @@ func prepara(m: Mappa) -> void:
 	for bordo: Vector3i in m.board.finestre:
 		var b := TavolaCarte.lati(bordo)
 		var f := Finestra.new(); var k := chiave(b[0], b[1]); var n := Node3D.new(); add_child(n); f.nodo = n; _di[k] = f
-		n.position = (Mappa.at(b[0]) + Mappa.at(b[1])) / 2; var z := (Mappa.at(b[1]) - Mappa.at(b[0])).normalized(); n.basis = Basis(Vector3.UP.cross(z), Vector3.UP, z)
+		n.position = (Mappa.at(b[0]) + Mappa.at(b[1])) / 2; if m.board.muri_su.has(bordo): n.position.y = maxf(Mappa.at(b[0]).y, Mappa.at(b[1]).y)
+		var z := (Mappa.at(b[1]) - Mappa.at(b[0])).normalized(); n.basis = Basis(Vector3.UP.cross(z), Vector3.UP, z)
 		_pezzo(n, Vector3(1.0, SOGLIA, 0.12), Vector3(0, SOGLIA / 2, 0), m.wall_mat); _pezzo(n, Vector3(1.0, 0.03, 0.17), Vector3(0, SOGLIA + 0.012, 0), ferro)
 		for s in [-1, 1]: _pezzo(n, Vector3(0.05, ALTO - SOGLIA + 0.06, 0.09), Vector3(0.475 * s, (ALTO + SOGLIA) / 2 + 0.02, 0), ferro)
 		f.lustro = ShaderMaterial.new(); f.lustro.shader = preload("res://effetti/vetro_zombie.gdshader"); f.lustro.set_shader_parameter("fog_map", m.fog_tex); f.lustro.set_shader_parameter("map_size", Vector2(m.dimensione))

@@ -200,7 +200,7 @@ func _blocco(centro: Vector3, g: Vector3, tipo: int, b := Basis.IDENTITY) -> voi
 
 
 ## Una trave da un punto all'altro.
-func _trave(a: Vector3, z: Vector3, s: float, tipo := T.PALI) -> void:
+func _trave(a: Vector3, z: Vector3, s: float, tipo: int = T.PALI) -> void:
 	var d := (z - a).normalized(); var su := Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT; var x := su.cross(d).normalized()
 	_blocco((a + z) / 2, Vector3(s, s, a.distance_to(z)), tipo, Basis(x, d.cross(x), d))
 
@@ -235,6 +235,13 @@ func _parapetto(p: Vector3, l: Vector3, pieno: bool) -> void:
 	var s := Vector3(1, 0, 1) - l
 	for k in [-1, 1]: _blocco(p + l * 0.46 * k + Vector3(0, 0.22, 0), Vector3(0.07, 0.44, 0.07), T.PALI)
 	for y in ([0.10, 0.24, 0.38] if pieno else [0.40]): _blocco(p + Vector3(0, y, 0), l + s * 0.04 + Vector3(0, 0.12 if pieno else 0.06, 0), T.GRIGIO)
+
+
+## Il cornicione di un piano alto dove sotto si cade: basso, ci si spara sopra.
+func _bordi(area: Rect2i, y: float, disegna: Callable) -> void:
+	for cx in range(area.position.x, area.end.x): for cy in range(area.position.y, area.end.y): for d in Board.DIRS:
+		var c := Vector2i(cx, cy)
+		if roundi(y / M) == board.quota(c) and board._salti.has(board._edge(c, c + d)) or (roundi(y / M) == board.quota(c) and not board.in_bounds(c + d)): var n := Vector3(d.x, 0, d.y); disegna.call(Vector3(cx + 0.5, y, cy + 0.5) + n * 0.45, Vector3(absf(n.z), 0, absf(n.x)), n)
 
 
 ## Da che parte sale una scala.

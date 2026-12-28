@@ -4,7 +4,7 @@ class_name TemaHud
 ## Qui ci sono solo i ferri del mestiere. Chi li usa e dove sta ogni cosa: vestito_hud.gd. Come dare un tema a una modalita nuova: HUD.md.
 
 ## Scena -> tema. Chi non e qui tiene l'interfaccia di prima.
-const SCENE := {"partita.tscn": "dm", "partita_coop.tscn": "dm", "partita_incursione.tscn": "inc", "partita_zombie.tscn": "zombie", "partita_difendi.tscn": "dif", "partita_estrazione.tscn": "est"}
+const SCENE := {"partita.tscn": "dm", "partita_coop.tscn": "dm", "partita_incursione.tscn": "inc", "partita_zombie.tscn": "zombie", "partita_difendi.tscn": "dif", "partita_estrazione.tscn": "est", "partita_banca.tscn": "est"}
 
 const TESTO: Font = preload("res://interfaccia/font/barlow-condensed-600.woff2")
 const FORTE: Font = preload("res://interfaccia/font/barlow-condensed-700.woff2")

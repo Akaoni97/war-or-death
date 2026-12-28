@@ -14,6 +14,8 @@ var roba := {}                                   # Carte.Id -> quante
 var posti: Array[Dictionary] = []                # uno per operatore: {arma, altra, roba}
 var fuori: Array[Dictionary] = []                # in spedizione adesso; vuoto = tutti a casa
 var ultimi: Array[bool] = []                    # chi e tornato dall'ultima spedizione, uno per operatore: al Comando chi manca lascia la branda vuota
+var soldi := 0                                   # sacchi portati fuori dalla Banca. A cosa servono lo decidono Nicholas e Luca (SOSPESI)
+var ultimi_soldi := 0                            # quelli dell'ultima spedizione
 var conti := {spedizioni = 0, usciti = 0, caduti = 0}
 
 
@@ -76,7 +78,7 @@ func parte() -> Array[Dictionary]:
 ## esiti: BattagliaEstrazione.esiti(). Chi e uscito resta vestito com'era; quello degli altri e perso.
 func rientra(esiti: Array) -> void:
 	if fuori.is_empty(): return
-	ultimi.clear()
+	ultimi.clear(); ultimi_soldi = esiti.filter(func(e: Dictionary) -> bool: return e.vivo and e.get("sacco", false)).size(); soldi += ultimi_soldi
 	for i in mini(esiti.size(), posti.size()):
 		var e: Dictionary = esiti[i]; ultimi.append(e.vivo); conti["usciti" if e.vivo else "caduti"] += 1
 		if e.vivo: posti[i] = _pulito(e)
@@ -104,7 +106,7 @@ static func _nome(id: int) -> String: return Carte.Id.keys()[Carte.Id.values().f
 func salva() -> bool:
 	var c := ConfigFile.new(); var r := {}
 	for id: int in roba: r[_nome(id)] = roba[id]
-	c.set_value("armadio", "armi", armi); c.set_value("armadio", "roba", r); c.set_value("armadio", "conti", conti)
+	c.set_value("armadio", "armi", armi); c.set_value("armadio", "roba", r); c.set_value("armadio", "conti", conti); c.set_value("armadio", "soldi", soldi)
 	c.set_value("operatori", "posti", posti.map(_scrivi)); c.set_value("operatori", "fuori", fuori.map(_scrivi)); c.set_value("operatori", "ultimi", ultimi)
 	var prima := percorso() + ".nuovo"   # prima intero da parte, poi al posto del vecchio: se salta la corrente ne resta sempre uno buono
 	if c.save(prima) != OK: push_warning("Armadio: non si riesce a salvare"); return false
@@ -128,6 +130,7 @@ func _leggi() -> void:
 	if a is Dictionary: for n: Variant in a: if n is String and si_tiene(n) and a[n] is int and a[n] > 0: armi[n] = a[n]
 	if r is Dictionary: for n: Variant in r: if n is String and Carte.Id.has(n) and r[n] is int and r[n] > 0: roba[Carte.Id[n]] = r[n]
 	if k is Dictionary: for n: String in conti: if k.get(n) is int: conti[n] = k[n]
+	var s: Variant = c.get_value("armadio", "soldi", 0); if s is int: soldi = maxi(s, 0)
 	var p: Variant = c.get_value("operatori", "posti", []); var f: Variant = c.get_value("operatori", "fuori", [])
 	if p is Array: for i in mini(p.size(), posti.size()): posti[i] = _da_file(p[i])
 	if f is Array and f.size() == posti.size(): for x: Variant in f: fuori.append(_da_file(x))

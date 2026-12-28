@@ -31,13 +31,17 @@ func prepara(storia: Dictionary) -> void:
 	_cornice(_chiave, c, Vector3.ZERO); _gira = Node3D.new(); _gira.position.y = 1.05; _chiave.add_child(_gira)
 	if storia.codici: _monitor(_gira)
 	elif storia.id == "tesserino": _tesserino(_gira)
+	elif storia.id == "banca": _foglio(_gira)
 	else: _mazzo(_gira)
 	_colonna(_chiave, c, 1.7, 0.14)
 	var luce := OmniLight3D.new(); luce.light_color = c; luce.light_energy = 1.1; luce.omni_range = 2.0; luce.light_specular = 0.05; luce.position.y = 1.1; _chiave.add_child(luce)
 
 
+func presa() -> void: if _chiave != null: _chiave.visible = false
+
+
 func apri() -> void:
-	if _chiave != null: _chiave.visible = false
+	presa()
 	for i in _uscite.size(): _uscite[i].visible = i % 2 == 1
 
 
@@ -85,6 +89,13 @@ func _tesserino(su: Node3D) -> void:
 	_pezzo(su, _cubo(0.05, 0.10, 0.012), _solido(FERRO, 0.7), Vector3(0, 0.155, 0))
 
 
+## La combinazione: il biglietto del direttore, con la manopola della cassaforte.
+func _foglio(su: Node3D) -> void:
+	_pezzo(su, _cubo(0.30, 0.38, 0.012), _solido(Color(0.88, 0.85, 0.74)), Vector3.ZERO, Vector3(0, 0, 0.06)); for i in 3: _pezzo(su, _cubo([0.20, 0.16, 0.18][i], 0.034, 0.016), _solido(Color(0.16, 0.15, 0.14)), Vector3(-0.02, 0.11 - i * 0.06, 0), Vector3(0, 0, 0.06))
+	var c := CylinderMesh.new(); c.top_radius = 0.085; c.bottom_radius = 0.10; c.height = 0.05; c.radial_segments = 24
+	for f: float in [-1.0, 1.0]: _pezzo(su, c, Pedina.glow(ORO, 0.8), Vector3(0.03, -0.10, 0.03 * f), Vector3(PI / 2 * f, 0, 0)); _pezzo(su, _cubo(0.024, 0.08, 0.012), _solido(Color(0.10, 0.09, 0.08)), Vector3(0.03, -0.07, 0.062 * f))
+
+
 func _mazzo(su: Node3D) -> void:
 	var a := TorusMesh.new(); a.inner_radius = 0.085; a.outer_radius = 0.11; a.rings = 20; a.ring_segments = 6; _pezzo(su, a, _solido(FERRO, 0.8), Vector3(0, 0.12, 0), Vector3(PI / 2, 0, 0))
 	for i in 3:
@@ -96,6 +107,19 @@ func _mazzo(su: Node3D) -> void:
 func _monitor(su: Node3D) -> void:
 	_pezzo(su, _cubo(0.44, 0.30, 0.04), _solido(Color(0.07, 0.075, 0.085), 0.3), Vector3.ZERO); _pezzo(su, _cubo(0.39, 0.25, 0.044), _solido(Color(0.02, 0.09, 0.07)), Vector3.ZERO)
 	for i in 4: _pezzo(su, _cubo([0.28, 0.20, 0.31, 0.14][i], 0.022, 0.05), Pedina.glow(SCHERMO, 1.3), Vector3([-0.03, -0.07, -0.015, -0.10][i], 0.08 - i * 0.05, 0), Vector3.ZERO, false)
+
+
+## Banca: il varco sul retro del caveau, tappato con mattoni, un tavolato e un cartello.
+func breccia(bordi: Array) -> Node3D:
+	var n := Node3D.new(); var r := RandomNumberGenerator.new(); r.seed = 5
+	for b: Array in bordi:
+		var p := Node3D.new(); var a := Mappa.at(b[0]); var z := Mappa.at(b[1]); p.position = Vector3((a.x + z.x) / 2, maxf(a.y, z.y), (a.z + z.z) / 2); p.rotation.y = PI / 2 if a.z == z.z else 0.0; n.add_child(p)
+		for y in 7: for x in 5:
+			if y > 4 and r.randf() < 0.35: continue
+			_pezzo(p, _cubo(0.19, 0.115, 0.17), _solido([Color(0.30, 0.135, 0.095), Color(0.36, 0.17, 0.12), Color(0.25, 0.115, 0.085)][r.randi() % 3]), Vector3(-0.40 + x * 0.20 + (0.05 if y % 2 else -0.05), 0.06 + y * 0.125, r.randf_range(-0.03, 0.03)), Vector3(r.randf_range(-0.05, 0.05), r.randf_range(-0.12, 0.12), 0))
+		for i in 12: var g := r.randf_range(0.10, 0.24); _pezzo(p, _cubo(g * 1.3, g * 0.8, g), _solido([Color(0.27, 0.26, 0.24), Color(0.33, 0.155, 0.11)][i % 2]), Vector3(r.randf_range(-0.42, 0.42), -0.5 + g * 0.35, r.randf_range(0.16, 0.45)), Vector3(r.randf(), r.randf() * PI, r.randf()))
+		for i in 2: _pezzo(p, _cubo(1.02, 0.11, 0.035), _solido(LEGNO.lightened(0.18)), Vector3(0, 0.34 + 0.30 * i, 0.12), Vector3(0, 0, [0.14, -0.10][i]))
+	return n
 
 
 ## Una porta di legno chiusa, con la maniglia e due assi inchiodate: si capisce che si butta giu a spallate.

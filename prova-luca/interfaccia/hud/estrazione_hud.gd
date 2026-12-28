@@ -19,21 +19,21 @@ func vesti() -> void:
 
 
 func _b() -> Battle: return v.g._es()
-func aperte() -> bool: return _b() != null and _b().chiave
+func aperte() -> bool: return _b() != null and _b().aperte()
 func fuori(i: int) -> bool: return _b() != null and v.g.battle.get_unit(i).get("uscito") == true
-func stato() -> Array: return [_b().chiave, _b().usciti().size(), v._di_turno()]
+func stato() -> Array: return [_b().aperte(), _b().usciti().size(), v._di_turno(), _b().passo_hud(), _b().coda_hud()]
 func si_esce() -> bool: return v.g.esci.visible and not v.g.esci.disabled
 
 
 ## Quando si aprono le uscite e quando qualcuno se ne va, lo si dice in grande.
 func segui() -> void:
 	var b := _b(); var n: int = b.usciti().size()
-	if _usciti < 0: _usciti = n; _aperte = b.chiave
-	if b.chiave and not _aperte: v.striscione("USCITE APERTE", "arrivateci e uscite: 1 azione a testa")
+	if _usciti < 0: _usciti = n; _aperte = b.aperte()
+	if b.aperte() and not _aperte: v.striscione(b.annuncio_hud(), "arrivateci e uscite: 1 azione a testa")
 	if n > _usciti:
 		var chi: int = v.g._uscito.keys()[-1] if not v.g._uscito.is_empty() else -1
 		if chi >= 0: v.striscione("%s È FUORI" % (v.g.NAMES[v.g.battle.get_unit(chi).role] as String).to_upper(), "si tiene quello che ha addosso")
-	_usciti = n; _aperte = b.chiave
+	_usciti = n; _aperte = b.aperte()
 	v.g._avviso.modulate.a = 0.0 if not v._s.is_empty() else 1.0   # la stessa cosa non si dice due volte
 
 
@@ -42,10 +42,10 @@ func segui() -> void:
 func alto() -> void:
 	var su: Control = v.g.title; var b := _b()
 	if b == null: return
-	var si: bool = b.chiave; var n: int = b.usciti().size(); var chiaro := Color("dfe8dc"); var cenere := Color("b9c6bd"); var ot: Color = v.t.accento
+	var si: bool = b.aperte(); var passo: Array = b.passo_hud(); var n: int = b.usciti().size(); var chiaro := Color("dfe8dc"); var cenere := Color("b9c6bd"); var ot: Color = v.t.accento
 	T.pezzo(su, "est_lato", Rect2(0, 0, 268, 64)); T.pezzo(su, "est_lato", Rect2(LARGO - 268, 0, 268, 64)); T.pezzo(su, "est_insegna_su" if si else "est_insegna", Rect2(262, 0, 376, 88))
-	T.icona(su, "chiave", Vector2(34, 33), 36, ot); T.scrivi(su, T.TESTO, "DA TROVARE" if not si else ("TROVATI" if b.storia.codici else "TROVATO"), Vector2(64, 25), 15, cenere)
-	T.scrivi(su, T.FORTE, b.storia.cosa, Vector2(64, 50), T.adatta(T.FORTE, b.storia.cosa, 25, 190), ot)
+	T.icona(su, "chiave", Vector2(34, 33), 36, ot); T.scrivi(su, T.TESTO, passo[0], Vector2(64, 25), 15, cenere)
+	T.scrivi(su, T.FORTE, passo[1], Vector2(64, 50), T.adatta(T.FORTE, passo[1], 25, 190), ot)
 	var s := "USCITE APERTE" if si else "USCITE CHIUSE"
 	if si: T.centro(su, T.FORTE, s, Vector2(450, 42), 39, Color(0.65, 1.0, 0.8, 0.35), 0)
 	T.centro(su, T.FORTE, s, Vector2(450, 41), 38, Color("f2fff7") if si else Color("d8604f"))
@@ -53,8 +53,9 @@ func alto() -> void:
 	for u: Dictionary in _uscite: _porta(su, Rect2(x, 52, 83, 27), u, si); x += 87
 	T.scrivi(su, T.TESTO, "FUORI", Vector2(656, 25), 15, cenere); T.scrivi(su, T.FORTE, "%d DI %d" % [n, Battle.IN_SQUADRA], Vector2(656, 50), 25, LUCE if n > 0 else chiaro)
 	for i in Battle.IN_SQUADRA: _omino(su, Vector2(774 + i * 23, 13), i < n)
-	var a := "TURNO %d" % v.g.battle.round_number; var chi := v._di_turno(); var la := T.largo(T.FORTE, a, 19); var tutto := la + 14 + T.largo(T.FORTE, chi[0], 19) + 32; x = 450 - tutto / 2
+	var a := "TURNO %d" % v.g.battle.round_number; var chi := v._di_turno(); var la := T.largo(T.FORTE, a, 19); var coda: String = b.coda_hud(); var lc := T.largo(T.FORTE, chi[0], 19); var tutto := la + 14 + lc + 32 + (T.largo(T.FORTE, coda, 19) + 18 if coda != "" else 0.0); x = 450 - tutto / 2
 	su.draw_rect(Rect2(x, 95, tutto, 28), v.t.fondo); T.scrivi(su, T.FORTE, a, Vector2(x + 16, 116), 19, v.t.testo); T.scrivi(su, T.FORTE, chi[0], Vector2(x + 30 + la, 116), 19, chi[1])
+	if coda != "": T.scrivi(su, T.FORTE, coda, Vector2(x + 48 + la + lc, 116), 19, Color("ff6a55"))
 
 
 ## OVEST, NORD, EST, SUD: col lucchetto finche sono chiuse, con la freccia dopo.
@@ -99,7 +100,7 @@ func parola(s: String, m: Vector2) -> bool:
 	if s == b.storia.cosa: _targhetta(m, "chiave", s, v.t.accento, Color("1a1205"), 20); return true
 	var chiusa := s.trim_suffix(" · CHIUSO")
 	if not _uscite.any(func(u: Dictionary) -> bool: return u.nome == chiusa): return false
-	if b.chiave: _targhetta(m, "esci", chiusa, Color("0a7a43"), Color.WHITE, 18)
+	if b.aperte(): _targhetta(m, "esci", chiusa, Color("0a7a43"), Color.WHITE, 18)
 	else: _targhetta(m, "blocco", chiusa, Color(0.055, 0.078, 0.07, 0.86), Color("c0cbc4"), 16)
 	return true
 

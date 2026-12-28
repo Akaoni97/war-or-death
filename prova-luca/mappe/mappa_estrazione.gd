@@ -4,7 +4,7 @@ extends MappaUffici
 
 
 func _init() -> void:
-	super(); casse_carte.assign(Estrazione.POSTI.keys())
+	super(); casse_carte.assign(Estrazione.POSTI_UFFICI.keys())
 
 
 ## La mappa di gioco, con le porte chiuse. Ogni volta nuova: le porte sfondate la volta prima tornano su.
@@ -19,6 +19,6 @@ func _props() -> Array:
 	var out := super()
 	for p in out:
 		var c: Vector2i = p[3][0]
-		if CassaArmi.NOME not in Estrazione.ADATTI.get(Estrazione.POSTI.get(c, -1), []): continue
+		if CassaArmi.NOME not in Estrazione.ADATTI.get(Estrazione.POSTI_UFFICI.get(c, -1), []): continue
 		p[0] = CassaArmi.NOME; board.add_crate(c, CassaArmi.NOME); board.rompibili.erase(c)
 	return out
