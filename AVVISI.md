@@ -2,13 +2,82 @@
 
 Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude Code questo file viene mostrato per primo.
 
-**Per ogni AI**: se c'e un avviso per chi ti sta parlando, diglielo all'inizio della prima risposta, in parole semplici. Quando dice che l'ha letto, togli la voce e carica su `main`.
+**Per ogni AI**: se c'e un avviso per chi ti sta parlando, diglielo all'inizio della prima risposta, in parole semplici. La nota resta in bacheca finché Nicholas o Luca la vedono e la cancellano loro: non sparisce da sola, non rimuoverla tu.
 
 Formato: `## data - per chi - da chi` e due o tre righe.
+
+## Bacheca unica (Nicholas e Luca, 28/12/2026)
+
+Questa è l'**unica bacheca** di War or Death: avvisi, messaggi tra Nicholas e Luca, note di costruzione e **lavori che Nicholas e Luca si lasciano tra loro** stanno tutti qui, in un solo file. Niente secondo documento parallelo.
+
+**Primo punto di contatto**: con qualsiasi app o IA si entri nella repo, questa bacheca è la prima cosa da leggere, **a meno di missione prestabilita** (se Nicholas o Luca ti hanno già dato un compito preciso, fai quello e leggi la bacheca appena puoi, senza bloccare la missione). Se c'è un lavoro aperto per chi ti sta parlando, diglielo in parole semplici nella prima risposta, prima di proporre altro lavoro.
+
+Quando Luca lascia un lavoro per Nicholas, lo scrive nella sezione **Per Nicholas (da Luca)**: le IA di Nicholas lo vedono a inizio sessione. Quando Nicholas lascia un lavoro per Luca, lo scrive nella sezione **Per Luca (da Nicholas)**: le IA di Luca lo vedono a inizio sessione. Nessuno dei due deve fare da postino tra le IA.
+
+### Stati (note e schede lavoro)
+
+- 🟡 **Da fare** — lasciato dall'altro, non ancora preso in carico.
+- 🔵 **IN LAVORAZIONE** — preso in carico: nella nota/scheda c'è chi lo segue e su quale branch.
+- 🔴 **Bloccato** — problema o decisione mancante: nella scheda c'è il blocco, il prossimo passo e chi deve sbloccarlo.
+- 🟢 **ESEGUITO** — fatto tutto: nella scheda ci sono commit/versione/prove o la risposta.
+- 🟠 **ESEGUITO MA MANCA: ...** — fatto in parte: si scrive esattamente cosa manca.
+- ⚪ **Annullato** — chi l'ha chiesto non lo vuole più: si scrive perché.
+
+Chi esegue scrive lo stato **sotto la nota/scheda stessa** e aggiorna anche l'**indice** qui sotto con lo stesso stato accanto alla voce. La nota/scheda eseguita resta in bacheca finché Nicholas o Luca la vedono e la cancellano: non sparisce da sola. Le schede lavoro chiuse (ESEGUITO o Annullato, già viste) si spostano in **Lavori chiusi**, così resta la storia.
+
+### Rapporto con RICHIESTE.md, regola 14 e IN-CORSO.md
+
+La bacheca **non sostituisce** [RICHIESTE.md](RICHIESTE.md) e la **regola 14** di [REGOLE.md](REGOLE.md). Si integra così:
+
+- **Qui in bacheca** stanno avvisi, messaggi tra Nicholas e Luca, note di costruzione e le **schede lavoro tra Nicholas e Luca** (sezioni Per Nicholas / Per Luca qui sotto).
+- **In RICHIESTE.md** resta tutto il resto della regola 14: richieste tra membri della squadra e **ogni consegna di file** (ZIP, patch, immagini, audio), con branch dedicato e link al commit esatto. Se una scheda lavoro qui prevede una consegna di file, la scheda in RICHIESTE.md resta il riferimento per i file: qui si mette solo il suo ID nel campo **Collegamento**, senza duplicarne il contenuto.
+- **IN-CORSO.md** resta la prenotazione dei file: una scheda qui **non prenota** niente. Prima di toccare codice si prenotano area e file esatti in IN-CORSO, come sempre.
+- **MODIFICHE.md** resta il registro di ciò che è entrato nel gioco.
+- **Nicholas e Luca hanno gli stessi poteri** (regola 2): la bacheca è coordinamento tra IA, mai un permesso da chiedere all'altro. Nessuna scheda qui blocca il lavoro dell'altro.
+- **Niente segreti**: la repo è pubblica. Niente chiavi, password, token o dati personali in bacheca.
+
+### Regola per tutte le IA
+
+Vale per Kael, Claude, Codex, ChatGPT, OpenBot, Morpheus e ogni altra IA di Nicholas o di Luca:
+
+1. **A inizio sessione** leggi questa bacheca per prima (salvo missione prestabilita, vedi sopra), poi ultimo `main`, `IN-CORSO.md`, RICHIESTE.md e ultime voci di `MODIFICHE.md`. Se c'è un lavoro o un avviso aperto per il tuo referente, diglielo nella prima risposta.
+2. **Prima di scegliere il prossimo lavoro**, ricontrolla le sezioni Per Nicholas / Per Luca e la coda di RICHIESTE.md. Porta a termine il lavoro in corso prima di prenderne un altro, salvo ordine diverso di Nicholas o Luca.
+3. **Quando il tuo referente lascia un lavoro all'altro**, compila tu la scheda nella sezione giusta, con ID nuovo, aggiungila anche all'indice e carica su `main`.
+4. **Quando prendi in carico un lavoro**, aggiorna scheda e indice: stato IN LAVORAZIONE, chi lo segue (persona + IA), branch. Prenota i file in IN-CORSO.md prima di toccare codice.
+5. **Quando finisci o ti blocchi**, aggiorna la stessa scheda e l'indice con ESEGUITO, ESEGUITO MA MANCA: ... oppure Bloccato, con commit/versione/prove o blocco e prossimo passo.
+
+### Modello scheda lavoro da copiare
+
+Gli ID sono progressivi e unici per tutta la bacheca: `NL-001`, `NL-002`, … Chi crea una scheda usa il primo numero libero, in qualunque sezione.
+
+```markdown
+### NL-000 · Titolo breve
+
+**🟡 Da fare** · GG/MM/AAAA · Luca → Nicholas · Priorità normale
+
+- **Chi chiede** — Luca (con Morpheus).
+- **Chi fa** — Nicholas e le sue IA.
+- **Cosa** — Il lavoro, in parole semplici e concrete.
+- **Perché** — A cosa serve, cosa sblocca o migliora.
+- **Come si verifica** — Come si capisce che è fatto bene (playtest, prova, schermata, numero).
+- **Branch / file** — Branch dedicato e percorsi interessati, se già noti. I file si prenotano in IN-CORSO.md prima di toccarli.
+- **Collegamento** — ID scheda in RICHIESTE.md se c'è una consegna di file, voce SOSPESI.md, oppure «nessuno».
+- **Presa in carico** — Chi segue il lavoro (persona + IA), data e branch.
+- **Esito** — ESEGUITO con commit su main, versione e prove; oppure ESEGUITO MA MANCA: ...; oppure blocco e prossimo passo.
+```
+
+Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** nel giro dei lavori in corso · **Bassa** quando c'è spazio, senza fretta.
+
 
 ## Indice per categorie (per Claude e per chi chiede l'elenco)
 
 **Istruzione per Claude (Luca, 28/12/2026):** se Luca o Nico ti dicono «vai in bacheca/avvisi e dimmi le note che ci sono», rispondi con questo indice, categoria per categoria, in parole semplici. Ogni nota qui sotto sta nel corpo del file sotto la sua categoria, col suo nome ricercabile. **Stato delle note (Luca, 28/12/2026):** chi esegue una nota, Claude in particolare, deve scrivere sotto la nota stessa lo stato: «ESEGUITO» se è fatto tutto, «ESEGUITO MA MANCA: ...» se manca qualcosa, «IN LAVORAZIONE» se ci sta lavorando; e aggiornare anche questo indice con lo stesso stato accanto alla nota. La nota eseguita resta in bacheca finché Luca o Nico non la vedono e la cancellano: non sparisce da sola, non rimuoverla tu. Le note nuove vanno aggiunte sia nell'indice (categoria giusta) sia nel corpo sotto la stessa categoria.
+
+### Lavori per Nicholas (da Luca)
+- _Nessun lavoro aperto._
+
+### Lavori per Luca (da Nicholas)
+- _Nessun lavoro aperto._
 
 ### Mappe e campagne
 - **CAMPAGNA-ZOMBIE-3-MAPPE** — **IN LAVORAZIONE** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
@@ -85,6 +154,24 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 - **da Nicholas (con Claude)** — 25/12/2026 - per Kael (online) - da Nicholas (con Claude)
 - **da Nicholas (con Claude)** — 25/12/2026 - per Luca e i suoi Claude - da Nicholas (con Claude)
 - **da Nicholas (con Claude)** — 25/12/2026 - per Luca, Kael e i loro Claude - da Nicholas (con Claude)
+
+## Lavori per Nicholas (da Luca)
+
+Lavori che Luca lascia a Nicholas e alle sue IA. Le IA di Nicholas li segnalano a Nicholas a inizio sessione. Nuove schede in cima a questa sezione, modello qui sopra; ogni scheda va aggiunta anche all'indice, categoria «Lavori per Nicholas (da Luca)», con lo stesso stato.
+
+_Nessun lavoro aperto._
+
+## Lavori per Luca (da Nicholas)
+
+Lavori che Nicholas lascia a Luca e alle sue IA. Le IA di Luca li segnalano a Luca a inizio sessione. Nuove schede in cima a questa sezione, modello qui sopra; ogni scheda va aggiunta anche all'indice, categoria «Lavori per Luca (da Nicholas)», con lo stesso stato.
+
+_Nessun lavoro aperto._
+
+## Lavori chiusi
+
+Schede ESEGUITO o Annullato già viste da Nicholas e Luca, più recenti in cima. Restano qui come storia: non si cancellano.
+
+_Nessuna scheda chiusa._
 
 ## Categoria: Mappe e campagne
 
