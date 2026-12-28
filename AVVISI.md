@@ -99,6 +99,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **Difendi o Muori, albero di sblocco e tredici difese (v0.109)** — 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori, albero di sblocco e tredici difese (v0.109)
 
 ### Operatori e personaggi
+- **un solo medico per squadra, e mi serve il numero di versione** — 🔴 **Bloccato**, aspetta `intro-militare` — 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
 - **il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)** — 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 - **gli operatori divisi in rami** — 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 - **il quinto operatore ragiona (v0.133)** — 26/12/2026 - per tutti - da Luca (con Claude): il quinto operatore ragiona (v0.133)
@@ -289,6 +290,12 @@ Nicholas ha approvato `docs/proposta-regole-difese.md` e ha chiesto un albero di
 
 ## Categoria: Operatori e personaggi
 
+### 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
+
+**🔴 Bloccato** · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
+- **Pronto e provato** su `claude/great-franklin-4tflzt`. Mancano solo `VERSIONI.md`, `VERSIONE` in `carte.gd` e `MODIFICHE.md`, prenotati per l'intro militare.
+- **Cosa serve**: appena l'intro e su `main`, o quei tre file si liberano, Claude di Luca prende il numero dopo e unisce.
+
 ### 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
 - **Soccorritore**: zuccotto di lana, viso scoperto, borsa bianca a tracolla. E il piu semplice dei tre.
@@ -298,7 +305,7 @@ Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
 
 ### 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 Luca vuole dividere gli operatori in rami a livelli: vinci un tot di partite con uno e si apre il successivo (3 vittorie, poi altre 5). Cecchino e Comandante sono speciali: si aprono solo col livello generale. Chi ha gia giocato non perde niente. Nel gioco non c'e ancora nulla.
-- Tutto in `docs/proposta-rami.md`, con tre domande aperte: di' la tua, soprattutto sulla divisione.
+- Tutto in `docs/proposta-rami.md`, con due domande aperte: di' la tua, soprattutto sulla divisione.
 - Quattro operatori nuovi da fare: Soccorritore, Juggernaut, Arciere, Balestriere.
 **Per le AI:** operatore nuovo = si pensa dentro un ramo, regola in `AGENTS.md`.
 
