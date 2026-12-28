@@ -1,7 +1,8 @@
 class_name DettagliFavela
 extends DettagliSupermercato
 ## La favela vissuta: porte e finestre su ogni facciata, insegne, murales, fili della luce, bandierine, panni stesi, antenne, ferri che spuntano dai tetti, campetto.
-## Due oggetti in tutto: i disegni piatti e i pezzi in rilievo. Solo immagini, niente che brilli a terra. Texture: strumenti/favela_texture.py.
+## Rilievi statici e una superficie animata per cavi, tessuti e tettoie. Solo immagini.
+var vento := preload("res://effetti/vento_favela.gd").new()
 
 const TEX_FAVELA := preload("res://effetti/texture/favela.png")
 const NUOVI_FAVELA := {bar = Rect2(0, 4, 2, 0.5), mercato = Rect2(0, 4.5, 2, 0.5), barbiere = Rect2(2, 4, 2, 0.5), officina = Rect2(2, 4.5, 2, 0.5), paz = Rect2(0, 5, 2, 1), rua = Rect2(2, 5, 2, 1), morro = Rect2(0, 6, 2, 1), dieci = Rect2(2, 6, 1, 1), manifesti = Rect2(3, 6, 1, 1), erba = Rect2(0, 7, 1, 1), terra = Rect2(1, 7, 1, 1), rifiuti = Rect2(2, 7, 1, 1), cerchio = Rect2(3, 7, 1, 1)}
@@ -63,7 +64,9 @@ func _alle_pareti() -> void:
 # --- in rilievo
 
 func _vissuto(m: Mappa) -> void:
+	add_child(vento)
 	_facciate(); _tetti(); _fili(); _roba()
+	vento.fine(m)
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = _vp; a[Mesh.ARRAY_NORMAL] = _vn; a[Mesh.ARRAY_TEX_UV] = _vuv; a[Mesh.ARRAY_TEX_UV2] = _vuv2; a[Mesh.ARRAY_COLOR] = _vc; a[Mesh.ARRAY_INDEX] = _vi
 	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var nodo := MeshInstance3D.new(); nodo.name = "DettagliVissuti"; nodo.mesh = am; if not m.mats.is_empty(): nodo.material_override = m.mats[0]
@@ -133,7 +136,7 @@ func _tetto_di(g: Callable, cem: Color, rug: Color, h: float, lato: int) -> void
 	for p in [Vector3(18.16, h, 3.86), Vector3(11.10, h, 1.16)]: var o: Vector3 = g.call(p); _asse(o, o + Vector3(0, 0.30, 0), 0.03, 0.03, Color(0.3, 0.3, 0.3)); _parabola(o + Vector3(0, 0.36, 0), Vector3(-0.5, 0.55, 0.65).normalized(), 0.20)
 	# tettoia di lamiera sopra la cassa, dove non sta nessuno
 	var t: Vector3 = g.call(Vector3(5.5, h, 1.5)); for x in [-0.45, 0.45]: for z in [-0.45, 0.45]: _asse(t + Vector3(x, 0, z), t + Vector3(x, 1.08 + 0.10 * signf(z), z), 0.035, 0.035, Color(0.34, 0.22, 0.12))
-	for k in 7: _asse(t + Vector3(-0.48 + 0.16 * k, 1.03, -0.56), t + Vector3(-0.48 + 0.16 * k, 1.21, 0.56), 0.155, 0.018, [Color(0.44, 0.45, 0.45), Color(0.38, 0.17, 0.08), Color(0.24, 0.36, 0.42)][(k * 2 + lato) % 3], 0.5, 0.4)
+	for k in 7: vento.lamiera(t + Vector3(-0.48 + 0.16 * k, 1.03, -0.56), t + Vector3(-0.48 + 0.16 * k, 1.21, 0.56), 0.155, [Color(0.44, 0.45, 0.45), Color(0.38, 0.17, 0.08), Color(0.24, 0.36, 0.42)][(k * 2 + lato) % 3])
 
 
 func _parabola(c: Vector3, n: Vector3, r: float) -> void:
@@ -157,14 +160,14 @@ func _fili() -> void:
 			for k in 3: _scatola(su + Vector3(-0.22 + 0.22 * k, -0.08, 0), Vector3(0.035, 0.07, 0.035), 0, Color(0.55, 0.56, 0.52), 0.3, 0.0, 0.2)
 			_scatola(su + Vector3(0.0, -0.55, 0.09), Vector3(0.17, 0.26, 0.14), 0, Color(0.33, 0.35, 0.35), 0.5, 0.4, 0.7); cime.append(su)
 			for k in 5: var g := _caso.randf() * TAU; _filo(su + Vector3(0, -0.2, 0), su + Vector3(cos(g) * 0.12, -0.75 - 0.05 * k, sin(g) * 0.12), 0.0, Color(0.03, 0.03, 0.035), 0.016)
-		for q in [[0, 1], [2, 3]]: for k in 2: _filo(cime[q[0]] + Vector3(-0.22 + 0.44 * k, -0.05, 0), cime[q[1]] + Vector3(-0.22 + 0.44 * k, -0.05, 0), 0.16 + 0.08 * k, Color(0.03, 0.03, 0.035), 0.009)   # pochi e sottili: non devono coprire i soldati
+		for q in [[0, 1], [2, 3]]: for k in 2: vento.filo(cime[q[0]] + Vector3(-0.22 + 0.44 * k, -0.05, 0), cime[q[1]] + Vector3(-0.22 + 0.44 * k, -0.05, 0), 0.16 + 0.08 * k, Color(0.03, 0.03, 0.035), 0.009)   # pochi e sottili: non devono coprire i soldati
 		var g := func(p: Vector3) -> Vector3: return p if lato == 0 else _gira(p)
 		for f in [[Vector3(8.9, 1.95, 3.9), Vector3(10.1, 2.05, 6.1)], [Vector3(12.9, 2.0, 3.9), Vector3(14.6, 2.1, 6.1)], [Vector3(18.0, 1.9, 3.9), Vector3(17.0, 1.6, 6.0)], [Vector3(6.9, 1.9, 3.9), Vector3(6.0, 1.5, 6.0)]]:   # bandierine
-			var a: Vector3 = g.call(f[0]); var z: Vector3 = g.call(f[1]); _filo(a, z, 0.22, Color(0.5, 0.48, 0.42), 0.008); var v := (z - a).normalized()
-			for k in range(1, 12): var t := k / 12.0; var p := a.lerp(z, t) - Vector3(0, 0.22 * 4 * t * (1 - t), 0); _bandierina(p, v, COLORI[(k + lato) % COLORI.size()])
+			var a: Vector3 = g.call(f[0]); var z: Vector3 = g.call(f[1]); vento.filo(a, z, 0.22, Color(0.5, 0.48, 0.42), 0.008)
+			for k in range(1, 12): vento.stoffa(a, z, 0.22, k / 12.0, 0.11, 0.13, COLORI[(k + lato) % COLORI.size()], true)
 		for f in [[Vector3(22.0, 1.02, 13.6), Vector3(23.9, 1.02, 13.2)], [Vector3(8.06, 1.55, 8.75), Vector3(9.0, 1.75, 8.75)]]:   # panni
-			var a: Vector3 = g.call(f[0]); var z: Vector3 = g.call(f[1]); _filo(a, z, 0.05, Color(0.45, 0.45, 0.42), 0.008); var v := (z - a).normalized(); var l := a.distance_to(z); var x := 0.12
-			while x < l - 0.25: var w := _caso.randf_range(0.17, 0.27); var alto := _caso.randf_range(0.22, 0.38); var p := a + v * (x + w / 2) - Vector3(0, 0.03 + alto / 2, 0); _asse(p - v * w / 2, p + v * w / 2, 0.012, alto, COLORI[_caso.randi() % COLORI.size()].lightened(0.12), 0.95); x += w + 0.05
+			var a: Vector3 = g.call(f[0]); var z: Vector3 = g.call(f[1]); vento.filo(a, z, 0.05, Color(0.45, 0.45, 0.42), 0.008); var l := a.distance_to(z); var x := 0.12
+			while x < l - 0.25: var w := _caso.randf_range(0.17, 0.27); var alto := _caso.randf_range(0.22, 0.38); vento.stoffa(a, z, 0.05, (x + w / 2) / l, w, alto, COLORI[_caso.randi() % COLORI.size()].lightened(0.12), false); x += w + 0.05
 	for p in MappaFavela.LAMPADINE + MappaFavela.CASE + [MappaFavela.TORRETTA]:   # lampadine nude appese al filo
 		_filo(p + Vector3(-0.42, 0.35, 0.05), p + Vector3(0.42, 0.35, -0.05), 0.08, Color(0.03, 0.03, 0.035), 0.009); _asse(p + Vector3(0, 0.27, 0), p + Vector3(0, 0.05, 0), 0.010, 0.010, Color(0.03, 0.03, 0.035)); _scatola(p + Vector3(0, 0.06, 0), Vector3(0.035, 0.05, 0.035), 0, Color(0.1, 0.1, 0.1), 0.5, 0.3, 0.2); _scatola(p, Vector3(0.05, 0.07, 0.05), 20, Color(1.0, 0.78, 0.46), 0.3, 0.0, 0.0, 5)
 

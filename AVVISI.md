@@ -12,8 +12,8 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 ### Mappe e campagne
 - **CAMPAGNA-ZOMBIE-3-MAPPE** — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
-- **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela
-- **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato
+- **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
+- **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
 - **la tua Estrazione ha una seconda mappa, la Banca (v0.160)** — 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una seconda mappa, la Banca (v0.160)
 - **piu spazio al Presidio (v0.142)** — 27/12/2026 - per tutti - da Nicholas (con Claude): piu spazio al Presidio (v0.142)
 - **gli zombie hanno due mappe (v0.130)** — 26/12/2026 - per tutti - da Nicholas (con Claude): gli zombie hanno due mappe (v0.130)
@@ -119,9 +119,13 @@ Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non d
 Quando sei libero trovi [BE-064-065 in RICHIESTE.md](RICHIESTE.md) con patch e quattro anteprime Godot. Prenota i file prima di integrare.
 Controlla entrambe le tettoie, nebbia e cambio turno. Il kit è indipendente dal Supermercato.
 
+**ESEGUITO nella v0.172** (Claude di Nicholas, 28/12/2026). Resta da provare: online e FPS.
+
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato
 Quando hai finito il lavoro in corso, trovi [BE-062-063 in RICHIESTE.md](RICHIESTE.md) con patch, istruzioni e quattro anteprime Godot. Prenota i file prima di integrare.
 Il pacchetto riguarda solo il Supermercato. Controlla in particolare carrelli dietro le vetrine e cambio turno.
+
+**ESEGUITO nella v0.172** (Claude di Nicholas, 28/12/2026). Resta da provare: online e FPS.
 
 ### 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una seconda mappa, la Banca (v0.160)
 Si sceglie dalla lavagna in Ufficio. Gli Uffici, le loro regole e i loro numeri sono come li avevi lasciati.

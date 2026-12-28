@@ -15,7 +15,8 @@ var _t := 0.0
 var _tra := 5.0
 var _dal := -1.0              # secondi dall'inizio del guasto, sotto zero = va bene
 var _caso := RandomNumberGenerator.new()
-
+const Vento := preload("res://effetti/vento_favela.gd")
+var _vento: Vento
 
 func prepara(m: Mappa) -> void:
 	add_to_group("atmosfera"); _caso.randomize(); add_child(_mano); _mano.set_process(false)
@@ -23,6 +24,8 @@ func prepara(m: Mappa) -> void:
 	var d := DettagliFavela.new(); m.add_child(d); d.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
 	var e: Effetti = get_parent().get("effetti")
 	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")
+	_vento = d.vento
+	if e != null: _vento.collega(e.danni)
 	var polvere := {tinta = Color(1.0, 0.80, 0.52, 0.50), vita = 12.0, deriva = Vector3(0.8, -0.20, 0.5), ondeggia = 0.28}
 	for r in [[Rect2(0.5, 4, 8, 8), 60], [Rect2(8, 3.5, 8, 9), 70], [Rect2(15.5, 4, 8, 8), 60]]: _mano._sciame(AABB(Vector3(r[0].position.x, 0.5, r[0].position.y), Vector3(r[0].size.x, 2.6, r[0].size.y)), r[1], Effetti.ALONE, polvere, Vector2(0.03, 0.08))
 	for p in BRACE: _mano._sciame(AABB(p - Vector3(0.12, 0, 0.12), Vector3(0.24, 0.05, 0.24)), 9, Effetti.FUMO, {tinta = Color(0.62, 0.58, 0.56, 0.28), luce = 0.0, vita = 5.0, deriva = Vector3(0.5, 1.5, 0.2), ondeggia = 0.12, crescita = Vector2(0.35, 1.5)}, Vector2(0.3, 0.6))
@@ -32,6 +35,7 @@ func prepara(m: Mappa) -> void:
 
 func aggiorna() -> void:
 	visible = Ambiente.attiva; set_process(Ambiente.attiva); _dal = -1.0
+	if is_instance_valid(_vento): _vento.aggiorna()
 	for k: String in _luci: _forza(k, 1.0)
 
 
