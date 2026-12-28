@@ -4,7 +4,7 @@ extends Node
 ## Al primo avvio chiede la scelta e la ricorda in user://lingua.cfg; si cambia anche da Opzioni.
 ## I testi del gioco restano scritti in italiano nel codice: qui si traducono al momento di mostrarli
 ## (Stile.scrivi/largo, Schermata._testo, carta_vista e i nodi Label/Button/Label3D).
-## Dizionario in lingua_en.gd: chiave = testo italiano esatto, valore = inglese.
+## Dizionario in lingua_en.gd e, per le frasi nuove, lingua_en_altre.gd: chiave = testo italiano esatto, valore = inglese.
 
 const CFG := "user://lingua.cfg"
 const CODICI := ["it", "en"]

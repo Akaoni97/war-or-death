@@ -16,7 +16,7 @@ Ogni modalita ha il suo aspetto, approvato da Nicholas il 26/12/2026. Lo schema 
 - **Una modalita nuova**: una riga in `TemaHud.SCENE` (nome della scena -> tema). Senza, tiene l'interfaccia di prima. Le scene che non hanno le carte non possono usarlo.
 - **Un comando nuovo**: una riga `_voce(...)` in `VestitoHud._tasti()`, con icona, nome e lettera. Con `false` in fondo compare solo quando serve.
 - **Uno striscione**: `vestito.striscione("TITOLO", "sotto", rosso, "icona")`. Dura due secondi e non ferma niente.
-- **Scritte nuove**: anche in `interfaccia/lingua_en.gd`.
+- **Scritte nuove**: anche in `interfaccia/lingua_en_altre.gd` (`lingua_en.gd` e pieno).
 - `pezzi/*.png` sono al doppio della misura e hanno attorno il margine dell'ombra (`TemaHud.SPORGE`). Nessuna scritta dentro le immagini.
 - Pezzi e icone fatti da noi. Caratteri: SIL Open Font License, licenze in `interfaccia/font/OFL-*.txt`.
 - **Una finestra importante** (stanza online, regole, chi comanda chi): si estende `LastraHud` (`lastra_hud.gd`), `veste("zombie"|"dm"|"coop"|"inc"|"dif")`, si scrive in `_scrivi()` e i tasti si fanno con `tasto(...)`. Le misure partono dall'angolo in alto a sinistra di una lastra da 1240x810; se lo schermo e piccolo si rimpicciolisce da sola. Le immagini senza scritte sono in `lastre/`.

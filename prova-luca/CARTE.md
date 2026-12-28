@@ -4,7 +4,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 ## Estrazione (v0.127, idea di Luca, in prova)
 
-Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
+Solo in singolo, negli Uffici o in Banca (più sotto). Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
 
 - **Operatori**: cinque uguali, vita 6, passo 3 più quello dell'arma, nessuna specialità. Portano due armi buone e tre oggetti. La pistola di servizio c'è sempre e non occupa posto.
 - **Colpi**: la pistola non finisce mai. Un fucile, portato o trovato, ha 5 colpi; ogni cassa militare ne dà 2, anche a tasche piene o a chi il fucile non ce l'ha ancora. Massimo 6. Con 3, come nel DeathMatch, nelle partite di prova portarsi il fucile da casa rendeva meno della pistola.
@@ -12,6 +12,17 @@ Solo in singolo, solo negli Uffici. Regole in `carte/battaglia_estrazione.gd`, t
 - **Armadio**: chi esce vivo tiene tutto, chi resta dentro perde tutto. Sta sul computer di chi gioca (`user://armadio_casa.cfg`). A schermo è **il Comando** (`interfaccia/preparazione_estrazione.gd` e `interfaccia/comando/`): armi al muro, roba sugli scaffali, brande in camerata, missione scelta in ufficio (la prima è a caso).
 - **Nemici**: undici, vita 4, mira 10 punti sotto. Sette dietro porte chiuse (1 azione per sfondarle), due imboscati, due che cercano. Si sveglia un gruppo alla volta.
 - **Partite di prova** (60 per riga, giocate dal computer, che gioca peggio di una persona): dritti all'uscita 100% con quasi 5 usciti su 5; frugando solo le stanze aperte 100% con 4,6; aprendo le porte chiuse 53% con 0,8; con le porte e i fucili portati da casa 70% con 1,1.
+
+### Il colpo in Banca (v0.160, idea di Nicholas, in prova)
+
+Le regole sopra, più queste. Numeri in `carte/banca.gd`, regole in `carte/battaglia_banca.gd`, mappa in `mappe/mappa_banca.gd`.
+
+- **Combinazione**: in uno di quattro posti a caso, tre al primo piano e uno in direzione. Non apre le uscite: apre il caveau (1 azione, fa rumore). Gli scoppi non lo aprono.
+- **Breccia**: sul retro, 2 azioni da fuori, senza combinazione. L'allarme suona subito e i rinforzi arrivano un turno prima.
+- **Sacchi**: cinque, uno a testa, 1 azione. Chi lo porta ha un passo e una tasca in meno. Chi cade lo lascia a terra: si riprende passandoci sopra, gratis.
+- **Allarme**: al primo sacco. Si aprono le uscite, si svegliano tutti, e dopo 2, 4 e 6 turni nemici arrivano 2, 2 e 3 rinforzi, ogni volta da un lato diverso (nord, sud, ovest).
+- **Soldi**: i sacchi di chi esce si sommano nell'armadio e si vedono in magazzino. A cosa servono: da decidere.
+- **Partite di prova**: 86 partite giocate dal computer con le pistole di servizio: puntando a tutti i sacchi si salva qualcuno nel 48% e si portano fuori 0,8 sacchi; prendendone uno e scappando 62% e 0,7; dalla breccia 75% e 0,9.
 
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 

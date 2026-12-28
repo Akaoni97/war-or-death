@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.160 - 28/12/2026 - Il colpo in Banca
+- **Mappa nuova per l'Estrazione: la Banca**, su tre piani. Si sceglie dalla lavagna dell'Ufficio, nel Comando.
+- **Trovate la combinazione e aprite il caveau.** Dentro ci sono cinque sacchi di soldi, uno a testa.
+- **Al primo sacco suona l'allarme**: si aprono le uscite e arrivano i rinforzi.
+- **C'è anche una breccia sul retro**, ma suona subito.
+- I soldi salvati si vedono in magazzino.
+
 ## v0.159 - 28/12/2026 - La squadra parte e torna
 - **INIZIA LA SPEDIZIONE**: la squadra corre alla jeep, la sbarra si alza e si esce dal cancello.
 - **Al ritorno scende chi si è salvato.** Per chi manca c'è un fucile piantato con l'elmetto.

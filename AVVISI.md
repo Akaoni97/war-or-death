@@ -6,6 +6,13 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una seconda mappa, la Banca (v0.160)
+Si sceglie dalla lavagna in Ufficio. Gli Uffici, le loro regole e i loro numeri sono come li avevi lasciati.
+- **Come funziona**: si trova la combinazione, si apre il caveau, dentro ci sono cinque sacchi. Al primo suona l'allarme: si aprono le uscite e arrivano i rinforzi. Si puo scappare con poco o rischiare per tutti e cinque. Con la breccia sul retro si salta la combinazione, ma suona subito.
+- **Da decidere insieme**: a cosa servono i soldi (SOSPESI 68). I numeri sono in prova: di' la tua.
+- **Per la sua AI**: la partita e `partita/partita_banca.gd`, figlia di `partita_estrazione.gd`. In `carte/estrazione.gd` nemici, porte, uscite e posti si leggono come prima, ma li sceglie `usa(luogo)`.
+**Per tutte le AI:** `interfaccia/lingua_en.gd` e pieno. Le frasi nuove in inglese vanno in `interfaccia/lingua_en_altre.gd`.
+
 ## 27/12/2026 - per Nicholas - da Luca (con Claude): il Soccorritore cerca il suo soldato
 Dalla v0.158 c'e il **Soccorritore**, primo livello dei medici: cura solo chi ha accanto. Funziona, ma gira col modello e il ritratto del Medico, come il Medico tattico.
 - **Modello**: `FILES` in `operatori/pedina.gd`. **Ritratti** blu e rosso: `FILE` in `interfaccia/stile.gd`. Deve sembrare il piu semplice dei tre.

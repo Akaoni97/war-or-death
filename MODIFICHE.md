@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 02:13 - La Banca, seconda mappa dell'Estrazione (v0.160)
+- **Chi**: Claude per Nicholas, dalla sua tavola tecnica.
+- **Cosa e cambiato**: missione nuova sulla lavagna del Comando, IL COLPO IN BANCA. La combinazione cambia posto ogni volta (primo piano o direzione); col caveau aperto si prendono cinque sacchi, uno a testa, che costano una tasca e un passo; al primo scatta l'allarme, si aprono le uscite e arrivano tre ondate di rinforzi da lati a caso. Dalla breccia sul retro si entra senza combinazione, ma suona subito. Chi cade lascia il sacco, un compagno lo riprende passandoci sopra. I sacchi salvati si contano nell'armadio e si vedono impilati in magazzino. Gli Uffici restano uguali.
+- **File/aree**: nuovi `carte/{banca,battaglia_banca}.gd`, `mappe/{mappa_banca.gd,banca.gdshader}`, `partita/partita_banca.*`, `effetti/{ambiente_banca,sacco_soldi}.gd`, `operatori/sacco_addosso.gd`, suoni `banca_*` creati da `strumenti/suoni_banca.py`, `tests/prova_banca*.gd`. Agganci in `carte/estrazione.gd` (posto, nemici e uscite si scelgono con `usa()`), `battaglia_estrazione`, `unita_estrazione`, `cpu_estrazione`, `armadio`, `tiro`, `battaglia_tattica`, `partita_estrazione`, `estrazione_hud`, `estrazione_vista`, Comando, `ambiente.gd` (la Banca non prende le luci del Magazzino), audio e inglese.
+- **Test**: `prova_banca` (regole e sei partite intere), `prova_banca_scena` (dal Comando al riepilogo), suite completa e prove online; guardate le schermate di ogni fase. 86 partite giocate dal computer con le pistole di servizio: puntando a tutti i sacchi si salva qualcuno nel 48% e si portano fuori 0,8 sacchi; prendendone uno e scappando 62% e 0,7; dalla breccia 75% e 0,9. NOT VERIFIED: suoni all'orecchio, FPS su grafica integrata, un colpo intero giocato a mano.
+- **Corretto intanto**: un nemico che accoltellava senza essere visto dava un errore, in tutte le modalita (`operatori/pedina.gd`). `lingua_en.gd` era arrivato al limite di grandezza: le frasi nuove vanno in `interfaccia/lingua_en_altre.gd`.
+- **Da provare**: se si capisce subito dove andare, se i rinforzi mettono pressione senza essere ingiusti, volume dell'allarme.
+- **Note/rischi**: numeri in prova. A cosa servono i soldi non e deciso (SOSPESI 68).
+
 ### 2026-12-28 00:37 - Partenza e ritorno animati nel Comando (v0.159)
 - **Chi**: Claude per Nicholas.
 - **Cosa e cambiato**: INIZIA mostra la squadra che sale sulla jeep ed esce dal cancello (6 secondi). A spedizione finita la jeep rientra e scende solo chi e vivo; per gli altri resta un fucile piantato con l'elmetto e il nome in rosso (7 secondi). Click o tasto salta. Chi abbandona non vede il ritorno. L'armadio cambia solo quando la jeep e uscita. In cortile: suono del fuoco e della notte, scintille, fumo, guardie che si voltano. Regole invariate.
