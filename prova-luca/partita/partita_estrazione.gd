@@ -51,7 +51,7 @@ func start(_vs_cpu: bool) -> void:
 	_es().trovabili = _trovabili(); round_max = 0; cronaca = Cronaca.new(battle.units.size())
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u: UnitaCarte in battle.units:
-		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); p.hp = u.hp; p.visible = u.arrivato; pieces.append(p); scudi.append(0)
+		var p := _nuova_pedina(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); p.hp = u.hp; p.visible = u.arrivato; pieces.append(p); scudi.append(0)
 	_ag().armi.carica(pieces.map(func(p: Pedina) -> String: return p.voce.suono)); FotoArma.prepara(Estrazione.bottino_armi())
 	_svelati.clear(); _aprendo = BattagliaTattica.NESSUNA; _cassette(); vista_e.prepara(_es().storia); terreno.pulisci()
 	for c in segni: segni[c].visible = true; apertura.colora(c, _anello(c))

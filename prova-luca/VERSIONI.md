@@ -4,6 +4,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 
 ## v0.162 - 28/12/2026 - L'intro all'avvio
 - **Appena si apre il gioco c'è una breve intro**: il segnale radio, un battito, il titolo WAR OR DEATH, e poi si entra nel menu.
+- **Banca corretta**: rompere o colpire una finestra poteva bloccare il turno. Adesso il vetro va in pezzi e si va avanti.
 - Dura sei secondi. **Un tasto o un clic la salta subito.** Si vede solo all'avvio, non quando si torna al menu.
 
 ## v0.161 - 28/12/2026 - Due medici nuovi, coi loro soldati

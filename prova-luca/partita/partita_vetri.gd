@@ -13,7 +13,7 @@ var scavalca_btn := Button.new()
 
 
 func _v() -> BattagliaVetri: return battle as BattagliaVetri
-func _vetrate() -> FinestreVista: return (map as MappaSupermercato).vetrate if map is MappaSupermercato else null
+func _vetrate() -> FinestreVista: return map.vetrate if "vetrate" in map else null   # Supermercato, e le mappe costruite come la Banca
 func _nuova_pedina() -> Pedina: return PedinaSuperstite.new()
 
 
