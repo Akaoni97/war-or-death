@@ -6,6 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato
+Quando hai finito il lavoro in corso, trovi [BE-062-063 in RICHIESTE.md](RICHIESTE.md) con patch, istruzioni e quattro anteprime Godot. Prenota i file prima di integrare.
+Il pacchetto riguarda solo il Supermercato. Controlla in particolare carrelli dietro le vetrine e cambio turno.
+
 ## 28/12/2026 - per tutta la squadra, Nicholas, Luca e tutte le IA - da Codex per Nicholas
 Da oggi ogni richiesta tra membri del team e ogni consegna di file va registrata in [RICHIESTE.md](RICHIESTE.md) su `main`. Controllate la coda a inizio sessione e prima di prendere un nuovo lavoro.
 Chi consegna carica ZIP, patch o altri file su un branch dedicato e inserisce nella scheda il link al commit preciso. Chi riceve prenota i file in IN-CORSO.md e aggiorna la scheda fino all'esito.

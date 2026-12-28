@@ -27,6 +27,16 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ## Richieste
 
+### BE-062-063 · Supermercato
+
+**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+
+- **Obiettivo** — Bottiglie che si frantumano e lasciano liquidi, perdite progressive dai banchi frigo e spinte visive sui carrelli, schermate dalle vetrine intatte o crepate. Nessun cambiamento alla copertura tattica.
+- **Consegna** — [WarOrDeath-BE-062-063.zip](https://github.com/Akaoni97/war-or-death/blob/7ce7e26dc046d6e89dad91c3fb8c15f35ac584c5/WarOrDeath-BE-062-063.zip) · `codex/be062-063` · commit `7ce7e26`. Estrarre il kit, seguire LEGGIMI.md ed eseguire git apply --check prima della patch. Il ramo contiene solo lo ZIP da recuperare.
+- **Base** — v0.170, `fc9a529`. Prenotare sotto `prova-luca/` i file `effetti/ambiente_supermercato.gd`, `effetti/merce.gd`, `effetti/merce.gdshader`, `tests/prova_be062_063.gd`.
+- **Prove** — Godot 4.8 Windows, 26 controlli del pacchetto e 24 della mappa passati, incluse 16 partite simulate. Verifica visiva su AMD Radeon con quattro anteprime nello ZIP. Gli avvisi di risorse aperte in uscita dalla prova generale si ripetono anche senza patch. Restano da verificare online, cambio turno e prestazioni della build integrata.
+- **Presa in carico** — In attesa. Aggiornare questa scheda con branch ed esito.
+
 ### BE-060-061 · Ambienti vivi
 
 **🟢 Integrato** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
