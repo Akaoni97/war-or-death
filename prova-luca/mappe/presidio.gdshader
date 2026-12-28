@@ -33,6 +33,7 @@ vec3 riflessi(vec3 p, vec3 n, vec3 v, float liscio) {
 		t += specchi_tinta[i] * specchi[i].w * step(l.y, 1.85) * smoothstep(-0.2, 0.5, av) * exp(-q * q * stretta - alto * alto * mix(0.55, 1.6, liscio)) / (1.0 + 0.05 * av * av); }
 	return t / (1.0 + 0.55 * max(t.r, max(t.g, t.b))); }   // forte ma mai bruciato
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	int tipo = int(COLOR.r * 16.0 + 0.5); float id = COLOR.g; vec3 c = vec3(0.2); float r = 0.92; float me = 0.0; vec3 em = vec3(0.0); bool sopra = wn.y > 0.72; float ripido = 1.0 - smoothstep(0.62, 0.86, wn.y);
 	vec2 davanti = tipo > 0 && !sopra ? wp.xz + wn.xz * 0.35 : wp.xz + wn.xz * 0.12; float seen = mix(1.0, texture(fog_map, davanti / map_size).r, fog_on);
@@ -92,6 +93,7 @@ void fragment() {
 	else if (tipo == 7) { c = mix(vec3(0.10, 0.105, 0.11), vec3(0.20, 0.09, 0.045), smoothstep(0.4, 0.65, fbm(u * 5.0))); r = 0.5; me = 0.5; }
 	else { c = mix(vec3(0.170, 0.158, 0.118), vec3(0.265, 0.245, 0.180), id) * (0.70 + 0.35 * vn(u * 60.0)) * (0.6 + 0.5 * smoothstep(-0.6, 0.6, wn.y)); }
 	if (tipo > 0 && sopra && q > 2.5 && abs(wp.y - q * 0.6) < 0.05) piana = true;
+	finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), (1.0-acqua)*(tipo == 0 ? (zone == 1 || zone == 9 ? 1.0 : (zone == 3 || zone == 5 || zone == 8 ? 0.75 : 0.0)) : (tipo == 5 || tipo == 13 ? 0.85 : 0.0)), 0.0);
 	if (piana) {
 		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5); if (tipo == 0 && abs(wp.y - q * 0.6) > 0.16 && fract(q * 0.5) < 0.25) mark = 0;   // sotto ponti e tetti
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.42 + vec3(0.01), gl * 0.55 * grid);

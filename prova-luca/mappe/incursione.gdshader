@@ -13,6 +13,7 @@ const float META = 9.0;      // il muro in mezzo
 varying vec3 wp; varying vec3 wn;
 #include "res://mappe/superfici.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	vec3 c; float r = 0.88; vec3 em = vec3(0.0);
 	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
@@ -27,6 +28,7 @@ void fragment() {
 			c *= 1.0 - 0.45 * smoothstep(0.55, 0.75, fbm(vec2(p.x * 1.9, p.y * 0.35) + 13.0));      // colature
 			c *= 0.5 + 0.5 * smoothstep(0.0, 0.30, p.y);
 		}
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), 0.91, 0.0);
 	} else {
 		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 * CASELLE_VISTE * (1.0 - fuori) + 0.5);
 		float muro = fuori > 0.5 ? 1.0 : texture(piede, p / map_size).r; float n = fbm(p * 0.9); float g2 = vn(p * 40.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
@@ -44,6 +46,7 @@ void fragment() {
 		vec2 q = vec2(abs(p.x - META), abs(p.y - map_size.y * 0.5));
 		float dentro = step(q.x, 1.0) * step(q.y, 1.5); float bordo = dentro * (1.0 - step(q.x, 0.90) * step(q.y, 1.40));
 		c = mix(c, mix(vec3(0.62, 0.42, 0.04), vec3(0.035), step(0.5, fract((p.x + p.y) * 2.4))) * (0.6 + 0.6 * n), bordo * step(0.34, n + 0.28 * g2) * 0.85);
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), 0.82*(1.0-fuori), 0.0);
 		c = mix(c, c * 0.35 + vec3(0.03), (1.0 - smoothstep(0.012, 0.012 + px, ed)) * 0.65 * grid * (1.0 - fuori));
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
 		else if (mark > 0) {

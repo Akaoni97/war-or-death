@@ -20,6 +20,7 @@ vec3 forati(vec2 p, float n) {
 	float m = smoothstep(0.035, 0.06, f.x) * smoothstep(0.07, 0.12, f.y); return mix(vec3(0.34, 0.32, 0.29) * (0.7 + 0.5 * n), c, m);
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	vec3 c; float r = 0.88; float m = 0.0; vec3 em = vec3(0.0); float parte = (is_floor || is_wall) ? 0.0 : COLOR.r; bool sopra = wn.y > 0.5;
 	vec2 davanti = sopra ? wp.xz : wp.xz + wn.xz * 0.35; float seen = mix(1.0, texture(fog_map, davanti / map_size).r, fog_on);
@@ -42,11 +43,13 @@ void fragment() {
 				if (piano < 0.30 && tinta != 7) c = mix(c, base * vec3(0.42, 0.40, 0.44), step(piano, 0.27 + 0.012 * n));   // zoccolo piu scuro
 				float lim = tinta == 7 ? 0.40 : (tinta == 8 ? 0.50 : 0.60); float buco = fbm(p * vec2(1.25, 1.6) + wn.xz * 31.0 + float(tinta) * 3.7);
 				c = mix(c, vec3(0.52, 0.49, 0.44) * (0.7 + 0.4 * n), smoothstep(lim - 0.012, lim, buco)); c = mix(c, mat, smoothstep(lim + 0.004, lim + 0.016, buco));
+				bordo_laterizio(c, NORMAL, p, vec2(3.7,6.6), smoothstep(lim+0.004,lim+0.016,buco)*(1.0-step(1.08,piano)), wn, mat3(VIEW_MATRIX));
 				if (!is_wall) c = mix(c, vec3(0.44, 0.42, 0.39) * (0.65 + 0.5 * n), step(1.08, piano));   // soletta di cemento
 				c *= 1.0 - 0.45 * smoothstep(0.52, 0.74, fbm(vec2(p.x * 5.0, p.y * 0.55) + 13.0)); c *= 0.72 + 0.28 * smoothstep(0.0, 0.5, piano);   // colature e umido in basso
 			}
 		}
 		c *= 0.6 + 0.4 * smoothstep(0.0, 0.3, wp.y);
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), parte > 0.75 ? 0.0 : 0.94, 0.0);
 	} else {
 		vec2 p = wp.xz; vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); n = 0.5 + 0.55 * (fbm(p * 0.9) - 0.5); g2 = vn(p * 38.0); float muro = is_floor ? texture(piede, p / map_size).r : 1.0;
 		int zone = int(cd.r * 255.0 + 0.5); bool piana = true;
@@ -76,6 +79,7 @@ void fragment() {
 			vec2 lato = mix(vec2(-1.0), vec2(1.0), step(0.5, f)); float qx = texture(cells, clamp((p + vec2(lato.x, 0.0)) / map_size, vec2(0.001), vec2(0.999))).a * 6.375; float qy = texture(cells, clamp((p + vec2(0.0, lato.y)) / map_size, vec2(0.001), vec2(0.999))).a * 6.375;
 			float ciglio = max(step(qx, q - 1.5) * step(e.x, 0.085), step(qy, q - 1.5) * step(e.y, 0.085)); c = mix(c, vec3(0.42, 0.395, 0.345) * (0.75 + 0.5 * vn(p * 14.0)), ciglio * (lamiera ? 0.35 : 0.9));
 		}
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), parte > 0.75 ? 0.0 : (zone == 3 ? 0.55 : 0.91), zone == 3 && is_floor ? 2.0 : 0.0);
 		if (piana) {
 			mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5); if (is_floor && q > 0.5) mark = 0;   // sotto le passerelle non si va
 			float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.35 + vec3(0.02), gl * 0.62 * grid);

@@ -8,7 +8,7 @@ extends ColorRect
 const FPS_MIN := 30
 const FPS_MAX := 180
 const FPS_RAPIDI := [30, 60, 90, 120, 144, 180]
-const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100, atmosfera = true, sangue = true, smembra = true, narratore = true, caselle = 0, caselle_colore = 0, caselle_forza = 1}
+const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100, atmosfera = true, grana = true, sangue = true, smembra = true, narratore = true, caselle = 0, caselle_colore = 0, caselle_forza = 1}
 const OMBRE := ["Spente", "Basse", "Alte"]
 const BORDI := ["Spento", "2x", "4x"]
 const RISOLUZIONI := [50, 75, 100]
@@ -28,7 +28,7 @@ var _prima: Control   # chi aveva il fuoco della tastiera
 func _ready() -> void:
 	color = Color(0.03, 0.04, 0.055); set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); visible = false
 	carica(); _leggi_finestra(); _costruisci(); add_child(caselle); add_child(video); video.torna = func() -> void: _voci.video.grab_focus()
-	if ModoVideo.attivo(): valori.merge({ombre = 2, bordi = 2, risoluzione = 100, atmosfera = true}, true)   # si registra sempre al massimo
+	if ModoVideo.attivo(): valori.merge({ombre = 2, bordi = 2, risoluzione = 100, atmosfera = true, grana = true}, true)   # si registra sempre al massimo
 	applica()
 
 
@@ -91,7 +91,7 @@ func applica() -> void:
 	for l: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
 		if not l.has_meta("ombra"): l.set_meta("ombra", l.shadow_enabled)
 		l.shadow_enabled = l.get_meta("ombra") and valori.ombre > 0
-	Ambiente.attiva = valori.atmosfera; get_tree().call_group("atmosfera", "aggiorna")
+	Ambiente.attiva = valori.atmosfera; get_tree().call_group("atmosfera", "aggiorna"); Mappa.scegli_grana(valori.grana, get_tree())
 	Narratore.scegli(valori.narratore); Smembra.attivo = valori.smembra and valori.sangue; Sangue.attivo = valori.sangue; get_tree().call_group("sangue", "aggiorna")
 	Caselle.scegli(valori.caselle, valori.caselle_colore, valori.caselle_forza, get_tree())
 	if DisplayServer.get_name() == "headless": return
@@ -121,6 +121,7 @@ func _costruisci() -> void:
 	_scelta(col, "bordi", "Bordi morbidi", BORDI, range(BORDI.size()))
 	_scelta(col, "risoluzione", "Risoluzione 3D", RISOLUZIONI.map(func(x: int) -> String: return "%d%%" % x), RISOLUZIONI)
 	_spunta(col, "atmosfera", "Atmosfera (polvere, fumo, fuoco, luci che tremano)")
+	_spunta(col, "grana", "Muri e pavimenti consumati (spegni se il gioco rallenta)")
 	_spunta(col, "sangue", "Sangue")
 	_spunta(col, "smembra", "Smembramento (con il sangue acceso)")
 	_spunta(col, "narratore", "Narratore (annuncia modalità, orde e risultato)")
@@ -153,7 +154,7 @@ func _mostra() -> void:
 	cursore.set_value_no_signal(valori.fps); numero.set_value_no_signal(valori.fps)
 	numero.get_line_edit().text = str(valori.fps)   # subito: chiudi() rilegge il testo
 	for i in _rapidi.size(): _rapidi[i].set_pressed_no_signal(FPS_RAPIDI[i] == valori.fps)
-	for voce in ["vsync", "schermo_intero", "atmosfera", "sangue", "smembra", "narratore"]: _voci[voce].set_pressed_no_signal(valori[voce])
+	for voce in ["vsync", "schermo_intero", "atmosfera", "grana", "sangue", "smembra", "narratore"]: _voci[voce].set_pressed_no_signal(valori[voce])
 	for voce in ["ombre", "bordi", "risoluzione"]: _voci[voce].select(_voci[voce].get_item_index(valori[voce]))
 	for c in ["it", "en"]: _voci["lingua_" + c].set_pressed_no_signal(Lingua.codice == c)
 	if caselle.visible: caselle.mostra()

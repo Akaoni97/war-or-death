@@ -266,4 +266,5 @@ const EN := {
 	"SUL MARCIAPIEDE": "ON THE SIDEWALK",
 	"AL PARCO": "IN THE PARK",
 	"IN LAVANDERIA": "IN THE LAUNDROMAT",
+	"Muri e pavimenti consumati (spegni se il gioco rallenta)": "Worn walls and floors (turn off if the game slows down)",
 }

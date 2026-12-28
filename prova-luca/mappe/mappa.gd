@@ -230,8 +230,17 @@ func put(mesh: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> Mes
 		mi.set_instance_shader_parameter("officina",float(FINITURE[mesh]))
 	mi.position = pos; mi.rotation_degrees.y = rot; mi.scale = Vector3.ONE * s; add_child(mi); return mi
 
+## Grana e usura di muri e pavimenti: si spegne dalle impostazioni sui computer lenti.
+static var grana := 1.0
+static func scegli_grana(si: bool, albero: SceneTree) -> void:
+	grana = 1.0 if si else 0.0
+	for m: Mappa in albero.root.find_children("*", "Mappa", true, false):
+		for mat: ShaderMaterial in [m.floor_mat, m.wall_mat]: if mat: mat.set_shader_parameter("usura_minerale", grana)
+
 func _arch(w: bool) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://mappe/arch.gdshader"); m.set_shader_parameter("is_wall", w); m.set_shader_parameter("cells", cell_tex); m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("map_size", Vector2(dimensione)); return m
+	var m := ShaderMaterial.new(); m.shader = load("res://mappe/arch.gdshader"); m.set_shader_parameter("is_wall", w); m.set_shader_parameter("cells", cell_tex); m.set_shader_parameter("fog_map", fog_tex); m.set_shader_parameter("map_size", Vector2(dimensione))
+	m.set_shader_parameter("minerali", preload("res://mappe/minerali.png")); m.set_shader_parameter("usura_minerale", grana)
+	return m
 
 func _props() -> Array:
 	# mesh, celle occupate, rotazione, scarto

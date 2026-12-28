@@ -14,6 +14,7 @@ float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 
 float fbm(vec2 p) { return vn(p) * 0.5 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.7 + 3.0) * 0.14 + vn(p * 11.0) * 0.08; }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 #include "res://mappe/magazzino.gdshaderinc"
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	vec3 pendio=vec3(0.0);
 	vec3 c; float r = 0.85; float m = 0.0; vec3 em = vec3(0.0);
@@ -32,11 +33,13 @@ void fragment() {
 				vec3 brick = mix(vec3(0.24, 0.115, 0.08), vec3(0.34, 0.18, 0.12), id) * (0.65 + 0.7 * n);
 				if (!outside) brick = mix(vec3(0.28, 0.28, 0.27), vec3(0.36, 0.35, 0.33), id) * (0.65 + 0.6 * n);
 				c = mix(vec3(0.17, 0.16, 0.15), brick, mortar);
+				bordo_laterizio(c, NORMAL, p, vec2(3.2,7.5), 1.0, wn, mat3(VIEW_MATRIX));
 				if (!outside) { float s = step(0.10, p.y) * step(p.y, 0.20); c = mix(c, vec3(0.45, 0.32, 0.03) * (0.6 + 0.6 * n), s * step(0.35, n + 0.2)); }
 			}
 			c *= 0.55 + 0.45 * smoothstep(0.0, 0.35, p.y);
 		}
 		if (deposito) muratura_mag(c,r,pendio,wp,wn);
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), deposito ? 0.58 : 0.92, 0.0);
 	} else {
 		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		float n = fbm(p * 1.3); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y);
@@ -62,6 +65,7 @@ void fragment() {
 			vec2 sl = abs(fract(p - 0.5) - 0.5); c *= 0.72 + 0.28 * smoothstep(0.0, 0.035, 0.5 - max(sl.x, sl.y));
 		} else { vec2 t = abs(fract(p * 2.0) - 0.5); c = vec3(0.24, 0.26, 0.28) * (0.8 + 0.3 * n) * (0.4 + 0.6 * step(max(t.x, t.y), 0.475)); r = 0.35; m = 0.4; }
 		if (deposito) cemento(c,r,m,pendio,p,zone,n,g2,px);
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), zone == 3 || zone == 5 ? 0.0 : (zone == 0 ? 1.0 : (deposito ? 0.52 : 0.78)), zone == 2 ? 2.0 : 0.0);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed);
 		c = mix(c, c * 0.35 + vec3(0.03), gl * 0.65 * grid);
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);

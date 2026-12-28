@@ -11,6 +11,7 @@ uniform float grid = 1.0;
 varying vec3 wp; varying vec3 wn;
 #include "res://mappe/superfici.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	vec3 c; float r = 0.85; float m = 0.0; vec3 em = vec3(0.0);
 	float seen = mix(1.0, texture(fog_map, wp.xz / map_size).r, fog_on);
@@ -41,6 +42,7 @@ void fragment() {
 			}
 			c *= 0.55 + 0.45 * smoothstep(0.0, 0.35, p.y);
 		}
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), 0.91, 0.0);
 	} else {
 		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		float n = fbm(p * 0.9); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
@@ -56,6 +58,7 @@ void fragment() {
 		} else { c = vec3(0.205, 0.208, 0.200) * macchia * (0.86 + 0.28 * g2) * smusso(p * 0.5, 0.01); c *= 0.50 + 0.50 * fuga(p * 0.5, 0.008); c *= crepe(p, 0.5); r = 0.85; }
 		float calce = smoothstep(0.66, 0.74, fbm(p * 0.7 + 50.0)); c = mix(c, vec3(0.21, 0.20, 0.18) * (0.7 + 0.6 * g2), calce * 0.35); r = mix(r, 0.95, max(calce, sporco));   // calcinacci, in pochi punti
 		c = mix(c, vec3(0.062, 0.056, 0.048) * (0.7 + 0.6 * g2), 0.60 * sporco); c *= mix(0.55, 1.0, muro);
+		finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), zone == 1 || zone == 3 || zone == 7 ? 0.60 : (zone == 4 ? 0.27 : 0.0), zone == 4 ? 0.0 : 2.0);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed);
 		c = mix(c, c * 0.35 + vec3(0.03), gl * 0.65 * grid);
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);

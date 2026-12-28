@@ -23,6 +23,7 @@ vec3 grigio(vec2 u, float id) { return asse(u, id, vec3(0.070, 0.072, 0.072), ve
 vec3 mattoni(vec2 u) { vec2 b = vec2(u.x * 5.0, u.y * 11.0); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 f = fract(b); vec2 e = min(f, 1.0 - f); float id = h21(floor(b));
 	return mix(vec3(0.20, 0.185, 0.165), mix(vec3(0.23, 0.095, 0.06), vec3(0.36, 0.165, 0.10), id) * (0.7 + 0.5 * vn(u * 30.0)), smoothstep(0.02, 0.10, min(e.x * 1.0, e.y))); }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	int tipo = int(COLOR.r * 16.0 + 0.5); float id = COLOR.g; vec3 c = vec3(0.2); float r = 0.92; float me = 0.0; vec3 em = vec3(0.0); bool sopra = wn.y > 0.72; float ripido = 1.0 - smoothstep(0.62, 0.86, wn.y);
 	vec2 davanti = tipo > 0 && !sopra ? wp.xz + wn.xz * 0.35 : wp.xz + wn.xz * 0.12; float seen = mix(1.0, texture(fog_map, davanti / map_size).r, fog_on);
@@ -56,6 +57,7 @@ void fragment() {
 	else if (tipo == 7) { c = mix(vec3(0.10, 0.105, 0.11), vec3(0.20, 0.09, 0.045), smoothstep(0.4, 0.65, fbm(u * 5.0))); r = 0.5; me = 0.5; }
 	else { c = mix(vec3(0.170, 0.158, 0.118), vec3(0.265, 0.245, 0.180), id) * (0.70 + 0.35 * vn(u * 60.0)) * (0.6 + 0.5 * smoothstep(-0.6, 0.6, wn.y)); }
 	if (tipo > 0 && sopra && q > 2.5 && abs(wp.y - q * 0.6) < 0.05) piana = true;
+	finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), tipo == 0 ? (zone == 4 || zone == 0 ? 0.0 : 0.82) : (tipo == 5 || tipo == 11 ? 0.85 : 0.0), 0.0);
 	if (piana) {
 		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5); if (tipo == 0 && q > 2.5) mark = 0;
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.42 + vec3(0.01), gl * 0.55 * grid);

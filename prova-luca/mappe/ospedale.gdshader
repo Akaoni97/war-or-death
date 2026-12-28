@@ -18,6 +18,7 @@ vec3 mattoni(vec2 p, float g) {
 	vec3 c = mix(vec3(0.22, 0.090, 0.057), vec3(0.36, 0.185, 0.115), id) * (0.62 + 0.7 * g); return mix(vec3(0.225, 0.215, 0.19) * (0.6 + 0.6 * g), c, step(0.06, f.x) * step(0.13, f.y));
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); che = ivec3(COLOR.rgb * vec3(255.0 / 8.0, 25.5, 255.0 / 8.0) + 0.5); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	int parte = che.x; float piede = float(che.y) * 0.6; bool sopra = wn.y > 0.7; vec3 c; float r = 0.88; float m = 0.0; vec3 em = vec3(0.0); float ao = COLOR.a;
 	vec2 p = wp.xz; vec2 v = abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy; vec2 u = sopra ? p : v; float h = wp.y - piede;
@@ -84,6 +85,7 @@ void fragment() {
 	} else {   // --- macerie: cocci di cemento e di mattone
 		piana = wn.y > 0.45; float cr = texture(rumore, u * 0.95).b; float cosa = texture(rumore, u * 0.55 + 0.7).r; c = mix(vec3(0.255, 0.248, 0.230), vec3(0.265, 0.125, 0.082), smoothstep(0.64, 0.68, cosa)) * (0.55 + 0.6 * t2.r) * (0.8 + 0.4 * g); c *= 0.35 + 0.65 * smoothstep(0.02, 0.22, cr); c *= ao; r = 0.95;
 	}
+	finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), parte == 0 ? (zona == 3 || zona == 8 ? 0.0 : 0.44) : (parte == 10 ? 1.0 : (parte <= 7 ? 0.78 : 0.0)), parte == 0 && zona == 1 ? 2.0 : 0.0);
 	if (piana) {
 		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.38 + vec3(0.012), gl * 0.50 * grid);

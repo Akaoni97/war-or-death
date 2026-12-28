@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.177 - 28/12/2026 - Muri e pavimenti consumati
+- **Dieci mappe con materiali più veri** (lavoro di Codex): grana, pori, patina, umido in basso sui muri e fughe rovinate tra le piastrelle.
+- **Mattoni in rilievo** nella Favela e nel Magazzino.
+- Nelle **Impostazioni** c'è la voce per spegnerli, se il gioco rallenta. Regole, griglia e ripari restano uguali.
+
 ## v0.176 - 28/12/2026 - Le voci italiane rifatte
 - **I sei operatori hanno voci nuove in italiano**: più naturali, calme alla radio e gridate quando si spara.
 - **Frasi riscritte**, 326 in tutto, più corte e da militari veri: ordini, contatti, feriti, ricariche.

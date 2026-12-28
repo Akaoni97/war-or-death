@@ -15,6 +15,7 @@ vec3 sassi(vec2 p, float n) {
 	vec3 c = mix(vec3(0.14, 0.137, 0.133), vec3(0.265, 0.24, 0.205), id) * (0.65 + 0.6 * n); vec2 e = min(f, 1.0 - f); return mix(vec3(0.115, 0.11, 0.10), c, smoothstep(0.03, 0.14, min(e.x * 1.5, e.y)));
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+#include "res://mappe/minerali.gdshaderinc"
 void fragment() {
 	vec3 c; float r = 0.92; vec3 em = vec3(0.0); float parte = COLOR.r; bool sopra = wn.y > 0.72; float ripido = 1.0 - smoothstep(0.62, 0.86, wn.y);
 	vec2 davanti = parte > 0.3 && !sopra ? wp.xz + wn.xz * 0.35 : wp.xz + wn.xz * 0.12; float seen = mix(1.0, texture(fog_map, davanti / map_size).r, fog_on);
@@ -50,6 +51,7 @@ void fragment() {
 	} else if (parte < 0.85) { c = sopra ? mix(sassi(p, n), neve, smoothstep(0.42, 0.50, fbm(p * 1.6 + 9.0))) : sassi(v, nv); if (!sopra) c *= 0.6 + 0.4 * smoothstep(1.15, 1.6, wp.y + 0.1 * nv);
 	} else { vec2 u = sopra ? p : v; c = vec3(0.20, 0.14, 0.09) * (0.6 + 0.7 * vn(vec2(u.x * 5.0, u.y * 60.0))); if (sopra) c = mix(c, neve, smoothstep(0.5, 0.56, fbm(p * 1.6))); }
 	if (parte > 0.3 && sopra && wp.y > 1.19 && wp.y < 1.21) { piana = true; c = mix(c, vec3(0.16, 0.15, 0.14) * (0.6 + 0.7 * g2), 0.5 * smoothstep(0.4, 0.6, vn(p * 2.0))); }   // la soletta del ponte
+	finitura_minerale(c, r, NORMAL, wp, wn, mat3(VIEW_MATRIX), parte < 0.1 ? (zone == 1 || zone == 2 || zone == 4 ? 0.82 : 0.0) : (parte < 0.6 ? 0.90 : 0.0), 0.0);
 	if (piana) {
 		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		if (parte < 0.1 && q > 1.5 && wp.y < q * 0.6 - 0.35) mark = 0;   // sotto il ponte e sotto i cigli non si va
