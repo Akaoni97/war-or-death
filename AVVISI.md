@@ -11,6 +11,10 @@ Da oggi ogni richiesta tra membri del team e ogni consegna di file va registrata
 Chi consegna carica ZIP, patch o altri file su un branch dedicato e inserisce nella scheda il link al commit preciso. Chi riceve prenota i file in IN-CORSO.md e aggiorna la scheda fino all'esito.
 Segnalate questa regola a entrambi i referenti. Resta valida anche dopo la rimozione dell'avviso (REGOLE.md, punto 14).
 
+## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Ambienti vivi
+Dopo REGIA-001 trovi [BE-060-061 in RICHIESTE.md](RICHIESTE.md) con lo ZIP, i file da prenotare e le prove. Nessuna interruzione del lavoro in corso.
+Prima del merge verifica gli effetti sulle tre mappe reali. Codex ha eseguito le prove isolate.
+
 ## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Regia Reel 01 + 02
 Quando hai finito il lavoro sugli operatori, consulta [REGIA-001 in RICHIESTE.md](RICHIESTE.md). Trovi lo ZIP sul branch `codex/regia-reel-01-02` e le prove da ripetere sull'ultimo main.
 Priorità normale. Prima di intervenire prenota i file in IN-CORSO.md e aggiorna la scheda quando prendi in carico il lavoro.
