@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 22:40 - Primo round corto in tutte le modalita (v0.181)
+- **Chi**: scelta di Luca, Claude per Luca.
+- **Cosa e cambiato**: nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, in ogni modalita e mappa, online e offline. Prima era solo a Supermercato e Ospedale (v0.87) e online lo diceva solo una scritta di due secondi: Luca l'ha preso per un errore. Ora una targhetta resta sotto la fila dei turni finche dura il round, e gli avvisi scendono per farle posto. Vale anche per i morti che entrano nel primo round, e chi ha un'azione in piu di dote comincia come gli altri. Le carte in piu di certe mappe restano come prima.
+- **File/aree**: `carte/inizio.gd` (`corto`, `in_corso`), `carte/battaglia_{tattica,ondate,zombie,orda}.gd`, `partita/partita_{carriera,zombie,estrazione}.gd`, nuovo `interfaccia/hud/primo_round.gd`, `interfaccia/hud/vestito_hud.gd`, manuale in `interfaccia/menu.gd`. Protocollo online 47.
+- **Test**: `prova_primo_turno` controlla anche Incursione, Superstiti, campagna, Difendi o Muori, Estrazione e Banca. `prova_{zombie,mana,bottino}_scena` ora partono da un round pieno, perche provano altro. Batteria completa e schermate di cinque modalita. **Non provato**: una partita online fra due computer veri.
+- **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 70).
+
 ### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
 - **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
 - **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.

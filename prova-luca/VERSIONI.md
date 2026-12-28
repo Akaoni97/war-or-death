@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.181 - 28/12/2026 - Primo round corto per tutti
+- **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e su ogni mappa, online e offline (scelta di Luca). Prima succedeva solo a Supermercato e Ospedale.
+- **Adesso si vede**: una scritta gialla sotto "TOCCA A TE" resta per tutto il primo round.
+- Vale anche per i morti. Nell'Incursione vale a ogni manche, nella campagna a ogni mappa.
+- Per giocare online serve la stessa versione su tutti i computer.
+
 ## v0.179 - 28/12/2026 - Le stanze online portano nel gioco giusto
 - **CAMBIA GIOCO ora cambia davvero**: prima una stanza nata Zombie restava Zombie, anche scegliendo Estrazione.
 - **Da AMICI si sceglie prima a cosa giocare**, poi si apre la stanza.

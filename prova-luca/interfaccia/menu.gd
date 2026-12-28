@@ -434,6 +434,7 @@ func _show_help() -> void:
 	_ritorno_gioca = false
 	_open_panel("COME SI GIOCA", "aiuto", "Regole, carte e comandi  ·  manuale da campo")
 	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
+	_body_text("Nel primo round ogni soldato ha una sola azione, per tutte e due le squadre e in ogni modalita. Dal secondo sono due.")
 	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
 	_body_text("LIVELLI: ogni partita finita dà XP, vinta o persa, in tutte le modalità. In più: la vittoria, le uccisioni, e la prima volta che provi o vinci una modalità. Una partita lasciata a metà non conta. La targa col livello, in alto nel menu, apre partite, vittorie e uccisioni.")
 	_body_text("DA SBLOCCARE: ogni livello apre una cosa. Prima le mosse, GUARDIA, SOPPRESSIONE e REAZIONE, poi le armi: al livello %d hai tutto. Quelle di serie ci sono da subito, quelle col lucchetto le puoi già provare nell'ARMERIA, e il nemico usa solo quello che hai aperto tu." % (Carriera.SCALA.size() + 1))

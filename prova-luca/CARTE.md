@@ -564,6 +564,17 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
+v0.181, primo round corto ovunque, computer contro computer, circa 100 partite a mappa (167 a Trincee), margine 10 punti. Fra parentesi lo stesso gioco con due azioni al primo round.
+
+| Mappa | Vince chi comincia |
+|---|---|
+| Trincee | 85% (66%) |
+| Favela | 66% (69%) |
+| Magazzino | 62% (66%) |
+| Uffici | 36% (29%) |
+| Supermercato | 46% |
+| Ospedale | 29% |
+
 v0.87, chi comincia, computer contro computer, con l'inizio vero della partita. Margine: 3 punti con 400 partite, 4 con 200.
 
 | Mappa | Vince chi comincia | Partite |
