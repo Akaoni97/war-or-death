@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 00:05 - Intro militare animata (v0.184)
+- **Chi**: Nicholas + Warro (OpenBot)
+- **Cosa e cambiato**: l'intro di avvio prima del menu ora e una sequenza militare animata (~7,4 s) con griglia topografica, radar circolare rotante con 5 bersagli squadra, telemetria, tracciato ECG, reticolo di puntamento che stringe con scatto, scintille, suoni tattici (`AudioGioco`), impatto su **WAR OR DEATH** con **`PRODUCER NICHOLAS & LUCA`** a battitura e apertura a otturatore cinema sul diorama 3D del menu. Sempre saltabile con qualsiasi tasto, clic o pad (~0,32 s).
+- **File/aree**: `prova-luca/interfaccia/intro_avvio.gd`, `prova-luca/tests/prova_intro.gd`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd`.
+- **Test**: `prova_intro.gd` (8/8 ok, exit 0).
+- **Da provare**: guardare l'intro all'avvio reale del gioco dal launcher (tempi, suoni e apertura sul diorama 3D) e provare il salto rapido.
+
 ### 2026-12-29 00:20 - Carte di mira e danno gratis (v0.183)
 - **Chi**: scelta di Luca, Claude per Luca.
 - **Cosa e cambiato**: Mira stabile, Occhio di falco, Perforante e Colpo pesante non costano azioni. Granate, vita e protezioni costano 1 azione: ora anche Antidolorifici e Casco balistico, prima gratis. Vale in tutte le modalita, anche per il computer. Protocollo online 48.
