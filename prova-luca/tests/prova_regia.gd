@@ -138,7 +138,7 @@ func prova() -> void:
 		tasto(KEY_F6)
 		tasto(KEY_F6)
 	await process_frame
-	verifica(r.get_child_count()==1,"pulizia")
+	verifica(r.get_child_count()==2,"pulizia")   # la camera e la vista POV (partita/vista_pov.gd): la regia non lascia niente
 	tasto(KEY_F6)
 	p.queue_free()
 	await process_frame
