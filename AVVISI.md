@@ -6,8 +6,17 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Luca e per il suo Claude - da Nicholas: la rapina in Banca NON resta nell'Estrazione, decidi tu dove va
+Nicholas ha deciso che la rapina non fa parte dell'Estrazione. **Dove metterla e come gestirla lo dice Luca.** Per la sua AI: parlane con lui, prendete insieme le decisioni e scrivete le risposte in SOSPESI 68. Da decidere:
+1. **Dove va**: una modalita sua nel menu, o dentro un'altra? Con che nome?
+2. **Come si entra**: squadra scelta e armata come nelle altre modalita, o con l'armadio e il Comando dell'Estrazione? Chi cade perde la roba?
+3. **Come si svolge**: restano combinazione, caveau, breccia sul retro, allarme al primo sacco e rinforzi, o cambia qualcosa? C'e un tempo o un limite di round?
+4. **I soldi**: a cosa servono, e in due si dividono o valgono per tutti e due?
+5. **Quando si vince**: basta che esca uno con un sacco, o ne serve un minimo?
+Finche non decidete la Banca resta giocabile dov'e, dalla lavagna in Ufficio, cosi la potete provare. Nessuno la sposta prima. Il codice: `carte/battaglia_banca.gd`, `partita/partita_banca.gd`, `mappe/mappa_banca.gd`.
+
 ## 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione si gioca anche in due (v0.163)
-Uffici e Banca, sullo stesso PC e online: due operatori a testa e il quinto al computer, come nelle altre modalita. Le tue regole e i tuoi numeri non cambiano.
+Uffici, e per ora anche la Banca finche non decidi tu dove va (avviso qui sopra), sullo stesso PC e online: due operatori a testa e il quinto al computer, come nelle altre modalita. Le tue regole e i tuoi numeri non cambiano.
 - **Online ognuno ha il suo armadio**: chi crea la stanza sceglie la missione e chi comanda chi, poi ognuno veste i suoi nel proprio Comando e si parte insieme. Quello che i tuoi portano fuori torna nel tuo armadio.
 - **Da dire la tua**: le scelte di Claude sono in SOSPESI 69.
 - **Per la sua AI**: `partita/partita_spedizione.gd` (turni, vestizione, rientro), `carte/cpu_scorta.gd` (il quinto), `Armadio.parte(quali)`. Protocollo online 44: serve la stessa versione su tutti e due i PC.
