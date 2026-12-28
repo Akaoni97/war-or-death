@@ -8,11 +8,8 @@ const T := preload("res://interfaccia/hud/tema_hud.gd")
 const X := 694.0
 const STATO := 30.0
 const TASTO := 70.0
-const TASCHE := 36.0
-const IN_MANO := 213.0         # con quattro posti: quella in mano, le altre fanno a meta
 const SPENTO := Color("ffb9a8")
 const RUMORE := Color("ff9a4d")
-const ORDINE := [1, 0, 2, 3]   # dopo quella in mano: le trovate, la pistola, la lama
 ## grigio: le scritte piccole. bordo: dove comincia la riga in alto. nome, tasto, numero: i corpi, ogni carattere ha il suo.
 const STILE := {
 	dm = {grigio = Color("9fb0bf"), bordo = 12.0, nome = 25, tasto = 20, numero = 28}, inc = {grigio = Color("cfd2cc"), bordo = 12.0, nome = 25, tasto = 18, numero = 29},
@@ -24,35 +21,21 @@ var g: Node3D
 var st: Dictionary
 var morti := false             # Zombie e Difendi o Muori: quattro posti per le armi e le tasche
 var largo := 514.0             # fin qui: a destra le carte in mano tengono la loro misura
-var alto := 212.0
-var armi_alte := 82.0
+var alto := 126.0
 var fondo := Control.new()
 
 
 func vesti() -> void:
-	g = v.g; st = STILE[v.tema]; morti = v._morti(); if morti: largo = 468.0; alto = 236.0; armi_alte = 70.0
+	g = v.g; st = STILE[v.tema]; morti = v._morti(); if morti: largo = 468.0
 	fondo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; fondo.mouse_filter = Control.MOUSE_FILTER_STOP; g.ui.add_child(fondo); g.ui.move_child(fondo, v.get_index() + 1); fondo.draw.connect(_fondo)
 
 
 ## Torna dove comincia, dall'alto.
 func disponi(giu: float) -> float:
 	var y := giu - alto; VestitoHud._posa(fondo, Rect2(X, y, largo, alto)); fondo.visible = not v._di_giorno()
-	if morti: _posti(y + STATO)
-	else: VestitoHud._posa(g.cambio, Rect2(X, y + STATO, largo, armi_alte))
 	var n := v._comandi.size(); var l := (largo - 16 - 12 - 6 * (n - 2)) / n; var x := X + 8
 	for b in _in_fila(): VestitoHud._posa(b, Rect2(x, giu - TASTO - 8, l, TASTO)); x += l + (12.0 if b == g.tasti[1] else 6.0)
 	return y
-
-
-## Zombie e Difendi o Muori: quella in mano per prima e larga, poi le altre, la lama in fondo. Sotto le tasche e i rimedi.
-func _posti(y: float) -> void:
-	VestitoHud._posa(g.rastrelliera, Rect2(X, y, largo, armi_alte)); var u: UnitaCarte = g._scelto()
-	if u != null and g._bo().armi.has(u.id):
-		var in_mano: int = g._bo().posto_in_mano(u) + 1; var x := 0.0; var l := (largo - IN_MANO) / 3
-		for i: int in [in_mano] + ORDINE.filter(func(k: int) -> bool: return k != in_mano): var q := IN_MANO if i == in_mano else l; VestitoHud._posa(g.rastrelliera.posti[i], Rect2(x, 0, q, armi_alte)); x += q
-	y += armi_alte + 3; VestitoHud._posa(g.tasca, Rect2(X + 8, y, 262, 32)); var xt := 0.0
-	for i in 3: var l: float = [122.0, 62.0, 62.0][i]; VestitoHud._posa(g.tasca.posti[i], Rect2(xt, 0, l, 32)); xt += l + 6
-	VestitoHud._posa(v.rimedi, Rect2(X + largo - 158, y, 150, 32))
 
 
 ## Prima quelli al posto del tiro.
@@ -64,12 +47,9 @@ func _in_fila() -> Array[Button]:
 
 func aggiorna() -> void:
 	v._se_cambia(fondo, [stato(), g._scelto().fiato if g._scelto() != null else 0, v.accento(), Lingua.codice]); if g.info.text.begins_with(" "): g.info.text = g.info.text.strip_edges()
-	if morti: for i in 4: v._se_cambia(g.rastrelliera.posti[i], [g.selected, stato(), _posto(i), g.rastrelliera.posti[i].size, g.rastrelliera.posti[i].is_hovered(), v.accento(), Lingua.codice])
-	else: v._se_cambia(g.cambio, [g.selected, _sue(), g._scelto().altra if g._scelto() != null else "", g.cambio.disabled, Lingua.codice])
 	g.info.modulate.a = float(g.info.text != "")
 
 
-func _sue() -> Array: var u: UnitaCarte = g._scelto(); return [] if u == null or g._mu() == null else [g._vedi(u), g._mu().prendibili(u), u.gittata(), u.scambiato]
 func _mio() -> bool: var u: UnitaCarte = g._scelto(); return u != null and u.is_alive() and u.team == g.viewer
 
 
@@ -164,45 +144,6 @@ func tasto(b: Button) -> void:
 	if si: _costo(b, Vector2(12, 12), c if acceso else v.accento())   # costa un'azione
 
 
-## Dove sta ogni arma dentro la targa: larga quella in mano.
-func posto_arma(i: int, quante: int) -> Rect2:
-	var s: Vector2 = g.cambio.size; var primo := s.x if quante < 2 and v.tema != "est" else (306.0 if quante < 3 else 274.0)
-	if i == 0: return Rect2(0, 0, primo, s.y)
-	var l := (s.x - primo) / maxi(1, quante - 1); return Rect2(primo + l * (i - 1), 0, l, s.y)
-
-
-func armi() -> void:
-	var u: UnitaCarte = g._scelto(); var b: Button = g.cambio
-	if u == null or g._mu() == null: return
-	var ora: Dictionary = g._vedi(u); var sue: Array[Dictionary] = ora.sue; var sopra: int = g._sotto_il_mouse(sue); var puo: Array = g._mu().prendibili(u) if not b.disabled else []; var dopo: String = g._mu().prossima(u) if not b.disabled else ""; var a := v.accento()
-	if v.tema == "est" and sue.size() == 1: T.scrivi(b, T.FORTE, "secondo posto", Vector2(320, 38), 20, Color(v.t.testo, 0.65)); T.scrivi(b, T.TESTO, "vuoto", Vector2(320, 60), 16, Color(v.t.testo, 0.5))
-	for i in sue.size():
-		var q := sue[i]; var r := posto_arma(i, sue.size())
-		if i == 0: _in_mano(b, r, u, q, ora, sue.size()); continue
-		var viva: bool = q.q in puo; var luce := 1.0 if viva else 0.5; var x := r.position.x + 9; var tre := sue.size() > 2
-		if viva and i == sopra: b.draw_rect(r.grow_individual(-1, -1, -1, -1), Color(a, 0.2))
-		b.draw_rect(Rect2(r.position.x, 0, 1, r.size.y), Color(1, 1, 1, 0.16)); FotoArma.disegna(b, q.quale, Vector2(x + (23 if tre else 45), 18), Vector2(48 if tre else 90, 28), 0.0, Color(1.2, 1.2, 1.2) * Color(luce, luce, luce))
-		if q.q == dopo: T.destra(b, T.FORTE, "N", Vector2(r.end.x - 8, 19), 17, a)
-		if viva: T.destra(b, T.FORTE, "gratis", Vector2(r.end.x - (22 if q.q == dopo else 8), 19), 15, v.t.vita)
-		var c := Color(v.t.testo, 1.0 if viva else 0.55); var corpo := T.adatta(v.t.nomi, q.voce.nome, _corpo("nome") - 5, r.size.x - (44 if q.corta else 58)); T.scrivi(b, v.t.nomi, q.voce.nome, Vector2(x, 50), corpo, c); var l := T.largo(v.t.nomi, q.voce.nome, corpo)
-		if q.corta: ColpiVista.infinito(b, Vector2(x + l + 15, 44), 1.0, Color(v.t.colpi, luce))
-		else: T.icona(b, "colpo", Vector2(x + l + 12, 44), 14, Color(v.t.colpi, luce)); T.scrivi(b, T.FORTE, str(ora.colpi), Vector2(x + l + 21, 50), 16, Color(v.t.colpi, luce))
-		if tre: T.scrivi(b, T.TESTO, "danno %d · %d%%" % [q.voce.danno, q.voce.mira], Vector2(x, 69), 15, Color(st.grigio, 1.0 if viva else 0.7))
-		else: T.scrivi(b, T.TESTO, "danno %d · mira %d%% · gittata %d" % [q.voce.danno, q.voce.mira, q.voce.gittata], Vector2(x, 69), T.adatta(T.TESTO, "danno %d · mira %d%% · gittata %d" % [q.voce.danno, q.voce.mira, q.voce.gittata], 16, r.size.x - 16), Color(st.grigio, 1.0 if viva else 0.7))
-
-
-func _in_mano(b: Button, r: Rect2, u: UnitaCarte, q: Dictionary, ora: Dictionary, quante: int) -> void:
-	b.draw_rect(r, Color(v.accento(), 0.12)); b.draw_rect(Rect2(0, 0, 5, r.size.y), v.accento()); var lf := 88.0 if quante > 2 else 112.0
-	FotoArma.disegna(b, q.quale, Vector2(14 + lf / 2, r.size.y / 2), Vector2(lf, 56), 0.0, Color(1.3, 1.3, 1.3)); var x := lf + 26; var spazio := r.end.x - x - 8; var voce: Dictionary = u.imbracciata() if ora.speciale > 0 else q.voce
-	var corpo := T.adatta(v.t.nomi, q.voce.nome, _corpo("nome"), spazio - (62 if not q.corta and ora.speciale < 1 else 26)); T.scrivi(b, v.t.nomi, q.voce.nome, Vector2(x, 27), corpo, v.t.testo); var dopo := x + T.largo(v.t.nomi, q.voce.nome, corpo) + 8
-	if ora.speciale > 0: T.scrivi(b, T.FORTE, "SPECIALE x%d" % ora.speciale, Vector2(dopo, 25), T.adatta(T.FORTE, "SPECIALE x%d" % ora.speciale, 15, r.end.x - dopo - 4), v.t.colpi)
-	elif q.corta: ColpiVista.infinito(b, Vector2(dopo + 10, 20), 1.1, v.t.colpi)
-	elif ora.colpi < 1: T.icona(b, "colpo", Vector2(dopo + 8, 19), 16, v.t.poca); T.scrivi(b, T.FORTE, "0", Vector2(dopo + 18, 26), 18, v.t.poca)
-	else: T.colpi(b, Vector2(dopo, 19), ora.colpi, ora.colpi, 14, v.t.colpi)
-	var n := [["DANNO", str(voce.danno)], ["MIRA", "%d%%" % voce.mira], ["GITTATA", str(u.gittata())]]
-	for i in 3: var qui: float = x + spazio * [0.0, 0.33, 0.74][i]; T.scrivi(b, T.TESTO, n[i][0], Vector2(qui, 46), 14, st.grigio); T.scrivi(b, v.t.titoli, n[i][1], Vector2(qui, 73), _corpo("numero"), Color.WHITE)
-
-
 # --- le armi in Zombie e Difendi o Muori
 
 ## Quello che mostra un posto della rastrelliera. i: 0 la pistola, 1 e 2 le trovate, 3 la lama.
@@ -213,43 +154,6 @@ func _posto(i: int) -> Array:
 	var sue: Array = b.armi[u.id]
 	if i > sue.size(): return ["vuoto"]
 	return [b.pistole[u.id] if i == 0 else Arsenale.nome_roster(sue[i - 1].quale), -1 if i == 0 else sue[i - 1].colpi, b.posto_in_mano(u) == i - 1, i - 1 in b.impugnabili(u), i - 1 == b.quella_giusta(u), b.meno_mira(u)]
-
-
-func posto_morti(i: int) -> void:
-	var c: Button = g.rastrelliera.posti[i]; var r := Rect2(Vector2.ZERO, c.size); var p := _posto(i); var a := v.accento(); var lampo: float = g.rastrelliera._lampi.get(i, 0.0); var u: UnitaCarte = g._scelto()
-	if p.is_empty(): return
-	if c.position.x > 1: c.draw_rect(Rect2(0, 4, 1, r.size.y - 8), Color(1, 1, 1, 0.2))
-	if i == ArmiZombie.FERRO:
-		var q: int = p[0].get("quale", -1); var s := v._lama()
-		if q < 0: T.icona(c, "coltello", Vector2(54, 25), 30, v.t.testo)
-		else: c.draw_set_transform(Vector2(50, 24), -0.35, Vector2(0.72, 0.72)); ArmiZombie._sagoma(c, q, Vector2.ZERO); c.draw_set_transform(Vector2.ZERO)
-		T.scrivi(c, v.t.nomi, s, Vector2(9, 60), T.adatta(v.t.nomi, s, _corpo("nome") - 3, r.size.x - 16 - (22 if p[0].get("dura", 0) > 0 else 0)), v.t.testo); T.scrivi(c, T.FORTE, "K", Vector2(9, 19), 16, a)
-		if p[0].get("dura", 0) > 0: T.destra(c, T.FORTE, "x%d" % p[0].dura, Vector2(r.size.x - 8, 60), 15, v.t.colpi)
-	elif p[0] is String and p[0] == "vuoto": T.centro(c, T.TESTO, "vuoto", r.size / 2 + Vector2(0, 6), 17, Color(v.t.testo, 0.5))
-	else:
-		var voce: Dictionary = Armeria.ARMI[p[0]]
-		if p[2]: _tenuta(c, r, u, p, voce)
-		else:
-			var viva: bool = p[3]; var luce := 1.0 if viva else 0.55; var chiaro := Color(v.t.testo, luce)
-			if viva and c.is_hovered(): c.draw_rect(r.grow(-1), Color(a, 0.22))
-			FotoArma.disegna(c, p[0], Vector2(r.size.x * 0.44, 18), Vector2(62, 26), 0.0, Color(1.25, 1.25, 1.25) * Color(luce, luce, luce)); T.scrivi(c, v.t.nomi, voce.nome, Vector2(9, 47), T.adatta(v.t.nomi, voce.nome, _corpo("nome") - 3, r.size.x - 42), chiaro)
-			if p[1] < 0: ColpiVista.infinito(c, Vector2(r.size.x - 17, 42), 0.9, Color(v.t.colpi, luce))
-			else: T.destra(c, T.FORTE, str(p[1]), Vector2(r.size.x - 7, 47), 16, Color(v.t.colpi if p[1] > 0 else v.t.poca, luce)); T.icona(c, "colpo", Vector2(r.size.x - 14 - T.largo(T.FORTE, str(p[1]), 16), 41), 13, Color(v.t.colpi if p[1] > 0 else v.t.poca, luce))
-			var n := "danno %d · %d%%" % [voce.danno, voce.mira]; T.scrivi(c, T.TESTO, n, Vector2(9, 64), T.adatta(T.TESTO, n, 15, r.size.x - 14), Color(st.grigio, luce))
-			if viva: _costo(c, Vector2(r.size.x - 12, 12), a)   # cambiare costa un'azione
-			if viva and p[4]: T.destra(c, T.FORTE, "N", Vector2(r.size.x - 21, 18), 16, a)
-	if lampo > 0: c.draw_rect(r, Color(1, 0.9, 0.6, 0.55 * lampo))
-
-
-func _tenuta(c: Button, r: Rect2, u: UnitaCarte, p: Array, voce: Dictionary) -> void:
-	c.draw_rect(r, Color(v.accento(), 0.13)); c.draw_rect(Rect2(0, 0, 5, r.size.y), v.accento()); FotoArma.disegna(c, p[0], Vector2(52, 47), Vector2(80, 36), 0.0, Color(1.3, 1.3, 1.3))
-	var corpo := T.adatta(v.t.nomi, voce.nome, _corpo("nome"), r.size.x - 96); T.scrivi(c, v.t.nomi, voce.nome, Vector2(13, 22), corpo, v.t.testo); var fine := r.size.x - 9
-	if u.arma > 0: T.destra(c, T.FORTE, "SPECIALE x%d" % u.arma, Vector2(fine, 21), 15, v.t.colpi)
-	elif p[1] < 0: ColpiVista.infinito(c, Vector2(fine - 10, 16), 1.0, v.t.colpi)
-	elif p[1] > 6 or p[1] < 1: var col: Color = v.t.colpi if p[1] > 0 else v.t.poca; T.destra(c, T.FORTE, str(p[1]), Vector2(fine, 22), 18, col); T.icona(c, "colpo", Vector2(fine - 9 - T.largo(T.FORTE, str(p[1]), 18), 16), 15, col)
-	else: T.colpi(c, Vector2(fine - p[1] * 10.9 - 2, 16), p[1], p[1], 14, v.t.colpi)
-	var ora: Dictionary = g.battle.arma_in_mano(u); var trema: int = p[5]; var n := [["DANNO", str(ora.danno), 0], ["MIRA", "%d%%" % (ora.mira - trema), trema], ["GITT.", str(g.battle.gittata(u)), 0]]
-	for i in 3: var qui: float = 97 + [0.0, 41.0, 84.0][i]; T.scrivi(c, T.TESTO, n[i][0], Vector2(qui, 42), T.adatta(T.TESTO, n[i][0], 13, 34), st.grigio); T.scrivi(c, T.FORTE, n[i][1], Vector2(qui, 63), 21, Color.WHITE if n[i][2] == 0 else SPENTO)
 
 
 # --- sulla mappa

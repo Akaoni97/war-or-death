@@ -23,6 +23,11 @@ func vesti() -> void:
 
 func si_vede() -> bool: return v._pronta() and not v._di_giorno() and not g.cover.visible and not g.battle.is_over and not g.sorteggio.visible and not g.decisivo.attivo and not g.apertura.attiva
 func fondo() -> float: return SOTTO[v.tema] + ALTA
+## Dove comincia la fila, a sinistra: la valigetta aperta non ci va sopra.
+func sinistra() -> float:
+	var l := -7.0
+	for x in voci(): l += (GRANDE if x.attivo else PICCOLA) + 7
+	return (size.x - l) / 2 - 7
 func _in_rete() -> bool: return g._online()
 ## Uno contro uno sullo stesso computer: non c'e un "te".
 func _faccia_a_faccia() -> bool: return g.cpu == null and not _in_rete()

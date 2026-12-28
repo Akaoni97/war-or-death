@@ -42,8 +42,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_X: _al_vetro(); return
 			KEY_Z: _scavalca(); return
 			KEY_N: _cambia_arma(); return
-			KEY_I: zaino.chiudi(); _ag().ui_click(); return
+			KEY_I: _apri_zaino(); return
 	super(ev)
+
+
+func _apri_zaino() -> void:
+	if vestito != null: vestito.valigia.tocca(); return
+	zaino.chiudi(); _ag().ui_click()
 
 
 ## La casella oltre la finestra: quella sotto il mouse, o la prima.
@@ -368,7 +373,7 @@ func _scheda(x: Unit) -> Dictionary:
 
 func _draw_help() -> void:
 	super(); var y := 63.0
-	for r in [["X Z", "vetri: rompi, scavalca"], ["N", "cambia arma"], ["I", "zaino"]]:
+	for r in [["X Z", "vetri: rompi, scavalca"], ["N", "cambia arma"], ["I", "valigetta"]]:
 		_riga_aiuto(r, y); y += 21
 
 

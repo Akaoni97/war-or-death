@@ -97,7 +97,7 @@ func _vedi(u: UnitaCarte) -> Dictionary: return _fermi[u.id] if _indietro.has(u.
 
 ## Il pezzo di targa che tocca a ognuna: a sinistra quella in mano, il resto alle altre.
 func _posto_arma(i: int, quante: int) -> Rect2:
-	if vestito != null: return vestito.plancia.posto_arma(i, quante)
+	if vestito != null: return vestito.valigia.posto_arma(i)
 	var s := cambio.size; var primo := s.x * (0.5 if quante < 3 else 0.42)
 	if i == 0: return Rect2(0, 0, primo, s.y)
 	var l := (s.x - primo) / maxi(1, quante - 1); return Rect2(primo + l * (i - 1), 0, l, s.y)
