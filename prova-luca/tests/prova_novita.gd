@@ -19,7 +19,7 @@ func _tutte() -> void:
 	var f := ConfigFile.new(); f.set_value("novita", "letta", t[3].v); f.save(Novita.percorso); ok("poi quelle uscite dopo l'ultima letta", Novita.nuove() == [t[0].v, t[1].v, t[2].v])
 	var targa := TargaNovita.new(); root.add_child(targa); ok("la targa lo dice", targa._nuove)
 	var n := Novita.new(); root.add_child(n); await process_frame; n.apri(); await process_frame; targa.aggiorna()
-	ok("si apre sull'ultima, con la sua foto", n._foto != null and n.visible and n.scelta.v == t[0].v and n.righe.size() == t.size() and n.testo.text != ""); ok("mentre leggi il segno resta, sulla targa no", n._nuove.size() == 3 and not targa._nuove and Novita.nuove().is_empty())
+	ok("si apre sull'ultima, con la sua foto se ce l'ha", (n._foto != null) == (Novita.foto(t[0]) != "") and n.visible and n.scelta.v == t[0].v and n.righe.size() == t.size() and n.testo.text != ""); ok("mentre leggi il segno resta, sulla targa no", n._nuove.size() == 3 and not targa._nuove and Novita.nuove().is_empty())
 	n.righe[5].pressed.emit(); ok("un clic cambia versione", n.scelta.v == t[5].v)
 	n.cerca.text = "BANCA"; n.cerca.text_changed.emit("BANCA"); ok("cerca nel titolo e nel testo", n.righe.size() > 2 and n.righe.size() < t.size() and n.righe.all(func(b: Button) -> bool: var d: Dictionary = b.get_meta("d"); return "banca" in (d.titolo + d.testo).to_lower()))
 	n.cerca.text = "zzzz"; n.cerca.text_changed.emit("zzzz"); await process_frame; ok("se non trova niente non si rompe", n.righe.is_empty() and n.scelta.is_empty())
