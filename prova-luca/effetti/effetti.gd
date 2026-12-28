@@ -26,8 +26,24 @@ var danni: Danni                # se la mappa li ha: i colpi lasciano il segno
 var _canna := {}              # ultimo sparo visto: {bocca, dir, grosso, ora}
 
 
+# La mappa viene costruita prima di Effetti. Il dettaglio vive sulla mappa,
+# fuori dai figli temporanei che pulisci() elimina a ogni nuova partita.
+var _vivo: Node3D
+
+func _ready() -> void:
+	for m in get_parent().get_children():
+		if m is Mappa and m.nome in ["Magazzino", "Uffici", "Banca"] and m.fog_tex != null:
+			var v := preload("res://effetti/ambiente_vivo.gd").new()
+			m.add_child(v)
+			v.prepara(m, func() -> bool: return Ambiente.attiva)
+			pressione.connect(v.onda)
+			_vivo = v
+			break
+
+
 ## Nuova partita: via tutto.
 func pulisci() -> void:
+	if is_instance_valid(_vivo): _vivo.call("ripristina")
 	for n in get_children(): n.queue_free()
 	_fronti.clear(); fumo.clear(); droni.clear(); _segni.clear(); _canna = {}
 	if danni != null: danni.pulisci()
