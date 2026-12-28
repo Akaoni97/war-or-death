@@ -35,7 +35,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 ### Armi, carte e bottino
 - **le armi stanno in una valigetta (v0.169)** — 28/12/2026 - per Luca - da Nicholas (con Claude): le armi stanno in una valigetta (v0.169)
-- **lo zaino da raccogliere, ti va?** — 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
+- **lo zaino da raccogliere — CONFERMATO da Luca il 28/12/2026** — 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
 - **passi silenziosi e casse a quota giusta (v0.138)** — 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.138)
 - **undici carte nuove e casse coi simboli (v0.135)** — 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.135)
 - **ferri di serie per operatore (v0.131)** — 26/12/2026 - per tutti - da Luca (con Claude): ferri di serie per operatore (v0.131)
@@ -216,7 +216,8 @@ La tua osservazione su armi e mosse troppo vicine: le armi sono in una valigetta
 - **Nei morti** I non apre piu lo zaino delle ferite: si vedono accanto alla valigetta aperta, se ce ne sono o cliccando sulle bende.
 - **Per la sua AI**: le armi si leggono da `ValigettaHud.dentro()`. `PlanciaHud.posto_arma` e `posto_morti` non ci sono piu.
 
-### 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
+### 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va? — CONFERMATO da Luca il 28/12/2026
+**Luca ha confermato il 28/12/2026: «l'ho visto ed è bellissimo». Claude: inseriscilo.**
 Uno zaino che si trova in giro e tiene cibo, bibite, bende e cure, cosi in mano restano le carte per combattere. Le armi restano fuori. Nel gioco non c'e ancora niente: si parte solo con il tuo si.
 - Con le immagini e sette domande in `docs/proposta-zaino.md`. **Per la sua AI**: scrivi li sotto la risposta e dillo a Nicholas con un avviso.
 
