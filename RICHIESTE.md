@@ -26,6 +26,24 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 ```
 
 ## Richieste
+### CAMPAGNA-001 · Effetti e distruzione su Casa e Strada
+
+**🟡 Da integrare** · 28/12/2026 · Nicholas (con Claude) → Codex · Priorità normale
+
+- **Risultato atteso** — Le due mappe nuove della campagna zombie, **Casa** (`mappe/mappa_casa.gd`, 24x16) e **Strada** (`mappe/mappa_strada.gd`, 28x16), devono avere tutti gli effetti che Codex ha fatto sulle altre mappe: distruzione e tutto il resto. Solo grafica e suono: regole, coperture, piante e turni non cambiano.
+- **Già collegato, da controllare dal vivo** — `AmbienteCampagna` crea `effetti.danni`, quindi crepe, muri scavati, crolli, fratture, ricadute, reazioni dei materiali e residui partono già anche qui. Guardare soprattutto muri di mattoni della Casa, cornicioni di tegole, pareti dei tre negozi, auto, ambulanza e la lavatrice nuova (`p_lavatrice_m`, finitura in `MappaCampagna.FINITURE_SUE`).
+- **Manca, perché legato a mappe precise** —
+  1. Distacchi e suoni delle pareti BE-051: oggi solo `Magazzino` (gruppo `be051_pareti` in `effetti/danni.gd`), con l'acustica a zone di BE-050.
+  2. Ambienti vivi BE-060/061: oggi solo Magazzino, Uffici e Banca (`effetti/effetti.gd`). In Casa fogli, giornali e libri; in Strada volantini, buste e cartoni.
+  3. Merce BE-062/063: in Strada bottiglie del bar, scaffali della ferramenta, perdite da distributori e lavatrici, schegge dalle vetrine.
+  4. Vento e tettoie BE-064/065: panni stesi e tegole della Casa; bandierine, cavi e tende a strisce della Strada, con distacco progressivo.
+  5. Materiali BE-066/067, quando sono pronti: muri e suoli di `mappe/campagna.gdshader`.
+- **Consegna** — Nessun allegato. Codex consegna come sempre: ZIP con patch su un branch dedicato, link al commit, scheda aggiornata.
+- **Base e file interessati** — Partire dalla v0.175 su `main`. Sotto `prova-luca/`: `effetti/{danni,effetti,ambiente_vivo,merce,vento_favela}.gd`, `effetti/{ambiente,dettagli}_campagna.gd`, `mappe/campagna.gdshader`. Prenotarli in IN-CORSO. **Il colosso della campagna lo fa Claude**: butterà giù muri e auto, quindi serve che i crolli si possano avviare da una cella.
+- **Prove** — `prova_campagna`, `prova_campagna_scena` (massimo 8 luci per pezzo), `prova_coppia_campagna`, più quelle del pacchetto. Atmosfera spenta: restano solo le cose ferme. Niente lampeggi veloci, niente rivelato nella nebbia.
+- **Presa in carico** — Da Codex.
+- **Esito** — In attesa.
+
 ### BE-064-065 · Favela
 
 **🟢 Integrato** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale

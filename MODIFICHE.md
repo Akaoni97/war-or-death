@@ -32,6 +32,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Da provare**: difficolta e prezzi giocando davvero; se tre mappe di fila sono lunghe
 - **Note/rischi**: il **colosso non c'e ancora**: alla quindicesima ondata per ora arriva un Macellaio da 16. **Online non c'e ancora** (nella stanza la voce non compare). La regola di chi cade (meta vita, senza roba) l'ha proposta Claude: decidono Nicholas e Luca
 
+### 2026-12-28 16:52 - Bacheca unica AVVISI con schede Per Nicholas / Per Luca (regola 15)
+- **Chi**: Nicholas + Kael, forma unita proposta da Luca e approvata da entrambi (Luca: «Approvo tutto, regola 15 inclusa»)
+- **Cosa e cambiato**: `AVVISI.md` diventa la bacheca unica: avvisi, messaggi tra Nicholas e Luca, note di costruzione e lavori che si lasciano tra loro, schede NL divise Per Nicholas (da Luca) / Per Luca (da Nicholas) / Lavori chiusi, stati unificati. Primo punto di contatto per qualsiasi app o IA, salvo missione prestabilita. Nuova regola 15 in `REGOLE.md`; `AGENTS.md` e `CLAUDE.md` aggiornati di conseguenza. Note esistenti preservate, stati aggiornati (Campagna zombie IN LAVORAZIONE, Favela/Supermercato ESEGUITO v0.172, zaino ESEGUITO v0.174). Consegne file restano in RICHIESTE.md (regola 14), prenotazioni in IN-CORSO.md. Il gioco non cambia, nessuna nuova versione.
+- **File/aree**: `AVVISI.md`, `AGENTS.md`, `CLAUDE.md`, `REGOLE.md`, `MODIFICHE.md`
+- **Test**: confronto automatico con l'AVVISI su main prima del caricamento: nessuna nota rimossa, stati nuovi riportati
+- **Da provare**: Nicholas e Luca dicono una volta alle rispettive IA di adottarla; primo lavoro vero con scheda NL-001
+- **Note/rischi**: nessuno sul gioco; le IA che non leggono AGENTS/CLAUDE vanno avvisate una volta dai referenti
+
+
 ### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.174)
 - **Chi**: Nicholas (idea) e Luca (si) + Claude
 - **Cosa e cambiato**: in Zombie, Difendi o Muori ed Estrazione si trova uno zaino (2 per squadra, uno a testa). Quattro caselle, due cose uguali per casella: kit, chirurgico, pastiglie, razioni, bibite, nastro. Ci vanno da soli e liberano la mano. Chi cade lo lascia a terra, un compagno accanto lo prende con 1 azione. Bende, stecche e antidoti restano nelle loro tasche con i limiti di prima. In Estrazione quello che c'e dentro torna a casa. DeathMatch e Incursione uguali a prima.
