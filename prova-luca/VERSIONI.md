@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.184 - 29/12/2026 - Intro militare animata
+- **Sequenza d'apertura rifatta**: visore da sala operativa con griglia topografica, radar rotante che aggancia i 5 punti squadra, telemetria, battito ECG, reticolo di puntamento, scintille e suoni tattici.
+- **Titolo e firma**: impatto su **WAR OR DEATH** con riflesso metallico e scritta **`PRODUCER NICHOLAS & LUCA`** a battitura, poi apertura a otturatore cinema direttamente sul diorama 3D del menu.
+- Sempre saltabile in un attimo con qualsiasi tasto, clic o pad.
+
 ## v0.183 - 29/12/2026 - Primo round corto, mira e danno gratis
 - **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e mappa, online e offline. Una scritta gialla lo ricorda.
 - **Le carte di mira e danno non mangiano più l'azione**: Mira stabile, Occhio di falco, Perforante e Colpo pesante.
