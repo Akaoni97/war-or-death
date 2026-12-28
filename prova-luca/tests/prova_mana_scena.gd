@@ -22,6 +22,7 @@ func morto(t: T, c: Vector2i, vita := 0) -> UnitaZombie:
 func campo(ruolo: int, altri := LONTANI) -> void:
 	var tutti := [ruolo]; for r in [R.ASSAULT, R.MEDIC, R.HEAVY, R.SNIPER, R.SCOUT]: if r != ruolo and tutti.size() < 5: tutti.append(r)
 	seed(4); Libreria.blu = tutti; g.start(true); g._letto(); b = g.battle
+	b.primo_turno = 0; for u in b.living(0): u.ap = 2   # il primo round corto si prova in prova_primo_turno
 	for i in 5: var c: Vector2i = Vector2i(5, 5) if i == 0 else altri[i - 1]; b.units[i].cell = c; b.units[i].verso = Vector2i(1, 0); g.pieces[i].cell = c; g.pieces[i].position = Mappa.at(c)
 	b.fase = b.Fase.ORDA; b.ondata = 1; b.in_arrivo.clear(); b.mana = Mana.MASSIMO; morto(T.VAGANTE, Vector2i(20, 1), 99); b._refresh_sight(); g._allinea(); g._select(0); scritte.clear()
 ## Il posto scelto da Luca: BENDA, SUPER MOSSA, FINE TURNO, e il mana steso sopra. Con la mano piena non si tocca niente.

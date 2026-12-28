@@ -184,7 +184,7 @@ func disponi() -> void:
 		_posa(b, Rect2(dove, alto, w, 40)); dove += w + 7
 	# quello che si legge
 	var casa := valigia.occupa(); var sotto_info := minf(alto - 46, giu - SchedeHud.GRANDE.y - (76 if g.in_due else 48))
-	_posa(g.info, Rect2(LATO, sotto_info, 0, 36) if casa.size.x <= 0.0 else (Rect2(casa.end.x + 10, alto - 46, 0, 36) if valigia.aperta else Rect2(LATO, casa.position.y - 38, 0, 36))); var sotto := turni.fondo() + 8.0; _posa(g._avviso, Rect2(v.x / 2 - 500, sotto, 1000, 40)); _posa(g._online_avviso, Rect2(v.x / 2 - 500, sotto + 38, 1000, 42)); _posa(g._annuncio, Rect2(v.x / 2 - 450, sotto + 40, 900, 64))
+	_posa(g.info, Rect2(LATO, sotto_info, 0, 36) if casa.size.x <= 0.0 else (Rect2(casa.end.x + 10, alto - 46, 0, 36) if valigia.aperta else Rect2(LATO, casa.position.y - 38, 0, 36))); var sotto := turni.fondo() + 8.0 + (PrimoRound.ALTA if Inizio.in_corso(g.battle as BattagliaTattica) else 0.0); _posa(g._avviso, Rect2(v.x / 2 - 500, sotto, 1000, 40)); _posa(g._online_avviso, Rect2(v.x / 2 - 500, sotto + 38, 1000, 42)); _posa(g._annuncio, Rect2(v.x / 2 - 450, sotto + 40, 900, 64))
 	_posa(g.avviso_fine, Rect2(v.x / 2 - 380, v.y * 0.36, 760, 88))
 	# carte, mana, fine turno
 	var fine := Vector2(226, 80) if morti else Vector2(290, 80); _posa(g.end_btn, Rect2(Vector2(destra, giu) - fine, fine)); var cima := giu - 90

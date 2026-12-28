@@ -55,7 +55,7 @@ func start(_vs_cpu: bool) -> void:
 func _schiera(seme: int, equip: Array) -> void:
 	for p in pieces: p.queue_free()
 	pieces.clear(); scudi.clear(); _uscito.clear(); _indietro.clear(); _portato = equip; _in_campo = true
-	battle = BattagliaEstrazione.crea(tavola_pulita, map.partenze[0], seme, _storia_scelta, _portato); map.board = battle.board; cpu = CpuEstrazione.new()
+	battle = BattagliaEstrazione.crea(tavola_pulita, map.partenze[0], seme, _storia_scelta, _portato); map.board = battle.board; Inizio.corto(_b()); cpu = CpuEstrazione.new()
 	_es().trovabili = _trovabili(); round_max = 0; cronaca = Cronaca.new(battle.units.size())
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u: UnitaCarte in battle.units:

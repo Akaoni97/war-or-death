@@ -44,7 +44,7 @@ var sbarre_note: Array[Dictionary] = [{}, {}]         # barricate viste da ogni 
 
 var allarme := 0                                      # rumore fatto finora dalle due squadre (Allarme)
 var soglia := Allarme.SOGLIA                           # quanto ne serve; nella Sopravvivenza zombie e un'altra
-var primo_turno := 0                                   # azioni a soldato nel primo turno di ogni squadra; 0 = quelle di sempre (Inizio)
+var primo_turno := 0                                   # azioni a testa nel primo round, per tutte e due le squadre; 0 = quelle di sempre (Inizio)
 var sbloccate: Array[Dictionary] = [{guardia = true, soppressione = true, reazione = true}, {guardia = true, soppressione = true, reazione = true}]   # mosse permesse a ogni squadra: le toglie la partita vera, vedi Carriera
 
 
@@ -58,9 +58,14 @@ func comincia(t: int) -> void:
 func _start_team_turn() -> void: super(); accorcia()
 
 
-## In certe mappe il primo turno di tutte e due le squadre ha meno azioni (Inizio). Chi e soppresso ne perde comunque una.
-func accorcia() -> void:
-	if primo_turno > 0 and round_number == 1: for u in living(current_team): u.ap = maxi(0, u.ap - Unit.MAX_AP + primo_turno)
+## Il primo round di tutte e due le squadre e corto (Inizio). Chi e soppresso perde comunque un'azione, e chi ne ha una in piu di dote comincia come gli altri.
+func accorcia() -> void: for u in living(current_team): _accorcia_uno(u)
+func _accorcia_uno(u: Unit) -> void:
+	if primo_turno > 0 and round_number == 1: u.ap = clampi(u.ap - Unit.MAX_AP + primo_turno, 0, primo_turno)
+
+
+## Chi entra a partita cominciata, con le azioni di questo round.
+func _entra_in_turno(u: Unit) -> void: u.start_turn(); _accorcia_uno(u)
 
 
 func apply(a: Dictionary) -> Array[Dictionary]:
