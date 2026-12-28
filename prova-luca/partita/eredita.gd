@@ -5,7 +5,7 @@ class_name Eredita
 ## Perso davvero: non e in piedi, non si puo piu rianimare e non si e messo in salvo.
 static func perso(b: Battle, id: int) -> bool:
 	var u := b.get_unit(id) as UnitaCarte
-	if u == null or u.is_alive() or u.a_terra > 0: return false
+	if u == null or u.is_alive() or u.a_terra > 0 or u.get("uscito") == true: return false   # Estrazione: chi e uscito e salvo
 	return not (b is BattagliaZombie and id in (b as BattagliaZombie).salvi)
 
 

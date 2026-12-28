@@ -255,6 +255,7 @@ func vai_online() -> void:
 			"zombie": vai_zombie(); return
 			"difendi": vai_difendi(); return
 			"incursione": vai_incursione(); return
+			"estrazione": load("res://partita/partita_estrazione.gd").prossima = {storia = str(rete.config.get("storia", ""))}; vai_estrazione(); return   # la missione la sceglie chi ospita, e con lei la mappa
 	pending = 1 if in_due else 0   # in DeathMatch di la c'e una persona, non il computer
 	cambia_scena("res://partita/partita_coop.tscn" if in_due else "res://partita/partita.tscn")
 

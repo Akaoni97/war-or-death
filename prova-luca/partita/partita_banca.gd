@@ -71,6 +71,16 @@ func _apri_cassa(e: Dictionary) -> void:
 	await super(e)
 
 
+func _segna_tutto() -> void:
+	super(); var b := _ba()
+	if b.chiave and not b.sirena: vista_e.presa()
+	if not b.caveau_chiuso(): _mb().spalanca(true)
+	if b.sirena: ambiente.allarme(true)
+	for c in _mb().sacchi: _mb().sacchi[c].visible = b.casse.get(c, false)
+	for c in b.a_terra_sacchi: _posa_sacco(c)
+	for u: UnitaEstrazione in b.units: if u.sacco and not u.uscito: SaccoAddosso.metti(pieces[u.id], true)
+
+
 # --- cosa si vede
 
 ## Il caveau ha la sua porta, che fa parte della mappa; la breccia e un mucchio di macerie. Le altre sono porte di legno.

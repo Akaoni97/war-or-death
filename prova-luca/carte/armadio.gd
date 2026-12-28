@@ -13,6 +13,8 @@ var armi := {}                                   # nome -> quante
 var roba := {}                                   # Carte.Id -> quante
 var posti: Array[Dictionary] = []                # uno per operatore: {arma, altra, roba}
 var fuori: Array[Dictionary] = []                # in spedizione adesso; vuoto = tutti a casa
+var partiti: Array[int] = []                     # quali posti sono partiti da questo armadio: in due online ognuno veste i suoi, e solo quelli tornano qui
+var partita := 0                                 # il seme dell'ultima partita online: chi rientra dopo un distacco non riparte due volte
 var ultimi: Array[bool] = []                    # chi e tornato dall'ultima spedizione, uno per operatore: al Comando chi manca lascia la branda vuota
 var soldi := 0                                   # sacchi portati fuori dalla Banca. A cosa servono lo decidono Nicholas e Luca (SOSPESI)
 var ultimi_soldi := 0                            # quelli dell'ultima spedizione
@@ -71,8 +73,12 @@ static func _leva(dove: Dictionary, cosa: Variant) -> void:
 
 # --- la spedizione
 
-func parte() -> Array[Dictionary]:
-	fuori = posti.duplicate(true); _svuota_posti(); conti.spedizioni += 1; salva(); return fuori.duplicate(true)
+func parte(quali: Array = range(Battle.IN_SQUADRA), quale_partita := 0) -> Array[Dictionary]:
+	fuori.clear(); partiti.assign(quali); partita = quale_partita
+	for i in posti.size():
+		fuori.append(posti[i].duplicate(true) if i in quali else VUOTO.duplicate(true))
+		if i in quali: posti[i] = VUOTO.duplicate(true)
+	conti.spedizioni += 1; salva(); return fuori.duplicate(true)
 
 
 ## esiti: BattagliaEstrazione.esiti(). Chi e uscito resta vestito com'era; quello degli altri e perso.
@@ -80,7 +86,9 @@ func rientra(esiti: Array) -> void:
 	if fuori.is_empty(): return
 	ultimi.clear(); ultimi_soldi = esiti.filter(func(e: Dictionary) -> bool: return e.vivo and e.get("sacco", false)).size(); soldi += ultimi_soldi
 	for i in mini(esiti.size(), posti.size()):
-		var e: Dictionary = esiti[i]; ultimi.append(e.vivo); conti["usciti" if e.vivo else "caduti"] += 1
+		var e: Dictionary = esiti[i]; ultimi.append(e.vivo)
+		if i not in partiti: continue   # quello che ha addosso torna nell'armadio di chi l'ha vestito
+		conti["usciti" if e.vivo else "caduti"] += 1
 		if e.vivo: posti[i] = _pulito(e)
 	fuori.clear(); salva()
 
@@ -88,7 +96,8 @@ func rientra(esiti: Array) -> void:
 ## Si e chiuso il gioco a meta (o e andata via la corrente): quello che era partito da casa torna in casa, il bottino no.
 func recupera() -> bool:
 	if fuori.is_empty(): return false
-	posti = fuori.duplicate(true); fuori.clear(); salva(); return true
+	for i in partiti: posti[i] = fuori[i].duplicate(true)
+	partita = 0; fuori.clear(); salva(); return true
 
 
 ## Solo cose che esistono, al loro posto, e mai la pistola di servizio.
@@ -107,7 +116,7 @@ func salva() -> bool:
 	var c := ConfigFile.new(); var r := {}
 	for id: int in roba: r[_nome(id)] = roba[id]
 	c.set_value("armadio", "armi", armi); c.set_value("armadio", "roba", r); c.set_value("armadio", "conti", conti); c.set_value("armadio", "soldi", soldi)
-	c.set_value("operatori", "posti", posti.map(_scrivi)); c.set_value("operatori", "fuori", fuori.map(_scrivi)); c.set_value("operatori", "ultimi", ultimi)
+	c.set_value("operatori", "posti", posti.map(_scrivi)); c.set_value("operatori", "fuori", fuori.map(_scrivi)); c.set_value("operatori", "ultimi", ultimi); c.set_value("operatori", "partiti", partiti); c.set_value("operatori", "partita", partita)
 	var prima := percorso() + ".nuovo"   # prima intero da parte, poi al posto del vecchio: se salta la corrente ne resta sempre uno buono
 	if c.save(prima) != OK: push_warning("Armadio: non si riesce a salvare"); return false
 	return DirAccess.rename_absolute(prima, percorso()) == OK
@@ -134,5 +143,8 @@ func _leggi() -> void:
 	var p: Variant = c.get_value("operatori", "posti", []); var f: Variant = c.get_value("operatori", "fuori", [])
 	if p is Array: for i in mini(p.size(), posti.size()): posti[i] = _da_file(p[i])
 	if f is Array and f.size() == posti.size(): for x: Variant in f: fuori.append(_da_file(x))
+	var q: Variant = c.get_value("operatori", "partiti", range(posti.size())); var n: Variant = c.get_value("operatori", "partita", 0)
+	if q is Array: for x: Variant in q: if x is int and x >= 0 and x < posti.size() and x not in partiti: partiti.append(x)
+	if n is int: partita = n
 	var u: Variant = c.get_value("operatori", "ultimi", [])
 	if u is Array and u.size() == posti.size(): for x: Variant in u: ultimi.append(x is not bool or x)

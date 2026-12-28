@@ -11,7 +11,7 @@ signal amici_richiesti                     # dalla stanza si apre la lista, per 
 signal gioco_da_cambiare                   # chi ospita sceglie un altro gioco: la stanza resta aperta
 
 const Coppia := preload("res://partita/partita_coppia.gd")
-const TITOLI := {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE"}
+const TITOLI := {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE", "estrazione": "ESTRAZIONE"}
 const TEMI := {"zombie": "zombie", "difendi": "dif", "incursione": "inc"}
 const PANNELLI := [Rect2(44, 272, 566, 396), Rect2(630, 272, 566, 396)]   # fuori: crea, unisciti
 const CODICE := Rect2(44, 258, 1152, 118)
@@ -81,13 +81,14 @@ func entra_da(codice: String) -> void:
 func _segui() -> void:
 	if not dentro(): return
 	var c: Dictionary = rete.config
-	if rete.modo == modo and str(c.get("gioco", "")) == str(_config_base.get("gioco", "")) and c.get("campo") == _config_base.get("campo") and c.get("mappa") == _config_base.get("mappa"): return
+	if rete.modo == modo and str(c.get("gioco", "")) == str(_config_base.get("gioco", "")) and c.get("campo") == _config_base.get("campo") and c.get("mappa") == _config_base.get("mappa") and c.get("storia", "") == _config_base.get("storia", ""): return
 	modo = rete.modo; _config_base = c.duplicate(true); _cambia_tema()
 
 
 ## Cosa si gioca, scritto accanto al titolo.
 func _dove() -> String:
 	if _gioco() == "zombie": return CampiZombie.nome(str(_config_base.get("campo", "")))
+	if _gioco() == "estrazione": return Estrazione.storia(str(_config_base.get("storia", ""))).titolo.capitalize()
 	return "in due, online" if _gioco() != "" or not _config_base.has("mappa") else str(_config_base.mappa).capitalize()
 
 

@@ -20,6 +20,7 @@ var tasti: Array = []          # posto -> i suoi tasti
 var inizia: Button
 var btn_indietro: Button
 var _sotto := ""
+var spedizione := false        # Estrazione: cinque operatori uguali, coi loro nomi
 
 
 func _init() -> void: super(); z_index = 20
@@ -86,7 +87,8 @@ func _carta(i: int) -> void:
 
 
 func _dati(r: int, i: int, vita: int, scudo: int) -> Dictionary:
-	return {ruolo = r, squadra = 0, numero = str(i + 1), nome = Libreria.NOMI[r], vita = vita, vita_max = vita, scudo = scudo, azioni = Unit.MAX_AP, scelto = false, sopra = false, nota = "", nota_colore = Stile.AZIONE, carte = [], carte_max = 0}
+	if spedizione: vita = Estrazione.VITA; scudo = 0
+	return {ruolo = r, squadra = 0, numero = str(i + 1), nome = Estrazione.NOMI[r] if spedizione else Libreria.NOMI[r], vita = vita, vita_max = vita, scudo = scudo, azioni = Unit.MAX_AP, scelto = false, sopra = false, nota = "", nota_colore = Stile.AZIONE, carte = [], carte_max = 0}
 
 
 func _pronta() -> void:

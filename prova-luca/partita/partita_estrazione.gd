@@ -1,6 +1,6 @@
-extends "res://partita/partita_vetri.gd"
+extends "res://partita/partita_spedizione.gd"
 ## ESTRAZIONE (idea di Luca, 25/12/2026), la partita. Regole: carte/battaglia_estrazione.gd. Numeri e posti: carte/estrazione.gd. Armadio: carte/armadio.gd.
-## Sotto c'e il gioco di sempre: qui cambiano nomi, bottino, porte, chiave, uscite, fine partita. L'equipaggiamento lo prepara interfaccia/preparazione_estrazione.gd.
+## Sotto c'e il gioco di sempre: qui cambiano nomi, bottino, porte, chiave, uscite, fine partita. L'equipaggiamento lo prepara interfaccia/preparazione_estrazione.gd. In due: partita_spedizione.gd.
 
 var MIEI_E: Array = ["chiave", "estratto", "sveglia", "pulito"]
 const ESCE := Color(0.35, 1.0, 0.55)
@@ -11,6 +11,7 @@ var preparazione := PreparazioneEstrazione.new()
 var esci := Button.new()
 var armadio: Armadio                         # null nelle prove: allora non si salva niente
 var _uscito := {}                            # operatore -> nome dell'uscita, quando si e visto uscire
+var _storia_scelta := ""
 var _portato: Array = []                     # com'erano vestiti alla partenza, per il riepilogo
 
 
@@ -42,21 +43,44 @@ func _trovabili() -> Array[String]: return Estrazione.bottino_armi()
 
 ## Come la Sopravvivenza zombie: la partita normale prepara la scena, poi si rifanno battaglia e pezzi.
 func start(_vs_cpu: bool) -> void:
-	var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima; busy = true
+	_in_campo = false; var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima; busy = true
+	armadio = prossima.get("armadio"); var equip: Array = prossima.get("equip", []); _storia_scelta = prossima.get("storia", _storie().pick_random().id); prossima = {}
+	if _online(): armadio = Armadio.apri(); _storia_scelta = str(_online_config().get("storia", ""))
+	if Estrazione.dove(_storia_scelta) != _luogo(): _storia_scelta = _storie()[0].id if _online() else _storie().pick_random().id
+	if _online(): await _vestizione(); return
+	_schiera(randi(), equip); _si_entra()
+
+
+## Mette in campo battaglia e pezzi. Senza guardare niente: la usa anche chi rientra online.
+func _schiera(seme: int, equip: Array) -> void:
 	for p in pieces: p.queue_free()
-	pieces.clear(); scudi.clear(); _uscito.clear(); _indietro.clear()
-	armadio = prossima.get("armadio"); _portato = prossima.get("equip", []); var storia: String = prossima.get("storia", _storie().pick_random().id); prossima = {}
-	if Estrazione.dove(storia) != _luogo(): storia = _storie().pick_random().id
-	battle = BattagliaEstrazione.crea(tavola_pulita, map.partenze[0], randi(), storia, _portato); map.board = battle.board; cpu = CpuEstrazione.new()
+	pieces.clear(); scudi.clear(); _uscito.clear(); _indietro.clear(); _portato = equip; _in_campo = true
+	battle = BattagliaEstrazione.crea(tavola_pulita, map.partenze[0], seme, _storia_scelta, _portato); map.board = battle.board; cpu = CpuEstrazione.new()
 	_es().trovabili = _trovabili(); round_max = 0; cronaca = Cronaca.new(battle.units.size())
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
 	for u: UnitaCarte in battle.units:
-		var p := Pedina.new(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); p.hp = u.hp; p.visible = u.arrivato; pieces.append(p); scudi.append(0)
+		var p := _nuova_pedina(); add_child(p); p.setup(u, mats[u.team], [Mappa.BLUE, Mappa.RED][u.team]); p.rest(map.board); p.espelle.connect(_bossoli.bind(p)); p.hp = u.hp; p.visible = u.arrivato; pieces.append(p); scudi.append(0)
 	_ag().armi.carica(pieces.map(func(p: Pedina) -> String: return p.voce.suono)); FotoArma.prepara(Estrazione.bottino_armi())
 	_svelati.clear(); _aprendo = BattagliaTattica.NESSUNA; _cassette(); vista_e.prepara(_es().storia); terreno.pulisci()
 	for c in segni: segni[c].visible = true; apertura.colora(c, _anello(c))
-	busy = false; selected = -1; _show_side(true); _allinea(); _select_next(); _si_parte()
+
+
+func _si_entra() -> void:
+	cover.visible = false; busy = false; selected = -1; _show_side(true); _allinea(); _select_next(); _si_parte()
 	_avvisa(_es().storia.titolo + ": " + _compito())
+	if in_due: _tocca_a()
+
+
+func _armadio_di_casa() -> Armadio: return armadio
+func _comando() -> PreparazioneEstrazione: return preparazione
+
+
+## Chi rientra trova le uscite, chi e fuori e la chiave come stanno adesso.
+func _segna_tutto() -> void:
+	for u: UnitaEstrazione in _es().usciti(): pieces[u.id].visible = false; pieces[u.id].hp = 0; _uscito[u.id] = Estrazione.USCITE[maxi(0, BattagliaEstrazione.uscita_su(u.cell))].nome
+	if _es().chiave: vista_e.presa()
+	if _es().aperte(): vista_e.apri()
+	_terreno()
 
 
 func _compito() -> String: return "trovate " + ("i codici" if _es().storia.codici else "la chiave") + " e uscite"
@@ -258,11 +282,12 @@ func _testo_turno() -> Array:
 func _build_ui() -> void:
 	super(); barra.visible = false
 	var r := _posto_tasto(5); _bottone(esci, r, _esce, func() -> void: _targa(esci, "ESCI", "X", ESCE, false), _spiega_esci); esci.visible = false
-	cover.add_child(preparazione); preparazione.pronta.connect(_riparte); preparazione.indietro.connect(_dall_armadio); ui.move_child(cover, -1)
+	cover.add_child(preparazione); preparazione.pronta.connect(_riparte); preparazione.pronto.connect(_sono_pronto); preparazione.indietro.connect(_dall_armadio); ui.move_child(cover, -1)
 
 
 ## Un'altra spedizione: nello stesso posto si ricomincia, se no si cambia scena.
 func _riparte() -> void:
+	if _online(): return   # ci pensa partita_spedizione.gd
 	if Estrazione.dove(prossima.get("storia", "")) == _luogo(): start(true)
 	else: get_node("/root/Musica").vai_estrazione()
 
@@ -275,6 +300,7 @@ func _spiega_esci() -> void:
 
 ## Se si lascia a meta, quello che era in spedizione e perso: lo si dice prima.
 func _abbandona() -> void:
+	if _online() and not _rete().connesso: return   # e l'altro che se n'e andato: al prossimo Comando quello che era partito torna a casa
 	if armadio != null and _es() != null and not battle.is_over: armadio.rientra(_es().esiti())
 
 
@@ -300,11 +326,11 @@ func _button(t: String, f: Callable) -> void:
 
 
 ## A spedizione finita si vede chi scende dal mezzo; se la si e abbandonata no.
-func _torna_armadio() -> void: preparazione.apri(Armadio.apri(armadio.proprietario if armadio != null else "casa"), armadio != null and battle != null and battle.is_over)
+func _torna_armadio() -> void: preparazione.apri(Armadio.apri(armadio.proprietario if armadio != null else "casa"), armadio != null and battle != null and battle.is_over, _due())
 
 
 ## INDIETRO dall'armadio: a partita finita si torna al riepilogo; se la si e abbandonata non c'e piu niente da riprendere.
-func _dall_armadio() -> void: if battle != null and not battle.is_over: get_node("/root/Musica").torna_menu()
+func _dall_armadio() -> void: if battle != null and (not battle.is_over or not _in_campo): get_node("/root/Musica").torna_menu()
 
 
 ## Uno per uno: chi e uscito, da dove, e con che cosa.
@@ -318,6 +344,7 @@ func _disegna_esito(c: Control, i: int, e: Dictionary) -> void:
 	var u := battle.units[i] as UnitaEstrazione; var larga := 130.0; var x := c.size.x / 2; var d := _scheda(u); d.merge({senza_ecg = false, azioni = 0, scelto = false, sopra = false, velo = false, carte = [], carte_max = 0}, true)
 	c.draw_set_transform(Vector2(x - larga / 2, 0)); Stile.operatore(c, Vector2(larga, larga * 424.0 / 300.0), d); c.draw_set_transform(Vector2.ZERO)
 	var y := 208.0; Stile.centro(c, Stile.PIANO, _uscito.get(i, Estrazione.USCITE[0].nome).to_lower() if e.vivo else "rimasto dentro", Vector2(x, y), 15, ESCE if e.vivo else Stile.POCA)
+	if in_due and _divisi_prima().size() > i: var chi: int = _divisi_prima()[i]; Stile.centro(c, Stile.TITOLI, _nome_di(chi).to_upper(), Vector2(x, y + 28), 14, _colore_di(chi)); y += 22
 	var q := Rect2(0, y + 10, c.size.x, c.size.y - y - 10); var col := ESCE if e.vivo else Stile.POCA; c.draw_rect(q, Color(Stile.FONDO, 0.92)); c.draw_rect(q, Color(col, 0.5), false, 1.0); c.draw_rect(Rect2(q.position, Vector2(q.size.x, 2)), col)
 	var cose: Dictionary = e if e.vivo else (_portato[i] if i < _portato.size() else {arma = "", altra = "", roba = []}); y += 34
 	Stile.centro(c, Stile.TITOLI, "PORTA A CASA" if e.vivo else "PERSO", Vector2(x, y), 15, col); var niente := true
