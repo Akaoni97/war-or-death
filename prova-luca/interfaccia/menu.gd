@@ -335,8 +335,9 @@ func _show_deathmatch() -> void:
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
 	_ritorno_gioca = true
-	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato o Presidio  ·  dieci orde, una via di fuga")
-	_body_text("Scegliete dove passare la notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
+	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Pacchetti di tre mappe  ·  quindici ondate, una storia, un boss in fondo")
+	_body_text("Tre mappe in fila, cinque ondate l'una. Pulita l'ultima si apre un'uscita: chi esce si porta dietro tutto, chi cade perde la roba. Se non esce nessuno si ricomincia dalla prima mappa.")
+	_body_text("In mezzo c'è il mercato: ognuno spende i soldi dei morti che ha ammazzato lui. Le carte forti sono tre a mercato, per chi ha ucciso di più. Gli altri si comprano scudo, vita e medicine.")
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
 	_button("Scegli la squadra", panel_body, func() -> void: _chiedi_quanti("zombie", _titolo_modo()))
 
@@ -595,7 +596,7 @@ func _quanti(come: String) -> void:
 func _apri_notte() -> void: notte.online = _coppia == "online"; notte.apri(_titolo_modo())
 
 
-## La campagna ripresa ha gia la sua squadra.
+## Il viaggio ripreso ha gia la sua squadra.
 func _notte_scelta(id: String) -> void:
 	Campagna.corrente = Campagna.lasciato() if id == "ripresa" else {}
 	if id == "ripresa": _parti()
@@ -608,7 +609,7 @@ func _torna_da_squadra() -> void:
 
 
 func _torna_ai_giocatori() -> void: giocatori.apri(_titolo_modo())
-func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  dieci orde", "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro", "estrazione": "ESTRAZIONE  ·  Uffici di notte o Banca"}.get(_modo_partenza, "")
+func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  " + ("una notte, dieci orde" if _coppia == "online" else "tre mappe in fila"), "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro", "estrazione": "ESTRAZIONE  ·  Uffici di notte o Banca"}.get(_modo_partenza, "")
 func _prepara() -> void:
 	if _modo_partenza == "estrazione":
 		if _coppia == "online": _scegli_missione()

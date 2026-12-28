@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.180)
+- **Chi**: richiesta e regole di Luca, Claude per Luca. Prende il posto della campagna Casa, Strada, Supermercato (v0.175).
+- **Cosa e cambiato**: la modalita zombie da soli e in due sullo stesso PC e fatta di pacchetti di tre mappe col mercato in mezzo. Il primo e LA VIA DI CASA: Supermercato, Presidio, Casa di campagna (la mappa Casa, col nome nuovo), quindici ondate e il Colosso. Prima di ogni mappa una pagina di storia. I soldi sono a testa: 3 a morto e 9 a boss a chi da l'ultimo colpo, 3 a ondata a tutti quelli in piedi. Al mercato tre carte forti in tutto, una a testa, solo per chi ha ucciso almeno quanto il terzo; giubbotto, vita, passo e medicine per tutti. Nuovi in vendita: silenziatore e giubbotto. Tolto il rincaro sul secondo acquisto.
+- **File/aree**: `carte/{campagna,battaglia_campagna}.gd`, `partita/partita_campagna.gd`, `interfaccia/{mercato,selezione_notte,menu,storia_pacchetto,lingua,lingua_en_pacchetti}.gd`, `mappe/campi_zombie.gd`. Un pacchetto nuovo e una voce in `Campagna.BLOCCHI`. La Strada resta nel codice, pronta per un altro pacchetto.
+- **Test**: suite completa, prove della campagna, del menu e del Presidio aggiornate. `strumenti/viaggi_finti.gd` gioca pacchetti interi, computer contro computer: 15 su 15 finiti.
+- **Da provare**: la difficolta. Il computer finisce il pacchetto anche senza comprare niente (5 su 5).
+- **Note/rischi**: online restano le notti singole su Supermercato e Presidio. Un viaggio salvato prima di questa versione non si riprende: aveva altre mappe.
+
 ### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
 - **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
 - **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.

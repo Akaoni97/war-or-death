@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.180 - 28/12/2026 - La via di casa
+- **La Sopravvivenza zombie adesso va a pacchetti di tre mappe**, con una storia. Il primo: Supermercato, Presidio, Casa di campagna. Cinque ondate l'una, in fondo il Colosso.
+- **Ognuno ha i soldi suoi**: il morto paga chi lo ammazza, l'ondata pulita paga tutti.
+- **Al mercato tre carte forti in tutto**, una a testa, per chi ha ucciso di più: mira, un'azione in più, danno, silenziatore. Gli altri comprano giubbotto, vita e medicine.
+- In due online si gioca ancora una notte sola.
+
 ## v0.179 - 28/12/2026 - Le stanze online portano nel gioco giusto
 - **CAMBIA GIOCO ora cambia davvero**: prima una stanza nata Zombie restava Zombie, anche scegliendo Estrazione.
 - **Da AMICI si sceglie prima a cosa giocare**, poi si apre la stanza.

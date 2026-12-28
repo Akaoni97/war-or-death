@@ -9,7 +9,7 @@ func ok(cosa: String, si: bool) -> void:
 
 
 func nuova(seme: int) -> BattagliaCampagna:
-	var v := Campagna.nuovo("citta", Battle.SQUAD, seme); v.tappa = 2; var m := Campagna.mappa(v); m.build_rules(); var b := BattagliaCampagna.parti(m, m.call("tavola", m.board), v); m.free(); return b
+	var v := Campagna.nuovo("via_di_casa", Battle.SQUAD, seme); v.tappa = 2; var m := MappaSupermercatoZombie.new(); m.build_rules(); var b := BattagliaCampagna.parti(m, m.call("tavola", m.board), v); m.free(); return b
 
 
 ## Il Colosso in campo, da solo, con la squadra dove dico io.
