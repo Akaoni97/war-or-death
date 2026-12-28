@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.161 - 28/12/2026 - Due medici nuovi, coi loro soldati
+- **Soccorritore**: zuccotto di lana, barba corta e borsa bianca a tracolla.
+- **Medico tattico**: elmetto verde con la luce, mascherina e barella sulle spalle.
+- **Il kit si apre davvero (T)**: posa a terra la cassetta che ha sulla schiena, la apre, tira su la flebo e ci lavora in ginocchio. Quando si alza se la riprende.
+- Ritratti nuovi per tutti e due. Regole e numeri sono quelli di prima.
+
 ## v0.160 - 28/12/2026 - Il colpo in Banca
 - **Mappa nuova per l'Estrazione: la Banca**, su tre piani. Si sceglie dalla lavagna dell'Ufficio, nel Comando.
 - **Trovate la combinazione e aprite il caveau.** Dentro ci sono cinque sacchi di soldi, uno a testa.

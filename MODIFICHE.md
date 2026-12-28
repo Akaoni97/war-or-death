@@ -27,7 +27,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Chi**: Claude per Nicholas, richiesta di Luca del 27/12.
 - **Cosa e cambiato**: i due medici nuovi hanno modello, ritratti e sagoma propri, non piu quelli del Medico. Il Medico tattico prende la cassetta dalla schiena, la posa davanti a se, la apre e ci lavora in ginocchio con tutte e due le mani; quando si alza la richiude e se la rimette. Prima si gira dove c'e posto, non contro un muro. Regole e numeri invariati.
 - **File/aree**: nuovi `strumenti/medici.py`, `operatori/kit_campo.gd`, `tests/prova_kit_scena.gd`, modelli `soccorritore_m`, `medico_tattico_m`, `kit_dorso_m`, `p_kit_campo*_m`, quattro ritratti. Agganci in `operatori/{pedina,scheletro,arma_addosso}.gd`, `partita/partita_soccorso.gd`, `interfaccia/stile.gd` (`FILE`), `strumenti/{man,ruoli}.py`, `strumenti/ritratti.gd`. Tolta l'eccezione in `tests/prova_ruoli.gd`.
-- **Test**: @TEST@
+- **Test**: suite completa e quattro prove online; nuove `prova_kit_scena` (la pedina: apre, lavora, si alza, cade, muro davanti) e `prova_medico_scena` (partita vera: tasto T, cura, scoppio che interrompe). Guardate le immagini in partita in Supermercato, Ospedale e Trincee. NOT VERIFIED: fluidita su un PC vero.
 - **Da provare**: se da lontano si riconoscono subito i tre medici; se il kit aperto si vede bene su tutte le mappe.
 - **Note/rischi**: la voce resta quella del Medico. Protocollo online invariato.
 

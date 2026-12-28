@@ -97,7 +97,7 @@ func _draw_over() -> void:
 	if _so() != null and not cover.visible and not decisivo.attivo:
 		for id in _so().soccorsi:
 			var u := battle.get_unit(id)
-			if u.is_alive() and pieces[id].visible: _contorno(u, (CURA if u.team == viewer else ROSSO) if _so().ritardo_di(u) < 1 else ATTESA_KIT, 0.16)
+			if u.is_alive() and pieces[id].visible: _contorno(u, (CURA if u.team == viewer else ROSSO) if _so().ritardo_di(u) < 1 else ATTESA_KIT, 0.05)
 		if soccorso_btn.visible and soccorso_btn.is_hovered() and not _so().in_soccorso(_scelto()): _contorno(_scelto(), CURA, 0.08)
 	super()
 

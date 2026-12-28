@@ -14,7 +14,7 @@ var _tw: Tween
 
 func _init(mat: Material) -> void:
 	for n: String in ["telo", "base", "coperchio", "flebo"]:
-		var m := MeshInstance3D.new(); m.mesh = load("res://mappe/modelli/p_kit_campo%s_m.res" % ("" if n == "base" else "_" + n)); m.material_override = mat; _parti[n] = m
+		var m := MeshInstance3D.new(); m.mesh = load("res://mappe/modelli/p_kit_campo%s_m.res" % ("" if n == "base" else "_" + n)); m.material_override = mat; m.lod_bias = 4.0; _parti[n] = m   # pezzi sottili: da lontano la versione leggera li rovinava
 		if n == "coperchio": m.position = PERNO; _parti.base.add_child(m)
 		else: add_child(m)
 	visible = false; scale = Vector3.ONE * GRANDE
