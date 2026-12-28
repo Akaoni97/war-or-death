@@ -71,5 +71,5 @@ func _entrata() -> void:
 	draw_rect(Rect2(0, y - 78, size.x, 156), Color(0.05, 0.0, 0.06, 0.80 * k)); draw_rect(Rect2(0, y - 80, size.x, 2), Color(c, 0.8 * k)); draw_rect(Rect2(0, y + 78, size.x, 2), Color(c, 0.8 * k))
 	var t := _capo.nome().to_upper(); var l := Stile.largo(Stile.TITOLI, t, 58); var x := size.x / 2 - (l + 150) / 2
 	draw_circle(Vector2(x + 58, y), 66, Color(c, 0.12 * k)); IconeMorti.disegna(self, _capo, Vector2(x + 58, y), 126 * g, k)
-	Stile.scrivi(self, Stile.PIANO, "È ENTRATO QUALCOSA DI GROSSO" if _capo.tipo == Zombie.Tipo.MACELLAIO else "È ENTRATO QUALCUNO", Vector2(x + 152, y - 32), 18, Color(Stile.KAKI, k), 4)
+	Stile.scrivi(self, Stile.PIANO, "È ENTRATO QUALCOSA DI GROSSO" if _capo.tipo in [Zombie.Tipo.MACELLAIO, Zombie.Tipo.COLOSSO] else "È ENTRATO QUALCUNO", Vector2(x + 152, y - 32), 18, Color(Stile.KAKI, k), 4)
 	Stile.scrivi(self, Stile.TITOLI, t, Vector2(x + 150, y + 22), 58, Color(c, k), 8); Stile.scrivi(self, Stile.PIANO, "%d di vita. %s" % [_capo.max_hp, _capo.dice().left(1).to_upper() + _capo.dice().substr(1)], Vector2(x + 152, y + 52), 19, Color(Stile.CHIARO, k), 4)

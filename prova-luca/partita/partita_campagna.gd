@@ -1,4 +1,4 @@
-extends "res://partita/partita_notte.gd"
+extends "res://partita/partita_colosso.gd"
 ## LA CAMPAGNA ZOMBIE: la mappa della tappa, le sue cinque ondate, e tra una mappa e l'altra il mercato. Regole: BattagliaCampagna; mappe, ondate e prezzi: Campagna.
 ## Il viaggio sta in Campagna.corrente e su file: chi smette riprende dall'ultimo mercato. Chi perde ricomincia dalla prima mappa.
 

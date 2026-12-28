@@ -144,7 +144,55 @@ def spina():
     while q < 1.45: k = .5 + .5 * np.sin(q * 5.2); colpo(y, q, .016, 1000 + 900 * k, 6200, .35 + .55 * k); tonfo(y, q, 240 + 120 * k, .028, .35); q += .085 - .05 * k
     return stanza(y, .6, .2)
 
+# --- il Colosso (v0.178)
+
+def somma(y, v, quando, k): i = n(quando); d = min(len(v), len(y) - i); y[i:i + d] += k * v[:d]
+def colosso_ruggito():
+    """Il ruggito dell'Ammasso: una gola enorme e, dentro, tutte quelle che ha mangiato."""
+    N = n(3.6); y = np.zeros(N); somma(y, voce(3.0, 31, [(0, .8), (.2, 1.25), (.6, 1.1), (1, .6)], [(0, 0), (.1, .8), (.35, 1), (.8, .8), (1, 0)], U, A, .7, .35), 0, 1.2); somma(y, voce(2.7, 47, [(0, .8), (.25, 1.4), (.6, 1.2), (1, .5)], [(0, 0), (.15, .8), (.4, 1), (.8, .6), (1, 0)], O, A, .8, .4), .06, .9)
+    for q, h, k in ((.30, 118, .30), (.42, 163, .24), (.55, 92, .32), (.85, 210, .16), (1.05, 137, .22)): somma(y, voce(1.7, h, [(0, .8), (.3, 1.3), (1, .7)], [(0, 0), (.2, 1), (.7, .7), (1, 0)], O, A, .5, .5), q, k)
+    tonfo(y, .22, 30, 1.6, .7); bolle(y, .2, 2.6, 30, .16, 80, 320); return stanza(np.tanh(y * 1.5), 2.2, .42)
+def colosso_passo(k):
+    """Una tonnellata su un piede solo: il colpo sotto, il pavimento che risponde, i vetri che tremano."""
+    N = n(1.25); y = np.zeros(N); tonfo(y, .01, 34 * k, .62, 1.7); tonfo(y, .01, 71 * k, .2, .9); colpo(y, .01, .14, 70, 900, 1.1); colpo(y, .05, .5, 120, 1500, .22, 3)
+    for q in rg.uniform(.10, .7, 16): colpo(y, q, .02, 1600, 6200, rg.uniform(.02, .12))
+    return stanza(np.tanh(y * 1.1), .9, .22)
+def colosso_strappo():
+    """Se lo stacca di dosso: la carne che tira, cede, e quello che urla."""
+    N = n(1.7); t = np.arange(N) / R; y = .6 * norma(rumore(N, 140, 1500, 1) * lento(N, 30, .7)) * np.interp(t, [0, .34, .46, .62, 1.7], [.15, .9, 1.1, .12, 0]); [colpo(y, q, rg.uniform(.02, .06), 350, 3000, rg.uniform(.2, .8) * (.4 + q)) for q in np.sort(rg.uniform(.03, .48, 24))]
+    tonfo(y, .46, 58, .35, 1.4); colpo(y, .46, .25, 130, 2600, 1.5); bolle(y, .42, 1.3, 36, .42, 110, 600); somma(y, voce(.9, 176, [(0, .8), (.3, 1.6), (1, 1.1)], [(0, 0), (.15, 1), (.7, .8), (1, 0)], E, A, .7, .6), .48, .6); return stanza(np.tanh(y * 1.1), .8, .2)
+def colosso_tiro():
+    """Lo sforzo, l'aria spostata, e un grido che si allontana."""
+    N = n(1.9); t = np.arange(N) / R; y = np.zeros(N); somma(y, voce(.55, 52, [(0, .9), (.4, 1.4), (1, .7)], [(0, 0), (.2, 1), (1, 0)], U, A, .7, .6), 0, 1.0); y += .8 * norma(rumore(N, 160, 1400, 1)) * np.interp(t, [0, .08, .18, .5, .9], [0, .3, 1, .25, 0])
+    somma(y, voce(1.2, 205, [(0, 1.5), (.3, 1.3), (1, .62)], [(0, 0), (.08, 1), (.6, .55), (1, 0)], A, E, .6, .6), .14, .7); return stanza(np.tanh(y), 1.2, .3)
+def colosso_schianto():
+    """La manata a terra."""
+    N = n(1.9); y = np.zeros(N); tonfo(y, .02, 38, .8, 1.9); tonfo(y, .02, 84, .3, 1.2); colpo(y, .02, .30, 90, 2600, 1.8, 5); [colpo(y, q, .015, 1200, 5200, 1.) for q in (.04, .065, .10)]
+    for q in rg.uniform(.15, 1.1, 34): colpo(y, q, rg.uniform(.02, .05), 300, 3200, rg.uniform(.06, .3))
+    return stanza(np.tanh(y * 1.1), 1.1, .26)
+def colosso_muro():
+    """Un muro intero che viene giu: il colpo, i mattoni, la polvere."""
+    N = n(3.0); t = np.arange(N) / R; y = np.zeros(N); tonfo(y, .02, 42, .8, 1.8); colpo(y, .02, .5, 100, 3200, 1.7, 4)
+    for q in np.concatenate([rg.uniform(.06, .7, 60), rg.uniform(.6, 1.9, 40)]): d = rg.uniform(.02, .07); colpo(y, q, d, 220, rg.uniform(1200, 4200), rg.uniform(.15, .8) * (1.2 - q / 2.2)); tonfo(y, q, rg.uniform(90, 260), .05, rg.uniform(.05, .3))
+    y += .20 * norma(rumore(N, 500, 5200, 1)) * np.interp(t, [0, .1, .9, 3.0], [0, 1, .5, 0]); return stanza(np.tanh(y), 1.5, .3)
+def bozzo_cresce():
+    """Pelle che si gonfia e scricchiola."""
+    N = n(1.5); t = np.arange(N) / R; y = .5 * norma(rumore(N, 110, 800, 1) * lento(N, 22, .8)) * np.interp(t, [0, .5, 1.0, 1.5], [.1, .9, .7, 0]); bolle(y, .05, 1.2, 46, .5, 90, 480); [colpo(y, q, .03, 300, 1600, rg.uniform(.1, .4)) for q in rg.uniform(.1, 1.1, 14)]; tonfo(y, .2, 52, .5, .5); tonfo(y, .75, 56, .5, .5); return stanza(np.tanh(y), .7, .2)
+def bozzo_scoppia():
+    """La sacca bucata: lo schiocco, il liquido, il gorgoglio."""
+    N = n(1.4); y = np.zeros(N); colpo(y, .01, .05, 700, 6500, 1.4); tonfo(y, .01, 82, .25, 1.3); colpo(y, .03, .55, 200, 2300, 1.0, 4); bolle(y, .06, 1.1, 46, .45, 130, 760); [colpo(y, q, .03, 350, 2600, rg.uniform(.08, .4)) for q in rg.uniform(.2, 1.1, 24)]; return stanza(np.tanh(y * 1.1), .7, .2)
+def colosso_cade():
+    """L'ultimo fiato, le ginocchia, e poi tutto il resto."""
+    N = n(4.2); y = np.zeros(N); somma(y, voce(1.6, 44, [(0, 1.3), (.3, 1.1), (1, .5)], [(0, 0), (.08, 1), (.7, .6), (1, 0)], A, U, .8, .6), 0, 1.); tonfo(y, .62, 40, .6, 1.2); colpo(y, .62, .2, 80, 1200, .8); tonfo(y, 1.55, 29, 1.6, 2.2); tonfo(y, 1.55, 62, .5, 1.3); colpo(y, 1.55, .7, 70, 2200, 1.9, 4)
+    for q in rg.uniform(1.65, 3.0, 44): colpo(y, q, rg.uniform(.02, .06), 260, 3400, rg.uniform(.05, .32))
+    bolle(y, 1.7, 3.4, 40, .22, 90, 420); return stanza(np.tanh(y * 1.1), 1.8, .32)
+
+
 if __name__ == "__main__":
+    if "colosso" in sys.argv:   # solo quelli della v0.178
+        for i, k in enumerate((1., 1.13)): salva(f"colosso_passo_{i + 1}", colosso_passo(k), -17.)
+        for f, media in ((colosso_ruggito, -14.), (colosso_strappo, -16.), (colosso_tiro, -16.), (colosso_schianto, -14.), (colosso_muro, -14.), (bozzo_cresce, -20.), (bozzo_scoppia, -16.), (colosso_cade, -13.)): salva(f.__name__, f(), media)
+        sys.exit()
     if "infezione" in sys.argv:   # solo quelli della v0.96
         for i, k in enumerate((1., .9, 1.12)): salva(f"tosse_{i + 1}", tosse(k), -17.)
         for nome, y, media in (("schiude", schiude(), -17.), ("frusta", frusta(), -18.), ("spore", spore(), -19.), ("cieco", cieco(), -22.), ("ospite", ospite_(), -21.), ("spina", spina(), -22.)): salva("morti_" + nome, y, media)

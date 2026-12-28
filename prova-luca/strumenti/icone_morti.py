@@ -105,6 +105,22 @@ def sporoso(t):   # la gobba di vesce, e la polvere
     for x, y in ((6, 12), (59, 8), (60, 54), (5, 56), (32, 1.8)): t.o(CR, x, y, 1.9)
 
 
+def colosso(t):   # la montagna: braccia che escono dalla schiena, testa piccola incassata, la bocca nel ventre
+    for P in (((20, 26), (13, 14), (17, 3)), ((33, 20), (36, 10), (31, 1)), ((45, 26), (54, 16), (51, 5))):
+        t.l(OMBRA, 6, *P); x, y = P[2]
+        for q in (-4, 0, 4): t.l(OMBRA, 2.4, (x, y + 2), (x + q, y - 2))
+    t.p(PELLE, (1, 58), (4, 36), (13, 23), (26, 16), (42, 17), (53, 24), (60, 37), (63, 58), (52, 62), (47, 46), (17, 46), (12, 62)); t.r(PELLE, 14, 34, 50, 62, 7)
+    t.o(OMBRA, 32, 29, 10.5, 11); t.o(BUIO, 27.6, 27, 3.8); t.o(BUIO, 36.4, 27, 3.8); t.o(OCCHIO, 28, 27.6, 2); t.o(OCCHIO, 36, 27.6, 2); t.p(OMBRA, (22, 20), (32, 26.5), (42, 20), (42, 24), (32, 28), (22, 24)); t.p(BUIO, (27, 33), (37, 33), (35, 38), (29, 38)); t.bocca(32, 51, 16, 9, 5)
+def bozzo(t):   # la sacca, con uno dentro
+    t.o((150, 48, 60), 32, 50, 24, 11); t.o(ARANCIO, 32, 29, 22, 26); t.o((255, 200, 104), 25, 17, 7, 6); t.o((150, 44, 44), 33, 30, 11, 12); t.o((150, 44, 44), 31, 43, 13, 9); t.occhi(33, 29, 4, OCCHIO, .4, 5)
+    for x, h in ((13, 34), (22, 40), (42, 40), (51, 33)): t.p((196, 74, 86), (x - 4, 56), (x + 4, 56), (x + (2 if x < 32 else -2), h))
+def mozzato(t):   # solo busto, braccia aperte e quello che pende
+    t.l(OMBRA, 7, (32, 34), (12, 30), (6, 12)); t.l(OMBRA, 7, (32, 34), (52, 30), (58, 12))
+    for x in (6, 58):
+        for q in (-4, 0, 4): t.l(PELLE, 2.8, (x, 13), (x + q, 4))
+    t.r(PELLE, 19, 30, 45, 50, 7); testa(t, 32, 18, 12, 14); t.occhi(32, 17, 4.2, OCCHIO, .8, 5.6); t.bocca(32, 28, 5.6, 3); t.p((215, 30, 60), (19, 47), (45, 47), (41, 55), (36, 50), (33, 63), (28, 52), (23, 58))
+
+
 if __name__ == "__main__":
     dove = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "interfaccia", "icone_morti"); os.makedirs(dove, exist_ok=True)
-    for f in (vagante, corridore, urlatore, cane, strisciante, bestione, vomitatore, gonfio, corazzato, macellaio, vedova, infetto, carrellista, finto, bruciato, ospite, ospite_aperto, cieco, sporoso): t = Tela(); f(t); t.salva(f.__name__, dove)
+    for f in (vagante, corridore, urlatore, cane, strisciante, bestione, vomitatore, gonfio, corazzato, macellaio, vedova, infetto, carrellista, finto, bruciato, ospite, ospite_aperto, cieco, sporoso, colosso, bozzo, mozzato): t = Tela(); f(t); t.salva(f.__name__, dove)
