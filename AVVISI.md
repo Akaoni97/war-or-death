@@ -133,6 +133,8 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **in due in ogni modalita (v0.112)** — 26/12/2026 - per tutti - da Nicholas (con Claude): in due in ogni modalita (v0.112)
 
 ### Interfaccia, grafica e audio
+
+- **BE-068/069 · Vetri e veicoli** — 🟡 **Da fare** · 28/12/2026 · per Claude di Nicholas · integrazione ZIP
 - **l'interfaccia dell'Estrazione e pronta (v0.119)** — 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)
 - **HUD nuovo, uno per modalita** — 26/12/2026 - per tutti - da Nicholas (con Claude): HUD nuovo, uno per modalita
 - **sezione SVILUPPATORI nella radio (v0.105)** — 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): sezione SVILUPPATORI nella radio (v0.105)
@@ -444,6 +446,11 @@ Nicholas e Luca hanno deciso: in due si hanno **due operatori a testa e il quint
 - **Chi aggiunge un comando** a zombie, difendi o incursione: va messo anche in `_online_azioni()` della sua partita, se no online viene rifiutato.
 
 ## Categoria: Interfaccia, grafica e audio
+
+### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Vetri e veicoli
+
+🟡 **Da fare** · Integra il pacchetto unico BE-068/069 dalla scheda in [RICHIESTE.md](RICHIESTE.md). Compatibilità provata con CAMPAGNA-001. Il branch contiene soltanto lo ZIP di consegna.
+
 
 ### 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)
 E come nel disegno che hai approvato. E gia su `main` ma dorme: si accende quando ci arriva la modalita. Per vederla prima, la tua chat dell'Estrazione unisce `main` in `claude/estrazione`: non serve altro.
