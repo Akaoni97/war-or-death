@@ -55,7 +55,7 @@ const _LATO := {"NORD": "nord", "SUD": "sud", "OVEST": "ovest"}
 
 
 func _via_sacco(c: Vector2i, da_terra: bool) -> void:
-	if not da_terra: if _mb().sacchi.has(c): _mb().sacchi[c].visible = false
+	if not da_terra: _mb().sacchi[c].visible = false
 	elif not _ba().a_terra_sacchi.has(c) and _a_terra.has(c): _a_terra[c].queue_free(); _a_terra.erase(c)
 
 
@@ -91,8 +91,8 @@ func _refresh() -> void:
 	var a := _azione(hover); var suo := u as UnitaEstrazione
 	if a.get("type", "") == "force" and b.e_caveau(u.cell, hover): info.text = "APRI IL CAVEAU: %d azione. La porta fa rumore, chi è vicino vi sente" % Banca.APRE
 	elif a.get("type", "") == "force" and b.e_breccia(u.cell, hover): info.text = "BUTTA GIÙ LA BRECCIA: %d azioni. Si entra senza combinazione, ma suona subito l'allarme e i rinforzi arrivano prima" % Banca.FORZA
-	elif b.caveau_chiuso() and hover in [Banca.CAVEAU[0][0], Banca.CAVEAU[1][0]] and a.is_empty(): info.text = "CAVEAU: " + ("vai qui davanti e clicca dentro" if b.chiave else "chiuso. Serve la combinazione, oppure la breccia sul retro")
-	elif b.breccia_chiusa() and hover == Banca.BRECCIA[0][0] and a.is_empty(): info.text = "BRECCIA MURATA: da qui, con %d azioni, si entra nel caveau senza combinazione. Suona subito l'allarme" % Banca.FORZA
+	elif b.caveau_chiuso() and Banca.CAVEAU.any(func(x: Array) -> bool: return hover == x[1]) and a.is_empty(): info.text = "CAVEAU: " + ("vai davanti alla porta e clicca qui, 1 azione" if b.chiave else "chiuso. Serve la combinazione, oppure la breccia sul retro")
+	elif b.breccia_chiusa() and hover == Banca.BRECCIA[0][1] and a.is_empty(): info.text = "BRECCIA MURATA: da fuori, con %d azioni, si entra nel caveau senza combinazione. Suona subito l'allarme" % Banca.FORZA
 	elif b.a_terra_sacchi.has(hover): info.text = "SACCO A TERRA: " + ("ne porta già uno" if suo.sacco else ("tasche piene, prima usa qualcosa" if not b._ci_sta_sacco(suo) else "passaci sopra e lo prendi, gratis"))
 
 
@@ -101,7 +101,7 @@ func _draw_over() -> void:
 	if b == null or cover.visible or decisivo.attivo or apertura.attiva or scudi.size() < pieces.size(): return
 	for q in [[b.caveau_chiuso(), MappaBanca.TONDA + Vector3(-0.3, 1.15, 0), "CAVEAU" if b.chiave else "CAVEAU CHIUSO"], [b.breccia_chiusa(), (Mappa.at(Banca.BRECCIA[0][0]) + Mappa.at(Banca.BRECCIA[0][1])) / 2 + Vector3(0.3, 1.2, 0), "BRECCIA MURATA"]]:
 		if q[0] and not rig.cam.is_position_behind(q[1]): _scritta(q[2], rig.cam.unproject_position(q[1]), EstrazioneVista.ORO if b.chiave else GIALLO, 12)
-	for c in b.a_terra_sacchi: var d := Mappa.at(c) + Vector3(0, 0.8, 0); if not rig.cam.is_position_behind(d): _scritta("SACCO" if b.a_terra_sacchi[c] < 2 else "%d SACCHI" % b.a_terra_sacchi[c], rig.cam.unproject_position(d), SOLDI, 13)
+	for c in b.a_terra_sacchi: var d := Mappa.at(c) + Vector3(0, 0.8, 0); if not rig.cam.is_position_behind(d): _scritta("SACCO DI SOLDI" if b.a_terra_sacchi[c] < 2 else "%d SACCHI" % b.a_terra_sacchi[c], rig.cam.unproject_position(d), SOLDI, 13)
 
 
 func _scheda(x: Unit) -> Dictionary:
@@ -120,7 +120,7 @@ func _testo_turno() -> Array:
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	var b := _ba()
-	if b != null and b.is_over and not resume and not swap: var n := b.sacchi_fuori(); sub = ("%d sacchi portati al Comando. " % n if n > 1 else ("Un sacco portato al Comando. " if n == 1 else "Niente soldi stavolta. ")) + sub
+	if b != null and b.is_over and not resume and not swap: var n := b.sacchi_fuori(); sub = ("%d sacchi portati al Comando.\n" % n if n > 1 else ("Un sacco portato al Comando.\n" if n == 1 else "Niente soldi stavolta.\n")) + sub
 	super(head, sub, resume, swap)
 
 

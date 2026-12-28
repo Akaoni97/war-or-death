@@ -22,7 +22,7 @@ func _run() -> void:
 	Mappa.imposta_scelta("favela")
 	# l'armadio
 	var a := Armadio.apri(); a.armi = {"mulo": 1, "tasso": 1}; a.roba = {Carte.Id.KIT: 2}; a.salva()
-	var p := PreparazioneEstrazione.new(); root.add_child(p); await process_frame; p.apri(Armadio.apri()); await process_frame
+	var p := PreparazioneEstrazione.new(); root.add_child(p); await process_frame; p.apri(Armadio.apri()); p._storia(0); await process_frame
 	var cose := func() -> Array: return p.cose.map(func(b: Button) -> Variant: return b.get_meta("cosa"))
 	ok("il Comando mostra armi e roba, e ha la storia di stavolta", cose.call().size() == 3 and p.storia in Estrazione.STORIE)
 	for b in p.cose: if b.get_meta("cosa") is String and b.get_meta("cosa") == "mulo": b.pressed.emit(); break

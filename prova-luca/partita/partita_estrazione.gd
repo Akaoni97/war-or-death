@@ -46,6 +46,7 @@ func start(_vs_cpu: bool) -> void:
 	for p in pieces: p.queue_free()
 	pieces.clear(); scudi.clear(); _uscito.clear(); _indietro.clear()
 	armadio = prossima.get("armadio"); _portato = prossima.get("equip", []); var storia: String = prossima.get("storia", _storie().pick_random().id); prossima = {}
+	if Estrazione.dove(storia) != _luogo(): storia = _storie().pick_random().id
 	battle = BattagliaEstrazione.crea(tavola_pulita, map.partenze[0], randi(), storia, _portato); map.board = battle.board; cpu = CpuEstrazione.new()
 	_es().trovabili = _trovabili(); round_max = 0; cronaca = Cronaca.new(battle.units.size())
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]

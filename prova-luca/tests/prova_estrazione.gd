@@ -3,6 +3,7 @@ extends SceneTree
 ## Le regole dell'Estrazione: mappa, bottino, chiave, uscite, nemici che aspettano, armadio, e partite intere giocate da sole.
 var bad := 0
 var m: MappaEstrazione
+var STORIE: Array = Estrazione.STORIE.filter(func(s: Dictionary) -> bool: return Estrazione.dove(s.id) == "uffici")   # quella in Banca ha le sue prove: prova_banca.gd
 func ok(n: String, v: bool) -> void: bad += int(not v); print("OK      " if v else "ERRORE  ", n)
 func nuova(seme := 1, storia := "codici", equip: Array = []) -> BattagliaEstrazione: return BattagliaEstrazione.crea(m.board, m.partenze[0], seme, storia, equip)
 func un(b: Battle, i: int) -> UnitaEstrazione: return b.units[i] as UnitaEstrazione
@@ -28,7 +29,7 @@ func mappa() -> void:
 	ok("la pianta e quella degli Uffici, muro per muro", m.dimensione == uffici.dimensione and m.board._walls.keys() == uffici.board._walls.keys() and m.board._crates.keys() == uffici.board._crates.keys())
 	var b := nuova(); var tutto := Cpu.distances(m.board, [m.partenze[0][0]] as Array[Vector2i]); var fuori := Cpu.distances(b.board, [m.partenze[0][0]] as Array[Vector2i])
 	ok("quattro uscite, una per lato, tutte raggiungibili senza sfondare niente", Estrazione.USCITE.size() == 4 and Estrazione.USCITE.all(func(u: Dictionary) -> bool: return u.celle.all(func(c: Vector2i) -> bool: return fuori.has(c) and (c.x in [0, 23] or c.y in [0, 15]))))
-	ok("la chiave di ogni storia sta vicino al centro e ci si arriva", Estrazione.STORIE.all(func(s: Dictionary) -> bool: return Vector2(s.cella).distance_to(Vector2(11.5, 7.5)) <= 5.0 and m.board.is_crate(s.cella) and Board.DIRS.any(func(d: Vector2i) -> bool: return fuori.has(s.cella + d))))
+	ok("la chiave di ogni storia sta vicino al centro e ci si arriva", STORIE.all(func(s: Dictionary) -> bool: return Vector2(s.cella).distance_to(Vector2(11.5, 7.5)) <= 5.0 and m.board.is_crate(s.cella) and Board.DIRS.any(func(d: Vector2i) -> bool: return fuori.has(s.cella + d))))
 	ok("le porte chiuse stanno dove c'era un passaggio", Estrazione.PORTE.all(func(p: Array) -> bool: return not m.board.has_wall(p[0], p[1]) and b.board.has_wall(p[0], p[1]) and fuori.has(p[0]) and not fuori.has(p[1])))
 	ok("la mappa di partenza non si sporca giocando", m.board._walls.size() == uffici.board._walls.size())
 	var posti := {}
@@ -88,7 +89,7 @@ func operatori() -> void:
 
 
 func uscire() -> void:
-	for s in Estrazione.STORIE:
+	for s in STORIE:
 		var b := senza_nemici(nuova(3, s.id)); var via: Vector2i = Estrazione.USCITE[0].celle[0]; metti(b, 0, via)
 		var chiusa := b.apply({type = "estrai", unit = 0}).is_empty(); var u := metti(b, 1, accanto(b, s.cella)); var ev := b.apply({type = "search", unit = 1, to = s.cella})
 		ok("%s: senza non si esce, trovata apre tutto e costa 1 azione" % s.id, chiusa and "chiave" in tipi(ev) and b.chiave and u.ap == 1 and u.mano.is_empty())
@@ -156,7 +157,7 @@ func partite() -> void:
 	for modo in ["dritto", "fruga", "porte"]:
 		var vinte := 0; var salvi := 0; var armi := 0; var rifiutate := 0; var infinite := 0
 		for s in 10:
-			var b := nuova(s, Estrazione.STORIE[s % 3].id); var bot := BotEstrazione.new(modo != "dritto", modo == "porte"); var cpu := CpuEstrazione.new(); var k := 0
+			var b := nuova(s, STORIE[s % 3].id); var bot := BotEstrazione.new(modo != "dritto", modo == "porte"); var cpu := CpuEstrazione.new(); var k := 0
 			while not b.is_over and b.round_number < 80 and k < 5000:
 				k += 1; if b.apply((bot if b.current_team == 0 else cpu).choose(b)).is_empty(): rifiutate += 1; b.apply({type = "end_turn"})
 			infinite += int(not b.is_over); vinte += int(b.winner == 0)
