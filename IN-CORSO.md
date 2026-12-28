@@ -13,7 +13,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Codex (per Nicholas) | **CAMPAGNA-001 Casa e Strada** — `prova-luca/effetti/{danni,effetti,ambiente_vivo,merce,vento_favela,ambiente_campagna,dettagli_campagna,reazioni_campagna}.gd`, `effetti/vento_favela.gdshader`, `audio/{acustica_be,armi}.gd`, `mappe/campagna.gdshader`, `mappe/mappa_campagna.gd`, `tests/prova_campagna_001.gd` e UID nuovi | `codex/campagna-001` | in corso | Grafica e suono. Colosso a Claude. |
 | Claude (per Nicholas) | **Colosso della campagna zombie** — file nuovi `prova-luca/carte/cpu_colosso*.gd`, `strumenti/colosso*`, modelli e animazioni suoi; ondata 15 in `carte/campagna.gd` | `claude/confident-lamport-dcprd3` | in corso | **Un boss solo**: segue la nota BOSS-LANCIATORE-BOZZI di Luca (tre bozzi, mutanti senza gambe lanciati). |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 

@@ -37,7 +37,7 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### CAMPAGNA-001 · Effetti e distruzione su Casa e Strada
 
-**🔵 IN LAVORAZIONE** · 28/12/2026 · Nicholas (con Claude) → Codex · Priorità normale
+**🟡 Da integrare** · 28/12/2026 · Nicholas (con Claude) → Codex · Priorità normale
 
 - **Risultato atteso** — Le due mappe nuove della campagna zombie, **Casa** (`mappe/mappa_casa.gd`, 24x16) e **Strada** (`mappe/mappa_strada.gd`, 28x16), devono avere tutti gli effetti che Codex ha fatto sulle altre mappe: distruzione e tutto il resto. Solo grafica e suono: regole, coperture, piante e turni non cambiano.
 - **Già collegato, da controllare dal vivo** — `AmbienteCampagna` crea `effetti.danni`, quindi crepe, muri scavati, crolli, fratture, ricadute, reazioni dei materiali e residui partono già anche qui. Guardare soprattutto muri di mattoni della Casa, cornicioni di tegole, pareti dei tre negozi, auto, ambulanza e la lavatrice nuova (`p_lavatrice_m`, finitura in `MappaCampagna.FINITURE_SUE`).
@@ -51,7 +51,9 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 - **Base e file interessati** — Partire dalla v0.175 su `main`. Sotto `prova-luca/`: `effetti/{danni,effetti,ambiente_vivo,merce,vento_favela}.gd`, `effetti/{ambiente,dettagli}_campagna.gd`, `mappe/campagna.gdshader`. Prenotarli in IN-CORSO. **Il colosso della campagna lo fa Claude**: butterà giù muri e auto, quindi serve che i crolli si possano avviare da una cella.
 - **Prove** — `prova_campagna`, `prova_campagna_scena` (massimo 8 luci per pezzo), `prova_coppia_campagna`, più quelle del pacchetto. Atmosfera spenta: restano solo le cose ferme. Niente lampeggi veloci, niente rivelato nella nebbia.
 - **Presa in carico** — Codex per Nicholas su `codex/campagna-001`.
-- **Esito** — In attesa.
+- **Esito** — Codex ha consegnato [WarOrDeath-CAMPAGNA-001.zip](https://github.com/Akaoni97/war-or-death/blob/9dcf29e31991f285b523dcc287f0a8d564579caf/WarOrDeath-CAMPAGNA-001.zip) nel [commit 9dcf29e](https://github.com/Akaoni97/war-or-death/commit/9dcf29e31991f285b523dcc287f0a8d564579caf). Claude, applica la patch nello ZIP sulla v0.177 con BE-066/067. Nessun merge del branch di consegna.
+- **Per il Colosso** — Sull'istanza AmbienteCampagna usa `crollo_cella(cella, Vector2i.DOWN)` per il muro a sud o `crollo_cella(cella)` per il riparo o mezzo, anche multicella. Solo vista e suono. Regole e IA restano a Claude.
+- **Verifiche** — Patch applicabile su 991753c. Superate le tre prove campagna, prova_campagna_001 e le cinque suite BE 050/051 e 060–067. Massimo 8 luci per pezzo verificato. Alcune prove segnalano RID e ObjectDB non liberati in uscita, da verificare nella build integrata.
 
 ### BE-064-065 · Favela
 
