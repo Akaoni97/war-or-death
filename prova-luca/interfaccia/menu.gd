@@ -43,6 +43,7 @@ var schermata_amici := SchermataAmici.new()
 var targa := TargaAmici.new()         ## in alto a destra: gli amici in linea, o la stanza che mi aspetta
 var progressi := SchermataProgressi.new()
 var livello := TargaLivello.new()     ## accanto agli amici: livello e XP
+var intro: IntroAvvio = null          ## intro di avvio saltabile prima del menu
 var _online_crea := true
 var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
 
@@ -203,6 +204,10 @@ func _build_ui() -> void:
 	for f: Control in [stanza, schermata_amici]: f.visibility_changed.connect(func() -> void: livello.visible = not stanza.visible and not schermata_amici.visible)
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
+	if IntroAvvio.da_mostrare():
+		intro = IntroAvvio.new()
+		ui.add_child(intro)
+		intro.finita.connect(func() -> void: intro = null; first_btn.grab_focus())
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -210,7 +215,7 @@ func _process(_dt: float) -> void:
 	radio.buio = vivo.scene.oscuro
 	# Sotto queste schermate piene (quasi tutte opache) il diorama non si vede
 	# piu: si spegne, cosi non si disegna due volte lo stesso Magazzino.
-	var coperto := false
+	var coperto := intro != null and intro.opaca()
 	for s: Control in [giocatori, nomi, notte, selezione, avversario, squadra, spedizione, impostazioni]:
 		if s.visible: coperto = true; break
 	vivo.coperto = coperto
