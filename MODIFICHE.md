@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 15:43 - Due canzoni Zombie nuove e licenze canzoni (v0.173)
+- **Chi**: canzoni di Nicholas (create con Gemini Pro a pagamento, sua dichiarazione del 28/12/2026), integrazione di Kael. Non Luca, non Claude
+- **Cosa e cambiato**: "The Unending Hall" e "Where the Iron Breathes" entrano nella rotazione di Sopravvivenza Zombie e Difendi o Muori: ora le canzoni cupe girano in quattro con fade incrociato a fine brano, volume basso invariato. Menu e mappe invariati. Nuovo `docs/LICENZE-AUDIO.md` con provenienza e uso di tutte e nove le canzoni in gioco; `docs/CREDITI-AUDIO.md` non toccato (prenotato da Claude per le voci)
+- **File/aree**: `prova-luca/audio/musica.gd`, nuovi `prova-luca/audio/{The_Unending_Hall,Where_the_Iron_Breathes}.mp3` e import, `prova-luca/tests/prova_canzoni_zombie.gd`, nuovo `docs/LICENZE-AUDIO.md`
+- **Test**: Godot 4.8 locale, `prova_canzoni_zombie` OK (rotazione completa 1-2-3-4 e ritorno alla prima, mp3 presenti, niente loop), `prova_canzoni_mappe` OK, `prova_audio` OK
+- **Da provare**: ascolto Nicholas/Luca in Zombie e Difendi: ordine, fade e volume delle due nuove (MANUAL TEST REQUIRED)
+
 ### 2026-12-28 16:00 - Supermercato e Favela di Codex (v0.172)
 - **Chi**: Nicholas + Codex (effetti), integrazione di Claude
 - **Cosa e cambiato**: BE-062+063 (bottiglie che si frantumano, liquidi, perdite dai banchi frigo, spinta sui carrelli) e BE-064+065 (vento su bandierine, panni e cavi, tettoie che perdono le lamiere, polvere ocra). Solo effetti locali, legati ad Atmosfera.
