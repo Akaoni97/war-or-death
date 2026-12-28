@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.178 - 28/12/2026 - Il Colosso
+- **L'ultima ondata della campagna ha il suo boss**, da un'idea di Luca: alto quattro metri, tre caselle per tre, sfonda muri, porte e scaffali.
+- **Gli crescono addosso tre mutanti senza gambe.** Un turno sono bozzi, il turno dopo sono pronti, poi ve li tira.
+- **Scoppiate i bozzi** e quel lancio non parte. Oppure sparate a lui: scegliete voi.
+- **Casa e Strada si rompono e si muovono** come le altre mappe (lavoro di Codex).
+
 ## v0.177 - 28/12/2026 - Muri e pavimenti consumati
 - **Dieci mappe con materiali più veri** (lavoro di Codex): grana, pori, patina, umido in basso sui muri e fughe rovinate tra le piastrelle.
 - **Mattoni in rilievo** nella Favela e nel Magazzino.

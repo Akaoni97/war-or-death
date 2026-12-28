@@ -81,7 +81,8 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.175 MA MANCA: il colosso e la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **BOSS-LANCIATORE-BOZZI** — 🟠 **ESEGUITO nella v0.178 MA MANCA: la prova di Luca e Nicholas sulla difficoltà** — 28/12/2026 - per Claude e Nico - da Luca con Morpheus
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.178 (colosso) MA MANCA: la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
@@ -183,6 +184,43 @@ _Nessuna scheda chiusa._
 
 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude. Nicholas vuole sulle due mappe nuove della campagna zombie tutti gli effetti fatti sulle altre: distruzione, ambienti vivi, merce, vento, materiali. Cosa c'è già e cosa manca sta nella scheda **CAMPAGNA-001** di [RICHIESTE.md](RICHIESTE.md).
 
+### 28/12/2026 - per Claude e Nico - da Luca con Morpheus - BOSS-LANCIATORE-BOZZI
+
+#### AVVISO PER CLAUDE E NICO — BOSS-LANCIATORE-BOZZI
+
+🟠 **ESEGUITO nella v0.178 MA MANCA: la vostra prova sulla difficoltà** (Claude di Nicholas, 28/12/2026). _Questa nota era sparita dalla bacheca per sbaglio in un caricamento: rimessa parola per parola._
+
+- **Fatto come scritto da Luca**: tre mutanti addosso (uno davanti, due dietro), bozzo al primo turno, mutante pronto al secondo, lancio ogni due turni. Bozzo 1 di vita, mutante 2: scoppiato, quel lancio non parte. Uno a caso resta attaccato. Due prese diverse, da dietro e da davanti. Un turno prima del lancio il mutante si vede già formato e un avviso lo dice.
+- **Dalla specifica della campagna**: ondata 15, tre caselle per tre, 16 di vita, una casella a turno, sfonda porte, muri, scaffali e mezzi.
+- **Scelte di Claude da confermare**: il mutante lanciato atterra stordito e non fa danno all'arrivo; al massimo quattro per terra insieme; se il Colosso muore, muoiono anche quelli che ha addosso.
+- **Da guardare giocando**: in 20 partite simulate la squadra ha sempre vinto, con 0-3 caduti e 2-8 lanci. Potrebbe essere facile: i 16 di vita non li ho alzati, decidono Luca e Nicholas.
+
+Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e provare in playtest, non definitiva.
+
+**Prima cosa, da Luca:** ha visto i boss fatti da Nico e li trova un lavoro bellissimo, stupendo, non se l'aspettava. Grafica e animazioni restano di Nico, come da regola.
+
+**Il boss.** Sul boss alto e grosso che lancia zombie servono zombie dedicati, mutanti **senza gambe**: al posto delle gambe hanno una mutazione o uno sbudellamento. Non sono zombie normali presi e tirati: crescono attaccati al boss e vengono lanciati mozzati così come sono.
+
+**I numeri di Luca (questi sono suoi, non proposte):**
+- **3 zombie mutanti sempre attaccati al boss**, che crescono nell'arco di **2 turni**; il boss **ogni 2 turni** lancia questi zombie mozzati.
+- **Turno 1:** c'è un **bozzo** di quello che dovrebbe diventare lo zombie.
+- **Turno 2:** nasce proprio lo zombie, pronto per essere lanciato.
+- **I bozzi si possono sparare:** hanno **1 o 2 punti vita**; scoppiandoli si impedisce quel lancio, poi si può picchiare il boss gigante. Scelta tattica: spendere colpi sui bozzi o sul boss.
+- **Due animazioni di presa/lancio** (di Nico): il mostro si leva uno zombie da dietro e l'altro da davanti, oppure tutti e due da dietro.
+
+**Regole testabili da prototipare:**
+- Ciclo di 2 turni per slot: **bozzo → mutante maturo → lancio**, poi lo slot ricomincia dal bozzo.
+- **3 slot attaccati al boss**, distribuiti davanti/dietro in modo che le due animazioni di presa (davanti e dietro) abbiano senso.
+- Il bozzo è un bersaglio separato dalla vita del boss, con **1-2 HP** suoi. Se viene distrutto, da quello slot in quel ciclo non nasce nessun mutante e niente lancio; ricresce dal ciclo dopo.
+- Il mutante lanciato, senza gambe, **si muove/striscia a terra**: non cammina come uno zombie normale.
+- **Alternanza random (punto da provare in playtest):** uno zombie rimane sempre a terra/attaccato mentre gli altri vengono lanciati, e quale resta si alterna in modo casuale, così i tre slot non sono tutti sincronizzati e il boss non svuota tutto in un colpo solo.
+
+**Proposte di bilanciamento di Morpheus (non di Luca, da verificare in playtest):**
+- Contare quanti lanci per ciclo escono davvero, per non rendere il boss una fabbrica infinita di zombie che sommerge l'economia azioni della squadra.
+- Il lancio deve essere **telegrafato un turno prima**: il bozzo maturo si vede, così i giocatori possono decidere se sparare ai bozzi o al boss prima che parta.
+
+**Coordinamento:** in `IN-CORSO.md` Claude (per Nicholas) ha riservato il colosso della campagna zombie in attesa dell'idea di Luca: questa nota va **assorbita prima di chiudere** quel lavoro, senza duplicare un secondo boss lanciatore in parallelo. Chi la prende in carico aggiorna stato qui e nell'indice (IN LAVORAZIONE, poi ESEGUITO / ESEGUITO MA MANCA: ...).
+
 ### 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 
 #### AVVISO PER CLAUDE — CAMPAGNA-ZOMBIE-3-MAPPE
@@ -210,7 +248,7 @@ Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non d
 - Zombie lanciati limitati per turno, per non sommergere l'economia azioni.
 - Ondate 1-2 della prima mappa morbide: la squadra parte senza potenziamenti.
 
-**ESEGUITO MA MANCA: il colosso (prima le proposte in immagini a Nicholas) e la campagna in due online.** (Claude di Nicholas, 28/12/2026, v0.175). Ci sono struttura a blocchi, Casa, Strada, mercato e quindici ondate. Numeri e prezzi in `carte/campagna.gd`. **Da decidere voi due**: chi cade torna al mercato a meta vita, senza roba ma coi potenziamenti (proposta di Claude); e la difficolta, provandola.
+🟠 **ESEGUITO MA MANCA: la campagna in due online.** (Claude di Nicholas, 28/12/2026, v0.175; il Colosso nella v0.178, vedi BOSS-LANCIATORE-BOZZI). Ci sono struttura a blocchi, Casa, Strada, mercato e quindici ondate. Numeri e prezzi in `carte/campagna.gd`. **Da decidere voi due**: chi cade torna al mercato a meta vita, senza roba ma coi potenziamenti (proposta di Claude); e la difficolta, provandola.
 
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Materiali
 🟢 **ESEGUITO** nella v0.177, con una voce nelle Impostazioni per spegnerli. Resta da provare la fluidita su un PC con grafica integrata · [BE-066-067 in RICHIESTE.md](RICHIESTE.md). Prenota i file prima di integrare.

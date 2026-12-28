@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 ORA - Il Colosso, boss finale della campagna (v0.178)
+- **Chi**: idea e numeri di Luca (nota BOSS-LANCIATORE-BOZZI), Claude per Nicholas (regole, modelli, movimenti, suoni, schermata), Codex per Nicholas (effetti di Casa e Strada, CAMPAGNA-001).
+- **Cosa e cambiato**: all'ondata 15 entra il Colosso: 16 di vita, nove caselle, una casella a turno. Butta giu porte, muri, scaffali, armadietti e mezzi. Ha sempre addosso tre mutanti senza gambe: bozzo (1 di vita), poi mutante (2 di vita), poi lancio, ogni due turni; uno a caso resta attaccato. Un bozzo scoppiato salta il suo lancio. Due prese diverse, da dietro e da davanti. Chi gli sta accanto prende lo schianto e viene spinto via. All'arrivo la vista si avvicina, e la sua caduta si vede sempre.
+- **Anche**: Casa e Strada hanno distruzione, vento, merce e ambienti vivi come le altre mappe. Rimessa in bacheca la nota di Luca sul boss, sparita per sbaglio in un caricamento.
+- **File/aree**: nuovi `carte/{colosso,battaglia_colosso,cpu_colosso}.gd`, `operatori/{pedina_colosso,pedina_mozzato}.gd`, `partita/partita_colosso.gd`, `strumenti/colosso.py`, quattro modelli, dieci suoni, tre stemmi. Agganci in `carte/{zombie,unita_zombie,tavola_carte,battaglia_campagna,campagna}.gd`, `partita/partita_campagna.gd`, `effetti/smembra.gd`, `interfaccia/{avviso_morti,icone_morti,lingua_en_altre}.gd`, piu i file di CAMPAGNA-001.
+- **Test**: PROVE
+- **Da provare**: se lo scontro e difficile al punto giusto (in 20 partite simulate la squadra ha sempre vinto, 0-3 caduti, 2-8 lanci: potrebbe essere facile); i suoni a orecchio; la fluidita su un PC con grafica integrata. NOT VERIFIED.
+- **Note**: scelte di Claude da confermare: chi viene lanciato atterra stordito e non fa danno all'arrivo, al massimo quattro a terra insieme, e muore con lui chi ha addosso. La campagna online manca ancora.
+
 ### 2026-12-28 20:13 - Muri e pavimenti consumati, di Codex (v0.177)
 - **Chi**: Codex per Nicholas (materiali), Claude per Nicholas (integrazione).
 - **Cosa e cambiato**: BE-066 e BE-067. Grana, pori, patina, umido e fughe rovinate su muri e suoli di dieci mappe; mattoni in rilievo in Favela e Magazzino. Aggiunta da Claude la voce **Muri e pavimenti consumati** nelle Impostazioni: spenta, lo shader salta tutto il lavoro in piu.
