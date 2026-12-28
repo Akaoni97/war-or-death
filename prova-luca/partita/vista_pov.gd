@@ -46,6 +46,7 @@ func _partita_qui() -> bool:
 func _si_puo() -> bool:
 	if not _partita_qui() or _p.battle == null or _p.cover.visible or not _r.cam.is_inside_tree() or not _r.cam.current: return false
 	if "decisivo" in _p and _p.decisivo.attivo or "apertura" in _p and _p.apertura.attiva: return false
+	for k in ["storia", "mercato"]: if k in _p and _p.get(k) is Control and _p.get(k).is_visible_in_tree(): return false   # le pagine dei pacchetti zombie
 	return not (_r._regia.attiva or _p.has_method("_mirando") and _p._mirando())
 
 

@@ -69,7 +69,9 @@ func _atmosfera() -> void:
 func _menu() -> void:
 	var m: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(m); for i in 4: await process_frame
 	m._show_zombie(); m._chiedi_quanti("zombie", m._titolo_modo()); m.giocatori.visible = false; m._quanti("solo")
-	ok("dopo in quanti si e, si sceglie dove passare la notte", m.notte.visible and m.notte.carte.size() == 3)
+	ok("dopo in quanti si e, si sceglie il pacchetto e non la mappa", m.notte.visible and m.notte.carte.map(func(c: Control) -> bool: return c.visible) == [false, false, true])
+	var primo: Mappa = m.notte._crea("via_di_casa"); ok("il pacchetto parte dal supermercato", primo is MappaSupermercatoZombie); primo.free()
+	m.notte.visible = false; m._quanti("crea"); ok("online si sceglie ancora la notte", m.notte.visible and m.notte.carte.map(func(c: Control) -> bool: return c.visible) == [true, true, false])
 	m.notte.mostra(1); for i in 30: await process_frame
 	ok("la mappa si vede in 3D, con la sua pianta", m.notte._pronte.has("presidio") and m.notte._pronte.presidio.get_meta("mappa") is MappaPresidio and m.notte._numeri[0].text == "28×20")
 	ok("ogni mappa ha la sua foto", CampiZombie.TUTTE.all(func(d: Dictionary) -> bool: return m.notte._foto(d.id) != null))

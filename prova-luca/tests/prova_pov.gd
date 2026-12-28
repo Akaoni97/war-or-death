@@ -22,6 +22,8 @@ func _una(n: String) -> void:
 	root.get_node("Musica").pending = 1; var g: Node = load("res://partita/%s.tscn" % n).instantiate(); root.add_child(g); current_scene = g
 	if not await aspetta(func() -> bool: return g.battle != null and not g.cover.visible and not g.busy): ok(n + ": la partita comincia", false); g.queue_free(); return
 	for i in 10: await process_frame
+	if "storia" in g and g.storia.is_visible_in_tree():
+		g._select(g.battle.living(g.viewer)[0].id); ok(n + ": sotto alla storia la POV non parte", not g.rig.pov.entra()); tasto(KEY_SPACE); for i in 3: await process_frame
 	var r: CameraTavolo = g.rig; var v := r.pov; g._select(g.battle.living(g.viewer)[0].id); await process_frame
 	var prima := [r.goal, r.dist, r.yaw, r.pitch, r.cam.fov, r.cam.near, g.ui.visible, g.select_ring.layers, Input.mouse_mode]; var strati := []; for p in g.pieces: strati.append(_strati(p))
 	var stato: Array = g.battle.units.map(func(u: Unit) -> Array: return [u.cell, u.hp, u.ap]); var nascosti: Array = g.pieces.map(func(p: Node3D) -> bool: return p.visible); var versi: Array = g.pieces.map(func(p: Node3D) -> Variant: return p.verso)

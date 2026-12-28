@@ -335,8 +335,10 @@ func _show_deathmatch() -> void:
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
 	_ritorno_gioca = true
-	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato o Presidio  ·  dieci orde, una via di fuga")
-	_body_text("Scegliete dove passare la notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
+	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Pacchetti di tre mappe  ·  quindici ondate, una storia, un boss in fondo")
+	_body_text("Tre mappe in fila, cinque ondate l'una. Pulita l'ultima si apre un'uscita: chi esce si porta dietro tutto, chi cade perde la roba. Se non esce nessuno si ricomincia dalla prima mappa.")
+	_body_text("In mezzo c'è il mercato: ognuno spende i soldi dei morti che ha ammazzato lui. Le carte forti sono tre a mercato, per chi ha ucciso di più. Gli altri si comprano scudo, vita e medicine.")
+	_body_text("In due online, per ora, si gioca una notte sola da dieci orde.")
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
 	_button("Scegli la squadra", panel_body, func() -> void: _chiedi_quanti("zombie", _titolo_modo()))
 
@@ -463,6 +465,8 @@ func _show_help() -> void:
 	_body_text("ARMA SPECIALE: arriva al round %d, una sola, al centro e alla pari. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("SOCCORRITORE: cura chi gli sta accanto, +%d vita con 1 azione, una volta per turno, e ferma il sangue. Rialza chi è a terra come il Medico. Niente dardi e niente aura." % Soccorso.MANI)
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
+	_body_text("Tre mappe in fila, cinque ondate l'una. Pulita l'ultima si apre un'uscita: chi esce si porta dietro tutto, chi cade perde la roba. Se non esce nessuno si ricomincia dalla prima mappa.")
+	_body_text("In mezzo c'è il mercato: ognuno spende i soldi dei morti che ha ammazzato lui. Le carte forti sono tre a mercato, per chi ha ucciso di più. Gli altri si comprano scudo, vita e medicine.")
 	_body_text("SOPRAVVIVENZA ZOMBIE: %d orde, un round di pausa tra una e l'altra. Si parte con la pistola: armi, giubbotti e gadget (H e J) si trovano frugando (C), e tante cose si passano al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Respinta l'ultima orda si scappa." % [Ondate.QUANTE, Zombie.RIALZA])
 	_body_text("I MORTI ADDOSSO: chi arriva di corsa spesso ti manca, chi ti è già accanto quasi mai. Un graffio fa solo male; un MORSO infetta, ed è più facile più resti lì. Con PRESA 2 o 3 sei AFFERRATO: 2 caselle in meno e niente corsa, finché non lo abbatti o ti liberi (C, 1 azione).")
 	_body_text("INCURSIONE: quattro contro quattro, due stanze e una porta chiusa in mezzo, al meglio di tre manche. Davanti alla porta si apre PIANO (Z, %d azione): chi non la guarda non lo sa. A CALCI (X, %d azione): la sentono tutti, e chi ci sta attaccato dietro ha un'azione in meno. Con una GRANATA: salta, %d danni anche a chi sta dietro. Ognuno ha una granata e un fumogeno. Dopo %d round la manche va a chi ha piu vita." % [Incursione.COSTO, Incursione.COSTO, Incursione.SCOPPIO, Incursione.ROUND])
@@ -595,7 +599,7 @@ func _quanti(come: String) -> void:
 func _apri_notte() -> void: notte.online = _coppia == "online"; notte.apri(_titolo_modo())
 
 
-## La campagna ripresa ha gia la sua squadra.
+## Il viaggio ripreso ha gia la sua squadra.
 func _notte_scelta(id: String) -> void:
 	Campagna.corrente = Campagna.lasciato() if id == "ripresa" else {}
 	if id == "ripresa": _parti()
@@ -608,7 +612,7 @@ func _torna_da_squadra() -> void:
 
 
 func _torna_ai_giocatori() -> void: giocatori.apri(_titolo_modo())
-func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  dieci orde", "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro", "estrazione": "ESTRAZIONE  ·  Uffici di notte o Banca"}.get(_modo_partenza, "")
+func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  " + ("una notte, dieci orde" if _coppia == "online" else "tre mappe in fila"), "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro", "estrazione": "ESTRAZIONE  ·  Uffici di notte o Banca"}.get(_modo_partenza, "")
 func _prepara() -> void:
 	if _modo_partenza == "estrazione":
 		if _coppia == "online": _scegli_missione()

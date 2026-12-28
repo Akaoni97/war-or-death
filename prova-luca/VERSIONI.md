@@ -7,6 +7,12 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 - Il mouse gira la testa, il tasto destro mira. Coi fucili di precisione si guarda dentro al cannocchiale.
 - TAB passa a un altro, F5 o ESC tornano al tavolo. Si guarda soltanto: non costa niente e chi è nascosto resta nascosto.
 
+## v0.181 - 28/12/2026 - La via di casa
+- **La Sopravvivenza zombie adesso va a pacchetti di tre mappe**, con una storia. Il primo: Supermercato, Presidio, Casa di campagna. Cinque ondate l'una, in fondo il Colosso.
+- **Ognuno ha i soldi suoi**: il morto paga chi lo ammazza, l'ondata pulita paga tutti.
+- **Al mercato tre carte forti in tutto**, una a testa, per chi ha ucciso di più: mira, un'azione in più, danno, silenziatore. Gli altri comprano giubbotto, vita e medicine.
+- In due online si gioca ancora una notte sola.
+
 ## v0.180 - 28/12/2026 - Un solo medico per squadra
 - **Soccorritore, Medico tattico e Medico non stanno più insieme**: in squadra ne entra uno solo. Vale anche per il computer.
 - **Cliccando un altro medico si scambiano di posto**: sulla sua carta c'è scritto SCAMBIA.
