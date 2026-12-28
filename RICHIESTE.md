@@ -29,13 +29,13 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### BE-060-061 · Ambienti vivi
 
-**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+**🔵 In lavorazione** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
 
 - **Obiettivo** — Aspiratori ed etichette nel Magazzino, documenti negli Uffici e banconote in Banca. La carta si solleva allo scoppio e ricade spostata. Le ventole danneggiate si arrestano. Solo grafica locale, collegata ad Atmosfera.
 - **Consegna** — [WarOrDeath-BE-060-061.zip](https://github.com/Akaoni97/war-or-death/blob/b2406054e76cbbbafc602232bdf8b5c8fd3608c7/WarOrDeath-BE-060-061.zip) · `codex/be060-061` · commit `b240605`. Estrai e segui LEGGIMI.md. Applica la patch dopo `git apply --check` senza unire il branch dello ZIP.
 - **Base e prenotazione** — v0.163, `fb1ae2f`. Prima di integrare prenota in IN-CORSO.md, sotto `prova-luca/`, i file `effetti/effetti.gd`, `effetti/ambiente_vivo.gd`, `effetti/ambiente_vivo.gdshader`, `tests/prova_be060_061.gd`.
 - **Prove** — Patch verificata sul file di base. Godot 4.8 headless, 53 controlli superati in scene isolate con mappe semplificate. Da ripetere sul progetto completo. Verifica visivamente occlusione, nebbia, cambio turno, riavvio e FPS, poi esegui le prove del progetto.
-- **Presa in carico** — In attesa dopo REGIA-001. Aggiorna questa scheda con branch ed esito.
+- **Presa in carico** — Claude di Nicholas, 28/12/2026, branch `claude/confident-lamport-dcprd3`. Esce dopo la v0.164.
 
 
 ### REGIA-001 · Regia Reel 01 + 02
