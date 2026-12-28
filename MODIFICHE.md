@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 09:23 - Ambienti vivi di Codex: aspiratori, documenti e banconote (v0.165)
+- **Chi:** Codex per Nicholas, integrata da Claude (BE-060 + 061)
+- **Cosa e cambiato:** nel Magazzino due aspiratori che girano ed etichette a terra, negli Uffici documenti, in Banca banconote. Lo scoppio fa volare la carta, che ricade spostata, e ferma gli aspiratori. Solo grafica, si spegne con Atmosfera.
+- **File/aree:** nuovi `effetti/ambiente_vivo.gd` e `.gdshader`, aggancio in `effetti/effetti.gd`
+- **Test:** `prova_be060_061` (54 controlli), provato nelle partite vere delle tre mappe, foto guardate, nebbia compresa
+- **Da provare:** fluidita sul PC di Nicholas
+- **Note:** aggiunto al pacchetto: il C4 che apre il muro degli aspiratori ora li stacca (prima restavano appesi sul varco)
+
 ### 2026-12-28 09:09 - Regia Reel di Codex, F6 e F7 (v0.164)
 - **Chi:** Codex per Nicholas, integrata da Claude (REGIA-001)
 - **Cosa e cambiato:** F6 apre la regia a mano (guide 9:16, orbita, movimento da A a B, HUD nascosto), F7 fa seguire alla camera chi corre, chi spara e le esplosioni che si vedono. Esc, pausa, cambio turno e colpo decisivo la chiudono. Spenta online. Non registra: serve un programma esterno.

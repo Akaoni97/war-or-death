@@ -29,13 +29,14 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### BE-060-061 · Ambienti vivi
 
-**🔵 In lavorazione** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+**🟢 Integrato** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
 
 - **Obiettivo** — Aspiratori ed etichette nel Magazzino, documenti negli Uffici e banconote in Banca. La carta si solleva allo scoppio e ricade spostata. Le ventole danneggiate si arrestano. Solo grafica locale, collegata ad Atmosfera.
 - **Consegna** — [WarOrDeath-BE-060-061.zip](https://github.com/Akaoni97/war-or-death/blob/b2406054e76cbbbafc602232bdf8b5c8fd3608c7/WarOrDeath-BE-060-061.zip) · `codex/be060-061` · commit `b240605`. Estrai e segui LEGGIMI.md. Applica la patch dopo `git apply --check` senza unire il branch dello ZIP.
 - **Base e prenotazione** — v0.163, `fb1ae2f`. Prima di integrare prenota in IN-CORSO.md, sotto `prova-luca/`, i file `effetti/effetti.gd`, `effetti/ambiente_vivo.gd`, `effetti/ambiente_vivo.gdshader`, `tests/prova_be060_061.gd`.
 - **Prove** — Patch verificata sul file di base. Godot 4.8 headless, 53 controlli superati in scene isolate con mappe semplificate. Da ripetere sul progetto completo. Verifica visivamente occlusione, nebbia, cambio turno, riavvio e FPS, poi esegui le prove del progetto.
 - **Presa in carico** — Claude di Nicholas, 28/12/2026, branch `claude/confident-lamport-dcprd3`. Esce dopo la v0.164.
+- **Esito** — Integrata nella v0.165, commit `6402d2e`. 54 controlli passati e prova nelle partite vere delle tre mappe. Corretto: il C4 sul muro degli aspiratori ora li stacca, prima restavano appesi. Da provare: FPS sul PC di Nicholas.
 
 
 ### REGIA-001 · Regia Reel 01 + 02

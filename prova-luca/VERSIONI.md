@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.165 - 28/12/2026 - Ambienti vivi
+- **Magazzino**: due aspiratori che girano sul muro ed etichette a terra. Se li prendi con uno scoppio si anneriscono e si fermano, da vicino saltano via.
+- **Uffici e Banca**: documenti e banconote che si muovono appena. Con un'esplosione volano e ricadono in un altro punto.
+- Solo grafica: niente cambia nelle regole. Si spegne togliendo Atmosfera nelle opzioni.
+
 ## v0.164 - 28/12/2026 - Operatori rifatti e regia per i video
 - **Dalla camera di gioco si distinguono**: divisa, giubbotto, arma e gambe non sono piu una macchia scura. Colori delle squadre piu pieni e un filo scuro intorno a ognuno.
 - **Da vicino hanno piu dettagli**: cuciture, cerniera, spalle trapuntate coi galloni, tablet o orologio al polso, ginocchiere, scarponi e cinghie rifatti.
