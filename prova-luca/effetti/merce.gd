@@ -22,7 +22,7 @@ func prepara(m: Mappa, d: Danni) -> void:
 		var modello: String = n.mesh.resource_path.get_file().get_basename()
 		if modello in ["p_corsiaA_m","p_corsiaB_m","p_corsiaC_m"]:
 			corsie.append({n=n,p=n.position,b=n.basis,nome=modello})
-		elif modello == "p_frigo_m":
+		elif modello == "p_frigo_m" or (m is MappaStrada and modello in ["p_distributore_m","p_lavatrice_m"]):
 			frigo.append({n=n,p=n.position})
 		elif modello == "p_carrelli_m":
 			# Solo la copia grafica si sposta, il bersaglio resta al suo posto.
@@ -131,7 +131,7 @@ func _colpito(cosa: String, p: Vector3) -> void:
 func _raggiunto(o: Dictionary, p: Vector3, raggio: float) -> bool:
 	if not o.n.visible or p.distance_to(o.p)>raggio or not danni._udibile(o.p): return false
 	# Le vetrine sono escluse dai muri di Danni. Intera o crepata ferma la spinta.
-	var m := danni.mappa as MappaSupermercato
+	var m: Variant = danni.mappa
 	var da := Vector2(p.x,p.z)
 	var a := Vector2(o.p.x,o.p.z)
 	for coppia in m.finestre:
@@ -145,7 +145,7 @@ func _raggiunto(o: Dictionary, p: Vector3, raggio: float) -> bool:
 	return urto.is_empty() or urto.nodo==o.n
 
 func _scoppio(p: Vector3) -> void:
-	if not Ambiente.attiva: return
+	if not Ambiente.attiva or (danni.mappa is MappaStrada and not danni._udibile(p)): return
 	for f in frigo:
 		if _raggiunto(f,p,2.7): _perdita(f,p,true)
 	for c in carri:
@@ -173,6 +173,9 @@ func _perdita(f: Dictionary, p: Vector3, forte: bool) -> void:
 	if lato==0.0: lato = 1.0
 	f.via = Vector3(0,0,lato)
 	f.buco = f.p+Vector3(clampf(p.x-f.p.x,-0.83,0.83),0.51,lato*0.405)
+	if danni.mappa is MappaStrada:
+		f.via = f.n.basis.z.normalized()
+		f.buco = f.p + Vector3.UP*0.41 + f.via*0.4
 	_macchia(f.buco*Vector3(1,0,1)+f.via*0.30,true)
 	_cocci(f.buco,3)
 	set_process(true)
@@ -187,6 +190,7 @@ func _macchia(p: Vector3, acqua: bool) -> void:
 	var posto := numero%MAX_MACCHIE
 	numero += 1
 	p.y = 0.011+0.0004*(numero%5)
+	if danni.mappa is MappaStrada: p.y += MappaCampagna.G
 	var z := {p=p,t=0.0,acqua=acqua,fase=fposmod(0.618*numero,1.0)}
 	if posto==pozze.size(): pozze.append(z)
 	else: pozze[posto] = z

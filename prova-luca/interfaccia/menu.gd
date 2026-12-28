@@ -335,8 +335,10 @@ func _show_deathmatch() -> void:
 ## Un solo campo e un solo nemico: dalla spiegazione si va dritti alla squadra.
 func _show_zombie() -> void:
 	_ritorno_gioca = true
-	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Supermercato o Presidio  ·  dieci orde, una via di fuga")
-	_body_text("Scegliete dove passare la notte. %d orde, una più dura dell'altra, con un round di pausa in mezzo. Respinta l'ultima si apre un'uscita: basta che ne esca uno, ma chi resta indietro è cena." % Ondate.QUANTE)
+	_open_panel("SOPRAVVIVENZA ZOMBIE", "zombie", "Pacchetti di tre mappe  ·  quindici ondate, una storia, un boss in fondo")
+	_body_text("Tre mappe in fila, cinque ondate l'una. Pulita l'ultima si apre un'uscita: chi esce si porta dietro tutto, chi cade perde la roba. Se non esce nessuno si ricomincia dalla prima mappa.")
+	_body_text("In mezzo c'è il mercato: ognuno spende i soldi dei morti che ha ammazzato lui. Le carte forti sono tre a mercato, per chi ha ucciso di più. Gli altri si comprano scudo, vita e medicine.")
+	_body_text("In due online, per ora, si gioca una notte sola da dieci orde.")
 	_body_text("Partite tutti con la pistola. Armi, giubbotti, bende e gadget si trovano frugando: casse, scrivanie, scaffali, cadaveri. Gli spari chiamano i morti, il coltello no.")
 	_button("Scegli la squadra", panel_body, func() -> void: _chiedi_quanti("zombie", _titolo_modo()))
 
@@ -371,7 +373,7 @@ func _amici_nel_menu(ui: Node, rete: Node) -> void:
 	stanza.amici_richiesti.connect(func() -> void: schermata_amici.apri())
 	stanza.gioco_da_cambiare.connect(_scegli_gioco_lobby)
 	for s: Signal in [targa.entra_da, schermata_amici.entra_da]: s.connect(_entra_da_un_amico)
-	schermata_amici.crea_richiesta.connect(func() -> void: schermata_amici.visible = false; _pulisci_schermo(); _modo_partenza = "zombie"; _coppia = "online"; _apri_stanza("coop", true))
+	schermata_amici.crea_richiesta.connect(_scegli_gioco_lobby)   # prima a che gioco: la stanza nasceva sempre Zombie
 	if Musica.in_stanza: Musica.in_stanza = false; if rete.attivo or rete.ultimo_stato != "": _torna_in_lobby.call_deferred()
 
 
@@ -383,15 +385,15 @@ func _torna_in_lobby() -> void: _pulisci_schermo(); stanza.mostra()
 func _entra_da_un_amico(codice: String) -> void: _pulisci_schermo(); stanza.entra_da(codice)
 
 
-## Dalla stanza: si sceglie un altro gioco, il giro e quello di sempre, e alla fine si torna nella stanza.
+## Dalla stanza, o da AMICI prima di aprirla: si sceglie il gioco, il giro e quello di sempre, e alla fine si torna nella stanza.
 func _scegli_gioco_lobby() -> void:
 	stanza.visible = false; _pulisci_schermo(); _ritorno_gioca = false
-	_open_panel("CHE SI GIOCA?", "coop", "La stanza resta aperta, il compagno ti aspetta lì")
+	_open_panel("CHE SI GIOCA?", "coop", "La stanza resta aperta, il compagno ti aspetta lì" if _in_lobby() else "Scegli il gioco, poi si apre la stanza")
 	for v: Array in [["Sopravvivenza zombie", "zombie"], ["Difendi o Muori", "difendi"], ["Incursione", "incursione"], ["Estrazione", "estrazione"]]:
 		_button(v[0], panel_body, func() -> void: panel.visible = false; _modo_partenza = v[1]; _coppia = "online"; _prepara())
 	_button("Cooperativa", panel_body, func() -> void: _coppia = ""; _apri_selezione("coop_online"))
 	_button("DeathMatch, uno contro l'altro", panel_body, func() -> void: _coppia = ""; _apri_selezione("deathmatch_online"))
-	_button("Lascia com'è, torna alla stanza", panel_body, _torna_in_lobby)
+	if _in_lobby(): _button("Lascia com'è, torna alla stanza", panel_body, _torna_in_lobby)
 
 
 func _apri_stanza(modo_online: String, crea: bool) -> void:
@@ -420,7 +422,7 @@ func _avvia_online() -> void:
 	var sbloccate: Array = []
 	for id in Carriera.sbloccate(): sbloccate.append(id)
 	rete.avvia_partita({
-		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
+		"modo": rete.modo, "mappa": str(rete.config.get("mappa", Mappa.scelta())), "avversario": str(rete.config.get("avversario", Avversari.scelto())),   # quello scritto nella stanza
 		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online,
 		"sbloccate": sbloccate, "trovabili": Carriera.trovabili(), "versione": Carte.VERSIONE,
 		"campo": str(rete.config.get("campo", CampiZombie.scelto())), "gioco": gioco, "storia": str(rete.config.get("storia", "")), "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
@@ -434,6 +436,7 @@ func _show_help() -> void:
 	_ritorno_gioca = false
 	_open_panel("COME SI GIOCA", "aiuto", "Regole, carte e comandi  ·  manuale da campo")
 	_body_text("Comandi la tua squadra di %d operatori, scelti dalla libreria prima della partita. L'avversario lo scegli tu: cinque squadre, dalla piu facile alla piu dura, ognuna con le sue tattiche. Ogni operatore ha 2 azioni a turno: muoversi e sparare (un solo tiro a turno)." % Battle.IN_SQUADRA)
+	_body_text("PRIMO ROUND: ogni soldato ha una sola azione, per tutte e due le squadre e in ogni modalita. Dal secondo sono due.")
 	_body_text("ARMI: sotto ogni operatore c'è la sua. Cliccala per aprire l'ARMERIA: danno, mira, gittata e passo cambiano, e ogni ruolo porta solo alcune armi. Le silenziate non si sentono da lontano. Anche il nemico arriva armato a modo suo: passaci sopra il mouse per vedere cosa ha in mano.")
 	_body_text("LIVELLI: ogni partita finita dà XP, vinta o persa, in tutte le modalità. In più: la vittoria, le uccisioni, e la prima volta che provi o vinci una modalità. Una partita lasciata a metà non conta. La targa col livello, in alto nel menu, apre partite, vittorie e uccisioni.")
 	_body_text("DA SBLOCCARE: ogni livello apre una cosa. Prima le mosse, GUARDIA, SOPPRESSIONE e REAZIONE, poi le armi: al livello %d hai tutto. Quelle di serie ci sono da subito, quelle col lucchetto le puoi già provare nell'ARMERIA, e il nemico usa solo quello che hai aperto tu." % (Carriera.SCALA.size() + 1))
@@ -453,6 +456,7 @@ func _show_help() -> void:
 	_body_text("MEDICO TATTICO: APRE IL KIT (T, %d azione), si inginocchia e resta lì. A ogni vostro turno chi gli sta attaccato riprende %d vita, non attraverso i muri. Lui non si cura, non spara e non si muove finché non si RIALZA (T, %d azione). Fa rumore; scoppi, spinte e prese lo interrompono. Se arriva di corsa comincia un turno dopo. Niente dardi, non rianima." % [Soccorso.COSTO, Soccorso.VITA, Soccorso.COSTO])
 	_body_text("CASSA SPECIALE: arriva al round %d, con una luce verde. Chi le va accanto la apre con 1 azione: ricarica tutta la squadra (colpi del Granatiere, dardi del Medico, C4 del Guastatore, telecamera, cane), dà %d colpi a ogni fucile e una carta forte. La può prendere anche il nemico. Ce n'è una alla volta: la prossima la chiama il rumore, quando la barra dell'ALLARME è piena." % [CasseDM.ROUND, CasseDM.COLPI])
 	_body_text("CARTE: ogni operatore ha la sua mano, al massimo %d. Se ne trovano altre nelle casse armi, quelle di metallo segnate in giallo, nella cassa speciale e negli zaini di chi cade. Le casse di legno non si aprono: sono riparo, e si rompono." % Carte.MANO_MASSIMA)
+	_body_text("COSTO DELLE CARTE: mira e danno non costano azioni. Granate, cure, protezioni e trappole costano 1 azione. Gratis anche scatto, bibita, canna lunga, silenziatore, adrenalina e colpo speciale.")
 	_body_text("TRAPPOLE: la claymore (%d danni) ferma chi ci passa. Il filo a strappo esplode come una granata (%d danni) attorno a tutto il filo, e prende anche i tuoi: allontanati. Quelle nemiche le scopri solo finendo il movimento li accanto: chi corre non le vede. Disinnescarle costa 1 azione, al Genio niente." % [Carte.CLAYMORE_DANNO, Carte.FILO_DANNO])
 	_body_text("AL POSTO DEL TIRO: GUARDIA (G) spara al primo nemico che gli spunta davanti nel turno avversario, al %d%% (di più o di meno secondo l'arma). SOPPRIMI (R) non fa danni ma toglie 1 azione al bersaglio; il Pesante ne prende due vicini." % Carte.GUARDIA_PERCENTO)
 	_body_text("FUOCO INCROCIATO: se due compagni sparano allo stesso nemico da lati opposti, il secondo ignora la copertura.")
@@ -463,6 +467,8 @@ func _show_help() -> void:
 	_body_text("ARMA SPECIALE: arriva al round %d, una sola, al centro e alla pari. %d colpi da %d danni; se chi la porta cade, resta a terra." % [Carte.ARMA_ROUND, Carte.ARMA_COLPI, Carte.ARMA_DANNO])
 	_body_text("SOCCORRITORE: cura chi gli sta accanto, +%d vita con 1 azione, una volta per turno, e ferma il sangue. Rialza chi è a terra come il Medico. Niente dardi e niente aura." % Soccorso.MANI)
 	_body_text("MEDICO: %d dardi curativi da lontano, e rialza chi e a terra entro %d turni." % [Carte.DARDI, Carte.A_TERRA_TURNI])
+	_body_text("I PACCHETTI ZOMBIE: tre mappe in fila, cinque ondate l'una. Pulita l'ultima si apre un'uscita: chi esce si porta dietro tutto, chi cade perde la roba. Se non esce nessuno si ricomincia dalla prima mappa.")
+	_body_text("IL MERCATO: tra una mappa e l'altra ognuno spende i soldi dei morti che ha ammazzato lui. Le carte forti sono tre a mercato, per chi ha ucciso di più. Gli altri si comprano scudo, vita e medicine.")
 	_body_text("SOPRAVVIVENZA ZOMBIE: %d orde, un round di pausa tra una e l'altra. Si parte con la pistola: armi, giubbotti e gadget (H e J) si trovano frugando (C), e tante cose si passano al compagno accanto (F). Ogni sparo chiama i morti; se il rumore si riempie arriva l'orda. Un morso sanguina finché non lo si fascia, e chi cade per un morso si rialza dopo %d turni dall'altra parte. Respinta l'ultima orda si scappa." % [Ondate.QUANTE, Zombie.RIALZA])
 	_body_text("I MORTI ADDOSSO: chi arriva di corsa spesso ti manca, chi ti è già accanto quasi mai. Un graffio fa solo male; un MORSO infetta, ed è più facile più resti lì. Con PRESA 2 o 3 sei AFFERRATO: 2 caselle in meno e niente corsa, finché non lo abbatti o ti liberi (C, 1 azione).")
 	_body_text("INCURSIONE: quattro contro quattro, due stanze e una porta chiusa in mezzo, al meglio di tre manche. Davanti alla porta si apre PIANO (Z, %d azione): chi non la guarda non lo sa. A CALCI (X, %d azione): la sentono tutti, e chi ci sta attaccato dietro ha un'azione in meno. Con una GRANATA: salta, %d danni anche a chi sta dietro. Ognuno ha una granata e un fumogeno. Dopo %d round la manche va a chi ha piu vita." % [Incursione.COSTO, Incursione.COSTO, Incursione.SCOPPIO, Incursione.ROUND])
@@ -595,7 +601,7 @@ func _quanti(come: String) -> void:
 func _apri_notte() -> void: notte.online = _coppia == "online"; notte.apri(_titolo_modo())
 
 
-## La campagna ripresa ha gia la sua squadra.
+## Il viaggio ripreso ha gia la sua squadra.
 func _notte_scelta(id: String) -> void:
 	Campagna.corrente = Campagna.lasciato() if id == "ripresa" else {}
 	if id == "ripresa": _parti()
@@ -608,7 +614,7 @@ func _torna_da_squadra() -> void:
 
 
 func _torna_ai_giocatori() -> void: giocatori.apri(_titolo_modo())
-func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  dieci orde", "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro", "estrazione": "ESTRAZIONE  ·  Uffici di notte o Banca"}.get(_modo_partenza, "")
+func _titolo_modo() -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  " + ("una notte, dieci orde" if _coppia == "online" else "tre mappe in fila"), "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro", "estrazione": "ESTRAZIONE  ·  Uffici di notte o Banca"}.get(_modo_partenza, "")
 func _prepara() -> void:
 	if _modo_partenza == "estrazione":
 		if _coppia == "online": _scegli_missione()

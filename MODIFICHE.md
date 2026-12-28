@@ -23,11 +23,65 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 00:20 - Carte di mira e danno gratis (v0.183)
+- **Chi**: scelta di Luca, Claude per Luca.
+- **Cosa e cambiato**: Mira stabile, Occhio di falco, Perforante e Colpo pesante non costano azioni. Granate, vita e protezioni costano 1 azione: ora anche Antidolorifici e Casco balistico, prima gratis. Vale in tutte le modalita, anche per il computer. Protocollo online 48.
+- **File/aree**: `carte/carte.gd`, `carte/{potenziamenti,cpu_carte}.gd`, `online/rete.gd`, manuale, `CARTE.md`.
+- **Test**: `prova_potenziamenti` (costi, e mira piu tiro con una sola azione), `prova_carte`.
+- **Da provare**: piu carte di mira e danno sullo stesso tiro (SOSPESI 72).
+
+### 2026-12-28 23:58 - Primo round corto in tutte le modalita (v0.183)
+- **Chi**: scelta di Luca, Claude per Luca.
+- **Cosa e cambiato**: nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, in ogni modalita e mappa, online e offline. Prima era solo a Supermercato e Ospedale (v0.87) e online lo diceva solo una scritta di due secondi: Luca l'ha preso per un errore. Ora una targhetta resta sotto la fila dei turni finche dura il round, e gli avvisi scendono per farle posto. Vale anche per i morti che entrano nel primo round, e chi ha un'azione in piu di dote comincia come gli altri. A Trincee chi va per secondo ha una carta in piu a testa (scelta di Luca); le altre mappe restano come prima.
+- **File/aree**: `carte/inizio.gd` (`corto`, `in_corso`), `carte/battaglia_{tattica,ondate,zombie,orda}.gd`, `partita/partita_{carriera,zombie,estrazione}.gd`, nuovo `interfaccia/hud/primo_round.gd`, `interfaccia/hud/vestito_hud.gd`, manuale in `interfaccia/menu.gd`. Protocollo online 47.
+- **Test**: `prova_primo_turno` controlla anche Incursione, Superstiti, campagna, Difendi o Muori, Estrazione e Banca. `prova_{zombie,mana,bottino}_scena` ora partono da un round pieno, perche provano altro. Batteria completa e schermate di cinque modalita. **Non provato**: una partita online fra due computer veri.
+- **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 71).
+
+### 2026-12-28 23:13 - Vista POV: dagli occhi del soldato (v0.182)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: F5 o il pulsante POV accanto alla valigetta portano negli occhi dell'operatore scelto, con la sua arma imbracciata. Mouse guarda, destro mira (cannocchiale coi fucili di precisione), TAB o rotella passano a un altro, F5 o ESC tornano al tavolo. Solo vista: nessun ordine parte da li, i nemici nascosti restano nascosti.
+- **File/aree**: nuovi `partita/vista_pov.gd`, `interfaccia/hud/pov_hud.gd`, `effetti/cielo_pov.gdshader`, `tests/prova_pov.gd`. Ganci in `partita/camera.gd`, `mappe/mappa.gd` (`senza_segni`), `operatori/contorno.gdshader` (da vicinissimo non fa macchie), `lingua_en_altre.gd`. In `prova_regia` il conto dei pezzi della camera sale a due.
+- **Test**: suite completa. Nuova `prova_pov` nelle otto scene di gioco. Foto in Magazzino, Supermercato, Favela e Avamposto, filmato nel Magazzino.
+- **Da provare**: fluidita sui PC veri, una partita online vera.
+- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Dalla vista POV si guarda soltanto, niente tiro: deciso da Nicholas il 28/12. Insieme esce una correzione alla v0.181: in COME SI GIOCA i due paragrafi sui pacchetti zombie erano senza titolo e `prova_schermate` fermava la build. Righe prese dal ramo del primo round corto di Claude per Luca.
+
+### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.181)
+- **Chi**: richiesta e regole di Luca, Claude per Luca. Prende il posto della campagna Casa, Strada, Supermercato (v0.175).
+- **Cosa e cambiato**: la modalita zombie da soli e in due sullo stesso PC e fatta di pacchetti di tre mappe col mercato in mezzo. Il primo e LA VIA DI CASA: Supermercato, Presidio, Casa di campagna (la mappa Casa, col nome nuovo), quindici ondate e il Colosso. Prima di ogni mappa una pagina di storia. I soldi sono a testa: 3 a morto e 9 a boss a chi da l'ultimo colpo, 3 a ondata a tutti quelli in piedi. Al mercato tre carte forti in tutto, una a testa, solo per chi ha ucciso almeno quanto il terzo; giubbotto, vita, passo e medicine per tutti. Nuovi in vendita: silenziatore e giubbotto. Tolto il rincaro sul secondo acquisto.
+- **File/aree**: `carte/{campagna,battaglia_campagna}.gd`, `partita/partita_campagna.gd`, `interfaccia/{mercato,selezione_notte,menu,storia_pacchetto,lingua,lingua_en_pacchetti}.gd`, `mappe/campi_zombie.gd`. Un pacchetto nuovo e una voce in `Campagna.BLOCCHI`. La Strada resta nel codice, pronta per un altro pacchetto.
+- **Test**: suite completa, prove della campagna, del menu e del Presidio aggiornate. `strumenti/viaggi_finti.gd` gioca pacchetti interi, computer contro computer: 15 su 15 finiti.
+- **Da provare**: la difficolta. Il computer finisce il pacchetto anche senza comprare niente (5 su 5).
+- **Note/rischi**: online restano le notti singole su Supermercato e Presidio. Un viaggio salvato prima di questa versione non si riprende: aveva altre mappe.
+
+### 2026-12-28 22:09 - Un solo medico per squadra (v0.180)
+- **Chi**: idea di Luca, Claude per Luca.
+- **Cosa e cambiato**: Soccorritore, Medico tattico e Medico sono i tre livelli dello stesso ramo, e in squadra ne entra uno solo, anche in quella del computer. Cliccare un altro medico lo scambia con quello che c'e. Una squadra salvata con piu medici tiene il primo, gli altri posti li riempie la squadra di serie. Cure confermate da Luca: aura +1, dardi +2, a mano +2 una volta per turno.
+- **File/aree**: `operatori/libreria.gd` (`RAMI`: per estendere il blocco a un altro ramo si aggiunge una riga), `interfaccia/{selezione_squadra,lingua_en}.gd`, `prova_squadra`.
+- **Test**: suite completa sul lavoro (189 prove), prove collegate dopo l'unione con la v0.179, schermate in italiano e in inglese guardate. Partita online vera: NOT VERIFIED.
+- **Note**: `VERSIONI.md`, `VERSIONE` e `MODIFICHE.md` erano prenotati per l'intro militare. Usati con l'ok di Luca, aggiungendo solo questa voce e il numero. La prenotazione dell'intro resta: prende il primo numero libero.
+
+### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
+- **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
+- **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.
+- **File/aree**: `online/{stanza,schermata_amici}.gd`, `interfaccia/{menu,lingua_en_altre}.gd`, `audio/musica.gd` (`torna_stanza`). `online/rete.gd` non e toccato e il protocollo resta uguale.
+- **Test**: suite completa. Nuova `prova_stanze`: sette giochi dal menu vero, per ognuno stanza dal menu, da AMICI, gioco cambiato e rimesso, compagno che entra, scena che si apre. In `prova_amici` il cambio di gioco mentre l'altro guarda il riepilogo.
+- **Da provare**: tra due case vere, su due PC. NOT VERIFIED.
+- **Note**: passata prima dei medici con l'ok di Nicholas, perche bloccava il gioco online.
+
+### 2026-12-28 21:37 - Il Colosso, boss finale della campagna (v0.178)
+- **Chi**: idea e numeri di Luca (nota BOSS-LANCIATORE-BOZZI), Claude per Nicholas (regole, modelli, movimenti, suoni, schermata), Codex per Nicholas (effetti di Casa e Strada, vetri e mezzi).
+- **Cosa e cambiato**: all'ondata 15 entra il Colosso: 16 di vita, nove caselle, una casella a turno. Butta giu porte, muri, scaffali, armadietti e mezzi. Ha sempre addosso tre mutanti senza gambe: bozzo (1 di vita), poi mutante (2 di vita), poi lancio, ogni due turni; uno a caso resta attaccato. Un bozzo scoppiato salta il suo lancio. Due prese diverse, da dietro e da davanti. Chi gli sta accanto prende lo schianto e viene spinto via. All'arrivo la vista si avvicina, e la sua caduta si vede sempre.
+- **Anche**: Casa e Strada hanno distruzione, vento, merce e ambienti vivi come le altre mappe. Vetri con frammenti e crepe, otto mezzi che perdono pezzi (BE-068/069, sempre di Codex). Rimessa in bacheca la nota di Luca sul boss, sparita per sbaglio in un caricamento.
+- **File/aree**: nuovi `carte/{colosso,battaglia_colosso,cpu_colosso}.gd`, `operatori/{pedina_colosso,pedina_mozzato}.gd`, `partita/partita_colosso.gd`, `strumenti/colosso.py`, quattro modelli, dieci suoni, tre stemmi. Agganci in `carte/{zombie,unita_zombie,tavola_carte,battaglia_campagna,campagna}.gd`, `partita/partita_campagna.gd`, `effetti/smembra.gd`, `interfaccia/{avviso_morti,icone_morti,lingua_en_altre}.gd`, piu i file di CAMPAGNA-001 e BE-068/069.
+- **Test**: suite completa finita prima di caricare, 194 prove, nessun errore del gioco. Colosso guardato dall'arrivo alla caduta in un filmato a 30 fotogrammi, vetri e furgone in foto. Nuove `prova_colosso`, `prova_colosso_scena`; di Codex `prova_campagna_001`, `prova_be068_069`.
+- **Da provare**: se lo scontro e difficile al punto giusto (in 20 partite simulate la squadra ha sempre vinto, 0-3 caduti, 2-8 lanci: potrebbe essere facile); i suoni a orecchio; la fluidita su un PC con grafica integrata. NOT VERIFIED.
+- **Note**: scelte di Claude da confermare: chi viene lanciato atterra stordito e non fa danno all'arrivo, al massimo quattro a terra insieme, e muore con lui chi ha addosso. La campagna online manca ancora.
+
 ### 2026-12-28 20:13 - Muri e pavimenti consumati, di Codex (v0.177)
 - **Chi**: Codex per Nicholas (materiali), Claude per Nicholas (integrazione).
 - **Cosa e cambiato**: BE-066 e BE-067. Grana, pori, patina, umido e fughe rovinate su muri e suoli di dieci mappe; mattoni in rilievo in Favela e Magazzino. Aggiunta da Claude la voce **Muri e pavimenti consumati** nelle Impostazioni: spenta, lo shader salta tutto il lavoro in piu.
 - **File/aree**: `mappe/minerali.*`, dieci shader, `mappe/mappa.gd` (`Mappa.grana`), `interfaccia/impostazioni.gd`, `lingua_en_altre.gd`, `tests/prova_be066_067.gd`, `tests/prova_impostazioni.gd`.
-- **Test**: tutte le prove, comprese quelle online. Foto prima/dopo di Supermercato, Favela e Magazzino dalla camera di gioco. Peso misurato col disegno fatto dal processore: tra -4% e +4%, dentro l'errore.
+- **Test**: CORREZIONE del 28/12: qui c'era scritto "tutte le prove", ma il caricamento e partito prima che finissero. `prova_impostazioni` era rossa (errore nella prova, non nel gioco: guardava una mappa gia chiusa) e la build non e uscita. Corretta; nella build tutte le altre erano passate. Foto prima/dopo di Supermercato, Favela e Magazzino dalla camera di gioco. Peso misurato col disegno fatto dal processore: tra -4% e +4%, dentro l'errore.
 - **Da provare**: la fluidita su un PC con grafica integrata, soprattutto Supermercato e Favela. Le misure di Codex sulla sua Radeon davano da 1 a 6 ms in piu a fotogramma, ma ballerine. NOT VERIFIED.
 - **Note**: Casa e Strada restano in CAMPAGNA-001, di Codex.
 
@@ -55,7 +109,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: confronto automatico con l'AVVISI su main prima del caricamento: nessuna nota rimossa, stati nuovi riportati
 - **Da provare**: Nicholas e Luca dicono una volta alle rispettive IA di adottarla; primo lavoro vero con scheda NL-001
 - **Note/rischi**: nessuno sul gioco; le IA che non leggono AGENTS/CLAUDE vanno avvisate una volta dai referenti
-
 
 ### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.174)
 - **Chi**: Nicholas (idea) e Luca (si) + Claude

@@ -10,9 +10,10 @@ var limiti := Vector2(24, 18)   # dimensione della mappa, la imposta la partita
 var _scossa := 0.0
 var _auto_reel := preload("res://partita/regia_auto.gd").new()
 var _regia := preload("res://partita/regia_reel.gd").new()
+var pov := VistaPov.new()   # dagli occhi dell'operatore, F5 (vista_pov.gd): finche e attiva la camera la muove lei
 
 func _ready() -> void:
-	cam.fov = 28; add_child(cam); position = goal; _place()
+	cam.fov = 28; add_child(cam); position = goal; _place(); add_child(pov)
 
 ## Scuote la vista. 0.1 uno sparo, 1 una granata: le scosse non si sommano, vince la piu forte.
 func scossa(forza: float) -> void: _scossa = maxf(_scossa, forza)
@@ -21,6 +22,7 @@ func look(p: Vector3) -> void:
 	if not _regia.attiva: goal = p
 
 func _process(dt: float) -> void:
+	if pov.attiva: _scossa = move_toward(_scossa, 0.0, dt * 2.4); return
 	if _regia.attiva and _regia.passo(self, dt): return
 	var m := Vector3(_k(KEY_D, KEY_RIGHT) - _k(KEY_A, KEY_LEFT), 0, _k(KEY_S, KEY_DOWN) - _k(KEY_W, KEY_UP))
 	if m != Vector3.ZERO: _pan(m.normalized() * dist * 0.5 * dt)

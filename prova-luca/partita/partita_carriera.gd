@@ -23,7 +23,7 @@ func start(vs_cpu: bool) -> void:
 		await _online_replay_registro()
 		return
 	if not Sorteggio.attivo: _si_parte(); return
-	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome), Inizio.nota(map.nome))
+	busy = true; _refresh(); sorteggio.apri(cpu != null, _parti(), Inizio.spiega(map.nome), Inizio.nota())
 	var primo: int = await sorteggio.deciso
 	if g == game: await _comincia(primo)
 
@@ -65,8 +65,8 @@ func _comincia(primo: int) -> void:
 	else: _select_next(); _refresh()
 
 
-## Il primo turno di chi guarda: dove e corto (Inizio) lo dice subito, se no sembra che manchino delle azioni.
-func _tocca_ora(t: String) -> void: _avvisa(t + (". " + Inizio.nota(map.nome) if _b().primo_turno > 0 else ""))
+## Il primo turno di chi guarda: e corto (Inizio) e lo dice subito, se no sembra che manchino delle azioni.
+func _tocca_ora(t: String) -> void: _avvisa(t + (". " + Inizio.nota() if _b().primo_turno > 0 else ""))
 
 
 func _play(events: Array[Dictionary]) -> void:
@@ -165,5 +165,5 @@ func _lucchetto(b: Button, nome: String, id: String) -> void:
 
 
 func _build_ui() -> void:
-	super(); ui.add_child(sorteggio); ui.add_child(sblocco)
+	super(); ui.add_child(PrimoRound.new(self)); ui.add_child(sorteggio); ui.add_child(sblocco)
 	sorteggio.suona = func(n: String) -> void: _ag().suona(n)

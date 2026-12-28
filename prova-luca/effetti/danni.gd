@@ -34,6 +34,7 @@ var distacco := preload("res://effetti/distacco.gd").new()
 var muratura := preload("res://effetti/muratura.gd").new()
 var _pareti := {}
 var _assestamenti := preload("res://audio/assestamenti.gd").new()
+var veicoli := preload("res://effetti/veicoli_be69.gd").new()
 var mezzi := preload("res://effetti/cedimenti.gd").new()
 var fratture := preload("res://effetti/fratture.gd").new()
 var mappa: Mappa
@@ -64,11 +65,13 @@ func _udibile(pos: Vector3) -> bool:
 
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
-	if m.nome == "Magazzino": add_to_group(&"be051_pareti")
+	if m.nome == "Magazzino" or m is MappaCampagna: add_to_group(&"be051_pareti")
 	add_child(crollo)
 	crollo.prepara(rottami,func() -> bool: return Ambiente.attiva)
 	add_child(_assestamenti)
 	_assestamenti.collega(self,_udibile)
+	add_child(veicoli)
+	veicoli.prepara(self)
 	add_child(ricadute)
 	ricadute.prepara(m,rottami,_assestamenti,func() -> bool: return Ambiente.attiva,_udibile,ostacolo)
 	add_child(distacco)
@@ -141,6 +144,7 @@ func _exit_tree() -> void: muratura.ferma()
 
 ## Partita nuova: tutto torna intero.
 func pulisci() -> void:
+	if mappa is MappaCampagna: mappa.ripristina_muri()
 	ricadute.pulisci()
 	crollo.pulisci()
 	distacco.pulisci()
@@ -238,7 +242,7 @@ func scoppio(pos: Vector3) -> void:
 		var vicino := 1.0 - da.distance_to(r.pos) / SCOPPIO; r.nero = clampf(vicino * 1.3, 0.0, 0.8)
 		if r.nodo != null: residui.investi(r,vicino)
 		if r.nodo != null and not scossi.has(r.nodo): scossi[r.nodo] = true; trema = trema or r.cosa == "metallo"; _scuoti(r.nodo, r.pos - da, 0.25 + 0.55 * vicino if casse.has(r.nodo) else 0.10 + 0.25 * vicino)
-		if r.get("nome", "") in mezzi.MEZZI: investiti[r.nodo] = r
+		if r.get("nome", "") in mezzi.MEZZI or (mappa is MappaCampagna and r.get("nome","")=="p_fusca_m"): investiti[r.nodo] = r
 		_superficie(r, 1.2, true)
 		# Una sola emissione per oggetto o tratto di parete, dal punto più vicino.
 		var chiave: Variant = r.nodo if r.nodo != null else r.limiti
@@ -250,6 +254,8 @@ func scoppio(pos: Vector3) -> void:
 	distacco.frantuma(fronti.values(), rottami)
 	ricadute.scoppio(pos,fronti.values())
 	for colpito_mezzo in investiti.values(): _ammacca(colpito_mezzo, true)
+	for contatto in fronti.values():
+		veicoli.impatto(contatto.urto,true)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
 	residui.accendi()
@@ -282,6 +288,7 @@ func _impianti(da: Vector3, a: Vector3) -> void:
 ## Chi apre un varco vero in un muro chiama questa con il suo ingombro (vedi muri_di): via
 ## il pezzo scheggiato, le crepe e i fori, che se no resterebbero in aria.
 func varco(limiti: AABB) -> void:
+	if mappa is MappaCampagna: mappa.scava(limiti.get_center(),limiti.get_center(),6)
 	ricadute.varco(limiti)
 	muratura.togli(limiti.get_center())
 	_ripulisci(limiti)
@@ -305,6 +312,13 @@ func _superficie(r: Dictionary, forza: float, esplosione: bool) -> void:
 		fratture.incidi(superficie,forza,esplosione)
 		r.rivestimento = superficie.cosa
 		return
+	if mappa is MappaCampagna and r.cosa=="muro" and r.has("limiti") and Ambiente.attiva and _udibile(r.pos):
+		if mappa.scava(r.limiti.get_center(),r.pos,3 if esplosione else 1):
+			_ripulisci(r.limiti)
+			if not esplosione: _assestamenti.prenota("muro",r.pos,0.18,false)
+		if mappa.scavi.has(Vector2i(roundi(r.limiti.get_center().x*2),roundi(r.limiti.get_center().z*2))):
+			r.scavato = true
+			return
 	if not muratura.colpo(r, esplosione):
 		fratture.incidi(r, forza, esplosione)
 		return
@@ -322,10 +336,16 @@ func _segna(r: Dictionary, grosso: float, esplosione := false) -> void:
 	_foro(r, r.cosa, m * _caso.randf_range(0.8, 1.25) * (0.75 + 0.25 * grosso))
 	if r.cosa in ["muro", "terra"]: _schizza(r, "muro", 1 + int(_caso.randf() < 0.4), 0.9)
 
-	if not esplosione: _ammacca(r, false)
+	if not esplosione:
+		_ammacca(r,false)
+		veicoli.impatto(r,false)
 
 
 func _ammacca(r: Dictionary, scoppio: bool) -> void:
+	# Il modello della compatta ha il lato lungo su X come l'ambulanza.
+	if mappa is MappaCampagna and r.get("nome","")=="p_fusca_m":
+		r = r.duplicate()
+		r.nome = "p_ambulanza_m"
 	if not mezzi.impatto(r, scoppio): return
 	var n: MeshInstance3D = r.nodo
 	_stacca_fori(n)

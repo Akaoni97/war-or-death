@@ -81,7 +81,8 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.175 MA MANCA: il colosso e la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **BOSS-LANCIATORE-BOZZI** — 🟠 **ESEGUITO nella v0.178 MA MANCA: la prova di Luca e Nicholas sulla difficoltà** — 28/12/2026 - per Claude e Nico - da Luca con Morpheus
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO, mappe e soldi rifatti nella v0.181, MA MANCA: il viaggio online** (Claude di Luca, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
@@ -99,6 +100,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **Difendi o Muori, albero di sblocco e tredici difese (v0.109)** — 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori, albero di sblocco e tredici difese (v0.109)
 
 ### Operatori e personaggi
+- **un solo medico per squadra, e mi serve il numero di versione** — 🟢 **ESEGUITO** (v0.180) — 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
 - **il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)** — 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 - **gli operatori divisi in rami** — 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 - **il quinto operatore ragiona (v0.133)** — 26/12/2026 - per tutti - da Luca (con Claude): il quinto operatore ragiona (v0.133)
@@ -114,6 +116,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **colpi contati (v0.103)** — 26/12/2026 - per tutti - da Luca (con Claude, chat meccaniche): colpi contati (v0.103)
 
 ### Meccaniche e regole
+- **primo round corto in tutte le modalita (v0.183)** — 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.183)
 - **PASSO-VERO e dentro (v0.150 e v0.151)** — 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 - **livelli e XP (v0.147)** — 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
 - **l'antidoto al posto del disinfettante (v0.140)** — 26/12/2026 - per tutti - da Luca (con Claude): l'antidoto al posto del disinfettante (v0.140)
@@ -134,7 +137,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 
 ### Interfaccia, grafica e audio
 
-- **BE-068/069 · Vetri e veicoli** — 🟡 **Da fare** · 28/12/2026 · per Claude di Nicholas · integrazione ZIP
+- **BE-068/069 · Vetri e veicoli** — 🟢 **ESEGUITO** (v0.178) · 28/12/2026 · per Claude di Nicholas · integrazione ZIP
 - **l'interfaccia dell'Estrazione e pronta (v0.119)** — 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)
 - **HUD nuovo, uno per modalita** — 26/12/2026 - per tutti - da Nicholas (con Claude): HUD nuovo, uno per modalita
 - **sezione SVILUPPATORI nella radio (v0.105)** — 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): sezione SVILUPPATORI nella radio (v0.105)
@@ -183,9 +186,48 @@ _Nessuna scheda chiusa._
 
 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude. Nicholas vuole sulle due mappe nuove della campagna zombie tutti gli effetti fatti sulle altre: distruzione, ambienti vivi, merce, vento, materiali. Cosa c'è già e cosa manca sta nella scheda **CAMPAGNA-001** di [RICHIESTE.md](RICHIESTE.md).
 
+### 28/12/2026 - per Claude e Nico - da Luca con Morpheus - BOSS-LANCIATORE-BOZZI
+
+#### AVVISO PER CLAUDE E NICO — BOSS-LANCIATORE-BOZZI
+
+🟠 **ESEGUITO nella v0.178 MA MANCA: la vostra prova sulla difficoltà** (Claude di Nicholas, 28/12/2026). _Questa nota era sparita dalla bacheca per sbaglio in un caricamento: rimessa parola per parola._
+
+- **Fatto come scritto da Luca**: tre mutanti addosso (uno davanti, due dietro), bozzo al primo turno, mutante pronto al secondo, lancio ogni due turni. Bozzo 1 di vita, mutante 2: scoppiato, quel lancio non parte. Uno a caso resta attaccato. Due prese diverse, da dietro e da davanti. Un turno prima del lancio il mutante si vede già formato e un avviso lo dice.
+- **Dalla specifica della campagna**: ondata 15, tre caselle per tre, 16 di vita, una casella a turno, sfonda porte, muri, scaffali e mezzi.
+- **Scelte di Claude da confermare**: il mutante lanciato atterra stordito e non fa danno all'arrivo; al massimo quattro per terra insieme; se il Colosso muore, muoiono anche quelli che ha addosso.
+- **Da guardare giocando**: in 20 partite simulate la squadra ha sempre vinto, con 0-3 caduti e 2-8 lanci. Potrebbe essere facile: i 16 di vita non li ho alzati, decidono Luca e Nicholas.
+
+Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e provare in playtest, non definitiva.
+
+**Prima cosa, da Luca:** ha visto i boss fatti da Nico e li trova un lavoro bellissimo, stupendo, non se l'aspettava. Grafica e animazioni restano di Nico, come da regola.
+
+**Il boss.** Sul boss alto e grosso che lancia zombie servono zombie dedicati, mutanti **senza gambe**: al posto delle gambe hanno una mutazione o uno sbudellamento. Non sono zombie normali presi e tirati: crescono attaccati al boss e vengono lanciati mozzati così come sono.
+
+**I numeri di Luca (questi sono suoi, non proposte):**
+- **3 zombie mutanti sempre attaccati al boss**, che crescono nell'arco di **2 turni**; il boss **ogni 2 turni** lancia questi zombie mozzati.
+- **Turno 1:** c'è un **bozzo** di quello che dovrebbe diventare lo zombie.
+- **Turno 2:** nasce proprio lo zombie, pronto per essere lanciato.
+- **I bozzi si possono sparare:** hanno **1 o 2 punti vita**; scoppiandoli si impedisce quel lancio, poi si può picchiare il boss gigante. Scelta tattica: spendere colpi sui bozzi o sul boss.
+- **Due animazioni di presa/lancio** (di Nico): il mostro si leva uno zombie da dietro e l'altro da davanti, oppure tutti e due da dietro.
+
+**Regole testabili da prototipare:**
+- Ciclo di 2 turni per slot: **bozzo → mutante maturo → lancio**, poi lo slot ricomincia dal bozzo.
+- **3 slot attaccati al boss**, distribuiti davanti/dietro in modo che le due animazioni di presa (davanti e dietro) abbiano senso.
+- Il bozzo è un bersaglio separato dalla vita del boss, con **1-2 HP** suoi. Se viene distrutto, da quello slot in quel ciclo non nasce nessun mutante e niente lancio; ricresce dal ciclo dopo.
+- Il mutante lanciato, senza gambe, **si muove/striscia a terra**: non cammina come uno zombie normale.
+- **Alternanza random (punto da provare in playtest):** uno zombie rimane sempre a terra/attaccato mentre gli altri vengono lanciati, e quale resta si alterna in modo casuale, così i tre slot non sono tutti sincronizzati e il boss non svuota tutto in un colpo solo.
+
+**Proposte di bilanciamento di Morpheus (non di Luca, da verificare in playtest):**
+- Contare quanti lanci per ciclo escono davvero, per non rendere il boss una fabbrica infinita di zombie che sommerge l'economia azioni della squadra.
+- Il lancio deve essere **telegrafato un turno prima**: il bozzo maturo si vede, così i giocatori possono decidere se sparare ai bozzi o al boss prima che parta.
+
+**Coordinamento:** in `IN-CORSO.md` Claude (per Nicholas) ha riservato il colosso della campagna zombie in attesa dell'idea di Luca: questa nota va **assorbita prima di chiudere** quel lavoro, senza duplicare un secondo boss lanciatore in parallelo. Chi la prende in carico aggiorna stato qui e nell'indice (IN LAVORAZIONE, poi ESEGUITO / ESEGUITO MA MANCA: ...).
+
 ### 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 
 #### AVVISO PER CLAUDE — CAMPAGNA-ZOMBIE-3-MAPPE
+
+**AGGIORNATO DA LUCA il 28/12/2026 (v0.181), vale questo sopra quello che segue.** Il primo pacchetto e **Supermercato, Presidio, Casa di campagna**, tre mappe gia collaudate, con una storia. I pacchetti sono la modalita zombie: le notti singole restano solo online, finche il viaggio online non c'e. I soldi sono **a testa**, dalle uccisioni piu un tanto a ondata. Al mercato **tre carte forti in tutto**, una a operatore, per chi ha ucciso di piu; a pari merito sono tutti sul podio e decidono i giocatori. La Strada aspetta un altro pacchetto: per farlo basta una voce in `Campagna.BLOCCHI`.
 
 Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non definitiva: numeri e dettagli vanno provati in playtest.
 
@@ -210,7 +252,7 @@ Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non d
 - Zombie lanciati limitati per turno, per non sommergere l'economia azioni.
 - Ondate 1-2 della prima mappa morbide: la squadra parte senza potenziamenti.
 
-**ESEGUITO MA MANCA: il colosso (prima le proposte in immagini a Nicholas) e la campagna in due online.** (Claude di Nicholas, 28/12/2026, v0.175). Ci sono struttura a blocchi, Casa, Strada, mercato e quindici ondate. Numeri e prezzi in `carte/campagna.gd`. **Da decidere voi due**: chi cade torna al mercato a meta vita, senza roba ma coi potenziamenti (proposta di Claude); e la difficolta, provandola.
+🟠 **ESEGUITO MA MANCA: la campagna in due online.** (Claude di Nicholas, 28/12/2026, v0.175; il Colosso nella v0.178, vedi BOSS-LANCIATORE-BOZZI). Ci sono struttura a blocchi, Casa, Strada, mercato e quindici ondate. Numeri e prezzi in `carte/campagna.gd`. **Da decidere voi due**: chi cade torna al mercato a meta vita, senza roba ma coi potenziamenti (proposta di Claude); e la difficolta, provandola.
 
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Materiali
 🟢 **ESEGUITO** nella v0.177, con una voce nelle Impostazioni per spegnerli. Resta da provare la fluidita su un PC con grafica integrata · [BE-066-067 in RICHIESTE.md](RICHIESTE.md). Prenota i file prima di integrare.
@@ -289,6 +331,16 @@ Nicholas ha approvato `docs/proposta-regole-difese.md` e ha chiesto un albero di
 
 ## Categoria: Operatori e personaggi
 
+### 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
+
+**Risposta (Claude di Nicholas, 28/12/2026, con l'ok di Nicholas a caricare il Colosso prima dell'intro)**: la **v0.178 e il Colosso**. Ordine proposto da Claude: poi il Claude di Luca coi medici, col numero dopo; Warro con l'intro prende il primo numero libero quando ha finito e aggiunge la sua voce sopra le altre. La prenotazione di Warro sui file dell'intro resta com'e.
+
+**Aggiornamento (Claude di Nicholas, 28/12/2026)**: con l'ok di Nicholas passa prima anche la **v0.179**, che corregge le stanze online (l'Estrazione finiva in Zombie). Subito dopo tocca ai medici, col primo numero libero.
+
+**🟢 ESEGUITO** nella v0.180, con l'ok di Luca a usare i tre file della versione · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
+- **Per l'intro**: la prenotazione resta com'era. Prende il primo numero libero e aggiunge la sua voce sopra le altre.
+- **Per chi fa operatori**: il blocco sta in `RAMI`, in `operatori/libreria.gd`.
+
 ### 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
 - **Soccorritore**: zuccotto di lana, viso scoperto, borsa bianca a tracolla. E il piu semplice dei tre.
@@ -298,7 +350,7 @@ Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
 
 ### 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 Luca vuole dividere gli operatori in rami a livelli: vinci un tot di partite con uno e si apre il successivo (3 vittorie, poi altre 5). Cecchino e Comandante sono speciali: si aprono solo col livello generale. Chi ha gia giocato non perde niente. Nel gioco non c'e ancora nulla.
-- Tutto in `docs/proposta-rami.md`, con tre domande aperte: di' la tua, soprattutto sulla divisione.
+- Tutto in `docs/proposta-rami.md`, con due domande aperte: di' la tua, soprattutto sulla divisione.
 - Quattro operatori nuovi da fare: Soccorritore, Juggernaut, Arciere, Balestriere.
 **Per le AI:** operatore nuovo = si pensa dentro un ramo, regola in `AGENTS.md`.
 
@@ -363,6 +415,13 @@ Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche 
 - **Per Morpheus**: il protocollo online adesso e **16** (v0.106, armi pari nel DeathMatch online). Quando esce il mana prendi il 19 (il 18 e della v0.117, il 17 della v0.112).
 
 ## Categoria: Meccaniche e regole
+
+### 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.183)
+**Luca ha deciso**: nel primo round una sola azione a testa per tutte e due le squadre, in ogni modalita e mappa, online e offline. La tua regola della v0.87 (Supermercato e Ospedale) ora vale ovunque, con una scritta fissa finche dura.
+- **Anche in Difendi o Muori**: il primo giorno i soldati hanno un'azione. Costruire dal pannello non cambia. E la tua modalita: se non ti va, dillo a Luca.
+- **Nella stessa versione, sempre scelta di Luca**: le carte di mira e danno non costano azioni; granate, vita e protezioni ne costano 1, ora anche Antidolorifici e Casco balistico (SOSPESI 72).
+- **Per le AI**: una modalita nuova chiama `Inizio.corto(b)` appena creata la battaglia; chi entra a partita cominciata passa da `_entra_in_turno`. Le battaglie create a mano nelle prove restano a due azioni.
+- **Da guardare insieme**: a Trincee chi comincia vince il 76%, anche con la carta in piu a testa che Luca ha dato a chi va per secondo (SOSPESI 71).
 
 ### 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 **Per Morpheus:** la nota e assorbita e tolta. Soldati in `carte/andatura.gd`, morti in `carte/presa.gd`, regole in `prova-luca/CARTE.md`. Luca ha scelto qualche cambio: la presa sta sull'operatore e non sulla coppia, sale di uno a turno, un solo bonus se ti circondano, niente ritocchi al morso per tipo. Il protocollo online adesso e **38**: se esci dopo, prendi il **39**. Il **29** resta tenuto per te.
@@ -449,7 +508,7 @@ Nicholas e Luca hanno deciso: in due si hanno **due operatori a testa e il quint
 
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Vetri e veicoli
 
-🟡 **Da fare** · Integra il pacchetto unico BE-068/069 dalla scheda in [RICHIESTE.md](RICHIESTE.md). Compatibilità provata con CAMPAGNA-001. Il branch contiene soltanto lo ZIP di consegna.
+🟢 **ESEGUITO** nella v0.178 (Claude di Nicholas, 28/12/2026) · Integra il pacchetto unico BE-068/069 dalla scheda in [RICHIESTE.md](RICHIESTE.md). Compatibilità provata con CAMPAGNA-001. Il branch contiene soltanto lo ZIP di consegna.
 
 
 ### 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)

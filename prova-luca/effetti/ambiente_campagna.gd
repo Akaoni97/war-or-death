@@ -11,14 +11,21 @@ var _fuoco: OmniLight3D
 var _blu: OmniLight3D
 var _strada := false
 var _t := 0.0
+var dettagli: DettagliCampagna
 
+func crollo_cella(cella: Vector2i, verso := Vector2i.ZERO) -> bool:
+	return is_instance_valid(dettagli) and dettagli.reazioni.crollo_cella(cella,verso)
 
 func prepara(m: Mappa) -> void:
 	add_to_group("atmosfera"); add_child(_mano); _mano.set_process(false); _strada = m is MappaStrada; var y := MappaCampagna.G; var d := Vector2(m.dimensione)
 	for l: OmniLight3D in m.find_children("*", "OmniLight3D", true, false): _luci.append([l, l.light_energy, _luci.size() * 1.7])
 	var v := DettagliCampagna.new(); m.add_child(v); v.prepara(m)   # sulla mappa: restano anche con l'atmosfera spenta
+	dettagli = v
 	var e: Effetti = get_parent().get("effetti")
 	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")
+	if e != null:
+		v.vento.collega(e.danni)
+		v.reazioni.collega(m,e.danni,e._vivo)
 	var nebbia := {tinta = Color(0.52, 0.62, 0.74, 0.085), luce = 0.0, vita = 17.0, deriva = Vector3(1.6, 0.08, 0.2), ondeggia = 0.3, crescita = Vector2(0.8, 1.5)}
 	for q: Rect2 in ([Rect2(-0.4, 5.2, d.x, 5.4), Rect2(0, 12.2, 8.6, 3.4), Rect2(20.2, 12.2, 7, 3.4)] if _strada else [Rect2(0, 0.4, d.x, 2.2), Rect2(0, 3, 5.4, 9.4), Rect2(18.4, 3, 5, 5), Rect2(0, 13, d.x, 2.6)]):
 		_mano._sciame(AABB(Vector3(q.position.x, y + 0.08, q.position.y), Vector3(q.size.x, 0.25, q.size.y)), clampi(int(q.get_area() * 0.16), 5, 18), Effetti.FUMO, nebbia, Vector2(1.2, 2.1))
@@ -44,6 +51,7 @@ func _bidone() -> void:
 
 func aggiorna() -> void:
 	visible = Ambiente.attiva
+	if is_instance_valid(dettagli): dettagli.vento.aggiorna()
 	if not Ambiente.attiva: for l in _luci: l[0].light_energy = l[1]
 
 

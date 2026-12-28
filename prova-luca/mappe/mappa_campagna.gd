@@ -69,10 +69,81 @@ func _altezza(p: Vector2) -> float:
 func _vernice(centro: Vector3, g: Vector3, quale: int, tipo := VERNICE) -> void: _tinta = quale; _blocco(centro, g, tipo); _tinta = 0
 
 
+# Isoliamo solo i lotti di facciata, senza ricostruire il pavimento.
+signal facciate_changed
+var scavi: Dictionary = {}
+var _lotti: Dictionary = {}
+var _indici: Dictionary = {}
+var _da_rifare: Dictionary = {}
+
 func _costruzioni() -> void:
-	for w in muri: _parete(w)
-	for k in _pezzi: _nodo(_pezzi[k])
+	for w in muri:
+		_parete(w)
+		if w[3] != "muro" or w[2] == "siepe": continue
+		var k: Vector2i = w[0]+w[1]+Vector2i.ONE
+		var lotto := Vector2i(clampi(k.x/14,0,3),clampi(k.y/10,0,3))
+		_indici[k] = lotto
+	for k in _pezzi: _lotti[k] = _nodo(_pezzi[k])
 	_pezzi.clear()
+
+func scava(centro: Vector3, urto: Vector3, forza: int) -> bool:
+	var k := Vector2i(roundi(centro.x*2),roundi(centro.z*2))
+	if not _indici.has(k): return false
+	var d: Dictionary = scavi.get(k,{p=urto,livello=0})
+	if d.livello>=6 or (d.livello>=5 and forza<6): return false
+	d.livello = 6 if forza>=6 else mini(5,d.livello+forza)
+	scavi[k] = d
+	_prenota(k)
+	return true
+
+func ripristina_muri() -> void:
+	for k in scavi: _prenota(k)
+	scavi.clear()
+
+func _prenota(k: Vector2i) -> void:
+	if _da_rifare.is_empty(): _aggiorna_muri.call_deferred()
+	_da_rifare[_indici[k]] = true
+
+func _aggiorna_muri() -> void:
+	for w in muri:
+		var chiave: Vector2i = w[0]+w[1]+Vector2i.ONE
+		if _indici.has(chiave) and not _da_rifare.has(_indici[chiave]): continue
+		if scavi.has(chiave): _breccia(w,chiave,scavi[chiave])
+		else: _parete(w)
+	for lotto in _da_rifare:
+		if _lotti.has(lotto):
+			_lotti[lotto].hide()
+			_lotti[lotto].queue_free()
+			_lotti.erase(lotto)
+		if _pezzi.has(lotto): _lotti[lotto] = _nodo(_pezzi[lotto])
+	_pezzi.clear()
+	_da_rifare.clear()
+	facciate_changed.emit()
+
+func _breccia(w: Array, k: Vector2i, d: Dictionary) -> void:
+	var p := Vector3(k.x*0.5,G,k.y*0.5)
+	var l := Vector3.BACK if w[0].y==w[1].y else Vector3.RIGHT
+	var s := Vector3.ONE-l-Vector3.UP
+	var tipo := T.MATTONI if w[2]=="casa" else (CEMENTO if w[2]=="negozio" else T.INTONACO)
+	var passo := WALL_H/7.0
+	for j in 7:
+		var x := -0.5
+		for i in 6:
+			var larg := minf(0.1 if i==0 and j%2 else 0.2,0.5-x)
+			if larg<0.001: break
+			var o := p+l*(x+larg*0.5)+Vector3.UP*passo*(j+0.5)
+			x += larg
+			var rumore := sin(o.x*33.1+o.y*46.7+o.z*21.2)
+			var delta: Vector3 = o-d.p
+			var bordo: float = Vector2(delta.dot(l),delta.y).length()+rumore*0.05-d.livello*0.065
+			if d.livello==6:
+				if j>0 or rumore<0: continue
+			elif bordo<0 and d.livello>=3: continue
+			var spessore := (0.12 if w[2]=="interno" else 0.16)*clampf(0.60+bordo*4,0.38,1.0)
+			var misura := l*(larg-0.002)+s*spessore+Vector3.UP*(passo-0.003)
+			if tipo==CEMENTO and j<3: _vernice(o,misura,V.BLU,tipo)
+			else: _blocco(o,misura,tipo)
+	if d.livello<6: _blocco(p+Vector3.UP*(WALL_H+0.02),l*1.04+s*0.22+Vector3.UP*0.05,T.INTONACO if tipo==CEMENTO else CEMENTO)
 
 
 func _parete(w: Array) -> void:

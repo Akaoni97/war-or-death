@@ -64,5 +64,5 @@ I primi tre rami sono di Luca; gli altri quattro, e il nome Soccorritore, sono p
 
 1. La divisione in rami va bene, o qualcuno cambia ramo?
 2. Il livello alto e **piu specializzato, con un difetto suo** (consigliata), o semplicemente piu forte?
-3. Quanti dello stesso ramo in squadra? Consigliato: al massimo 2.
+3. ~~Quanti dello stesso ramo in squadra?~~ **Uno solo** (Luca, 28/12/2026). Acceso per i medici; gli altri rami dopo, con una riga in `RAMI` di `operatori/libreria.gd`.
 4. ~~Soccorritore, il primo da fare.~~ Confermato da Luca e fatto nella v0.158: numeri e regole in `prova-luca/CARTE.md`.

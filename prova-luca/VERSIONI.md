@@ -2,6 +2,43 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.183 - 29/12/2026 - Primo round corto, mira e danno gratis
+- **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e mappa, online e offline. Una scritta gialla lo ricorda.
+- **Le carte di mira e danno non mangiano più l'azione**: Mira stabile, Occhio di falco, Perforante e Colpo pesante.
+- **Granate, vita e protezioni costano un'azione**, adesso anche Antidolorifici e Casco balistico.
+- A Trincee chi va per secondo ha una carta in più a testa.
+- Vale anche per il computer e per i morti. Nell'Incursione il primo round corto vale a ogni manche, nella campagna a ogni mappa.
+- Per giocare online serve la stessa versione su tutti i computer.
+
+## v0.182 - 28/12/2026 - Dagli occhi del soldato
+- **Vista POV**: scegli un operatore e premi F5, o il pulsante con l'occhio accanto alla valigetta. Vedi la mappa dai suoi occhi, con la sua arma in mano.
+- Il mouse gira la testa, il tasto destro mira. Coi fucili di precisione si guarda dentro al cannocchiale.
+- TAB passa a un altro, F5 o ESC tornano al tavolo. Si guarda soltanto: non costa niente e chi è nascosto resta nascosto.
+
+## v0.181 - 28/12/2026 - La via di casa
+- **La Sopravvivenza zombie adesso va a pacchetti di tre mappe**, con una storia. Il primo: Supermercato, Presidio, Casa di campagna. Cinque ondate l'una, in fondo il Colosso.
+- **Ognuno ha i soldi suoi**: il morto paga chi lo ammazza, l'ondata pulita paga tutti.
+- **Al mercato tre carte forti in tutto**, una a testa, per chi ha ucciso di più: mira, un'azione in più, danno, silenziatore. Gli altri comprano giubbotto, vita e medicine.
+- In due online si gioca ancora una notte sola.
+
+## v0.180 - 28/12/2026 - Un solo medico per squadra
+- **Soccorritore, Medico tattico e Medico non stanno più insieme**: in squadra ne entra uno solo. Vale anche per il computer.
+- **Cliccando un altro medico si scambiano di posto**: sulla sua carta c'è scritto SCAMBIA.
+- Se la vostra squadra salvata ne aveva più di uno, resta il primo.
+- Le cure non cambiano.
+
+## v0.179 - 28/12/2026 - Le stanze online portano nel gioco giusto
+- **CAMBIA GIOCO ora cambia davvero**: prima una stanza nata Zombie restava Zombie, anche scegliendo Estrazione.
+- **Da AMICI si sceglie prima a cosa giocare**, poi si apre la stanza.
+- Chi torna in stanza dopo la partita vede subito il gioco nuovo, e la lista amici dice anche "Estrazione".
+- Si gioca sulla mappa scritta nella stanza.
+
+## v0.178 - 28/12/2026 - Il Colosso
+- **L'ultima ondata della campagna ha il suo boss**, da un'idea di Luca: alto quattro metri, tre caselle per tre, sfonda muri, porte e scaffali.
+- **Gli crescono addosso tre mutanti senza gambe.** Un turno sono bozzi, il turno dopo sono pronti, poi ve li tira.
+- **Scoppiate i bozzi** e quel lancio non parte. Oppure sparate a lui: scegliete voi.
+- **Casa e Strada si rompono e si muovono** come le altre mappe, e **vetri e mezzi vanno in pezzi veri** in tutto il gioco (lavoro di Codex).
+
 ## v0.177 - 28/12/2026 - Muri e pavimenti consumati
 - **Dieci mappe con materiali più veri** (lavoro di Codex): grana, pori, patina, umido in basso sui muri e fughe rovinate tra le piastrelle.
 - **Mattoni in rilievo** nella Favela e nel Magazzino.
