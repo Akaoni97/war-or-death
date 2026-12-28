@@ -13,7 +13,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Claude (per Nicholas) | **Colosso della campagna zombie** — file nuovi `prova-luca/carte/cpu_colosso*.gd`, `strumenti/colosso*`, modelli e animazioni suoi; ondata 15 in `carte/campagna.gd` | `claude/confident-lamport-dcprd3` | in attesa | Dopo le voci. Prima le proposte in immagini a Nicholas. La campagna e uscita con la v0.175: i suoi file sono liberi |
+| Claude (per Nicholas) | **Colosso della campagna zombie** — file nuovi `prova-luca/carte/cpu_colosso*.gd`, `strumenti/colosso*`, modelli e animazioni suoi; ondata 15 in `carte/campagna.gd` | `claude/confident-lamport-dcprd3` | aspetta l'idea di Luca | Tre bozze in immagini gia mostrate a Nicholas (`strumenti/colosso_bozze.py` sul ramo). **Nicholas, 28/12: si segue l'idea del boss che Luca mette in repo col suo Claude.** Si parte quando arriva: scrivetela in `AVVISI.md`, sezione Per Nicholas |
+| Claude (per Nicholas) | **Materiali di Codex BE-066-067** — `prova-luca/mappe/minerali.*`, i dieci shader delle mappe, `mappe/mappa.gd`, `tests/prova_be066_067.gd` | `claude/confident-lamport-dcprd3` | in corso | Prima la fluidita su Supermercato e Favela |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 
