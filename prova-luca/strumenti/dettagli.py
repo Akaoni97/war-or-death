@@ -43,7 +43,7 @@ def spalle(ad,a_,e_,sg,pan):
     "due galloni scuri cuciti sul pannello di squadra"
     ad.osso=AL if sg>0 else AR
     u=norm(e_-a_);o=norm(A(sg,.55,0)-u*float(np.dot(A(sg,.55,0),u)));s=np.cross(u,o);R=np.stack([s,-u,o],1).astype(F);P=lambda sd:xf(sd,R,a_);pp=pan;pan=S(lambda p:pp(p@R.T+a_),A(-.09,-.09,-.09),A(.09,.09,.09));v=lambda y0:piano(lambda p:np.maximum(np.abs(p[...,1]+.42*np.abs(p[...,0])-y0)-.0042,np.abs(p[...,0])-.034))
-    ad(P(inter(inter(pan,v(.010)),piano(lambda p:.03-p[...,2]))),(.80,.80,.78),.9,0,2,.0024,.2,2.);ad(P(inter(inter(pan,v(-.008)),piano(lambda p:.03-p[...,2]))),(.80,.80,.78),.9,0,2,.0024,.2,2.)
+    ad(P(inter(inter(pan,v(.010)),piano(lambda p:.03-p[...,2]))),(.36,.36,.35),.9,0,2,.0024,.05,2.);ad(P(inter(inter(pan,v(-.008)),piano(lambda p:.03-p[...,2]))),(.36,.36,.35),.9,0,2,.0024,.05,2.)
 def elmetto(ad,H,he,gear):
     "fascia catarifrangente dietro, viti, e il cavo del visore fino alla batteria"
     ad(H(inter(grow(he,.0030),piano(lambda p:np.maximum(np.abs(p[...,1]-.058-.10*p[...,2])-.0065,p[...,2]+.045)))),(.72,.74,.70),.6,0,2,.0026,.2,1.6)
