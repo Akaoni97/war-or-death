@@ -18,6 +18,7 @@ var ferite := false                      # il riquadro delle ferite, chiesto con
 var _figura := TextureRect.new()
 var _scritte := Control.new()
 var _targa := Button.new()
+var _chiudi := Button.new()              # sopra alla scritta CHIUDI, nel coperchio
 var _t := 0.0                            # il tempo dell'animazione, da 0 a 1
 var _firma := []
 var _chi := -1
@@ -31,6 +32,9 @@ func vesti() -> void:
 	_figura.texture = scena.get_texture(); _figura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _figura.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; _figura.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_figura)
 	_targa.focus_mode = Control.FOCUS_NONE; _targa.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; add_child(_targa); v._ridisegna(_targa, _chiusa_scritte); _targa.pressed.connect(tocca)
 	for c: Control in [_scritte]: c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; add_child(c); c.draw.connect(_aperta_scritte)
+	for s in ["normal", "hover", "pressed", "disabled", "focus"]: _chiudi.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	_chiudi.focus_mode = Control.FOCUS_NONE; _chiudi.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; _chiudi.visible = false; g.ui.add_child(_chiudi); v._ridisegna(_chiudi, func() -> void: if _chiudi.is_hovered(): _chiudi.draw_rect(Rect2(Vector2.ZERO, _chiudi.size), Color(v.accento(), 0.25))); _chiudi.pressed.connect(chiudi)
+	g.ui.move_child(_chiudi, maxi(g.cambio.get_index() if not v._morti() else 0, maxi(g.rastrelliera.get_index(), g.tasca.get_index()) if v._morti() else 0) + 1)
 
 
 ## Apre e chiude. Da tasto I, dalla targa e dalla maniglia.
@@ -68,8 +72,8 @@ func dentro() -> Array[Dictionary]:
 		if g._mu() == null: return out
 		var ora: Dictionary = g._vedi(u); var puo: Array = g._mu().prendibili(u) if not g.cambio.disabled else []; var dopo: String = g._mu().prossima(u) if not g.cambio.disabled else ""; var liberi := ["pistola", "lunga", "media"]; var i := 0
 		for q: Dictionary in ora.sue: out.append({arma = q.quale, voce = q.voce, colpi = -1 if q.corta else ora.colpi, mano = i == 0, viva = i > 0 and q.q in puo, dopo = i > 0 and q.q == dopo, tasto = i, q = q.q}); i += 1
-		# ognuna tiene il suo scomparto anche quando passa in mano: si va per nome, non per ordine
-		var ordine := out.duplicate(); ordine.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return ["fucile", "altra", "fondina"].find(x.q) < ["fucile", "altra", "fondina"].find(y.q))
+		# ognuna tiene il suo scomparto anche quando passa in mano: fucile e seconda arma si scambiano il posto nelle regole, quindi si va per nome
+		var ordine := out.duplicate(); var nomi := Armeria.ARMI.keys(); ordine.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return nomi.find(x.arma) + (999 if x.q == "fondina" else 0) < nomi.find(y.arma) + (999 if y.q == "fondina" else 0))
 		for x: Dictionary in ordine: var p: String = "pistola" if not Munizioni.lunga(x.arma) and "pistola" in liberi else ("lunga" if "lunga" in liberi else ("media" if "media" in liberi else "pistola")); x.posto = p; liberi.erase(p)
 	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.mano and not y.mano); return out
 
@@ -134,6 +138,8 @@ func _comandi() -> void:
 	else:
 		tutti = [g.cambio]
 		if visible: VestitoHud._posa(g.cambio, Rect2(o, _figura.size))
+	_figura.mouse_filter = Control.MOUSE_FILTER_STOP if visible and _t > 0.3 else Control.MOUSE_FILTER_IGNORE; _chiudi.visible = si   # sotto alla valigetta aperta la mappa non si clicca
+	if si: var q := scena.nel_coperchio(0.545, 0.345, -0.01); VestitoHud._posa(_chiudi, Rect2(o + q - Vector2(86, 0), Vector2(86, 24)))
 	for c: Control in tutti: c.modulate.a = float(si); c.mouse_filter = Control.MOUSE_FILTER_STOP if si else Control.MOUSE_FILTER_IGNORE
 
 
@@ -205,8 +211,8 @@ func _aperta_scritte() -> void:
 	# gli scomparti
 	for q in d:
 		var r := scena.riquadro(q.posto)
-		if q.mano: su.draw_rect(r.grow(-3), a, false, 2.0); T.centro(su, T.FORTE, "IN MANO", r.get_center() + Vector2(0, 6), roundi(17 * k), a, 5); continue
-		if q.posto == quale: su.draw_rect(r.grow(-3), Color(a, 0.14 * si)); su.draw_rect(r.grow(-3), chiaro, false, 2.0)
+		if q.mano: su.draw_rect(r.grow(-1), a, false, 2.0); T.centro(su, T.FORTE, "IN MANO", r.get_center() + Vector2(0, 6), roundi(17 * k), a, 5); continue
+		if q.posto == quale: su.draw_rect(r.grow(-1), Color(a, 0.14 * si)); su.draw_rect(r.grow(-1), chiaro, false, 2.0)
 		var luce := chiaro if q.viva else Color(chiaro, 0.6 * si); T.scrivi(su, v.t.nomi, q.voce.nome, Vector2(r.position.x + 8, r.end.y - 8), roundi(16 * k), luce, 5); if q.posto != quale: _colpi(su, Vector2(r.position.x + 15 + T.largo(v.t.nomi, q.voce.nome, roundi(16 * k)), r.end.y - 14), q)
 		if q.dopo: T.destra(su, T.FORTE, "N", Vector2(r.end.x - 9, r.position.y + 19), 17, a, 5)
 	var f := scena.riquadro("lama"); T.destra(su, T.FORTE, "K", Vector2(f.end.x - 9, f.position.y + 18), 16, a, 5); T.scrivi(su, T.FORTE, v._lama(), Vector2(f.end.x - 22 - T.largo(T.FORTE, v._lama(), 15), f.position.y + 18), 15, chiaro, 5)
@@ -223,5 +229,5 @@ func _scorte(si: float, k: float, chiaro: Color, a: Color) -> void:
 	for i in 2:
 		var r := scena.riquadro("hj"[i]); var suoi: Array = b.gadget.get(u.id, []); T.scrivi(su, T.FORTE, "HJ"[i], r.position + Vector2(8, 19), 16, a if i < suoi.size() else Color(a, 0.35 * si), 5)
 		if i >= suoi.size(): continue
-		var c: Button = g.tasca.posti[i + 1]; if g.posa == i or c.is_hovered(): su.draw_rect(r.grow(-3), Color(a, 0.2 * si)); su.draw_rect(r.grow(-3), a, false, 2.0)
+		var c: Button = g.tasca.posti[i + 1]; if g.posa == i or c.is_hovered(): su.draw_rect(r.grow(-1), Color(a, 0.2 * si)); su.draw_rect(r.grow(-1), a, false, 2.0)
 		var lato := minf(r.size.x, r.size.y) * 0.72; su.draw_texture_rect(IconeGadget.gadget(suoi[i]), Rect2(r.get_center() - Vector2(lato, lato) / 2, Vector2(lato, lato)), false, Color(1, 1, 1, si * (1.0 if not b.usabili(u, suoi[i]).is_empty() else 0.45)))

@@ -160,7 +160,7 @@ func _process(dt: float) -> void:
 		_s.t += dt; queue_redraw()
 		if _s.t > DURA: _s = {}
 	if g.game != _partita: _partita = g.game; _a_terra.clear(); _turno = -1; _manche = 0; _chiusa = false; _s = {}; if uscite != null: uscite._usciti = -1
-	if g.cover.visible: turni.visible = false; return
+	if g.cover.visible: turni.visible = false; valigia.segui(dt); return
 	disponi(); _aggiorna(); turni.segui(); valigia.segui(dt)
 
 

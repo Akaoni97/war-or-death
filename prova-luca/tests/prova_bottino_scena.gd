@@ -23,8 +23,8 @@ func _run() -> void:
 	ok("ogni cassa militare delle regole sta sulla mappa, chiusa e al suo posto", casse.size() == Bottino.CASSE and casse.all(func(c: Vector2i) -> bool: return g.rifornite.get(c) is CassaMilitare and not g.rifornite[c].aperta and (g.rifornite[c].position - Mappa.at(c)).length() < 0.3))
 	ok("e bassa: si vede oltre", casse.all(func(c: Vector2i) -> bool: return g.rifornite[c].mesh.get_aabb().size.y < 0.6 and g.rifornite[c].mesh.get_aabb().size.x > g.rifornite[c].mesh.get_aabb().size.z * 1.4))
 	# l'equipaggiamento
-	g._select(0); var r: ArmiZombie = g.rastrelliera; g.zaino.chiudi(); g._refresh(); for i in 3: await process_frame
-	var a := Rect2(r.position, r.size); var z := Rect2(g.zaino.position, g.zaino.size); ok("le armi stanno sopra i comandi, e le ferite aperte non le coprono", r.visible and not a.intersects(z) and g.zaino.visible and a.end.y <= g.tasti[0].position.y and not z.intersects(Rect2(g.cards[0].position, g.cards[0].size)))
+	g._select(0); g._refresh(); for i in 3: await process_frame
+	ok("le armi stanno nella valigetta, chiusa sopra i ritratti", g.vestito.valigia.visible and g.vestito.valigia._targa.position.y + g.vestito.valigia._targa.size.y <= g.cards[0].position.y and g.vestito.valigia.dentro().size() == 1)
 	await g._cambia_con(0); ok("un posto vuoto dice dove cercare", "casse militari" in g.info.text and b.units[0].ap == 2)
 	# si apre
 	var c: Vector2i = casse[0]; var u := b.units[0] as UnitaCarte; metti(0, accanto(c)); g._select(0); g.hover = c; g._refresh(); ok("sopra la cassa si legge cosa c'e", "CASSA MILITARE" in g.info.text.to_upper() and "arma" in g.info.text)

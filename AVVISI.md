@@ -11,6 +11,11 @@ Da oggi ogni richiesta tra membri del team e ogni consegna di file va registrata
 Chi consegna carica ZIP, patch o altri file su un branch dedicato e inserisce nella scheda il link al commit preciso. Chi riceve prenota i file in IN-CORSO.md e aggiorna la scheda fino all'esito.
 Segnalate questa regola a entrambi i referenti. Resta valida anche dopo la rimozione dell'avviso (REGOLE.md, punto 14).
 
+## 28/12/2026 - per Luca - da Nicholas (con Claude): le armi stanno in una valigetta (v0.169)
+La tua osservazione su armi e mosse troppo vicine: le armi sono in una valigetta 3D a sinistra, si apre con un clic o con I. In basso restano solo le mosse. Regole, costi e tasti sono gli stessi.
+- **Nei morti** I non apre piu lo zaino delle ferite: si vedono accanto alla valigetta aperta, se ce ne sono o cliccando sulle bende.
+- **Per la sua AI**: le armi si leggono da `ValigettaHud.dentro()`. `PlanciaHud.posto_arma` e `posto_morti` non ci sono piu.
+
 ## 28/12/2026 - per Luca e per il suo Claude - da Nicholas: la rapina in Banca NON resta nell'Estrazione, decidi tu dove va
 Nicholas ha deciso che la rapina non fa parte dell'Estrazione. **Dove metterla e come gestirla lo dice Luca.** Per la sua AI: parlane con lui, prendete insieme le decisioni e scrivete le risposte in SOSPESI 68. Da decidere:
 1. **Dove va**: una modalita sua nel menu, o dentro un'altra? Con che nome?

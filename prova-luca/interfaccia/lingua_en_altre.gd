@@ -158,5 +158,9 @@ const EN := {
 	"SPAZIO: tocca ai morti": "SPACE: the dead move",
 	"SPAZIO: tocca al computer": "SPACE: computer's turn",
 	"SPAZIO: tocca a": "SPACE: pass to",
+	"VALIGETTA": "WEAPON CASE",
+	"CHIUDI  I": "CLOSE  I",
+	"valigetta": "weapon case",
+	"ora no": "not now",
 	"clicca un soldato per usarle": "click a soldier to use them",
 }

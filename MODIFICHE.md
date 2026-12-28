@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 11:30 - La valigetta delle armi, in 3D (v0.169)
+- **Chi**: Nicholas (idea nata con Luca) + Claude
+- **Cosa e cambiato**: armi e mosse erano una sopra all'altra nella plancia e si confondevano. Le armi adesso stanno in una valigetta a sinistra, sopra i ritratti: si apre con un clic o con I (ganci, coperchio, luce, l'arma in mano che sale e si appende). Nel coperchio l'arma in mano coi cinque numeri, sotto la griglia: ogni cosa ha il suo scomparto e quello dell'arma in mano resta vuoto. Col puntatore su un'altra arma i numeri si confrontano, in verde o in rosso. Da chiusa, accanto, nome, colpi, danno, mira e gittata. Si chiude da sola dopo un tiro, una mossa o a fine turno. Nella plancia restano solo le mosse. Vale in tutte e cinque le modalita, ognuna col suo colore.
+- **Non cambia**: nessuna regola e nessun costo. N, K, H e J fanno quello che facevano. In Zombie e Difendi o Muori I apriva lo zaino delle ferite: adesso apre la valigetta, e le ferite si vedono accanto se ci sono o cliccando sulle bende.
+- **File/aree**: nuovi `interfaccia/hud/valigetta_hud.gd` (scritte, clic, quando si apre), `valigetta_scena.gd` (3D e animazione), `valigetta.gdshader`, `strumenti/valigetta.py` e `mappe/modelli/p_valigia_*`; agganci in `vestito_hud.gd`, `plancia_hud.gd`, `turni_hud.gd`, `partita/{partita_munizioni,partita_superstiti}.gd`, `lingua_en_altre.gd`
+- **Test**: nuova `tests/prova_valigetta.gd` in tutte le modalita; aggiornate `prova_hud` e `prova_bottino_scena`; tutte le prove e l'online. Guardate le foto di ogni modalita, in due e in inglese, e l'animazione. **NOT VERIFIED**: suoni a orecchio, FPS sul PC di Nicholas
+- **Da provare**: se si trova subito, se la valigetta aperta copre troppo a sinistra
+- **Note**: la griglia ordina e basta, non e un inventario a spazio limitato: quello sarebbe una regola da decidere. Se Luca dice si allo zaino, le scorte possono stare qui
+
 ### 2026-12-28 11:02 - Turni chiari: si vede a chi tocca e quante azioni restano (v0.168)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: Nicholas e Luca si perdevano a fine turno. In alto c'e la fila dei turni, sempre in vista: chi gioca e grande e acceso con le azioni che gli restano, gli altri dicono DOPO o HA FINITO. Il bordo dello schermo ha il colore di chi gioca, luce ferma. Il pulsante in basso a destra dice sempre cosa succede e non scrive piu ATTENDI. SPAZIO vuol dire "con questo soldato ho finito" e porta al prossimo dei propri; finiti tutti compare HAI FINITO (o TI RESTANO 2 AZIONI) e resta finche non si preme ancora. Fino ad allora si torna indietro cliccando un soldato. MAIUSC+SPAZIO: finito con tutti. Un suono quando tocca a chi guarda.

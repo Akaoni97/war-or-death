@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.169 - 28/12/2026 - La valigetta delle armi
+- **Le armi stanno in una valigetta**, a sinistra: si apre con un clic o con **I**. In basso restano solo le mosse.
+- Nel coperchio c'è l'arma in mano, appesa sotto la luce, con i suoi numeri. Sotto, ogni cosa ha il suo scomparto.
+- Passa sopra a un'altra arma e vedi subito se è meglio o peggio. Un clic e la prendi.
+- In Zombie e Difendi o Muori ci sono anche giubbotto, bende e difese da piazzare.
+- Da chiusa mostra l'arma in mano, i colpi, il danno, la mira e la gittata. Si chiude da sola quando spari o ti muovi.
+- Le regole non cambiano.
+
 ## v0.168 - 28/12/2026 - Turni chiari
 - **Si vede sempre a chi tocca**: la fila dei turni in alto, con le azioni che restano, e il bordo dello schermo del colore di chi gioca.
 - **SPAZIO** = con questo soldato ho finito, e passi al prossimo. Il turno si chiude solo quando lo confermi. Fino ad allora puoi tornare indietro.

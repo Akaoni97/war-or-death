@@ -30,6 +30,7 @@ func pezzi() -> Array:
 	var v: VestitoHud = g.vestito; var p: Array = [g.title, g.end_btn] + g.cards + v._comandi + v._altri + g.mano.filter(func(c: Control) -> bool: return c.visible)
 	if v._morti(): p += [v.rimedi, g.potere_btn, g.barra_mana] + g.rastrelliera.posti + g.tasca.posti + g.scarta_btn
 	else: p.append(g.cambio)
+	if v.valigia._targa.is_visible_in_tree(): p.append(v.valigia._targa)
 	if v.uscite != null: p.append(g.esci)
 	if v.giorno != null: p += [v.giorno.vassoio, v.giorno.albero, v.giorno.pronti]
 	return p.filter(func(c: Control) -> bool: return c.is_visible_in_tree() and c.modulate.a > 0.0 and (c.get_parent() as CanvasItem == null or c.get_parent().modulate.a > 0.0)).filter(func(c: Control) -> bool: return v.giorno == null or c.get_parent() != v.giorno.vassoio)
@@ -75,9 +76,8 @@ func _plancia() -> void:
 	b.units[2].reazione = Reazione.RISPONDI; g._refresh(); ok("reazione gia presa da un compagno", p.motivo(g.reagisci) == ["già un altro", false]); b.units[2].reazione = Reazione.NIENTE
 	b.sbloccate[0].erase("guardia"); g._refresh(); ok("guardia chiusa: con che livello si apre %s" % [p.motivo(g.tasti[0])], "livello 2" in str(p.motivo(g.tasti[0]))); b.sbloccate[0].guardia = true
 	u.ap = 0; g._refresh(); ok("senza azioni ogni tasto dice perche", p.stato().azioni == 0 and [g.tasti[0], g.tasti[1], g.reagisci, g.tasti[3]].all(func(t: Button) -> bool: return p.motivo(t) == ["azioni finite", false])); u.ap = 2
-	u.altra = "grillo"; g._refresh()
-	for quante in [1, 2, 3]: var l: Array = range(quante).map(func(i: int) -> Rect2: return p.posto_arma(i, quante)); ok("%d armi riempiono la targa" % quante, is_equal_approx(l[-1].end.x, g.cambio.size.x) and l.all(func(q: Rect2) -> bool: return q.size.x > 110))
-	ok("la plancia sta sotto i suoi tasti e dentro lo schermo", p.fondo.get_index() < g.cambio.get_index() and (g.vestito._comandi + [g.cambio]).all(func(c: Control) -> bool: return r(p.fondo).encloses(r(c)))); g._select(1); await posti("DeathMatch, tre armi")
+	u.altra = "volpe"; g._refresh(); ok("nella plancia le armi non ci sono piu, solo le mosse", p.alto < 140.0 and not r(p.fondo).intersects(r(g.vestito.valigia._targa)))
+	ok("la plancia sta sotto i suoi tasti e dentro lo schermo", p.fondo.get_index() < g.tasti[0].get_index() and g.vestito._comandi.all(func(c: Control) -> bool: return r(p.fondo).encloses(r(c)))); g._select(1); await posti("DeathMatch, tre armi")
 	Lingua.codice = "en"; Lingua._cache.clear()
 	for t in ["TIRO PRONTO", "TIRO USATO", "SENZA COLPI", "NIENTE TIRO", "IN GUARDIA", "FERMO", "2 AZIONI", "1 AZIONE", "MOSSA 3 CASELLE", "MOSSA 3 · FA RUMORE", "AL POSTO DEL TIRO", "IL TIRO TI RESTA", "gratis", "danno 2 · mira 65% · gittata 4", "danno 2 · 65%", "livello 3", "già attiva", "non sanguina", "tiro usato", "azioni finite", "è in reazione", "è in guardia", "senza colpi", "già fatto", "nessuno a tiro", "già un altro", "VAI QUI", "è l'ultima azione", "poi puoi ancora sparare", "poi ti resta 1 azione", "poi ti restano 2 azioni", "fa rumore: ti sentono", "SPAZIO · alla squadra restano 10 azioni", "SPAZIO · 8 azioni", "SPAZIO · resta 1 azione", "AZIONI FINITE"]: ok("in inglese: %s = %s" % [t, Lingua.t(t)], Lingua.t(t) != t)
 	Lingua.codice = "it"; Lingua._cache.clear()
@@ -89,8 +89,8 @@ func _plance() -> void:
 	await apri("partita_incursione"); var ids: Array = range(g.battle.units.size()).filter(func(i: int) -> bool: return Battle.lato(i) == 0 and g.battle.get_unit(i).is_alive()); g._select(ids[0]); var u: UnitaCarte = g._scelto(); u.altra = "volpe"; g._refresh(); _dentro("Incursione"); await posti("Incursione, tre armi")
 	await apri("partita_zombie"); g._select(1); u = g._scelto(); var b: BattagliaBottino = g._bo(); var p: PlanciaHud = g.vestito.plancia; var z: BattagliaZombie = g._z(); var nomi := Armeria.ARMI.keys(); u.ap = 2; u.mosse = 0; g._refresh(); _dentro("Zombie")
 	ok("i posti vuoti lo dicono e la pistola e in mano", p._posto(1) == ["vuoto"] and p._posto(0)[2]); ok("Zombie: la mossa e quella delle regole", p.stato().passo == maxi(1, u.passo() + u.scatto - z.meno_passo(u)))
-	b.armi[u.id].append({quale = Arsenale.ROSTER + nomi.find("mulo"), colpi = 5}); b.armi[u.id].append({quale = Arsenale.ROSTER + nomi.find("volpe"), colpi = 0}); g._refresh(); var posti_: Array = g.rastrelliera.posti
-	ok("le trovate hanno nome e colpi", p._posto(1).slice(0, 2) == ["mulo", 5] and p._posto(2).slice(0, 2) == ["volpe", 0]); ok("quattro posti in fila, quella in mano larga il doppio", posti_[0].size.x > posti_[1].size.x * 2 and is_equal_approx(posti_.map(func(c: Control) -> float: return c.size.x).reduce(func(x: float, y: float) -> float: return x + y), p.largo)); await posti("Zombie, tre armi")
+	b.armi[u.id].append({quale = Arsenale.ROSTER + nomi.find("mulo"), colpi = 5}); b.armi[u.id].append({quale = Arsenale.ROSTER + nomi.find("volpe"), colpi = 0}); g._refresh()
+	ok("le trovate hanno nome e colpi", p._posto(1).slice(0, 2) == ["mulo", 5] and p._posto(2).slice(0, 2) == ["volpe", 0]); await posti("Zombie, tre armi")
 	z.ferite[u.id].clear(); u.sangue = 0; g._refresh(); ok("benda: nessuna ferita", p._senza_cura(u) == "nessuna ferita"); u.sangue = 2; z.bende[u.id] = 0; g._refresh(); ok("benda: senza bende", p._senza_cura(u) == "senza bende"); u.sangue = 0
 	u.has_shot = true; g._refresh(); ok("Zombie: tiro fatto", p.motivo(g.tasti[0]) == ["tiro usato", false]); u.has_shot = false; u.ap = 0; g._refresh(); ok("Zombie: senza azioni ogni tasto lo dice", [g.tasti[0], g.tasti[1], g.reagisci, g.tasti[3]].all(func(t: Button) -> bool: return p.motivo(t) == ["azioni finite", false]))
 	await apri("partita_difendi"); ok("di giorno la plancia non c'e", not g.vestito.plancia.fondo.visible); await _notte(); g._select(1); g._refresh(); ok("di notte si", g.vestito.plancia.fondo.visible); _dentro("notte")
@@ -100,7 +100,7 @@ func _plance() -> void:
 
 
 func _dentro(dove: String) -> void:
-	var v: VestitoHud = g.vestito; var c: Array = v._comandi + ([g.rastrelliera, g.tasca, v.rimedi] if v._morti() else [g.cambio]); ok("%s: i comandi stanno dentro la plancia" % dove, c.all(func(x: Control) -> bool: return r(v.plancia.fondo).encloses(r(x))))
+	var v: VestitoHud = g.vestito; var c: Array = v._comandi; ok("%s: i comandi stanno dentro la plancia" % dove, c.all(func(x: Control) -> bool: return r(v.plancia.fondo).encloses(r(x))))
 
 
 func _notte() -> void:

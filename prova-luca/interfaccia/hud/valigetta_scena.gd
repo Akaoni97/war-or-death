@@ -22,7 +22,7 @@ const POSTI := {
 const TEMI := {
 	dm = [Color("3a4450"), Color("8f9aa5"), 0.25, Color("20262c"), 0.0, Color("dcebff")],
 	inc = [Color("33353a"), Color("a98b2c"), 0.40, Color("1c1c1e"), 0.10, Color("fff0d0")],
-	zombie = [Color("5a5f45"), Color("8a7f6a"), 0.75, Color("3d1a10"), 0.80, Color("ffdca8")],
+	zombie = [Color("5a5f45"), Color("8a7f6a"), 0.75, Color("3d1a10"), 0.90, Color("ffdca8")],
 	dif = [Color("4c5558"), Color("9aa4a8"), 0.50, Color("2a3033"), 0.35, Color("ffd9a0")],
 	est = [Color("2f4339"), Color("a7b3aa"), 0.30, Color("1c2620"), 0.08, Color("e6ffe9")]}
 
@@ -124,4 +124,4 @@ func nel_coperchio(x: float, y: float, z := -0.02) -> Vector2: return _cam.unpro
 func riquadro(posto: String) -> Rect2:
 	var q: Rect2 = POSTI[_tipo][posto]; var d := centro(posto); var m := q.size * C / 2; var r := Rect2(punto(d + Vector3(-m.x, m.y, -0.02)), Vector2.ZERO)
 	for s: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]: r = r.expand(punto(d + Vector3(m.x * s.x, m.y * s.y, -0.02)))
-	return r
+	return r.grow(-0.005 * r.size.x - 2.0)   # di profilo i bordi vicini si toccano: un filo piu dentro
