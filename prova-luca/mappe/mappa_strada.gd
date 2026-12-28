@@ -50,7 +50,7 @@ func cose_() -> Array:
 		# la ferramenta
 		["p_scaffale_m", [Vector2i(16, 0), Vector2i(17, 0)], 0], ["p_scaffale_m", [Vector2i(18, 0), Vector2i(19, 0)], 0], ["p_banco_m", [Vector2i(17, 2), Vector2i(18, 2)], 0], ["p_scaffale_corto_m", [Vector2i(14, 0)], 0], ["p_scatoloni_m", [Vector2i(21, 3)], 12], ["p_scatoloni_m", [Vector2i(14, 3)], -20],
 		# la lavanderia
-		["p_scaffale_m", [Vector2i(14, 15), Vector2i(15, 15)], 180], ["p_scaffale_m", [Vector2i(16, 15), Vector2i(17, 15)], 180], ["p_sedie_m", [Vector2i(15, 13), Vector2i(16, 13)], 0], ["p_distributore_m", [Vector2i(12, 15)], 180], ["p_scatoloni_m", [Vector2i(19, 15)], 0],
+		["p_lavatrice_m", [Vector2i(14, 15)], 180], ["p_lavatrice_m", [Vector2i(15, 15)], 180], ["p_lavatrice_m", [Vector2i(16, 15)], 180], ["p_lavatrice_m", [Vector2i(17, 15)], 180], ["p_sedie_m", [Vector2i(15, 13), Vector2i(16, 13)], 0], ["p_distributore_m", [Vector2i(12, 15)], 180], ["p_scatoloni_m", [Vector2i(19, 15)], 0],
 		# la coda
 		["p_pickup_m", [Vector2i(5, 8), Vector2i(6, 8), Vector2i(7, 8)], -90], ["p_fusca_m", [Vector2i(8, 5), Vector2i(9, 5)], 4], ["p_fusca_m", [Vector2i(10, 10), Vector2i(11, 10)], -6], ["p_furgone_m", [Vector2i(12, 7), Vector2i(13, 7), Vector2i(14, 7)], 90],
 		["p_ambulanza_m", [Vector2i(17, 8), Vector2i(18, 8), Vector2i(19, 8), Vector2i(17, 9), Vector2i(18, 9), Vector2i(19, 9)], 0], ["p_fusca_m", [Vector2i(18, 5), Vector2i(19, 5)], 8], ["p_motrice_m", [Vector2i(22, 7), Vector2i(23, 7), Vector2i(24, 7)], -90], ["p_moto_m", [Vector2i(16, 6)], 40],

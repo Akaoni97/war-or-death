@@ -5,7 +5,7 @@ const GRUPPI := {
 	"corrente": ["p_antenna_m", "p_ascensore_m", "p_distributore_m", "p_fotocopiatrice_m", "p_generatore_m", "p_muletto_m", "p_server_m", "p_ups_m"],
 	"luce": ["p_faro_m", "p_lampione_m", "p_monitor_m", "p_riflettore_m"],
 	"liquidi": ["p_cisterna_m", "p_serbatoio_m"],
-	"pressione": ["p_bombole_m", "p_caldaia_m", "p_frigo_m", "p_frigo_rotto_m"],
+	"pressione": ["p_bombole_m", "p_caldaia_m", "p_frigo_m", "p_frigo_rotto_m", "p_lavatrice_m"],
 	"motori": ["p_fusca_m", "p_ambulanza_m", "p_furgone_m", "p_moto_m", "p_motrice_m", "p_pickup_m", "p_taniche_m"],
 	"fibre": ["p_albero_m", "p_albero_spoglio_m", "p_cassa_m", "p_cassapanca_m", "p_carretto_m", "p_fieno_m", "p_letto_legno_m", "p_libreria_m", "p_pallet_m", "p_scatoloni_m", "p_spaventapasseri_m", "p_tavola_m", "p_tronco_m"],
 	"metallo": ["p_armadietti_m", "p_cannone_m", "p_carrelli_m", "p_cassa_armi_m", "p_containerA_m", "p_containerB_m", "p_containerC_m", "p_cucina_m", "p_deposito_m", "p_frisia_m", "p_munizioni_m", "p_obitorio_m", "p_officina_m", "p_rimorchio_m", "p_scaffale_m", "p_scaffale_corto_m", "p_schedario_m"],

@@ -5,7 +5,7 @@ class_name Corrente
 const POZZA := 5               # caselle bagnate da ogni oggetto. 0 = regola spenta
 const DURA := 2                # round sotto tensione. L'acqua invece resta
 const DANNO := 1               # a chi e nell'acqua o ci entra, una volta per turno. E al suo prossimo turno ha un'azione in meno
-const ACQUA := ["p_frigo_m", "p_frigo_rotto_m", "p_distributore_m", "p_serbatoio_m"]
+const ACQUA := ["p_frigo_m", "p_frigo_rotto_m", "p_lavatrice_m", "p_distributore_m", "p_serbatoio_m"]
 const ELETTRICI := ["p_server_m", "p_frigo_m", "p_distributore_m", "p_monitor_m", "p_lampione_m"]
 
 

@@ -21,7 +21,8 @@ const M := Zombie.Tipo.MACELLAIO
 const W := Zombie.Tipo.VEDOVA
 
 const PER_MAPPA := 5
-const FILE := "user://campagna.cfg"
+static var FILE := "user://campagna.cfg"      # le prove usano il loro
+static var corrente := {}                     # il viaggio in corso, da una scena all'altra
 
 ## chi, mandate, lati: come Ondate.ORDE. boss: [chi, vita], entrano con l'ultima mandata. grado: 1 medio, 2 boss, 3 mega, 4 colosso (cosa scrive l'annuncio, quanto si incassa).
 const BLOCCHI: Array[Dictionary] = [
@@ -126,7 +127,7 @@ static func in_vendita(v: Dictionary) -> Array[int]:
 
 
 ## Finito il mercato: la mappa dopo.
-static func avanti(v: Dictionary) -> void: v.tappa += 1; v.vendute = []
+static func avanti(v: Dictionary) -> void: v.tappa += 1; v.vendute = []; v.erase("al_mercato")
 
 
 # --- il viaggio su file: si puo smettere al mercato e riprendere un altro giorno

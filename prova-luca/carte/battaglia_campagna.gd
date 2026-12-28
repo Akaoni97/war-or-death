@@ -48,7 +48,7 @@ func entra(v: Dictionary) -> void:
 
 ## Come si arriva al mercato. Chi e uscito tiene tutto e guarisce dalle ferite; chi e caduto torna, ma quello che aveva addosso e rimasto la. I potenziamenti restano a tutti.
 func esce() -> Dictionary:
-	var v := viaggio.duplicate(true); v.soldi = soldi
+	var v := viaggio.duplicate(true); v.soldi = soldi; v.al_mercato = true
 	for u: UnitaCarte in units:
 		if u.team != 0 or u.id >= v.squadra.size(): continue
 		var s := {ruolo = int(u.role), doti = u.doti.duplicate(), vita_dote = u.doti.get("vita", 0)}

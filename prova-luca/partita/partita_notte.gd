@@ -12,4 +12,5 @@ func _notte(seme: int) -> void:
 
 func _atmosfera() -> void:
 	if map is MappaPresidio: var a := AmbientePresidio.new(); add_child(a); a.prepara(map)
+	elif map is MappaCampagna: var a := AmbienteCampagna.new(); add_child(a); a.prepara(map)
 	super()

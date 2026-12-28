@@ -43,6 +43,12 @@ func _props() -> Array:
 
 # --- vista
 
+## La lavatrice ha la lamiera degli altri elettrodomestici (Mappa.FINITURE).
+func put(mesh_: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D:
+	var n := super(mesh_, pos, rot, mat, s); if mesh_ == "p_lavatrice_m" and mat.has_meta("be027"): n.set_instance_shader_parameter("officina", 13.0)
+	return n
+
+
 func _arch(w: bool) -> ShaderMaterial:
 	var m := super(w); var l := lampade(); while l.size() < 10: l.append([Vector3(-50, G + 1, -50), Color.BLACK, 0.0, 1.0])
 	m.set_shader_parameter("specchi", l.slice(0, 10).map(func(s: Array) -> Vector4: return Vector4(s[0].x, s[0].y, s[0].z, s[2] * 0.45))); m.set_shader_parameter("specchi_tinta", l.slice(0, 10).map(func(s: Array) -> Vector3: return Vector3(s[1].r, s[1].g, s[1].b)))

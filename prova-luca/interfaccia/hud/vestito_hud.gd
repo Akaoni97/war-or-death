@@ -316,10 +316,11 @@ func _alto_zombie() -> void:
 	var su: Control = g.title; var b: BattagliaOndate = g._bw()
 	if b == null: return
 	T.pezzo(su, "zombie_alto", Rect2(0, 0, 600, 98)); T.pezzo(su, "zombie_sangue", Rect2(-62, -22, 210, 126), Color(1, 1, 1, 0.8)); var rosso := Color("e2452c"); var osso := Color("efe6d0"); const F := BattagliaOndate.Fase
-	var n := str(maxi(1, b.ondata if b.fase != F.PAUSA else mini(b.ondata + 1, Ondate.QUANTE)))
+	var n := str(maxi(1, b.ondata if b.fase != F.PAUSA else mini(b.ondata + 1, b.quante_orde())))
+	if g.has_method("_targa_viaggio"): g._targa_viaggio(su)
 	if b.fase == F.FUGA: T.scrivi(su, t.titoli, "USCITA APERTA", Vector2(40, 68), 34, Color("cfe07c"))
 	else:
-		T.scrivi(su, t.titoli, "ORDA", Vector2(34, 70), 27, osso); T.scrivi(su, t.titoli, n, Vector2(98, 75), 60, rosso); T.scrivi(su, T.MANO, "di %d" % Ondate.QUANTE, Vector2(108 + T.largo(t.titoli, n, 60), 70), 28, osso)
+		T.scrivi(su, t.titoli, "ORDA", Vector2(34, 70), 27, osso); T.scrivi(su, t.titoli, n, Vector2(98, 75), 60, rosso); T.scrivi(su, T.MANO, "di %d" % b.quante_orde(), Vector2(108 + T.largo(t.titoli, n, 60), 70), 28, osso)
 		_a_penna(su, Vector2(272, 32), b.pulite, osso)
 	var s := "%d" % g.orde.restano; var d := "in piedi" if g.orde.restano != 1 else "in piedi, l'ultimo"
 	if b.fase == F.ORDA: var l := T.largo(T.TESTO, d, 18); T.destra(su, T.TESTO, d, Vector2(572, 66), 18, osso); T.destra(su, T.FORTE, s, Vector2(566 - l, 66), 24, osso); T.icona(su, "orda", Vector2(550 - l - T.largo(T.FORTE, s, 24), 58), 20, Color("c78be3"))

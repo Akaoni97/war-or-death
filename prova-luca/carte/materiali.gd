@@ -4,7 +4,7 @@ class_name Materiali
 
 const MORBIDI := ["p_scatoloni_m", "p_divano_m", "p_vaso_m"]   # cartone, stoffa, piante: non riparano
 const LAMIERA := ["p_containerA_m", "p_containerB_m", "p_containerC_m", "p_furgone_m", "p_pickup_m", "p_motrice_m", "p_rimorchio_m", "p_muletto_m", "p_cisterna_m", "p_generatore_m",
-	"p_server_m", "p_frigo_m", "p_frigo_rotto_m", "p_fusca_m", "p_moto_m", "p_ambulanza_m"]   # i colpi ci rimbalzano
+	"p_server_m", "p_frigo_m", "p_frigo_rotto_m", "p_lavatrice_m", "p_fusca_m", "p_moto_m", "p_ambulanza_m"]   # i colpi ci rimbalzano
 
 
 static func morbido(nome: String) -> bool: return nome in MORBIDI

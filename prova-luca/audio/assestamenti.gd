@@ -46,7 +46,7 @@ func pulisci() -> void:
 static func materiale(nome: String) -> String:
 	match nome:
 		"p_cassa_m","p_scrivania_m","p_tavola_m","p_tavolo_m","p_libreria_m","p_letto_legno_m","p_cassapanca_m","p_carretto_m","p_bancarella_m","p_accettazione_m","p_banco_farmacia_m","p_bancone_m","p_banconeA_m","p_cubicolo_m","p_frutta_m","p_munizioni_m","p_officina_m","p_ribaltata_m": return "legno"
-		"p_scaffale_m","p_scaffale_corto_m","p_sedie_m","p_schedario_m","p_server_m","p_barella_m","p_frigo_rotto_m","p_operatorio_m","p_letto_m","p_moto_m","p_letto_giu_m","p_fotocopiatrice_m","p_serbatoio_m": return "metallo"
+		"p_scaffale_m","p_scaffale_corto_m","p_sedie_m","p_schedario_m","p_server_m","p_barella_m","p_frigo_rotto_m","p_lavatrice_m","p_operatorio_m","p_letto_m","p_moto_m","p_letto_giu_m","p_fotocopiatrice_m","p_serbatoio_m": return "metallo"
 		"p_armadio_m","p_farmaci_m","p_monitor_m","p_faro_m","p_lampione_m","p_distributore_m": return "vetro"
 		"p_scatoloni_m","p_corsiaA_m","p_corsiaB_m","p_corsiaC_m": return "cartone"
 		"p_mattoni_m","p_vaso_m": return "muro"

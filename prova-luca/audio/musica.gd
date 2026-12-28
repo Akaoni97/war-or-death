@@ -225,7 +225,8 @@ func vai_coop(due: Array[String]) -> void:
 func vai_zombie() -> void:
 	modalita_zombie = true
 	pending = 1
-	cambia_scena("res://partita/partita_zombie.tscn")
+	var rete := get_node_or_null("/root/ReteOnline"); var online: bool = rete != null and rete.attivo
+	cambia_scena("res://partita/partita_%s.tscn" % ("campagna" if CampiZombie.in_campagna() and not online else "zombie"))
 
 
 ## Difendi o Muori: stesse canzoni zombie in rotazione, scena sua.

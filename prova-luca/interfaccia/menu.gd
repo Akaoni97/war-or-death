@@ -179,7 +179,7 @@ func _build_ui() -> void:
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop") if _coppia == "" else _prepara())
 	nomi.annullata.connect(func() -> void: if _coppia != "": _torna_ai_giocatori())
 	ui.add_child(giocatori); giocatori.scelta.connect(_quanti); giocatori.indietro.connect(func() -> void: radio.visible = true; {"zombie": _show_zombie, "difendi": _show_difendi, "incursione": _show_incursione, "estrazione": _show_estrazione}[_modo_partenza].call())
-	ui.add_child(notte); notte.visibility_changed.connect(func() -> void: radio.visible = not notte.visible); notte.indietro.connect(_torna_ai_giocatori); notte.scelta.connect(func(id: String) -> void: _apri_squadra("SOPRAVVIVENZA ZOMBIE  ·  " + CampiZombie.nome(id), false))
+	ui.add_child(notte); notte.visibility_changed.connect(func() -> void: radio.visible = not notte.visible); notte.indietro.connect(_torna_ai_giocatori); notte.scelta.connect(_notte_scelta)
 	ui.add_child(selezione)
 	selezione.visibility_changed.connect(func() -> void: radio.visible = not selezione.visible)
 	selezione.scelta.connect(func(_id: String) -> void: _apri_squadra(selezione._modo.text) if _modo_partenza == "deathmatch_online" else avversario.apri(selezione._modo.text))
@@ -592,8 +592,18 @@ func _quanti(come: String) -> void:
 		_: _prepara()
 
 
+func _apri_notte() -> void: notte.online = _coppia == "online"; notte.apri(_titolo_modo())
+
+
+## La campagna ripresa ha gia la sua squadra.
+func _notte_scelta(id: String) -> void:
+	Campagna.corrente = Campagna.lasciato() if id == "ripresa" else {}
+	if id == "ripresa": _parti()
+	else: _apri_squadra("SOPRAVVIVENZA ZOMBIE  ·  " + CampiZombie.nome(id), false)
+
+
 func _torna_da_squadra() -> void:
-	if _modo_partenza == "zombie": notte.apri(_titolo_modo())
+	if _modo_partenza == "zombie": _apri_notte()
 	elif _modo_partenza == "difendi": _torna_ai_giocatori()
 
 
@@ -604,7 +614,7 @@ func _prepara() -> void:
 		if _coppia == "online": _scegli_missione()
 		else: _parti()
 	elif _modo_partenza == "incursione": avversario.apri(_titolo_partenza())
-	elif _modo_partenza == "zombie": notte.apri(_titolo_modo())
+	elif _modo_partenza == "zombie": _apri_notte()
 	else: _apri_squadra(_titolo_modo(), false)
 
 

@@ -12,6 +12,8 @@ const VERDE := Color(0.45, 1.0, 0.60)
 var vesti := Callable()          # chi lo disegna al posto suo (interfaccia/hud/vestito_hud.gd)
 var ondata := 0
 var pulite := 0
+var quante := Ondate.QUANTE      # le orde di questa partita
+var capi: Array[bool] = []       # in quali c'e un boss
 var restano := 0
 var fase := BattagliaOndate.Fase.PAUSA
 var _mostrati := 0.0             # il numero che scende
@@ -45,6 +47,7 @@ func aggiorna(b: BattagliaOndate) -> void:
 	var n := b.rimasti() if b.fase == BattagliaOndate.Fase.ORDA else 0
 	if n < restano: _botto = 1.0
 	if n > restano: _mostrati = n
+	if quante != b.quante_orde() or capi.is_empty(): quante = b.quante_orde(); capi.assign(range(quante).map(func(i: int) -> bool: return b.orda_di(i + 1).has("capi")))
 	ondata = b.ondata; pulite = b.pulite; fase = b.fase; restano = n; queue_redraw()
 
 
@@ -65,14 +68,14 @@ func _conto() -> void:
 	Stile.fascia(self, Rect2(p, RIQUADRO), c, 14.0, Color(0.07, 0.05, 0.09, 0.95))
 	var testa := "USCITA APERTA" if fase == BattagliaOndate.Fase.FUGA else ("ORDA %d" % ondata if orda else pausa); Stile.scrivi(self, Stile.TITOLI, testa, p + Vector2(16, 36), 27 if fase != BattagliaOndate.Fase.FUGA else 22, c, 4)
 	if orda:
-		Stile.scrivi(self, Stile.PIANO, "di %d" % Ondate.QUANTE, p + Vector2(22 + Stile.largo(Stile.TITOLI, testa, 27), 35), 16, Stile.KAKI, 3)
+		Stile.scrivi(self, Stile.PIANO, "di %d" % quante, p + Vector2(22 + Stile.largo(Stile.TITOLI, testa, 27), 35), 16, Stile.KAKI, 3)
 		var n := str(ceili(_mostrati)); var g := 40 + roundi(10 * _botto); var x := p.x + RIQUADRO.x - 16 - Stile.largo(Stile.TITOLI, n, g)
 		Stile.scrivi(self, Stile.TITOLI, n, Vector2(x, p.y + 47), g, Color.WHITE.lerp(VIOLA, 1.0 - _botto), 4); Stile.scrivi(self, Stile.PIANO, "MORTI RIMASTI", Vector2(p.x + RIQUADRO.x - 16 - Stile.largo(Stile.PIANO, "MORTI RIMASTI", 12), p.y + 64), 12, Stile.KAKI, 3)
 		Stile.scrivi(self, Stile.PIANO, "%d respinte" % pulite, p + Vector2(16, 60), 14, Color(Stile.CHIARO, 0.75), 3)
 	else: Stile.scrivi(self, Stile.PIANO, "arrivateci vivi: basta che ne esca uno" if fase == BattagliaOndate.Fase.FUGA else pausa_dice if pausa_dice != "" else ("frugate, curatevi, piazzatevi" if pulite > 0 else "avete un round per sistemarvi"), p + Vector2(16, 60), 14, Color(Stile.CHIARO, 0.85), 3)
-	var l := (RIQUADRO.x - 32) / Ondate.QUANTE; var batte := 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.006)
-	for i in Ondate.QUANTE:
-		var r := Rect2(p + Vector2(16 + i * l, 78), Vector2(l - 4, 11)); var boss: bool = Ondate.orda(i + 1).has("capi") and i < ondata   # chi non l'ha ancora vista non lo sa
+	var l := (RIQUADRO.x - 32) / quante; var batte := 0.55 + 0.45 * sin(Time.get_ticks_msec() * 0.006)
+	for i in quante:
+		var r := Rect2(p + Vector2(16 + i * l, 78), Vector2(l - 4, 11)); var boss: bool = (i < capi.size() and capi[i]) and i < ondata   # chi non l'ha ancora vista non lo sa
 		Stile.tacca(self, r, VERDE if i < pulite else (Color(VIOLA, batte) if i == ondata - 1 and orda else Color(1, 1, 1, 0.13)))
 		if boss: draw_circle(r.get_center() - Vector2(0, 11), 2.5, PedinaMorto.CAPO, true, -1, true)
 

@@ -81,10 +81,10 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 	var g := game
 	match e.type:
 		"wave":
-			orde.aggiorna(_bw()); orde.annuncia("ORDA %d" % e.numero, "L'ULTIMA" if e.numero == Ondate.QUANTE else "%d morti" % e.quanti, AvvisoOrde.VIOLA); _suona("orde_inizio", Vector3.INF, 1.0); _ag().narratore.orda(e.numero, e.numero == Ondate.QUANTE); rig.scossa(0.4); await _aspetta(2.0)
+			orde.aggiorna(_bw()); orde.annuncia("ORDA %d" % e.numero, "L'ULTIMA" if e.numero == _bw().quante_orde() else "%d morti" % e.quanti, AvvisoOrde.VIOLA); _suona("orde_inizio", Vector3.INF, 1.0); _ag().narratore.orda(e.numero, e.numero == _bw().quante_orde()); rig.scossa(0.4); await _aspetta(2.0)
 		"cleared":
 			for i in Battle.IN_SQUADRA: if battle.get_unit(i).is_alive(): var p := pieces[i]; p.hp = mini(battle.get_unit(i).max_hp, p.hp + Ondate.RESPIRO); effetti.aura(p.position, VERDE)
-			orde.aggiorna(_bw()); orde.annuncia("ORDA RESPINTA", ("È finita: adesso fuori di qui" if e.numero == Ondate.QUANTE else "%d di %d. Riprendete fiato: +%d vita a tutti" % [e.numero, Ondate.QUANTE, Ondate.RESPIRO]), AvvisoOrde.VERDE)
+			orde.aggiorna(_bw()); orde.annuncia("ORDA RESPINTA", ("È finita: adesso fuori di qui" if e.numero == _bw().quante_orde() else "%d di %d. Riprendete fiato: +%d vita a tutti" % [e.numero, _bw().quante_orde(), Ondate.RESPIRO]), AvvisoOrde.VERDE)
 			_suona("orde_respinta", Vector3.INF, 1.0); _ag().narratore.di("respinta", 0.35); await _aspetta(2.2)
 		"crate":
 			var d := Mappa.at(e.cell); rig.look(d); await _aspetta(0.35)
@@ -241,7 +241,7 @@ func _draw_title() -> void:
 	super()
 	if _bw() == null: return
 	var k := title.size.x / 940.0; title.draw_set_transform(Vector2.ZERO, 0, Vector2(k, k)); title.draw_rect(Rect2(112, 2, 114, 76), Color(0.07, 0.08, 0.06, 1.0)); var n := str(maxi(1, _bw().ondata))
-	Stile.scrivi(title, Stile.PIANO, "ORDA", Vector2(126, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, n, Vector2(126, 64), 42, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, "/ %d" % Ondate.QUANTE, Vector2(126 + Stile.largo(Stile.TITOLI, n, 42) + 6, 62), 17, Stile.GRIGIO, 3); title.draw_set_transform(Vector2.ZERO)
+	Stile.scrivi(title, Stile.PIANO, "ORDA", Vector2(126, 26), 16, Stile.KAKI, 3); Stile.scrivi(title, Stile.TITOLI, n, Vector2(126, 64), 42, Stile.CHIARO); Stile.scrivi(title, Stile.PIANO, "/ %d" % _bw().quante_orde(), Vector2(126 + Stile.largo(Stile.TITOLI, n, 42) + 6, 62), 17, Stile.GRIGIO, 3); title.draw_set_transform(Vector2.ZERO)
 
 
 func _dice_posto(c: Vector2i) -> String: return "APRI I RIFORNIMENTI: 1 azione, colpi, una benda e qualcosa di buono (×%d)" % _bw().living(0).size() if _bw().posti.get(c, "") == Ondate.CASSA and _bw().casse[c] else super(c)

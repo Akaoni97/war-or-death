@@ -45,7 +45,7 @@ const COSE := {
 	p_macerie_m = P, p_tavolo_m = P, p_munizioni_m = P, p_frutta_m = P, p_mattoni_m = P, p_faro_m = P, p_lampione_m = P, p_monitor_m = P, p_moto_m = P, p_barella_m = P, p_divano_m = P, p_scatoloni_m = P, p_vaso_m = P,
 	p_cassa_m = M, p_fieno_m = M, p_letto_legno_m = M, p_cassapanca_m = M, p_antenna_m = M, p_albero_spoglio_m = M, p_spaventapasseri_m = M, p_officina_m = M, p_frigo_m = M, p_militare_m = M, p_jersey_m = M, p_bancone_m = M, p_fotocopiatrice_m = M, p_scrivania_m = M, p_cubicolo_m = M, p_masso_m = M, p_carrelli_m = M, p_carretto_m = M,
 	p_generatore_m = M, p_cannone_m = M, p_cisterna_m = M, p_frisia_m = M, p_accettazione_m = M, p_banconeA_m = M, p_banco_farmacia_m = M, p_fusca_m = M, p_letto_m = M, p_pilastro_m = M, p_albero_m = M, p_caldaia_m = M, p_deposito_m = M,
-	p_serbatoio_m = G, p_corsiaA_m = G, p_corsiaB_m = G, p_corsiaC_m = G, p_frigo_rotto_m = G, p_bancarella_m = G, p_distributore_m = G, p_ups_m = G, p_armadio_m = G, p_armadietti_m = G, p_tenda_m = G, p_server_m = G,
+	p_serbatoio_m = G, p_corsiaA_m = G, p_corsiaB_m = G, p_corsiaC_m = G, p_frigo_rotto_m = G, p_lavatrice_m = G, p_bancarella_m = G, p_distributore_m = G, p_ups_m = G, p_armadio_m = G, p_armadietti_m = G, p_tenda_m = G, p_server_m = G,
 	p_schedario_m = G, p_libreria_m = G, p_farmaci_m = G, p_operatorio_m = G, p_ambulanza_m = G, p_scale_m = G, p_banco_m = G, p_muletto_m = G, p_scaffale_m = G, p_scaffale_corto_m = G, p_furgone_m = G, p_pickup_m = G,
 	p_containerA_m = G, p_containerB_m = G, p_containerC_m = G, p_motrice_m = G, p_rimorchio_m = G, p_ascensore_m = G,
 	basso = P,   # pezzi piccoli che la mappa disegna da se (Presidio: pompe, falo, pannelli) e casse militari
