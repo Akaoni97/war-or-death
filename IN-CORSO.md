@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (per Nicholas) | **Pagina NOVITA nel menu**: nuovi `prova-luca/interfaccia/{novita,targa_novita}.gd`, `prova-luca/interfaccia/novita/*`, poche righe in `prova-luca/interfaccia/{menu.gd,lingua_en_altre.gd}` e `prova-luca/export_presets.cfg` | `claude/confident-lamport-dcprd3` | in corso | Richiesta di Nicholas del 28/12. La radio non si tocca |
 | Codex (per Nicholas) | **BE-062 + 063 Supermercato** — `prova-luca/effetti/{ambiente_supermercato.gd,merce.gd,merce.gdshader}`, `prova-luca/tests/prova_be062_063.gd` | `codex/be062-063` | in corso | Effetti grafici locali, consegna ZIP. |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
