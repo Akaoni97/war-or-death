@@ -6,6 +6,31 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+
+### AVVISO PER CLAUDE — CAMPAGNA-ZOMBIE-3-MAPPE
+
+Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non definitiva: numeri e dettagli vanno provati in playtest.
+
+**Struttura: dungeon di 3 mappe.** Campagna zombie a dungeon di tre mappe in sequenza logica. Esempio primo dungeon: **casa → strada → supermercato** (ti difendi in casa, esci in strada, vai a saccheggiare/combattere nel supermercato). Struttura: **mappa → negozio/market → mappa → negozio → mappa**.
+
+**Dentro il dungeon ti porti dietro tutto**: fucili, roba accumulata e potenziamenti. È un proseguo unico: il senso è accumulare roba e potenza nelle tre mappe per arrivare bello potente all'ultima sezione e al boss finale. **Finito il dungeon si riparte da zero**: nuovo dungeon (stesse tre mappe rigiocate o altro territorio), niente portato dietro, si riaccumula tutto per arrivare potenti alla terza mappa.
+
+**Market stile Demeo** tra una mappa e l'altra: carte e potenziamenti permanenti dentro il dungeon. Esempi di Luca: mira +20% permanente, una mossa in più, +1 danno permanente.
+
+**Ondate: 5 per mappa, 15 totali.** Dieci ondate per mappa sono troppe. Schema:
+- Mappa 1: ondate 1-2 normali, ondata 3 medio-boss, ondata 4 normale più dura, ondata 5 boss.
+- Market, poi mappa 2 con zombie più difficili (la squadra è più forte): ondata 8 boss, ondata 10 mega-boss.
+- Market, poi mappa 3: ondata 13 medio-boss più duro, ondata 15 colosso finale.
+
+**Il colosso (ondata 15).** Largo **3 caselle**, circa **16 HP** (da provare, non alzare a priori), **molto lento**. Con la distruzione in mappa sfonda porte larghe 2 e muri per crearsi spazio, distrugge macchine. Non deve essere solo un sacco di carne da sparare: **attacco a distanza** (lancia palle di roba o altri zombie) e/o **partorisce zombie**. Grafica e animazioni a Nico, come da regola.
+
+**Rischi di bilanciamento da verificare in playtest** (secondo parere Inferway, valutato da Morpheus):
+- Buff del market cappati o prezzi scalanti, per non rendere banale il boss finale.
+- Distruzione muri telegrafata un turno prima; muri con HP, non crollo istantaneo a ogni colpo.
+- Zombie lanciati limitati per turno, per non sommergere l'economia azioni.
+- Ondate 1-2 della prima mappa morbide: la squadra parte senza potenziamenti.
+
 ## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela
 Quando sei libero trovi [BE-064-065 in RICHIESTE.md](RICHIESTE.md) con patch e quattro anteprime Godot. Prenota i file prima di integrare.
 Controlla entrambe le tettoie, nebbia e cambio turno. Il kit è indipendente dal Supermercato.
