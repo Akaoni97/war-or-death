@@ -13,7 +13,8 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
-| Nicholas (Warro) | **Intro di avvio saltabile** prima del menu principale: `prova-luca/interfaccia/intro_avvio.gd` (nuovo), `prova-luca/tests/prova_intro.gd` (nuovo); aggancio minimo in `prova-luca/interfaccia/menu.gd` e bump in `carte.gd`/`VERSIONI.md`/`MODIFICHE.md` solo dopo chiusura di Claude | `nicholas/intro-avvio` | in corso | Richiesta di Nicholas del 27/12; pronto su branch dedicato, merge in main quando Claude libera `menu.gd` e `carte.gd` |
+| Claude (per Nicholas) | **Intro di avvio** di Warro: la unisco io (ok di Nicholas del 28/12). `interfaccia/{intro_avvio,menu}.gd`, `tests/prova_intro.gd`, numero di versione | `claude/confident-lamport-dcprd3` | in corso | Lavoro di Warro su `nicholas/intro-avvio` |
+| Claude (per Nicholas) | **Estrazione in due**, sullo stesso PC e online (SOSPESI 51): `partita/partita_{estrazione,banca,coppia}.gd`, `carte/{battaglia_estrazione,battaglia_banca,cpu_estrazione,armadio}.gd`, `interfaccia/{preparazione_estrazione,menu,divisione}.gd`, `interfaccia/comando/`, `online/{rete,stanza}.gd`, `audio/musica.gd`, prove dell'Estrazione e online | `claude/confident-lamport-dcprd3` | in corso | Richiesta di Nicholas del 28/12. Regole e numeri di Luca invariati |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 
