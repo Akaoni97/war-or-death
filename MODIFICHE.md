@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 22:42 - Vista POV: dagli occhi del soldato (v0.181)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: F5 o il pulsante POV accanto alla valigetta portano negli occhi dell'operatore scelto, con la sua arma imbracciata. Mouse guarda, destro mira (cannocchiale coi fucili di precisione), TAB o rotella passano a un altro, F5 o ESC tornano al tavolo. Solo vista: nessun ordine parte da li, i nemici nascosti restano nascosti.
+- **File/aree**: nuovi `partita/vista_pov.gd`, `interfaccia/hud/pov_hud.gd`, `effetti/cielo_pov.gdshader`, `tests/prova_pov.gd`. Ganci in `partita/camera.gd`, `mappe/mappa.gd` (`senza_segni`), `operatori/contorno.gdshader` (da vicinissimo non fa macchie), `lingua_en_altre.gd`. In `prova_regia` il conto dei pezzi della camera sale a due.
+- **Test**: suite completa. Nuova `prova_pov` nelle otto scene di gioco. Foto in Magazzino, Supermercato, Favela e Avamposto, filmato nel Magazzino.
+- **Da provare**: fluidita sui PC veri, una partita online vera.
+- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Sparare dalla vista POV: lo decide Nicholas.
+
 ### 2026-12-28 22:09 - Un solo medico per squadra (v0.180)
 - **Chi**: idea di Luca, Claude per Luca.
 - **Cosa e cambiato**: Soccorritore, Medico tattico e Medico sono i tre livelli dello stesso ramo, e in squadra ne entra uno solo, anche in quella del computer. Cliccare un altro medico lo scambia con quello che c'e. Una squadra salvata con piu medici tiene il primo, gli altri posti li riempie la squadra di serie. Cure confermate da Luca: aura +1, dardi +2, a mano +2 una volta per turno.

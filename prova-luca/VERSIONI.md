@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.181 - 28/12/2026 - Dagli occhi del soldato
+- **Vista POV**: scegli un operatore e premi F5, o il pulsante con l'occhio accanto alla valigetta. Vedi la mappa dai suoi occhi, con la sua arma in mano.
+- Il mouse gira la testa, il tasto destro mira. Coi fucili di precisione si guarda dentro al cannocchiale.
+- TAB passa a un altro, F5 o ESC tornano al tavolo. Si guarda soltanto: non costa niente e chi è nascosto resta nascosto.
+
 ## v0.180 - 28/12/2026 - Un solo medico per squadra
 - **Soccorritore, Medico tattico e Medico non stanno più insieme**: in squadra ne entra uno solo. Vale anche per il computer.
 - **Cliccando un altro medico si scambiano di posto**: sulla sua carta c'è scritto SCAMBIA.
