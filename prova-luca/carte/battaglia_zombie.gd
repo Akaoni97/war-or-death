@@ -53,7 +53,7 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, casse_mappa: Array, altri_p
 	super(b, us, sd, 0, casse_mappa); soglia = Zombie.ALLARME
 	for c in casse_mappa: posti[c] = "cassa"
 	for c: Vector2i in altri_posti: casse[c] = true; posti[c] = altri_posti[c]; if not b.is_walkable(c): mobili[c] = true
-	_nasconde()
+	_nasconde(); _metti_zaini(sd, posti.keys().filter(func(c: Vector2i) -> bool: return posti[c] == Bottino.VESTIARIO), posti.keys())
 	mazzi[0] = mazzi[0].filter(func(id: int) -> bool: return id not in Zombie.CARTE_VIA)
 	for u: UnitaCarte in living(0): u.mano.assign(u.mano.filter(func(id: int) -> bool: return id not in Zombie.CARTE_VIA))
 	for i in Zombie.ALL_INIZIO: _entra(Zombie.quale(1, _rng.randi_range(1, 100)))
@@ -519,7 +519,7 @@ func _cerca(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
 	var r := Zombie.pesca(posto_, _rng.randi_range(1, 100))
 	if r == Zombie.Roba.VESTITO and vesti[u.id].size() == 4 and vesti[u.id].values().min() == Arsenale.TIENE: r = Zombie.Roba.BENDA   # ha gia tutto, e nuovo
-	if r in [Zombie.Roba.CURA, Zombie.Roba.CARTA] and u.mano.size() >= Carte.MANO_MASSIMA: r = Zombie.Roba.BENDA   # non ci sta: prende una benda
+	if (r == Zombie.Roba.CARTA and u.mano.size() >= Carte.MANO_MASSIMA) or (r == Zombie.Roba.CURA and u.mano.size() >= Carte.MANO_MASSIMA and not Zaino.ci_sta(u, Carte.Id.KIT)): r = Zombie.Roba.BENDA   # non ci sta: prende una benda
 	match r:
 		Zombie.Roba.COLPI: _prende(u, "colpi", Zombie.COLPI_TROVATI, to, ev)
 		Zombie.Roba.BENDA: _prende(u, "benda", 1, to, ev)

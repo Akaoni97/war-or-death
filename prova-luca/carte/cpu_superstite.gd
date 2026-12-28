@@ -27,13 +27,13 @@ func choose(battle: Battle) -> Dictionary:
 
 
 func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
-	var kit := u.mano.find(Carte.Id.KIT); var corre := not b.uscita.is_empty(); var scansa := _si_scansa(b as BattagliaRazze, u)
+	var kit := u.trova(Carte.Id.KIT); var corre := not b.uscita.is_empty(); var scansa := _si_scansa(b as BattagliaRazze, u)
 	if not scansa.is_empty(): return scansa
 	for x in b.rianimabili(u): return {type = "revive", unit = u.id, target = x.id}
 	for x: UnitaCarte in b.fasciabili(u): if b.febbre(x) or b.rimedi(u, x)[0] != "antidoto": return {type = "bandage", unit = u.id, target = x.id}   # l'antidoto solo a febbre salita
 	if u.sangue > 0 and kit >= 0 and u.cell in b.bersagli(u, Carte.Id.KIT): return {type = "card", unit = u.id, card = kit, to = u.cell}
 	for x: UnitaCarte in b.curabili(u): if x.sangue > 0: return {type = "dart", unit = u.id, target = x.id}
-	for i in u.mano.size():
+	for i in u.posizioni():
 		var a := _carta(b, u, i)
 		if not a.is_empty(): return a
 	var p := _potere(b as BattagliaMana, u)
@@ -52,6 +52,7 @@ func _pensa(b: BattagliaZombie, u: UnitaCarte) -> Dictionary:
 	if corre: return _va(b, u, b.uscita)
 	for x: UnitaCarte in b.medicabili(u): if x.max_hp - x.hp > 1: return {type = "medica", unit = u.id, target = x.id}
 	if pigro: return {type = "guard", unit = u.id} if u.ap < 2 and b.puo_guardia(u) and not b.visible_enemies(team).is_empty() else {}
+	for c in b.borse_vicine(u): return {type = "borsa", unit = u.id, to = c}
 	for c in b.casse_vicine(u): return {type = "search", unit = u.id, to = c}
 	for c in b.frugabili(u): if b.corpi.has(c): return {type = "finish" if _sospetto(b as BattagliaRazze, u, c) else "loot", unit = u.id, to = c}
 	for x in b.living(team): if Soccorso.rianima(u) and ((x as UnitaCarte).sangue > 0): return _va(b, u, [x.cell] as Array[Vector2i])
@@ -124,7 +125,7 @@ func _potere(b: BattagliaMana, u: UnitaCarte) -> Dictionary:
 
 ## Le carte facili: si protegge appena puo, e butta granate e molotov sui mucchi.
 func _carta(b: BattagliaZombie, u: UnitaCarte, i: int) -> Dictionary:
-	var id: int = u.mano[i]
+	var id := u.carta(i)
 	if id in [Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO] and u.cell in b.bersagli(u, id): return {type = "card", unit = u.id, card = i, to = u.cell}
 	if id == Carte.Id.MIRA or id >= Carte.Id.MIRA_FINE:
 		var visti := b.visible_enemies(team); var tiri := visti.map(func(f: Unit) -> Dictionary: return b.tiro_noto(u, f)).filter(func(p: Dictionary) -> bool: return not p.is_empty())

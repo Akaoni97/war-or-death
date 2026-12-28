@@ -248,7 +248,7 @@ func _online_intercetta(a: Dictionary) -> bool:
 		busy = false; _refresh()
 	return true
 ## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
-const ONLINE_AZIONI := ["c4", "salta", "spacca", "move", "gira", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "inginocchia", "rialza", "end_turn", "passa"]
+const ONLINE_AZIONI := ["borsa", "c4", "salta", "spacca", "move", "gira", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "inginocchia", "rialza", "end_turn", "passa"]
 func _online_azioni() -> Array: return ONLINE_AZIONI   # chi aggiunge comandi li mette qui
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if battle == null or battle.is_over or not _online(): return false
@@ -314,6 +314,7 @@ func _online_hash() -> int:
 		if x != null and x.role == Unit.Role.GRENADIER: pezzi.append(str(x.colpi))
 		if x != null and x.role == Unit.Role.BREACHER and battle is BattagliaVarchi: pezzi.append(str((battle as BattagliaVarchi).cariche_di(x)))
 		if x != null and x.altra != "": pezzi.append(x.altra + str(x.scambiato))
+		if x != null and x.ha_zaino: pezzi.append("z" + str(x.zaino))
 		if x != null: pezzi.append("%d%s%d" % [x.caricatore, x.pistola, int(x.in_pugno)])
 		if x != null: pezzi.append("%d%d%d%d" % [x.andatura, x.fiato, int(x.trema), x.sforzi])
 		if x != null and (x.nascosto or x.comandato): pezzi.append("%d%d" % [int(x.nascosto), int(x.comandato)])

@@ -250,7 +250,7 @@ func _ci_sta(u: UnitaCarte, c: Vector2i) -> bool:
 
 
 func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
-	var u := _ready_unit(unit_id) as UnitaCarte; var id: int = u.mano[pos] if u != null and pos is int and pos >= 0 and pos < u.mano.size() else -1
+	var u := _ready_unit(unit_id) as UnitaCarte; var id := u.carta(pos) if u != null and pos is int else -1
 	if id == Carte.Id.TORRETTA and to is Vector2i and to in bersagli(u, id) and trappole.has(to):   # li sotto ce n'e gia una nemica: la trova, e tiene carta e azione
 		var celle: Array[Vector2i] = []; celle.assign(trappole[to].celle)
 		for x in celle: trappole_note[u.team][x] = true

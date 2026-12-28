@@ -54,7 +54,14 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, s: Dictionary) -> void:
 	for u: UnitaCarte in units: u.colpi.fill(0); u.caricatore = Estrazione.COLPI if ha_fucile(u) else 0
 	for u: UnitaEstrazione in units: if u.modo == Estrazione.Modo.CACCIATORE: svegli[u.id] = true
 	for k in _tav().barricate: sbarre_note[0][k] = true   # le porte chiuse si vedono sulla pianta del palazzo
-	_apposta()
+	_apposta(); _zaini(sd, s.cella)
+
+
+## Uno negli armadietti, l'altro in spalla a un nemico: se cade resta a terra con lui.
+func _zaini(sd: int, segreta: Vector2i) -> void:
+	_metti_zaini(sd, casse.keys().filter(func(c: Vector2i) -> bool: return c != segreta and genere_di(c) == Estrazione.Genere.PROTEZIONE), casse.keys().filter(func(c: Vector2i) -> bool: return c != segreta))
+	var loro := living(1)
+	while zaini_fuori > 0 and not loro.is_empty(): (loro.pop_at(_dado_z.randi_range(0, loro.size() - 1)) as UnitaCarte).ha_zaino = true; zaini_fuori -= 1
 
 
 # --- quello che qui non esiste: mazzi, rifornimenti, arma speciale, mosse dei ruoli
@@ -163,7 +170,7 @@ func perche_no(u: UnitaCarte, c: Vector2i) -> String:
 		Estrazione.Genere.ARMA, Estrazione.Genere.PISTOLA: return "" if posto_arma(u) else "ha già due armi buone"
 		Estrazione.Genere.MUNIZIONI: if u.caricatore < Munizioni.MASSIMO: return ""   # a tasche piene si prendono solo i colpi
 		Estrazione.Genere.SPUNTINO: return "" if u.hp < u.max_hp or u.sangue > 0 else "sta bene, non ha fame"
-	return "tasche piene: usa qualcosa" if pieno(u) else ""
+	return "tasche piene: usa qualcosa" if pieno(u) and not Estrazione.GENERI[genere_di(c)].get("carte", [-1]).all(func(id: int) -> bool: return Zaino.ci_sta(u, id)) else ""
 
 
 func posto_arma(u: UnitaCarte) -> bool: return armi_buone(u).size() < 2
@@ -247,7 +254,7 @@ func usciti() -> Array: return units.filter(func(u: UnitaEstrazione) -> bool: re
 ## Come e andata a ognuno, per l'Armadio: {vivo, arma, altra, roba}. A meta partita chi e ancora dentro non e salvo.
 func esiti() -> Array:
 	var out := []
-	for i in Battle.IN_SQUADRA: var u := units[i] as UnitaEstrazione; var a := armi_buone(u) + ["", ""]; out.append({vivo = u.uscito, arma = a[0], altra = a[1], roba = u.mano.duplicate()} if u.uscito else {vivo = false, arma = "", altra = "", roba = []})
+	for i in Battle.IN_SQUADRA: var u := units[i] as UnitaEstrazione; var a := armi_buone(u) + ["", ""]; out.append({vivo = u.uscito, arma = a[0], altra = a[1], roba = u.mano.duplicate(), zaino = u.zaino.duplicate()} if u.uscito else {vivo = false, arma = "", altra = "", roba = []})
 	return out
 
 

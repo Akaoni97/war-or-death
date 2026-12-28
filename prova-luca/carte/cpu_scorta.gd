@@ -27,13 +27,14 @@ func choose(battle: Battle) -> Dictionary:
 func _pensa(b: BattagliaEstrazione, u: UnitaEstrazione) -> Dictionary:
 	var nemici := b.visible_enemies(team); var sacco := _vuole_sacco(b, u)
 	if b.puo_estrarre(u) and (sacco.is_empty() or u.hp <= 2): return {type = "estrai", unit = u.id}
-	var kit := u.mano.find(Carte.Id.KIT)
+	var kit := u.trova(Carte.Id.KIT)
 	if kit >= 0 and u.max_hp - u.hp >= 2: return {type = "card", unit = u.id, card = kit, to = u.cell}
 	if u.sangue > 0 and (nemici.is_empty() or u.hp <= 3): return {type = "bandage", unit = u.id}
 	for x: UnitaCarte in b.accoltellabili(u): if u.has_shot or Coltello.danno(u, x) >= x.hp: return {type = "knife", unit = u.id, target = x.id}
 	if not nemici.is_empty():
 		for id: int in [Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO]: if u.mano.has(id) and not b.bersagli(u, id).is_empty(): return {type = "card", unit = u.id, card = u.mano.find(id), to = u.cell}
 		return _combatte(b, u, nemici)
+	for c in b.borse_vicine(u): return {type = "borsa", unit = u.id, to = c}
 	for c in b.casse_vicine(u): if _da_frugare(b, u, c): return {type = "search", unit = u.id, to = c}
 	var mete := sacco
 	if mete.is_empty() and b.aperte(): for e in Estrazione.USCITE: for c in e.celle: if not b._is_occupied(c): mete.append(c)

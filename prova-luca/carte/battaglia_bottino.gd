@@ -76,7 +76,7 @@ func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) 
 
 ## Una carta sola, se ci sta. Da mangiare, a chi e ferito, ci sta sempre: lo mangia subito.
 func _carta_o(u: UnitaCarte, id: int, altro: String, to: Vector2i, ev: Array[Dictionary]) -> void:
-	if id == Carte.Id.RAZIONE and u.hp < u.max_hp or u.mano.size() < Carte.MANO_MASSIMA and Scorte.ci_sta(u, id): ev.append_array(_trova_carta(u, id))
+	if id == Carte.Id.RAZIONE and u.hp < u.max_hp or Zaino.ci_sta(u, id): ev.append_array(_trova_carta(u, id))
 	elif altro != "": _prende(u, altro, 1, to, ev)
 
 

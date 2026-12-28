@@ -211,10 +211,10 @@ func area_granata(centro: Vector2i) -> Array[Vector2i]:
 
 func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	var u := _ready_unit(unit_id) as UnitaCarte
-	if u == null or not pos is int or not to is Vector2i or pos < 0 or pos >= u.mano.size(): return []
-	var id: int = u.mano[pos]
+	if u == null or not pos is int or not to is Vector2i or u.carta(pos) < 0: return []
+	var id := u.carta(pos)
 	if to not in bersagli(u, id): return []
-	u.mano.remove_at(pos); scarti[u.team].append(id); u.ap -= Carte.ELENCO[id].costo
+	u.leva(pos); scarti[u.team].append(id); u.ap -= Carte.ELENCO[id].costo
 	var nemico := 1 - u.team
 	var visto: Array = [u.team]
 	if (_visible[nemico].has(u.id) and id != Carte.Id.GIUBBOTTO) or id == Carte.Id.GRANATA or id == Carte.Id.FUMOGENO: visto.append(nemico)

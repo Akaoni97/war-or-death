@@ -89,7 +89,9 @@ func rientra(esiti: Array) -> void:
 		var e: Dictionary = esiti[i]; ultimi.append(e.vivo)
 		if i not in partiti: continue   # quello che ha addosso torna nell'armadio di chi l'ha vestito
 		conti["usciti" if e.vivo else "caduti"] += 1
-		if e.vivo: posti[i] = _pulito(e)
+		if e.vivo:
+			posti[i] = _pulito(e)
+			for id: Variant in e.get("zaino", []): if id is int and Carte.ELENCO.has(id): _metti(roba, id)   # quello che porta nello zaino va sullo scaffale
 	fuori.clear(); salva()
 
 

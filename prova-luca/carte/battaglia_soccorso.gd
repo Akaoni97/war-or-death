@@ -1,5 +1,5 @@
 class_name BattagliaSoccorso
-extends BattagliaTelecamera
+extends BattagliaZaino
 ## Il punto di stabilizzazione del Medico tattico, sotto a tutte le modalita. Numeri in Soccorso. Senza di lui non cambia niente.
 ## Azioni nuove:
 ##   {type = "inginocchia", unit}   apre il kit e resta li

@@ -259,7 +259,7 @@ func bersagli(u: UnitaCarte, id: int) -> Array[Vector2i]:
 
 func _gioca(unit_id: Variant, pos: Variant, to: Variant) -> Array[Dictionary]:
 	var u := _ready_unit(unit_id) as UnitaCarte
-	var id: int = u.mano[pos] if u != null and pos is int and pos >= 0 and pos < u.mano.size() else -1
+	var id := u.carta(pos) if u != null and pos is int else -1
 	var trappola := id == Carte.Id.CLAYMORE or id == Carte.Id.FILO
 	# li sotto ce n'e gia una nemica: la trova, e tiene carta e azione
 	if trappola and to is Vector2i and to in bersagli(u, id) and trappole.has(to):

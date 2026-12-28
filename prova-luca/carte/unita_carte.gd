@@ -6,6 +6,8 @@ const VITA := {Role.ASSAULT: 6, Role.MEDIC: 7, Role.HEAVY: 7, Role.SNIPER: 5, Ro
 const SCUDO := {Role.HEAVY: 3}
 
 var mano: Array[int] = []      # le sue carte
+var ha_zaino := false         # Zaino: uno a testa, si trova in giro
+var zaino: Array[int] = []    # cosa c'e dentro
 var max_hp: int
 var scudo: int
 var mira: int = 0             # punti in piu sul prossimo tiro (Mira stabile, Occhio di falco)
@@ -73,3 +75,26 @@ func subisci(danno: int) -> Dictionary:
 	var parato := mini(danno, scudo); scudo -= parato
 	var perso := mini(danno - parato, hp); hp -= perso
 	return {vita = perso, scudo = parato}
+
+
+# --- mano e zaino insieme: da 0 le carte in mano, da Zaino.DA le caselle dello zaino
+
+func carta(pos: int) -> int:
+	if pos >= 0 and pos < mano.size(): return mano[pos]
+	var q := Zaino.caselle(zaino); return q[pos - Zaino.DA][0] if pos >= Zaino.DA and pos - Zaino.DA < q.size() else -1
+
+
+func leva(pos: int) -> void:
+	if pos < Zaino.DA: mano.remove_at(pos)
+	else: zaino.erase(carta(pos))
+
+
+func posizioni() -> Array[int]:
+	var out: Array[int] = []; out.assign(range(mano.size())); for i in Zaino.caselle(zaino).size(): out.append(Zaino.DA + i)
+	return out
+
+
+## Dove tiene quella carta, -1 se non ce l'ha.
+func trova(id: int) -> int:
+	for p in posizioni(): if carta(p) == id: return p
+	return -1
