@@ -71,6 +71,9 @@ func _prova() -> void:
 			verifica(v.rotori[0].perso and not v.rotori[1].perso,"danno locale")
 			e.pulisci()
 			verifica(not v.rotori[0].perso and not v.rotori[0].guasto,"riparazione")
+			e.pressione.emit((Mappa.at(Vector2i(16,6)) + Mappa.at(Vector2i(17,6))) / 2,0.0)   # C4: scoppia sulla linea del muro
+			verifica(v.rotori[0].perso and v.rotori[1].guasto,"varco nel muro degli aspiratori")
+			e.pulisci()
 		verifica(muri==m.walls,"muri invariati")
 		scena.free()
 	Ambiente.attiva = iniziale

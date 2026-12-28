@@ -103,6 +103,7 @@ func _libero(a: Vector3, b: Vector3) -> bool:
 		var v := Vector2(w[1])
 		var centro := (u+v+Vector2.ONE)*0.5
 		var bordo := (v-u).orthogonal()*0.5
+		if Geometry2D.get_closest_point_to_segment(da,centro-bordo,centro+bordo).distance_to(da) < 0.05: continue   # la carica sta su questo muro e lo apre: non ripara nessuno
 		if Geometry2D.segment_intersects_segment(da,fine,centro-bordo,centro+bordo) != null:
 			return false
 	return true
