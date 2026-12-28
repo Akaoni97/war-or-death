@@ -2,10 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.173 - 28/12/2026 - Lo zaino da raccogliere
+## v0.174 - 28/12/2026 - Lo zaino da raccogliere
 - **Zombie, Difendi o Muori ed Estrazione**: frugando si può trovare uno zaino, al massimo due per squadra e uno a testa. Si vede in spalla a chi lo porta.
 - **Quattro caselle accanto alla valigetta**: cibo e cure ci vanno da soli, due uguali per casella, e in mano restano le carte per combattere. Un clic e si usano, al costo di sempre.
 - **Chi cade lo lascia a terra** con tutto dentro: un compagno accanto lo raccoglie con 1 azione. Lo usa anche il computer che gioca con voi.
+
+## v0.173 - 28/12/2026 - Due canzoni nuove per gli zombie
+- **Zombie e Difendi o Muori**: nel giro delle canzoni entrano due tracce nuove di Nicholas, cupe come le altre: **The Unending Hall** e **Where the Iron Breathes**. Ora girano in quattro, una dopo l'altra con la dissolvenza, basse sotto spari e voci.
+- Fuori da Zombie e Difendi non cambia niente: menu e mappe tengono le loro canzoni.
 
 ## v0.172 - 28/12/2026 - Supermercato e Favela più vivi
 - **Supermercato**: dagli scaffali che crollano cadono bottiglie che si rompono e lasciano pozze. Il banco frigo colpito perde gas freddo. Le esplosioni spostano i carrelli.

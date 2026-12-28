@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bevpm8jv62gyo"
-path="res://.godot/imported/v0.173.jpg-b1d32eaf8a6a04a6619a2d45138fe196.ctex"
+uid="uid://cja6jim6j7rjp"
+path="res://.godot/imported/v0.174.jpg-5f0d9d96fb59ec5d45414de46e678a05.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://interfaccia/novita/v0.173.jpg"
-dest_files=["res://.godot/imported/v0.173.jpg-b1d32eaf8a6a04a6619a2d45138fe196.ctex"]
+source_file="res://interfaccia/novita/v0.174.jpg"
+dest_files=["res://.godot/imported/v0.174.jpg-5f0d9d96fb59ec5d45414de46e678a05.ctex"]
 
 [params]
 

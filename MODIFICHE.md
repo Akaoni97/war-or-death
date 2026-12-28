@@ -23,13 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.173)
+### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.174)
 - **Chi**: Nicholas (idea) e Luca (si) + Claude
 - **Cosa e cambiato**: in Zombie, Difendi o Muori ed Estrazione si trova uno zaino (2 per squadra, uno a testa). Quattro caselle, due cose uguali per casella: kit, chirurgico, pastiglie, razioni, bibite, nastro. Ci vanno da soli e liberano la mano. Chi cade lo lascia a terra, un compagno accanto lo prende con 1 azione. Bende, stecche e antidoti restano nelle loro tasche con i limiti di prima. In Estrazione quello che c'e dentro torna a casa. DeathMatch e Incursione uguali a prima.
 - **File/aree**: nuovi `carte/{zaino,battaglia_zaino}.gd`, `partita/partita_zaino.gd`, `interfaccia/hud/zaino_hud.gd`, `operatori/zaino_addosso.gd`, `strumenti/zaino.py`, `mappe/modelli/p_zaino_m.res`; agganci in `carte/`, `partita/{partita_carte,partita_soccorso}.gd`. Protocollo online **46**.
 - **Test**: `prova_zaino`, `prova_zaino_scena` e tutte le altre
 - **Da provare**: se due zaini per squadra sono giusti, online tra due case
 - **Note/rischi**: numeri in `carte/zaino.gd`
+
+### 2026-12-28 15:43 - Due canzoni Zombie nuove e licenze canzoni (v0.173)
+- **Chi**: canzoni di Nicholas (create con Gemini Pro a pagamento, sua dichiarazione del 28/12/2026), integrazione di Kael. Non Luca, non Claude
+- **Cosa e cambiato**: "The Unending Hall" e "Where the Iron Breathes" entrano nella rotazione di Sopravvivenza Zombie e Difendi o Muori: ora le canzoni cupe girano in quattro con fade incrociato a fine brano, volume basso invariato. Menu e mappe invariati. Nuovo `docs/LICENZE-AUDIO.md` con provenienza e uso di tutte e nove le canzoni in gioco; `docs/CREDITI-AUDIO.md` non toccato (prenotato da Claude per le voci)
+- **File/aree**: `prova-luca/audio/musica.gd`, nuovi `prova-luca/audio/{The_Unending_Hall,Where_the_Iron_Breathes}.mp3` e import, `prova-luca/tests/prova_canzoni_zombie.gd`, nuovo `docs/LICENZE-AUDIO.md`
+- **Test**: Godot 4.8 locale, `prova_canzoni_zombie` OK (rotazione completa 1-2-3-4 e ritorno alla prima, mp3 presenti, niente loop), `prova_canzoni_mappe` OK, `prova_audio` OK
+- **Da provare**: ascolto Nicholas/Luca in Zombie e Difendi: ordine, fade e volume delle due nuove (MANUAL TEST REQUIRED)
 
 ### 2026-12-28 16:00 - Supermercato e Favela di Codex (v0.172)
 - **Chi**: Nicholas + Codex (effetti), integrazione di Claude
