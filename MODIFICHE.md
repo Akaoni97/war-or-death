@@ -29,7 +29,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **File/aree**: nuovi `partita/vista_pov.gd`, `interfaccia/hud/pov_hud.gd`, `effetti/cielo_pov.gdshader`, `tests/prova_pov.gd`. Ganci in `partita/camera.gd`, `mappe/mappa.gd` (`senza_segni`), `operatori/contorno.gdshader` (da vicinissimo non fa macchie), `lingua_en_altre.gd`. In `prova_regia` il conto dei pezzi della camera sale a due.
 - **Test**: suite completa. Nuova `prova_pov` nelle otto scene di gioco. Foto in Magazzino, Supermercato, Favela e Avamposto, filmato nel Magazzino.
 - **Da provare**: fluidita sui PC veri, una partita online vera.
-- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Sparare dalla vista POV: lo decide Nicholas.
+- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Dalla vista POV si guarda soltanto, niente tiro: deciso da Nicholas il 28/12.
 
 ### 2026-12-28 22:09 - Un solo medico per squadra (v0.180)
 - **Chi**: idea di Luca, Claude per Luca.
