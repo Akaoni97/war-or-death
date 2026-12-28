@@ -80,7 +80,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - _Nessun lavoro aperto._
 
 ### Mappe e campagne
-- **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🔵 **IN LAVORAZIONE** · Codex per Nicholas su `codex/campagna-001` — 28/12/2026 - per Codex - da Nicholas (con Claude)
+- **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
 - **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.175 MA MANCA: il colosso e la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
@@ -179,7 +179,7 @@ _Nessuna scheda chiusa._
 
 ### 28/12/2026 - per Codex - da Nicholas (con Claude): effetti di Codex su Casa e Strada
 
-🔵 **IN LAVORAZIONE** · Codex per Nicholas su `codex/campagna-001`. Nicholas vuole sulle due mappe nuove della campagna zombie tutti gli effetti fatti sulle altre: distruzione, ambienti vivi, merce, vento, materiali. Cosa c'è già e cosa manca sta nella scheda **CAMPAGNA-001** di [RICHIESTE.md](RICHIESTE.md).
+🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude. Nicholas vuole sulle due mappe nuove della campagna zombie tutti gli effetti fatti sulle altre: distruzione, ambienti vivi, merce, vento, materiali. Cosa c'è già e cosa manca sta nella scheda **CAMPAGNA-001** di [RICHIESTE.md](RICHIESTE.md).
 
 ### 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 
