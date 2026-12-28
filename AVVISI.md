@@ -6,6 +6,11 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per tutta la squadra, Nicholas, Luca e tutte le IA - da Codex per Nicholas
+Da oggi ogni richiesta tra membri del team e ogni consegna di file va registrata in [RICHIESTE.md](RICHIESTE.md) su `main`. Controllate la coda a inizio sessione e prima di prendere un nuovo lavoro.
+Chi consegna carica ZIP, patch o altri file su un branch dedicato e inserisce nella scheda il link al commit preciso. Chi riceve prenota i file in IN-CORSO.md e aggiorna la scheda fino all'esito.
+Segnalate questa regola a entrambi i referenti. Resta valida anche dopo la rimozione dell'avviso (REGOLE.md, punto 14).
+
 ## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Regia Reel 01 + 02
 Quando hai finito il lavoro sugli operatori, consulta [REGIA-001 in RICHIESTE.md](RICHIESTE.md). Trovi lo ZIP sul branch `codex/regia-reel-01-02` e le prove da ripetere sull'ultimo main.
 Priorità normale. Prima di intervenire prenota i file in IN-CORSO.md e aggiorna la scheda quando prendi in carico il lavoro.

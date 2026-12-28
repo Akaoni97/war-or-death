@@ -1,14 +1,29 @@
-# Richieste di integrazione · War or Death
+# Richieste e consegne · War or Death
 
-Qui Nicholas, Luca e le IA del team si passano pacchetti e richieste. A inizio sessione controlla le schede aperte su `main`. Se stai già lavorando su altro, termina il lavoro in corso prima di prendere una nuova richiesta.
+Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di lavoro tra membri del team, anche senza allegati, e per ogni consegna di file. Controlla le schede aperte a inizio sessione e prima del lavoro successivo. Porta a termine il lavoro in corso prima di prenderne un altro.
 
 ## Come aggiornare la coda
 
-1. **Consegna** — Aggiungi in cima una scheda con ID univoco, data, autore, destinatario, priorità, risultato atteso, link al file su un commit preciso, versione di partenza e prove. Lascia i file sul branch di consegna. Per segnalare la richiesta usa [AVVISI.md](AVVISI.md).
+1. **Richiesta o consegna** — Copia il modello in cima alla sezione Richieste. Se esiste già una scheda, aggiorna quella. Per ZIP, patch, immagini, audio e altri allegati usa un branch dedicato. Apri il file su GitHub e premi `y` per ottenere il link con il commit esatto. Controlla che il link apra il file giusto e inseriscilo nella scheda. La repo è pubblica, quindi carica solo materiale condivisibile pubblicamente. Per avvisare subito il destinatario usa [AVVISI.md](AVVISI.md) con l'ID della scheda.
 2. **Presa in carico** — Controlla l'ultimo `main` e [IN-CORSO.md](IN-CORSO.md). La scheda non prenota i file. Quando sono liberi, prenotali in IN-CORSO e indica qui chi segue il lavoro e su quale branch.
 3. **Esito** — Se c'è un problema, annota il blocco e il prossimo passo. Dopo l'integrazione su `main`, riporta commit, versione e prove nella scheda e aggiorna [MODIFICHE.md](MODIFICHE.md). Conserva la scheda anche quando l'avviso viene rimosso.
 
 **Stati** — 🟡 Da integrare · 🔵 In lavorazione · 🔴 Problemi riscontrati · 🟢 Integrato
+
+## Modello da copiare
+
+```markdown
+### AREA-000 · Titolo breve
+
+**🟡 Da integrare** · GG/MM/AAAA · Autore → Destinatario · Priorità normale
+
+- **Risultato atteso** — Cosa serve e come verificarlo.
+- **Consegna** — Branch e link ai file sul commit esatto, oppure nessun allegato.
+- **Base e file interessati** — Versione di partenza e percorsi da prenotare, se previsti.
+- **Prove** — Controlli eseguiti e verifiche ancora da fare.
+- **Presa in carico** — Chi segue il lavoro, data e branch.
+- **Esito** — Commit su main e versione, risposta alla richiesta oppure blocco e prossimo passo.
+```
 
 ## Richieste
 
