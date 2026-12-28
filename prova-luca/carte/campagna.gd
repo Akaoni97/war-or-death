@@ -68,6 +68,7 @@ static func blocco(id: String) -> Dictionary:
 	for b in BLOCCHI: if b.id == id: return b
 	return BLOCCHI[0]
 static func tappa(v: Dictionary) -> Dictionary: return blocco(v.blocco).tappe[clampi(v.tappa, 0, blocco(v.blocco).tappe.size() - 1)]
+static func mappa(v: Dictionary) -> Mappa: return {"casa": MappaCasa, "strada": MappaStrada}.get(tappa(v).mappa, MappaSupermercatoZombie).new()
 static func ultima(v: Dictionary) -> bool: return v.tappa >= blocco(v.blocco).tappe.size() - 1
 ## L'ondata contata su tutto il blocco: 1-15.
 static func contata(v: Dictionary, n: int) -> int: return v.tappa * PER_MAPPA + n

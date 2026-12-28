@@ -92,7 +92,16 @@ const DOVE := {"Supermercato": {
 	Vector2i(4, 2): "scaffale", Vector2i(3, 2): "scaffale", Vector2i(4, 9): "veicolo", Vector2i(1, 9): "veicolo", Vector2i(3, 13): "veicolo",
 	Vector2i(18, 12): "veicolo", Vector2i(24, 13): "veicolo", Vector2i(24, 2): "veicolo", Vector2i(8, 18): "scaffale", Vector2i(9, 15): "cibo",
 	Vector2i(20, 17): "farmacia", Vector2i(20, 18): "farmacia", Vector2i(24, 16): "farmacia", Vector2i(24, 17): "farmacia",
-	Vector2i(22, 17): "scaffale", Vector2i(22, 16): "cibo", Vector2i(23, 18): "registratore"}}
+	Vector2i(22, 17): "scaffale", Vector2i(22, 16): "cibo", Vector2i(23, 18): "registratore"},
+	# la campagna: in casa medicine in bagno, da mangiare in cucina, ferri in garage
+	"Casa": {
+	Vector2i(10, 3): "farmacia", Vector2i(12, 3): "farmacia", Vector2i(13, 3): "cibo", Vector2i(13, 6): "cibo", Vector2i(17, 6): "cibo", Vector2i(9, 3): "scaffale", Vector2i(6, 6): "scaffale", Vector2i(9, 7): "ufficio",
+	Vector2i(13, 11): "scaffale", Vector2i(17, 7): "veicolo", Vector2i(1, 1): "scaffale", Vector2i(20, 11): "veicolo", Vector2i(9, 15): "veicolo"},
+	# sulla strada: le macchine, il bar, la ferramenta, la lavanderia, l'ambulanza
+	"Strada": {
+	Vector2i(6, 8): "veicolo", Vector2i(8, 5): "veicolo", Vector2i(10, 10): "veicolo", Vector2i(13, 7): "veicolo", Vector2i(19, 5): "veicolo", Vector2i(23, 7): "veicolo",
+	Vector2i(17, 9): "farmacia", Vector2i(19, 8): "farmacia", Vector2i(5, 1): "registratore", Vector2i(6, 1): "cibo", Vector2i(4, 0): "cibo", Vector2i(12, 15): "cibo",
+	Vector2i(16, 0): "scaffale", Vector2i(18, 0): "scaffale", Vector2i(14, 0): "scaffale", Vector2i(17, 2): "registratore", Vector2i(14, 15): "scaffale", Vector2i(17, 15): "scaffale", Vector2i(26, 0): "carrelli"}}
 
 
 static func arrivi(giro: int) -> int: return ARRIVI[clampi(giro - 1, 0, ARRIVI.size() - 1)]

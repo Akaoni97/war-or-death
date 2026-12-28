@@ -6,11 +6,16 @@ extends BattagliaMana
 ## Eventi nuovi: soldi {quanti, piu, perche}
 
 var viaggio := {}
+var _varchi: Array = []                       # da dove entrano i morti, per lato; vuoto = da tutto il bordo
+var _via: Array[Vector2i] = []                # l'uscita scritta nella mappa; vuota = la sceglie il gioco
 var soldi := 0
 
 
 static func parti(m: Mappa, tavola: TavolaCarte, v: Dictionary) -> BattagliaCampagna:
-	var b := BattagliaCampagna.new(tavola, squadra(m, tavola, v.squadra.map(func(s: Dictionary) -> int: return s.ruolo)), v.seme * 7 + v.tappa, m.casse_carte, (m as MappaSupermercatoZombie).dove_si_fruga() if m is MappaSupermercatoZombie else Bottino.dove(m))
+	var us := squadra(m, tavola, v.squadra.map(func(s: Dictionary) -> int: return s.ruolo)); var sua := m as MappaCampagna
+	if sua != null: for i in us.size(): us[i].cell = m.partenze[0][i]
+	var b := BattagliaCampagna.new(tavola, us, v.seme * 7 + v.tappa, m.casse_carte, (m as MappaSupermercatoZombie).dove_si_fruga() if m is MappaSupermercatoZombie else Bottino.dove(m))
+	if sua != null: b._varchi = sua.ingressi_; b._via = sua.uscita_
 	Porte.abita(b, v.seme * 7 + v.tappa); b.entra(v); return b
 
 
@@ -73,6 +78,25 @@ func _comincia(ev: Array[Dictionary]) -> void:
 func _arriva_il_capo(ev: Array[Dictionary]) -> void:
 	var suoi: Array = orda_di(ondata).get("boss", []); var quale := suoi.size() - _capi.size(); var prima := units.size(); super(ev)
 	for i in range(prima, units.size()): if quale >= 0 and quale < suoi.size(): var z := units[i] as UnitaZombie; z.max_hp = suoi[quale][1]; z.hp = z.max_hp
+
+
+## Nelle mappe della campagna i morti arrivano da dove dice la mappa: lontano dalla squadra e non sotto i suoi occhi, se si puo.
+func ingressi() -> Array[Vector2i]:
+	if _varchi.is_empty(): return super()
+	var miei: Array[Vector2i] = []; for u in living(0): miei.append(u.cell)
+	var suoi: Array[Vector2i] = []; var tutti: Array[Vector2i] = []
+	for l in 4: tutti.append_array(_varchi[l]); if lati.is_empty() or l in lati: suoi.append_array(_varchi[l])
+	for prova: Array[Vector2i] in [suoi, tutti]:
+		var libere: Array[Vector2i] = prova.filter(func(c: Vector2i) -> bool: return board.is_walkable(c) and not _is_occupied(c))
+		var out := BattagliaPresidio._oltre(libere, miei, Zombie.LONTANI).filter(func(c: Vector2i) -> bool: return not _vede(0, c))
+		if out.is_empty(): out = BattagliaPresidio._oltre(libere, miei, BattagliaPresidio.MAI_ADDOSSO)
+		if not out.is_empty(): return out
+	return super()
+
+
+func _apri(ev: Array[Dictionary]) -> void:
+	if _via.is_empty() or _fermi: super(ev); return
+	uscita.assign(_via); ev.append({type = "exit", cells = uscita.duplicate(), seen_by = [0, 1]})
 
 
 # --- i soldi

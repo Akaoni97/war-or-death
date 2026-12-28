@@ -18,7 +18,9 @@ const SICURI := [MILITARE, FARMACIA, VESTIARIO, CAPO]   # qui dentro c'e sempre 
 # --- punti strategici (idea di Luca, 25/12/2026): ogni notte allo stesso posto, cosi c'e un motivo per attraversare la mappa. L'infermeria e lo scaffale dei farmaci (Zombie.DOVE).
 ## Mappa nuova: una voce qui, in proporzione al posto. In una mappa arida: poche righe, o nessuna. Chi e qui vince su Zombie.DOVE.
 const FISSI := {"Supermercato": {Vector2i(9, 1): MILITARE, Vector2i(14, 16): MILITARE, Vector2i(8, 15): VESTIARIO, Vector2i(15, 2): VESTIARIO, Vector2i(5, 0): CAPO},
-	"Presidio": {Vector2i(25, 4): MILITARE, Vector2i(20, 12): MILITARE, Vector2i(0, 5): VESTIARIO, Vector2i(26, 15): VESTIARIO, Vector2i(0, 2): CAPO}}
+	"Presidio": {Vector2i(25, 4): MILITARE, Vector2i(20, 12): MILITARE, Vector2i(0, 5): VESTIARIO, Vector2i(26, 15): VESTIARIO, Vector2i(0, 2): CAPO},
+	"Casa": {Vector2i(15, 11): VESTIARIO, Vector2i(22, 2): MILITARE},
+	"Strada": {Vector2i(21, 3): VESTIARIO, Vector2i(26, 3): MILITARE, Vector2i(18, 9): FARMACIA}}
 const GENERI := {FARMACIA: Punti.INFERMERIA, MILITARE: Punti.ARMERIA, VESTIARIO: Punti.VESTIARIO, "cibo": Punti.CIBO, "veicolo": Punti.ATTREZZI,
 	"cassa": Punti.MISTO, "ufficio": Punti.MISTO, "registratore": Punti.MISTO, "scaffale": Punti.MISTO, "carrelli": Punti.MISTO, CAPO: Punti.MISTO}   # posto -> simbolo. Mappa nuova con un posto nuovo: una voce qui
 const NOMI := {VESTIARIO: "ARMADIETTI", CAPO: "SCRIVANIA DEL CAPO"}   # gli altri: Zombie.POSTI
