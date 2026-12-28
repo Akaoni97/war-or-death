@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.173)
+- **Chi**: Nicholas (idea) e Luca (si) + Claude
+- **Cosa e cambiato**: in Zombie, Difendi o Muori ed Estrazione si trova uno zaino (2 per squadra, uno a testa). Quattro caselle, due cose uguali per casella: kit, chirurgico, pastiglie, razioni, bibite, nastro. Ci vanno da soli e liberano la mano. Chi cade lo lascia a terra, un compagno accanto lo prende con 1 azione. Bende, stecche e antidoti restano nelle loro tasche con i limiti di prima. In Estrazione quello che c'e dentro torna a casa. DeathMatch e Incursione uguali a prima.
+- **File/aree**: nuovi `carte/{zaino,battaglia_zaino}.gd`, `partita/partita_zaino.gd`, `interfaccia/hud/zaino_hud.gd`, `operatori/zaino_addosso.gd`, `strumenti/zaino.py`, `mappe/modelli/p_zaino_m.res`; agganci in `carte/`, `partita/{partita_carte,partita_soccorso}.gd`. Protocollo online **46**.
+- **Test**: `prova_zaino`, `prova_zaino_scena` e tutte le altre
+- **Da provare**: se due zaini per squadra sono giusti, online tra due case
+- **Note/rischi**: numeri in `carte/zaino.gd`
+
 ### 2026-12-28 16:00 - Supermercato e Favela di Codex (v0.172)
 - **Chi**: Nicholas + Codex (effetti), integrazione di Claude
 - **Cosa e cambiato**: BE-062+063 (bottiglie che si frantumano, liquidi, perdite dai banchi frigo, spinta sui carrelli) e BE-064+065 (vento su bandierine, panni e cavi, tettoie che perdono le lamiere, polvere ocra). Solo effetti locali, legati ad Atmosfera.

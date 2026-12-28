@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.173 - 28/12/2026 - Lo zaino da raccogliere
+- **Zombie, Difendi o Muori ed Estrazione**: frugando si può trovare uno zaino, al massimo due per squadra e uno a testa. Si vede in spalla a chi lo porta.
+- **Quattro caselle accanto alla valigetta**: cibo e cure ci vanno da soli, due uguali per casella, e in mano restano le carte per combattere. Un clic e si usano, al costo di sempre.
+- **Chi cade lo lascia a terra** con tutto dentro: un compagno accanto lo raccoglie con 1 azione. Lo usa anche il computer che gioca con voi.
+
 ## v0.172 - 28/12/2026 - Supermercato e Favela più vivi
 - **Supermercato**: dagli scaffali che crollano cadono bottiglie che si rompono e lasciano pozze. Il banco frigo colpito perde gas freddo. Le esplosioni spostano i carrelli.
 - **Favela**: bandierine, panni e cavi si muovono al vento e sobbalzano con gli scoppi. Le lamiere delle due tettoie si staccano e volano via, con la polvere ocra.

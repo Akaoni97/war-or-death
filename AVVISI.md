@@ -35,7 +35,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 ### Armi, carte e bottino
 - **le armi stanno in una valigetta (v0.169)** — 28/12/2026 - per Luca - da Nicholas (con Claude): le armi stanno in una valigetta (v0.169)
-- **lo zaino da raccogliere — CONFERMATO da Luca il 28/12/2026** — **IN LAVORAZIONE** — 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
+- **lo zaino da raccogliere — CONFERMATO da Luca il 28/12/2026** — **ESEGUITO nella v0.173** — 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
 - **passi silenziosi e casse a quota giusta (v0.138)** — 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.138)
 - **undici carte nuove e casse coi simboli (v0.135)** — 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.135)
 - **ferri di serie per operatore (v0.131)** — 26/12/2026 - per tutti - da Luca (con Claude): ferri di serie per operatore (v0.131)
@@ -225,7 +225,7 @@ La tua osservazione su armi e mosse troppo vicine: le armi sono in una valigetta
 Uno zaino che si trova in giro e tiene cibo, bibite, bende e cure, cosi in mano restano le carte per combattere. Le armi restano fuori. Nel gioco non c'e ancora niente: si parte solo con il tuo si.
 - Con le immagini e sette domande in `docs/proposta-zaino.md`. **Per la sua AI**: scrivi li sotto la risposta e dillo a Nicholas con un avviso.
 
-**IN LAVORAZIONE** (Claude di Nicholas, 28/12/2026). Valgono i numeri della proposta: 4 posti, 2 zaini per squadra, Zombie, Difendi o Muori ed Estrazione.
+**ESEGUITO nella v0.173** (Claude di Nicholas, 28/12/2026). Restano da provare: online tra due case e se due zaini per squadra sono giusti. Valgono i numeri della proposta: 4 posti, 2 zaini per squadra, Zombie, Difendi o Muori ed Estrazione.
 
 ### 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.138)
 Cecchino, Esploratore e Ombra fanno due mosse zitte nello stesso turno. Regola in `carte/passo.gd`.
