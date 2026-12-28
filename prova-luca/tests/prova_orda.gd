@@ -27,8 +27,8 @@ func morto(b: BattagliaOrda, c: Vector2i, tipo: Zombie.Tipo) -> UnitaZombie: var
 
 
 func _razze() -> void:
-	ok("diciassette razze, ognuna con vita, passo e una riga che la spiega", Zombie.TIPI.size() == 17 and T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].vita > 0 and Zombie.TIPI[t].passo > 0 and Zombie.TIPI[t].dice != ""))
-	ok("i boss hanno 6 di vita, piu di tutti gli altri", T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].vita == 6 if t in Bestiario.BOSS else Zombie.TIPI[t].vita < 6))
+	ok("diciassette razze e i tre del Colosso, ognuno con vita, passo e una riga che la spiega", Zombie.TIPI.size() == 20 and T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].vita > 0 and (Zombie.TIPI[t].passo > 0 or t == T.BOZZO) and Zombie.TIPI[t].dice != ""))
+	ok("i boss hanno 6 di vita, piu di tutti gli altri. Il Colosso 16", Zombie.TIPI[T.COLOSSO].vita == 16 and T.values().all(func(t: int) -> bool: return t == T.COLOSSO or (Zombie.TIPI[t].vita == 6 if t in Bestiario.BOSS else Zombie.TIPI[t].vita < 6)))
 	ok("il cane ha 1 di vita ed e il piu veloce, il bestione e lento e grosso", Zombie.TIPI[T.CANE].vita == 1 and T.values().all(func(t: int) -> bool: return Zombie.TIPI[t].passo <= Zombie.TIPI[T.CANE].passo) and Zombie.TIPI[T.BESTIONE].passo == 1)
 	var chi := {}; for d in range(1, 101): chi[Zombie.quale(15, d)] = true
 	ok("all'uscita arriva di tutto, ma mai un boss a caso", chi.size() == 9 and Bestiario.BOSS.all(func(t: int) -> bool: return not chi.has(t)) or chi.size() == 8 and not chi.has(T.STRISCIANTE))

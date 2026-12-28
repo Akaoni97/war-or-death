@@ -67,7 +67,7 @@ func _scheda(z: UnitaZombie) -> void:
 
 
 func _entrata() -> void:
-	var k := smoothstep(0.0, 0.18, _tc) * (1.0 - smoothstep(CAPO_DURA - 0.5, CAPO_DURA, _tc)); var c := IconeMorti.colore(_capo); var y := size.y * 0.36; var g := 1.0 + 0.6 * pow(1.0 - smoothstep(0.0, 0.25, _tc), 2)
+	var k := smoothstep(0.0, 0.18, _tc) * (1.0 - smoothstep(CAPO_DURA - 0.5, CAPO_DURA, _tc)); var c := IconeMorti.colore(_capo); var y := size.y * (0.66 if _capo.tipo == Zombie.Tipo.COLOSSO else 0.36); var g := 1.0 + 0.6 * pow(1.0 - smoothstep(0.0, 0.25, _tc), 2)
 	draw_rect(Rect2(0, y - 78, size.x, 156), Color(0.05, 0.0, 0.06, 0.80 * k)); draw_rect(Rect2(0, y - 80, size.x, 2), Color(c, 0.8 * k)); draw_rect(Rect2(0, y + 78, size.x, 2), Color(c, 0.8 * k))
 	var t := _capo.nome().to_upper(); var l := Stile.largo(Stile.TITOLI, t, 58); var x := size.x / 2 - (l + 150) / 2
 	draw_circle(Vector2(x + 58, y), 66, Color(c, 0.12 * k)); IconeMorti.disegna(self, _capo, Vector2(x + 58, y), 126 * g, k)

@@ -100,7 +100,7 @@ func _spento() -> bool: return capo != null and is_instance_valid(capo) and capo
 
 
 func die(resta := 0.95, arma := "sfinito", dir := Vector3.ZERO, ostacoli: Array[AABB] = [], affonda := true) -> void:
-	if _spento(): posa = "spento"; capo.visibility_changed.connect(func() -> void: visible = false); return
+	if _spento(): posa = "spento"; capo.visibility_changed.connect(func() -> void: if capo.sparito: visible = false); return
 	if stato == SACCA: _muore(arma, dir, ostacoli); return
 	await super(resta, arma, dir, ostacoli, affonda)
 

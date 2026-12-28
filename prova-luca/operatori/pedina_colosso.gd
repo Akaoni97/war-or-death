@@ -9,6 +9,7 @@ const PRESA_DAVANTI := 0.50
 const TIRO_DIETRO := 0.66    # da quando lo stringe a quando lo lascia
 const TIRO_DAVANTI := 0.78
 const SPALLATA := 0.42       # da sfonda() a quando il muro cede
+var sparito := false        # il pavimento se l'e preso
 const CADUTA := 1.55         # da _muore a quando tocca terra
 ## Dove nascono i mutanti, in metri del modello, e da che parte crescono: davanti (la bocca nel ventre), dietro a sinistra, dietro a destra. Come Colosso.ATTACCHI.
 const CULLE := [[Vector3(0.02, 1.10, 0.215), Vector3(0, 0.42, 1.0)], [Vector3(0.225, 1.60, -0.30), Vector3(0.50, 0.95, -0.50)], [Vector3(-0.225, 1.60, -0.30), Vector3(-0.50, 0.95, -0.50)]]
@@ -153,7 +154,7 @@ func _muore(_arma: String, _dir: Vector3, _ostacoli: Array[AABB]) -> void:
 
 ## Resta li un momento, poi il pavimento se lo prende.
 func die(_resta := 0.95, arma := "sfinito", dir := Vector3.ZERO, ostacoli: Array[AABB] = [], _affonda := true) -> void:
-	_muore(arma, dir, ostacoli); var tw := create_tween(); tw.tween_interval(CADUTA + 5.0); tw.tween_property(self, "position:y", position.y - 1.9, 4.0); tw.tween_callback(func() -> void: visible = false); await get_tree().create_timer(CADUTA + 0.7).timeout
+	_muore(arma, dir, ostacoli); var tw := create_tween(); tw.tween_interval(CADUTA + 5.0); tw.tween_property(self, "position:y", position.y - 1.9, 4.0); tw.tween_callback(func() -> void: sparito = true; visible = false); await get_tree().create_timer(CADUTA + 0.7).timeout
 
 
 func steso(ostacoli: Array[AABB]) -> void:

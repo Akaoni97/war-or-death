@@ -77,7 +77,7 @@ func _comincia(ev: Array[Dictionary]) -> void:
 ## Il boss con la vita di questa ondata: lo stesso Macellaio torna piu grosso.
 func _arriva_il_capo(ev: Array[Dictionary]) -> void:
 	var suoi: Array = orda_di(ondata).get("boss", []); var quale := suoi.size() - _capi.size(); var prima := units.size(); super(ev)
-	for i in range(prima, units.size()): if quale >= 0 and quale < suoi.size() and (units[i] as UnitaZombie).boss(): var z := units[i] as UnitaZombie; z.max_hp = suoi[quale][1]; z.hp = z.max_hp
+	for i in range(prima, units.size()): if quale >= 0 and quale < suoi.size() and not BattagliaColosso.attaccato(units[i]): var z := units[i] as UnitaZombie; z.max_hp = suoi[quale][1]; z.hp = z.max_hp
 
 
 ## Nelle mappe della campagna i morti arrivano da dove dice la mappa: lontano dalla squadra e non sotto i suoi occhi, se si puo.

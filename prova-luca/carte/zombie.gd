@@ -25,7 +25,7 @@ const TIPI := {
 	Tipo.CIECO: {nome = "Cieco", vita = 4, passo = 3, morso = 4, baccano = false, dice = "non ti vede, ti sente: chi sta fermo e zitto non viene morso. Usa il coltello"},
 	Tipo.SPOROSO: {nome = "Sporoso", vita = 2, passo = 2, morso = 1, baccano = false, dice = "quando cade lascia una nube che fa tossire: abbattilo da lontano, o col fuoco"},
 	# il boss della campagna e quello che gli cresce addosso: numeri in Colosso
-	Tipo.COLOSSO: {nome = "Colosso", vita = 16, passo = 1, morso = 0, baccano = true, mira = -30, boss = true, dice = "tre mutanti gli crescono addosso e ogni due turni ve li tira: fate scoppiare i bozzi, o puntate a lui"},
+	Tipo.COLOSSO: {nome = "Colosso", vita = 16, passo = 1, morso = 0, baccano = true, mira = -30, boss = true, dice = "ogni due turni vi tira i mutanti che gli crescono addosso: scoppiateli prima"},
 	Tipo.BOZZO: {nome = "Bozzo", vita = 1, passo = 0, morso = 0, baccano = false, mira = 5, dice = "cresce addosso al Colosso: se lo fate scoppiare non ve lo tira"},
 	Tipo.MOZZATO: {nome = "Mozzato", vita = 2, passo = 1, morso = 1, baccano = false, mira = 5, dice = "nato senza gambe: striscia e morde basso"}}
 

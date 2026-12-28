@@ -21,7 +21,7 @@ func start(vs_cpu: bool) -> void:
 func _pezzo(u: UnitaZombie) -> PedinaZombie:
 	if u.era >= 0 or u.tipo not in [Zombie.Tipo.COLOSSO, Zombie.Tipo.BOZZO, Zombie.Tipo.MOZZATO]: return super(u)
 	var chiave := int(Zombie.Tipo.COLOSSO)
-	if not _materiali.has(chiave): _materiali[chiave] = PedinaZombie.materiale(map, PedinaMorto.sguardo(Zombie.Tipo.COLOSSO))
+	if not _materiali.has(chiave): _materiali[chiave] = PedinaZombie.materiale(map, PedinaMorto.sguardo(Zombie.Tipo.COLOSSO)); _materiali[chiave].set_shader_parameter("fog_on", 0.0)   # copre nove caselle: se lo si vede, lo si vede intero
 	var p: PedinaMorto = PedinaColosso.new() if u.tipo == Zombie.Tipo.COLOSSO else PedinaMozzato.new(); add_child(p); p.setup(u, _materiali[chiave], PedinaMorto.VIOLA)
 	if p is PedinaColosso: (p as PedinaColosso).tonfo.connect(_trema)
 	return p
@@ -77,10 +77,17 @@ func _play(events: Array[Dictionary]) -> void:
 
 func _dei_morti(e: Dictionary, seen: bool) -> void:
 	if e.type != "boss" or e.get("tipo", -1) != Zombie.Tipo.COLOSSO: await super(e, seen); return
-	var g := game; var p := pieces[e.unit] as PedinaColosso; var z := _z().zombie(e.unit); p.visible = true; p.face(z.verso); rig.look(p.position); p.urla(); await _aspetta(0.48)
+	var g := game; var p := pieces[e.unit] as PedinaColosso; var z := _z().zombie(e.unit); var prima := rig.dist; p.visible = true; p.face(z.verso); _zoomata(p.position + Vector3(0, 1.3, 0), minf(prima, 16.0), 0.7); await _aspetta(0.9)
 	if g != game: return
-	avviso.entra(z); _suona("colosso_ruggito", Vector3.INF, 3.0); rig.scossa(1.2); effetti.onda(p.position + Vector3(0, 0.1, 0), PedinaMorto.ANELLO, 5.0, 1.4); await _aspetta(2.7)
-	if g == game: _avvisa("Gli crescono addosso tre bozzi. Un turno e sono mutanti, il turno dopo ve li tira: scoppiateli prima")
+	p.urla(); await _aspetta(0.48)
+	if g != game: return
+	_suona("colosso_ruggito", Vector3.INF, 3.0); rig.scossa(1.2); effetti.onda(p.position + Vector3(0, 0.1, 0), PedinaMorto.ANELLO, 5.0, 1.4); avviso.entra(z); await _aspetta(2.9)
+	if g != game: return
+	_zoomata(p.position, prima, 0.7); await _aspetta(0.5); _avvisa("Un turno e i bozzi sono mutanti, il turno dopo ve li tira: scoppiateli prima")
+
+
+## Ci si avvicina (o ci si allontana) senza scatti.
+func _zoomata(dove: Vector3, quanto: float, tempo: float) -> void: rig.look(dove); create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC).tween_property(rig, "dist", quanto, tempo)
 
 
 func _del_colosso(e: Dictionary, seen: bool) -> void:
@@ -123,8 +130,28 @@ func _butta_giu(e: Dictionary, p: PedinaColosso) -> void:
 	for l: Array in e.bordi: var m := _sul_muro(l[0], l[1]); _apre(l[0], l[1]); _calcinacci(m, l[1] - l[0]); effetti.polvere(m, 2.0)
 	for x: Array in e.cose:
 		if effetti.danni != null: effetti.danni.rovina(x[1], 3, da)
-		for c: Vector2i in x[1]: effetti.polvere(Mappa.at(c), 1.5)
+		for c: Vector2i in x[1]: effetti.polvere(Mappa.at(c), 1.5); _schiaccia(c, da)
 	_terreno(); _scoppiato(); _fog(); _pop(d + Vector3(0, 1.0, 0), "SFONDA", OSSA); await _aspetta(0.35)
+
+
+## Armadietti, casse di metallo e simili non hanno una versione a pezzi: finiscono rovesciati e pestati sul pavimento.
+func _schiaccia(c: Vector2i, da: Vector3) -> void:
+	var qui := Mappa.at(c)
+	for n: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if n.mesh == null or not n.visible or not n.mesh.resource_path.get_file().begins_with("p_") or (effetti.danni != null and effetti.danni.ripari.has(n)): continue
+		var b := n.global_transform * n.get_aabb(); var k := b.get_center()
+		if absf(k.x - qui.x) > 0.5 or absf(k.z - qui.z) > 0.5 or b.size.y < 0.2 or b.size.y > 2.6: continue
+		var via := Vector3(qui.x - da.x, 0, qui.z - da.z).normalized() if da.distance_to(qui) > 0.1 else Vector3.RIGHT; var asse := Vector3.UP.cross(via).normalized(); var era := n.global_transform; var piede := Vector3(k.x, b.position.y, k.z); var storto := randf_range(-0.4, 0.4)
+		create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).tween_method(func(q: float) -> void:
+			var giro := Basis(Vector3.UP, storto * q) * Basis(asse, PI * 0.5 * q)
+			n.global_transform = Transform3D(Basis.from_scale(Vector3(1, 1.0 - 0.62 * q, 1)) * giro, piede + Vector3(0, minf(b.size.x, b.size.z) * 0.19 * q, 0)) * Transform3D(Basis.IDENTITY, -piede) * era, 0.0, 1.0, 0.32)
+
+
+## Chi e appeso a lui segue la sua schiena, non la casella.
+func _allinea() -> void:
+	for p in pieces: if p is PedinaMozzato and (p as PedinaMozzato).addosso_a_lui(): p.cell = battle.get_unit(p.unit_id).cell
+	super()
+	for p in pieces: if p is PedinaMozzato and (p as PedinaMozzato).addosso_a_lui() and p.visible: p.set_process(true)
 
 
 # --- come se ne vanno
@@ -134,8 +161,23 @@ func _abbatti(id: int) -> void:
 	if p.posa != "morto" and b != null and b.stato == PedinaMozzato.SACCA and p.visible:
 		var su := p.position + Vector3(0, 0.8, 0); _suona("bozzo_scoppia", su, 3.0); orda.schizzo(su, 1.8); effetti.onda(su, AMBRA_VIVA, 0.9, 0.3)
 		if _grosso() != null and _grosso().posa != "morto": _pop(su, "SCOPPIATO", AMBRA_VIVA)
-	elif p.posa != "morto" and p is PedinaColosso: _suona("colosso_cade", Vector3.INF, 3.0)
+	elif p.posa != "morto" and p is PedinaColosso:
+		p.visible = true; for q in pieces: if q is PedinaMozzato and (q as PedinaMozzato).addosso_a_lui(): q.visible = true   # la sua fine la si vede sempre
+		_suona("colosso_cade", Vector3.INF, 3.0); var prima := rig.dist; _zoomata(p.position + Vector3(0, 0.6, 0), minf(prima, 17.0), 0.5)
+		create_tween().tween_callback(func() -> void: if rig.dist < prima: _zoomata(rig.goal, prima, 0.9)).set_delay(PedinaColosso.CADUTA + 1.6)
 	await super(id)
+
+
+## Le regole non lasciano corpi da frugare, ne di lui ne di chi ha addosso: qui restano solo da vedere.
+func _corpi() -> void:
+	if _z() == null: super(); return
+	var qui := pieces.filter(func(p: Pedina) -> bool: return p.hp <= 0 and p.visible and (p is PedinaColosso or (p is PedinaMozzato and BattagliaColosso.attaccato(battle.get_unit(p.unit_id)))))
+	super()
+	for p: Pedina in qui: p.visible = true
+
+
+## Quando lo si perde di vista basta un segno, il suo.
+func segnati() -> Array: return super().filter(func(id: int) -> bool: return not BattagliaColosso.attaccato(battle.get_unit(id)))
 
 
 func _lamento_di(p: Pedina) -> String: return "grosso" if p is PedinaColosso else super(p)
@@ -143,5 +185,6 @@ func _lamento_di(p: Pedina) -> String: return "grosso" if p is PedinaColosso els
 
 ## I bozzi non hanno il nome: solo lo stemma e la vita, vicino alla sacca. Quelli dentro una scena aspettano.
 func _targhetta(p: Pedina) -> void:
-	if p is PedinaMozzato and (p as PedinaMozzato).stato in [PedinaMozzato.PRESO, PedinaMozzato.VOLA]: return
+	var m := p as PedinaMozzato
+	if m != null and (m.stato in [PedinaMozzato.PRESO, PedinaMozzato.VOLA] or (m.addosso_a_lui() and m.capo.posa == "morto")): return
 	super(p)
