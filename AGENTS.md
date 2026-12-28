@@ -4,7 +4,7 @@ Il gioco e in `prova-luca/` (Godot 4.8, `prova-luca/project.godot`): e l'unica v
 
 ## Come si lavora
 
-1. **Comincia in pari**: ultimo `main`, `AVVISI.md`, `IN-CORSO.md`, ultime voci di `MODIFICHE.md`. In Claude Code lo mostra da solo l'hook di inizio sessione.
+1. **Comincia in pari**: ultimo `main`, `AVVISI.md`, `IN-CORSO.md`, ultime voci di `MODIFICHE.md`. L'hook di Claude Code mostra un riepilogo. Controlla [RICHIESTE.md](RICHIESTE.md) su `main` anche prima di scegliere il prossimo lavoro. Per ogni richiesta o consegna al team usa il modello in quel file. Carica gli allegati sul branch di consegna e collega il commit esatto. Se ricevi una richiesta, aggiorna la scheda e segui le prenotazioni qui sotto.
 2. **Prenota** in `IN-CORSO.md` i file esatti e carica la riga su `main` prima del codice. File occupato = non si tocca.
 3. **Lavora** sul tuo branch `nome/area`, una cosa alla volta, con modifiche mirate.
 4. **Prova**: `GODOT=<eseguibile> bash .github/crea_build.sh` fa prove e build come su GitHub. Quello che si vede va guardato, non immaginato.
