@@ -82,7 +82,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
 - **BOSS-LANCIATORE-BOZZI** — 🟠 **ESEGUITO nella v0.178 MA MANCA: la prova di Luca e Nicholas sulla difficoltà** — 28/12/2026 - per Claude e Nico - da Luca con Morpheus
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.178 (colosso) MA MANCA: la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO, mappe e soldi rifatti nella v0.181, MA MANCA: il viaggio online** (Claude di Luca, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
@@ -225,6 +225,8 @@ Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e pro
 ### 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 
 #### AVVISO PER CLAUDE — CAMPAGNA-ZOMBIE-3-MAPPE
+
+**AGGIORNATO DA LUCA il 28/12/2026 (v0.181), vale questo sopra quello che segue.** Il primo pacchetto e **Supermercato, Presidio, Casa di campagna**, tre mappe gia collaudate, con una storia. I pacchetti sono la modalita zombie: le notti singole restano solo online, finche il viaggio online non c'e. I soldi sono **a testa**, dalle uccisioni piu un tanto a ondata. Al mercato **tre carte forti in tutto**, una a operatore, per chi ha ucciso di piu; a pari merito sono tutti sul podio e decidono i giocatori. La Strada aspetta un altro pacchetto: per farlo basta una voce in `Campagna.BLOCCHI`.
 
 Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non definitiva: numeri e dettagli vanno provati in playtest.
 

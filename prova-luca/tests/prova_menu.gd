@@ -106,12 +106,12 @@ func _init() -> void:
 	await process_frame
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Scegli la squadra" and not n.is_queued_for_deletion(): n.pressed.emit()
 	menu.giocatori.tasti.solo.pressed.emit()
-	assert(menu.notte.visible and menu._modo_partenza == "zombie", "gli zombie chiedono la mappa"); menu.notte._scegli("presidio"); assert(menu.squadra.visible and "Presidio" in menu.squadra._modo.text and not menu.notte.visible, "poi la squadra")
+	assert(menu.notte.visible and menu._modo_partenza == "zombie", "gli zombie chiedono il pacchetto"); menu.notte._scegli("via_di_casa"); assert(menu.squadra.visible and "Via Di Casa" in menu.squadra._modo.text and not menu.notte.visible, "poi la squadra")
 	menu.squadra.visible = false; menu.squadra.indietro.emit(); assert(menu.notte.visible, "dalla squadra si torna alla mappa"); menu.notte._indietro(); assert(menu.giocatori.visible, "e dalla mappa a quanti siete")
 	# in due sullo stesso computer: nomi, squadra, chi comanda chi
 	menu.giocatori.tasti.locale.pressed.emit(); assert(menu.nomi.visible, "in due si chiedono i nomi")
 	menu.nomi.annullata.emit(); menu.nomi.visible = false; assert(menu.giocatori.visible, "indietro dai nomi torna a quanti siete"); menu.giocatori.tasti.locale.pressed.emit(); menu.nomi.visible = false
-	menu.nomi.pronti.emit(["Luca", "Nicholas"] as Array[String]); assert(menu.notte.visible, "dai nomi alla mappa"); menu.notte._scegli("supermercato"); assert(menu.squadra.visible and menu._in_coppia() == "locale", "e alla squadra")
+	menu.nomi.pronti.emit(["Luca", "Nicholas"] as Array[String]); assert(menu.notte.visible, "dai nomi al pacchetto"); menu.notte._scegli("via_di_casa"); assert(menu.squadra.visible and menu._in_coppia() == "locale", "e alla squadra")
 	menu.squadra.visible = false; menu._parti(); var d: Divisione = menu.divisione; await process_frame
 	assert(d.visible and d.divisi == [0, 1, 0, 1, 2] and d.tasti[0][1].text == "NICHOLAS", "poi chi comanda chi: due, due e il computer")
 	d.tasti[4][0].pressed.emit(); assert(d.divisi[4] == 0 and d.divisi.count(0) == 2 and d.divisi.count(1) == 2 and d.divisi.count(2) == 1, "dando il quinto a uno i conti tornano")

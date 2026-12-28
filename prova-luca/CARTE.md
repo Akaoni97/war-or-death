@@ -116,6 +116,15 @@ Richiesta di Luca (27/12/2026): molte meno scatole, in punti strategici ed equiv
 - Non ci sono più: rifornimenti ogni 5 round, casse dell'allarme, infermeria, armeria, vestiario, cassette e nascondiglio. Gli zaini di chi cade restano.
 - Computer contro computer, 352 partite: chi comincia vince il 49% (prima 46%), il blu il 52%, 10 round a partita, metà dei colpi con la pistola (prima il 54%). Per mappa ballano di più: chi comincia vince il 70% nelle Trincee e il 26% in Ospedale, su 45 partite l'una (prima 60% e 33%).
 
+## I pacchetti zombie (v0.181, regole di Luca)
+
+Tre mappe in fila, cinque ondate l'una, il mercato in mezzo. Mappe, storia, ondate, boss e prezzi stanno in `carte/campagna.gd`: un pacchetto nuovo è una voce in `BLOCCHI`.
+
+- **Soldi, a testa**: 3 a chi dà l'ultimo colpo a un morto, 9 per un boss, 3 a tutti quelli in piedi per ogni ondata pulita. A uscita aperta non si guadagna più.
+- **Carte forti**: tre in tutto a ogni mercato, una a testa, solo per chi ha ucciso almeno quanto il terzo sulla mappa appena finita. Mirino tarato (+20%) 26, Sangue freddo (+1 azione) 32, Munizioni pesanti (+1 danno) 30, Silenziatore 24. Restano fino alla fine del pacchetto.
+- **Base, per tutti**: Pelle dura (+2 vita) 12, Gambe buone (+1 casella) 12, giubbotto 10, carte 8, antidoto 6, colpi 6, benda 3.
+- Finito il pacchetto si riparte da zero.
+
 ## Punti strategici (v0.89; dalla v0.152 non più nel DeathMatch)
 
 Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa poteva avere i suoi, in proporzione al luogo. Dalla v0.152 valgono nella Sopravvivenza zombie; nel DeathMatch la regola c'è ancora ma nessuna mappa la usa (`Punti.DOVE` vuota).
