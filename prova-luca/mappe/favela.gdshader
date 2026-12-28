@@ -77,7 +77,7 @@ void fragment() {
 			float ciglio = max(step(qx, q - 1.5) * step(e.x, 0.085), step(qy, q - 1.5) * step(e.y, 0.085)); c = mix(c, vec3(0.42, 0.395, 0.345) * (0.75 + 0.5 * vn(p * 14.0)), ciglio * (lamiera ? 0.35 : 0.9));
 		}
 		if (piana) {
-			mark = int(cd.g * 255.0 + 0.5); if (is_floor && q > 0.5) mark = 0;   // sotto le passerelle non si va
+			mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5); if (is_floor && q > 0.5) mark = 0;   // sotto le passerelle non si va
 			float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.35 + vec3(0.02), gl * 0.62 * grid);
 			if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
 			else if (mark > 0) {

@@ -51,7 +51,7 @@ void fragment() {
 	} else { vec2 u = sopra ? p : v; c = vec3(0.20, 0.14, 0.09) * (0.6 + 0.7 * vn(vec2(u.x * 5.0, u.y * 60.0))); if (sopra) c = mix(c, neve, smoothstep(0.5, 0.56, fbm(p * 1.6))); }
 	if (parte > 0.3 && sopra && wp.y > 1.19 && wp.y < 1.21) { piana = true; c = mix(c, vec3(0.16, 0.15, 0.14) * (0.6 + 0.7 * g2), 0.5 * smoothstep(0.4, 0.6, vn(p * 2.0))); }   // la soletta del ponte
 	if (piana) {
-		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 + 0.5);
+		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		if (parte < 0.1 && q > 1.5 && wp.y < q * 0.6 - 0.35) mark = 0;   // sotto il ponte e sotto i cigli non si va
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.42 + vec3(0.01), gl * 0.60 * grid);
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);

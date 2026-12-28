@@ -1,5 +1,7 @@
 // Le caselle dove un soldato puo camminare, come le vuole chi gioca (Impostazioni). I valori li mette Caselle (effetti/caselle.gd).
 // casella_stile -1: la Base di sempre, disegnata dal pavimento come prima. Vale solo per il movimento: bersagli e gadget non cambiano.
+// Le segnature sul pavimento sono per chi gioca: la camera della Modalita video (video/modo_video.gd) non le vede.
+#define CASELLE_VISTE ((CAMERA_VISIBLE_LAYERS & 524288u) != 0u ? 1.0 : 0.0)
 uniform int casella_stile = -1;   // 0 Base con altro colore o forza, 1 contorno, 2 angoli, 3 punti, 4 velo, 5 tratteggio
 uniform vec3 casella_tinta = vec3(0.05, 0.42, 1.0);
 uniform float casella_forza = 1.0;

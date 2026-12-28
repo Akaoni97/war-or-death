@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.166 - 28/12/2026 - Modalità video
+- **Il gioco registra da solo**, fluido a 60 fotogrammi anche se il PC è lento: Opzioni > FPS e grafica > Modalità video.
+- **F8** comincia e finisce la ripresa. Verticale 1080x1920 per i reel, orizzontale 1920x1080, oppure tutto lo schermo con le scritte.
+- Verticale e orizzontale escono puliti, senza scritte né caselle blu. Vanno insieme a F6 e F7. Quando chiudi il gioco, i video si montano da soli.
+- Solo partite in locale. Mentre registra il gioco può rallentare: nel video no.
+
 ## v0.165 - 28/12/2026 - Ambienti vivi
 - **Magazzino**: due aspiratori che girano sul muro ed etichette a terra. Se li prendi con uno scoppio si anneriscono e si fermano, da vicino saltano via.
 - **Uffici e Banca**: documenti e banconote che si muovono appena. Con un'esplosione volano e ricadono in un altro punto.

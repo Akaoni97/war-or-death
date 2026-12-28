@@ -85,7 +85,7 @@ void fragment() {
 		piana = wn.y > 0.45; float cr = texture(rumore, u * 0.95).b; float cosa = texture(rumore, u * 0.55 + 0.7).r; c = mix(vec3(0.255, 0.248, 0.230), vec3(0.265, 0.125, 0.082), smoothstep(0.64, 0.68, cosa)) * (0.55 + 0.6 * t2.r) * (0.8 + 0.4 * g); c *= 0.35 + 0.65 * smoothstep(0.02, 0.22, cr); c *= ao; r = 0.95;
 	}
 	if (piana) {
-		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 + 0.5);
+		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.38 + vec3(0.012), gl * 0.50 * grid);
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
 		else if (mark > 0) {

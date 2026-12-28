@@ -205,6 +205,7 @@ func _build_ui() -> void:
 	for f: Control in [stanza, schermata_amici]: f.visibility_changed.connect(func() -> void: livello.visible = not stanza.visible and not schermata_amici.visible)
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
+	ModoVideo.aggancia(get_tree()); Montaggio.controlla(ui)
 	if IntroAvvio.da_mostrare():
 		intro = IntroAvvio.new()
 		ui.add_child(intro)

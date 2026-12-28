@@ -38,7 +38,7 @@ void fragment() {
 		}
 		if (deposito) muratura_mag(c,r,pendio,wp,wn);
 	} else {
-		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 + 0.5);
+		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		float n = fbm(p * 1.3); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y);
 		float px = fwidth(p.x) + fwidth(p.y);
 		if (zone == 0) {

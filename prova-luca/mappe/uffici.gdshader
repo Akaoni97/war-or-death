@@ -42,7 +42,7 @@ void fragment() {
 			c *= 0.55 + 0.45 * smoothstep(0.0, 0.35, p.y);
 		}
 	} else {
-		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 + 0.5);
+		vec2 p = wp.xz; vec4 cd = texture(cells, p / map_size); int zone = int(cd.r * 255.0 + 0.5); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5);
 		float n = fbm(p * 0.9); float g2 = vn(p * 38.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
 		float muro = texture(piede, p / map_size).r; float macchia = 0.86 + 0.28 * n; float sporco = 1.0 - smoothstep(0.0, 0.55 + 0.5 * vn(p * 3.1), muro);
 		if (zone == 0) { vec2 t = p * 1.0; c = vec3(0.115, 0.128, 0.150) * (0.86 + 0.28 * h21(floor(t))) * macchia * (0.82 + 0.36 * vn(p * 60.0)) * smusso(t, 0.02); c *= 0.42 + 0.58 * fuga(t, 0.012); c *= crepe(p, 0.35); r = 0.45 + 0.25 * n;   // ingresso: ardesia

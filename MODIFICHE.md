@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 10:03 - Modalità video: il gioco registra i filmati da solo (v0.166)
+- **Chi:** Claude per Nicholas
+- **Cosa e cambiato:** da Impostazioni il gioco si riapre col registratore di Godot (`--write-movie`), che conta il tempo a fotogrammi: il video e sempre a 60, anche se il PC va piano. F8 comincia e finisce. Alla chiusura il gioco si riapre e monta immagini e suono in un AVI in Video > WAR OR DEATH.
+- **File/aree:** nuovi `video/{modo_video,filmato,montaggio,pannello_video}.gd`; agganci in `interfaccia/{impostazioni,menu,schermate/schermata_opzioni}.gd`, `online/rete.gd` (in Modalita video niente online), `project.godot` (qualita del file di servizio)
+- **Per chi fa mappe:** nel materiale del pavimento le segnature si leggono con `cd.g * 255.0 * CASELLE_VISTE` (`mappe/caselle.gdshaderinc`): cosi la camera del filmato non le vede. Fatto in tutte quelle di adesso.
+- **Test:** nuova `prova_modo_video`; registrato, chiuso, riaperto e montato davvero nel container, video riletto con ffmpeg (60 fotogrammi al secondo, suono allineato)
+- **Da provare:** su Windows e sul PC di Nicholas: quanto rallenta mentre registra, se il programma di montaggio apre l'AVI
+- **Note:** circa 2,5 GB al minuto. Oltre 1,9 GB il filmato continua in un secondo file.
+
 ### 2026-12-28 09:23 - Ambienti vivi di Codex: aspiratori, documenti e banconote (v0.165)
 - **Chi:** Codex per Nicholas, integrata da Claude (BE-060 + 061)
 - **Cosa e cambiato:** nel Magazzino due aspiratori che girano ed etichette a terra, negli Uffici documenti, in Banca banconote. Lo scoppio fa volare la carta, che ricade spostata, e ferma gli aspiratori. Solo grafica, si spegne con Atmosfera.

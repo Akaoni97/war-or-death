@@ -57,7 +57,7 @@ void fragment() {
 	else { c = mix(vec3(0.170, 0.158, 0.118), vec3(0.265, 0.245, 0.180), id) * (0.70 + 0.35 * vn(u * 60.0)) * (0.6 + 0.5 * smoothstep(-0.6, 0.6, wn.y)); }
 	if (tipo > 0 && sopra && q > 2.5 && abs(wp.y - q * 0.6) < 0.05) piana = true;
 	if (piana) {
-		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 + 0.5); if (tipo == 0 && q > 2.5) mark = 0;
+		vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y); int mark = int(cd.g * 255.0 * CASELLE_VISTE + 0.5); if (tipo == 0 && q > 2.5) mark = 0;
 		float gl = 1.0 - smoothstep(0.012, 0.012 + px, ed); c = mix(c, c * 0.42 + vec3(0.01), gl * 0.55 * grid);
 		if (mark == 1 && casella_stile >= 0) casella(c, em, p, px * 0.5, grid, map_size, cells);
 		else if (mark > 0) {

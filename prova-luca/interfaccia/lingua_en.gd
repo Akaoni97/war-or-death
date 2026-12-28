@@ -1303,7 +1303,7 @@ const BASE := {
 	"Light3D": "Light3D",
 	"Lights Off at Aisle Nine": "Lights Off at Aisle Nine",
 	"Limite FPS": "FPS limit",
-	"Limite FPS, ombre, nitidezza: per i PC più lenti": "FPS limit, shadows, sharpness: for slower PCs",
+	"Limite FPS, ombre, nitidezza e MODALITÀ VIDEO": "FPS limit, shadows, sharpness and VIDEO MODE",
 	"LineEdit": "LineEdit",
 	"Lingua / Language": "Language",
 	"Lo metti a terra accanto, poi fa da solo: a fine turno corre e morde (%d%%, %d danni)": "You set it on the ground beside you, then it acts on its own: at end of turn it runs and bites (%d%%, %d damage)",

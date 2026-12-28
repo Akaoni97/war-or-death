@@ -122,6 +122,7 @@ func _stato(t: String) -> void:
 
 
 func crea_stanza(nuovo_modo: String, nome: String, config_base: Dictionary = {}, porta := PORTA, ip_pubblico := "") -> Error:
+	if ModoVideo.attivo(): _stato("In Modalità video si gioca solo in locale."); return ERR_UNAVAILABLE
 	chiudi()
 	modo = nuovo_modo
 	host = true
@@ -178,6 +179,7 @@ func relay_configurato() -> bool:
 ## diretto) o relay+diretto insieme (copiato dalla stanza: prova ENet
 ## diretto per RELAY_FALLBACK_S, poi passa da solo al relay).
 func unisci(codice: String, nome: String) -> Error:
+	if ModoVideo.attivo(): _stato("In Modalità video si gioca solo in locale."); return ERR_UNAVAILABLE
 	var pulito := codice.strip_edges().to_upper().replace("-", "").replace(" ", "")
 	var solo_relay := ""
 	var dati: Dictionary = {}

@@ -21,12 +21,15 @@ var cursore := HSlider.new()
 var _rapidi: Array[Button] = []
 var _voci := {}
 var caselle := PannelloCaselle.new(self)
+var video := PannelloVideo.new()
 var _prima: Control   # chi aveva il fuoco della tastiera
 
 
 func _ready() -> void:
 	color = Color(0.03, 0.04, 0.055); set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); visible = false
-	carica(); _leggi_finestra(); _costruisci(); add_child(caselle); applica()
+	carica(); _leggi_finestra(); _costruisci(); add_child(caselle); add_child(video); video.torna = func() -> void: _voci.video.grab_focus()
+	if ModoVideo.attivo(): valori.merge({ombre = 2, bordi = 2, risoluzione = 100, atmosfera = true}, true)   # si registra sempre al massimo
+	applica()
 
 
 func apri() -> void: _prima = get_viewport().gui_get_focus_owner(); visible = true; _leggi_finestra(); _mostra(); _voci.fine.grab_focus()
@@ -72,6 +75,7 @@ func carica() -> void:
 
 
 func salva() -> void:
+	if ModoVideo.attivo(): return   # valgono solo per la registrazione
 	var f := ConfigFile.new()
 	for voce: String in valori: f.set_value("grafica", voce, valori[voce])
 	f.save(percorso)
@@ -119,6 +123,7 @@ func _costruisci() -> void:
 	_spunta(col, "atmosfera", "Atmosfera (polvere, fumo, fuoco, luci che tremano)")
 	_spunta(col, "sangue", "Sangue")
 	var cm := Button.new(); cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cm.text = "Caselle di movimento: stile e colore"; cm.pressed.connect(caselle.apri); _riga(col, "Caselle").add_child(cm); _voci["caselle"] = cm
+	var vd := Button.new(); vd.size_flags_horizontal = Control.SIZE_EXPAND_FILL; vd.text = "Modalità video: registra filmati fluidi"; vd.pressed.connect(video.apri); _riga(col, "Video").add_child(vd); _voci["video"] = vd
 	var rl := _riga(col, "Lingua / Language")
 	for coppia in [["it", "ITALIANO"], ["en", "ENGLISH"]]:
 		var bl := Button.new(); bl.text = coppia[1]; bl.toggle_mode = true; bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL

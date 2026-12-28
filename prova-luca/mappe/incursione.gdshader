@@ -28,7 +28,7 @@ void fragment() {
 			c *= 0.5 + 0.5 * smoothstep(0.0, 0.30, p.y);
 		}
 	} else {
-		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 * (1.0 - fuori) + 0.5);
+		vec2 p = wp.xz; int mark = int(texture(cells, p / map_size).g * 255.0 * CASELLE_VISTE * (1.0 - fuori) + 0.5);
 		float muro = fuori > 0.5 ? 1.0 : texture(piede, p / map_size).r; float n = fbm(p * 0.9); float g2 = vn(p * 40.0); vec2 f = fract(p); vec2 e = min(f, 1.0 - f); float ed = min(e.x, e.y); float px = fwidth(p.x) + fwidth(p.y);
 		vec2 lastra = p / 3.0 - 0.5; c = vec3(0.205, 0.202, 0.194) * (0.84 + 0.32 * n) * (0.80 + 0.36 * h21(floor(lastra) + 2.0)) * (0.84 + 0.32 * g2) * tinta * smusso(lastra, 0.007); r = 0.58 + 0.3 * n;
 		c *= crepe(p, 0.62); c *= 0.45 + 0.55 * fuga(lastra, 0.006);                                    // lastre di getto, giunti netti

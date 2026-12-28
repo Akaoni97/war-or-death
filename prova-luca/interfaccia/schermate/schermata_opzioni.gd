@@ -67,7 +67,7 @@ func _quanto(i: int) -> float: return 1.0 if i == acceso else (0.5 if i == 1 and
 
 func etichetta(i: int) -> Array:
 	match i:
-		0: return ["FPS E GRAFICA", "Limite FPS, ombre, nitidezza: per i PC più lenti"]
+		0: return ["FPS E GRAFICA", "Limite FPS, ombre, nitidezza e MODALITÀ VIDEO"]
 		1: return ["SCHERMO INTERO", "Acceso" if _mu().schermo_intero() else "Spento"]
 	return ["VOCI: %s" % (_ag().voci.LINGUE[_lingua()].to_upper() if _ag() else ""), "Premi per cambiarle e sentirle"]
 
