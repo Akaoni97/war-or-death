@@ -5,9 +5,11 @@ extends Node
 ## Magazzino "Before the First Shell Falls"; Favela "Siege of the Hilltop";
 ## Uffici "Unattended Terminal"; Supermercato "Lights Off at Aisle Nine".
 ## Trincee e Ospedale non hanno ancora una canzone assegnata: fallback Magazzino.
-## Sopravvivenza Zombie (Nicholas, 25/12/2026): due canzoni sue che girano
-## alternate, "Under the Weight of Concrete" e "Cold Steel Corridors", con
-## fade incrociato a fine brano invece del loop sulla stessa.
+## Sopravvivenza Zombie e Difendi o Muori: quattro canzoni sue in rotazione
+## (Nicholas, 25 e 28/12/2026), "Under the Weight of Concrete", "Cold Steel
+## Corridors", "The Unending Hall" e "Where the Iron Breathes", con fade
+## incrociato a fine brano invece del loop sulla stessa. Provenienza e
+## dichiarazione sulle licenze: docs/LICENZE-AUDIO.md.
 const CANZONE_MENU := "res://audio/Before_the_Iron_Gates.mp3"
 const TRACK := CANZONE_MENU
 const CANZONE_MAGAZZINO := "res://audio/Before_the_First_Shell_Falls.mp3"
@@ -27,8 +29,10 @@ const TITOLI_MAPPA := {
 const CANZONI_ZOMBIE := [
 	"res://audio/Under_the_Weight_of_Concrete.mp3",
 	"res://audio/Cold_Steel_Corridors.mp3",
+	"res://audio/The_Unending_Hall.mp3",
+	"res://audio/Where_the_Iron_Breathes.mp3",
 ]
-const TITOLI_ZOMBIE := ["Under the Weight of Concrete", "Cold Steel Corridors"]
+const TITOLI_ZOMBIE := ["Under the Weight of Concrete", "Cold Steel Corridors", "The Unending Hall", "Where the Iron Breathes"]
 const GAIN_MENU := -6.0 ## rispetto al volume scelto nelle opzioni
 const GAIN_PARTITA := -14.0 ## bassa: sopra devono stare spari, passi e voci
 const CFG := "user://opzioni.cfg"
@@ -42,8 +46,8 @@ var divisi: Array = [] ## in due: chi comanda ogni posto della squadra (0, 1, 2 
 var in_due := false ## la prossima partita si gioca in due: qualunque modalita
 var mappa_corrente := ""
 var mappa_fissa := "" ## la modalita gioca sempre qui (Estrazione), qualunque mappa sia scelta nel menu
-var modalita_zombie := false ## la prossima partita e Sopravvivenza Zombie
-var _zombie_indice := 0 ## quale delle due canzoni Zombie sta girando
+var modalita_zombie := false ## la prossima partita e Zombie o Difendi o Muori
+var _zombie_indice := 0 ## quale delle quattro canzoni Zombie sta girando
 var canzone_partita_corrente := ""
 var _gain := -40.0 ## guadagno menu in dB sopra il volume scelto
 var _gain_partita := -40.0 ## guadagno canzone mappa attiva
@@ -134,7 +138,7 @@ func in_partita(seconds := 1.5) -> void:
 	mappa_corrente = mappa_fissa if mappa_fissa != "" else Mappa.scelta()
 	var path := canzone_per_mappa(mappa_corrente)
 	if modalita_zombie:
-		## Zombie: le due canzoni di Nicholas girano alternate, non la mappa.
+		## Zombie/Difendi: le quattro canzoni di Nicholas girano in rotazione, non la mappa.
 		path = str(CANZONI_ZOMBIE[_zombie_indice % CANZONI_ZOMBIE.size()])
 	if not ResourceLoader.exists(path): path = CANZONE_MAGAZZINO ## mp3 non ancora caricati
 	var t := _fade_menu(-40.0, seconds)
@@ -164,7 +168,7 @@ func in_partita(seconds := 1.5) -> void:
 	var alt := _player_partita_alt
 	_fade_partita_alt(-40.0, seconds).tween_callback(func() -> void: alt.stream_paused = true)
 
-## Fine brano Zombie: entra l'altra canzone col fade incrociato, in rotazione.
+## Fine brano Zombie/Difendi: entra la prossima canzone col fade incrociato.
 ## Le canzoni mappa e menu hanno loop=true e non arrivano mai qui.
 func _canzone_finita(p: AudioStreamPlayer) -> void:
 	if not modalita_zombie or p != player_partita: return

@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.173 - 28/12/2026 - Due canzoni nuove per gli zombie
+- **Zombie e Difendi o Muori**: nel giro delle canzoni entrano due tracce nuove di Nicholas, cupe come le altre: **The Unending Hall** e **Where the Iron Breathes**. Ora girano in quattro, una dopo l'altra con la dissolvenza, basse sotto spari e voci.
+- Fuori da Zombie e Difendi non cambia niente: menu e mappe tengono le loro canzoni.
+
 ## v0.172 - 28/12/2026 - Supermercato e Favela più vivi
 - **Supermercato**: dagli scaffali che crollano cadono bottiglie che si rompono e lasciano pozze. Il banco frigo colpito perde gas freddo. Le esplosioni spostano i carrelli.
 - **Favela**: bandierine, panni e cavi si muovono al vento e sobbalzano con gli scoppi. Le lamiere delle due tettoie si staccano e volano via, con la polvere ocra.
