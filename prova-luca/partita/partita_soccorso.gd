@@ -1,4 +1,4 @@
-extends "res://partita/partita_coppia.gd"
+extends "res://partita/partita_zaino.gd"
 ## IL GIOCO, con il punto di stabilizzazione del Medico tattico (T): in ogni modalita. Regole: carte/battaglia_soccorso.gd, numeri: carte/soccorso.gd.
 ## Il gesto e il kit a terra stanno nella pedina (apre_kit, operatori/kit_campo.gd). Il punto si vede dal contorno.
 

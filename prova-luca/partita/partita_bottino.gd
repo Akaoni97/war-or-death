@@ -115,4 +115,4 @@ func _indizio(posto_: String) -> String:
 
 
 func _v_colpi() -> Array: return ["colpo", "ARMI", "N", "Partite con la pistola, che non finisce mai i colpi. Le altre stanno nelle casse militari, basse e verdi. Imbracciarle costa %s." % _costo(), OTTONE]
-func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Il simbolo dice cosa c'è: croce i farmaci, proiettili le armi, gilet i giubbotti, mela il cibo, chiave gli attrezzi, cassa un po' di tutto.", VERDE]
+func _v_fruga() -> Array: return ["fruga", "FRUGATE", "C", "Il simbolo dice cosa c'è: croce i farmaci, proiettili le armi, gilet i giubbotti, mela il cibo, chiave gli attrezzi, cassa un po' di tutto. Chi trova uno zaino ci mette cibo e cure.", VERDE]

@@ -98,7 +98,7 @@ func _applica(a: Dictionary) -> Array[Dictionary]:
 	var ev := super(a); in_arrivo = -1
 	if a.type == "search":
 		_con_carta = ev.any(func(e: Dictionary) -> bool: return e.type == "drew")
-		if _con_carta and battle.get_unit(a.unit).team == viewer: in_arrivo = a.unit
+		var chi := battle.get_unit(a.unit) as UnitaCarte; if _con_carta and chi.team == viewer and not chi.mano.is_empty() and ev.any(func(e: Dictionary) -> bool: return e.type == "drew" and e.id == chi.mano.back()): in_arrivo = a.unit   # se e finita nello zaino, in mano non manca niente
 	return ev
 
 
@@ -106,14 +106,14 @@ func _scelto() -> UnitaCarte: return battle.get_unit(selected) as UnitaCarte if 
 
 
 func _bersagli() -> Array[Vector2i]:
-	return (battle as BattagliaCarte).bersagli(_scelto(), _scelto().mano[in_uso]) if in_uso >= 0 else [] as Array[Vector2i]
+	return (battle as BattagliaCarte).bersagli(_scelto(), _scelto().carta(in_uso)) if in_uso >= 0 else [] as Array[Vector2i]
 
 
 func _scegli_carta(i: int) -> void:
-	if not _my_turn() or selected < 0 or i >= _scelto().mano.size(): return
+	if not _my_turn() or selected < 0 or _scelto().carta(i) < 0: return
 	_ag().suona("carta")
 	if in_uso == i: in_uso = -1; _refresh(); return
-	in_uso = i; var id: int = _scelto().mano[i]
+	in_uso = i; var id := _scelto().carta(i)
 	if Carte.ELENCO[id].su == Carte.Bersaglio.SE and not _bersagli().is_empty(): await _usa(battle.get_unit(selected).cell)
 	else: _refresh()
 
@@ -443,7 +443,7 @@ func _refresh() -> void:
 	if u == null or not _my_turn(): return
 	var foe := _foe(hover) as UnitaCarte
 	if in_uso >= 0:
-		var ok := _bersagli(); var id: int = carte[in_uso]; var marks := {}
+		var ok := _bersagli(); var id := u.carta(in_uso); var marks := {}
 		if id != Carte.Id.DRONE: for c in ok: marks[c] = 1
 		if hover in ok:
 			match id:
