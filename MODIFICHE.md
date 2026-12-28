@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 22:42 - Vista POV: dagli occhi del soldato (v0.181)
+### 2026-12-28 22:42 - Vista POV: dagli occhi del soldato (v0.182)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: F5 o il pulsante POV accanto alla valigetta portano negli occhi dell'operatore scelto, con la sua arma imbracciata. Mouse guarda, destro mira (cannocchiale coi fucili di precisione), TAB o rotella passano a un altro, F5 o ESC tornano al tavolo. Solo vista: nessun ordine parte da li, i nemici nascosti restano nascosti.
 - **File/aree**: nuovi `partita/vista_pov.gd`, `interfaccia/hud/pov_hud.gd`, `effetti/cielo_pov.gdshader`, `tests/prova_pov.gd`. Ganci in `partita/camera.gd`, `mappe/mappa.gd` (`senza_segni`), `operatori/contorno.gdshader` (da vicinissimo non fa macchie), `lingua_en_altre.gd`. In `prova_regia` il conto dei pezzi della camera sale a due.
