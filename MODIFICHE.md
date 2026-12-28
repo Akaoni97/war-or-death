@@ -23,12 +23,21 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 22:40 - Primo round corto in tutte le modalita (v0.181)
+### 2026-12-28 23:58 - Primo round corto in tutte le modalita (v0.182)
 - **Chi**: scelta di Luca, Claude per Luca.
 - **Cosa e cambiato**: nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, in ogni modalita e mappa, online e offline. Prima era solo a Supermercato e Ospedale (v0.87) e online lo diceva solo una scritta di due secondi: Luca l'ha preso per un errore. Ora una targhetta resta sotto la fila dei turni finche dura il round, e gli avvisi scendono per farle posto. Vale anche per i morti che entrano nel primo round, e chi ha un'azione in piu di dote comincia come gli altri. A Trincee chi va per secondo ha una carta in piu a testa (scelta di Luca); le altre mappe restano come prima.
 - **File/aree**: `carte/inizio.gd` (`corto`, `in_corso`), `carte/battaglia_{tattica,ondate,zombie,orda}.gd`, `partita/partita_{carriera,zombie,estrazione}.gd`, nuovo `interfaccia/hud/primo_round.gd`, `interfaccia/hud/vestito_hud.gd`, manuale in `interfaccia/menu.gd`. Protocollo online 47.
 - **Test**: `prova_primo_turno` controlla anche Incursione, Superstiti, campagna, Difendi o Muori, Estrazione e Banca. `prova_{zombie,mana,bottino}_scena` ora partono da un round pieno, perche provano altro. Batteria completa e schermate di cinque modalita. **Non provato**: una partita online fra due computer veri.
-- **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 70).
+- **Anche**: nel manuale le due voci dei pacchetti zombie (v0.181) non avevano il titolo e `prova_schermate` era rossa: aggiunto.
+- **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 71).
+
+### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.181)
+- **Chi**: richiesta e regole di Luca, Claude per Luca. Prende il posto della campagna Casa, Strada, Supermercato (v0.175).
+- **Cosa e cambiato**: la modalita zombie da soli e in due sullo stesso PC e fatta di pacchetti di tre mappe col mercato in mezzo. Il primo e LA VIA DI CASA: Supermercato, Presidio, Casa di campagna (la mappa Casa, col nome nuovo), quindici ondate e il Colosso. Prima di ogni mappa una pagina di storia. I soldi sono a testa: 3 a morto e 9 a boss a chi da l'ultimo colpo, 3 a ondata a tutti quelli in piedi. Al mercato tre carte forti in tutto, una a testa, solo per chi ha ucciso almeno quanto il terzo; giubbotto, vita, passo e medicine per tutti. Nuovi in vendita: silenziatore e giubbotto. Tolto il rincaro sul secondo acquisto.
+- **File/aree**: `carte/{campagna,battaglia_campagna}.gd`, `partita/partita_campagna.gd`, `interfaccia/{mercato,selezione_notte,menu,storia_pacchetto,lingua,lingua_en_pacchetti}.gd`, `mappe/campi_zombie.gd`. Un pacchetto nuovo e una voce in `Campagna.BLOCCHI`. La Strada resta nel codice, pronta per un altro pacchetto.
+- **Test**: suite completa, prove della campagna, del menu e del Presidio aggiornate. `strumenti/viaggi_finti.gd` gioca pacchetti interi, computer contro computer: 15 su 15 finiti.
+- **Da provare**: la difficolta. Il computer finisce il pacchetto anche senza comprare niente (5 su 5).
+- **Note/rischi**: online restano le notti singole su Supermercato e Presidio. Un viaggio salvato prima di questa versione non si riprende: aveva altre mappe.
 
 ### 2026-12-28 22:09 - Un solo medico per squadra (v0.180)
 - **Chi**: idea di Luca, Claude per Luca.

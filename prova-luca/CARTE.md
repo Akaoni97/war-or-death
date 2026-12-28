@@ -116,6 +116,15 @@ Richiesta di Luca (27/12/2026): molte meno scatole, in punti strategici ed equiv
 - Non ci sono più: rifornimenti ogni 5 round, casse dell'allarme, infermeria, armeria, vestiario, cassette e nascondiglio. Gli zaini di chi cade restano.
 - Computer contro computer, 352 partite: chi comincia vince il 49% (prima 46%), il blu il 52%, 10 round a partita, metà dei colpi con la pistola (prima il 54%). Per mappa ballano di più: chi comincia vince il 70% nelle Trincee e il 26% in Ospedale, su 45 partite l'una (prima 60% e 33%).
 
+## I pacchetti zombie (v0.181, regole di Luca)
+
+Tre mappe in fila, cinque ondate l'una, il mercato in mezzo. Mappe, storia, ondate, boss e prezzi stanno in `carte/campagna.gd`: un pacchetto nuovo è una voce in `BLOCCHI`.
+
+- **Soldi, a testa**: 3 a chi dà l'ultimo colpo a un morto, 9 per un boss, 3 a tutti quelli in piedi per ogni ondata pulita. A uscita aperta non si guadagna più.
+- **Carte forti**: tre in tutto a ogni mercato, una a testa, solo per chi ha ucciso almeno quanto il terzo sulla mappa appena finita. Mirino tarato (+20%) 26, Sangue freddo (+1 azione) 32, Munizioni pesanti (+1 danno) 30, Silenziatore 24. Restano fino alla fine del pacchetto.
+- **Base, per tutti**: Pelle dura (+2 vita) 12, Gambe buone (+1 casella) 12, giubbotto 10, carte 8, antidoto 6, colpi 6, benda 3.
+- Finito il pacchetto si riparte da zero.
+
 ## Punti strategici (v0.89; dalla v0.152 non più nel DeathMatch)
 
 Idea di Luca: certe cose stanno sempre nello stesso posto, così conviene girare. Ogni mappa poteva avere i suoi, in proporzione al luogo. Dalla v0.152 valgono nella Sopravvivenza zombie; nel DeathMatch la regola c'è ancora ma nessuna mappa la usa (`Punti.DOVE` vuota).
@@ -510,7 +519,7 @@ Regole complete e cosa si può aggiungere: `docs/proposta-fisica.md`. Nella Sopr
 
 - **Chi comincia:** intercettazione radio a inizio partita. La lancetta corre, SPAZIO o clic la ferma, un colpo solo. Chi è più vicino alla frequenza sceglie se cominciare o no; il computer, se vince, comincia. In due sullo stesso PC tirano tutti e due. Esc tira a sorte.
 - **Primo round corto:** in ogni modalità e su ogni mappa, online e offline, nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, morti compresi (scelta di Luca, 28/12/2026; dalla v0.87 era solo a Supermercato e Ospedale). Chi ha un'azione in più di dote comincia come gli altri. Nell'Incursione vale a ogni manche, nella campagna a ogni mappa. Una scritta fissa sotto la fila dei turni lo ricorda finché dura (`interfaccia/hud/primo_round.gd`).
-- **Mappe pareggiate:** a Supermercato e Ospedale (v0.87, scelta di Nicholas) chi comincia ha una carta in più a testa. Si legge prima di scegliere chi comincia. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato; a Trincee 5 (v0.181, scelta di Luca). Le altre niente. Numeri in `carte/inizio.gd`.
+- **Mappe pareggiate:** a Supermercato e Ospedale (v0.87, scelta di Nicholas) chi comincia ha una carta in più a testa. Si legge prima di scegliere chi comincia. Città distrutta e Cittadina, chi va per secondo ha 5 e 4 carte in più, una a soldato; a Trincee 5 (v0.182, scelta di Luca). Le altre niente. Numeri in `carte/inizio.gd`.
 - **Allarme:** barra comune di 14. Ogni sparo, soppressione o colpo a barili e telecamere vale 1; granate, barili e claymore 3. Dalla v0.152 piena chiama la prossima cassa speciale, e conta solo quando in campo non ce n'è una (prima portava due rifornimenti). Numeri in `carte/allarme.gd`.
 - **Reazione (F):** 1 azione, il tiro resta. Un soldato per squadra alla volta, non insieme alla guardia. Dura fino al proprio turno dopo e vale una volta. Il nemico non lo sa.
   - RISPONDI: se gli sparano e resta in piedi, spara a sua volta al 35%, se chi ha sparato è in vista e a tiro.
@@ -571,7 +580,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
-v0.181, primo round corto ovunque, computer contro computer, circa 100 partite a mappa (167 a Trincee), margine 10 punti. Fra parentesi lo stesso gioco con due azioni al primo round.
+v0.182, primo round corto ovunque, computer contro computer, circa 100 partite a mappa (167 a Trincee), margine 10 punti. Fra parentesi lo stesso gioco con due azioni al primo round.
 
 | Mappa | Vince chi comincia |
 |---|---|

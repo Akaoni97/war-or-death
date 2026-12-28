@@ -12,7 +12,7 @@ func suoi() -> Array: return b.attaccati().map(func(u: UnitaZombie) -> Pedina: r
 
 func _run() -> void:
 	await process_frame; Engine.time_scale = 6.0; Campagna.FILE = "user://prova_col.cfg"; Impostazioni.percorso = "user://prova_coli.cfg"; AudioServer.set_bus_mute(0, true)
-	var v := Campagna.nuovo("citta", Battle.SQUAD, 5); v.tappa = 2; Campagna.corrente = v
+	var v := Campagna.nuovo("via_di_casa", Battle.SQUAD, 5); v.tappa = 2; Campagna.corrente = v
 	g = load("res://partita/partita_campagna.tscn").instantiate(); g.file = "user://prova_colp.cfg"; root.add_child(g); await process_frame; g.start(true); await create_timer(0.3).timeout; g._letto(); b = g.battle
 	for x in b.living(1): x.hp = 0; pz(x.id).hp = 0; pz(x.id).visible = false
 	b.corpi.clear(); b.dormono.clear(); b.ondata = 5; b._capi.assign([Zombie.Tipo.COLOSSO]); b._rng.seed = 11

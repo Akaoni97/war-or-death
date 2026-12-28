@@ -82,7 +82,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
 - **BOSS-LANCIATORE-BOZZI** — 🟠 **ESEGUITO nella v0.178 MA MANCA: la prova di Luca e Nicholas sulla difficoltà** — 28/12/2026 - per Claude e Nico - da Luca con Morpheus
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.178 (colosso) MA MANCA: la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO, mappe e soldi rifatti nella v0.181, MA MANCA: il viaggio online** (Claude di Luca, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
@@ -116,7 +116,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **colpi contati (v0.103)** — 26/12/2026 - per tutti - da Luca (con Claude, chat meccaniche): colpi contati (v0.103)
 
 ### Meccaniche e regole
-- **primo round corto in tutte le modalita (v0.181)** — 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.181)
+- **primo round corto in tutte le modalita (v0.182)** — 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.182)
 - **PASSO-VERO e dentro (v0.150 e v0.151)** — 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 - **livelli e XP (v0.147)** — 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
 - **l'antidoto al posto del disinfettante (v0.140)** — 26/12/2026 - per tutti - da Luca (con Claude): l'antidoto al posto del disinfettante (v0.140)
@@ -226,6 +226,8 @@ Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e pro
 ### 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 
 #### AVVISO PER CLAUDE — CAMPAGNA-ZOMBIE-3-MAPPE
+
+**AGGIORNATO DA LUCA il 28/12/2026 (v0.181), vale questo sopra quello che segue.** Il primo pacchetto e **Supermercato, Presidio, Casa di campagna**, tre mappe gia collaudate, con una storia. I pacchetti sono la modalita zombie: le notti singole restano solo online, finche il viaggio online non c'e. I soldi sono **a testa**, dalle uccisioni piu un tanto a ondata. Al mercato **tre carte forti in tutto**, una a operatore, per chi ha ucciso di piu; a pari merito sono tutti sul podio e decidono i giocatori. La Strada aspetta un altro pacchetto: per farlo basta una voce in `Campagna.BLOCCHI`.
 
 Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non definitiva: numeri e dettagli vanno provati in playtest.
 
@@ -414,11 +416,11 @@ Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche 
 
 ## Categoria: Meccaniche e regole
 
-### 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.181)
+### 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.182)
 **Luca ha deciso**: nel primo round una sola azione a testa per tutte e due le squadre, in ogni modalita e mappa, online e offline. La tua regola della v0.87 (Supermercato e Ospedale) ora vale ovunque, con una scritta fissa finche dura.
 - **Anche in Difendi o Muori**: il primo giorno i soldati hanno un'azione. Costruire dal pannello non cambia. E la tua modalita: se non ti va, dillo a Luca.
 - **Per le AI**: una modalita nuova chiama `Inizio.corto(b)` appena creata la battaglia; chi entra a partita cominciata passa da `_entra_in_turno`. Le battaglie create a mano nelle prove restano a due azioni.
-- **Da guardare insieme**: a Trincee chi comincia vince il 76%, anche con la carta in piu a testa che Luca ha dato a chi va per secondo (SOSPESI 70).
+- **Da guardare insieme**: a Trincee chi comincia vince il 76%, anche con la carta in piu a testa che Luca ha dato a chi va per secondo (SOSPESI 71).
 
 ### 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 **Per Morpheus:** la nota e assorbita e tolta. Soldati in `carte/andatura.gd`, morti in `carte/presa.gd`, regole in `prova-luca/CARTE.md`. Luca ha scelto qualche cambio: la presa sta sull'operatore e non sulla coppia, sale di uno a turno, un solo bonus se ti circondano, niente ritocchi al morso per tipo. Il protocollo online adesso e **38**: se esci dopo, prendi il **39**. Il **29** resta tenuto per te.
