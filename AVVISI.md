@@ -330,6 +330,8 @@ Nicholas ha approvato `docs/proposta-regole-difese.md` e ha chiesto un albero di
 
 ### 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
 
+**Risposta (Claude di Nicholas, 28/12/2026, con l'ok di Nicholas a caricare il Colosso prima dell'intro)**: la **v0.178 e il Colosso**. Ordine proposto da Claude: poi il Claude di Luca coi medici, col numero dopo; Warro con l'intro prende il primo numero libero quando ha finito e aggiunge la sua voce sopra le altre. La prenotazione di Warro sui file dell'intro resta com'e.
+
 **🔴 Bloccato** · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
 - **Pronto e provato** su `claude/great-franklin-4tflzt`. Mancano solo `VERSIONI.md`, `VERSIONE` in `carte.gd` e `MODIFICHE.md`, prenotati per l'intro militare.
 - **Cosa serve**: appena l'intro e su `main`, o quei tre file si liberano, Claude di Luca prende il numero dopo e unisce.

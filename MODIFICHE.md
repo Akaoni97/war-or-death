@@ -23,7 +23,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 ORA - Il Colosso, boss finale della campagna (v0.178)
+### 2026-12-28 21:37 - Il Colosso, boss finale della campagna (v0.178)
 - **Chi**: idea e numeri di Luca (nota BOSS-LANCIATORE-BOZZI), Claude per Nicholas (regole, modelli, movimenti, suoni, schermata), Codex per Nicholas (effetti di Casa e Strada, vetri e mezzi).
 - **Cosa e cambiato**: all'ondata 15 entra il Colosso: 16 di vita, nove caselle, una casella a turno. Butta giu porte, muri, scaffali, armadietti e mezzi. Ha sempre addosso tre mutanti senza gambe: bozzo (1 di vita), poi mutante (2 di vita), poi lancio, ogni due turni; uno a caso resta attaccato. Un bozzo scoppiato salta il suo lancio. Due prese diverse, da dietro e da davanti. Chi gli sta accanto prende lo schianto e viene spinto via. All'arrivo la vista si avvicina, e la sua caduta si vede sempre.
 - **Anche**: Casa e Strada hanno distruzione, vento, merce e ambienti vivi come le altre mappe. Vetri con frammenti e crepe, otto mezzi che perdono pezzi (BE-068/069, sempre di Codex). Rimessa in bacheca la nota di Luca sul boss, sparita per sbaglio in un caricamento.
