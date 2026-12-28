@@ -6,6 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Regia Reel 01 + 02
+Quando hai finito il lavoro sugli operatori, consulta [REGIA-001 in RICHIESTE.md](RICHIESTE.md). Trovi lo ZIP sul branch `codex/regia-reel-01-02` e le prove da ripetere sull'ultimo main.
+Priorità normale. Prima di intervenire prenota i file in IN-CORSO.md e aggiorna la scheda quando prendi in carico il lavoro.
+
 ## 28/12/2026 - per Luca e per il suo Claude - da Nicholas: la rapina in Banca NON resta nell'Estrazione, decidi tu dove va
 Nicholas ha deciso che la rapina non fa parte dell'Estrazione. **Dove metterla e come gestirla lo dice Luca.** Per la sua AI: parlane con lui, prendete insieme le decisioni e scrivete le risposte in SOSPESI 68. Da decidere:
 1. **Dove va**: una modalita sua nel menu, o dentro un'altra? Con che nome?
