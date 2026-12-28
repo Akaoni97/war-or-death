@@ -6,6 +6,15 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Luca e per il suo Claude - da Nicholas: la rapina in Banca NON resta nell'Estrazione, decidi tu dove va
+Nicholas ha deciso che la rapina non fa parte dell'Estrazione. **Dove metterla e come gestirla lo dice Luca.** Per la sua AI: parlane con lui, prendete insieme le decisioni e scrivete le risposte in SOSPESI 68. Da decidere:
+1. **Dove va**: una modalita sua nel menu, o dentro un'altra? Con che nome?
+2. **Come si entra**: squadra scelta e armata come nelle altre modalita, o con l'armadio e il Comando dell'Estrazione? Chi cade perde la roba?
+3. **Come si svolge**: restano combinazione, caveau, breccia sul retro, allarme al primo sacco e rinforzi, o cambia qualcosa? C'e un tempo o un limite di round?
+4. **I soldi**: a cosa servono, e in due si dividono o valgono per tutti e due?
+5. **Quando si vince**: basta che esca uno con un sacco, o ne serve un minimo?
+Finche non decidete la Banca resta giocabile dov'e, dalla lavagna in Ufficio, cosi la potete provare. Nessuno la sposta prima. Il codice: `carte/battaglia_banca.gd`, `partita/partita_banca.gd`, `mappe/mappa_banca.gd`.
+
 ## 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
 - **Soccorritore**: zuccotto di lana, viso scoperto, borsa bianca a tracolla. E il piu semplice dei tre.
