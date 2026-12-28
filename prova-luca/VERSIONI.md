@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.175 - 28/12/2026 - La campagna zombie
+- **Zombie, scelta della mappa, CAMPAGNA**: tre mappe in fila, cinque ondate l'una: la Casa, la Strada e il Supermercato. Armi, carte, vita e potenziamenti restano con voi da una mappa all'altra. Da soli o in due sullo stesso PC.
+- **Il mercato** tra una mappa e l'altra: coi soldi dei morti si comprano potenziamenti che durano fino alla fine, carte, bende e colpi.
+- **Si può smettere al mercato** e riprendere un altro giorno. Chi perde ricomincia dalla Casa. L'ultimo boss è provvisorio: il colosso arriva dopo.
+
 ## v0.174 - 28/12/2026 - Lo zaino da raccogliere
 - **Zombie, Difendi o Muori ed Estrazione**: frugando si può trovare uno zaino, al massimo due per squadra e uno a testa. Si vede in spalla a chi lo porta.
 - **Quattro caselle accanto alla valigetta**: cibo e cure ci vanno da soli, due uguali per casella, e in mano restano le carte per combattere. Un clic e si usano, al costo di sempre.

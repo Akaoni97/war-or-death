@@ -11,7 +11,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 **Istruzione per Claude (Luca, 28/12/2026):** se Luca o Nico ti dicono «vai in bacheca/avvisi e dimmi le note che ci sono», rispondi con questo indice, categoria per categoria, in parole semplici. Ogni nota qui sotto sta nel corpo del file sotto la sua categoria, col suo nome ricercabile. **Stato delle note (Luca, 28/12/2026):** chi esegue una nota, Claude in particolare, deve scrivere sotto la nota stessa lo stato: «ESEGUITO» se è fatto tutto, «ESEGUITO MA MANCA: ...» se manca qualcosa, «IN LAVORAZIONE» se ci sta lavorando; e aggiornare anche questo indice con lo stesso stato accanto alla nota. La nota eseguita resta in bacheca finché Luca o Nico non la vedono e la cancellano: non sparisce da sola, non rimuoverla tu. Le note nuove vanno aggiunte sia nell'indice (categoria giusta) sia nel corpo sotto la stessa categoria.
 
 ### Mappe e campagne
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — **IN LAVORAZIONE** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — **ESEGUITO nella v0.175 MA MANCA: il colosso e la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
 - **la tua Estrazione ha una seconda mappa, la Banca (v0.160)** — 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una seconda mappa, la Banca (v0.160)
@@ -115,7 +115,7 @@ Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non d
 - Zombie lanciati limitati per turno, per non sommergere l'economia azioni.
 - Ondate 1-2 della prima mappa morbide: la squadra parte senza potenziamenti.
 
-**IN LAVORAZIONE** (Claude di Nicholas, 28/12/2026). A pezzi: regole e ondate, mappe Casa e Strada, mercato, colosso.
+**ESEGUITO MA MANCA: il colosso (prima le proposte in immagini a Nicholas) e la campagna in due online.** (Claude di Nicholas, 28/12/2026, v0.175). Ci sono struttura a blocchi, Casa, Strada, mercato e quindici ondate. Numeri e prezzi in `carte/campagna.gd`. **Da decidere voi due**: chi cade torna al mercato a meta vita, senza roba ma coi potenziamenti (proposta di Claude); e la difficolta, provandola.
 
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela
 Quando sei libero trovi [BE-064-065 in RICHIESTE.md](RICHIESTE.md) con patch e quattro anteprime Godot. Prenota i file prima di integrare.

@@ -10,7 +10,6 @@ func _init() -> void: super(); modo = "Campagna zombie"; map.free(); map = Campa
 
 func _bc() -> BattagliaCampagna: return battle as BattagliaCampagna
 func _tappa() -> Dictionary: return Campagna.tappa(_bc().viaggio)
-func _in_quale() -> String: return "%s  ·  %d di 3" % [_tappa().nome, _bc().viaggio.tappa + 1]
 func _saluto() -> String: return Campagna.tappa(Campagna.corrente).dice
 
 
@@ -49,8 +48,8 @@ func _targa_viaggio(su: Control) -> void:
 
 func _dice_modo() -> String: return "Tre mappe in fila, cinque ondate l'una, il mercato in mezzo."
 func _dice_fine(salvi_: int) -> String:
-	if salvi_ < 1: return "%s, ondata %d. Si ricomincia dalla prima mappa." % [_in_quale(), Campagna.contata(_bc().viaggio, _bc().ondata)]
-	return "Quindici ondate, tre mappe: la campagna è vinta." if Campagna.ultima(_bc().viaggio) else "%s è alle spalle. Soldi per il mercato: %d." % [_tappa().nome.capitalize(), _bc().soldi]
+	if salvi_ < 1: return Lingua.t("%s, ondata %d. Si ricomincia dalla prima mappa.") % [Lingua.t(_tappa().nome.capitalize()), Campagna.contata(_bc().viaggio, _bc().ondata)]
+	return "Quindici ondate, tre mappe: la campagna è vinta." if Campagna.ultima(_bc().viaggio) else Lingua.t("%s è alle spalle. Soldi per il mercato: %d.") % [Lingua.t(_tappa().nome.capitalize()), _bc().soldi]
 
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:

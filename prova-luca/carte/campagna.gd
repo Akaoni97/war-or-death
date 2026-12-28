@@ -30,21 +30,21 @@ const BLOCCHI: Array[Dictionary] = [
 		{mappa = "casa", nome = "LA CASA", dice = "Difendetevi in casa, poi uscite in strada", ondate = [
 			{chi = {V: 3}, mandate = 1, lati = 1},
 			{chi = {V: 3, C: 1}, mandate = 1, lati = 1},
-			{chi = {V: 3, C: 1}, mandate = 1, lati = 2, boss = [[B, 7]], grado = 1},
-			{chi = {V: 3, C: 2, G: 1, U: 1}, mandate = 2, lati = 2},
-			{chi = {V: 3, C: 1, K: 1}, mandate = 2, lati = 2, boss = [[M, 8]], grado = 2}]},
+			{chi = {V: 4, C: 1}, mandate = 1, lati = 2, boss = [[B, 7]], grado = 1},
+			{chi = {V: 4, C: 2, G: 1, U: 1}, mandate = 2, lati = 2},
+			{chi = {V: 4, C: 2, K: 1}, mandate = 2, lati = 2, boss = [[M, 9]], grado = 2}]},
 		{mappa = "strada", nome = "LA STRADA", dice = "Tra le macchine ferme, fino al supermercato", ondate = [
-			{chi = {V: 3, F: 1, C: 2, G: 1}, mandate = 1, lati = 2},
-			{chi = {V: 3, X: 1, Z: 1, C: 2}, mandate = 2, lati = 2},
-			{chi = {V: 3, H: 1, K: 1, C: 1}, mandate = 2, lati = 2, boss = [[W, 9]], grado = 2},
-			{chi = {V: 3, R: 1, O: 1, S: 1, C: 2}, mandate = 2, lati = 3},
-			{chi = {V: 3, C: 2, Z: 1, U: 1}, mandate = 2, lati = 3, boss = [[M, 12], [B, 6]], grado = 3}]},
+			{chi = {V: 4, F: 1, C: 2, G: 1}, mandate = 1, lati = 2},
+			{chi = {V: 4, X: 1, Z: 1, C: 2, U: 1}, mandate = 2, lati = 3},
+			{chi = {V: 4, H: 1, K: 1, C: 2}, mandate = 2, lati = 3, boss = [[W, 10]], grado = 2},
+			{chi = {V: 4, R: 1, O: 1, S: 1, C: 3}, mandate = 2, lati = 3},
+			{chi = {V: 4, C: 2, Z: 1, U: 1, K: 1}, mandate = 2, lati = 4, boss = [[M, 13], [B, 8]], grado = 3}]},
 		{mappa = "supermercato", nome = "IL SUPERMERCATO", dice = "Saccheggiate tutto. E poi arriva lui", ondate = [
-			{chi = {V: 4, E: 1, C: 2, G: 1}, mandate = 2, lati = 2},
-			{chi = {V: 4, H: 1, X: 1, Z: 1, O: 1}, mandate = 2, lati = 3},
-			{chi = {V: 3, F: 1, C: 2, S: 1}, mandate = 2, lati = 3, boss = [[W, 11], [B, 7]], grado = 1},
-			{chi = {V: 3, E: 1, R: 1, Z: 1, K: 1, C: 2}, mandate = 2, lati = 4},
-			{chi = {V: 4, C: 2, G: 1}, mandate = 2, lati = 4, boss = [[M, 16]], grado = 4}]}]}]
+			{chi = {V: 5, E: 1, C: 3, G: 1}, mandate = 2, lati = 3},
+			{chi = {V: 5, H: 1, X: 1, Z: 2, O: 1}, mandate = 2, lati = 4},
+			{chi = {V: 5, F: 1, C: 3, S: 1}, mandate = 2, lati = 4, boss = [[W, 12], [B, 9]], grado = 1},
+			{chi = {V: 5, E: 1, R: 1, Z: 2, K: 2, C: 2}, mandate = 2, lati = 4},
+			{chi = {V: 5, C: 3, G: 1, U: 1}, mandate = 2, lati = 4, boss = [[M, 16], [Z, 6]], grado = 4}]}]}]
 
 # --- quello che si incassa, tutto nella stessa borsa della squadra
 const PER_MORTO := 1

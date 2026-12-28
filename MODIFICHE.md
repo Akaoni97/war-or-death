@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 16:57 - La campagna zombie (v0.175)
+- **Chi**: Nicholas + Claude, sulla specifica di Luca (CAMPAGNA-ZOMBIE-3-MAPPE in AVVISI)
+- **Cosa e cambiato**: nella scelta della mappa degli zombie c'e CAMPAGNA: Casa (24x16), Strada (28x16) e Supermercato in fila, cinque ondate l'una con medio-boss, boss e mega-boss. Morti e ondate danno soldi; tra una mappa e l'altra il mercato: cinque potenziamenti che restano al soldato (uno per tipo a testa, ogni acquisto rincara), quattro carte, bende, antidoti e colpi. Chi esce tiene tutto; chi cade torna a meta vita, senza roba ma coi potenziamenti. Si smette al mercato e si riprende (RIPRENDI). Da soli o in due sullo stesso PC
+- **File/aree**: `carte/{campagna,battaglia_campagna}.gd`, `partita/partita_campagna.*`, `interfaccia/mercato.gd`, `mappe/{mappa_campagna,mappa_casa,mappa_strada}.gd`, `mappe/campagna.gdshader`, `effetti/{dettagli,ambiente}_campagna.gd`, lavatrice nuova (`strumenti/props_campagna.py`), insegne (`strumenti/campagna_texture.py`). Agganci: `mappe/campi_zombie.gd`, `interfaccia/{menu,selezione_notte,avviso_orde}.gd`, `interfaccia/hud/{tema,vestito}_hud.gd`, `audio/{audio_gioco,musica}.gd`, `partita/{partita_ondate,partita_notte}.gd`, regole zombie
+- **Per i blocchi futuri**: un blocco nuovo e una voce in `Campagna.BLOCCHI` (mappe, ondate, boss); le regole non si toccano. Numeri e prezzi tutti in `carte/campagna.gd`
+- **Test**: `prova_campagna`, `prova_campagna_scena`, `prova_coppia_campagna` e tutte le altre OK; guardate le schermate di mappe, partita e mercato. Dodici campagne giocate dal computer: undici vinte, con 1-5 soldati salvi alla fine
+- **Da provare**: difficolta e prezzi giocando davvero; se tre mappe di fila sono lunghe
+- **Note/rischi**: il **colosso non c'e ancora**: alla quindicesima ondata per ora arriva un Macellaio da 16. **Online non c'e ancora** (nella stanza la voce non compare). La regola di chi cade (meta vita, senza roba) l'ha proposta Claude: decidono Nicholas e Luca
+
 ### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.174)
 - **Chi**: Nicholas (idea) e Luca (si) + Claude
 - **Cosa e cambiato**: in Zombie, Difendi o Muori ed Estrazione si trova uno zaino (2 per squadra, uno a testa). Quattro caselle, due cose uguali per casella: kit, chirurgico, pastiglie, razioni, bibite, nastro. Ci vanno da soli e liberano la mano. Chi cade lo lascia a terra, un compagno accanto lo prende con 1 azione. Bende, stecche e antidoti restano nelle loro tasche con i limiti di prima. In Estrazione quello che c'e dentro torna a casa. DeathMatch e Incursione uguali a prima.

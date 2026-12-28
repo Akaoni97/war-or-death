@@ -107,6 +107,6 @@ func _incassa(n: int, perche: String, ev: Array[Dictionary]) -> void:
 
 func apply(a: Dictionary) -> Array[Dictionary]:
 	var prima := abbattuti; var ondate := pulite; var ev := super(a)
-	_incassa((abbattuti - prima) * Campagna.PER_MORTO, "morti", ev)
+	if fase != Fase.FUGA or pulite > ondate: _incassa((abbattuti - prima) * Campagna.PER_MORTO, "morti", ev)   # a uscita aperta i morti non finiscono piu: niente soldi a chi resta
 	if pulite > ondate: _incassa(Campagna.PER_ONDATA + Campagna.PER_BOSS[orda_di(pulite).get("grado", 0)], "ondata", ev)
 	return ev

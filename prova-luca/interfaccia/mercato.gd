@@ -82,7 +82,7 @@ func _draw() -> void:
 	if Campagna.in_vendita(viaggio).is_empty(): T.scrivi(self, T.MANO, "le avete prese tutte", Vector2(1190, 300), 34, Color(OSSO, 0.6))
 	T.scrivi(self, T.FORTE, "ROBA", Vector2(1084, 440), 22, Color(OSSO, 0.75))
 	if detto != "": T.scrivi(self, T.MANO, detto, Vector2(536, 838), 34, VERDE)
-	T.destra(self, T.FORTE, "PROSSIMA: %s" % Lingua.t(t.nome), Vector2(1552, 770), 24, OSSO)
+	T.destra(self, T.FORTE, Lingua.t("PROSSIMA: %s") % Lingua.t(t.nome), Vector2(1552, 770), 24, OSSO)
 
 
 func _fondo(b: Button, scelto := false, spento := false) -> void:
@@ -98,7 +98,7 @@ func _disegna_uomo(b: Button, i: int) -> void:
 	T.tacche(b, Rect2(120, 48, 190, 9), ora, tutta, tema.vita, Color(1, 1, 1, 0.16)); T.scrivi(b, T.FORTE, "%d/%d" % [ora, tutta], Vector2(318, 60), 18, OSSO)
 	var x := 132.0
 	for d: String in Campagna.DOTI: T.icona(b, ICONE[d], Vector2(x, 82), 24, SOLDI if s.doti.has(d) else Color(1, 1, 1, 0.14)); x += 34
-	var a: Array = s.get("armi", []); var t := "caduto: ha perso tutto" if s.get("caduto", false) else ("%s, %d colpi" % [Arsenale.voce(a[0].quale).nome, a[0].colpi] if not a.is_empty() else "solo la pistola")
+	var a: Array = s.get("armi", []); var t := "caduto: ha perso tutto" if s.get("caduto", false) else (Lingua.t("%s, %d colpi") % [Arsenale.voce(a[0].quale).nome, a[0].colpi] if not a.is_empty() else "solo la pistola")
 	T.destra(b, T.TESTO, t, Vector2(428, 100), T.adatta(T.TESTO, t, 18, 130, 12), ROSSO if s.get("caduto", false) else Color(OSSO, 0.75))
 
 

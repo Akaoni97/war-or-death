@@ -2,24 +2,24 @@ class_name MappaStrada
 extends MappaCampagna
 ## LA STRADA 28x16 (campagna zombie, seconda mappa): si arriva da sinistra, il supermercato e in fondo a destra. In mezzo la coda di macchine abbandonate; ai lati tre negozi da frugare e i vicoli da cui arrivano i morti.
 
-func pianta() -> Array[String]:
-	return [
-		"ccccpppppppcccllllllllcccccc",
-		"ccccpppppppcccllllllllcccccc",
-		"ccccpppppppcccllllllllcccccc",
-		"ccccpppppppcccllllllllcccccc",
-		"mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-		"ssssssssssssssssssssssssssss",
-		"ssssssssssssssssssssssssssss",
-		"ssssssssssssssssssssssssssss",
-		"ssssssssssssssssssssssssssss",
-		"ssssssssssssssssssssssssssss",
-		"ssssssssssssssssssssssssssss",
-		"mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
-		"eevveeeeecccppppppppeeeeeeee",
-		"eevveeeeecccppppppppevveeeee",
-		"eevvveeeecccppppppppevveeeee",
-		"eeevveeeecccppppppppevveeeee"] as Array[String]
+const PIANTA: Array[String] = [
+	"ccccpppppppcccllllllllcccccc",
+	"ccccpppppppcccllllllllcccccc",
+	"ccccpppppppcccllllllllcccccc",
+	"ccccpppppppcccllllllllcccccc",
+	"mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+	"ssssssssssssssssssssssssssss",
+	"ssssssssssssssssssssssssssss",
+	"ssssssssssssssssssssssssssss",
+	"ssssssssssssssssssssssssssss",
+	"ssssssssssssssssssssssssssss",
+	"ssssssssssssssssssssssssssss",
+	"mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+	"eevveeeeecccppppppppeeeeeeee",
+	"eevveeeeecccppppppppevveeeee",
+	"eevvveeeecccppppppppevveeeee",
+	"eeevveeeecccppppppppevveeeee"]
+func pianta() -> Array[String]: return PIANTA
 
 
 func _init() -> void:
@@ -61,5 +61,5 @@ func cose_() -> Array:
 
 
 func lampade() -> Array:
-	return [[Vector3(6.4, G + 1.9, 10.8), CALDA, 2.4, 4.8], [Vector3(22.4, G + 1.9, 10.8), CALDA, 2.4, 4.8], [Vector3(12.5, G + 1.9, 4.9), CALDA, 2.2, 4.6], [Vector3(7.4, G + 1.6, 2.2), ROSSA, 2.0, 4.0], [Vector3(17.9, G + 1.6, 1.6), CALDA, 2.2, 4.2], [Vector3(15.8, G + 1.6, 13.8), FREDDA, 2.2, 4.4],
-		[Vector3(16.6, G + 0.7, 8.8), ROSSA, 1.4, 3.0], [Vector3(25.8, G + 1.6, 7.5), VERDE, 1.6, 3.6], [Vector3(1.6, G + 1.3, 6.8), FREDDA, 1.0, 3.4], [Vector3(21.5, G + 0.6, 7.6), CALDA, 1.4, 3.2]]
+	return [[Vector3(6.4, G + 1.9, 10.8), CALDA, 2.4, 4.4], [Vector3(22.4, G + 1.9, 10.8), CALDA, 2.4, 4.4], [Vector3(12.5, G + 1.9, 4.9), CALDA, 2.2, 4.6], [Vector3(7.4, G + 1.6, 2.2), ROSSA, 2.0, 4.0], [Vector3(17.9, G + 1.6, 1.6), CALDA, 2.2, 4.2], [Vector3(15.8, G + 1.6, 13.8), FREDDA, 2.2, 4.4],
+		[Vector3(16.6, G + 0.7, 8.8), ROSSA, 1.4, 3.0], [Vector3(25.8, G + 1.6, 7.5), VERDE, 1.7, 3.2], [Vector3(1.6, G + 1.3, 6.8), FREDDA, 1.0, 3.4], [Vector3(21.5, G + 0.6, 7.6), CALDA, 1.4, 2.7]]

@@ -21,7 +21,7 @@ const CAMPAGNA := {"id": "campagna", "prova": true, "nome": "CAMPAGNA", "misura"
 
 static func elenco() -> Array:
 	var out := TUTTE.duplicate(); out.append(CAMPAGNA); var v := Campagna.lasciato()
-	if not v.is_empty(): var r := CAMPAGNA.duplicate(); r.id = "ripresa"; r.nome = "RIPRENDI"; r.misura = "la campagna, mappa %d di 3" % (v.tappa + (2 if v.has("al_mercato") else 1)); r.desc = "Riprendete da dove eravate rimasti: %s, con %d soldi e la vostra roba." % ["il mercato" if v.has("al_mercato") else Campagna.tappa(v).nome.to_lower(), int(v.soldi)]; out.append(r)
+	if not v.is_empty(): var r := CAMPAGNA.duplicate(); r.id = "ripresa"; r.nome = "RIPRENDI"; r.misura = "la campagna, mappa %d di 3" % (v.tappa + (2 if v.has("al_mercato") else 1)); r.desc = Lingua.t("Riprendete da dove eravate rimasti: %s, con %d soldi e la vostra roba.") % [Lingua.t("il mercato" if v.has("al_mercato") else Campagna.tappa(v).nome.to_lower()), int(v.soldi)]; out.append(r)
 	return out
 
 

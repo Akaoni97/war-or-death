@@ -6,24 +6,24 @@ extends MappaCampagna
 const CASA := Rect2i(6, 3, 12, 9)
 
 
-func pianta() -> Array[String]:
-	return [
-		"eeeeeeeeeeeeeevveeeeeeee",
-		"eeeeeeeeeeeeeevveeeeeeee",
-		"eeeeeeeeeeeeccccceeeeeee",
-		"eeeeeellllppppppppeeeeee",
-		"eeeeeellllppppppppeeeeee",
-		"eeeeeellllppppppppeeeeee",
-		"eeeeeellllppppppppeeeeee",
-		"eeeeeelllllllgggggcccccc",
-		"eeeeeelllllllgggggcccccc",
-		"eeeeeelllllllgggggcccccc",
-		"eeeeeelllllllgggggcccccc",
-		"eeeeeelllllllgggggeecccc",
-		"eeeeeeeevvveeeeeeeeecccc",
-		"mmmmmmmmmmmmmmmmmmmmmmmm",
-		"ssssssssssssssssssssssss",
-		"ssssssssssssssssssssssss"] as Array[String]
+const PIANTA: Array[String] = [
+	"eeeeeeeeeeeeeevveeeeeeee",
+	"eeeeeeeeeeeeeevveeeeeeee",
+	"eeeeeeeeeeeeccccceeeeeee",
+	"eeeeeellllppppppppeeeeee",
+	"eeeeeellllppppppppeeeeee",
+	"eeeeeellllppppppppeeeeee",
+	"eeeeeellllppppppppeeeeee",
+	"eeeeeelllllllgggggcccccc",
+	"eeeeeelllllllgggggcccccc",
+	"eeeeeelllllllgggggcccccc",
+	"eeeeeelllllllgggggcccccc",
+	"eeeeeelllllllgggggeecccc",
+	"eeeeeeeevvveeeeeeeeecccc",
+	"mmmmmmmmmmmmmmmmmmmmmmmm",
+	"ssssssssssssssssssssssss",
+	"ssssssssssssssssssssssss"]
+func pianta() -> Array[String]: return PIANTA
 
 
 func _init() -> void:

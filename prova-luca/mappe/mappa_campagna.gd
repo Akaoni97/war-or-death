@@ -25,6 +25,12 @@ func tavola(pulita: Board) -> TavolaZombie: return TavolaZombie.nuova(pulita, fi
 func _init() -> void: stipiti = Color(0.17, 0.18, 0.19); lastra = 4; base = TERRA; spessore = 0.16
 
 
+## Su cosa si cammina, per il suono dei passi. suolo: la pianta della mappa.
+static func passi(suolo: Array[String], p: Vector3) -> String:
+	var s: String = suolo[clampi(floori(p.z), 0, suolo.size() - 1)][clampi(floori(p.x), 0, suolo[0].length() - 1)]
+	return {"e": "erba", "s": "asfalto", "l": "legno", "v": "ghiaia"}.get(s, "cemento")
+
+
 func _zona(c: Vector2i) -> int:
 	var p := pianta(); return LETTERE[p[clampi(c.y, 0, p.size() - 1)][clampi(c.x, 0, p[0].length() - 1)]]
 
