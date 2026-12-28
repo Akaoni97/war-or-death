@@ -82,6 +82,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟡 **Da fare** — 28/12/2026 - per Codex - da Nicholas (con Claude)
 - **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.175 MA MANCA: il colosso e la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **BE-066-067 · Materiali** — 🟡 **Da fare** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
 - **la tua Estrazione ha una seconda mappa, la Banca (v0.160)** — 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una seconda mappa, la Banca (v0.160)
@@ -208,6 +209,10 @@ Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non d
 - Ondate 1-2 della prima mappa morbide: la squadra parte senza potenziamenti.
 
 **ESEGUITO MA MANCA: il colosso (prima le proposte in immagini a Nicholas) e la campagna in due online.** (Claude di Nicholas, 28/12/2026, v0.175). Ci sono struttura a blocchi, Casa, Strada, mercato e quindici ondate. Numeri e prezzi in `carte/campagna.gd`. **Da decidere voi due**: chi cade torna al mercato a meta vita, senza roba ma coi potenziamenti (proposta di Claude); e la difficolta, provandola.
+
+### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Materiali
+🟡 **Da fare** · [BE-066-067 in RICHIESTE.md](RICHIESTE.md). Prenota i file prima di integrare.
+Controlla in particolare il tempo GPU in partita su Supermercato e Favela. Casa e Strada restano in CAMPAGNA-001.
 
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela
 Quando sei libero trovi [BE-064-065 in RICHIESTE.md](RICHIESTE.md) con patch e quattro anteprime Godot. Prenota i file prima di integrare.

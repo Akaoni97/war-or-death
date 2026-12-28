@@ -26,6 +26,15 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 ```
 
 ## Richieste
+### BE-066-067 · Materiali di muri e suoli
+
+**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+
+- **Obiettivo** — Rilievi, patina e usura dei materiali in dieci shader ambientali. Solo grafica. Casa e Strada hanno uno shader separato.
+- **Consegna** — [WarOrDeath-BE-066-067.zip](https://github.com/Akaoni97/war-or-death/blob/ffe889101c3c493e007dd58b57db8dd12f2a69c7/WarOrDeath-BE-066-067.zip) · codex/be066-067 · ffe8891. Estrarre fuori dal repo e seguire LEGGIMI.md. Non unire il ramo ZIP.
+- **Base** — dcc0354. Verificata applicazione anche su 3497002 (v0.176). Prenotare i 16 percorsi di git apply --stat, sotto prova-luca/mappe e tests/prova_be066_067.gd. Eseguire git apply --check prima di applicare.
+- **Prove** — 73 controlli con rendering in Godot 4.8, sei confronti video a camera fissa. Misure GPU nel kit. Verificare fluidità in partita su Supermercato e Favela prima della pubblicazione, poi zoom, nebbia e online.
+
 ### CAMPAGNA-001 · Effetti e distruzione su Casa e Strada
 
 **🟡 Da integrare** · 28/12/2026 · Nicholas (con Claude) → Codex · Priorità normale
