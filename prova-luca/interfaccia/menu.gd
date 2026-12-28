@@ -43,6 +43,8 @@ var schermata_amici := SchermataAmici.new()
 var targa := TargaAmici.new()         ## in alto a destra: gli amici in linea, o la stanza che mi aspetta
 var progressi := SchermataProgressi.new()
 var livello := TargaLivello.new()     ## accanto agli amici: livello e XP
+var novita := Novita.new()            ## tutti gli aggiornamenti
+var targa_novita := TargaNovita.new() ## la apre, accanto al livello
 var intro: IntroAvvio = null          ## intro di avvio saltabile prima del menu
 var _online_crea := true
 var _ritorno_gioca := false ## INDIETRO dai pannelli modalita torna a GIOCA
@@ -76,6 +78,7 @@ func _ready() -> void:
 				"amici": schermata_amici.apri.call_deferred()
 				"crediti": _show_credits()
 				"progressi": _apri_progressi.call_deferred()
+				"novita": _apri_novita.call_deferred()
 		if a.begins_with("--screenshot="):
 			await get_tree().create_timer(1.2).timeout
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--screenshot="))
@@ -202,7 +205,8 @@ func _build_ui() -> void:
 		rete.snapshot_ricevuto.connect(func(_s: Dictionary) -> void: if rete.avviata and is_inside_tree(): Musica.vai_online())
 	_amici_nel_menu(ui, rete)
 	ui.add_child(livello); ui.add_child(progressi); livello.pressed.connect(_apri_progressi)
-	for f: Control in [stanza, schermata_amici]: f.visibility_changed.connect(func() -> void: livello.visible = not stanza.visible and not schermata_amici.visible)
+	ui.add_child(targa_novita); ui.add_child(novita); targa_novita.pressed.connect(_apri_novita)
+	for f: Control in [stanza, schermata_amici]: f.visibility_changed.connect(func() -> void: livello.visible = not stanza.visible and not schermata_amici.visible; targa_novita.visible = livello.visible)
 	ui.add_child(impostazioni) ## per ultimo: copre tutto
 	impostazioni.visibility_changed.connect(func() -> void: if not impostazioni.visible and panel.visible: _show_options())
 	ModoVideo.aggancia(get_tree()); Montaggio.controlla(ui)
@@ -423,6 +427,7 @@ func _avvia_online() -> void:
 	})
 
 func _apri_progressi() -> void: _ag().ui_click(); progressi.apri()
+func _apri_novita() -> void: _ag().ui_click(); novita.apri(); targa_novita.aggiorna()
 
 
 func _show_help() -> void:

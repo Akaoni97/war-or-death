@@ -125,4 +125,11 @@ const EN := {
 	"F8  REGISTRA": "F8  RECORD",
 	"MODALITÀ VIDEO  ·  in partita premi F8": "VIDEO MODE  ·  press F8 during a match",
 	"In Modalità video si gioca solo in locale.": "Video mode is for local matches only.",
+	"NOVITÀ": "WHAT'S NEW",
+	"NUOVO": "NEW",
+	"cosa abbiamo aggiunto, versione per versione": "everything we added, version by version",
+	"Cerca: banca, zombie...": "Search (Italian): banca, zombie...",
+	"Tutti gli aggiornamenti del gioco": "All game updates",
+	"Nessuna novità con questa parola": "No updates with this word",
+	"Non trovo il diario delle versioni": "Can't find the update notes",
 }

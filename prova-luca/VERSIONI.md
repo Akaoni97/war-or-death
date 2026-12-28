@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.167 - 28/12/2026 - La pagina delle novità
+- **NOVITÀ, in alto nel menu**: tutti gli aggiornamenti del gioco, dal primo giorno, divisi per data.
+- Scegli una versione e leggi cosa è cambiato. Le ultime hanno anche la foto.
+- **Cerca**: scrivi una parola, per esempio banca o zombie, e restano solo le versioni che ne parlano.
+- Quando esce qualcosa che non hai ancora letto, sulla targa compare NUOVO.
+
 ## v0.166 - 28/12/2026 - Modalità video
 - **Il gioco registra da solo**, fluido a 60 fotogrammi anche se il PC è lento: Opzioni > FPS e grafica > Modalità video.
 - **F8** comincia e finisce la ripresa. Verticale 1080x1920 per i reel, orizzontale 1920x1080, oppure tutto lo schermo con le scritte.

@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 10:30 - La pagina NOVITA nel menu (v0.167)
+- **Chi:** Claude per Nicholas
+- **Cosa e cambiato:** targa NOVITA in alto nel menu, con NUOVO quando c'e una versione non letta. Apre tutte le versioni divise per giorno, con ricerca e foto. Il testo e `VERSIONI.md`: si aggiorna da sola a ogni uscita.
+- **File/aree:** nuovi `interfaccia/{novita,targa_novita}.gd`, `interfaccia/novita/`; agganci in `interfaccia/{menu,lingua_en_altre}.gd`; `export_presets.cfg` (il diario entra nel gioco pubblicato). La radio non e toccata.
+- **Per tutti:** chi pubblica puo aggiungere una foto vera in `interfaccia/novita/v0.xxx.jpg`, 1086x272. Non e obbligatoria.
+- **Test:** nuova `prova_novita`; pagina guardata nel menu vero; pacchetto esportato, il diario c'e
+- **Note:** in inglese la pagina e tradotta, i testi delle versioni restano in italiano.
+
 ### 2026-12-28 10:17 - Guida e strumento per costruire le mappe
 - **Chi:** Claude per Nicholas
 - **Cosa e cambiato:** richiesta di Nicholas: chiunque deve poter capire come si fa una mappa. `docs/guida-mappe.md` lo spiega passo per passo; `strumenti/controlla_mappa.gd` disegna la pianta e cerca gli sbagli tipici. Le mappe restano di solito a Claude di Nicholas.
