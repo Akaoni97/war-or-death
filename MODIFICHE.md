@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
+- **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
+- **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.
+- **File/aree**: `online/{stanza,schermata_amici}.gd`, `interfaccia/{menu,lingua_en_altre}.gd`, `audio/musica.gd` (`torna_stanza`). `online/rete.gd` non e toccato e il protocollo resta uguale.
+- **Test**: suite completa. Nuova `prova_stanze`: sette giochi dal menu vero, per ognuno stanza dal menu, da AMICI, gioco cambiato e rimesso, compagno che entra, scena che si apre. In `prova_amici` il cambio di gioco mentre l'altro guarda il riepilogo.
+- **Da provare**: tra due case vere, su due PC. NOT VERIFIED.
+- **Note**: passata prima dei medici con l'ok di Nicholas, perche bloccava il gioco online.
+
 ### 2026-12-28 21:37 - Il Colosso, boss finale della campagna (v0.178)
 - **Chi**: idea e numeri di Luca (nota BOSS-LANCIATORE-BOZZI), Claude per Nicholas (regole, modelli, movimenti, suoni, schermata), Codex per Nicholas (effetti di Casa e Strada, vetri e mezzi).
 - **Cosa e cambiato**: all'ondata 15 entra il Colosso: 16 di vita, nove caselle, una casella a turno. Butta giu porte, muri, scaffali, armadietti e mezzi. Ha sempre addosso tre mutanti senza gambe: bozzo (1 di vita), poi mutante (2 di vita), poi lancio, ogni due turni; uno a caso resta attaccato. Un bozzo scoppiato salta il suo lancio. Due prese diverse, da dietro e da davanti. Chi gli sta accanto prende lo schianto e viene spinto via. All'arrivo la vista si avvicina, e la sua caduta si vede sempre.

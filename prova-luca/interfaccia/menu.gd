@@ -371,7 +371,7 @@ func _amici_nel_menu(ui: Node, rete: Node) -> void:
 	stanza.amici_richiesti.connect(func() -> void: schermata_amici.apri())
 	stanza.gioco_da_cambiare.connect(_scegli_gioco_lobby)
 	for s: Signal in [targa.entra_da, schermata_amici.entra_da]: s.connect(_entra_da_un_amico)
-	schermata_amici.crea_richiesta.connect(func() -> void: schermata_amici.visible = false; _pulisci_schermo(); _modo_partenza = "zombie"; _coppia = "online"; _apri_stanza("coop", true))
+	schermata_amici.crea_richiesta.connect(_scegli_gioco_lobby)   # prima a che gioco: la stanza nasceva sempre Zombie
 	if Musica.in_stanza: Musica.in_stanza = false; if rete.attivo or rete.ultimo_stato != "": _torna_in_lobby.call_deferred()
 
 
@@ -383,15 +383,15 @@ func _torna_in_lobby() -> void: _pulisci_schermo(); stanza.mostra()
 func _entra_da_un_amico(codice: String) -> void: _pulisci_schermo(); stanza.entra_da(codice)
 
 
-## Dalla stanza: si sceglie un altro gioco, il giro e quello di sempre, e alla fine si torna nella stanza.
+## Dalla stanza, o da AMICI prima di aprirla: si sceglie il gioco, il giro e quello di sempre, e alla fine si torna nella stanza.
 func _scegli_gioco_lobby() -> void:
 	stanza.visible = false; _pulisci_schermo(); _ritorno_gioca = false
-	_open_panel("CHE SI GIOCA?", "coop", "La stanza resta aperta, il compagno ti aspetta lì")
+	_open_panel("CHE SI GIOCA?", "coop", "La stanza resta aperta, il compagno ti aspetta lì" if _in_lobby() else "Scegli il gioco, poi si apre la stanza")
 	for v: Array in [["Sopravvivenza zombie", "zombie"], ["Difendi o Muori", "difendi"], ["Incursione", "incursione"], ["Estrazione", "estrazione"]]:
 		_button(v[0], panel_body, func() -> void: panel.visible = false; _modo_partenza = v[1]; _coppia = "online"; _prepara())
 	_button("Cooperativa", panel_body, func() -> void: _coppia = ""; _apri_selezione("coop_online"))
 	_button("DeathMatch, uno contro l'altro", panel_body, func() -> void: _coppia = ""; _apri_selezione("deathmatch_online"))
-	_button("Lascia com'è, torna alla stanza", panel_body, _torna_in_lobby)
+	if _in_lobby(): _button("Lascia com'è, torna alla stanza", panel_body, _torna_in_lobby)
 
 
 func _apri_stanza(modo_online: String, crea: bool) -> void:
@@ -420,7 +420,7 @@ func _avvia_online() -> void:
 	var sbloccate: Array = []
 	for id in Carriera.sbloccate(): sbloccate.append(id)
 	rete.avvia_partita({
-		"modo": rete.modo, "mappa": Mappa.scelta(), "avversario": Avversari.scelto(),
+		"modo": rete.modo, "mappa": str(rete.config.get("mappa", Mappa.scelta())), "avversario": str(rete.config.get("avversario", Avversari.scelto())),   # quello scritto nella stanza
 		"seme": rng.randi(), "primo": rng.randi_range(0, 1), "squadre": squadre_online, "armi": armi_online,
 		"sbloccate": sbloccate, "trovabili": Carriera.trovabili(), "versione": Carte.VERSIONE,
 		"campo": str(rete.config.get("campo", CampiZombie.scelto())), "gioco": gioco, "storia": str(rete.config.get("storia", "")), "divisi": Musica.divisi.duplicate() if Divisione.valida(Musica.divisi, squadre_online[0].size()) else Divisione.solita(squadre_online[0].size()),
