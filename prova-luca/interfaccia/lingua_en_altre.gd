@@ -288,6 +288,8 @@ const EN := {
 	"Cresce addosso al Colosso: se lo fate scoppiare non ve lo tira": "Grows on the Colossus: burst it and it can't be thrown",
 	"Nato senza gambe: striscia e morde basso": "Born without legs: it crawls and bites low",
 	"Scegli il gioco, poi si apre la stanza": "Pick the game, then the room opens",
+	"COSTO DELLE CARTE": "CARD COST",
+	"COSTO DELLE CARTE: mira e danno non costano azioni. Granate, cure, protezioni e trappole costano 1 azione. Gratis anche scatto, bibita, canna lunga, silenziatore, adrenalina e colpo speciale.": "CARD COST: aim and damage cards cost no actions. Grenades, healing, protection and traps cost 1 action. Sprint, energy drink, long barrel, silencer, adrenaline and special round are free too.",
 	"PRIMO ROUND": "FIRST ROUND",
 	"PRIMO ROUND: ogni soldato ha una sola azione, per tutte e due le squadre e in ogni modalita. Dal secondo sono due.": "FIRST ROUND: every soldier has only one action, for both teams and in every mode. From the second round it's two.",
 }

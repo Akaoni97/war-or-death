@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 00:20 - Carte di mira e danno gratis (v0.183)
+- **Chi**: scelta di Luca, Claude per Luca.
+- **Cosa e cambiato**: Mira stabile, Occhio di falco, Perforante e Colpo pesante non costano azioni. Granate, vita e protezioni costano 1 azione: ora anche Antidolorifici e Casco balistico, prima gratis. Vale in tutte le modalita, anche per il computer. Protocollo online 48.
+- **File/aree**: `carte/carte.gd`, `carte/{potenziamenti,cpu_carte}.gd`, `online/rete.gd`, manuale, `CARTE.md`.
+- **Test**: `prova_potenziamenti` (costi, e mira piu tiro con una sola azione), `prova_carte`.
+- **Da provare**: piu carte di mira e danno sullo stesso tiro (SOSPESI 72).
+
 ### 2026-12-28 23:58 - Primo round corto in tutte le modalita (v0.182)
 - **Chi**: scelta di Luca, Claude per Luca.
 - **Cosa e cambiato**: nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, in ogni modalita e mappa, online e offline. Prima era solo a Supermercato e Ospedale (v0.87) e online lo diceva solo una scritta di due secondi: Luca l'ha preso per un errore. Ora una targhetta resta sotto la fila dei turni finche dura il round, e gli avvisi scendono per farle posto. Vale anche per i morti che entrano nel primo round, e chi ha un'azione in piu di dote comincia come gli altri. A Trincee chi va per secondo ha una carta in piu a testa (scelta di Luca); le altre mappe restano come prima.

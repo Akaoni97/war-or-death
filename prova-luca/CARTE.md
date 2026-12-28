@@ -41,15 +41,15 @@ Dati da Luca: +15 e +30 di mira anche oltre 100, un danno in più, più portata,
 
 | Carta | Effetto | Azioni | Nel mazzo di squadra |
 |---|---|---|---|
-| Mira stabile | +15 al prossimo tiro: 65 diventa 80, 90 diventa 105 | 1 | 2 |
-| **Occhio di falco** | +30 al prossimo tiro | 1 | 1, bordo d'oro |
-| **Colpo pesante** | +1 danno al prossimo tiro, anche contro chi è al riparo | 1 | 2 |
+| Mira stabile | +15 al prossimo tiro: 65 diventa 80, 90 diventa 105 | 0 | 2 |
+| **Occhio di falco** | +30 al prossimo tiro | 0 | 1, bordo d'oro |
+| **Colpo pesante** | +1 danno al prossimo tiro, anche contro chi è al riparo | 0 | 2 |
 | **Canna lunga** | +3 caselle di gittata al prossimo tiro | 0 | 2 |
 | **Silenziatore** | il prossimo tiro non si sente | 0 | 1 |
-| **Antidolorifici** | +1 vita a sé o accanto, non chiude le ferite | 0 | si trovano |
+| **Antidolorifici** | +1 vita a sé o accanto, non chiude le ferite | 1 | si trovano |
 | Kit medico | +2 vita | 1 | come prima |
 | **Kit chirurgico** | +3 vita, chiude ogni ferita | 1 | si trova, bordo d'oro |
-| **Casco balistico** | +1 scudo | 0 | si trova |
+| **Casco balistico** | +1 scudo | 1 | si trova |
 | **Scarponi** | una casella in più a ogni movimento, fino alla fine | 1 | si trovano |
 | **Razione** | +1 vita solo per sé. Chi la trova ferito la mangia subito, gratis. Due al massimo in mano | 1 | si trova |
 | **Bibita energetica** | +2 caselle al prossimo movimento | 0 | si trova |
@@ -225,7 +225,7 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
 - Mazzo di squadra di 30 carte, 2 copie per tipo (26 fino alla v0.91). Quando finisce si rimescolano le usate.
 - L'avversario vede quante carte ha la tua squadra, non quali.
-- Giocare una carta costa 1 azione dell'operatore che la usa. Scatto è gratis.
+- **Costo delle carte** (v0.183, scelta di Luca): **mira e danno sono gratis** (Mira stabile, Occhio di falco, Perforante, Colpo pesante). **Granate, vita e protezioni costano 1 azione** all'operatore che le usa, anche Antidolorifici e Casco balistico, che prima erano gratis. Restano gratis Scatto, Bibita, Canna lunga, Silenziatore, Adrenalina e Colpo speciale. Serve sempre almeno un'azione rimasta. Le altre costano 1 azione.
 
 **Cinofilo, Granatiere e cassa speciale** (v0.79, in prova, numeri scelti da Claude: `carte/cane.gd`, `carte/lanciagranate.gd`)
 

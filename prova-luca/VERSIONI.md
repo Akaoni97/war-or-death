@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.183 - 29/12/2026 - Mira e danno gratis
+- **Le carte che danno mira o danno non mangiano più l'azione**: Mira stabile, Occhio di falco, Perforante e Colpo pesante. Le giochi e spari, anche con una sola azione.
+- **Granate, vita e protezioni costano un'azione.** Adesso anche Antidolorifici e Casco balistico, che erano gratis.
+- Vale in tutte le modalità, anche per il computer.
+- Per giocare online serve la stessa versione su tutti i computer.
+
 ## v0.182 - 28/12/2026 - Primo round corto per tutti
 - **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e su ogni mappa, online e offline (scelta di Luca). Prima succedeva solo a Supermercato e Ospedale.
 - **Adesso si vede**: una scritta gialla sotto "TOCCA A TE" resta per tutto il primo round.
