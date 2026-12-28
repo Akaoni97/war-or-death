@@ -23,7 +23,7 @@ static func righe(elenco: Array) -> String:
 static func testi() -> Array[String]:
 	return [
 		"ARMI: registrazioni vere, tagliate e mescolate per il gioco.\nThe Free Firearm Sound Library, di Ben Jaszczak e altri (CC0)\n" + righe(ARMI),
-		"VOCI ITALIANE: sei voci create per il gioco da descrizioni scritte da noi, con Qwen3-TTS del Qwen Team di Alibaba Cloud (Apache 2.0). Nessuna persona vera è stata copiata. Le grida di dolore sono di thebardofblasphemy (CC0).",
+		"VOCI ITALIANE: sei voci create per il gioco da descrizioni scritte da noi, con VoxCPM2 di OpenBMB (Apache 2.0). Nessuna persona vera è stata copiata. Le grida di dolore sono di thebardofblasphemy (CC0).",
 		"NARRATORE: una voce creata per il gioco da una descrizione scritta da noi, con VoxCPM2 di OpenBMB (Apache 2.0). Nessuna persona vera è stata copiata.",
 		"VOCI INGLESI: persone vere, passate alla radio del gioco.\nTyrantTim, Kenney, thebardofblasphemy (CC0)\n“Female Soldier Voice” di Charlotte Duckett, opengameart.org, " + BY3 + "\n" + righe(VOCI),
 		"ALTRI SUONI (CC0): Kenney, kurt, TinyWorlds, Luke.RUSTLTD, Wolfgang_, Ted Kerr, Ogrebane, WuxiaScrub, zeroisnotnull, aquinn; da freesound.org qubodup, felix.blume, Evan Cruder, wadaltmon, michorvath, MPierluissi, vumseplutten1709, Rudmer_Rotteveel, AugustSandberg, GrayJoy, GryffDavid, modusmogulus, cedarstudios, neilsher, Fission9, djericmark, kijjaz, LewisEmmott5, newlocknew, greybrother01.\nRicariche del roster: serøutōnin--deprivəd, Dredile, jackthemurray, nikkolaus, o_ciz, craigsmith, KeshaFilm, GFL7, TotallyPhilip, sentryx86, Metrolynn, ken788, Freeman213SG, rammbostein.",

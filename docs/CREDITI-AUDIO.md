@@ -283,14 +283,13 @@ Modello: VoxCPM2, OpenBMB: https://huggingface.co/openbmb/VoxCPM2 (Apache 2.0, u
 
 La tabella `prova-luca/strumenti/voci_battute.txt` dice per ogni battuta file, secondi, tono e testo. Tutte passano per la stessa radio.
 
-**Italiano**: sei uomini che non esistono, creati per il gioco con `prova-luca/strumenti/voci_crea.py`. **Nessuna persona vera e stata copiata**: ogni voce
-nasce da una descrizione scritta (`strumenti/voci_it/voci.json`, per esempio "uomo di 48 anni, mitragliere, voce molto bassa e ruvida"), poi recita il copione
-(`strumenti/voci_copione.txt`). Gli originali puliti sono in `strumenti/voci_it/`.
+**Italiano (rifatto nella v0.176)**: sei uomini che non esistono, creati per il gioco con `prova-luca/strumenti/voci_crea.py`. **Nessuna persona vera e stata copiata**: ogni voce
+nasce da una descrizione scritta (`strumenti/voci_it/voci.json`, per esempio "uomo di 32 anni, caposquadra sicuro, voce medio-bassa"), poi recita il copione
+(`strumenti/voci_copione.txt`). Le ha scelte Nicholas a orecchio. Gli originali puliti sono in `strumenti/voci_it/`, i sei campioni di partenza in `strumenti/voci_it/riferimenti/`.
 
 | Cosa | Con che cosa | Licenza |
 |---|---|---|
-| Voci dalla descrizione | Qwen3-TTS-12Hz-1.7B-VoiceDesign, Qwen Team (Alibaba Cloud): https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign | Apache 2.0 |
-| Le frasi, sempre con la stessa voce | Qwen3-TTS-12Hz-1.7B-Base: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base | Apache 2.0 |
+| Voci e frasi | VoxCPM2, OpenBMB: https://huggingface.co/openbmb/VoxCPM2 | Apache 2.0 |
 | Grida di dolore, di una persona vera | "grunts of male death and pain", thebardofblasphemy (vedi sotto) | CC0 |
 
 **Per Steam**: nel modulo di pubblicazione va dichiarato che le voci italiane sono fatte con l'intelligenza artificiale (contenuto pregenerato). Va fatto quando si pubblica.

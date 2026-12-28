@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 18:43 - Le voci italiane rifatte (v0.176)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: i sei operatori parlano italiano con voci nuove, scelte da Nicholas a orecchio, e con frasi riscritte (326). Le grida di dolore vere, le voci inglesi, il narratore e la radio del menu non cambiano.
+- **File/aree**: `prova-luca/audio/voci/it_*`, `audio/battute.gd`, `audio/crediti.gd`, `strumenti/voci_{copione,battute}.txt`, `strumenti/voci_crea.py` (riscritto per VoxCPM2), `strumenti/voci_it/`, `docs/CREDITI-AUDIO.md`
+- **Test**: ogni frase riascoltata da un programma che la trascrive (326 su 326 sopra il 92% di parole giuste); prove complete del gioco.
+- **Da provare**: a orecchio in partita, se una frase stona e se parlano troppo.
+- **Note/rischi**: voci create con l'intelligenza artificiale da descrizioni scritte, nessuna persona vera copiata. Per Steam va dichiarato.
+
 ### 2026-12-28 16:57 - La campagna zombie (v0.175)
 - **Chi**: Nicholas + Claude, sulla specifica di Luca (CAMPAGNA-ZOMBIE-3-MAPPE in AVVISI)
 - **Cosa e cambiato**: nella scelta della mappa degli zombie c'e CAMPAGNA: Casa (24x16), Strada (28x16) e Supermercato in fila, cinque ondate l'una con medio-boss, boss e mega-boss. Morti e ondate danno soldi; tra una mappa e l'altra il mercato: cinque potenziamenti che restano al soldato (uno per tipo a testa, ogni acquisto rincara), quattro carte, bende, antidoti e colpi. Chi esce tiene tutto; chi cade torna a meta vita, senza roba ma coi potenziamenti. Si smette al mercato e si riprende (RIPRENDI). Da soli o in due sullo stesso PC

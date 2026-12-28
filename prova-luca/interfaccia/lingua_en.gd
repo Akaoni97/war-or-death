@@ -2209,7 +2209,7 @@ const BASE := {
 	"VITA": "HEALTH",
 	"VITTORIA": "VICTORY",
 	"VITTORIE CONTRO IL COMPUTER": "WINS AGAINST THE COMPUTER",
-	"VOCI ITALIANE: sei voci create per il gioco da descrizioni scritte da noi, con Qwen3-TTS del Qwen Team di Alibaba Cloud (Apache 2.0). Nessuna persona vera è stata copiata. Le grida di dolore sono di thebardofblasphemy (CC0).": "ITALIAN VOICES: six voices created for the game from descriptions written by us, with Qwen3-TTS by Alibaba Cloud's Qwen Team (Apache 2.0). No real person was copied. The cries of pain are by thebardofblasphemy (CC0).",
+	"VOCI ITALIANE: sei voci create per il gioco da descrizioni scritte da noi, con VoxCPM2 di OpenBMB (Apache 2.0). Nessuna persona vera è stata copiata. Le grida di dolore sono di thebardofblasphemy (CC0).": "ITALIAN VOICES: six voices created for the game from descriptions written by us, with VoxCPM2 by OpenBMB (Apache 2.0). No real person was copied. The cries of pain are by thebardofblasphemy (CC0).",
 	"VOCI: %s": "VOICES: %s",
 	"VOI": "YOU",
 	"VOLPE": "FOX",

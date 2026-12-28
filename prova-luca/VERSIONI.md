@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.176 - 28/12/2026 - Le voci italiane rifatte
+- **I sei operatori hanno voci nuove in italiano**: più naturali, calme alla radio e gridate quando si spara.
+- **Frasi riscritte**, 326 in tutto, più corte e da militari veri: ordini, contatti, feriti, ricariche.
+- Le voci inglesi, il narratore e la radio del menu restano come prima.
+
 ## v0.175 - 28/12/2026 - La campagna zombie
 - **Zombie, scelta della mappa, CAMPAGNA**: tre mappe in fila, cinque ondate l'una: la Casa, la Strada e il Supermercato. Armi, carte, vita e potenziamenti restano con voi da una mappa all'altra. Da soli o in due sullo stesso PC.
 - **Il mercato** tra una mappa e l'altra: coi soldi dei morti si comprano potenziamenti che durano fino alla fine, carte, bende e colpi.
