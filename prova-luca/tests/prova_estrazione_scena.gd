@@ -59,7 +59,7 @@ func _run() -> void:
 	metti(4, u0); await g._esce(); for i in 20: await process_frame
 	ok("finita: fuori in due", b.is_over and b.winner == 0 and g.cover.visible); t = testi(g.cover_box); ok("si torna all'armadio, non a un'altra mappa %s" % [t], "Il Comando" in t and not t.any(func(x: String) -> bool: return x.begins_with("Cambia") or x == "Rigioca"))
 	a = Armadio.apri(); ok("Como tiene fucile e kit, la pistola di Bologna e persa", a.fuori.is_empty() and a.posti[2].arma == "mulo" and Array(a.posti[2].roba) == [Carte.Id.KIT] and a.posti[1] == Armadio.VUOTO and a.armi == {"tasso": 1} and a.conti == {spedizioni = 1, usciti = 2, caduti = 3})
-	g._torna_armadio(); await process_frame; ok("l'armadio si riapre da li", g.preparazione.visible and g.preparazione.armadio.posti[2].arma == "mulo"); g.preparazione._via(); await fermo()
+	g._torna_armadio(); await process_frame; ok("l'armadio si riapre da li", g.preparazione.visible and g.preparazione.armadio.posti[2].arma == "mulo"); g.preparazione._storia(1); g.preparazione._via(); await fermo()   # storia fissa: a caso puo uscire la Banca, che e un altra scena
 	ok("e si riparte, porte di nuovo chiuse", not g.cover.visible and g.battle != b and g.battle.units[2].armamento == "mulo" and g.battle._tav().barricate.size() == Estrazione.PORTE.size() and g.vista_e._chiave.visible)
 	# turni veri, col computer
 	for k in 3: await g.end_turn(); await fermo()
