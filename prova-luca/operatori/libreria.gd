@@ -38,6 +38,10 @@ const ELENCO := [
 const NOMI := {Unit.Role.ASSAULT: "Assalto", Unit.Role.MEDIC: "Medico", Unit.Role.HEAVY: "Pesante", Unit.Role.SNIPER: "Cecchino", Unit.Role.ENGINEER: "Genio", Unit.Role.SCOUT: "Esploratore",
 	Unit.Role.HANDLER: "Cinofilo", Unit.Role.GRENADIER: "Granatiere", Unit.Role.DOG: "Cane robot", Unit.Role.SHADOW: "Ombra", Unit.Role.COMMANDER: "Comandante", Unit.Role.BREACHER: "Guastatore", Unit.Role.FIELD_MEDIC: "Medico tattico", Unit.Role.RESCUER: "Soccorritore"}
 
+## I RAMI col blocco (Luca, 28/12/2026): in squadra entra un operatore solo per ramo. Per ora i medici; gli altri rami stanno in docs/proposta-rami.md.
+## Estendere il blocco: una riga qui, dal livello basso al piu alto. Attenti a Battle.SQUAD e alle squadre salvate.
+const RAMI := {"Medico": [Unit.Role.RESCUER, Unit.Role.FIELD_MEDIC, Unit.Role.MEDIC]}
+
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
 static var quattro: Array = Battle.SQUAD.slice(0, 4)   # quella dell'Incursione, che si ricorda a parte
@@ -80,9 +84,22 @@ static func speciali(r: int) -> Array[String]:
 	return out
 
 
-## Giusta: tutti i posti pieni, solo operatori della libreria, nessun doppione.
+## Il ramo col blocco di quel ruolo, "" se non ne ha.
+static func ramo(r: int) -> String:
+	for n: String in RAMI: if r in RAMI[n]: return n
+	return ""
+
+
+## Chi in quella squadra occupa gia il ramo di r, che non sia r stesso. -1: nessuno, il posto c'e.
+static func rivale(s: Array, r: int) -> int:
+	var n := ramo(r)
+	if n != "": for x: int in s: if x != r and ramo(x) == n: return x
+	return -1
+
+
+## Giusta: tutti i posti pieni, solo operatori della libreria, nessun doppione, uno solo per ramo.
 static func valida(s: Array, quanti := Battle.IN_SQUADRA) -> bool:
-	return s.size() == quanti and range(s.size()).all(func(i: int) -> bool: return not voce(s[i]).is_empty() and s.find(s[i]) == i)
+	return s.size() == quanti and range(s.size()).all(func(i: int) -> bool: return not voce(s[i]).is_empty() and s.find(s[i]) == i and rivale(s, s[i]) < 0)
 
 
 ## L'ultima squadra usata, o quella di serie. Nel file ci sono i nomi: i numeri dei ruoli possono cambiare.
@@ -91,7 +108,17 @@ static func ricorda(quanti := Battle.IN_SQUADRA) -> Array:
 	var c := ConfigFile.new(); c.load(file); var s := []
 	for n in Array(c.get_value("squadra", _chiave(quanti), [])):
 		for v in ELENCO: if v.nome == n: s.append(v.ruolo)
-	return s if valida(s, quanti) else Battle.SQUAD.slice(0, quanti)
+	return s if valida(s, quanti) else _aggiusta(s, quanti)
+
+
+## Squadra salvata prima del blocco, con due medici: resta il primo, l'altro lascia il posto a uno di serie. Rovinata in altro modo: quella di serie.
+static func _aggiusta(s: Array, quanti: int) -> Array:
+	var out := s.duplicate()
+	for i in out.size():
+		if rivale(out.slice(0, i), out[i]) < 0: continue
+		var liberi := Battle.SQUAD.filter(func(r: int) -> bool: return r not in out and rivale(out, r) < 0)
+		if not liberi.is_empty(): out[i] = liberi[0]
+	return out if valida(out, quanti) else Battle.SQUAD.slice(0, quanti)
 
 
 static func _chiave(quanti: int) -> String: return "operatori" if quanti == Battle.IN_SQUADRA else "incursione"
@@ -107,7 +134,9 @@ static func scegli(s: Array) -> void:
 
 
 static func a_caso() -> Array:
-	var s := ELENCO.map(func(v: Dictionary) -> int: return v.ruolo); s.shuffle(); return s.slice(0, Battle.IN_SQUADRA)
+	var s := ELENCO.map(func(v: Dictionary) -> int: return v.ruolo); s.shuffle(); var out := []
+	for r: int in s: if out.size() < Battle.IN_SQUADRA and rivale(out, r) < 0: out.append(r)
+	return out
 
 
 ## Le due squadre di una partita nuova.

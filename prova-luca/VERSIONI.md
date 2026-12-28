@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.180 - 28/12/2026 - Un solo medico per squadra
+- **Soccorritore, Medico tattico e Medico non stanno più insieme**: in squadra ne entra uno solo. Vale anche per il computer.
+- **Cliccando un altro medico si scambiano di posto**: sulla sua carta c'è scritto SCAMBIA.
+- Se la vostra squadra salvata ne aveva più di uno, resta il primo.
+- Le cure non cambiano.
+
 ## v0.179 - 28/12/2026 - Le stanze online portano nel gioco giusto
 - **CAMBIA GIOCO ora cambia davvero**: prima una stanza nata Zombie restava Zombie, anche scegliendo Estrazione.
 - **Da AMICI si sceglie prima a cosa giocare**, poi si apre la stanza.
