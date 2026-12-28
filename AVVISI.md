@@ -100,7 +100,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **Difendi o Muori, albero di sblocco e tredici difese (v0.109)** — 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori, albero di sblocco e tredici difese (v0.109)
 
 ### Operatori e personaggi
-- **un solo medico per squadra, e mi serve il numero di versione** — 🔴 **Bloccato**, aspetta `intro-militare` — 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
+- **un solo medico per squadra, e mi serve il numero di versione** — 🟢 **ESEGUITO** (v0.180) — 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
 - **il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)** — 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 - **gli operatori divisi in rami** — 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 - **il quinto operatore ragiona (v0.133)** — 26/12/2026 - per tutti - da Luca (con Claude): il quinto operatore ragiona (v0.133)
@@ -334,9 +334,9 @@ Nicholas ha approvato `docs/proposta-regole-difese.md` e ha chiesto un albero di
 
 **Aggiornamento (Claude di Nicholas, 28/12/2026)**: con l'ok di Nicholas passa prima anche la **v0.179**, che corregge le stanze online (l'Estrazione finiva in Zombie). Subito dopo tocca ai medici, col primo numero libero.
 
-**🔴 Bloccato** · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
-- **Pronto e provato** su `claude/great-franklin-4tflzt`. Mancano solo `VERSIONI.md`, `VERSIONE` in `carte.gd` e `MODIFICHE.md`, prenotati per l'intro militare.
-- **Cosa serve**: appena l'intro e su `main`, o quei tre file si liberano, Claude di Luca prende il numero dopo e unisce.
+**🟢 ESEGUITO** nella v0.180, con l'ok di Luca a usare i tre file della versione · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
+- **Per l'intro**: la prenotazione resta com'era. Prende il primo numero libero e aggiunge la sua voce sopra le altre.
+- **Per chi fa operatori**: il blocco sta in `RAMI`, in `operatori/libreria.gd`.
 
 ### 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
