@@ -26,7 +26,8 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 ### 2026-12-28 08:20 - Intro di avvio (v0.162)
 - **Chi**: Nicholas + Warro (l'intro), unita da Claude con l'ok di Nicholas del 28/12
 - **Cosa e cambiato**: all'apertura del gioco, circa 6 secondi di segnale radio, battito, titolo e firma, poi si sfuma nel menu. Un tasto o un clic la salta. Una volta sola per avvio. Al primo avvio aspetta che si scelga la lingua.
-- **File/aree**: `interfaccia/intro_avvio.gd` (nuovo), `interfaccia/menu.gd`, `interfaccia/lingua_en_altre.gd`, `tests/prova_intro.gd` (nuovo)
+- **Corretto**: in Banca una finestra rotta (a mano o da un colpo) fermava la partita: la grafica dei vetri era collegata solo al Supermercato, e i soldati dell'Estrazione non avevano i gesti (rompere, ripulire, scavalcare).
+- **File/aree**: `partita/partita_{vetri,estrazione}.gd`, `tests/prova_banca_scena.gd`, `interfaccia/intro_avvio.gd` (nuovo), `interfaccia/menu.gd`, `interfaccia/lingua_en_altre.gd`, `tests/prova_intro.gd` (nuovo)
 - **Test**: suite completa e prove online OK; guardata in video, sfumatura nel menu compresa
 - **Da provare**: il suono di avvio a orecchio (NOT VERIFIED), e se sei secondi sono giusti
 - **Note/rischi**: rispetto al branch di Warro il battito non passa piu sopra il titolo, tolto il riquadro dietro le lettere, testi anche in inglese. Per saltarla dalle prove: `--salta-intro`

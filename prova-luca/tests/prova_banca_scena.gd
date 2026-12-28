@@ -27,6 +27,15 @@ func _run() -> void:
 	ok("i rinforzi non si vedono", b.units.filter(func(u: UnitaEstrazione) -> bool: return u.ondata >= 0).all(func(u: UnitaEstrazione) -> bool: return not g.pieces[u.id].visible))
 	ok("cinque sacchi in vista e la porta chiusa", g.map.sacchi.size() == 5 and g.map.sacchi.values().all(func(n: Node3D) -> bool: return n.visible))
 	for u: UnitaCarte in b.living(1): u.hp = 0; g.pieces[u.id].hp = 0; g.pieces[u.id].visible = false
+	# le finestre: si rompono e si vede (fino alla v0.161 il turno restava bloccato)
+	var rotte := 0
+	for k: Vector3i in b.board.finestre.keys().slice(0, 2):
+		var l := TavolaCarte.lati(k); if not b.board.is_walkable(l[0]) or b._is_occupied(l[0]): l.reverse()
+		metti(4, l[0]); await g._act({type = "smash", unit = 4, to = l[1]}); await fermo(); rotte += int(g.map.vetrate.stato(l[0], l[1]) >= Finestre.Stato.SCHEGGE and not g.busy)
+	ok("le finestre si rompono e si va avanti", rotte == 2)
+	var fuori: Array = b.scavalcabili(b.units[4]); b.units[4].ap = 2
+	if not fuori.is_empty(): await g._act({type = "climb", unit = 4, to = fuori[0]}); await fermo(); ok("e si scavalcano", b.units[4].cell == fuori[0] and g.pieces[4].cell == fuori[0] and not g.busy)
+	b.units[4].hp = Estrazione.VITA; b.units[4].sangue = 0
 	# la combinazione e la porta
 	metti(0, Vector2i(15, 10)); ok("si legge: " + guarda(Vector2i(16, 10)), "Serve la combinazione" in g.info.text); var gira: float = g.map.porta.rotation.y
 	metti(3, accanto(b.storia.cella)); ok("si legge: " + guarda(b.storia.cella), "apre il caveau" in g.info.text); await g._click(b.storia.cella); await fermo()
