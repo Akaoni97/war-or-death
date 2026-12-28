@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.182 - 28/12/2026 - La pagina della squadra non si inchioda piu
+- **SCEGLI LA SQUADRA si apre subito e risponde ai clic**, anche in Difendi o Muori: le carte degli operatori si disegnavano migliaia di volte a fotogramma e il diorama del Magazzino rendeva troppo.
+- La pagina resta identica: stesso diorama, stesso dossier, stesso roster. Il diorama si muove ancora, solo a ritmo piu leggero.
+
 ## v0.181 - 28/12/2026 - La via di casa
 - **La Sopravvivenza zombie adesso va a pacchetti di tre mappe**, con una storia. Il primo: Supermercato, Presidio, Casa di campagna. Cinque ondate l'una, in fondo il Colosso.
 - **Ognuno ha i soldi suoi**: il morto paga chi lo ammazza, l'ondata pulita paga tutti.

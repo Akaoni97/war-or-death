@@ -38,6 +38,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: suite completa sul lavoro (189 prove), prove collegate dopo l'unione con la v0.179, schermate in italiano e in inglese guardate. Partita online vera: NOT VERIFIED.
 - **Note**: `VERSIONI.md`, `VERSIONE` e `MODIFICHE.md` erano prenotati per l'intro militare. Usati con l'ok di Luca, aggiungendo solo questa voce e il numero. La prenotazione dell'intro resta: prende il primo numero libero.
 
+### 2026-12-28 22:52 - La pagina della squadra non si inchioda piu (v0.182)
+- **Chi**: segnalato da Nicholas (foto Difendi o Muori, pagina bloccata appena aperta), Kael per Nicholas.
+- **Cosa e cambiato**: due cause misurate. Le placche operatore in cache (`Stile._incolla`) diventavano pronte senza ridisegnare il proprietario: restava il disegno diretto da circa 3.284 tratti a fotogramma per roster e dossier finche non passava il mouse. Il diorama rendeva il Magazzino intero in un SubViewport con MSAA 2x a ogni fotogramma, sopra il 3D del menu o della partita dietro la pagina opaca. Ora la placca pronta ridisegna subito il proprietario (tratti circa 330-690), il diorama non usa MSAA, ombre a 1024, si ridisegna a circa 24 fps allargando il ritmo se il PC fatica, e il 3D dietro si spegne finche la pagina e aperta. Pagina B diorama+dossier invariata, radio non toccata.
+- **File/aree**: `interfaccia/{stile,selezione_squadra}.gd`, nuova prova `tests/prova_squadra_apertura.gd`, versione.
+- **Test**: riprodotto con rendering vero Xvfb/OpenGL su CPU software: prima fotogramma del diorama circa 5,5 secondi e pagina non finiva 60 fotogrammi in 120 secondi; dopo, prova completa con Difendi/Zombie/DeathMatch, clic posto/roster, INDIETRO e riaccensione del menu, 0 errori. Headless: `prova_squadra_apertura` e `prova_squadra` 0 errori. `prova_menu` headless si ferma su un'asserzione Cooperativa anche senza queste modifiche (preesistente, verificato su main).
+- **Da provare**: sul PC di Nicholas con grafica integrata, apertura immediata e fluidita in Difendi o Muori e nelle altre modalita. MANUAL TEST REQUIRED.
+- **Note/rischi**: il diorama a 24 fps puo sembrare appena meno fluido della pagina; se Nicholas lo nota, si alza il ritmo. Versione presa come primo numero libero; intro/POV/pacchetti/primo round rinumerano alla loro chiusura.
+
 ### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
 - **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
 - **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.
