@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.179 - 28/12/2026 - Le stanze online portano nel gioco giusto
+- **CAMBIA GIOCO ora cambia davvero**: prima una stanza nata Zombie restava Zombie, anche scegliendo Estrazione.
+- **Da AMICI si sceglie prima a cosa giocare**, poi si apre la stanza.
+- Chi torna in stanza dopo la partita vede subito il gioco nuovo, e la lista amici dice anche "Estrazione".
+- Si gioca sulla mappa scritta nella stanza.
+
 ## v0.178 - 28/12/2026 - Il Colosso
 - **L'ultima ondata della campagna ha il suo boss**, da un'idea di Luca: alto quattro metri, tre caselle per tre, sfonda muri, porte e scaffali.
 - **Gli crescono addosso tre mutanti senza gambe.** Un turno sono bozzi, il turno dopo sono pronti, poi ve li tira.
