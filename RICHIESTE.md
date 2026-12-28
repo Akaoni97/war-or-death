@@ -26,6 +26,15 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 ```
 
 ## Richieste
+### BE-064-065 · Favela
+
+**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+
+- **Obiettivo** — Cavi, bandierine e panni animati, due tettoie con distacco progressivo e polvere ocra. Solo effetti locali. IA e regole invariate.
+- **Consegna** — [WarOrDeath-BE-064-065.zip](https://github.com/Akaoni97/war-or-death/blob/1cab6b5bdc46c4a706e8f56d0f0763e82d5498bd/WarOrDeath-BE-064-065.zip) · `codex/be064-065` · commit `1cab6b5`. Estrarre e seguire LEGGIMI.md, usare git apply --check. Non unire il ramo ZIP.
+- **Base** — v0.170, `18908cc`. Prenotare sotto `prova-luca/` i file `effetti/ambiente_favela.gd`, `effetti/dettagli_favela.gd`, `effetti/vento_favela.gd`, `effetti/vento_favela.gdshader`, `tests/prova_be064_065.gd`.
+- **Prove** — Godot 4.8 Windows, 11 controlli specifici e 27 della mappa passati, incluse 12 partite simulate. Quattro anteprime Radeon. Avvisi in uscita riprodotti anche senza patch. Verificare online, visibilità per turno e FPS. Le differenze di visibilità possono produrre danni estetici diversi tra client.
+
 
 ### BE-062-063 · Supermercato
 

@@ -6,6 +6,10 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela
+Quando sei libero trovi [BE-064-065 in RICHIESTE.md](RICHIESTE.md) con patch e quattro anteprime Godot. Prenota i file prima di integrare.
+Controlla entrambe le tettoie, nebbia e cambio turno. Il kit è indipendente dal Supermercato.
+
 ## 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato
 Quando hai finito il lavoro in corso, trovi [BE-062-063 in RICHIESTE.md](RICHIESTE.md) con patch, istruzioni e quattro anteprime Godot. Prenota i file prima di integrare.
 Il pacchetto riguarda solo il Supermercato. Controlla in particolare carrelli dietro le vetrine e cambio turno.
