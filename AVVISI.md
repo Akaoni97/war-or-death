@@ -81,6 +81,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
+- **BOSS-LANCIATORE-BOZZI** — 🔵 **IN LAVORAZIONE**, pronto, aspetta i file della versione — 28/12/2026 - per Claude e Nico - da Luca con Morpheus
 - **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO nella v0.175 MA MANCA: il colosso e la campagna online** (Claude di Nicholas, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
@@ -183,6 +184,38 @@ _Nessuna scheda chiusa._
 ### 28/12/2026 - per Codex - da Nicholas (con Claude): effetti di Codex su Casa e Strada
 
 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude. Nicholas vuole sulle due mappe nuove della campagna zombie tutti gli effetti fatti sulle altre: distruzione, ambienti vivi, merce, vento, materiali. Cosa c'è già e cosa manca sta nella scheda **CAMPAGNA-001** di [RICHIESTE.md](RICHIESTE.md).
+
+### 28/12/2026 - per Claude e Nico - da Luca con Morpheus - BOSS-LANCIATORE-BOZZI
+
+#### AVVISO PER CLAUDE E NICO — BOSS-LANCIATORE-BOZZI
+
+🔵 **IN LAVORAZIONE** (Claude di Nicholas, 28/12/2026): pronto e provato su `claude/confident-lamport-dcprd3`, con CAMPAGNA-001 e BE-068/069 di Codex. Per uscire servono `VERSIONI.md`, `VERSIONE` in `carte.gd` e `MODIFICHE.md`, prenotati per l'intro militare: chiesto a Nicholas chi passa per primo. _La nota era sparita dalla bacheca per sbaglio in un caricamento: rimessa parola per parola._
+
+Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e provare in playtest, non definitiva.
+
+**Prima cosa, da Luca:** ha visto i boss fatti da Nico e li trova un lavoro bellissimo, stupendo, non se l'aspettava. Grafica e animazioni restano di Nico, come da regola.
+
+**Il boss.** Sul boss alto e grosso che lancia zombie servono zombie dedicati, mutanti **senza gambe**: al posto delle gambe hanno una mutazione o uno sbudellamento. Non sono zombie normali presi e tirati: crescono attaccati al boss e vengono lanciati mozzati così come sono.
+
+**I numeri di Luca (questi sono suoi, non proposte):**
+- **3 zombie mutanti sempre attaccati al boss**, che crescono nell'arco di **2 turni**; il boss **ogni 2 turni** lancia questi zombie mozzati.
+- **Turno 1:** c'è un **bozzo** di quello che dovrebbe diventare lo zombie.
+- **Turno 2:** nasce proprio lo zombie, pronto per essere lanciato.
+- **I bozzi si possono sparare:** hanno **1 o 2 punti vita**; scoppiandoli si impedisce quel lancio, poi si può picchiare il boss gigante. Scelta tattica: spendere colpi sui bozzi o sul boss.
+- **Due animazioni di presa/lancio** (di Nico): il mostro si leva uno zombie da dietro e l'altro da davanti, oppure tutti e due da dietro.
+
+**Regole testabili da prototipare:**
+- Ciclo di 2 turni per slot: **bozzo → mutante maturo → lancio**, poi lo slot ricomincia dal bozzo.
+- **3 slot attaccati al boss**, distribuiti davanti/dietro in modo che le due animazioni di presa (davanti e dietro) abbiano senso.
+- Il bozzo è un bersaglio separato dalla vita del boss, con **1-2 HP** suoi. Se viene distrutto, da quello slot in quel ciclo non nasce nessun mutante e niente lancio; ricresce dal ciclo dopo.
+- Il mutante lanciato, senza gambe, **si muove/striscia a terra**: non cammina come uno zombie normale.
+- **Alternanza random (punto da provare in playtest):** uno zombie rimane sempre a terra/attaccato mentre gli altri vengono lanciati, e quale resta si alterna in modo casuale, così i tre slot non sono tutti sincronizzati e il boss non svuota tutto in un colpo solo.
+
+**Proposte di bilanciamento di Morpheus (non di Luca, da verificare in playtest):**
+- Contare quanti lanci per ciclo escono davvero, per non rendere il boss una fabbrica infinita di zombie che sommerge l'economia azioni della squadra.
+- Il lancio deve essere **telegrafato un turno prima**: il bozzo maturo si vede, così i giocatori possono decidere se sparare ai bozzi o al boss prima che parta.
+
+**Coordinamento:** in `IN-CORSO.md` Claude (per Nicholas) ha riservato il colosso della campagna zombie in attesa dell'idea di Luca: questa nota va **assorbita prima di chiudere** quel lavoro, senza duplicare un secondo boss lanciatore in parallelo. Chi la prende in carico aggiorna stato qui e nell'indice (IN LAVORAZIONE, poi ESEGUITO / ESEGUITO MA MANCA: ...).
 
 ### 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 
