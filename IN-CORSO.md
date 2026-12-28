@@ -14,6 +14,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Nicholas (Warro) | **Intro militare animata**: radar tattico, mirino, scintille, impatto titolo, `PRODUCER NICHOLAS & LUCA`, apertura a otturatore e suoni. File: `prova-luca/interfaccia/intro_avvio.gd`, `prova-luca/tests/prova_intro.gd`, `prova-luca/VERSIONI.md`, `prova-luca/carte/carte.gd` (solo VERSIONE), `MODIFICHE.md` | `nicholas/intro-militare` | in corso | Richiesta di Nicholas del 28/12 |
+| Claude (per Luca) | **Un solo medico per squadra**. File: `prova-luca/operatori/libreria.gd`, `prova-luca/interfaccia/{selezione_squadra,lingua_en}.gd`, `prova-luca/tests/prova_squadra.gd`, `prova-luca/CARTE.md`, `docs/proposta-rami.md` | `claude/great-franklin-4tflzt` | in corso | Richiesta di Luca del 28/12 |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 
