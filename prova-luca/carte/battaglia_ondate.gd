@@ -72,7 +72,7 @@ func _fanne_entrare(quanti: int, ev: Array[Dictionary]) -> void:
 	for i in mini(quanti, in_arrivo.size()):
 		var t: Zombie.Tipo = in_arrivo.pop_front()
 		if not _entra(t): in_arrivo.append(t); break
-	for i in range(prima, units.size()): units[i].start_turn(); (units[i] as UnitaZombie).meta = _meta_di(units[i] as UnitaZombie)
+	for i in range(prima, units.size()): _entra_in_turno(units[i]); (units[i] as UnitaZombie).meta = _meta_di(units[i] as UnitaZombie)
 	if in_arrivo.is_empty(): while _capi_ora > 0: _capi_ora -= 1; _arriva_il_capo(ev)
 	_fermi = true
 

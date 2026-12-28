@@ -23,6 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 00:20 - Carte di mira e danno gratis (v0.183)
+- **Chi**: scelta di Luca, Claude per Luca.
+- **Cosa e cambiato**: Mira stabile, Occhio di falco, Perforante e Colpo pesante non costano azioni. Granate, vita e protezioni costano 1 azione: ora anche Antidolorifici e Casco balistico, prima gratis. Vale in tutte le modalita, anche per il computer. Protocollo online 48.
+- **File/aree**: `carte/carte.gd`, `carte/{potenziamenti,cpu_carte}.gd`, `online/rete.gd`, manuale, `CARTE.md`.
+- **Test**: `prova_potenziamenti` (costi, e mira piu tiro con una sola azione), `prova_carte`.
+- **Da provare**: piu carte di mira e danno sullo stesso tiro (SOSPESI 72).
+
+### 2026-12-28 23:58 - Primo round corto in tutte le modalita (v0.183)
+- **Chi**: scelta di Luca, Claude per Luca.
+- **Cosa e cambiato**: nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, in ogni modalita e mappa, online e offline. Prima era solo a Supermercato e Ospedale (v0.87) e online lo diceva solo una scritta di due secondi: Luca l'ha preso per un errore. Ora una targhetta resta sotto la fila dei turni finche dura il round, e gli avvisi scendono per farle posto. Vale anche per i morti che entrano nel primo round, e chi ha un'azione in piu di dote comincia come gli altri. A Trincee chi va per secondo ha una carta in piu a testa (scelta di Luca); le altre mappe restano come prima.
+- **File/aree**: `carte/inizio.gd` (`corto`, `in_corso`), `carte/battaglia_{tattica,ondate,zombie,orda}.gd`, `partita/partita_{carriera,zombie,estrazione}.gd`, nuovo `interfaccia/hud/primo_round.gd`, `interfaccia/hud/vestito_hud.gd`, manuale in `interfaccia/menu.gd`. Protocollo online 47.
+- **Test**: `prova_primo_turno` controlla anche Incursione, Superstiti, campagna, Difendi o Muori, Estrazione e Banca. `prova_{zombie,mana,bottino}_scena` ora partono da un round pieno, perche provano altro. Batteria completa e schermate di cinque modalita. **Non provato**: una partita online fra due computer veri.
+- **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 71).
+
 ### 2026-12-28 23:13 - Vista POV: dagli occhi del soldato (v0.182)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: F5 o il pulsante POV accanto alla valigetta portano negli occhi dell'operatore scelto, con la sua arma imbracciata. Mouse guarda, destro mira (cannocchiale coi fucili di precisione), TAB o rotella passano a un altro, F5 o ESC tornano al tavolo. Solo vista: nessun ordine parte da li, i nemici nascosti restano nascosti.
@@ -95,7 +109,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: confronto automatico con l'AVVISI su main prima del caricamento: nessuna nota rimossa, stati nuovi riportati
 - **Da provare**: Nicholas e Luca dicono una volta alle rispettive IA di adottarla; primo lavoro vero con scheda NL-001
 - **Note/rischi**: nessuno sul gioco; le IA che non leggono AGENTS/CLAUDE vanno avvisate una volta dai referenti
-
 
 ### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.174)
 - **Chi**: Nicholas (idea) e Luca (si) + Claude

@@ -28,7 +28,7 @@ func gioca(b: BattagliaCarte, id: int, to := Vector2i(-1, -1)) -> Array[Dictiona
 
 
 func _init() -> void:
-	_mazzo(); _inglese(); _mira(); _colpi(); _cure(); _addosso(); _nastro(); _casse(); _computer(); _zombie()
+	_mazzo(); _inglese(); _mira(); _colpi(); _cure(); _addosso(); _nastro(); _casse(); _costi(); _computer(); _zombie()
 	print("ERRORI: ", bad); quit(1 if bad else 0)
 
 
@@ -83,7 +83,7 @@ func _colpi() -> void:
 
 
 func _cure() -> void:
-	for q in [[I.PASTIGLIE, 1, 0], [I.KIT, 2, 1], [I.CHIRURGICO, 3, 1]]:
+	for q in [[I.PASTIGLIE, 1, 1], [I.KIT, 2, 1], [I.CHIRURGICO, 3, 1]]:
 		var b := campo(); var u := s(b, 0); u.hp = 2; u.sangue = 2; var ap := u.ap; gioca(b, q[0]); ok("%s: +%d vita, %d azioni" % [Carte.ELENCO[q[0]].nome, q[1], q[2]], u.hp == 2 + q[1] and u.ap == ap - q[2] and (u.sangue == 0) == (q[0] != I.PASTIGLIE))
 		u.hp = u.max_hp; u.ap = 2; ok("a chi sta bene niente", b.bersagli(u, q[0]).is_empty())
 	var b := campo(); s(b, 1).cell = IO + Vector2i(0, 1); s(b, 1).hp = 1; gioca(b, I.PASTIGLIE, s(b, 1).cell); ok("gli antidolorifici anche al compagno accanto", s(b, 1).hp == 2)
@@ -93,7 +93,7 @@ func _cure() -> void:
 
 
 func _addosso() -> void:
-	var b := campo(); var u := s(b, 0); var ap := u.ap; gioca(b, I.ELMETTO); ok("Elmetto: +1 scudo, gratis", u.scudo == 1 and u.ap == ap)
+	var b := campo(); var u := s(b, 0); var ap := u.ap; gioca(b, I.ELMETTO); ok("Elmetto: +1 scudo, 1 azione", u.scudo == 1 and u.ap == ap - 1); u.ap = ap
 	var passo := u.passo(); gioca(b, I.SCARPONI); ok("Scarponi: una casella in piu", u.passo() == passo + 1 and u.ap == ap - 1); u.ap = 2; ok("un paio basta", b.bersagli(u, I.SCARPONI).is_empty())
 	b.apply({type = "end_turn"}); b.apply({type = "end_turn"}); ok("e restano ai piedi", u.passo() == passo + 1)
 	var prima := b.reachable(u).size(); gioca(b, I.BIBITA); ok("Bibita: +2 al prossimo movimento", u.scatto == 2 and b.reachable(u).size() > prima)
@@ -112,6 +112,14 @@ func _casse() -> void:
 	ok("casse miste: una carta sempre, e %d%% di roba sparsa" % (100 * n / tante), buone and absi(100 * n / tante - Carte.SPARSA_PERCENTO) < 7)
 
 
+## Luca: mira e danno non mangiano l'azione; granate, vita e protezioni si.
+func _costi() -> void:
+	for id: int in [I.MIRA, I.MIRA_FINE, I.PERFORANTE, I.COLPO_FORTE]:
+		var b := campo(); var u := s(b, 0); u.ap = 1; gioca(b, id); ok("%s con l'ultima azione: resta per sparare" % Carte.ELENCO[id].nome, u.ap == 1 and u.mano.is_empty() and not b.apply({type = "shoot", unit = 0, target = 5}).is_empty())
+	ok("granate, vita e protezioni costano 1 azione", [I.GRANATA, I.MOLOTOV, I.FUMOGENO, I.KIT, I.CHIRURGICO, I.PASTIGLIE, I.RAZIONE, I.PIASTRA, I.GIUBBOTTO, I.ELMETTO].all(func(id: int) -> bool: return Carte.ELENCO[id].costo == 1))
+	var b := campo(Vector2i(8, 5), 3, [], "cassa"); s(b, 0).mano.assign([I.MIRA] as Array[int]); s(b, 0).ap = 1; ok("anche il computer la gioca con l'ultima azione", CpuCarte.new(0, [] as Array[Vector2i])._carta(b).get("type") == "card")
+
+
 func _computer() -> void:
 	var b := campo(Vector2i(8, 5), 3, [], "cassa"); s(b, 0).mano.assign([I.MIRA] as Array[int]); s(b, 0).ap = 2; var c := CpuCarte.new(0, [] as Array[Vector2i]); var a := c._carta(b)
 	ok("il computer gioca la mira prima di sparare a chi e coperto %s" % a, a.get("type") == "card")
@@ -125,6 +133,6 @@ func _zombie() -> void:
 	b.giubbotti[0] = Ondate.Giubbotto.PESANTE; u.scudo = 1; b.lame[0] = {}; gioca(b, I.NASTRO); ok("il nastro rattoppa il giubbotto: %d" % u.scudo, u.scudo == 4)
 	b.lame[0] = {quale = Arsenale.Arma.MAZZA, dura = 2}; u.ap = 2; gioca(b, I.NASTRO); ok("e il ferro", b.lame[0].dura == 8)
 	b.ferite[0] = {Ferite.Parte.BUSTO: {tipo = Ferite.Tipo.MORSO, da = 1, chiusa = false, febbre = false}}
-	u.hp = 2; u.ap = 2; gioca(b, I.PASTIGLIE); ok("gli antidolorifici non chiudono un morso", u.hp == 3 and not b.ferite[0].is_empty()); gioca(b, I.CHIRURGICO); ok("il kit chirurgico si", u.hp == mini(u.max_hp, 6) and not b.ferite[0].values().any(func(f: Dictionary) -> bool: return f.tipo == Ferite.Tipo.MORSO and not f.get("chiusa", false)))
+	u.hp = 2; u.ap = 2; gioca(b, I.PASTIGLIE); u.ap = 2; ok("gli antidolorifici non chiudono un morso", u.hp == 3 and not b.ferite[0].is_empty()); gioca(b, I.CHIRURGICO); ok("il kit chirurgico si", u.hp == mini(u.max_hp, 6) and not b.ferite[0].values().any(func(f: Dictionary) -> bool: return f.tipo == Ferite.Tipo.MORSO and not f.get("chiusa", false)))
 	var fuoco := Arsenale.dal_roster("volpe"); b.armi[0] = [{quale = fuoco, colpi = 5}]; b.fianco[0] = b.armi[0][0]; b.seconda[0] = true; b._impugna(u); var g := b.gittata(u); u.ap = 2; gioca(b, I.CANNA_LUNGA); ok("la Canna lunga vale anche con un'arma trovata: %d, %d" % [g, b.gittata(u)], b.gittata(u) == g + 3 and b.in_uso(u).gittata == g + 3)
 	m.free()

@@ -123,7 +123,7 @@ func _end_turn() -> Array[Dictionary]:
 func _arriva_il_capo(ev: Array[Dictionary]) -> void:
 	var dove := ingressi(); var miei := living(0)
 	if dove.is_empty() or miei.is_empty(): return
-	var z := _nuovo(_capi.pop_front(), dove[_rng.randi_range(0, dove.size() - 1)]); z.start_turn(); z.meta = miei[_rng.randi_range(0, miei.size() - 1)].cell
+	var z := _nuovo(_capi.pop_front(), dove[_rng.randi_range(0, dove.size() - 1)]); _entra_in_turno(z); z.meta = miei[_rng.randi_range(0, miei.size() - 1)].cell
 	ev.append({type = "boss", unit = z.id, tipo = z.tipo, seen_by = [0, 1]}); ev.append_array(_refresh_sight())
 
 

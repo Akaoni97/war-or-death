@@ -25,6 +25,7 @@ func _run() -> void:
 	seed(5); g.start(true); b = g.battle; Engine.time_scale = 12.0
 	ok("si gioca al Supermercato, senza sorteggio, e le scelte del DeathMatch restano com'erano", g.map is MappaSupermercato and Mappa.scelta() == prima and Sorteggio.attivo == sorteggio and b.current_team == 0)
 	ok("le regole si leggono la prima volta", g.regole.visible); g._letto(); g.start(true); b = g.battle; ok("e non la seconda", not g.regole.visible)
+	b.primo_turno = 0; for u in b.living(0): u.ap = 2   # il primo round corto si prova in prova_primo_turno
 	ok("cinque soldati, i morti nascosti finche nessuno li vede", b.living(0).size() == 5 and uguali())
 	for z in b.living(1): b.units[z.id].hp = 0; g.pieces[z.id].hp = 0; g.pieces[z.id].visible = false   # campo libero: si provano i comandi
 	var u := b.units[1] as UnitaCarte; var m := b.units[0] as UnitaCarte; var libere: Array = b.board.neighbors(u.cell).filter(func(c: Vector2i) -> bool: return not b._is_occupied(c)) if b.board.has_method("neighbors") else Cpu.distances(b.board, [u.cell] as Array[Vector2i]).keys().filter(func(c: Vector2i) -> bool: return not b._is_occupied(c) and (c - u.cell).length() == 1.0)

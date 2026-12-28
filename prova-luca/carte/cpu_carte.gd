@@ -78,7 +78,7 @@ func _carta(b: BattagliaCarte) -> Dictionary:
 			var minacciato := nemici.any(func(f: Unit) -> bool: return b.board.has_line_of_sight(u.cell, f.cell))
 			var dove := Vector2i(-1, -1)
 			match id:
-				Carte.Id.PERFORANTE: if u.ap >= 2 and not tiri.is_empty() and tiri.all(func(p: Dictionary) -> bool: return p.damage < u.imbracciata().danno): dove = u.cell
+				Carte.Id.PERFORANTE: if not tiri.is_empty() and tiri.all(func(p: Dictionary) -> bool: return p.damage < u.imbracciata().danno): dove = u.cell
 				Carte.Id.SCATTO: if nemici.is_empty() and u.ap >= 2: dove = u.cell
 				Carte.Id.PIASTRA, Carte.Id.GIUBBOTTO: if minacciato and u.has_shot: dove = u.cell
 				Carte.Id.KIT: for x: UnitaCarte in b.living(team): if x.cell in ok and x.max_hp - x.hp >= Carte.KIT_VITA: dove = x.cell

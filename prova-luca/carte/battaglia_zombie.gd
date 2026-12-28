@@ -826,7 +826,7 @@ func _end_turn() -> Array[Dictionary]:
 			for t in 2: for i in Zombie.ORDA[t]: _entra([Zombie.Tipo.VAGANTE, Zombie.Tipo.CORRIDORE][t], ultimo_rumore)
 			ev.append({type = "horde", quanti = units.size() - prima, cell = ultimo_rumore, seen_by = [0, 1]})
 		for i in Zombie.arrivi(round_number): _entra(Zombie.quale(round_number, _rng.randi_range(1, 100)))
-		for i in range(prima, units.size()): units[i].start_turn()
+		for i in range(prima, units.size()): _entra_in_turno(units[i])
 	else:
 		for u: UnitaCarte in living(0): _infetta(u, ev)
 		if round_number == Zombie.ROUND_USCITA + 1: _apri(ev)

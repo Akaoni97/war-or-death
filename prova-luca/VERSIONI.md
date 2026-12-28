@@ -2,6 +2,14 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.183 - 29/12/2026 - Primo round corto, mira e danno gratis
+- **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e mappa, online e offline. Una scritta gialla lo ricorda.
+- **Le carte di mira e danno non mangiano più l'azione**: Mira stabile, Occhio di falco, Perforante e Colpo pesante.
+- **Granate, vita e protezioni costano un'azione**, adesso anche Antidolorifici e Casco balistico.
+- A Trincee chi va per secondo ha una carta in più a testa.
+- Vale anche per il computer e per i morti. Nell'Incursione il primo round corto vale a ogni manche, nella campagna a ogni mappa.
+- Per giocare online serve la stessa versione su tutti i computer.
+
 ## v0.182 - 28/12/2026 - Dagli occhi del soldato
 - **Vista POV**: scegli un operatore e premi F5, o il pulsante con l'occhio accanto alla valigetta. Vedi la mappa dai suoi occhi, con la sua arma in mano.
 - Il mouse gira la testa, il tasto destro mira. Coi fucili di precisione si guarda dentro al cannocchiale.
