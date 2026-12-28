@@ -28,7 +28,7 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 ## Richieste
 ### BE-066-067 · Materiali di muri e suoli
 
-**🔵 In lavorazione** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+**🟢 Integrato** nella v0.177 · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
 
 - **Obiettivo** — Rilievi, patina e usura dei materiali in dieci shader ambientali. Solo grafica. Casa e Strada hanno uno shader separato.
 - **Consegna** — [WarOrDeath-BE-066-067.zip](https://github.com/Akaoni97/war-or-death/blob/ffe889101c3c493e007dd58b57db8dd12f2a69c7/WarOrDeath-BE-066-067.zip) · codex/be066-067 · ffe8891. Estrarre fuori dal repo e seguire LEGGIMI.md. Non unire il ramo ZIP.

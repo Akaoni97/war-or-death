@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 20:13 - Muri e pavimenti consumati, di Codex (v0.177)
+- **Chi**: Codex per Nicholas (materiali), Claude per Nicholas (integrazione).
+- **Cosa e cambiato**: BE-066 e BE-067. Grana, pori, patina, umido e fughe rovinate su muri e suoli di dieci mappe; mattoni in rilievo in Favela e Magazzino. Aggiunta da Claude la voce **Muri e pavimenti consumati** nelle Impostazioni: spenta, lo shader salta tutto il lavoro in piu.
+- **File/aree**: `mappe/minerali.*`, dieci shader, `mappe/mappa.gd` (`Mappa.grana`), `interfaccia/impostazioni.gd`, `lingua_en_altre.gd`, `tests/prova_be066_067.gd`, `tests/prova_impostazioni.gd`.
+- **Test**: tutte le prove, comprese quelle online. Foto prima/dopo di Supermercato, Favela e Magazzino dalla camera di gioco. Peso misurato col disegno fatto dal processore: tra -4% e +4%, dentro l'errore.
+- **Da provare**: la fluidita su un PC con grafica integrata, soprattutto Supermercato e Favela. Le misure di Codex sulla sua Radeon davano da 1 a 6 ms in piu a fotogramma, ma ballerine. NOT VERIFIED.
+- **Note**: Casa e Strada restano in CAMPAGNA-001, di Codex.
+
 ### 2026-12-28 18:43 - Le voci italiane rifatte (v0.176)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: i sei operatori parlano italiano con voci nuove, scelte da Nicholas a orecchio, e con frasi riscritte (326). Le grida di dolore vere, le voci inglesi, il narratore e la radio del menu non cambiano.
