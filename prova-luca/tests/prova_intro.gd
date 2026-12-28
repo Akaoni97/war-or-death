@@ -1,7 +1,7 @@
 extends SceneTree
-## Verifica dell'intro di avvio prima del menu principale:
+## Verifica dell'intro militare di avvio prima del menu principale:
 ## - in headless non blocca i test (da_mostrare() == false)
-## - avanza, resta opaca nella prima parte, sfuma e si chiude emettendo finita
+## - avanza, resta opaca fino all'apertura a otturatore, poi si apre ed emette finita
 ## - saltandola con salta() si chiude subito (~0.32 s) ed emette finita
 ## Uso: godot --headless --path . -s res://tests/prova_intro.gd
 var bene := 0
@@ -27,17 +27,17 @@ func _run() -> void:
 	IntroAvvio.gia_vista = false
 	ok("in headless l'intro si salta in automatico", not IntroAvvio.da_mostrare())
 
-	# 2. Ciclo completo dell'intro: opaca all'inizio, sfuma alla fine, emette finita.
+	# 2. Ciclo completo dell'intro: opaca fino all'otturatore (6.0 s), poi si apre ed emette finita (7.4 s).
 	var intro1 := IntroAvvio.new()
 	var chiusa1 := [false]
 	intro1.finita.connect(func() -> void: chiusa1[0] = true)
 	root.add_child(intro1); await _giri(2)
 	ok("all'avvio l'intro e visibile e opaca", intro1.visible and intro1.opaca())
 	ok("aprire l'intro segna gia_vista per la sessione", IntroAvvio.gia_vista)
-	intro1._avanza(2.0)
-	ok("a meta sequenza l'intro e ancora opaca", intro1.opaca() and not chiusa1[0])
-	intro1._avanza(2.8)
-	ok("durante la dissolvenza finale non e piu opaca", not intro1.opaca() and not chiusa1[0])
+	intro1._avanza(3.5)
+	ok("durante il titolo l'intro e ancora opaca", intro1.opaca() and not chiusa1[0])
+	intro1._avanza(2.9)
+	ok("durante l'apertura a otturatore non e piu opaca", not intro1.opaca() and not chiusa1[0])
 	intro1._avanza(1.2)
 	ok("a fine durata emette finita e si nasconde", chiusa1[0] and not intro1.visible)
 	await _giri(2)
