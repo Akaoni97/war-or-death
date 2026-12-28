@@ -49,7 +49,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 200
 	_init_scintille()
-	_suona_ui("ui_hover")
 
 
 func _init_scintille() -> void:
@@ -84,8 +83,12 @@ func salta() -> void:
 	_suona_ui("ui_click")
 
 
+## Al primo avvio c'e davanti la scelta della lingua: l'intro parte dopo.
+func _aspetta_lingua() -> bool: return not Lingua.scelta_fatta
+
+
 func _input(ev: InputEvent) -> void:
-	if _chiusa or _saltata: return
+	if _chiusa or _saltata or _t < 0.35: return   # subito dopo la lingua: un doppio clic non la salta
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		salta(); get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseButton and ev.pressed:
@@ -95,11 +98,12 @@ func _input(ev: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	_avanza(dt)
+	if not _aspetta_lingua(): _avanza(dt)
 
 
 func _avanza(dt: float) -> void:
 	if _chiusa: return
+	if _t == 0.0: _suona_ui("ui_hover")
 	_t += dt
 	if not _saltata:
 		if _suono_fase == 0 and _t >= 1.05:
@@ -127,6 +131,17 @@ func _chiudi() -> void:
 	set_process_input(false)
 	finita.emit()
 	queue_free()
+
+
+## Una luce tonda che sfuma a zero: sotto al titolo niente bordi netti.
+static var _luce: GradientTexture2D
+static func _sfumata() -> Texture2D:
+	if _luce == null:
+		var g := Gradient.new(); g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.13), Color(1, 1, 1, 0)])
+		_luce = GradientTexture2D.new(); _luce.gradient = g; _luce.width = 256; _luce.height = 256
+		_luce.fill = GradientTexture2D.FILL_RADIAL; _luce.fill_from = Vector2(0.5, 0.5); _luce.fill_to = Vector2(1.0, 0.5)
+	return _luce
 
 
 func _alpha_globale() -> float:
@@ -182,7 +197,7 @@ func _draw() -> void:
 			draw_line(Vector2(0.0, h_porta), Vector2(s.x, h_porta), col_bordo, maxf(2.0, 2.5 * k))
 			draw_line(Vector2(0.0, s.y - h_porta), Vector2(s.x, s.y - h_porta), col_bordo, maxf(2.0, 2.5 * k))
 
-	if contenuto_a <= 0.005: return
+	if contenuto_a <= 0.005 or _t == 0.0: return
 
 	# 2. Griglia topografica tattica
 	var griglia_a := clampf(_t / 0.85, 0.0, 1.0) * 0.075 * contenuto_a
@@ -242,7 +257,7 @@ func _draw() -> void:
 		if _t >= t_riga:
 			var ra := clampf((_t - t_riga) / 0.25, 0.0, 1.0) * 0.85 * contenuto_a
 			var col_r := Stile.AMBRA if i == 3 else Stile.KAKI
-			Stile.scrivi(self, Stile.PIANO, "> " + righe[i], Vector2(m + 18.0 * k, m + 36.0 * k + float(i) * 24.0 * k), c_log, Color(col_r.r, col_r.g, col_r.b, ra), 2)
+			Stile.scrivi(self, Stile.PIANO, "> " + Lingua.t(righe[i]), Vector2(m + 18.0 * k, m + 36.0 * k + float(i) * 24.0 * k), c_log, Color(col_r.r, col_r.g, col_r.b, ra), 2)
 
 	var stato_str := "STATO: ALLERTA" if _t >= 2.2 else "STATO: SCANSIONE"
 	var stato_col := Stile.POCA if _t >= 2.2 else Stile.VITA
@@ -335,13 +350,13 @@ func _draw() -> void:
 		var corpo_titolo := int(maxf(40.0, 114.0 * k * punch))
 
 		# Alone caldo dietro al titolo
-		draw_rect(Rect2(Vector2(cx - 430.0 * k, cy - 86.0 * k), Vector2(860.0 * k, 134.0 * k)), Color(Stile.AMBRA.r, Stile.AMBRA.g, Stile.AMBRA.b, 0.075 * ta))
+		draw_texture_rect(_sfumata(), Rect2(Vector2(cx - 760.0 * k, cy - 250.0 * k), Vector2(1520.0 * k, 460.0 * k)), false, Color(Stile.AMBRA, 0.20 * ta))
 
 		# Riflesso metallico che scorre una volta sul titolo
 		if dt_tit >= 0.25 and dt_tit <= 1.35:
 			var sh_u := (dt_tit - 0.25) / 1.10
 			var sh_x := lerpf(cx - 420.0 * k, cx + 420.0 * k, sh_u)
-			draw_rect(Rect2(Vector2(sh_x - 36.0 * k, cy - 82.0 * k), Vector2(72.0 * k, 126.0 * k)), Color(1.0, 0.92, 0.70, 0.14 * sin(sh_u * PI) * ta))
+			draw_texture_rect(_sfumata(), Rect2(Vector2(sh_x - 110.0 * k, cy - 130.0 * k), Vector2(220.0 * k, 222.0 * k)), false, Color(1.0, 0.92, 0.70, 0.26 * sin(sh_u * PI) * ta))
 
 		Stile.centro(self, Stile.TITOLI, "WAR OR DEATH", Vector2(cx, cy + 16.0 * k), corpo_titolo, Color(Stile.CHIARO.r, Stile.CHIARO.g, Stile.CHIARO.b, ta), int(maxf(4.0, 9.0 * k)))
 
@@ -367,4 +382,4 @@ func _draw() -> void:
 		var testo_salto := "Premi un tasto per saltare"
 		var c_hint := int(maxf(13.0, 17.0 * k))
 		var tw := Stile.largo(Stile.PIANO, testo_salto, c_hint)
-		Stile.scrivi(self, Stile.PIANO, testo_salto, Vector2(s.x - m - tw, s.y - m - 14.0 * k), c_hint, Color(Stile.KAKI.r, Stile.KAKI.g, Stile.KAKI.b, hint_a), 2)
+		Stile.scrivi(self, Stile.PIANO, testo_salto, Vector2(s.x - m - 18.0 * k - tw, s.y - m - 18.0 * k), c_hint, Color(Stile.KAKI.r, Stile.KAKI.g, Stile.KAKI.b, hint_a), 2)

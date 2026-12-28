@@ -27,6 +27,6 @@ func _posto() -> void:
 func _disegna() -> void:
 	var t: Dictionary = T.TEMI.dm; var r := Rect2(Vector2.ZERO, size); var su := is_hovered() or has_focus()
 	draw_rect(r, Color(0.03, 0.035, 0.04, 0.92)); draw_rect(r, Color(t.accento, 1.0 if su or _nuove else 0.55), false, 2.0)
-	T.scrivi(self, t.titoli, "NOVITÀ", Vector2(14, 30), 30, t.accento if su else t.testo)
+	T.scrivi(self, t.titoli, "NOVITÀ", Vector2(14, 30), T.adatta(t.titoli, "NOVITÀ", 30, size.x - 78 - 14 - 8, 18), t.accento if su else t.testo)
 	if _nuove: var q := Rect2(size.x - 78, 9, 66, 22); draw_rect(q, t.vita); T.centro(self, T.FORTE, "NUOVO", q.get_center() + Vector2(0, 7), 18, LastraHud.INCHIOSTRO)
 	else: T.destra(self, T.FORTE, Carte.VERSIONE, Vector2(size.x - 12, 28), 20, Color(t.testo, 0.85))

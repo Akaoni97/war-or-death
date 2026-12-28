@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Kael (per Nicholas) | **Sblocco pagina SCEGLI LA SQUADRA**: si blocca appena aperta. File: `prova-luca/interfaccia/{stile,selezione_squadra}.gd` (menu/menu_vivo liberati: i medici hanno finito e la correzione sta nella pagina stessa), nuova prova `prova-luca/tests/prova_squadra_apertura.gd`; pagina B invariata, radio e file prenotati non toccati | `kael/sblocca-pagina-squadra` | in corso | Bug urgente Nicholas 28/12 22:16 |
-| Claude (per Nicholas) | **Quattro ritocchi all'intro di Warro** (primo avvio dietro alla scelta della lingua, rettangolo dietro al titolo, scritta del salto sulla cornice, testi inglesi). File: `prova-luca/interfaccia/intro_avvio.gd`, `prova-luca/interfaccia/lingua_en_altre.gd`, `prova-luca/tests/prova_intro.gd` | `claude/confident-lamport-dcprd3` | in corso | Ok di Nicholas del 29/12. La sequenza resta quella di Warro |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 

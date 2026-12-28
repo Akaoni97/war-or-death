@@ -77,6 +77,13 @@ const EN := {
 	"FREQUENZA %d MHz  ·  SEGNALE ATTIVO": "FREQUENCY %d MHz  ·  SIGNAL ACTIVE",
 	"UN GIOCO DI NICHOLAS & LUCA": "A GAME BY NICHOLAS & LUCA",
 	"Premi un tasto per saltare": "Press any key to skip",
+	# intro militare (v0.184)
+	"CANALE TATTICO %d MHz": "TACTICAL CHANNEL %d MHz",
+	"SETTORE %d // MAGAZZINO": "SECTOR %d // WAREHOUSE",
+	"SQUADRA: %d OPERATORI ATTIVI": "SQUAD: %d OPERATORS ACTIVE",
+	"CONTATTO CONFERMATO": "CONTACT CONFIRMED",
+	"STATO: SCANSIONE": "STATUS: SCANNING",
+	"STATO: ALLERTA": "STATUS: ALERT",
 	# Estrazione in due (v0.163)
 	"ESTRAZIONE  ·  Uffici di notte o Banca": "EXTRACTION  ·  Offices at night or the Bank",
 	"VESTITE LA SQUADRA": "GEAR UP THE SQUAD",

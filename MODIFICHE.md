@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 00:16 - Intro rifinita (v0.185)
+- **Chi**: Claude per Nicholas ("Sistema l'intro"). La sequenza resta quella di Warro.
+- **Cosa e cambiato**: al primo avvio l'intro aspetta la scelta della lingua (il controllo della v0.162 era andato perso nella riscrittura) e un doppio clic non la salta; dietro al titolo una luce sfumata al posto dei rettangoli; "Premi un tasto per saltare" staccato dalla cornice; testi nuovi in inglese. In inglese il bollo NEW non copre piu WHAT'S NEW.
+- **File/aree**: `interfaccia/{intro_avvio,lingua_en_altre,targa_novita}.gd`, `tests/prova_intro.gd`, `VERSIONI.md`, `carte/carte.gd`.
+- **Test**: suite completa; intro filmata in italiano e, al primo avvio, scegliendo English col clic.
+- **Per Warro**: chi rimette mano all'intro tenga `_aspetta_lingua()`; adesso lo controlla `prova_intro`.
+
 ### 2026-12-29 00:05 - Intro militare animata (v0.184)
 - **Chi**: Nicholas + Warro (OpenBot)
 - **Cosa e cambiato**: l'intro di avvio prima del menu ora e una sequenza militare animata (~7,4 s) con griglia topografica, radar circolare rotante con 5 bersagli squadra, telemetria, tracciato ECG, reticolo di puntamento che stringe con scatto, scintille, suoni tattici (`AudioGioco`), impatto su **WAR OR DEATH** con **`PRODUCER NICHOLAS & LUCA`** a battitura e apertura a otturatore cinema sul diorama 3D del menu. Sempre saltabile con qualsiasi tasto, clic o pad (~0,32 s).

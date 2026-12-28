@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.185 - 29/12/2026 - Intro rifinita
+- **Al primo avvio l'intro aspetta** che scegliate la lingua: prima partiva nascosta dietro alla finestra.
+- Dietro a WAR OR DEATH c'è una luce calda che sfuma, al posto del rettangolo coi bordi netti.
+- Le scritte dell'intro ci sono anche in inglese, e in inglese la targhetta delle novità non si copre più.
+
 ## v0.184 - 29/12/2026 - Intro militare animata
 - **Sequenza d'apertura rifatta**: visore da sala operativa con griglia topografica, radar rotante che aggancia i 5 punti squadra, telemetria, battito ECG, reticolo di puntamento, scintille e suoni tattici.
 - **Titolo e firma**: impatto su **WAR OR DEATH** con riflesso metallico e scritta **`PRODUCER NICHOLAS & LUCA`** a battitura, poi apertura a otturatore cinema direttamente sul diorama 3D del menu.

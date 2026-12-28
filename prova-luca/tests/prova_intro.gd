@@ -55,5 +55,22 @@ func _run() -> void:
 	ok("dopo ~0.32 s dal salto si chiude ed emette finita", chiusa2[0] and not intro2.visible)
 	await _giri(2)
 
+	# 4. Primo avvio: finche la lingua non e scelta l'intro aspetta e non si salta.
+	var scelta := Lingua.scelta_fatta; Lingua.scelta_fatta = false
+	var intro3 := IntroAvvio.new(); root.add_child(intro3); await _giri(5)
+	var tasto := InputEventKey.new(); tasto.keycode = KEY_ENTER; tasto.pressed = true; intro3._input(tasto)
+	ok("con la scelta della lingua davanti l'intro sta ferma", intro3._t == 0.0 and not intro3._saltata)
+	Lingua.scelta_fatta = true; await _giri(5)
+	ok("scelta la lingua, l'intro parte", intro3._t > 0.0)
+	intro3._t = 0.1; intro3._input(tasto); ok("un doppio clic sulla lingua non la salta", not intro3._saltata)
+	intro3._t = 0.5; intro3._input(tasto); ok("e adesso un tasto la salta", intro3._saltata)
+	Lingua.scelta_fatta = scelta; intro3.queue_free(); await _giri(2)
+
+	# 5. Le scritte nuove in inglese.
+	Lingua.codice = "en"; Lingua._cache.clear()
+	for c: Array in [["CANALE TATTICO 47.9 MHz", "TACTICAL CHANNEL 47.9 MHz"], ["SETTORE 04 // MAGAZZINO", "SECTOR 04 // WAREHOUSE"], ["SQUADRA: 5 OPERATORI ATTIVI", "SQUAD: 5 OPERATORS ACTIVE"], ["CONTATTO CONFERMATO", "CONTACT CONFIRMED"], ["STATO: SCANSIONE", "STATUS: SCANNING"], ["STATO: ALLERTA", "STATUS: ALERT"]]:
+		ok("inglese: " + c[1], Lingua.t(c[0]) == c[1] and Lingua.t("> " + c[1]) == "> " + c[1])
+	Lingua.codice = "it"; Lingua._cache.clear()
+
 	print("PROVA INTRO: %d ok, %d no" % [bene, male])
 	quit(1 if male > 0 else 0)
