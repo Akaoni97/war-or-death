@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 08:50 - L'Estrazione in due, sullo stesso PC e online (v0.163)
+- **Chi**: Nicholas + Claude, sulla modalita di Luca
+- **Cosa e cambiato**: l'ultima modalita che mancava si gioca in coppia, Uffici e Banca. Due operatori a testa, il quinto al computer, chi perde un uomo per primo prende il quinto. Online: chi ospita sceglie missione e divisione, si apre il Comando a tutti e due, ognuno veste solo i suoi dal suo armadio, SONO PRONTO, si parte insieme. Quello che si porta fuori torna a chi l'ha vestito, i sacchi a tutti e due. Chi si stacca rientra dov'era, anche mentre ci si veste.
+- **File/aree**: nuovi `partita/partita_spedizione.gd`, `carte/cpu_scorta.gd`, `tests/prova_{coppia,online}_estrazione.gd`; agganci in `partita/partita_{estrazione,banca}.gd`, `partita/eredita.gd`, `carte/armadio.gd`, `interfaccia/{preparazione_estrazione,menu,divisione,lingua_en,lingua_en_altre}.gd`, `online/{rete,stanza}.gd` (protocollo 44), `audio/musica.gd`
+- **Test**: suite completa e prove online OK. Due copie vere del gioco collegate: Uffici fino in fondo, Banca 60 mosse, stato sempre uguale, rientro prima e durante la partita. Schermate guardate, anche in inglese
+- **Da provare**: tra due case diverse e a mano tutta la spedizione (NOT VERIFIED), e se il quinto si muove bene
+- **Note/rischi**: scelte di Claude da confermare in SOSPESI 69. Con versioni diverse sui due PC non ci si collega
+
 ### 2026-12-28 08:20 - Intro di avvio (v0.162)
 - **Chi**: Nicholas + Warro (l'intro), unita da Claude con l'ok di Nicholas del 28/12
 - **Cosa e cambiato**: all'apertura del gioco, circa 6 secondi di segnale radio, battito, titolo e firma, poi si sfuma nel menu. Un tasto o un clic la salta. Una volta sola per avvio. Al primo avvio aspetta che si scelga la lingua.

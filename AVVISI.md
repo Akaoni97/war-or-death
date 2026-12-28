@@ -6,6 +6,12 @@ Cose che l'altro deve sapere **subito**. All'inizio di ogni sessione di Claude C
 
 Formato: `## data - per chi - da chi` e due o tre righe.
 
+## 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione si gioca anche in due (v0.163)
+Uffici e Banca, sullo stesso PC e online: due operatori a testa e il quinto al computer, come nelle altre modalita. Le tue regole e i tuoi numeri non cambiano.
+- **Online ognuno ha il suo armadio**: chi crea la stanza sceglie la missione e chi comanda chi, poi ognuno veste i suoi nel proprio Comando e si parte insieme. Quello che i tuoi portano fuori torna nel tuo armadio.
+- **Da dire la tua**: le scelte di Claude sono in SOSPESI 69.
+- **Per la sua AI**: `partita/partita_spedizione.gd` (turni, vestizione, rientro), `carte/cpu_scorta.gd` (il quinto), `Armadio.parte(quali)`. Protocollo online 44: serve la stessa versione su tutti e due i PC.
+
 ## 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
 - **Soccorritore**: zuccotto di lana, viso scoperto, borsa bianca a tracolla. E il piu semplice dei tre.

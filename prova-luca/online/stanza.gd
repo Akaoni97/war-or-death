@@ -88,7 +88,7 @@ func _segui() -> void:
 ## Cosa si gioca, scritto accanto al titolo.
 func _dove() -> String:
 	if _gioco() == "zombie": return CampiZombie.nome(str(_config_base.get("campo", "")))
-	if _gioco() == "estrazione": return Estrazione.storia(str(_config_base.get("storia", ""))).titolo.capitalize()
+	if _gioco() == "estrazione": var s: String = Estrazione.storia(str(_config_base.get("storia", ""))).titolo; return Lingua.t(s).left(1) + Lingua.t(s).substr(1).to_lower()
 	return "in due, online" if _gioco() != "" or not _config_base.has("mappa") else str(_config_base.mappa).capitalize()
 
 

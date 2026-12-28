@@ -367,7 +367,7 @@ func _disegna_stanza(s: String) -> void:
 		"camerata": var fermi := armadio.ultimi.count(false); sotto = "cinque operatori" if fermi == 0 else ("una branda vuota" if fermi == 1 else "%d brande vuote" % fermi)
 		"armeria": var n := _somma(armadio.armi); sotto = "ancora vuota" if n == 0 else ("1 arma" if n == 1 else "%d armi" % n)
 		"magazzino": var n := _somma(armadio.roba); sotto = ("" if armadio.soldi > 0 else "ancora vuoto") if n == 0 else ("1 cosa" if n == 1 else "%d cose" % n); if armadio.soldi > 0: sotto += ("  ·  " if n > 0 else "") + ("1 sacco di soldi" if armadio.soldi == 1 else "%d sacchi di soldi" % armadio.soldi)
-		"ufficio": sotto = "scegli la missione"
+		"ufficio": sotto = "la missione" if _online() else "scegli la missione"
 		"cortile": sotto = "da qui si parte"
 	if si: b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(VERDE, 0.06)); _angoli(b, VERDE)
 	_targa(b, Vector2(b.size.x / 2, b.size.y - 54 if s == "cortile" else -26.0), NOMI[s], sotto, si, 18)

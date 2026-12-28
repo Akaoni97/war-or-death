@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.163 - 28/12/2026 - L'Estrazione in due
+- **Uffici e Banca si giocano in due**, sullo stesso PC o online: due operatori a testa e il quinto al computer.
+- **Online ognuno ha il suo Comando**: vesti i tuoi dal tuo armadio, premi SONO PRONTO e si parte insieme. Quello che portano fuori torna a te.
+- Chi crea la stanza sceglie la missione e chi comanda chi. I sacchi di soldi valgono per tutti e due.
+- Il quinto vi segue, spara, fruga quello che ha vicino e porta un sacco se può.
+- Per giocare online serve questa versione su tutti e due i PC.
+
 ## v0.162 - 28/12/2026 - L'intro all'avvio
 - **Appena si apre il gioco c'è una breve intro**: il segnale radio, un battito, il titolo WAR OR DEATH, e poi si entra nel menu.
 - **Banca corretta**: rompere o colpire una finestra poteva bloccare il turno. Adesso il vetro va in pezzi e si va avanti.

@@ -4,7 +4,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 ## Estrazione (v0.127, idea di Luca, in prova)
 
-Solo in singolo, negli Uffici o in Banca (più sotto). Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
+Da soli o in due, negli Uffici o in Banca (più sotto). Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
 
 - **Operatori**: cinque uguali, vita 6, passo 3 più quello dell'arma, nessuna specialità. Portano due armi buone e tre oggetti. La pistola di servizio c'è sempre e non occupa posto.
 - **Colpi**: la pistola non finisce mai. Un fucile, portato o trovato, ha 5 colpi; ogni cassa militare ne dà 2, anche a tasche piene o a chi il fucile non ce l'ha ancora. Massimo 6. Con 3, come nel DeathMatch, nelle partite di prova portarsi il fucile da casa rendeva meno della pistola.
@@ -26,6 +26,7 @@ Le regole sopra, più queste. Numeri in `carte/banca.gd`, regole in `carte/batta
 
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 
+- **Estrazione in due** (v0.163): sullo stesso PC l'armadio è uno; online ognuno veste i suoi dal proprio, chi ospita sceglie la missione e veste anche il quinto. Ognuno si riprende quello che ha vestito, i sacchi di soldi valgono per tutti e due (`partita/partita_spedizione.gd`, `carte/cpu_scorta.gd`).
 - **Due operatori a testa e il quinto al computer.** Il primo che perde un operatore prende il quinto (`partita/eredita.gd`, v0.139). Vale in Cooperativa, Sopravvivenza zombie, Difendi o Muori e Incursione (non ancora in Estrazione), sullo stesso computer e online. Nell'Incursione siete in quattro: due e due, senza computer.
 - **Chi comanda chi** si sceglie prima di partire. Online lo sceglie chi ospita, insieme alla squadra. Il nome sta sul ritratto di ogni operatore.
 - **L'ordine** (scelto da Luca, v0.117): il primo giocatore muove i suoi due, poi il secondo i suoi due, poi il quinto da solo, poi il nemico. A ogni round ricomincia il primo. Nel proprio turno si cambia fra i propri due quando si vuole; PASSA chiude quello scelto. Chi resta senza operatori lascia andare avanti il compagno.

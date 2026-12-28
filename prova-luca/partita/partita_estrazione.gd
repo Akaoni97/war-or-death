@@ -344,7 +344,7 @@ func _disegna_esito(c: Control, i: int, e: Dictionary) -> void:
 	var u := battle.units[i] as UnitaEstrazione; var larga := 130.0; var x := c.size.x / 2; var d := _scheda(u); d.merge({senza_ecg = false, azioni = 0, scelto = false, sopra = false, velo = false, carte = [], carte_max = 0}, true)
 	c.draw_set_transform(Vector2(x - larga / 2, 0)); Stile.operatore(c, Vector2(larga, larga * 424.0 / 300.0), d); c.draw_set_transform(Vector2.ZERO)
 	var y := 208.0; Stile.centro(c, Stile.PIANO, _uscito.get(i, Estrazione.USCITE[0].nome).to_lower() if e.vivo else "rimasto dentro", Vector2(x, y), 15, ESCE if e.vivo else Stile.POCA)
-	if in_due and _divisi_prima().size() > i: var chi: int = _divisi_prima()[i]; Stile.centro(c, Stile.TITOLI, _nome_di(chi).to_upper(), Vector2(x, y + 28), 14, _colore_di(chi)); y += 22
+	if in_due and _divisi_prima().size() > i: var chi: int = _divisi_prima()[i]; Stile.centro(c, Stile.TITOLI, _nome_di(chi).to_upper(), Vector2(x, y + 25), 14, _colore_di(chi)); y += 22
 	var q := Rect2(0, y + 10, c.size.x, c.size.y - y - 10); var col := ESCE if e.vivo else Stile.POCA; c.draw_rect(q, Color(Stile.FONDO, 0.92)); c.draw_rect(q, Color(col, 0.5), false, 1.0); c.draw_rect(Rect2(q.position, Vector2(q.size.x, 2)), col)
 	var cose: Dictionary = e if e.vivo else (_portato[i] if i < _portato.size() else {arma = "", altra = "", roba = []}); y += 34
 	Stile.centro(c, Stile.TITOLI, "PORTA A CASA" if e.vivo else "PERSO", Vector2(x, y), 15, col); var niente := true
