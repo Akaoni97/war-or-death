@@ -1,6 +1,6 @@
 extends "res://partita/partita_coppia.gd"
 ## IL GIOCO, con il punto di stabilizzazione del Medico tattico (T): in ogni modalita. Regole: carte/battaglia_soccorso.gd, numeri: carte/soccorso.gd.
-## Modello, kit aperto e animazioni li fa Nicholas: per ora si inginocchia con la posa di tutti, e il punto si vede dal contorno a terra.
+## Il gesto e il kit a terra stanno nella pedina (apre_kit, operatori/kit_campo.gd). Il punto si vede dal contorno.
 
 const CURA := Color(0.42, 0.95, 0.62)
 const ATTESA_KIT := Color(0.95, 0.80, 0.40)
@@ -58,7 +58,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 		"inginocchia":
 			p.in_ginocchio = true
 			if not seen: p.rest(map.board); return
-			rig.look(p.position); p.soccorre(); _ag().suona("equipaggiamento", p.position, rig.goal); await _aspetta(1.0)
+			rig.look(p.position); p.apre_kit(map.board); _ag().suona("equipaggiamento", p.position, rig.goal); await _aspetta(KitCampo.PRONTO)
 			if g != game: return
 			p.rest(map.board); _pop(p.position, "KIT APERTO", CURA)
 			if mio: _avvisa("Punto di stabilizzazione aperto: " + ("è arrivato col fiatone, comincia a curare fra 2 turni" if e.ritardo > 0 else "chi gli sta attaccato riprende %d vita dal prossimo turno" % Soccorso.VITA))

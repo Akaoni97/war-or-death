@@ -11,7 +11,7 @@ func _run() -> void:
 	for role: Unit.Role in Unit.Role.values().filter(func(r: int) -> bool: return r != Unit.Role.DOG):   # il cane robot ha il suo scheletro: prova_operatori_scena.gd
 		var p := Pedina.new(); root.add_child(p); p.setup(Unit.new(0, 0, role, Vector2i(2, 2)), StandardMaterial3D.new(), Color.BLUE); ps.append(p)
 		# Medico tattico e Soccorritore aspettano il modello di Nicholas (AVVISI.md) e fino ad allora hanno quello del Medico: quando c'e, togliere l'eccezione
-		var m := p.fig.mesh; ok("modello ripetuto " + m.resource_path, not seen.has(m.resource_path) or role in [Unit.Role.FIELD_MEDIC, Unit.Role.RESCUER] and m == ps[Unit.Role.MEDIC].fig.mesh); seen[m.resource_path] = true
+		var m := p.fig.mesh; ok("modello ripetuto " + m.resource_path, not seen.has(m.resource_path)); seen[m.resource_path] = true
 		ok("versioni leggere " + m.resource_path, RenderingServer.mesh_get_surface(m.get_rid(), 0).get("lods", []).size() >= 3)
 		# a riposo lo scheletro non deve deformare niente: solo il braccio sinistro si aggiusta un po' sull'arma che tiene
 		var storto := 0.0

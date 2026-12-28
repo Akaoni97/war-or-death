@@ -3,6 +3,7 @@ os.makedirs("out",exist_ok=True)
 from sdf import *
 from ossa import *
 from ruoli import *
+import medici
 OD=(.20,.21,.15);TAN=(.40,.335,.23);BLK=(.095,.098,.105);GUN=(.185,.19,.205);RUB=(.09,.087,.083);SQ=(.6,.6,.6);CAMO=(.3,.31,.22)
 def ik(a,c,l1,l2,pole):
     a,c=np.asarray(a,F),np.asarray(c,F);d=c-a;D=float(np.linalg.norm(d));D2=min(D,(l1+l2)*.995);u=d/D
@@ -180,7 +181,7 @@ def man(pose='ready',gear='assalto'):
         ad(H(U(*[cyl(c+n*.024,c+n*.029,.0225,.002) for c,n in ob])),SQ,.15,.1,7,.0018,0,3.)
         ad(H(cut(U(*[cyl(c,c+n*.052,.030,.004) for c,n in fi]),*[tor(c+n*z,n,.0305,.0022) for c,n in fi for z in(.018,.028,.038)])),(.30,.28,.19),.6,.1,0,.0022,.9,5.);ad(H(U(*[cyl(c+n*.050,c+n*.0545,.019,.001) for c,n in fi])),BLK,.8,0,0,.0020,.35,3.)
     ad.osso=misto(CHS,HEAD,lambda p:liscio(p[:,1],nk[1]-.01,nk[1]+.08))
-    ad(disp(U(cone(nk+A(0,-.03,-.012),nk+A(0,.09,.012),.078,.060),tor(nk+A(0,.022,.0),(0,1,.15),.070,.022,(1,1,1)),tor(nk+A(0,.045,.006),(0,1,.1),.054,.016),k=.012),lambda p:.0035*np.sin(p[...,1]*150+noise(p,22.)*3.5),.006),{'esploratore':(.46,.40,.28),'cecchino':(.25,.27,.18),'genio':(.33,.27,.17),'cinofilo':(.46,.33,.13),'granatiere':(.17,.165,.14),'ombra':(.115,.125,.150),'comandante':(.42,.36,.24),'guastatore':(.50,.34,.10)}.get(gear,(.20,.205,.21)),.95,0,2,.0028,.1,2.4)
+    ad(disp(U(cone(nk+A(0,-.03,-.012),nk+A(0,.09,.012),.078,.060),tor(nk+A(0,.022,.0),(0,1,.15),.070,.022,(1,1,1)),tor(nk+A(0,.045,.006),(0,1,.1),.054,.016),k=.012),lambda p:.0035*np.sin(p[...,1]*150+noise(p,22.)*3.5),.006),{'esploratore':(.46,.40,.28),'cecchino':(.25,.27,.18),'genio':(.33,.27,.17),'cinofilo':(.46,.33,.13),'granatiere':(.17,.165,.14),'ombra':(.115,.125,.150),'comandante':(.42,.36,.24),'guastatore':(.50,.34,.10),**medici.SCIARPA}.get(gear,(.20,.205,.21)),.95,0,2,.0028,.1,2.4)
     ad.osso=HEAD
     if gear=='pesante': altyn(ad,H);striscia_altyn(ad,H)
     elif gear=='cecchino': cappuccio(ad,H)
@@ -190,6 +191,8 @@ def man(pose='ready',gear='assalto'):
     elif gear=='ombra': cappuccio_ombra(ad,H,face)
     elif gear=='comandante': basco(ad,H,face,PELO)
     elif gear=='guastatore': elmetto_cantiere(ad,H,face)
+    elif gear=='soccorritore': medici.zuccotto(ad,H,face,PELO)
+    elif gear=='medico_tattico': medici.elmetto_campo(ad,H,face)
     # elmetto taglio alto
     if elm:
         he=ell((0,.048,-.012),(.112,.118,.133));hi_=ell((0,.043,-.012),(.1035,.110,.1245))
@@ -282,6 +285,7 @@ def man(pose='ready',gear='assalto'):
     elif gear=='ombra': lame_ombra(ad,B,T);mantellina(ad,chs);cosciali_ombra(ad,hipL,kL)
     elif gear=='comandante': zaino_comandante(ad,B,T);petto_comandante(ad,T,shL,eL,shR,eR)
     elif gear=='guastatore': zaino_guastatore(ad,B,T);petto_guastatore(ad,T)
+    elif gear in medici.LISTA: medici.addosso(gear,ad,s,H,B,T,face,PELO,pel,chs,shL,eL,shR,eR,hipL)
     elif gear=='pesante':
         corazza(ad,B,T,chs,shL,eL,shR,eR,hipL,kL,hipR,kR,pel);TT=rot(6 if aim else 0)
         a0,a1=TT@A(-.13,.02,-.21)+chs,W((-.040,.0,.345));ad.osso=misto(CHS,CARICA,lambda p:liscio(ln(p-a0)/(ln(p-a0)+ln(p-a1)),.1,.9))
@@ -305,6 +309,7 @@ def man(pose='ready',gear='assalto'):
     sua=lambda w:G.T@(w-st);altri={}   # i punti dell'arma, nello stesso ordine di armi.py
     if gear in DI_SERIE: altri[MIA]=(G,st,np.array([sua(wL),sua(wR),*PUNTI[gear],sua(lc),sua(gc),*G.T,st],F))
     if gear=='granatiere': altri['lancia_dorso']=(np.eye(3,dtype=F),A(0,0,0),np.array(ossa,F))
+    if gear=='medico_tattico': altri['kit_dorso']=(np.eye(3,dtype=F),A(0,0,0),np.array(ossa,F))
     if gear=='pesante': altri['nastro']=(np.eye(3,dtype=F),A(0,0,0),np.array(ossa,F))
     return s,np.array(ossa,F),altri
 if __name__=='__main__':

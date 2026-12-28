@@ -51,7 +51,7 @@ def carabina(base):
     "piu corta, senza silenziatore ne ingranditore: rompifiamma a feritoie"
     s=[x for i,x in enumerate(base) if i not in (10,16,17)]
     s.append(Sh(cut(cyl((0,.010,.690),(0,.010,.752),.0155,.003),cyl((0,.010,.74),(0,.010,.77),.007),*[box((sx*.0155,.010,.722),(.006,.0035,.016),.002) for sx in(1,-1)],box((0,.0255,.722),(.0035,.006,.016),.002)),BLK,.5,.4,0,.0017,.9,1.6));return s
-ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'ombra':carabina,'comandante':carabina,'guastatore':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
+ARMI={'assalto':lambda b:b,'medico':carabina,'genio':carabina,'esploratore':carabina,'cinofilo':carabina,'granatiere':carabina,'ombra':carabina,'comandante':carabina,'guastatore':carabina,'soccorritore':carabina,'medico_tattico':carabina,'pesante':mitragliatrice,'cecchino':fucile_lungo}
 # le tre armi che nascono addosso al soldato, e i loro punti: bocca, espulsione, caricatore, manetta (x negativa = la tira la destra), quanto arretra l'otturatore, attacco della cinghia
 DI_SERIE={'assalto':'mastino','pesante':'orso','cecchino':'airone'}
 PUNTI={'assalto':[(0,.010,.815),(-.018,.014,.31),(0,-.115,.355),(.018,.000,.300),(0,0,-.055),(.018,0,.20)],

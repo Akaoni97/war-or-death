@@ -4,7 +4,7 @@ extends Node3D
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
 const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore",
-	Unit.Role.FIELD_MEDIC: "medico", Unit.Role.RESCUER: "medico"}   # Medico tattico e Soccorritore aspettano il loro modello (Nicholas): per ora e quello del Medico
+	Unit.Role.FIELD_MEDIC: "medico_tattico", Unit.Role.RESCUER: "soccorritore"}
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
 const SIZE := {Unit.Role.HEAVY: 1.08}
 const T_CASELLA := 0.24
@@ -12,6 +12,8 @@ const COMANDO := [Vector3(0.24, 1.52, 0.16), Vector3(0.20, 1.44, 0.56)]   # dove
 var _sotto: Material = null    # il materiale vero, mentre e sparita
 ## Il lanciagranate del Granatiere: non e nel roster. Sta sul dorso (modello lancia_dorso) e lo tira fuori per sparare.
 const LANCIA := {nome = "LANCIAGRANATE", classe = Armeria.Classe.POMPA, raffica = [1, 0.12], grosso = 1.9, ferita = "pesante", gesto = "cecchino", suono = "lancia"}
+## Quello che si stacca dalla schiena: il lanciagranate, e la cassetta del Medico tattico.
+const DORSO := {Unit.Role.GRENADIER: "lancia_dorso", Unit.Role.FIELD_MEDIC: "kit_dorso"}
 ## Quando partono i colpi dopo pose("aim"): gli stessi tempi di partita.gd, cosi il rinculo cade sul lampo.
 const MIRA := 0.35
 const SPECIALE := {raffica = [1, 0.12], grosso = 2.4}   # l'arma speciale delle casse: un colpo solo, enorme
@@ -21,7 +23,8 @@ var grosso := 1.0                # vampa e rinculo
 var voce: Dictionary             # la sua arma nel roster (carte/armeria.gd)
 var speciale := false            # questo colpo e dell'arma speciale
 var arma := ArmaInMano.new()
-var _dorso: MeshInstance3D   # il lanciagranate sulla schiena
+var _dorso: MeshInstance3D   # quello che si stacca dalla schiena (DORSO)
+var kit: KitCampo            # il kit a terra: solo il Medico tattico
 var _solita := ""               # l'arma da riprendere dopo
 var addosso: ArmaAddosso         # la seconda arma, se ne ha due
 var unit_id: int
@@ -83,7 +86,7 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
-	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome()); if ruolo == Unit.Role.GRENADIER: _appendi(mat)
+	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome()); if DORSO.has(ruolo): _appendi(mat)
 	var b := _base; var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.39; c.height = 0.05; c.radial_segments = 32; b.mesh = c; b.position.y = 0.025
 	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.33, 0.335, 0.35); bm.roughness = 0.9; bm.metallic_specular = 0.2; b.material_override = bm; add_child(b)
 	var t := TorusMesh.new(); t.inner_radius = 0.365; t.outer_radius = 0.41; t.rings = 32; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.6; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 1.6); add_child(ring)
@@ -105,7 +108,7 @@ func pose(p: String) -> void:
 	if da_terra:   # prima in ginocchio, poi su
 		_ora = _pose.kneel; _vai(_pose.kneel, 0.5); var fine: Scheletro.Posa = _pose[posa]
 		_gesto = create_tween(); _gesto.tween_interval(0.52); _gesto.tween_callback(func() -> void: _alza = false; _vai(fine, 0.25)); return
-	_vai(_pose[posa], {ready = 0.22, aim = 0.2, kneel = 0.28}[posa])
+	_vai(_pose[posa], {ready = 0.22, aim = 0.2, kneel = 0.28, kit = 0.28}[posa])
 
 func _ferma_gesto() -> void:
 	if _gesto != null: _gesto.kill(); _gesto = null
@@ -146,8 +149,9 @@ func scambia(quale: String, via: String) -> void:
 	_gesto.parallel().tween_callback(func() -> void: prendi(quale); porta(via)).set_delay(CAMBIO)
 
 func _appendi(mat: Material) -> void:
-	_dorso = MeshInstance3D.new(); _dorso.mesh = load("res://operatori/modelli/lancia_dorso_m.res"); fig.add_child(_dorso)
+	_dorso = MeshInstance3D.new(); _dorso.mesh = load("res://operatori/modelli/%s_m.res" % DORSO[ruolo]); fig.add_child(_dorso)
 	_dorso.skin = ossa.create_skin_from_rest_transforms(); _dorso.skeleton = _dorso.get_path_to(ossa); _dorso.material_override = mat; _dorso.extra_cull_margin = 1.2
+	if ruolo == Unit.Role.FIELD_MEDIC: kit = KitCampo.new(mat); add_child(kit); _pose.kit = ossa.sul_kit(0.0)
 
 ## L'Ombra sparita: del soldato resta il contorno (ombra.gdshader). Il suo materiale torna com'era.
 func velo(si: bool, squadra: Color) -> void:
@@ -163,7 +167,7 @@ func comanda() -> void: _fai([[ossa.cambio(_pose[_riposo], COMANDO[0]), 0.22, 0.
 
 ## Il lanciagranate passa dal dorso alle mani, e poi torna l'arma di prima.
 func lanciagranate(si: bool) -> void:
-	if _dorso == null or si != _dorso.visible: return
+	if ruolo != Unit.Role.GRENADIER or _dorso == null or si != _dorso.visible: return
 	_dorso.visible = not si
 	if not si: prendi(_solita); return
 	_solita = arma.nome; voce = LANCIA; arma.impugna("lancia", ossa); impugna(false); ossa.applica(_ora)
@@ -224,7 +228,9 @@ func fruga() -> void: _fai([[ossa.chino(0.2, 0), 0.24, 0.0], [ossa.chino(0.5, -1
 func metti(p: Scheletro.Posa) -> void:
 	if not _vivo() or posa == "morto": return
 	_ferma_gesto(); posa = "gesto"; _corre = false; _mira_da = -1.0; _ora = p; _da = p; _a = p; _t = 1.0; ossa.applica(p)
-func soccorre() -> void: _fai([[ossa.chino(0.9, 0), 0.24, 0.05], [ossa.chino(1.0, 0.7), 0.15, 0.0], [ossa.chino(0.9, -0.5), 0.15, 0.0], [ossa.chino(1.0, 0.5), 0.15, 0.1]])
+func soccorre() -> void:
+	if kit != null and kit.aperto(): _fai([[ossa.sul_kit(1.0), 0.18, 0.05], [ossa.sul_kit(-1.0), 0.20, 0.05], [ossa.sul_kit(0.6), 0.16, 0.08]]); return
+	_fai([[ossa.chino(0.9, 0), 0.24, 0.05], [ossa.chino(1.0, 0.7), 0.15, 0.0], [ossa.chino(0.9, -0.5), 0.15, 0.0], [ossa.chino(1.0, 0.5), 0.15, 0.1]])
 func esulta() -> void:
 	var p: Array = []; var ritardo := 0.05 * (unit_id * 3 % 5)
 	for k in 3: p.append_array([[Scheletro.esulta(0), 0.16 + (ritardo if k == 0 else 0.0), 0.0], [Scheletro.esulta(1), 0.15, 0.17]])
@@ -246,7 +252,34 @@ var in_ginocchio := false      # tiene aperto il punto di stabilizzazione (parti
 ## A riposo: in ginocchio se accanto c'e un riparo, altrimenti in piedi.
 func rest(board: Board) -> void:
 	_riposo = "kneel" if in_ginocchio or Board.DIRS.any(func(d: Vector2i) -> bool: return board.is_crate(cell + d) and board.in_bounds(cell + d)) else "ready"
+	if kit != null: _posto_del_kit(board)
 	pose(_riposo)
+
+## Il kit aperto si mette dove c'e posto davanti: meglio verso un compagno o il vuoto che contro un muro.
+func _posto_del_kit(board: Board) -> void:
+	if not in_ginocchio: _chiude(); return
+	_riposo = "kit"
+	if kit.aperto(): face(kit.verso); return
+	_pose.kit = ossa.sul_kit(0.0); _verso_libero(board); kit.apri(verso, true); _dorso.visible = false
+
+func _verso_libero(board: Board) -> void:
+	var bene := Board.DIRS.filter(func(d: Vector2i) -> bool: return board.in_bounds(cell + d) and board.is_walkable(cell + d) and not (board is TavolaCarte and (board as TavolaCarte).has_wall(cell, cell + d)))
+	if verso not in bene and not bene.is_empty(): face(bene[0])
+
+## Prende la cassetta dalla schiena, la posa e la apre. Dura KitCampo.PRONTO.
+func apre_kit(board: Board) -> void:
+	if kit == null or not _vivo(): return
+	_pose.kit = ossa.sul_kit(0.0); _verso_libero(board); _fai([[ossa.chinato(0.56, 8.0, Vector3(0.17, 1.02, -0.02), Vector3(-0.17, 1.02, -0.02)), 0.26, 0.04], [ossa.chinato(0.56, 14.0, Vector3(0.12, 0.62, 0.40), Vector3(-0.16, 0.62, 0.40)), 0.10, 0.0],
+		[ossa.sul_kit(0.0), 0.20, 0.08], [ossa.sul_kit(1.0), 0.18, 0.05], [ossa.sul_kit(-0.8), 0.18, 0.04]])
+	if _gesto == null: return
+	kit.apri(verso, false); _riposo = "kit"; _dorso.visible = true
+	kit.create_tween().tween_callback(func() -> void: if kit.is_inside_tree() and in_ginocchio: _dorso.visible = false).set_delay(KitCampo.IN_MANO)
+
+func _chiude() -> void:
+	if kit == null: return
+	if kit.aperto() and _vivo() and posa != "morto": kit.create_tween().tween_callback(func() -> void: _dorso.visible = not in_ginocchio).set_delay(0.30)
+	else: _dorso.visible = true
+	kit.chiudi(not _vivo() or posa == "morto")
 
 func step(to: Vector2i, animate: bool) -> void:
 	if to != cell: face(to - cell)
@@ -305,7 +338,7 @@ func die(resta := 0.95, arma := "sfinito", dir := Vector3.ZERO, ostacoli: Array[
 	if affonda: visible = false
 
 func _muore(arma: String, dir: Vector3, ostacoli: Array[AABB]) -> void:
-	_ferma_gesto(); ring.visible = false; posa = "morto"; _corre = false; _corsa = 0.0; _mira_da = -1.0; _rinculo = 0.0
+	_ferma_gesto(); ring.visible = false; posa = "morto"; _chiude(); _corre = false; _corsa = 0.0; _mira_da = -1.0; _rinculo = 0.0
 	if corpo == null or corpo.morto: _nasce(ostacoli)
 	corpo.muori(_o_indietro(dir), arma); set_process(true)
 
@@ -357,7 +390,7 @@ func _passo(dt: float) -> void:
 
 ## Chi muove la scena la chiama ogni tanto (partita.gd): da sola la pedina ferma non costa niente.
 func respira(dt: float) -> void:
-	if is_processing() or posa not in ["ready", "kneel"] or not _vivo(): return
+	if is_processing() or posa not in ["ready", "kneel", "kit"] or not _vivo(): return
 	_ore += dt; _vita = minf(1.0, _vita + dt / 0.6); ossa.applica(_vivi(_ora))
 
 ## Numero a caso ma sempre uguale per lo stesso istante e la stessa pedina.
@@ -367,9 +400,12 @@ func _caso(k: int) -> float: return float(hash(k * 31 + unit_id * 1009) % 1000) 
 func _sguardo(k: int) -> float: return 0.0 if _caso(k) < 0.25 else lerpf(-60, 60, _caso(k + 5000))
 
 func _vivi(b: Scheletro.Posa) -> Scheletro.Posa:
-	var p := Scheletro.Posa.mix(b, b, 0.0); var v := smoothstep(0, 1, _vita); var f := 1.0 if posa != "kneel" else 0.45
+	var p := Scheletro.Posa.mix(b, b, 0.0); var v := smoothstep(0, 1, _vita); var f := 1.0 if posa == "ready" else 0.45 if posa == "kneel" else 0.12
 	var fiato := sin(_ore * TAU / 3.4); var peso := sin(_ore * TAU / 9.7 + unit_id) * f
 	var u := _ore / 2.9; var k := floori(u); var occhi := lerpf(_sguardo(k - 1), _sguardo(k), smoothstep(0, 1, minf(1, (u - k) * 4.5)))
 	p.pel += Vector3(0.04 * peso, 0.007 * fiato - 0.012 * absf(peso), 0) * v; p.pel_q = p.pel_q * Scheletro.giro(0, 0, -2.2 * peso * v)
 	p.chs_q = p.chs_q * Scheletro.giro(-2.3 * fiato * v, 0.22 * occhi * f * v, 2.0 * peso * v); p.head_q = p.head_q * Scheletro.giro(1.2 * fiato * v, 0.8 * occhi * v)
-	p.arma.y += 0.008 * fiato * v; return p
+	p.arma.y += 0.008 * fiato * v
+	if posa == "kit":   # non sta mai fermo: le mani cercano, prendono, sistemano
+		var a := sin(_ore * 1.9); var b2 := sin(_ore * 1.27 + 1.1); p.mano += Vector3(0.045 * a, 0.035 * maxf(0.0, b2), 0.02 * b2) * v; p.destra += Vector3(0.03 * b2, 0.04 * maxf(0.0, -a), 0.03 * a) * v
+	return p

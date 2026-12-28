@@ -309,6 +309,11 @@ func lavoro(alto: float, avanti: float, piega: float, storto: float, sin: Vector
 func chinato(alto: float, piega: float, sin: Vector3, des: Vector3) -> Posa:
 	var p := ginocchio(); p.pel = Vector3(0, alto, 0.0); p.pel_q = Quaternion.IDENTITY; p.chs_q = giro(piega, 0); p.head_q = giro(piega + 12); return _a_due_mani(p, sin, des)
 
+## Il Medico tattico sul kit aperto (kit_campo.gd): in ginocchio, busto avanti, tutte e due le mani dentro la cassetta. k da -1 a 1: cosa sta facendo.
+func sul_kit(k: float) -> Posa:
+	return chinato(0.46, 60.0 + 3.0 * absf(k), Vector3(-0.02 + 0.07 * k, 0.12 + 0.10 * maxf(0.0, k), 0.53), Vector3(-0.23 + 0.05 * k, 0.11 + 0.11 * maxf(0.0, -k), 0.52))
+
+
 ## Il centro dei pugni adesso, nel mondo: sinistro, destro.
 func palmi() -> Array[Vector3]: return [global_transform * (get_bone_pose(MANO_S) * (sua * _pugno[0])), global_transform * (get_bone_pose(MANO_D) * (sua * _pugno[1]))]
 
