@@ -32,11 +32,11 @@ var _vivo: Node3D
 
 func _ready() -> void:
 	for m in get_parent().get_children():
-		if m is Mappa and m.nome in ["Magazzino", "Uffici", "Banca"] and m.fog_tex != null:
+		if m is Mappa and m.nome in ["Magazzino", "Uffici", "Banca", "Casa", "Strada"] and m.fog_tex != null:
 			var v := preload("res://effetti/ambiente_vivo.gd").new()
 			m.add_child(v)
 			v.prepara(m, func() -> bool: return Ambiente.attiva)
-			pressione.connect(v.onda)
+			if not m is MappaCampagna: pressione.connect(v.onda)
 			_vivo = v
 			break
 
