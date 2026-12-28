@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.162 - 28/12/2026 - L'intro all'avvio
+- **Appena si apre il gioco c'è una breve intro**: il segnale radio, un battito, il titolo WAR OR DEATH, e poi si entra nel menu.
+- Dura sei secondi. **Un tasto o un clic la salta subito.** Si vede solo all'avvio, non quando si torna al menu.
+
 ## v0.161 - 28/12/2026 - Due medici nuovi, coi loro soldati
 - **Soccorritore**: zuccotto di lana, barba corta e borsa bianca a tracolla.
 - **Medico tattico**: elmetto verde con la luce, mascherina e barella sulle spalle.

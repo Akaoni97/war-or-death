@@ -73,4 +73,8 @@ const EN := {
 	"%d cosa  ·  %d sacchi di soldi": "%d item  ·  %d sacks of money",
 	"%d cose  ·  %d sacco di soldi": "%d items  ·  %d sack of money",
 	"%d cose  ·  %d sacchi di soldi": "%d items  ·  %d sacks of money",
+	# intro di avvio (v0.162)
+	"FREQUENZA %d MHz  ·  SEGNALE ATTIVO": "FREQUENCY %d MHz  ·  SIGNAL ACTIVE",
+	"UN GIOCO DI NICHOLAS & LUCA": "A GAME BY NICHOLAS & LUCA",
+	"Premi un tasto per saltare": "Press any key to skip",
 }

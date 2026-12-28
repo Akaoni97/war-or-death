@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 08:20 - Intro di avvio (v0.162)
+- **Chi**: Nicholas + Warro (l'intro), unita da Claude con l'ok di Nicholas del 28/12
+- **Cosa e cambiato**: all'apertura del gioco, circa 6 secondi di segnale radio, battito, titolo e firma, poi si sfuma nel menu. Un tasto o un clic la salta. Una volta sola per avvio. Al primo avvio aspetta che si scelga la lingua.
+- **File/aree**: `interfaccia/intro_avvio.gd` (nuovo), `interfaccia/menu.gd`, `interfaccia/lingua_en_altre.gd`, `tests/prova_intro.gd` (nuovo)
+- **Test**: suite completa e prove online OK; guardata in video, sfumatura nel menu compresa
+- **Da provare**: il suono di avvio a orecchio (NOT VERIFIED), e se sei secondi sono giusti
+- **Note/rischi**: rispetto al branch di Warro il battito non passa piu sopra il titolo, tolto il riquadro dietro le lettere, testi anche in inglese. Per saltarla dalle prove: `--salta-intro`
+
 ### 2026-12-28 07:34 - I soldati del Soccorritore e del Medico tattico (v0.161)
 - **Chi**: Claude per Nicholas, richiesta di Luca del 27/12.
 - **Cosa e cambiato**: i due medici nuovi hanno modello, ritratti e sagoma propri, non piu quelli del Medico. Il Medico tattico prende la cassetta dalla schiena, la posa davanti a se, la apre e ci lavora in ginocchio con tutte e due le mani; quando si alza la richiude e se la rimette. Prima si gira dove c'e posto, non contro un muro. Regole e numeri invariati.

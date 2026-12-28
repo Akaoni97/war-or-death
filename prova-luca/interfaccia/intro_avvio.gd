@@ -52,8 +52,12 @@ func salta() -> void:
 	if ag != null and ag.has_method("ui_click"): ag.ui_click()
 
 
+## Al primo avvio c'e davanti la scelta della lingua: l'intro parte dopo.
+func _aspetta_lingua() -> bool: return not Lingua.scelta_fatta
+
+
 func _input(ev: InputEvent) -> void:
-	if _chiusa or _saltata: return
+	if _chiusa or _saltata or _aspetta_lingua(): return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		salta(); get_viewport().set_input_as_handled()
 	elif ev is InputEventMouseButton and ev.pressed:
@@ -63,7 +67,7 @@ func _input(ev: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	_avanza(dt)
+	if not _aspetta_lingua(): _avanza(dt)
 
 
 func _avanza(dt: float) -> void:
@@ -150,7 +154,7 @@ func _draw() -> void:
 	draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m, s.y - m - L), col_ang, w_ang)
 
 	# Fase 1: segnale radio + tracciato ECG (0.0 -> 2.1 s, poi si attenua dietro il titolo)
-	var ecg_a := clampf(_t / 0.35, 0.0, 1.0) * (1.0 - clampf((_t - 1.65) / 0.75, 0.0, 0.72)) * a
+	var ecg_a := clampf(_t / 0.35, 0.0, 1.0) * (1.0 - clampf((_t - 1.25) / 0.45, 0.0, 1.0)) * a
 	if ecg_a > 0.01:
 		var ecg_w := s.x * 0.52
 		var x0 := cx - ecg_w * 0.5
@@ -186,8 +190,6 @@ func _draw() -> void:
 		var ta := clampf((_t - 1.40) / 0.55, 0.0, 1.0) * a
 		var scorr := (1.0 - clampf((_t - 1.40) / 0.65, 0.0, 1.0)) * 18.0 * k
 		var corpo_titolo := int(maxf(38.0, 108.0 * k))
-		# Alone ambra morbido dietro al titolo
-		draw_rect(Rect2(Vector2(cx - 380.0 * k, cy - 72.0 * k), Vector2(760.0 * k, 118.0 * k)), Color(Stile.AMBRA.r, Stile.AMBRA.g, Stile.AMBRA.b, 0.06 * ta))
 		Stile.centro(self, Stile.TITOLI, "WAR OR DEATH", Vector2(cx, cy + 16.0 * k + scorr), corpo_titolo, Color(Stile.CHIARO.r, Stile.CHIARO.g, Stile.CHIARO.b, ta), int(maxf(4.0, 8.0 * k)))
 
 		# Linea divisoria ambra che si apre dal centro
@@ -206,4 +208,4 @@ func _draw() -> void:
 		var testo_salto := "Premi un tasto per saltare"
 		var c_hint := int(maxf(13.0, 17.0 * k))
 		var tw := Stile.largo(Stile.PIANO, testo_salto, c_hint)
-		Stile.scrivi(self, Stile.PIANO, testo_salto, Vector2(s.x - m - tw, s.y - m - 14.0 * k), c_hint, Color(Stile.KAKI.r, Stile.KAKI.g, Stile.KAKI.b, hint_a), 2)
+		Stile.scrivi(self, Stile.PIANO, testo_salto, Vector2(s.x - m - tw - 26.0 * k, s.y - m - 24.0 * k), c_hint, Color(Stile.KAKI.r, Stile.KAKI.g, Stile.KAKI.b, hint_a), 2)
