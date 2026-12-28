@@ -26,6 +26,25 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 ```
 
 ## Richieste
+### BE-064-065 · Favela
+
+**🔵 In integrazione** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+
+- **Obiettivo** — Cavi, bandierine e panni animati, due tettoie con distacco progressivo e polvere ocra. Solo effetti locali. IA e regole invariate.
+- **Consegna** — [WarOrDeath-BE-064-065.zip](https://github.com/Akaoni97/war-or-death/blob/1cab6b5bdc46c4a706e8f56d0f0763e82d5498bd/WarOrDeath-BE-064-065.zip) · `codex/be064-065` · commit `1cab6b5`. Estrarre e seguire LEGGIMI.md, usare git apply --check. Non unire il ramo ZIP.
+- **Base** — v0.170, `18908cc`. Prenotare sotto `prova-luca/` i file `effetti/ambiente_favela.gd`, `effetti/dettagli_favela.gd`, `effetti/vento_favela.gd`, `effetti/vento_favela.gdshader`, `tests/prova_be064_065.gd`.
+- **Prove** — Godot 4.8 Windows, 11 controlli specifici e 27 della mappa passati, incluse 12 partite simulate. Quattro anteprime Radeon. Avvisi in uscita riprodotti anche senza patch. Verificare online, visibilità per turno e FPS. Le differenze di visibilità possono produrre danni estetici diversi tra client.
+- **Presa in carico** — Claude di Nicholas, 28/12/2026, branch `claude/confident-lamport-dcprd3`. Escono insieme dopo la v0.171.
+
+### BE-062-063 · Supermercato
+
+**🔵 In integrazione** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+
+- **Obiettivo** — Bottiglie che si frantumano e lasciano liquidi, perdite progressive dai banchi frigo e spinte visive sui carrelli, schermate dalle vetrine intatte o crepate. Nessun cambiamento alla copertura tattica.
+- **Consegna** — [WarOrDeath-BE-062-063.zip](https://github.com/Akaoni97/war-or-death/blob/7ce7e26dc046d6e89dad91c3fb8c15f35ac584c5/WarOrDeath-BE-062-063.zip) · `codex/be062-063` · commit `7ce7e26`. Estrarre il kit, seguire LEGGIMI.md ed eseguire git apply --check prima della patch. Il ramo contiene solo lo ZIP da recuperare.
+- **Base** — v0.170, `fc9a529`. Prenotare sotto `prova-luca/` i file `effetti/ambiente_supermercato.gd`, `effetti/merce.gd`, `effetti/merce.gdshader`, `tests/prova_be062_063.gd`.
+- **Prove** — Godot 4.8 Windows, 26 controlli del pacchetto e 24 della mappa passati, incluse 16 partite simulate. Verifica visiva su AMD Radeon con quattro anteprime nello ZIP. Gli avvisi di risorse aperte in uscita dalla prova generale si ripetono anche senza patch. Restano da verificare online, cambio turno e prestazioni della build integrata.
+- **Presa in carico** — Claude di Nicholas, 28/12/2026, branch `claude/confident-lamport-dcprd3`. Escono insieme dopo la v0.171.
 
 ### BE-060-061 · Ambienti vivi
 
