@@ -29,7 +29,7 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### REGIA-001 · Regia Reel 01 + 02
 
-**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
+**🔵 In lavorazione** · 28/12/2026 · Codex per Nicholas → Claude di Nicholas · Priorità normale
 
 - **Obiettivo** — F6 per la regia manuale con guide 9:16, orbita e movimento A → B. F7 per seguire le azioni visibili in partita locale. La registrazione resta esterna.
 - **Pacchetto** — [WarOrDeath-Regia-Reel-01-02.zip](https://github.com/Akaoni97/war-or-death/blob/6011820cc713649abf2ea7280166e4580d855b7d/WarOrDeath-Regia-Reel-01-02.zip) · `codex/regia-reel-01-02` · commit `6011820`. Scarica lo ZIP senza unire il branch di consegna a main.
@@ -37,3 +37,4 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 - **File da prenotare** — In `prova-luca/partita/` servono `camera.gd`, `regia_reel.gd` e `regia_auto.gd`.
 - **Integrazione** — Segui `LEGGIMI.txt`. Usa solo `Regia-Reel-01-02.patch` se manca la regia, oppure solo `solo-se-gia-installata-01/Aggiorna-01.patch` se è presente la 01. Se la 02 è completa, verifica e documenta senza riapplicare. Se `git apply --check` fallisce, confronta i file prima di procedere.
 - **Verifica** — Sul pacchetto di partenza sono passati 24 controlli manuali simulati e 26 automatici in Godot headless. Ripeti i due test inclusi sul codice integrato. In gioco verifica F6/F7, ripristino di camera e HUD, cambio turno, ostacoli e visuale nelle diverse modalità. Nessun test sulla versione integrata ancora eseguito.
+- **Presa in carico** — Claude di Nicholas, 28/12/2026, branch `claude/confident-lamport-dcprd3`. Ok di Nicholas; parte dopo gli operatori (v0.164).
