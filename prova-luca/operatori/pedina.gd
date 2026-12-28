@@ -3,6 +3,7 @@ extends Node3D
 ## Un operatore sul tavolo. Ogni ruolo ha il suo modello (strumenti/ruoli.py), mosso da uno scheletro (scheletro.gd).
 ## Chi lo usa chiama pose(), face(), step(), rest(), die(): qui si passa da una posa all'altra senza scatti.
 const SCALE := 0.70
+const STOFFA := preload("res://operatori/soldato.gdshader")   # la mappa ha il suo, mappe/uber.gdshader
 const FILES := {Unit.Role.ASSAULT: "assalto", Unit.Role.MEDIC: "medico", Unit.Role.HEAVY: "pesante", Unit.Role.SNIPER: "cecchino", Unit.Role.ENGINEER: "genio", Unit.Role.SCOUT: "esploratore", Unit.Role.HANDLER: "cinofilo", Unit.Role.GRENADIER: "granatiere", Unit.Role.DOG: "cane_robot", Unit.Role.SHADOW: "ombra", Unit.Role.COMMANDER: "comandante", Unit.Role.BREACHER: "guastatore",
 	Unit.Role.FIELD_MEDIC: "medico_tattico", Unit.Role.RESCUER: "soccorritore"}
 ## Il Pesante e un po' piu grosso: si riconosce anche da lontano.
@@ -83,7 +84,7 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	_size = SCALE * SIZE.get(u.role, 1.0)
 	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
-	if mat is ShaderMaterial: mat.set_shader_parameter("ossa", 1.0)
+	if mat is ShaderMaterial: mat.shader = STOFFA; mat.set_shader_parameter("ossa", 1.0)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
 	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome()); if DORSO.has(ruolo): _appendi(mat)
