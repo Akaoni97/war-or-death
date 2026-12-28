@@ -23,13 +23,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.180)
+### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.181)
 - **Chi**: richiesta e regole di Luca, Claude per Luca. Prende il posto della campagna Casa, Strada, Supermercato (v0.175).
 - **Cosa e cambiato**: la modalita zombie da soli e in due sullo stesso PC e fatta di pacchetti di tre mappe col mercato in mezzo. Il primo e LA VIA DI CASA: Supermercato, Presidio, Casa di campagna (la mappa Casa, col nome nuovo), quindici ondate e il Colosso. Prima di ogni mappa una pagina di storia. I soldi sono a testa: 3 a morto e 9 a boss a chi da l'ultimo colpo, 3 a ondata a tutti quelli in piedi. Al mercato tre carte forti in tutto, una a testa, solo per chi ha ucciso almeno quanto il terzo; giubbotto, vita, passo e medicine per tutti. Nuovi in vendita: silenziatore e giubbotto. Tolto il rincaro sul secondo acquisto.
 - **File/aree**: `carte/{campagna,battaglia_campagna}.gd`, `partita/partita_campagna.gd`, `interfaccia/{mercato,selezione_notte,menu,storia_pacchetto,lingua,lingua_en_pacchetti}.gd`, `mappe/campi_zombie.gd`. Un pacchetto nuovo e una voce in `Campagna.BLOCCHI`. La Strada resta nel codice, pronta per un altro pacchetto.
 - **Test**: suite completa, prove della campagna, del menu e del Presidio aggiornate. `strumenti/viaggi_finti.gd` gioca pacchetti interi, computer contro computer: 15 su 15 finiti.
 - **Da provare**: la difficolta. Il computer finisce il pacchetto anche senza comprare niente (5 su 5).
 - **Note/rischi**: online restano le notti singole su Supermercato e Presidio. Un viaggio salvato prima di questa versione non si riprende: aveva altre mappe.
+
+### 2026-12-28 22:09 - Un solo medico per squadra (v0.180)
+- **Chi**: idea di Luca, Claude per Luca.
+- **Cosa e cambiato**: Soccorritore, Medico tattico e Medico sono i tre livelli dello stesso ramo, e in squadra ne entra uno solo, anche in quella del computer. Cliccare un altro medico lo scambia con quello che c'e. Una squadra salvata con piu medici tiene il primo, gli altri posti li riempie la squadra di serie. Cure confermate da Luca: aura +1, dardi +2, a mano +2 una volta per turno.
+- **File/aree**: `operatori/libreria.gd` (`RAMI`: per estendere il blocco a un altro ramo si aggiunge una riga), `interfaccia/{selezione_squadra,lingua_en}.gd`, `prova_squadra`.
+- **Test**: suite completa sul lavoro (189 prove), prove collegate dopo l'unione con la v0.179, schermate in italiano e in inglese guardate. Partita online vera: NOT VERIFIED.
+- **Note**: `VERSIONI.md`, `VERSIONE` e `MODIFICHE.md` erano prenotati per l'intro militare. Usati con l'ok di Luca, aggiungendo solo questa voce e il numero. La prenotazione dell'intro resta: prende il primo numero libero.
 
 ### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
 - **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.

@@ -2,6 +2,7 @@ class_name LinguaENPacchetti
 ## Il seguito di lingua_en.gd per i pacchetti zombie: storia, mercato, menu (Lingua li mette insieme). Stesse regole: a sinistra il testo italiano esatto, a destra l'inglese.
 
 const EN := {
+	"SCEGLI IL PACCHETTO": "CHOOSE THE PACK",
 	"LA VIA DI CASA": "THE WAY HOME",
 	"La Via Di Casa": "The Way Home",
 	"la via di casa": "the way home",

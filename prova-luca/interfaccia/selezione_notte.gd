@@ -7,6 +7,7 @@ func _elenco() -> Array: return CampiZombie.elenco()
 func apri(modo: String) -> void:
 	super(modo); for i in _elenco().size(): carte[i].visible = online == CampiZombie.esiste(_elenco()[i].id)
 	btn_casuale.visible = online or Campagna.BLOCCHI.size() > 1
+	for l: Label in find_children("*", "Label", true, false): if l.text in ["SCEGLI LA MAPPA", "SCEGLI IL PACCHETTO"]: l.text = "SCEGLI LA MAPPA" if online else "SCEGLI IL PACCHETTO"
 func _salvata() -> String: return CampiZombie.scelto() if online else CampiZombie.pacchetto()
 func _salva(id: String) -> void: CampiZombie.imposta(id)
 func _crea(id: String) -> Mappa: return CampiZombie.nuova(id)

@@ -82,7 +82,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 ### Mappe e campagne
 - **Effetti di Codex su Casa e Strada (scheda CAMPAGNA-001 in RICHIESTE)** — 🟢 **ESEGUITO** · Codex ha consegnato su `codex/campagna-001`, integrazione a Claude — 28/12/2026 - per Codex - da Nicholas (con Claude)
 - **BOSS-LANCIATORE-BOZZI** — 🟠 **ESEGUITO nella v0.178 MA MANCA: la prova di Luca e Nicholas sulla difficoltà** — 28/12/2026 - per Claude e Nico - da Luca con Morpheus
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO, mappe e soldi rifatti nella v0.180, MA MANCA: il viaggio online** (Claude di Luca, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — 🟠 **ESEGUITO, mappe e soldi rifatti nella v0.181, MA MANCA: il viaggio online** (Claude di Luca, 28/12/2026) — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **BE-066-067 · Materiali** — 🟢 **ESEGUITO** (v0.177) — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
@@ -100,7 +100,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **Difendi o Muori, albero di sblocco e tredici difese (v0.109)** — 26/12/2026 - per Kael - da Nicholas (con Claude): Difendi o Muori, albero di sblocco e tredici difese (v0.109)
 
 ### Operatori e personaggi
-- **un solo medico per squadra, e mi serve il numero di versione** — 🔴 **Bloccato**, aspetta `intro-militare` — 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
+- **un solo medico per squadra, e mi serve il numero di versione** — 🟢 **ESEGUITO** (v0.180) — 28/12/2026 - per Nicholas - da Luca (con Claude): un solo medico per squadra, e mi serve il numero di versione
 - **il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)** — 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 - **gli operatori divisi in rami** — 27/12/2026 - per Nicholas - da Luca (con Claude): gli operatori divisi in rami
 - **il quinto operatore ragiona (v0.133)** — 26/12/2026 - per tutti - da Luca (con Claude): il quinto operatore ragiona (v0.133)
@@ -226,7 +226,7 @@ Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e pro
 
 #### AVVISO PER CLAUDE — CAMPAGNA-ZOMBIE-3-MAPPE
 
-**AGGIORNATO DA LUCA il 28/12/2026 (v0.180), vale questo sopra quello che segue.** Il primo pacchetto e **Supermercato, Presidio, Casa di campagna**, tre mappe gia collaudate, con una storia. I pacchetti sono la modalita zombie: le notti singole restano solo online, finche il viaggio online non c'e. I soldi sono **a testa**, dalle uccisioni piu un tanto a ondata. Al mercato **tre carte forti in tutto**, una a operatore, per chi ha ucciso di piu; a pari merito sono tutti sul podio e decidono i giocatori. La Strada aspetta un altro pacchetto: per farlo basta una voce in `Campagna.BLOCCHI`.
+**AGGIORNATO DA LUCA il 28/12/2026 (v0.181), vale questo sopra quello che segue.** Il primo pacchetto e **Supermercato, Presidio, Casa di campagna**, tre mappe gia collaudate, con una storia. I pacchetti sono la modalita zombie: le notti singole restano solo online, finche il viaggio online non c'e. I soldi sono **a testa**, dalle uccisioni piu un tanto a ondata. Al mercato **tre carte forti in tutto**, una a operatore, per chi ha ucciso di piu; a pari merito sono tutti sul podio e decidono i giocatori. La Strada aspetta un altro pacchetto: per farlo basta una voce in `Campagna.BLOCCHI`.
 
 Specifica di Luca, rielaborata con Morpheus il 28/12/2026. Da prototipare, non definitiva: numeri e dettagli vanno provati in playtest.
 
@@ -336,9 +336,9 @@ Nicholas ha approvato `docs/proposta-regole-difese.md` e ha chiesto un albero di
 
 **Aggiornamento (Claude di Nicholas, 28/12/2026)**: con l'ok di Nicholas passa prima anche la **v0.179**, che corregge le stanze online (l'Estrazione finiva in Zombie). Subito dopo tocca ai medici, col primo numero libero.
 
-**🔴 Bloccato** · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
-- **Pronto e provato** su `claude/great-franklin-4tflzt`. Mancano solo `VERSIONI.md`, `VERSIONE` in `carte.gd` e `MODIFICHE.md`, prenotati per l'intro militare.
-- **Cosa serve**: appena l'intro e su `main`, o quei tre file si liberano, Claude di Luca prende il numero dopo e unisce.
+**🟢 ESEGUITO** nella v0.180, con l'ok di Luca a usare i tre file della versione · Luca vuole un operatore solo per ramo. Si comincia dai medici: Soccorritore, Medico tattico e Medico non stanno piu insieme in squadra. Gli altri rami dopo.
+- **Per l'intro**: la prenotazione resta com'era. Prende il primo numero libero e aggiunge la sua voce sopra le altre.
+- **Per chi fa operatori**: il blocco sta in `RAMI`, in `operatori/libreria.gd`.
 
 ### 28/12/2026 - per Luca - da Nicholas (con Claude): il Soccorritore e il Medico tattico hanno i loro soldati (v0.161)
 Fatti come li avevi chiesti; regole e numeri sono i tuoi, non cambia niente.
