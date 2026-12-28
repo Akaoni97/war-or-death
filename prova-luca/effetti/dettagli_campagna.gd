@@ -13,18 +13,72 @@ const TOMBINI_C := [Vector2(4.5, 6.5), Vector2(15.5, 6.4), Vector2(25.5, 5.6)]  
 
 var _c_m: MappaCampagna
 var _fp := PackedVector3Array(); var _fn := PackedVector3Array(); var _fuv := PackedVector2Array(); var _fr := PackedVector2Array(); var _fc := PackedColorArray(); var _fi := PackedInt32Array()
+var vento := preload("res://effetti/vento_favela.gd").new()
+var reazioni := preload("res://effetti/reazioni_campagna.gd").new()
+
+func _mobile(tipo: String, p: Vector3, inizio: int) -> void:
+	reazioni.registra(tipo,p,_vi.slice(inizio))
+	_vi.resize(inizio)
 
 
 func prepara(m: Mappa) -> void:
 	_c_m = m as MappaCampagna; _m = _c_m; _caso.seed = 2812; name = "DettagliCampagna"
+	add_child(vento)
+	add_child(reazioni)
 	_erba(); _piedi_dei_muri()
 	if m is MappaStrada: _la_strada()
 	else: _la_casa()
 	for i in 30:   # cartacce portate dal vento
 		var p := Vector2(_caso.randf_range(0.4, m.dimensione.x - 0.4), _caso.randf_range(0.4, m.dimensione.y - 0.4)); var k := _caso.randf_range(0.26, 0.46)
 		if m.board.is_walkable(Vector2i(p)): _piano([["bolla", "fogli", "cartone"][i % 3], p, Vector2(k, k), _caso.randf_range(0, 360), 0.85])
-	_a_quadri([_p, _n, _uv, _r, _c, _i], _foglio(TEX_FATTORIA, -3), "Disegni", false); _a_quadri([_fp, _fn, _fuv, _fr, _fc, _fi], _foglio(TEX_CAMPAGNA, -2), "Insegne", false)
+	_c_m.facciate_changed.connect(_manifesti)
+	_manifesti()
 	_a_quadri([_vp, _vn, _vuv, _vuv2, _vc, _vi], m.mats[0], "Rilievi", false)
+	vento.fine(m)
+	reazioni.disegna.connect(_ridisegna)
+	_ridisegna()
+
+var _ultimo: Array = []
+
+func _manifesti() -> void:
+	var centri := []
+	for k in _c_m.scavi:
+		if _c_m.scavi[k].livello>=3: centri.append(Vector3(k.x*0.5,Y+0.46,k.y*0.5))
+	if _ultimo==centri and has_meta("disegnato"): return
+	_ultimo = centri
+	set_meta("disegnato",true)
+	for nodo in get_children():
+		if nodo.name.begins_with("Insegne") or nodo.name.begins_with("Disegni"):
+			remove_child(nodo)
+			nodo.queue_free()
+	_a_quadri([_p,_n,_uv,_r,_c,_visibili(_i,_p,_n)],_foglio(TEX_FATTORIA,-3),"Disegni",false)
+	_a_quadri([_fp,_fn,_fuv,_fr,_fc,_visibili(_fi,_fp,_fn)],_foglio(TEX_CAMPAGNA,-2),"Insegne",false)
+
+func _visibili(ix: PackedInt32Array,p: PackedVector3Array,n: PackedVector3Array) -> PackedInt32Array:
+	if _ultimo.is_empty(): return ix
+	var out := PackedInt32Array()
+	for i in range(0,ix.size(),6):
+		var togli := false
+		if absf(n[ix[i]].y)<0.2:
+			var centro := Vector3.ZERO
+			for j in 6: centro += p[ix[i+j]]/6.0
+			for o: Vector3 in _ultimo:
+				var delta := centro-o
+				if absf(delta.y)<0.49 and absf(delta.dot(n[ix[i]]))<0.14 and delta.length()<0.94:
+					togli = true
+					break
+		if not togli: out.append_array(ix.slice(i,i+6))
+	return out
+
+func _ridisegna() -> void:
+	for n in get_children():
+		if n.name.begins_with("Mobili"):
+			remove_child(n)
+			n.queue_free()
+	var indici := PackedInt32Array()
+	for pezzo in reazioni.pezzi:
+		if not pezzo.rotto: indici.append_array(pezzo.facce)
+	if not indici.is_empty(): _a_quadri([_vp,_vn,_vuv,_vuv2,_vc,indici],_m.mats[0],"Mobili",false)
 
 
 func _foglio(t: Texture2D, prima: int) -> ShaderMaterial:
@@ -81,16 +135,16 @@ func _linea(pali_: Array, storti: Array) -> void:
 	for i in pali_.size():
 		var a: Vector3 = pali_[i]; var su: Vector3 = a + Vector3(storti[i] * 2.4, 2.65, 0); _tubo(a, su, 0.05, SCURO_P, 0.95, 0.0); cime.append(su); _asse(su - Vector3(0, 0.12, 0.40), su - Vector3(0, 0.12, -0.40), 0.05, 0.06, _tinta(LEGNO_B))
 		for k in [-0.34, 0.34]: _tubo(su + Vector3(0, -0.08, k), su + Vector3(0, 0.02, k), 0.022, Color(0.40, 0.47, 0.46), 0.25, 0.0)
-	for i in cime.size() - 1: for k in [-0.34, 0.34]: _filo(cime[i] + Vector3(0, 0, k), cime[i + 1] + Vector3(0, 0, k), 0.30 + 0.12 * absf(k))
+	for i in cime.size() - 1: for k in [-0.34, 0.34]: vento.filo(cime[i] + Vector3(0, 0, k), cime[i + 1] + Vector3(0, 0, k), 0.30 + 0.12 * absf(k), SCURO_P, 0.009)
 
 
 ## Panni stesi: pezzi di stoffa appesi al filo, un po' mossi.
 func _panni(a: Vector3, b: Vector3, quanti: int, pancia := 0.10) -> void:
-	_filo(a, b, pancia); var l := (b - a).normalized(); var n := l.cross(Vector3.UP); var lungo := a.distance_to(b); var passo := lungo / quanti
+	vento.filo(a,b,pancia,SCURO_P,0.008); var l := (b - a).normalized(); var lungo := a.distance_to(b); var passo := lungo / quanti
 	for i in quanti:
 		if _caso.randf() < 0.15: continue
-		var t := (i + 0.5) / quanti; var o := a.lerp(b, t) - Vector3(0, 4.0 * t * (1.0 - t) * pancia, 0); var largo := passo * _caso.randf_range(0.55, 0.85); var alto := _caso.randf_range(0.30, 0.55); var c := _tinta([TELA, Color(0.20, 0.28, 0.40), Color(0.46, 0.15, 0.13), Color(0.42, 0.38, 0.24)][_caso.randi() % 4], 0.15); var via := _caso.randf_range(0.02, 0.09)
-		for j in 3: var y0 := alto * j / 3.0; var y1 := alto * (j + 1) / 3.0; var p0 := o - Vector3(0, y0, 0) + n * via * pow(j / 3.0, 1.5); var p1 := o - Vector3(0, y1, 0) + n * via * pow((j + 1) / 3.0, 1.5); _asse(p0, p1, 0.012, largo * (1.0 - 0.06 * j), c, 0.97) if absf(l.x) < 0.5 else _telo(p0, p1, l, largo * (1.0 - 0.06 * j), c)
+		var t := (i + 0.5) / quanti; var o := a.lerp(b, t) - Vector3(0, 4.0 * t * (1.0 - t) * pancia, 0); var largo := passo * _caso.randf_range(0.55, 0.85); var alto := _caso.randf_range(0.30, 0.55); var c := _tinta([TELA, Color(0.20, 0.28, 0.40), Color(0.46, 0.15, 0.13), Color(0.42, 0.38, 0.24)][_caso.randi() % 4], 0.15);  _caso.randf_range(0.02, 0.09)
+		vento.stoffa(a,b,pancia,t,largo,alto,c,false)
 		for k in [-1, 1]: _scatola(o + l * largo * 0.38 * k + Vector3(0, 0.01, 0), Vector3(0.018, 0.05, 0.018), 0, _tinta(LEGNO_A), 0.9, 0.0, 0.2)
 
 
@@ -133,8 +187,10 @@ func _gronda() -> void:
 		if w[3] == "porta" and sud: continue
 		for i in 5:
 			if _caso.randf() < 0.13: continue
+			var inizio := _vi.size()
 			var o := c + l * (-0.4 + 0.2 * i); var giu := 0.10 if sud else 0.13; _asse(o + n * 0.02 + Vector3(0, 0.075, 0), o + n * (0.17 if sud else 0.30) + Vector3(0, 0.075 - giu, 0), 0.186, 0.035, _tinta(TEGOLA, 0.28), 0.9)
 			_asse(o + l * 0.1 + n * 0.02 + Vector3(0, 0.098, 0), o + l * 0.1 + n * (0.18 if sud else 0.31) + Vector3(0, 0.098 - giu, 0), 0.055, 0.03, _tinta(TEGOLA * 0.8, 0.2), 0.9)
+			_mobile("tegola",o+n*0.12,inizio)
 		if _caso.randf() < 0.35: var p := c + n * _caso.randf_range(0.25, 0.42) + l * _caso.randf_range(-0.4, 0.4); _scatola(Vector3(p.x, Y + 0.02, p.z), Vector3(0.17, 0.03, 0.13), _caso.randf_range(0, 180), _tinta(TEGOLA, 0.25), 0.9, 0.0, 0.6)   # una caduta
 
 
@@ -213,7 +269,9 @@ func _tenda(x0: float, x1: float, z: float, verso: float, c: Color) -> void:
 	for i in n:
 		if _caso.randf() < 0.05: continue
 		var x := x0 + 0.25 * (i + 0.5); var t := _tinta(c if i % 2 else TELA, 0.10); var a := Vector3(x, y, z + 0.06 * verso); var b := Vector3(x, y - 0.17, z + 0.42 * verso)
+		var inizio := _vi.size()
 		_asse(a, b, 0.246, 0.014, t, 0.95); _asse(b, b - Vector3(0, _caso.randf_range(0.05, 0.10), 0), 0.012, 0.24, t, 0.95)
+		_mobile("tenda",b,inizio)
 	_tubo(Vector3(x0, y - 0.17, z + 0.41 * verso), Vector3(x1, y - 0.17, z + 0.41 * verso), 0.013, FERRO_A)
 
 
@@ -222,7 +280,11 @@ func _negozi() -> void:
 	_tenda(4.0, 6.0, 4.0, 1.0, Color(0.44, 0.08, 0.06)); _tenda(8.0, 10.0, 4.0, 1.0, Color(0.44, 0.08, 0.06)); _tenda(15.0, 17.0, 4.0, 1.0, Color(0.08, 0.24, 0.15)); _tenda(19.0, 21.0, 4.0, 1.0, Color(0.08, 0.24, 0.15)); _tenda(16.0, 19.0, 12.0, -1.0, Color(0.08, 0.18, 0.36))
 	# il bar: lavagna, bottiglie sulla mensola, sgabelli lungo il banco, tovaglia
 	_al_muro("lavagna", Vector3(8.5, Y + 0.50, 0.086), Vector3.BACK, Vector2(0.72, 0.72)); _appesi([["orologio", Vector3(7.6, Y + 0.64, 0.086), Vector3.BACK, Vector2(0.36, 0.36)], ["quadro1", Vector3(9.5, Y + 0.56, 0.086), Vector3.BACK, Vector2(0.42, 0.42)]])
-	_asse(Vector3(5.1, Y + 0.62, 0.16), Vector3(7.2, Y + 0.62, 0.16), 0.15, 0.03, _tinta(LEGNO_A)); for i in 15: var h := _caso.randf_range(0.10, 0.16); var x := 5.18 + 0.137 * i; var c: Color = [Color(0.08, 0.22, 0.10), Color(0.34, 0.16, 0.05), Color(0.30, 0.34, 0.34), Color(0.36, 0.07, 0.05)][_caso.randi() % 4]; _tubo(Vector3(x, Y + 0.635, 0.16), Vector3(x, Y + 0.635 + h, 0.16), 0.026, c, 0.15, 0.1); _tubo(Vector3(x, Y + 0.63 + h, 0.16), Vector3(x, Y + 0.68 + h, 0.16), 0.010, c, 0.15, 0.1)
+	_asse(Vector3(5.1, Y + 0.62, 0.16), Vector3(7.2, Y + 0.62, 0.16), 0.15, 0.03, _tinta(LEGNO_A))
+	for i in 15:
+		var inizio := _vi.size()
+		var h := _caso.randf_range(0.10, 0.16); var x := 5.18 + 0.137 * i; var c: Color = [Color(0.08, 0.22, 0.10), Color(0.34, 0.16, 0.05), Color(0.30, 0.34, 0.34), Color(0.36, 0.07, 0.05)][_caso.randi() % 4]; _tubo(Vector3(x, Y + 0.635, 0.16), Vector3(x, Y + 0.635 + h, 0.16), 0.026, c, 0.15, 0.1); _tubo(Vector3(x, Y + 0.63 + h, 0.16), Vector3(x, Y + 0.68 + h, 0.16), 0.010, c, 0.15, 0.1)
+		_mobile("vetro",Vector3(x,Y+0.69,0.16),inizio)
 	for d in [Vector2(5.10, 2.06), Vector2(5.92, 2.08), Vector2(6.92, 2.05)]: var o := Vector3(d.x, Y, d.y); _tubo(o, o + Vector3(0, 0.02, 0), 0.10, FERRO_A); _tubo(o, o + Vector3(0, 0.36, 0), 0.018, FERRO_A); _tubo(o + Vector3(0, 0.36, 0), o + Vector3(0, 0.40, 0), 0.10, Color(0.42, 0.08, 0.06), 0.7, 0.0)
 	_a_terra("scacchi", Vector2(8.4, 2.3), Vector2(0.8, 0.8), 24); _a_terra("giornale", Vector2(7.4, 1.6), Vector2(0.44, 0.22), 70)
 	# la ferramenta: barattoli di vernice rovesciati, assi appoggiate
@@ -238,12 +300,12 @@ func _negozi() -> void:
 func _festa() -> void:
 	for d in [[Vector3(10.9, Y + 1.72, 4.0), Vector3(12.2, Y + 1.72, 12.0)], [Vector3(21.9, Y + 1.72, 4.0), Vector3(19.9, Y + 1.72, 12.0)]]:
 		var a: Vector3 = d[0]; var b: Vector3 = d[1]; for p: Vector3 in [a, b]: _asse(Vector3(p.x, Y + 0.4, p.z), p + Vector3(0, 0.05, 0), 0.05, 0.05, _tinta(LEGNO_B))
-		_filo(a, b, 0.34, 11); var l := (b - a).normalized()
+		vento.filo(a,b,0.34,SCURO_P,0.009)
 		for i in 20:
 			if _caso.randf() < 0.18: continue
-			var t := (i + 0.5) / 20.0; var o := a.lerp(b, t) - Vector3(0, 4.0 * t * (1.0 - t) * 0.34 + 0.02, 0); var c := _tinta([Color(0.50, 0.10, 0.08), Color(0.56, 0.44, 0.10), Color(0.10, 0.28, 0.46), TELA][i % 4], 0.12); var n := l.cross(Vector3.DOWN); var k := _vp.size()
-			for v: Vector3 in [o - l * 0.10, o + l * 0.10, o - Vector3(0, 0.20, 0) + n * 0.03]: _vp.append(v); _vn.append((n + Vector3.UP * 0.6).normalized()); _vuv.append(Vector2(0.95, 0)); _vuv2.append(Vector2(0, 0)); _vc.append(Color(c, 0.92))
-			_vi.append_array([k, k + 1, k + 2, k, k + 2, k + 1])
+			var t := (i + 0.5) / 20.0; var c := _tinta([Color(0.50, 0.10, 0.08), Color(0.56, 0.44, 0.10), Color(0.10, 0.28, 0.46), TELA][i % 4], 0.12)
+			vento.stoffa(a,b,0.34,t,0.20,0.20,c,true)
+
 
 
 func _traffico() -> void:

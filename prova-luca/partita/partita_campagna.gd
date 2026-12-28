@@ -1,4 +1,4 @@
-extends "res://partita/partita_notte.gd"
+extends "res://partita/partita_colosso.gd"
 ## LA CAMPAGNA ZOMBIE: la mappa della tappa, le sue cinque ondate, e tra una mappa e l'altra il mercato. Regole: BattagliaCampagna; mappe, ondate e prezzi: Campagna.
 ## Il viaggio sta in Campagna.corrente e su file: chi smette riprende dall'ultimo mercato. Chi perde ricomincia dalla prima mappa.
 
@@ -23,7 +23,7 @@ func start(vs_cpu: bool) -> void:
 
 func _notte(seme: int) -> void:
 	if Campagna.corrente.is_empty(): Campagna.corrente = Campagna.nuovo(Campagna.BLOCCHI[0].id, squadre[0], seme % 1000000)
-	battle = BattagliaCampagna.parti(map, map.board, Campagna.corrente.duplicate(true)); cpu = CpuOndate.new(seme)
+	battle = BattagliaCampagna.parti(map, map.board, Campagna.corrente.duplicate(true)); cpu = CpuColosso.new(seme)
 
 
 ## Il mercato sta su un piano suo: a partita finita la regia puo nascondere il resto dell'HUD.

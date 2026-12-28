@@ -88,8 +88,14 @@ func si_distingue(from: Vector2i, to: Vector2i) -> bool:
 func ripara(cell: Vector2i) -> bool: return super(cell) and not (fisica and Materiali.morbido(cose.get(cell, "")))
 
 
+## Il Colosso (BattagliaColosso) spunta sopra a tutto: nelle sue caselle non c'e riparo che tenga.
+var allo_scoperto := {}
+func copre(target: Vector2i, dir: Vector2i, shooter: Vector2i) -> bool: return not allo_scoperto.has(target) and super(target, dir, shooter)
+
+
 ## Le corsie si rompono solo dove conta la fisica.
 func ripari(target: Vector2i, shooter: Vector2i) -> Array[Dictionary]:
+	if allo_scoperto.has(target): return []
 	var out := super(target, shooter)
 	if not fisica or corsie.is_empty(): return out
 	var delta := shooter - target; var dist := delta.abs()

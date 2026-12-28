@@ -82,6 +82,7 @@ static func cosa(arma: String, zombie: bool, uccide: bool, vicino: bool, c: Rand
 ## Si puo tagliare: ha queste ossa (il cane no) e non gli manca gia.
 static func si_puo(p: Pedina, t: int) -> bool:
 	if p.ossa is ScheletroCane or p.ossa.g.size() < S.J_CAR: return false
+	if p is PedinaColosso or (p is PedinaMozzato and (t >= GAMBA_S or (p as PedinaMozzato).stato != PedinaMozzato.LIBERO)): return false
 	if p is PedinaMorto and (p as PedinaMorto).razza == Zombie.Tipo.STRISCIANTE and t >= GAMBA_S: return false
 	return not p.ossa.mozzati.has(TAGLI[t].ossa[0]) and not (DENTRO.has(t) and p.ossa.mozzati.has(TAGLI[DENTRO[t]].ossa[0]))
 

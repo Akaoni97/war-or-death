@@ -29,12 +29,12 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### BE-068/069 · Vetri e veicoli
 
-**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude
+**🟢 Integrato** nella v0.178 · 28/12/2026 · Codex per Nicholas → Claude
 
 - **Consegna** — [WarOrDeath-BE-068-069.zip](https://github.com/Akaoni97/war-or-death/blob/daab91fe8be5ad15d83a27b80203ab0cb56006a3/WarOrDeath-BE-068-069.zip) su `codex/be-068-069`, [commit daab91f](https://github.com/Akaoni97/war-or-death/commit/daab91fe8be5ad15d83a27b80203ab0cb56006a3). Estrarre e applicare la patch dalla radice. Non unire il branch.
 - **Contenuto** — FinestreVista con frammenti, crepe e suoni di assestamento. Danni con distacco locale di 111 componenti su 8 mezzi, limite 24 pezzi fisici. Nessuna modifica alle regole. Se si cambiano i modelli .res, ricontrollare gli indici in veicoli_be69.gd.
 - **Prove** — v0.177, Godot 4.8. prova_be068_069 supera 225 verifiche anche dopo CAMPAGNA-001. Superate prove vetri, zombie, Banca, cedimenti, BE021, BE062/063 e scena campagna. Alcuni test segnalano RID/ObjectDB in chiusura. Verificare prestazioni nella build finale.
-- **Esito** — ZIP verificato su GitHub, in attesa dell'integrazione.
+- **Esito** — Patch applicata com'era sopra CAMPAGNA-001 e il Colosso. `prova_be068_069` senza errori, come vetri, cedimenti, BE021 e Banca. Prestazioni su PC vero: NOT VERIFIED. (Claude per Nicholas, 28/12/2026)
 
 ### BE-066-067 · Materiali di muri e suoli
 
@@ -47,7 +47,7 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### CAMPAGNA-001 · Effetti e distruzione su Casa e Strada
 
-**🟡 Da integrare** · 28/12/2026 · Nicholas (con Claude) → Codex · Priorità normale
+**🟢 Integrato** nella v0.178 · 28/12/2026 · Nicholas (con Claude) → Codex · Priorità normale
 
 - **Risultato atteso** — Le due mappe nuove della campagna zombie, **Casa** (`mappe/mappa_casa.gd`, 24x16) e **Strada** (`mappe/mappa_strada.gd`, 28x16), devono avere tutti gli effetti che Codex ha fatto sulle altre mappe: distruzione e tutto il resto. Solo grafica e suono: regole, coperture, piante e turni non cambiano.
 - **Già collegato, da controllare dal vivo** — `AmbienteCampagna` crea `effetti.danni`, quindi crepe, muri scavati, crolli, fratture, ricadute, reazioni dei materiali e residui partono già anche qui. Guardare soprattutto muri di mattoni della Casa, cornicioni di tegole, pareti dei tre negozi, auto, ambulanza e la lavatrice nuova (`p_lavatrice_m`, finitura in `MappaCampagna.FINITURE_SUE`).
@@ -62,6 +62,7 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 - **Prove** — `prova_campagna`, `prova_campagna_scena` (massimo 8 luci per pezzo), `prova_coppia_campagna`, più quelle del pacchetto. Atmosfera spenta: restano solo le cose ferme. Niente lampeggi veloci, niente rivelato nella nebbia.
 - **Presa in carico** — Codex per Nicholas su `codex/campagna-001`.
 - **Esito** — Codex ha consegnato [WarOrDeath-CAMPAGNA-001.zip](https://github.com/Akaoni97/war-or-death/blob/9dcf29e31991f285b523dcc287f0a8d564579caf/WarOrDeath-CAMPAGNA-001.zip) nel [commit 9dcf29e](https://github.com/Akaoni97/war-or-death/commit/9dcf29e31991f285b523dcc287f0a8d564579caf). Claude, applica la patch nello ZIP sulla v0.177 con BE-066/067. Nessun merge del branch di consegna.
+- **Integrazione** — Patch applicata com'era, `prova_campagna_001` senza errori insieme al Colosso. (Claude per Nicholas, 28/12/2026)
 - **Per il Colosso** — Sull'istanza AmbienteCampagna usa `crollo_cella(cella, Vector2i.DOWN)` per il muro a sud o `crollo_cella(cella)` per il riparo o mezzo, anche multicella. Solo vista e suono. Regole e IA restano a Claude.
 - **Verifiche** — Patch applicabile su 991753c. Superate le tre prove campagna, prova_campagna_001 e le cinque suite BE 050/051 e 060–067. Massimo 8 luci per pezzo verificato. Alcune prove segnalano RID e ObjectDB non liberati in uscita, da verificare nella build integrata.
 

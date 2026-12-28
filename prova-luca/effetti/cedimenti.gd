@@ -2,7 +2,7 @@ extends RefCounted
 ## I mezzi non sono ripari abbattibili. Qui si ammacca solo il modello di scena.
 ## Il primo impatto stabilisce quale estremità accartocciare. Le varianti si riusano.
 const INDUSTRIALI := ["p_muletto_m","p_motrice_m","p_rimorchio_m","p_generatore_m","p_cisterna_m"]
-const MEZZI := ["p_furgone_m", "p_pickup_m", "p_ambulanza_m"] + INDUSTRIALI
+const MEZZI := ["p_furgone_m", "p_pickup_m", "p_ambulanza_m","p_fusca_m","p_moto_m"] + INDUSTRIALI
 var stato := {}
 var forme := {}
 
@@ -13,7 +13,7 @@ func impatto(r: Dictionary, scoppio: bool) -> bool:
 	if not stato.has(n):
 		if n.mesh == null or n.mesh.get_surface_count()!=1: return false
 		var p: Vector3 = n.transform.affine_inverse() * r.pos - n.mesh.get_aabb().get_center()
-		var lato := 1 if (p.x if nome == "p_ambulanza_m" else p.z) >= 0 else -1
+		var lato := 1 if (p.x if nome in ["p_ambulanza_m","p_fusca_m"] else p.z) >= 0 else -1
 		stato[n] = {base=n.mesh, nome=nome, lato=lato, colpi=0, stadio=0}
 		if nome in INDUSTRIALI:
 			var size := n.mesh.get_aabb().size
@@ -41,7 +41,7 @@ func forma(n: MeshInstance3D) -> Mesh:
 		if not forme.has(chiave): forme[chiave]=_industriale(q)
 		return forme[chiave]
 	if not forme.has(chiave):
-		forme[chiave] = _piega(q.base, q.nome == "p_ambulanza_m", q.lato, q.stadio)
+		forme[chiave] = _piega(q.base, q.nome in ["p_ambulanza_m","p_fusca_m"], q.lato, q.stadio)
 	return forme[chiave]
 
 static func _piega(m: Mesh, trasversale: bool, lato: int, grado: int) -> Mesh:

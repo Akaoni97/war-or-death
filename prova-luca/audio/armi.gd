@@ -35,7 +35,7 @@ func _ready() -> void:
 ## Si caricano prima: il primo sparo non deve far saltare un fotogramma.
 func prepara(nome_mappa: String) -> void:
 	mappa = nome_mappa.to_lower()
-	if mappa=="magazzino":Acustica.prepara()
+	if mappa in ["magazzino","casa","strada"]:Acustica.prepara()
 	carica([SPECIALE])
 
 
@@ -43,14 +43,14 @@ func prepara(nome_mappa: String) -> void:
 func carica(quali: Array) -> void:
 	for a: String in quali:
 		for s in ["raffica_%s_1", "raffica_%s_2", "raffica_%s_3", "sparo_%s_1", "sparo_%s_2", "sparo_%s_3", "ricarica_%s"]: _campione(s % a)
-		if mappa=="magazzino":
+		if mappa in ["magazzino","casa","strada"]:
 			for zona in Acustica.CODA_DB:_campione("coda_%s_%s" % [a,zona])
 			continue
 		for q in [Vector3.ZERO, Vector3(12, 0, 8)]: _campione("coda_%s_%s" % [a, _posto(q)])   # dentro e fuori
 
 
 func _posto(pos: Vector3) -> String:
-	if mappa=="magazzino":return Acustica.zona(pos)
+	if mappa in ["magazzino","casa","strada"]:return Acustica.zona(pos,mappa)
 	for m in LUOGHI: if m in mappa: return "uffici" if m == "trincee" and MappaTrincee.superficie(pos) == "cemento" else "strada" if m == "ospedale" and MappaOspedale.all_aperto(pos) or m == "banca" and MappaBanca.all_aperto(pos) else LUOGHI[m]   # nei bunker l'eco e corta, nel cortile dell'ospedale e aperta
 	return "strada"
 
@@ -102,13 +102,13 @@ func sparo(arma: String, pos: Vector3, rif: Vector3, visibile := true, quanti :=
 	var grado:=0
 	var livello:=FORTE
 	var eco:=FORTE
-	if mappa=="magazzino" and pos.is_finite() and rif.is_finite():
+	if mappa in ["magazzino","casa","strada"] and pos.is_finite() and rif.is_finite():
 		grado=Acustica.schermo(self,pos,rif)
 		var zoom_db:=Acustica.zoom(get_viewport().get_camera_3d(),rif) if is_inside_tree() else 0.
 		livello+=zoom_db-Acustica.perdita(grado)
 		eco+=float(Acustica.CODA_DB[zona])+zoom_db*.36-Acustica.perdita(grado)*.67
 	var coda:="coda_%s_%s" % [arma,zona]
-	if mappa=="magazzino" and _campione(coda)==null:coda="coda_%s_capannone" % arma
+	if mappa in ["magazzino","casa","strada"] and _campione(coda)==null:coda="coda_%s_capannone" % arma
 	suona(_una(tipo + arma),pos,rif,livello,true,.02,grado)
 	_fra((quanti-1)*ogni,suona.bind(coda,pos,rif,eco,true,.02,grado))
 	if bossoli: _fra(0.34, suona.bind(_una("bossoli_" + arma), pos, rif, -4.0))

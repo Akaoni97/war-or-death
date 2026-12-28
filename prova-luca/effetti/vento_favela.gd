@@ -72,18 +72,42 @@ func lamiera(a: Vector3, b: Vector3, w: float, c: Color) -> void:
 	_griglia(12,6)
 
 func fine(m: Mappa) -> void:
-	var rete := MeshInstance3D.new()
-	rete.mesh = _st.commit()
+	if m is MappaCampagna:
+		# Lotti corti: nessuna campata prende tutte le luci della strada.
+		var a := _st.commit_to_arrays()
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var lotti := {}
+		for i in range(0,ix.size(),3):
+			var p: Vector3 = a[Mesh.ARRAY_VERTEX][ix[i]]
+			var k := Vector2i(floori(p.x/6),floori(p.z/4))
+			if not lotti.has(k):
+				lotti[k] = SurfaceTool.new()
+				lotti[k].begin(Mesh.PRIMITIVE_TRIANGLES)
+			var st: SurfaceTool = lotti[k]
+			for j in 3:
+				var v := ix[i+j]
+				st.set_color(a[Mesh.ARRAY_COLOR][v])
+				st.set_uv(a[Mesh.ARRAY_TEX_UV][v])
+				st.set_uv2(a[Mesh.ARRAY_TEX_UV2][v])
+				st.set_normal(a[Mesh.ARRAY_NORMAL][v])
+				st.add_vertex(a[Mesh.ARRAY_VERTEX][v])
+		for st in lotti.values(): _monta(st.commit())
+	else: _monta(_st.commit())
 	_st = null
-	rete.material_override = _mat
-	rete.extra_cull_margin = 0.5
-	rete.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON   # le tettoie facevano ombra anche prima
-	add_child(rete)
 	_mat.set_shader_parameter("nebbia",m.fog_tex)
 	_mat.set_shader_parameter("misura",Vector2(m.dimensione))
 	for i in 4: _polvere.append(_nube())
 	ripristina()
 	aggiorna()
+
+func _monta(forma: ArrayMesh) -> void:
+	var rete := MeshInstance3D.new()
+	rete.mesh = forma
+
+	rete.material_override = _mat
+	rete.extra_cull_margin = 0.5
+	rete.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON   # le tettoie facevano ombra anche prima
+	add_child(rete)
 
 func collega(d: Danni) -> void:
 	_d = d

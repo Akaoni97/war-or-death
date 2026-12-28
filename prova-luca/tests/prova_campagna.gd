@@ -49,7 +49,7 @@ func _init() -> void:
 	# --- una tappa intera, giocata dal computer
 	for tappa in 3:
 		if Time.get_ticks_msec() - t0 > 60000: break
-		var q := Campagna.nuovo("citta", Battle.SQUAD, 3 + tappa); q.tappa = tappa; var sua := Campagna.mappa(q); sua.build_rules(); var g := BattagliaCampagna.parti(sua, sua.call("tavola", sua.board), q); var ai := [CpuSuperstite.new(), CpuOndate.new(3)]; var k := 0; var vista := 0; var incassi := 0
+		var q := Campagna.nuovo("citta", Battle.SQUAD, 3 + tappa); q.tappa = tappa; var sua := Campagna.mappa(q); sua.build_rules(); var g := BattagliaCampagna.parti(sua, sua.call("tavola", sua.board), q); var ai := [CpuSuperstite.new(), CpuColosso.new(3)]; var k := 0; var vista := 0; var incassi := 0
 		while not g.is_over and k < 4000:
 			k += 1; var ev := g.apply(ai[g.current_team].choose(g)); if ev.is_empty(): ok(false, "mossa rifiutata"); break
 			for e in ev:

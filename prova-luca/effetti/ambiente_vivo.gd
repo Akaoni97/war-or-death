@@ -23,6 +23,12 @@ func prepara(m: Node3D, attiva: Callable) -> void:
 	_muri = m.walls
 	var centri: Array[Vector2]
 	match m.nome:
+		"Casa":
+			_tipo = 1
+			centri = [Vector2(8.4,9),Vector2(9.5,8.2),Vector2(13.5,5.8),Vector2(7.5,10.7)]
+		"Strada":
+			_tipo = 1
+			centri = [Vector2(6,4.8),Vector2(16,4.7),Vector2(16.4,11.3),Vector2(14.6,8)]
 		"Magazzino":
 			centri = [Vector2(15.6,6.85), Vector2(9.4,5.55), Vector2(9.1,11.44)]
 		"Uffici":
@@ -48,6 +54,7 @@ func prepara(m: Node3D, attiva: Callable) -> void:
 			rotori.append({p=p, angolo=0.0, velocita=0.0, guasto=false, perso=false})
 	var piano := PlaneMesh.new()
 	piano.size = [Vector2(0.16,0.22), Vector2(0.21,0.29), Vector2(0.173,0.088)][_tipo]
+	if m is MappaStrada: piano.size = Vector2(0.17,0.22)
 	piano.subdivide_depth = 4
 	piano.subdivide_width = 2
 	var quanti := 6 if _tipo == 2 else 4
