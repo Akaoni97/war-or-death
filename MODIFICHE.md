@@ -23,11 +23,11 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 ORA - Ogni stanza online porta nel suo gioco (v0.179)
+### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
 - **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
 - **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.
 - **File/aree**: `online/{stanza,schermata_amici}.gd`, `interfaccia/{menu,lingua_en_altre}.gd`, `audio/musica.gd` (`torna_stanza`). `online/rete.gd` non e toccato e il protocollo resta uguale.
-- **Test**: PROVE
+- **Test**: suite completa. Nuova `prova_stanze`: sette giochi dal menu vero, per ognuno stanza dal menu, da AMICI, gioco cambiato e rimesso, compagno che entra, scena che si apre. In `prova_amici` il cambio di gioco mentre l'altro guarda il riepilogo.
 - **Da provare**: tra due case vere, su due PC. NOT VERIFIED.
 - **Note**: passata prima dei medici con l'ok di Nicholas, perche bloccava il gioco online.
 

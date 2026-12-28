@@ -18,7 +18,11 @@ func premi(testo: String) -> void:
 func fino_alla_stanza(come: String) -> void:
 	for k in 8:
 		await process_frame
-		if menu.stanza.visible: return
+		if menu.stanza.visible:
+			for i in 60:   # nella build girano tre prove insieme: se un'altra tiene la porta si aspetta che la lasci
+				if rete.attivo: return
+				await create_timer(0.5).timeout; menu.stanza._crea()
+			return
 		if menu.notte.visible: menu.notte._scegli("presidio")
 		elif menu.selezione.visible: menu.selezione.visible = false; Mappa.imposta_scelta("uffici"); menu.selezione.scelta.emit("uffici")
 		elif menu.avversario.visible: menu.avversario.visible = false; menu.avversario.scelta.emit("swat")
