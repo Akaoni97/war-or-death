@@ -19,7 +19,8 @@ func _run() -> void:
 		ok("sparo, colpito %s, scudo %d" % caso, g.pieces[6].hp == hp - (1 if caso[0] else 0))
 	ok("lo sparo scuote la vista e poi si ferma", g.rig._scossa < 0.3); await aspetta(3.0); ok("vista ferma", g.rig._scossa == 0.0); ok("niente resta in scena dopo gli spari", e.get_child_count() == 0)
 	# granata
-	var zona := Vector2i(11, 7); await g._effetto_carta({id = Carte.Id.GRANATA, to = zona, unit = 1}, g.pieces[1], Mappa.at(zona)); ok("granata: bruciatura a terra e scossa forte", e._segni.size() == 1 and g.rig._scossa > 0.3)
+	var picco := [0.0]; var guarda := func() -> void: picco[0] = maxf(picco[0], g.rig._scossa)   # il picco: a computer carico, alla fine la scossa e gia passata
+	process_frame.connect(guarda); var zona := Vector2i(11, 7); await g._effetto_carta({id = Carte.Id.GRANATA, to = zona, unit = 1}, g.pieces[1], Mappa.at(zona)); await process_frame; process_frame.disconnect(guarda); ok("granata: bruciatura a terra e scossa forte", e._segni.size() == 1 and picco[0] > 0.3)
 	# lancio di chi non si vede: parte dall'alto, sopra il bersaglio
 	var chi: Pedina = g.pieces[7]; chi.visible = false; var giro := chi._yaw_meta; g._effetto_carta({id = Carte.Id.GRANATA, to = zona, unit = 7}, chi, Mappa.at(zona)); var volo := e.get_child(-1) as Node3D; var c := Mappa.at(zona)
 	ok("lanciatore nascosto non svelato", Vector2(volo.position.x - c.x, volo.position.z - c.z).length() < 0.01 and chi._yaw_meta == giro and not chi.visible); await aspetta(4.0)
