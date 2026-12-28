@@ -31,7 +31,7 @@ func prova():
 	root.add_child(anim)
 	anim.prepara(r,func():return true)
 	for nome in R.PEZZO:
-		assert(m.FINITURE.has(nome))
+		assert(m.FINITURE.has(nome) or MappaCampagna.FINITURE_SUE.has(nome))
 		var msh:=load("res://mappe/modelli/"+nome+".res")
 		var resti:=MeshInstance3D.new()
 		resti.mesh=R.mesh(nome,msh,3)

@@ -49,9 +49,10 @@ func _props() -> Array:
 
 # --- vista
 
-## La lavatrice ha la lamiera degli altri elettrodomestici (Mappa.FINITURE).
+## I modelli nati per la campagna, con la finitura che gli altri hanno in Mappa.FINITURE: la lavatrice ha la lamiera degli elettrodomestici.
+const FINITURE_SUE := {"p_lavatrice_m": 13}
 func put(mesh_: String, pos: Vector3, rot: float, mat: Material, s := 1.0) -> MeshInstance3D:
-	var n := super(mesh_, pos, rot, mat, s); if mesh_ == "p_lavatrice_m" and mat.has_meta("be027"): n.set_instance_shader_parameter("officina", 13.0)
+	var n := super(mesh_, pos, rot, mat, s); if FINITURE_SUE.has(mesh_) and mat.has_meta("be027"): n.set_instance_shader_parameter("officina", float(FINITURE_SUE[mesh_]))
 	return n
 
 

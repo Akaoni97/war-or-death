@@ -14,7 +14,7 @@ func _init() -> void:
 	f.prepara(null,Vector2(24,18),func() -> bool: return acceso)
 	var numero := 0
 	for k in Fx.GRUPPI: numero += Fx.GRUPPI[k].size()
-	verifica(numero==88 and f.famiglie.size()==numero,"88 nomi distinti in 12 famiglie")
+	verifica(numero==89 and f.famiglie.size()==numero,"89 nomi distinti in 12 famiglie")
 	var n := Node3D.new()
 	root.add_child(n)
 	var r := {nome="p_monitor_m",pos=Vector3(2,1,3),normale=Vector3.BACK,nodo=n}
