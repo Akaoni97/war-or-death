@@ -23,6 +23,22 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 09:09 - Regia Reel di Codex, F6 e F7 (v0.164)
+- **Chi:** Codex per Nicholas, integrata da Claude (REGIA-001)
+- **Cosa e cambiato:** F6 apre la regia a mano (guide 9:16, orbita, movimento da A a B, HUD nascosto), F7 fa seguire alla camera chi corre, chi spara e le esplosioni che si vedono. Esc, pausa, cambio turno e colpo decisivo la chiudono. Spenta online. Non registra: serve un programma esterno.
+- **File/aree:** nuovi `partita/regia_reel.gd`, `partita/regia_auto.gd`; agganci in `partita/camera.gd`
+- **Test:** le due prove di Codex (24 e 26 controlli) e la nuova `prova_regia_scena`, che la apre in tutte e sette le partite
+- **Da provare:** una ripresa vera sul PC di Nicholas
+- **Note:** aggiunto al pacchetto: F6 non parte mentre si apre una cassa (la visuale restava zoomata) e F7 lascia la camera alla scena della cassa. Le caselle colorate restano visibili nelle riprese.
+
+### 2026-12-28 08:55 - Operatori piu dettagliati e leggibili (v0.164)
+- **Chi:** Claude, per Nicholas
+- **Cosa e cambiato:** i tredici operatori si distinguono dalla camera di gioco (stacchi tra i pezzi, colori di squadra piu pieni, filo scuro intorno alla sagoma) e da vicino hanno cuciture, cerniera, spalle trapuntate coi galloni, tablet o orologio, orlo del giubbotto, ginocchiere, suole e cinghie rifatte. Assaltatore, Pesante e Ombra hanno il giubbotto un po' piu chiaro.
+- **File/aree:** nuovi `operatori/soldato.gdshader`, `operatori/contorno.gdshader`, `strumenti/dettagli.py`; `operatori/pedina.gd` (`vesti`), `operatori/modelli/`, tre armi di serie in `operatori/armi/`, `strumenti/{man,ruoli}.py`; prove del menu e dei comandi online aggiornate con la v0.163
+- **Test:** suite completa; confronto prima e dopo su Magazzino, Ospedale, Trincee, Supermercato e Favela
+- **Da provare:** fluidita sul PC di Nicholas (il filo scuro disegna ogni soldato una volta in piu)
+- **Note:** la mappa, gli zombie e il cane usano ancora `mappe/uber.gdshader`. I ritratti delle carte non sono stati rifatti.
+
 ### 2026-12-28 08:50 - L'Estrazione in due, sullo stesso PC e online (v0.163)
 - **Chi**: Nicholas + Claude, sulla modalita di Luca
 - **Cosa e cambiato**: l'ultima modalita che mancava si gioca in coppia, Uffici e Banca. Due operatori a testa, il quinto al computer, chi perde un uomo per primo prende il quinto. Online: chi ospita sceglie missione e divisione, si apre il Comando a tutti e due, ognuno veste solo i suoi dal suo armadio, SONO PRONTO, si parte insieme. Quello che si porta fuori torna a chi l'ha vestito, i sacchi a tutti e due. Chi si stacca rientra dov'era, anche mentre ci si veste.

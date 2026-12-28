@@ -8,6 +8,8 @@ var pitch := 52.0
 var goal := Vector3(6, 0, 9)
 var limiti := Vector2(24, 18)   # dimensione della mappa, la imposta la partita
 var _scossa := 0.0
+var _auto_reel := preload("res://partita/regia_auto.gd").new()
+var _regia := preload("res://partita/regia_reel.gd").new()
 
 func _ready() -> void:
 	cam.fov = 28; add_child(cam); position = goal; _place()
@@ -15,13 +17,16 @@ func _ready() -> void:
 ## Scuote la vista. 0.1 uno sparo, 1 una granata: le scosse non si sommano, vince la piu forte.
 func scossa(forza: float) -> void: _scossa = maxf(_scossa, forza)
 
-func look(p: Vector3) -> void: goal = p
+func look(p: Vector3) -> void:
+	if not _regia.attiva: goal = p
 
 func _process(dt: float) -> void:
+	if _regia.attiva and _regia.passo(self, dt): return
 	var m := Vector3(_k(KEY_D, KEY_RIGHT) - _k(KEY_A, KEY_LEFT), 0, _k(KEY_S, KEY_DOWN) - _k(KEY_W, KEY_UP))
 	if m != Vector3.ZERO: _pan(m.normalized() * dist * 0.5 * dt)
 	yaw += (_k(KEY_Q, KEY_Q) - _k(KEY_E, KEY_E)) * 90.0 * dt
 	position = position.lerp(goal, 1.0 - exp(-8.0 * dt)); _scossa = move_toward(_scossa, 0.0, dt * 2.4); _place()
+	if _auto_reel.attiva: _auto_reel.passo(self,dt,m != Vector3.ZERO or _k(KEY_Q,KEY_E)>0.0)
 
 func _k(a: Key, b: Key) -> float: return float(Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b))
 
@@ -92,11 +97,20 @@ func _annulla() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_auto_reel.esci(self)
+		if _regia.attiva: _regia.esci(self)
 		_attesa = null
 		_annulla()
 		if is_instance_valid(_partita) and _partita.has_method("mira_via"): _partita.mira_via()
 
+func _exit_tree() -> void:
+	_auto_reel.esci(self)
+	if _regia.attiva: _regia.esci(self)
+
 func _input(ev: InputEvent) -> void:
+	if _auto_reel.evento(self,ev) or _regia.evento(self, ev):
+		get_viewport().set_input_as_handled()
+		return
 	# chi sta scegliendo da che parte guardare tiene lui il mouse (partita_mira.gd)
 	if is_instance_valid(_partita) and _partita.has_method("mira_evento") and _partita.mira_evento(ev): get_viewport().set_input_as_handled(); return
 	if ev is InputEventKey and ev.pressed: _attesa = null
@@ -140,6 +154,7 @@ func _sposta(p: Vector2) -> void:
 	position = goal
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if _regia.attiva: return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:
 			var padre := get_parent()

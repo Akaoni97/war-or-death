@@ -2,6 +2,7 @@ import sys,time,os
 os.makedirs("out",exist_ok=True)
 from sdf import *
 from ossa import *
+import dettagli
 from ruoli import *
 import medici
 OD=(.20,.21,.15);TAN=(.40,.335,.23);BLK=(.095,.098,.105);GUN=(.185,.19,.205);RUB=(.09,.087,.083);SQ=(.6,.6,.6);CAMO=(.3,.31,.22)
@@ -132,13 +133,15 @@ def man(pose='ready',gear='assalto'):
     for e_,a_,w_ in((eL,shL,wL),(eR,shR,wR)):   # gomitiere
         ad.osso=misto(*((AL,FL) if e_ is eL else (AR,FR)),lambda p:np.full(len(p),.5,F))
         o=norm(e_-(a_+w_)/2);B=basis(o,norm(a_-w_));P=lambda sd:xf(sd,B,e_+o*.034);ad(P(cut(U(ell((0,0,-.006),(.045,.058,.032)),box((0,0,.009),(.027,.038,.014),.011),k=.015),ell((0,0,-.030),(.058,.08,.040)),*[box((0,y,.026),(.024,.0025,.005),.002) for y in(-.018,.004,.026)])),IMB,.6,h=.0028,w=.9,imp=1.3)
-        ad(U(fascia(cone(a_,e_,.066,.053),e_+norm(a_-e_)*.074,a_-e_,.0060,.014),fascia(cone(e_,w_+norm(e_-w_)*.035,.053,.040),e_+norm(w_-e_)*.074,w_-e_,.0060,.013)),BLK,.9,0,2,.0032,.1,1.6)
+        dettagli.cinghie(ad,s,arm(a_,e_,w_,0 if e_ is eL else 3),[(e_+norm(a_-e_)*.074,a_-e_,.013),(e_+norm(w_-e_)*.074,w_-e_,.012)])
     for a_,e_,w_,sg in((shL,eL,wL,1),(shR,eR,wR,-1)):   # spalla nel colore della squadra: e la parte che si vede dall'alto
         ad.osso=AL if sg>0 else AR
         u=norm(e_-a_);o=norm(A(sg,.55,0));br=braccio(a_,e_,w_);sp=lambda t,y0,y1,br=br,a_=a_,u=u,o=o:S(lambda p:np.maximum(np.maximum(br(p)-t,np.maximum((p-a_)@u-y1,y0-(p-a_)@u)),-.012-(p-a_)@o),a_-.15,a_+.16)
         if gear!='pesante':   # pannello di tela tenuto dal velcro, orlato di scuro, con una luce in cima
             ad(disp(sp(.0085,-.030,.066),lambda p:.0016*noise(p,30.),.003),SQ,.95,0,6,.0032,.25,1.3);ad(U(sp(.0115,.062,.073),sp(.0115,-.040,-.029)),IMB,.9,0,2,.003,.2,1.4)
         q=a_+A(sg*(.012 if gear!='pesante' else -.075),.088 if gear!='pesante' else .055,-.012);ad.osso=CHS if gear=='pesante' else ad.osso;ad(box(q-A(0,.006,0),(.017,.007,.017),.005),BLK,.7,0,0,.0024);ad(ell(q,(.0115,.0085,.0115)),SQ,.3,0,7,.0022,0)
+    dettagli.divisa(ad,gear,nk,pel,shL,eL,wL,shR,eR,wR,hipL,kL,hipR,kR)
+    if gear not in('pesante','ombra','comandante'): [dettagli.spalle(ad,a_,e_,sg,grow(braccio(a_,e_,w_),.0135)) for a_,e_,w_,sg in((shL,eL,wL,1),(shR,eR,wR,-1))]
     for a_,e_,sg in((shL,eL,1),(shR,eR,-1)):   # toppa di squadra sul braccio
         ad.osso=AL if sg>0 else AR
         u=norm(e_-a_);x=norm(A(sg,.1,.12)-u*np.dot(u,A(sg,.1,.12)));Rz=np.stack([np.cross(-u,x),-u,x],1);c=a_*.62+e_*.38+x*.058
@@ -152,17 +155,18 @@ def man(pose='ready',gear='assalto'):
         P=lambda sd:xf(sd,R,o+t)
         up_=U(ell((0,.055,.095),(.046,.047,.085)),ell((0,.065,-.005),(.043,.065,.055)),cone((0,.09,.0),(0,.215 if not toe else .2,-.012),.050,.056),k=.03)
         ad(P(up_),(.205,.185,.16),.85,0,2,.003,.4);ad(P(tor((0,.21,-.012),(0,1,0),.050,.010)),(.15,.14,.125),.9,0,2,.003)
-        sole=cut(U(box((0,.016,.115),(.047,.016,.075),.013),box((0,.018,.0),(.041,.018,.075),.013),k=.02),*[box((0,-.002,-.06+.026*i),(.08,.007,.004),.001) for i in range(10)])
-        ad(P(sole),RUB,.95,h=.003);ad(P(cut(ell((0,.043,.105),(.0485,.047,.0885)),half((0,0,1),.128))),RUB,.8,h=.003,w=.7)
+        sole=cut(U(ell((0,.020,.098),(.0515,.030,.092)),ell((0,.020,-.004),(.0465,.030,.070)),box((0,.018,.045),(.040,.016,.060),.012),k=.02),half((0,1,0),.002),half((0,-1,0),-.034),*[box((sx*.052,.008,-.055+.022*i),(.012,.009,.0045),.001) for i in range(11) for sx in(1,-1)])
+        ad(P(sole),(.115,.112,.108),.95,h=.0024,w=.7,imp=2.2);ad(P(cut(ell((0,.043,.105),(.0485,.047,.0885)),half((0,0,1),.128))),RUB,.8,h=.003,w=.7)
         ad(P(U(*[U(cap((-.026,.098+.018*i,.078-.0135*i),(.026,.107+.018*i,.071-.0135*i),.0035),cap((.026,.098+.018*i,.078-.0135*i),(-.026,.107+.018*i,.071-.0135*i),.0035)) for i in range(6)])),(.10,.10,.10),.9,h=.0024,imp=1.5)
     # --- ginocchiere
     for h_,k_,a_ in((hipL,kL,anL),(hipR,kR,anR)):
         ad.osso=misto(*((TL,SL) if h_ is hipL else (TR,SR)),lambda p:np.full(len(p),.5,F))
         f=norm(k_-(h_+a_)/2) if kn or np.linalg.norm(k_-(h_+a_)/2)>.03 else A(0,0,1);f=norm(f+A(0,0,.6)) if not kn else f;B=basis(f,norm(h_-a_))
         P=lambda sd:xf(sd,B,k_+f*.045)
-        shell=cut(U(ell((0,0,-.006),(.060,.080,.040)),box((0,.0,.012),(.037,.054,.018),.014),k=.02),ell((0,0,-.035),(.075,.105,.045)),*[box((0,y,.034),(.040,.003,.006),.002) for y in(-.026,.026)])
-        ad(P(shell),IMB,.6,h=.0028,w=.9,imp=1.4);u=norm(h_-k_);v=norm(a_-k_)
-        ad(U(fascia(cone(h_,k_,.096,.069),k_+u*.070,u,.0075,.015),fascia(U(cone(k_,a_+A(0,.07,0),.069,.057),ell(k_*.62+a_*.38+norm(np.cross(np.cross(k_-a_,A(0,0,1)),k_-a_))*-.018,(.068,.1,.07)),k=.045),k_+v*.070,v,.0075,.015)),BLK,.9,0,2,.0034,.1,1.6)
+        shell=cut(U(ell((0,0,-.004),(.062,.084,.042)),box((0,.0,.014),(.040,.058,.020),.012),k=.014),ell((0,0,-.035),(.075,.105,.045)),*[box((0,y,.042),(.034,.0034,.012),.0012) for y in(-.030,-.004,.022)])
+        ad(P(U(*[cyl((sx*.047,y,.012),(sx*.049,y,.026),.0068,.0015) for sx in(1,-1) for y in(-.030,.030)])),(.42,.42,.40),.45,.7,0,.0020,.6,1.6)
+        ad(P(shell),(.21,.21,.205),.6,h=.0022,w=1.1,imp=2.6);u=norm(h_-k_);v=norm(a_-k_)
+        dettagli.cinghie(ad,s,leg(h_,k_,a_,1 if h_ is hipL else -1),[(k_+u*.074,u,.014),(k_+v*.074,v,.014)])
     # --- testa
     ad.osso=HEAD
     H=lambda sd:xf(grande(sd,1.07),rot(0 if aim else 5,0 if aim else 14,-6 if aim else 0),hd)
@@ -218,8 +222,7 @@ def man(pose='ready',gear='assalto'):
             ad(H(cyl((0,.114,.128),(0,.112,.148),.018,.003)),BLK,.6,.2,0,.0022);ad(H(cyl((0,.112,.146),(0,.1118,.1505),.0145,.001)),(1.,.95,.75),.1,0,5,.002)
             ad(H(U(*[inter(grow(he,.0036),box((sg*.09,.112,z),(.05,.020,.011),.003)) for sg in(1,-1) for z in(-.070,-.030,.010)])),(.78,.50,.06),.8,0,0,.0024,.7,1.4)
         ad(H(box((0,.066,-.148),(.034,.024,.014),.006,rot(12))),OD,.8,0,2,.0025);ad(H(U(cyl((0,.166,-.030),(0,.178,-.032),.013,.004))),BLK,.6,h=.002);ad(H(U(cyl((0,.177,-.031),(0,.181,-.032),.008,.001))),(.9,.15,.1),.2,0,5,.0018)
-        he2=grow(he,.0022)
-        if gear=='assalto': pass
+        dettagli.elmetto(ad,H,he,gear)
         ad(H(inter(grow(he,.0035 if gear!="medico" else .0062),box((0,.14,-.050),(.034,.10,.105),.006))),SQ,.95,0,6,.0026,.15,1.3)
         ad(H(U(*[inter(grow(he,.0034),box((sg*.09,.118,-.055),(.034,.020,.045),.005)) for sg in(1,-1)])),(.30,.305,.31),.95,0,2,.0026,.1)
         ad(H(U(cyl((0,.150,-.095),(0,.170,-.102),.012,.003))),SQ,.3,0,7,.0022,0)
@@ -235,7 +238,7 @@ def man(pose='ready',gear='assalto'):
     T=lambda sd:xf(sd,rot(6 if aim else 0),chs)
     fz=.128;pl=U(box((0,.012,fz),(.128,.150,.020),.017),ell((0,.03,fz-.01),(.125,.14,.032)),k=.02);pl=cut(pl,box((.145,.165,fz),(.05,.06,.09),.01,rot(0,0,-38)),box((-.145,.165,fz),(.05,.06,.09),.01,rot(0,0,38)),k=.008)
     bk=U(box((0,.015,-.128),(.130,.155,.019),.016))
-    ad(T(pl),OD,.93,0,8,.0032,.35);ad(T(bk),OD,.93,0,8,.0035)
+    dettagli.gilet(ad,T,None,pl,fz,gear,PCH,FET);ad(T(pl),OD,.93,0,8,.0032,.35);ad(T(bk),OD,.93,0,8,.0035)
     cb=cut(S(lambda p:np.maximum(ln(np.stack([p[...,0]/1.42,p[...,2]],-1))-.131,np.abs(p[...,1]+.065)-.062),A(-.19,-.13,-.135),A(.19,0,.135)),S(lambda p:ln(np.stack([p[...,0]/1.42,p[...,2]],-1))-.118,A(-1,-1,-1),A(1,1,1)))
     ad(T(cb),OD,.93,0,8,.0035)
     mol=[]
@@ -272,7 +275,7 @@ def man(pose='ready',gear='assalto'):
     u=norm(kR-hipR);x=norm(A(-1,0,.05)-u*np.dot(u,A(-1,0,.05)));Rz=np.stack([np.cross(-u,x),-u,x],1);c=hipR+u*.115+x*.108
     ad(U(box(c+u*.01,(.044,.075,.006),.005,Rz),strap([c-u*.07,c-u*.16+x*-.01],x,.045,.005)),BLK,.8,h=.0028)
     ad(U(box(c+x*.021+u*.015,(.022,.062,.0165),.006,Rz),box(c+x*.021+u*.075+Rz[:,0]*.002,(.019,.012,.014),.005,Rz)),BLK,.6,h=.0024,w=.8);ad(U(box(c+x*.021-u*.058-Rz[:,0]*.012,(.017,.036,.012),.005,Rz@rot(0,0,12)),box(c+x*.021-u*.040+Rz[:,0]*.01,(.024,.012,.0125),.003,Rz)),GUN,.4,.6,h=.002,w=1.)
-    ad(U(*[fascia(cone(hipR,kR,.096,.069),hipR+u*q,u,.009,.0125) for q in(.135,.195)]),BLK,.92,0,2,.0034,.1,1.6)
+    ad.osso=gambe(hipL,kL,anL,hipR,kR,anR);dettagli.cinghie(ad,s,leg(hipR,kR,anR,-1),[(hipR+u*q,u,.012) for q in(.150,.205)])
     # --- zaino
     ad.osso=CHS
     B=lambda sd:T(xf(sd,None,(0,0,-.150)))
@@ -317,4 +320,4 @@ if __name__=='__main__':
     # python man.py tutti 1.8   oppure   python man.py cecchino,genio 1.8   (piu fitto di cosi i triangoli raddoppiano e i pezzi piccoli peggiorano)
     # un modello per ruolo, in piedi: le altre pose le fa lo scheletro nel gioco
     for n in (VESTE if sys.argv[1]=='tutti' else sys.argv[1].split(',')):
-        m,g,al=man('ready',n);build(m,{'m':34000},q,n,giunti=g,altri=al);print(n,round(time.time()-t),'s')
+        m,g,al=man('ready',n);build(m,{'m':40000},q,n,giunti=g,altri=al);print(n,round(time.time()-t),'s')

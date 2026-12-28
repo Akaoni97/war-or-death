@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.164 - 28/12/2026 - Operatori rifatti e regia per i video
+- **Dalla camera di gioco si distinguono**: divisa, giubbotto, arma e gambe non sono piu una macchia scura. Colori delle squadre piu pieni e un filo scuro intorno a ognuno.
+- **Da vicino hanno piu dettagli**: cuciture, cerniera, spalle trapuntate coi galloni, tablet o orologio al polso, ginocchiere, scarponi e cinghie rifatti.
+- **Regia per i video**, non online: F6 camera a mano con le guide 9:16, F7 la camera segue l'azione da sola.
+- Regole, armi e carte non cambiano.
+
 ## v0.163 - 28/12/2026 - L'Estrazione in due
 - **Uffici e Banca si giocano in due**, sullo stesso PC o online: due operatori a testa e il quinto al computer.
 - **Online ognuno ha il suo Comando**: vesti i tuoi dal tuo armadio, premi SONO PRONTO e si parte insieme. Quello che portano fuori torna a te.
