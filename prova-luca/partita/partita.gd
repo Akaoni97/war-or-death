@@ -91,6 +91,7 @@ func _atmosfera() -> void:
 func start(vs_cpu: bool) -> void:
 	_ag().imposta_mappa(map.nome); _ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
+	_annuncia_modo()
 	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
 	game += 1; _botta.clear(); _momenti.clear(); _in_caduta.clear(); effetti.pulisci(); sangue.pulisci(); smembra.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
@@ -431,6 +432,10 @@ func _parla(evento: String, id: int, aspetta := 0.0) -> bool:
 	if id < 0 or not pieces[id].visible or pieces[id].hp <= 0 or cover.visible: return false
 	return _ag().voci.di(evento, id, pieces[id].ruolo, Battle.lato(id) == viewer, aspetta)
 
+## Il narratore (audio/narratore.gd): dice a che cosa si gioca e com'e finita.
+func _annuncia_modo() -> void: _ag().narratore.modalita(modo)
+func _annuncia_fine(esito: int) -> void: _ag().narratore.di(["pareggio", "vittoria", "sconfitta"][esito], 0.5)
+
 ## La missione comincia: uno dei miei carica gli altri.
 func _si_parte() -> void: _ag().voci.zitti(); _parla("inizio", selected if selected >= 0 else _vicino(rig.goal, viewer), 0.9)
 
@@ -452,7 +457,9 @@ func _lamenta(id: int, danno: int) -> void:
 ## Uno e caduto: i suoi lo piangono, chi l'ha preso lo dice e un compagno gli risponde. L'ultima parola della partita e di _finish.
 func _commenta(id: int) -> void:
 	if battle.is_over: return
-	if Battle.lato(id) == viewer: _parla("perso", _vicino(pieces[id].position, viewer, id))
+	if Battle.lato(id) == viewer:
+		if battle.living(viewer).filter(func(u: Unit) -> bool: return u.role != Unit.Role.DOG).size() == 1: _ag().narratore.di("ultimo", 0.4)
+		else: _parla("perso", _vicino(pieces[id].position, viewer, id))
 	elif _autore >= 0 and Battle.lato(_autore) == viewer and _parla("giu", _autore): _parla("bravo", _vicino(pieces[_autore].position, viewer, _autore))
 
 ## Dopo ogni attacco si cambia il caricatore. Solo scena: i colpi non si contano e nessuno aspetta.
@@ -634,7 +641,7 @@ func _finish() -> void:
 	if battle.winner == viewer: _ag().suona("vittoria")
 	elif battle.winner >= 0: _ag().suona("sconfitta")
 	else: _ag().suona("radio_statica")
-	var parla := _vicino(rig.goal, viewer)
+	_annuncia_fine(0 if battle.winner < 0 else (1 if battle.winner == viewer or cpu == null and not _online() else 2)); var parla := _vicino(rig.goal, viewer)
 	if parla >= 0 and battle.winner >= 0: _ag().voci.di("vittoria" if battle.winner == viewer else "sconfitta", parla, pieces[parla].ruolo, true, 0.9)
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	var w := battle.winner

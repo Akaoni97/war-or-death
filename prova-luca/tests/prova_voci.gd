@@ -47,7 +47,7 @@ func _init() -> void:
 	ok("adesso si", v.dette.size() == 1)
 	v.zitti(); v.di("ferito", 7, Unit.Role.HEAVY, false); if v.dette[-1].contains("ferito"): ok("gli avversari piu piano e piu gravi", v._voce.volume_db == VociOperatori.NEMICO and v._voce.pitch_scale < 0.98)
 	# in partita: chi non si vede tace
-	var p: Node3D = load("res://partita/partita_carriera.gd").new(); root.add_child(p); await process_frame; p.start(true); await process_frame; var nemico := -1
+	var p: Node3D = load("res://partita/partita_carriera.gd").new(); root.add_child(p); await process_frame; p.start(true); root.get_node("AudioGioco").narratore.zitto(); await process_frame; var nemico := -1
 	for x: Pedina in p.pieces: if not x.visible: nemico = x.unit_id
 	v.zitti(); v.dette.clear(); ok("un nemico nascosto non parla", nemico >= 0 and not p._parla("contatto", nemico) and v.dette.is_empty()); ok("uno dei miei si", p._parla("contatto", 0) and v.dette[-1].contains("_contatto_"))
 	v.zitti(); p.pieces[0].hp = 1; p._lamenta(0, 1); ok("con una vita sola chiede aiuto", v.dette[-1].contains("_grave_"))

@@ -81,11 +81,11 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 	var g := game
 	match e.type:
 		"wave":
-			orde.aggiorna(_bw()); orde.annuncia("ORDA %d" % e.numero, "L'ULTIMA" if e.numero == Ondate.QUANTE else "%d morti" % e.quanti, AvvisoOrde.VIOLA); _suona("orde_inizio", Vector3.INF, 1.0); rig.scossa(0.4); await _aspetta(2.0)
+			orde.aggiorna(_bw()); orde.annuncia("ORDA %d" % e.numero, "L'ULTIMA" if e.numero == Ondate.QUANTE else "%d morti" % e.quanti, AvvisoOrde.VIOLA); _suona("orde_inizio", Vector3.INF, 1.0); _ag().narratore.orda(e.numero, e.numero == Ondate.QUANTE); rig.scossa(0.4); await _aspetta(2.0)
 		"cleared":
 			for i in Battle.IN_SQUADRA: if battle.get_unit(i).is_alive(): var p := pieces[i]; p.hp = mini(battle.get_unit(i).max_hp, p.hp + Ondate.RESPIRO); effetti.aura(p.position, VERDE)
 			orde.aggiorna(_bw()); orde.annuncia("ORDA RESPINTA", ("È finita: adesso fuori di qui" if e.numero == Ondate.QUANTE else "%d di %d. Riprendete fiato: +%d vita a tutti" % [e.numero, Ondate.QUANTE, Ondate.RESPIRO]), AvvisoOrde.VERDE)
-			_suona("orde_respinta", Vector3.INF, 1.0); await _aspetta(2.2)
+			_suona("orde_respinta", Vector3.INF, 1.0); _ag().narratore.di("respinta", 0.35); await _aspetta(2.2)
 		"crate":
 			var d := Mappa.at(e.cell); rig.look(d); await _aspetta(0.35)
 			if g != game: return

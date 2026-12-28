@@ -163,5 +163,7 @@ const EN := {
 	"valigetta": "weapon case",
 	"ora no": "not now",
 	"clicca un soldato per usarle": "click a soldier to use them",
+	"NARRATORE: una voce creata per il gioco da una descrizione scritta da noi, con VoxCPM2 di OpenBMB (Apache 2.0). Nessuna persona vera è stata copiata.": "ANNOUNCER: a voice created for the game from a description written by us, with VoxCPM2 by OpenBMB (Apache 2.0). No real person was copied.",
+	"Narratore (annuncia modalità, orde e risultato)": "Announcer (mode, hordes and result)",
 	"Smembramento (con il sangue acceso)": "Dismemberment (when blood is on)",
 }

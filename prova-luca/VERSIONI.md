@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.171 - 28/12/2026 - Il narratore
+- **Una voce nuova, profonda, annuncia la partita**: all'inizio dice la modalità (Deathmatch, Sopravvivenza zombie, Difendi o Muori, Incursione, Estrazione).
+- Poi parla solo quando conta: ogni ondata che arriva, attacco respinto, ultimo uomo rimasto, vittoria e sconfitta.
+- Mentre parla lui gli operatori aspettano. In inglese parla inglese.
+- Si spegne dalle impostazioni, alla voce Narratore.
+
 ## v0.170 - 28/12/2026 - Smembramento
 - **Zombie e Difendi o Muori**: fucilate da vicino, armi pesanti, ascia e scoppi strappano braccia, mani, gambe e teste. Uno zombie ferito forte può perdere un braccio e continuare a venirti addosso.
 - **DeathMatch, Incursione ed Estrazione**: solo sul colpo che uccide, con scoppi, armi pesanti da vicino o ascia. Più spesso nel colpo decisivo.

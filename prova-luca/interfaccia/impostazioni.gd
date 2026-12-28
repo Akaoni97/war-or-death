@@ -8,7 +8,7 @@ extends ColorRect
 const FPS_MIN := 30
 const FPS_MAX := 180
 const FPS_RAPIDI := [30, 60, 90, 120, 144, 180]
-const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100, atmosfera = true, sangue = true, smembra = true, caselle = 0, caselle_colore = 0, caselle_forza = 1}
+const BASE := {fps = 180, vsync = true, schermo_intero = false, ombre = 2, bordi = 1, risoluzione = 100, atmosfera = true, sangue = true, smembra = true, narratore = true, caselle = 0, caselle_colore = 0, caselle_forza = 1}
 const OMBRE := ["Spente", "Basse", "Alte"]
 const BORDI := ["Spento", "2x", "4x"]
 const RISOLUZIONI := [50, 75, 100]
@@ -92,7 +92,7 @@ func applica() -> void:
 		if not l.has_meta("ombra"): l.set_meta("ombra", l.shadow_enabled)
 		l.shadow_enabled = l.get_meta("ombra") and valori.ombre > 0
 	Ambiente.attiva = valori.atmosfera; get_tree().call_group("atmosfera", "aggiorna")
-	Smembra.attivo = valori.smembra and valori.sangue; Sangue.attivo = valori.sangue; get_tree().call_group("sangue", "aggiorna")
+	Narratore.scegli(valori.narratore); Smembra.attivo = valori.smembra and valori.sangue; Sangue.attivo = valori.sangue; get_tree().call_group("sangue", "aggiorna")
 	Caselle.scegli(valori.caselle, valori.caselle_colore, valori.caselle_forza, get_tree())
 	if DisplayServer.get_name() == "headless": return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if valori.vsync else DisplayServer.VSYNC_DISABLED)
@@ -123,6 +123,7 @@ func _costruisci() -> void:
 	_spunta(col, "atmosfera", "Atmosfera (polvere, fumo, fuoco, luci che tremano)")
 	_spunta(col, "sangue", "Sangue")
 	_spunta(col, "smembra", "Smembramento (con il sangue acceso)")
+	_spunta(col, "narratore", "Narratore (annuncia modalità, orde e risultato)")
 	var cm := Button.new(); cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cm.text = "Caselle di movimento: stile e colore"; cm.pressed.connect(caselle.apri); _riga(col, "Caselle").add_child(cm); _voci["caselle"] = cm
 	var vd := Button.new(); vd.size_flags_horizontal = Control.SIZE_EXPAND_FILL; vd.text = "Modalità video: registra filmati fluidi"; vd.pressed.connect(video.apri); _riga(col, "Video").add_child(vd); _voci["video"] = vd
 	var rl := _riga(col, "Lingua / Language")
@@ -152,7 +153,7 @@ func _mostra() -> void:
 	cursore.set_value_no_signal(valori.fps); numero.set_value_no_signal(valori.fps)
 	numero.get_line_edit().text = str(valori.fps)   # subito: chiudi() rilegge il testo
 	for i in _rapidi.size(): _rapidi[i].set_pressed_no_signal(FPS_RAPIDI[i] == valori.fps)
-	for voce in ["vsync", "schermo_intero", "atmosfera", "sangue", "smembra"]: _voci[voce].set_pressed_no_signal(valori[voce])
+	for voce in ["vsync", "schermo_intero", "atmosfera", "sangue", "smembra", "narratore"]: _voci[voce].set_pressed_no_signal(valori[voce])
 	for voce in ["ombre", "bordi", "risoluzione"]: _voci[voce].select(_voci[voce].get_item_index(valori[voce]))
 	for c in ["it", "en"]: _voci["lingua_" + c].set_pressed_no_signal(Lingua.codice == c)
 	if caselle.visible: caselle.mostra()

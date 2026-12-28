@@ -32,6 +32,7 @@ var _musica_db_base := 0.0
 var _sidechain_tween: Tween
 var armi := SuoniArmi.new()
 var voci := VociOperatori.new()
+var narratore := Narratore.new()
 
 func _ready() -> void:
 	if AudioServer.get_bus_index("Effetti") < 0:
@@ -59,7 +60,7 @@ func _ready() -> void:
 		q.bus = "Effetti"
 		add_child(q)
 	add_child(armi)
-	add_child(voci)
+	add_child(voci); add_child(narratore); voci.narratore = narratore
 	_apply()
 
 func _unhandled_input(ev: InputEvent) -> void:

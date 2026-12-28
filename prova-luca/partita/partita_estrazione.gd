@@ -305,7 +305,7 @@ func _abbandona() -> void:
 
 
 func _finish() -> void:
-	busy = true; _refresh(); _ag().ambiente_ferma(); var fuori := _es().usciti().size(); _ag().suona("vittoria" if fuori > 0 else "sconfitta")
+	busy = true; _refresh(); _ag().ambiente_ferma(); var fuori := _es().usciti().size(); _ag().suona("vittoria" if fuori > 0 else "sconfitta"); _annuncia_fine(1 if fuori > 0 else 2)
 	if armadio != null: armadio.rientra(_es().esiti())
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_menu()
 	_registra(1 if fuori > 0 else -1)

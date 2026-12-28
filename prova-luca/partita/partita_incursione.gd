@@ -53,6 +53,7 @@ func start(_vs_cpu: bool) -> void:
 	if _online(): await _online_replay_registro()
 
 
+func _annuncia_modo() -> void: if vinte == [0, 0] and nulle == 0: super()   # una volta sola, non a ogni manche
 func _online_squadre() -> Array: return _schiere   # le stesse a ogni manche
 
 

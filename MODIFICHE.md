@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 14:20 - Il narratore (v0.171)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: una voce sola, scelta da Nicholas fra quattro provini, dice la modalita all'inizio della partita, poi le ondate (dalla prima all'ultima), "attacco respinto", "ultimo uomo rimasto" e il risultato. Italiano e inglese, secondo la lingua del gioco. Gli operatori aspettano che finisca. Opzione "Narratore" nelle impostazioni.
+- **File/aree**: nuovi `audio/narratore.gd`, `audio/narratore/` (40 frasi) e `strumenti/narratore.py`; poche righe in `audio/{audio_gioco,voci}.gd`, `partita/{partita,partita_ondate,partita_incursione,partita_estrazione}.gd`, `interfaccia/impostazioni.gd`
+- **Test**: nuova `tests/prova_narratore.gd`; suite completa; ogni frase riascritta da un programma per controllare che si capisca
+- **Da provare**: volume, tono e se parla troppo o troppo poco (NOT VERIFIED: nessuna AI l'ha ascoltata)
+- **Note/rischi**: voce creata con VoxCPM2 (Apache 2.0) da una descrizione scritta, nessuna persona copiata: per Steam va dichiarata come le altre. Le voci degli operatori vengono rifatte dopo.
+
 ### 2026-12-28 12:30 - Smembramento (v0.170)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: i colpi forti staccano pezzi. Zombie: anche da vivi (un braccio o una mano al massimo, i boss mai) e molto piu spesso quando muoiono. Operatori: solo sul colpo che li uccide, con scoppi, armi pesanti da vicino o ascia, e mai se il medico li puo ancora salvare. Il pezzo e quello vero del modello, vola, rimbalza e resta a terra; sul corpo resta il moncone. Opzione "Smembramento" nelle impostazioni, accanto a "Sangue".

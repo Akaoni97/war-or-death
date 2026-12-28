@@ -274,6 +274,11 @@ Restano CC BY, con i nomi gia citati, solo le registrazioni delle armi di serie 
 - Granata: 251401 "Dynamite explosion in the mountain", felix.blume; 160798 "120527 09 Dynamite 4", Evan Cruder (CC0). Ora e un'esplosione registrata.
 - Coltello: 411742 "Knife Stab Pull", neilsher (CC0). Dardo: 466311 "Air Rifle Unedited", Fission9 (CC0).
 
+### Narratore (`audio/narratore/`, fatto da `prova-luca/strumenti/narratore.py`)
+
+Un uomo che non esiste, creato per il gioco da una descrizione scritta (e in cima allo script). **Nessuna persona vera e stata copiata.** Il campione di riferimento e `strumenti/narratore/riferimento.flac`, creato allo stesso modo.
+Modello: VoxCPM2, OpenBMB: https://huggingface.co/openbmb/VoxCPM2 (Apache 2.0, uso commerciale permesso). Rifinitura nostra: tono, corpo, compressione, un po' di sala. **Per Steam** va dichiarato con le voci italiane.
+
 ### Voci degli operatori (`audio/voci/`, tagliate da `prova-luca/strumenti/voci.py`)
 
 La tabella `prova-luca/strumenti/voci_battute.txt` dice per ogni battuta file, secondi, tono e testo. Tutte passano per la stessa radio.

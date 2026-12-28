@@ -20,6 +20,7 @@ const FORTE := -2.5           # un filo sotto gli spari
 const NEMICO := -7.5          # le voci degli altri arrivano da lontano, non dalla nostra radio
 
 var lingua := "it"
+var narratore: Narratore       # mentre parla lui si aspetta
 var dette: Array[String] = [] # ultime frasi, per le prove
 var _voce := AudioStreamPlayer.new()
 var _peso := 0
@@ -36,6 +37,9 @@ func _ready() -> void: _voce.bus = "Effetti"; add_child(_voce); _voce.finished.c
 
 func _process(dt: float) -> void:
 	_ora += dt / maxf(Engine.time_scale, 0.001)
+	if narratore != null and narratore.parla():
+		if not _coda.is_empty(): _coda.scade = _ora + SCADE
+		return
 	if _coda.is_empty() or _voce.playing or _ora - _finita < RESPIRO: return
 	var c := _coda; _coda = {}
 	if _ora <= c.scade: _parla(c)
@@ -49,7 +53,8 @@ func di(evento: String, id: int, ruolo: int, mio := true, aspetta := 0.0) -> boo
 	var n := frasi(ruolo, evento).size(); var r: Array = REGOLE[evento]
 	if n == 0 or _ora < float(_quando.get([evento, mio], -99.0)) + r[1] or randi() % 100 >= r[0]: return false
 	var c := {evento = evento, id = id, ruolo = ruolo, mio = mio, peso = r[2], scade = _ora + aspetta + SCADE}
-	if aspetta > 0.0 or (_voce.playing and r[2] <= _peso):
+	var sopra := narratore != null and narratore.parla()
+	if aspetta > 0.0 or sopra or (_voce.playing and r[2] <= _peso):
 		if r[2] < 2 or (not _coda.is_empty() and _coda.peso > r[2]): return false
 		_coda = c; if not _voce.playing: _finita = _ora + aspetta - RESPIRO
 		return true
