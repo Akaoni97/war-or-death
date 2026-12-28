@@ -29,12 +29,12 @@ Nicholas, Luca e tutte le IA usano questo file su `main` per ogni richiesta di l
 
 ### BE-068/069 · Vetri e veicoli
 
-**🟡 Da integrare** · 28/12/2026 · Codex per Nicholas → Claude
+**🟢 Integrato** nella v0.178 · 28/12/2026 · Codex per Nicholas → Claude
 
 - **Consegna** — [WarOrDeath-BE-068-069.zip](https://github.com/Akaoni97/war-or-death/blob/daab91fe8be5ad15d83a27b80203ab0cb56006a3/WarOrDeath-BE-068-069.zip) su `codex/be-068-069`, [commit daab91f](https://github.com/Akaoni97/war-or-death/commit/daab91fe8be5ad15d83a27b80203ab0cb56006a3). Estrarre e applicare la patch dalla radice. Non unire il branch.
 - **Contenuto** — FinestreVista con frammenti, crepe e suoni di assestamento. Danni con distacco locale di 111 componenti su 8 mezzi, limite 24 pezzi fisici. Nessuna modifica alle regole. Se si cambiano i modelli .res, ricontrollare gli indici in veicoli_be69.gd.
 - **Prove** — v0.177, Godot 4.8. prova_be068_069 supera 225 verifiche anche dopo CAMPAGNA-001. Superate prove vetri, zombie, Banca, cedimenti, BE021, BE062/063 e scena campagna. Alcuni test segnalano RID/ObjectDB in chiusura. Verificare prestazioni nella build finale.
-- **Esito** — ZIP verificato su GitHub, in attesa dell'integrazione.
+- **Esito** — Patch applicata com'era sopra CAMPAGNA-001 e il Colosso. `prova_be068_069` senza errori, come vetri, cedimenti, BE021 e Banca. Prestazioni su PC vero: NOT VERIFIED. (Claude per Nicholas, 28/12/2026)
 
 ### BE-066-067 · Materiali di muri e suoli
 

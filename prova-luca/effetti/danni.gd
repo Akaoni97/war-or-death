@@ -34,6 +34,7 @@ var distacco := preload("res://effetti/distacco.gd").new()
 var muratura := preload("res://effetti/muratura.gd").new()
 var _pareti := {}
 var _assestamenti := preload("res://audio/assestamenti.gd").new()
+var veicoli := preload("res://effetti/veicoli_be69.gd").new()
 var mezzi := preload("res://effetti/cedimenti.gd").new()
 var fratture := preload("res://effetti/fratture.gd").new()
 var mappa: Mappa
@@ -69,6 +70,8 @@ func prepara(m: Mappa) -> void:
 	crollo.prepara(rottami,func() -> bool: return Ambiente.attiva)
 	add_child(_assestamenti)
 	_assestamenti.collega(self,_udibile)
+	add_child(veicoli)
+	veicoli.prepara(self)
 	add_child(ricadute)
 	ricadute.prepara(m,rottami,_assestamenti,func() -> bool: return Ambiente.attiva,_udibile,ostacolo)
 	add_child(distacco)
@@ -251,6 +254,8 @@ func scoppio(pos: Vector3) -> void:
 	distacco.frantuma(fronti.values(), rottami)
 	ricadute.scoppio(pos,fronti.values())
 	for colpito_mezzo in investiti.values(): _ammacca(colpito_mezzo, true)
+	for contatto in fronti.values():
+		veicoli.impatto(contatto.urto,true)
 	if frana: franato.emit(pos)
 	if trema: tremato.emit(pos)
 	residui.accendi()
@@ -331,7 +336,9 @@ func _segna(r: Dictionary, grosso: float, esplosione := false) -> void:
 	_foro(r, r.cosa, m * _caso.randf_range(0.8, 1.25) * (0.75 + 0.25 * grosso))
 	if r.cosa in ["muro", "terra"]: _schizza(r, "muro", 1 + int(_caso.randf() < 0.4), 0.9)
 
-	if not esplosione: _ammacca(r, false)
+	if not esplosione:
+		_ammacca(r,false)
+		veicoli.impatto(r,false)
 
 
 func _ammacca(r: Dictionary, scoppio: bool) -> void:

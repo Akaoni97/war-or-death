@@ -135,7 +135,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 
 ### Interfaccia, grafica e audio
 
-- **BE-068/069 · Vetri e veicoli** — 🟡 **Da fare** · 28/12/2026 · per Claude di Nicholas · integrazione ZIP
+- **BE-068/069 · Vetri e veicoli** — 🟢 **ESEGUITO** (v0.178) · 28/12/2026 · per Claude di Nicholas · integrazione ZIP
 - **l'interfaccia dell'Estrazione e pronta (v0.119)** — 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)
 - **HUD nuovo, uno per modalita** — 26/12/2026 - per tutti - da Nicholas (con Claude): HUD nuovo, uno per modalita
 - **sezione SVILUPPATORI nella radio (v0.105)** — 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): sezione SVILUPPATORI nella radio (v0.105)
@@ -487,7 +487,7 @@ Nicholas e Luca hanno deciso: in due si hanno **due operatori a testa e il quint
 
 ### 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Vetri e veicoli
 
-🟡 **Da fare** · Integra il pacchetto unico BE-068/069 dalla scheda in [RICHIESTE.md](RICHIESTE.md). Compatibilità provata con CAMPAGNA-001. Il branch contiene soltanto lo ZIP di consegna.
+🟢 **ESEGUITO** nella v0.178 (Claude di Nicholas, 28/12/2026) · Integra il pacchetto unico BE-068/069 dalla scheda in [RICHIESTE.md](RICHIESTE.md). Compatibilità provata con CAMPAGNA-001. Il branch contiene soltanto lo ZIP di consegna.
 
 
 ### 26/12/2026 - per Luca - da Nicholas (con Claude): l'interfaccia dell'Estrazione e pronta (v0.119)
