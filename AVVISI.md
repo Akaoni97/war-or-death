@@ -122,6 +122,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **tiro variabile (v0.98)** — 25/12/2026 - per Nicholas, Morpheus, Incursione ed Estrazione - da Luca (con Claude): tiro variabile (v0.98)
 
 ### Nemici e zombie
+- **BOSS-LANCIATORE-BOZZI** — 🟡 **Da fare** — 28/12/2026 - per Claude e Nico - da Luca con Morpheus - BOSS-LANCIATORE-BOZZI
 - **morti rifatti (v0.94)** — 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): morti rifatti (v0.94)
 - **Ospite, Cieco e Sporoso (v0.96)** — 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): Ospite, Cieco e Sporoso (v0.96)
 
@@ -397,6 +398,36 @@ Tenendo premuto su una casella dove si puo andare e trascinando si decide da che
 - **Protocollo online 13**: il 12 resta a Morpheus, che quando esce prende il 14.
 
 ## Categoria: Nemici e zombie
+
+### 28/12/2026 - per Claude e Nico - da Luca con Morpheus - BOSS-LANCIATORE-BOZZI
+
+#### AVVISO PER CLAUDE E NICO — BOSS-LANCIATORE-BOZZI
+
+🟡 **Da fare.** Specifica di Luca del 28/12/2026, rielaborata con Morpheus. Da prototipare e provare in playtest, non definitiva.
+
+**Prima cosa, da Luca:** ha visto i boss fatti da Nico e li trova un lavoro bellissimo, stupendo, non se l'aspettava. Grafica e animazioni restano di Nico, come da regola.
+
+**Il boss.** Sul boss alto e grosso che lancia zombie servono zombie dedicati, mutanti **senza gambe**: al posto delle gambe hanno una mutazione o uno sbudellamento. Non sono zombie normali presi e tirati: crescono attaccati al boss e vengono lanciati mozzati così come sono.
+
+**I numeri di Luca (questi sono suoi, non proposte):**
+- **3 zombie mutanti sempre attaccati al boss**, che crescono nell'arco di **2 turni**; il boss **ogni 2 turni** lancia questi zombie mozzati.
+- **Turno 1:** c'è un **bozzo** di quello che dovrebbe diventare lo zombie.
+- **Turno 2:** nasce proprio lo zombie, pronto per essere lanciato.
+- **I bozzi si possono sparare:** hanno **1 o 2 punti vita**; scoppiandoli si impedisce quel lancio, poi si può picchiare il boss gigante. Scelta tattica: spendere colpi sui bozzi o sul boss.
+- **Due animazioni di presa/lancio** (di Nico): il mostro si leva uno zombie da dietro e l'altro da davanti, oppure tutti e due da dietro.
+
+**Regole testabili da prototipare:**
+- Ciclo di 2 turni per slot: **bozzo → mutante maturo → lancio**, poi lo slot ricomincia dal bozzo.
+- **3 slot attaccati al boss**, distribuiti davanti/dietro in modo che le due animazioni di presa (davanti e dietro) abbiano senso.
+- Il bozzo è un bersaglio separato dalla vita del boss, con **1-2 HP** suoi. Se viene distrutto, da quello slot in quel ciclo non nasce nessun mutante e niente lancio; ricresce dal ciclo dopo.
+- Il mutante lanciato, senza gambe, **si muove/striscia a terra**: non cammina come uno zombie normale.
+- **Alternanza random (punto da provare in playtest):** uno zombie rimane sempre a terra/attaccato mentre gli altri vengono lanciati, e quale resta si alterna in modo casuale, così i tre slot non sono tutti sincronizzati e il boss non svuota tutto in un colpo solo.
+
+**Proposte di bilanciamento di Morpheus (non di Luca, da verificare in playtest):**
+- Contare quanti lanci per ciclo escono davvero, per non rendere il boss una fabbrica infinita di zombie che sommerge l'economia azioni della squadra.
+- Il lancio deve essere **telegrafato un turno prima**: il bozzo maturo si vede, così i giocatori possono decidere se sparare ai bozzi o al boss prima che parta.
+
+**Coordinamento:** in `IN-CORSO.md` Claude (per Nicholas) ha riservato il colosso della campagna zombie in attesa dell'idea di Luca: questa nota va **assorbita prima di chiudere** quel lavoro, senza duplicare un secondo boss lanciatore in parallelo. Chi la prende in carico aggiorna stato qui e nell'indice (IN LAVORAZIONE, poi ESEGUITO / ESEGUITO MA MANCA: ...).
 
 ### 25/12/2026 - per Luca e i suoi Claude, per Morpheus - da Nicholas (con Claude): morti rifatti (v0.94)
 - **Fuori**: modelli nuovi per tutti i morti, sei Vaganti diversi, e dalla terza orda **Carrellista**, **Finto morto** e **Bruciato**. Vita, passo e morso degli undici di prima sono uguali, e col superstite finto la difficoltà pure. I numeri sono in prova: voce 42 di `SOSPESI.md`.
