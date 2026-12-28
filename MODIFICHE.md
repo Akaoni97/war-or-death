@@ -27,7 +27,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Chi**: Codex per Nicholas (materiali), Claude per Nicholas (integrazione).
 - **Cosa e cambiato**: BE-066 e BE-067. Grana, pori, patina, umido e fughe rovinate su muri e suoli di dieci mappe; mattoni in rilievo in Favela e Magazzino. Aggiunta da Claude la voce **Muri e pavimenti consumati** nelle Impostazioni: spenta, lo shader salta tutto il lavoro in piu.
 - **File/aree**: `mappe/minerali.*`, dieci shader, `mappe/mappa.gd` (`Mappa.grana`), `interfaccia/impostazioni.gd`, `lingua_en_altre.gd`, `tests/prova_be066_067.gd`, `tests/prova_impostazioni.gd`.
-- **Test**: tutte le prove, comprese quelle online. Foto prima/dopo di Supermercato, Favela e Magazzino dalla camera di gioco. Peso misurato col disegno fatto dal processore: tra -4% e +4%, dentro l'errore.
+- **Test**: CORREZIONE del 28/12: qui c'era scritto "tutte le prove", ma il caricamento e partito prima che finissero. `prova_impostazioni` era rossa (errore nella prova, non nel gioco: guardava una mappa gia chiusa) e la build non e uscita. Corretta; nella build tutte le altre erano passate. Foto prima/dopo di Supermercato, Favela e Magazzino dalla camera di gioco. Peso misurato col disegno fatto dal processore: tra -4% e +4%, dentro l'errore.
 - **Da provare**: la fluidita su un PC con grafica integrata, soprattutto Supermercato e Favela. Le misure di Codex sulla sua Radeon davano da 1 a 6 ms in piu a fotogramma, ma ballerine. NOT VERIFIED.
 - **Note**: Casa e Strada restano in CAMPAGNA-001, di Codex.
 
