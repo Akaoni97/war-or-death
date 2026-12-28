@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (per Nicholas) | **REGIA-001, Regia Reel di Codex**: `partita/{camera,regia_reel,regia_auto}.gd`, le sue prove | `claude/confident-lamport-dcprd3` | in corso | Ok di Nicholas del 28/12. Parte dopo gli operatori (v0.164) |
 | Claude (per Nicholas) | **Operatori piu dettagliati e leggibili** (solo grafica): `operatori/{pedina,arma,arma_addosso,kit_campo}.gd`, materiale nuovo in `operatori/`, `operatori/{modelli,armi,texture}/`, `strumenti/{man,ruoli,medici,armi,tessuti_texture}.py`, `mappe/uber.gdshader` (parte soldati), `mappe/mappa.gd` (`make_material`) | `claude/confident-lamport-dcprd3` | in corso | Richiesta di Nicholas del 28/12. Regole, armi e ritratti delle carte invariati |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
