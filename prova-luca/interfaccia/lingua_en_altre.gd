@@ -288,5 +288,6 @@ const EN := {
 	"Cresce addosso al Colosso: se lo fate scoppiare non ve lo tira": "Grows on the Colossus: burst it and it can't be thrown",
 	"Nato senza gambe: striscia e morde basso": "Born without legs: it crawls and bites low",
 	"Scegli il gioco, poi si apre la stanza": "Pick the game, then the room opens",
-	"Nel primo round ogni soldato ha una sola azione, per tutte e due le squadre e in ogni modalita. Dal secondo sono due.": "In the first round every soldier has only one action, for both teams and in every mode. From the second round it's two.",
+	"PRIMO ROUND": "FIRST ROUND",
+	"PRIMO ROUND: ogni soldato ha una sola azione, per tutte e due le squadre e in ogni modalita. Dal secondo sono due.": "FIRST ROUND: every soldier has only one action, for both teams and in every mode. From the second round it's two.",
 }
