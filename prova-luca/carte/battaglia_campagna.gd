@@ -1,6 +1,6 @@
 class_name BattagliaCampagna
-extends BattagliaMana
-## Una mappa della CAMPAGNA ZOMBIE: BattagliaMana con le cinque ondate della tappa, i boss suoi, i soldi e i potenziamenti comprati al mercato. Numeri in Campagna.
+extends BattagliaColosso
+## Una mappa della CAMPAGNA ZOMBIE: BattagliaColosso con le cinque ondate della tappa, i boss suoi, i soldi e i potenziamenti comprati al mercato. Numeri in Campagna.
 ## La roba di ognuno entra dal viaggio con `entra()` e ci torna con `esce()`: chi vince va al mercato, chi e caduto ci torna a mani vuote.
 ##
 ## Eventi nuovi: soldi {quanti, piu, perche}
@@ -77,7 +77,7 @@ func _comincia(ev: Array[Dictionary]) -> void:
 ## Il boss con la vita di questa ondata: lo stesso Macellaio torna piu grosso.
 func _arriva_il_capo(ev: Array[Dictionary]) -> void:
 	var suoi: Array = orda_di(ondata).get("boss", []); var quale := suoi.size() - _capi.size(); var prima := units.size(); super(ev)
-	for i in range(prima, units.size()): if quale >= 0 and quale < suoi.size(): var z := units[i] as UnitaZombie; z.max_hp = suoi[quale][1]; z.hp = z.max_hp
+	for i in range(prima, units.size()): if quale >= 0 and quale < suoi.size() and (units[i] as UnitaZombie).boss(): var z := units[i] as UnitaZombie; z.max_hp = suoi[quale][1]; z.hp = z.max_hp
 
 
 ## Nelle mappe della campagna i morti arrivano da dove dice la mappa: lontano dalla squadra e non sotto i suoi occhi, se si puo.

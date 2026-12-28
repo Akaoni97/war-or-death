@@ -19,6 +19,7 @@ const E := Zombie.Tipo.CIECO
 const S := Zombie.Tipo.SPOROSO
 const M := Zombie.Tipo.MACELLAIO
 const W := Zombie.Tipo.VEDOVA
+const L := Zombie.Tipo.COLOSSO
 
 const PER_MAPPA := 5
 static var FILE := "user://campagna.cfg"      # le prove usano il loro
@@ -44,7 +45,7 @@ const BLOCCHI: Array[Dictionary] = [
 			{chi = {V: 5, H: 1, X: 1, Z: 2, O: 1}, mandate = 2, lati = 4},
 			{chi = {V: 5, F: 1, C: 3, S: 1}, mandate = 2, lati = 4, boss = [[W, 12], [B, 9]], grado = 1},
 			{chi = {V: 5, E: 1, R: 1, Z: 2, K: 2, C: 2}, mandate = 2, lati = 4},
-			{chi = {V: 5, C: 3, G: 1, U: 1}, mandate = 2, lati = 4, boss = [[M, 16], [Z, 6]], grado = 4}]}]}]
+			{chi = {V: 5, C: 3, G: 1, U: 1}, mandate = 2, lati = 4, boss = [[L, 16]], grado = 4}]}]}]
 
 # --- quello che si incassa, tutto nella stessa borsa della squadra
 const PER_MORTO := 1

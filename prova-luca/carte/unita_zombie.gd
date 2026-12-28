@@ -20,6 +20,8 @@ var corsi := 0                # caselle fatte in questo turno, e quante curve
 var curve := 0
 var scomposto := false        # si e fatto male arrivando
 var persona := 0               # chi era da vivo: faccia e vestiti (PedinaMorto.FILE). Non cambia se si spezza o si rialza
+var attacco := -1             # attaccato al Colosso: in quale dei tre posti
+var maturo := false            # non e piu un bozzo: e un mutante, e sta per essere tirato
 
 
 func _init(unit_id: int, quale: Zombie.Tipo, dove: Vector2i) -> void:
@@ -35,6 +37,6 @@ func start_turn() -> void:
 
 ## Quello che si vede: il finto morto sembra un vagante finche non si scopre.
 func aspetto() -> Zombie.Tipo: return Zombie.Tipo.VAGANTE if tipo == Zombie.Tipo.FINTO and not smascherato else tipo
-func nome() -> String: return "Infetto" if era >= 0 else Zombie.TIPI[aspetto()].nome
+func nome() -> String: return "Infetto" if era >= 0 else "Mutante" if maturo and tipo == Zombie.Tipo.BOZZO else Zombie.TIPI[aspetto()].nome
 func boss() -> bool: return era < 0 and Zombie.TIPI[tipo].get("boss", false)
 func dice() -> String: return Bestiario.OSPITE_DICE if aperto else Zombie.TIPI[aspetto()].dice if era < 0 else "era dei vostri"

@@ -23,7 +23,7 @@ func start(vs_cpu: bool) -> void:
 
 func _notte(seme: int) -> void:
 	if Campagna.corrente.is_empty(): Campagna.corrente = Campagna.nuovo(Campagna.BLOCCHI[0].id, squadre[0], seme % 1000000)
-	battle = BattagliaCampagna.parti(map, map.board, Campagna.corrente.duplicate(true)); cpu = CpuOndate.new(seme)
+	battle = BattagliaCampagna.parti(map, map.board, Campagna.corrente.duplicate(true)); cpu = CpuColosso.new(seme)
 
 
 ## Il mercato sta su un piano suo: a partita finita la regia puo nascondere il resto dell'HUD.
