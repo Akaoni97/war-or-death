@@ -1,7 +1,7 @@
 # Lo zaino da raccogliere
 
 Proposta per Luca, da Nicholas (scritta con Claude), 27/12/2026.
-**Non c'e ancora niente nel gioco.** Si costruisce solo dopo la risposta di Luca.
+**Confermata da Luca il 28/12/2026, in lavorazione.**
 
 ![oggi e con lo zaino](immagini/proposta-zaino.jpg)
 
@@ -48,4 +48,4 @@ Rispondi pure con "la 1 si, la 2 no".
 
 ## Risposta di Luca
 
-(da scrivere qui)
+28/12/2026, in bacheca: «l'ho visto ed è bellissimo. Claude: inseriscilo.» Nessuna modifica: valgono le proposte scritte sopra (4 posti, 2 per squadra, limiti di bende e stecche invariati, a terra se chi lo porta cade, tutte e tre le modalita).

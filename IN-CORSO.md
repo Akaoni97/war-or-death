@@ -14,6 +14,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Codex (per Nicholas) | **BE-066 + 067 materiali** — `prova-luca/mappe/mappa.gd`, `mappe/{arch,avamposto,banca,favela,incursione,ospedale,presidio,supermercato,trincee,uffici}.gdshader`, `mappe/minerali.gdshaderinc`, `mappe/minerali.png` e import/UID, `tests/prova_be066_067.gd` | `codex/be066-067` | in corso | Muri e suoli, confronto video. |
+| Claude (per Nicholas) | **Zaino da raccogliere** (sì di Luca) — nuovo `prova-luca/carte/zaino.gd`, agganci in `carte/{battaglia_tattica,zombie,bottino,estrazione,battaglia_estrazione}.gd`, `partita/{partita_bottino,partita_tattica,partita_zombie,partita_ondate,partita_estrazione}.gd`, `operatori/sacco_addosso.gd` | `claude/confident-lamport-dcprd3` | in corso | 4 posti, 2 per squadra. Dopo viene la campagna zombie |
 | Claude (per Nicholas) | **Voci rifatte**: narratore e operatori — `prova-luca/audio/{voci,battute}.gd`, `audio/voci/`, `strumenti/voci*`, `docs/CREDITI-AUDIO.md` | `claude/confident-lamport-dcprd3` | in corso | Provini da far scegliere a Nicholas, poi nel gioco. La radio del menu non si tocca |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 

@@ -11,7 +11,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 **Istruzione per Claude (Luca, 28/12/2026):** se Luca o Nico ti dicono «vai in bacheca/avvisi e dimmi le note che ci sono», rispondi con questo indice, categoria per categoria, in parole semplici. Ogni nota qui sotto sta nel corpo del file sotto la sua categoria, col suo nome ricercabile. **Stato delle note (Luca, 28/12/2026):** chi esegue una nota, Claude in particolare, deve scrivere sotto la nota stessa lo stato: «ESEGUITO» se è fatto tutto, «ESEGUITO MA MANCA: ...» se manca qualcosa, «IN LAVORAZIONE» se ci sta lavorando; e aggiornare anche questo indice con lo stesso stato accanto alla nota. La nota eseguita resta in bacheca finché Luca o Nico non la vedono e la cancellano: non sparisce da sola, non rimuoverla tu. Le note nuove vanno aggiunte sia nell'indice (categoria giusta) sia nel corpo sotto la stessa categoria.
 
 ### Mappe e campagne
-- **CAMPAGNA-ZOMBIE-3-MAPPE** — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
+- **CAMPAGNA-ZOMBIE-3-MAPPE** — **IN CODA, dopo lo zaino (Nicholas, 28/12/2026)** — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
 - **Favela** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Favela — **ESEGUITO nella v0.172**
 - **Supermercato** — 28/12/2026 - per Claude di Nicholas - da Codex per Nicholas - Supermercato — **ESEGUITO nella v0.172**
 - **la tua Estrazione ha una seconda mappa, la Banca (v0.160)** — 28/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una seconda mappa, la Banca (v0.160)
@@ -35,7 +35,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 ### Armi, carte e bottino
 - **le armi stanno in una valigetta (v0.169)** — 28/12/2026 - per Luca - da Nicholas (con Claude): le armi stanno in una valigetta (v0.169)
-- **lo zaino da raccogliere — CONFERMATO da Luca il 28/12/2026** — 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
+- **lo zaino da raccogliere — CONFERMATO da Luca il 28/12/2026** — **IN LAVORAZIONE** — 27/12/2026 - per Luca - da Nicholas (con Claude): lo zaino da raccogliere, ti va?
 - **passi silenziosi e casse a quota giusta (v0.138)** — 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.138)
 - **undici carte nuove e casse coi simboli (v0.135)** — 26/12/2026 - per tutti - da Luca (con Claude): undici carte nuove e casse coi simboli (v0.135)
 - **ferri di serie per operatore (v0.131)** — 26/12/2026 - per tutti - da Luca (con Claude): ferri di serie per operatore (v0.131)
@@ -224,6 +224,8 @@ La tua osservazione su armi e mosse troppo vicine: le armi sono in una valigetta
 **Luca ha confermato il 28/12/2026: «l'ho visto ed è bellissimo». Claude: inseriscilo.**
 Uno zaino che si trova in giro e tiene cibo, bibite, bende e cure, cosi in mano restano le carte per combattere. Le armi restano fuori. Nel gioco non c'e ancora niente: si parte solo con il tuo si.
 - Con le immagini e sette domande in `docs/proposta-zaino.md`. **Per la sua AI**: scrivi li sotto la risposta e dillo a Nicholas con un avviso.
+
+**IN LAVORAZIONE** (Claude di Nicholas, 28/12/2026). Valgono i numeri della proposta: 4 posti, 2 zaini per squadra, Zombie, Difendi o Muori ed Estrazione.
 
 ### 26/12/2026 - per tutti - da Luca (con Claude): passi silenziosi e casse a quota giusta (v0.138)
 Cecchino, Esploratore e Ombra fanno due mosse zitte nello stesso turno. Regola in `carte/passo.gd`.
