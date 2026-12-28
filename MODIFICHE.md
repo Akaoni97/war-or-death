@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 12:30 - Smembramento (v0.170)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: i colpi forti staccano pezzi. Zombie: anche da vivi (un braccio o una mano al massimo, i boss mai) e molto piu spesso quando muoiono. Operatori: solo sul colpo che li uccide, con scoppi, armi pesanti da vicino o ascia, e mai se il medico li puo ancora salvare. Il pezzo e quello vero del modello, vola, rimbalza e resta a terra; sul corpo resta il moncone. Opzione "Smembramento" nelle impostazioni, accanto a "Sangue".
+- **File/aree**: nuovo `effetti/smembra.gd` (tabella `cosa()`: arma -> pezzi e probabilita); poche righe in `operatori/scheletro.gd` (`mozza`), `partita/partita.gd` e nei `partita_*` degli zombie, `interfaccia/impostazioni.gd`
+- **Test**: nuova `tests/prova_smembra.gd`; suite completa; video guardato in Magazzino
+- **Da provare**: quanto spesso succede in una partita vera; fluidita con tanti zombie sul PC di Nicholas (NOT VERIFIED)
+- **Note/rischi**: solo immagini, danni e regole uguali. Al massimo 14 pezzi a terra, poi spariscono i piu vecchi. Chi si rialza resta senza braccio, ma testa e gambe gli tornano. Uno zombie senza gamba che striscia sarebbe una regola nuova: la decidono Nicholas e Luca
+
 ### 2026-12-28 11:30 - La valigetta delle armi, in 3D (v0.169)
 - **Chi**: Nicholas (idea nata con Luca) + Claude
 - **Cosa e cambiato**: armi e mosse erano una sopra all'altra nella plancia e si confondevano. Le armi adesso stanno in una valigetta a sinistra, sopra i ritratti: si apre con un clic o con I (ganci, coperchio, luce, l'arma in mano che sale e si appende). Nel coperchio l'arma in mano coi cinque numeri, sotto la griglia: ogni cosa ha il suo scomparto e quello dell'arma in mano resta vuoto. Col puntatore su un'altra arma i numeri si confrontano, in verde o in rosso. Da chiusa, accanto, nome, colpi, danno, mira e gittata. Si chiude da sola dopo un tiro, una mossa o a fine turno. Nella plancia restano solo le mosse. Vale in tutte e cinque le modalita, ognuna col suo colore.

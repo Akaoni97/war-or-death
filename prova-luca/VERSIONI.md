@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.170 - 28/12/2026 - Smembramento
+- **Zombie e Difendi o Muori**: fucilate da vicino, armi pesanti, ascia e scoppi strappano braccia, mani, gambe e teste. Uno zombie ferito forte può perdere un braccio e continuare a venirti addosso.
+- **DeathMatch, Incursione ed Estrazione**: solo sul colpo che uccide, con scoppi, armi pesanti da vicino o ascia. Più spesso nel colpo decisivo.
+- Il pezzo vola nella direzione del colpo, rimbalza e resta a terra.
+- Si spegne dalle impostazioni, accanto a Sangue. Le regole non cambiano.
+
 ## v0.169 - 28/12/2026 - La valigetta delle armi
 - **Le armi stanno in una valigetta**, a sinistra: si apre con un clic o con **I**. In basso restano solo le mosse.
 - Nel coperchio c'è l'arma in mano, appesa sotto la luce, con i suoi numeri. Sotto, ogni cosa ha il suo scomparto.
