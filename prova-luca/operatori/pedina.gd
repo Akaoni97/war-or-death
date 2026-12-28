@@ -84,7 +84,7 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	_size = SCALE * SIZE.get(u.role, 1.0)
 	fig.mesh = load("res://operatori/modelli/%s_m.res" % FILES[u.role]); ossa.prepara(fig.mesh.get_meta("giunti")); fig.add_child(ossa); Scheletro.sagoma(fig.mesh, 1)
 	fig.skin = ossa.create_skin_from_rest_transforms(); fig.skeleton = fig.get_path_to(ossa)
-	if mat is ShaderMaterial: mat.shader = STOFFA; mat.set_shader_parameter("ossa", 1.0)
+	if mat is ShaderMaterial: vesti(mat)
 	fig.extra_cull_margin = 1.2; fig.material_override = mat; fig.position.y = 0.05; add_child(fig)
 	_pose = {ready = Scheletro.riposo(), aim = ossa.mira(), kneel = ossa.ginocchio()}
 	_ora = _pose.ready; _a = _ora; _da = _ora; fig.add_child(arma); arma.material_override = mat; prendi(u.arma_nome()); if DORSO.has(ruolo): _appendi(mat)
@@ -92,6 +92,13 @@ func setup(u: Unit, mat: Material, col: Color) -> void:
 	var bm := StandardMaterial3D.new(); bm.albedo_color = Color(0.33, 0.335, 0.35); bm.roughness = 0.9; bm.metallic_specular = 0.2; b.material_override = bm; add_child(b)
 	var t := TorusMesh.new(); t.inner_radius = 0.365; t.outer_radius = 0.41; t.rings = 32; t.ring_segments = 6; ring.mesh = t; ring.position.y = 0.03; ring.scale.y = 0.6; ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ring.material_override = glow(col, 1.6); add_child(ring)
 	face(Vector2i(1, 0) if u.team == 0 else Vector2i(-1, 0)); _yaw = _yaw_meta; _orienta(); set_process(false)
+
+## Dal materiale della mappa a quello degli operatori, col filo scuro intorno (uno solo per squadra).
+static func vesti(m: ShaderMaterial) -> void:
+	if m.shader == STOFFA: return
+	m.shader = STOFFA; m.set_shader_parameter("ossa", 1.0); var filo := ShaderMaterial.new(); filo.shader = preload("res://operatori/contorno.gdshader"); filo.render_priority = m.render_priority
+	for k in ["fog_on", "fog_map", "map_size"]: var v: Variant = m.get_shader_parameter(k); if v != null: filo.set_shader_parameter(k, v)
+	m.next_pass = filo
 
 static func glow(c: Color, e: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(c.r * e, c.g * e, c.b * e); return m
