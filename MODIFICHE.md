@@ -23,6 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 10:17 - Guida e strumento per costruire le mappe
+- **Chi:** Claude per Nicholas
+- **Cosa e cambiato:** richiesta di Nicholas: chiunque deve poter capire come si fa una mappa. `docs/guida-mappe.md` lo spiega passo per passo; `strumenti/controlla_mappa.gd` disegna la pianta e cerca gli sbagli tipici. Le mappe restano di solito a Claude di Nicholas.
+- **File/aree:** nuovi `docs/guida-mappe.md`, `prova-luca/strumenti/controlla_mappa.gd`, `.claude/skills/war-or-death-mappe`; un rimando in `AGENTS.md`
+- **Test:** lo strumento gira su tutte le mappe di adesso, nessun errore. Il gioco non cambia.
+- **Note:** segnala anche molte strozzature nelle mappe di adesso (Presidio, Favela, Ospedale): possono essere volute, non ho toccato niente.
+
 ### 2026-12-28 10:03 - Modalità video: il gioco registra i filmati da solo (v0.166)
 - **Chi:** Claude per Nicholas
 - **Cosa e cambiato:** da Impostazioni il gioco si riapre col registratore di Godot (`--write-movie`), che conta il tempo a fotogrammi: il video e sempre a 60, anche se il PC va piano. F8 comincia e finisce. Alla chiusura il gioco si riapre e monta immagini e suono in un AVI in Video > WAR OR DEATH.

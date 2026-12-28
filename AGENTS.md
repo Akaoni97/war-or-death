@@ -37,6 +37,8 @@ Un file nuovo va nella cartella della sua area, immagini e modelli compresi.
 
 ## Mappa nuova
 
+Come si costruisce, passo per passo, con quali strumenti e quali file toccare: **[docs/guida-mappe.md](docs/guida-mappe.md)**. Le mappe le fa di solito Claude di Nicholas: chi ne vuole fare una lo dice prima.
+
 Regola di Luca (25/12/2026), per DeathMatch e zombie: ogni mappa ha i suoi **punti strategici**, pensati insieme al disegno, cosi conviene girare invece di aspettare in un angolo.
 - **Fissi**: infermeria, armeria, vestiario. **Sparsi**: qualche benda, e un'arma in un punto con un motivo strano (la pistola d'oro sotto la scrivania del capo).
 - **In proporzione al posto**: un ospedale ha piu bende, un posto militare piu armi, mai pienissimo. Lontani fra loro e alla stessa distanza dalle due squadre.
