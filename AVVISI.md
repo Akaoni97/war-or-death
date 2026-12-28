@@ -8,7 +8,7 @@ Formato: `## data - per chi - da chi` e due o tre righe.
 
 ## Indice per categorie (per Claude e per chi chiede l'elenco)
 
-**Istruzione per Claude (Luca, 28/12/2026):** se Luca o Nico ti dicono «vai in bacheca/avvisi e dimmi le note che ci sono», rispondi con questo indice, categoria per categoria, in parole semplici. Ogni nota qui sotto sta nel corpo del file sotto la sua categoria, col suo nome ricercabile. Quando una nota è assorbita o letta da chi doveva leggerla, rimuovila sia da questo indice sia dal corpo, e carica su `main`. Le note nuove vanno aggiunte sia nell'indice (categoria giusta) sia nel corpo sotto la stessa categoria.
+**Istruzione per Claude (Luca, 28/12/2026):** se Luca o Nico ti dicono «vai in bacheca/avvisi e dimmi le note che ci sono», rispondi con questo indice, categoria per categoria, in parole semplici. Ogni nota qui sotto sta nel corpo del file sotto la sua categoria, col suo nome ricercabile. **Stato delle note (Luca, 28/12/2026):** chi esegue una nota, Claude in particolare, deve scrivere sotto la nota stessa lo stato: «ESEGUITO» se è fatto tutto, «ESEGUITO MA MANCA: ...» se manca qualcosa, «IN LAVORAZIONE» se ci sta lavorando; e aggiornare anche questo indice con lo stesso stato accanto alla nota. La nota eseguita resta in bacheca finché Luca o Nico non la vedono e la cancellano: non sparisce da sola, non rimuoverla tu. Le note nuove vanno aggiunte sia nell'indice (categoria giusta) sia nel corpo sotto la stessa categoria.
 
 ### Mappe e campagne
 - **CAMPAGNA-ZOMBIE-3-MAPPE** — 28/12/2026 - per Claude - da Luca con Morpheus - CAMPAGNA-ZOMBIE-3-MAPPE
