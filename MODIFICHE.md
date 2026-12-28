@@ -23,13 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-28 22:42 - Vista POV: dagli occhi del soldato (v0.182)
+### 2026-12-28 23:13 - Vista POV: dagli occhi del soldato (v0.182)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: F5 o il pulsante POV accanto alla valigetta portano negli occhi dell'operatore scelto, con la sua arma imbracciata. Mouse guarda, destro mira (cannocchiale coi fucili di precisione), TAB o rotella passano a un altro, F5 o ESC tornano al tavolo. Solo vista: nessun ordine parte da li, i nemici nascosti restano nascosti.
 - **File/aree**: nuovi `partita/vista_pov.gd`, `interfaccia/hud/pov_hud.gd`, `effetti/cielo_pov.gdshader`, `tests/prova_pov.gd`. Ganci in `partita/camera.gd`, `mappe/mappa.gd` (`senza_segni`), `operatori/contorno.gdshader` (da vicinissimo non fa macchie), `lingua_en_altre.gd`. In `prova_regia` il conto dei pezzi della camera sale a due.
 - **Test**: suite completa. Nuova `prova_pov` nelle otto scene di gioco. Foto in Magazzino, Supermercato, Favela e Avamposto, filmato nel Magazzino.
 - **Da provare**: fluidita sui PC veri, una partita online vera.
-- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Dalla vista POV si guarda soltanto, niente tiro: deciso da Nicholas il 28/12.
+- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Dalla vista POV si guarda soltanto, niente tiro: deciso da Nicholas il 28/12. Insieme esce una correzione alla v0.181: in COME SI GIOCA i due paragrafi sui pacchetti zombie erano senza titolo e `prova_schermate` fermava la build. Righe prese dal ramo del primo round corto di Claude per Luca.
 
 ### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.181)
 - **Chi**: richiesta e regole di Luca, Claude per Luca. Prende il posto della campagna Casa, Strada, Supermercato (v0.175).
