@@ -20,7 +20,7 @@ var _caso := RandomNumberGenerator.new()
 
 
 func prepara(m: Mappa) -> void:
-	add_to_group("atmosfera"); _caso.randomize(); add_child(_fumi); _fumi.add_child(_mano); _mano.set_process(false)
+	add_to_group("atmosfera"); _caso.randomize(); add_child(_fumi); _mano.ready.connect(func() -> void: _mano.set_process(false)); _fumi.add_child(_mano); _mano.set_process(false)
 	for l: OmniLight3D in m.find_children("*", "OmniLight3D", true, false): _luci.append([l, l.light_energy, _caso.randf() * TAU])
 	var e: Effetti = get_parent().get("effetti")
 	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")

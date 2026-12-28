@@ -132,11 +132,11 @@ func _branda_vuota(dove: Vector3) -> Node3D:
 ## Le tre storie sulla lavagna: quella di stavolta ha la puntina accesa.
 func _lavagna() -> void:
 	for i in Estrazione.STORIE.size():
-		var p := Vector3(4.51 + i * 0.55, SU + 1.35, DIETRO + 0.05); var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.48, 0.66, 0.008); n.mesh = b; n.position = p; n.rotation_degrees.z = [-2.0, 1.5, -1.0][i]; n.material_override = _carta(); n.layers = ComandoMuri.strato(Z.UFFICIO); add_child(n)
-		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.42, 0.27); f.mesh = q; f.position = Vector3(0, 0.15, 0.006); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://interfaccia/anteprime/uffici.jpg"); m.uv1_scale = Vector3(0.42, 0.42, 1); m.uv1_offset = Vector3([0.46, 0.34, 0.12][i], [0.36, 0.24, 0.30][i], 0); m.roughness = 0.9; f.material_override = m; f.layers = n.layers; n.add_child(f)
-		var l := _scritta(Estrazione.STORIE[i].cosa, p + Vector3(0, -0.10, 0.008), 0.00072, Color(0.10, 0.09, 0.08)); l.width = 600; l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		var p := Vector3(4.43 + i * 0.42, SU + 1.35, DIETRO + 0.05); var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.48, 0.66, 0.008); n.mesh = b; n.position = p; n.rotation_degrees.z = [-2.0, 1.5, -1.0, 2.0][i]; n.scale = Vector3.ONE * 0.80; n.material_override = _carta(); n.layers = ComandoMuri.strato(Z.UFFICIO); add_child(n)
+		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.42, 0.27); f.mesh = q; f.position = Vector3(0, 0.15, 0.006); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://interfaccia/anteprime/%s.jpg" % Estrazione.dove(Estrazione.STORIE[i].id)); m.uv1_scale = Vector3(0.42, 0.42, 1); m.uv1_offset = Vector3([0.46, 0.34, 0.12, 0.40][i], [0.36, 0.24, 0.30, 0.30][i], 0); m.roughness = 0.9; f.material_override = m; f.layers = n.layers; n.add_child(f)
+		var l := _scritta(Estrazione.STORIE[i].cosa, p + Vector3(0, -0.08, 0.008), 0.00058, Color(0.10, 0.09, 0.08)); l.width = 600; l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		for k in 3: var r := MeshInstance3D.new(); var g := BoxMesh.new(); g.size = Vector3(0.36 - 0.10 * int(k == 2), 0.010, 0.002); r.mesh = g; r.position = Vector3(-0.05 * int(k == 2), -0.18 - k * 0.042, 0.005); r.material_override = Pedina.glow(Color(0.16, 0.14, 0.12), 0.6); n.add_child(r)
-		var s := MeshInstance3D.new(); var u := SphereMesh.new(); u.radius = 0.024; u.height = 0.048; s.mesh = u; s.position = p + Vector3(0, 0.31, 0.02); add_child(s); _segni.append(s); fogli.append(AABB(p - Vector3(0.25, 0.34, 0), Vector3(0.50, 0.70, 0.02)))
+		var s := MeshInstance3D.new(); var u := SphereMesh.new(); u.radius = 0.024; u.height = 0.048; s.mesh = u; s.position = p + Vector3(0, 0.25, 0.02); add_child(s); _segni.append(s); fogli.append(AABB(p - Vector3(0.20, 0.28, 0), Vector3(0.40, 0.58, 0.02)))
 
 
 static func _carta() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(0.62, 0.57, 0.45); m.roughness = 0.95; m.metallic_specular = 0.1; return m
@@ -229,7 +229,19 @@ func _riempi(a: Armadio) -> void:
 			var n := OggettiComando.nuovo(ids[i], _uber); var uno: bool = a.roba[ids[i]] == 1; n.position = Vector3(x + (0.0 if uno else -0.19 + 0.38 * (k % 2)), y, DIETRO + (0.44 if k < 2 else 0.20)); n.rotation_degrees.y = [4.0, -7.0, 6.0, -3.0][k]; _cose.add_child(n)
 			for g: GeometryInstance3D in [n] + n.find_children("*", "GeometryInstance3D", true, false): g.layers = ComandoMuri.strato(Z.MAGAZZINO)
 		roba.append({id = ids[i], scatola = AABB(Vector3(x - 0.38, y - 0.02, DIETRO + 0.5), Vector3(0.76, 0.44, 0.02))})
+	_sacchi(a.soldi)
 
+
+## I sacchi della Banca, a catasta davanti agli scaffali: file da sei, e sopra una in meno ogni volta. Oltre TANTI lo dice la targa.
+const TANTI := 30
+const CATASTA := Vector3(2.95, GIU, -0.62)
+func _sacchi(quanti: int) -> void:
+	var n := 0; var piano := 0; var r := RandomNumberGenerator.new(); r.seed = 8
+	while n < mini(quanti, TANTI):
+		var larga := 6 - piano; for f in 2: for i in larga:
+			if n >= mini(quanti, TANTI): break
+			var s := SaccoSoldi.nuovo(r.randf_range(0.84, 0.94)); s.position = CATASTA + Vector3((i - (larga - 1) / 2.0) * 0.36, piano * 0.235, 0.17 - f * 0.34); s.rotation = Vector3(0, r.randf_range(-0.5, 0.5), r.randf_range(-0.07, 0.07)); s.layers = ComandoMuri.strato(Z.MAGAZZINO); _cose.add_child(s); n += 1
+		piano += 1
 
 func segna_storia(id: String) -> void:
 	for i in _segni.size(): var si: bool = Estrazione.STORIE[i].id == id; _segni[i].material_override = Pedina.glow(Color(1.0, 0.16, 0.06), 1.9) if si else Pedina.glow(Color(0.30, 0.30, 0.30), 0.6); _segni[i].scale = Vector3.ONE * (1.5 if si else 1.0)

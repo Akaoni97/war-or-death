@@ -184,13 +184,13 @@ func _refresh() -> void:
 	var a := _azione(hover)
 	if a.get("type", "") == "force": info.text = "SFONDA LA PORTA: %d azione. Dietro può esserci qualcuno che aspetta" % Estrazione.SFONDA
 	elif _foe(hover) != null: return
-	elif b.casse.has(hover) and hover == b.storia.cella: info.text = "%s: %s" % [b.storia.cosa, "fatto, %s" % _apre(true) if b.chiave else ("1 azione, %s" % _apre(false) if a.get("type", "") == "search" else "vai accanto: %s" % _apre(false))]
+	elif b.casse.has(hover) and hover == b.storia.cella: info.text = "%s: %s" % [b.storia.cosa, "fatto, %s" % _dice_apre(true) if b.chiave else ("1 azione, %s" % _dice_apre(false) if a.get("type", "") == "search" else "vai accanto: %s" % _dice_apre(false))]
 	elif b.casse.has(hover): info.text = _spiega_mobile(b, u, hover, a)
 	elif BattagliaEstrazione.uscita_su(hover) >= 0: info.text = "%s: %s" % [Estrazione.USCITE[BattagliaEstrazione.uscita_su(hover)].nome, "aperta. Arrivaci e premi ESCI, 1 azione" if b.aperte() else "chiusa. " + _cosa_serve()]
 
 
 func _cosa_serve() -> String: return "Prima serve " + ("il codice" if _es().storia.codici else "la chiave")
-func _apre(fatto: bool) -> String: return "le uscite sono aperte" if fatto else "apre tutte le uscite"
+func _dice_apre(fatto: bool) -> String: return "le uscite sono aperte" if fatto else "apre tutte le uscite"
 
 
 func _spiega_mobile(b: BattagliaEstrazione, u: UnitaCarte, c: Vector2i, a: Dictionary) -> String:

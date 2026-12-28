@@ -11,18 +11,18 @@ func _mb() -> MappaBanca: return map as MappaBanca
 func _luogo() -> String: return "banca"
 func _compito() -> String: return "trovate la combinazione, aprite il caveau, uscite coi sacchi"
 func _cosa_serve() -> String: return "Si sblocca quando suona l'allarme, al primo sacco"
-func _apre(fatto: bool) -> String: return "adesso aprite il caveau" if fatto else "apre il caveau"
+func _dice_apre(fatto: bool) -> String: return "adesso aprite il caveau" if fatto else "apre il caveau"
 
 
 func _init() -> void: super(); MIEI_E = MIEI_E + ["caveau", "breccia", "sacco", "sacco_giu", "sirena", "rinforzi"]
 
 
-func _atmosfera() -> void: super(); ambiente = AmbienteBanca.new(); add_child(ambiente); ambiente.prepara(map)
+func _atmosfera() -> void: ambiente = AmbienteBanca.new(); add_child(ambiente); ambiente.prepara(map); super()      # prima i danni della mappa, poi il sangue che li usa
 
 
 func start(vs_cpu: bool) -> void:
 	_mb().richiudi(); ambiente.allarme(false); for c in _a_terra: _a_terra[c].queue_free()
-	_a_terra.clear(); super(vs_cpu)
+	_a_terra.clear(); super(vs_cpu); rig.goal = Vector3(6.5, 0, 9.5); rig.dist = 32.0      # si vede subito l'ingresso, non il vuoto oltre la strada
 
 
 # --- cosa succede

@@ -81,7 +81,7 @@ func _layout() -> void:
 	_riga(4, 5, "#P#####..P#", "stucco"); _colonna(9, 2, "#P#", "stucco")
 	# il piano terra: facciata col portone, fianco sud sfondato, retro con l'angolo crollato
 	_colonna(4, 6, "##PP######", "facciata"); _riga(15, 5, "#VV#VV#RR#V#V##RR", "facciata"); _colonna(21, 2, "#VV##PP##.##VR", "facciata"); _riga(1, 16, "#VP#V#", "facciata")
-	_colonna(15, 6, "#PP##", "stucco"); _riga(6, 16, "#VP#V#", "stucco")
+	_colonna(15, 6, "#PP#", "stucco"); _riga(6, 16, "#VP#V#", "stucco")
 	# il caveau: cemento e acciaio. La porta tonda guarda l'atrio
 	_riga(8, 16, "######", "blindato"); _riga(13, 16, "######", "blindato"); _colonna(15, 12, "##", "blindato")
 	for w in muri: if board.quota(w[0]) != board.quota(w[1]) and board._walls.has(board._edge(w[0], w[1])): board.muri_su[board._edge(w[0], w[1])] = true
@@ -253,7 +253,7 @@ func _facciata(r: RandomNumberGenerator) -> void:
 	_blocco(Vector3(4.55, H1 + 1.98, 4.15), Vector3(0.34, 0.24, 1.9), P.PIETRA); _blocco(Vector3(4.55, H1 + 2.13, 4.15), Vector3(0.48, 0.07, 2.0), P.PIETRA)
 	# le lettere d'ottone sul fianco sud: l'ultima ha ceduto
 	var y := H1 + WALL_H + 0.29; _blocco(Vector3(7.45, H1 + WALL_H + 0.075, 16.06), Vector3(4.0, 0.06, 0.24), P.PIETRA)
-	for i in 5: var storta := i == 3; _scritta("BANCA"[i], Vector3(5.95 + 0.75 * i, y - (0.10 if storta else 0.0), 16.08), Basis(Vector3.BACK, -0.38 if storta else 0.0), 0.62, P.OTTONE, 0, 0.09)
+	for i in 5: var storta := i == 3; _scritta("BANCA"[i], Vector3(5.95 + 0.75 * i, y - (0.10 if storta else 0.0), 16.08), Basis(Vector3.BACK, -0.38 if storta else 0.0), 0.62, P.VETRO, 0 if storta else 8, 0.09)      # la C penzola, spenta
 	# il timpano caduto, poggiato di traverso
 	var b := Basis(Vector3.UP, 0.16) * Basis(Vector3.RIGHT, -0.96); var o := Vector3(TIMPANO[0].x + 1.05, STRADA * M + 0.34, TIMPANO[0].y + 0.55)
 	for i in 9: var x := -1.0 + 0.25 * i; var q := 0.62 * (1.0 - absf(x) / 1.18); _blocco(o + b * Vector3(x, q / 2 - 0.22, 0), Vector3(0.25, q, 0.17), P.PIETRA, b)
@@ -337,6 +337,16 @@ func _caveau(r: RandomNumberGenerator) -> void:
 		_trave(p + Vector3(0.40, 0.58, -0.25), p + Vector3(0.40, 0.58, 0.25), 0.028, P.VERNICE)
 		var n := SaccoSoldi.nuovo(1.25); n.position = p + Vector3(-0.06, 0.21, 0.0); n.rotation.y = r.randf_range(-0.5, 0.2); add_child(n); sacchi[c] = n
 		for i in 5: _mazzetta(p + Vector3(r.randf_range(-0.30, 0.22), 0.225 + 0.035 * (i % 2), r.randf_range(-0.2, 0.2)), r)
+	# lungo le pareti, fra un carrello e l'altro: lingotti, mazzette impilate, cassettine aperte per terra. Basse e strette: ci si cammina
+	for q in [[16.35, 9.40, 0], [18.5, 9.40, 1], [20.55, 9.42, 0], [21.45, 9.42, 1], [16.4, 13.72, 1], [18.5, 13.74, 0], [20.5, 13.74, 1]]:
+		var o := Vector3(q[0], H1, q[1]); _vernice(o + Vector3(0, 0.03, 0), Vector3(0.52, 0.05, 0.26), V.NERO)
+		if q[2] == 0:
+			for k in 3: for i in 4 - k: for f in 2: _tinta = 9; _blocco(o + Vector3((i - (3 - k) / 2.0) * 0.115, 0.078 + k * 0.048, -0.06 + 0.12 * f), Vector3(0.095, 0.042, 0.105), P.VETRO); _tinta = 0
+		else:
+			for i in 3: for f in 2: for k in r.randi_range(1, 4): var m := o + Vector3((i - 1) * 0.155, 0.075 + k * 0.037, -0.055 + 0.11 * f); _vernice(m, Vector3(0.14, 0.035, 0.085), V.SOLDI, Basis(Vector3.UP, r.randf_range(-0.12, 0.12))); _vernice(m, Vector3(0.032, 0.0365, 0.088), V.PANNA)
+	for i in 5: var c := Vector3(r.randf_range(16.6, 21.3), H1 + 0.05, r.randf_range(9.75, 13.3)); var b := Basis(Vector3.UP, r.randf() * PI); _vernice(c, Vector3(0.20, 0.09, 0.34), V.ACCIAIO, b); _vernice(c + Vector3(0, 0.042, 0), Vector3(0.17, 0.012, 0.31), V.NERO, b)
+	for x in [16.12, 21.72]: _vernice(Vector3(x, H1 + 0.006, 11.5), Vector3(0.07, 0.01, 4.6), V.GIALLO)
+	for z in [9.68, 13.44]: _vernice(Vector3(18.92, H1 + 0.006, z), Vector3(5.6, 0.01, 0.07), V.GIALLO)
 	for i in 16: _mazzetta(Vector3(r.randf_range(16.3, 21.5), H1 + 0.02, r.randf_range(9.4, 13.6)), r)
 	# il portale tondo, d'acciaio, con le strisce a terra
 	for i in 22:

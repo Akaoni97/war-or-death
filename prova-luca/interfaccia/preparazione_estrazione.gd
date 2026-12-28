@@ -308,7 +308,7 @@ func _disegna_stanza(s: String) -> void:
 	match s:
 		"camerata": var fermi := armadio.ultimi.count(false); sotto = "cinque operatori" if fermi == 0 else ("una branda vuota" if fermi == 1 else "%d brande vuote" % fermi)
 		"armeria": var n := _somma(armadio.armi); sotto = "ancora vuota" if n == 0 else ("1 arma" if n == 1 else "%d armi" % n)
-		"magazzino": var n := _somma(armadio.roba); sotto = "ancora vuoto" if n == 0 else ("1 cosa" if n == 1 else "%d cose" % n)
+		"magazzino": var n := _somma(armadio.roba); sotto = ("" if armadio.soldi > 0 else "ancora vuoto") if n == 0 else ("1 cosa" if n == 1 else "%d cose" % n); if armadio.soldi > 0: sotto += ("  ·  " if n > 0 else "") + ("1 sacco di soldi" if armadio.soldi == 1 else "%d sacchi di soldi" % armadio.soldi)
 		"ufficio": sotto = "scegli la missione"
 		"cortile": sotto = "da qui si parte"
 	if si: b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(VERDE, 0.06)); _angoli(b, VERDE)
@@ -350,6 +350,7 @@ func _disegna_carta() -> void:
 	for i in 8: c.draw_rect(Rect2(0, i * 15, size.x, 15), Color(0.0, 0.004, 0.003, 0.55 * (1.0 - i / 8.0)))
 	Stile.scrivi(c, Stile.TITOLI, NOMI[v], Vector2(BORDO + 6, 56), 42, VERDE if v == "base" else Stile.CHIARO, 6)
 	var conti := "SPEDIZIONI %d, USCITI %d, PERSI %d" % [armadio.conti.spedizioni, armadio.conti.usciti, armadio.conti.caduti]; Stile.scrivi(c, Stile.PIANO, conti, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, conti, 17), 40), 17, Stile.GRIGIO, 4)
+	if armadio.soldi > 0: var s := "SACCHI DI SOLDI %d" % armadio.soldi; Stile.scrivi(c, Stile.PIANO, s, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, s, 17), 64), 17, Stile.ORO, 4)
 	Stile.scrivi(c, Stile.PIANO, "MISSIONE", Vector2(BORDO + 8, 86), 15, Stile.GRIGIO, 4); Stile.scrivi(c, Stile.TITOLI, storia.titolo, Vector2(BORDO + 16 + Stile.largo(Stile.PIANO, "MISSIONE", 15), 86), 16, Stile.ORO, 4)
 	if v == "ufficio": _disegna_missione()
 	var y := size.y - SOTTO - (ALTO + 22 if _con_squadra() else (162.0 if v == "ufficio" else 14.0)); var w := Stile.largo(Stile.PIANO, _nota, 17); var x := BORDO if _con_squadra() else (size.x - w - 32) / 2

@@ -48,7 +48,7 @@ func prossimi() -> Dictionary:
 
 func passo_hud() -> Array:
 	if caveau_chiuso() and breccia_chiusa(): return ["DA TROVARE", storia.cosa] if not chiave else ["DA APRIRE", "IL CAVEAU"]
-	var n := sacchi_dentro() + a_terra_sacchi.values().reduce(func(a: int, q: int) -> int: return a + q, 0)
+	var n: int = sacchi_dentro() + a_terra_sacchi.values().reduce(func(a: int, q: int) -> int: return a + q, 0)
 	return ["SACCHI DA PRENDERE", str(n)] if n > 0 else ["SACCHI", "TUTTI PRESI"]
 
 
