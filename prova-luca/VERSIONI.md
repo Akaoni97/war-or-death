@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.172 - 28/12/2026 - Supermercato e Favela più vivi
+- **Supermercato**: dagli scaffali che crollano cadono bottiglie che si rompono e lasciano pozze. Il banco frigo colpito perde gas freddo. Le esplosioni spostano i carrelli.
+- **Favela**: bandierine, panni e cavi si muovono al vento e sobbalzano con gli scoppi. Le lamiere delle due tettoie si staccano e volano via, con la polvere ocra.
+- Solo grafica: ripari e regole non cambiano. Si spegne con l'opzione Atmosfera.
+
 ## v0.171 - 28/12/2026 - Il narratore
 - **Una voce nuova, profonda, annuncia la partita**: all'inizio dice la modalità (Deathmatch, Sopravvivenza zombie, Difendi o Muori, Incursione, Estrazione).
 - Poi parla solo quando conta: ogni ondata che arriva, attacco respinto, ultimo uomo rimasto, vittoria e sconfitta.

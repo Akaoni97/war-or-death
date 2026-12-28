@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 16:00 - Supermercato e Favela di Codex (v0.172)
+- **Chi**: Nicholas + Codex (effetti), integrazione di Claude
+- **Cosa e cambiato**: BE-062+063 (bottiglie che si frantumano, liquidi, perdite dai banchi frigo, spinta sui carrelli) e BE-064+065 (vento su bandierine, panni e cavi, tettoie che perdono le lamiere, polvere ocra). Solo effetti locali, legati ad Atmosfera.
+- **File/aree**: nuovi `effetti/merce.gd`, `merce.gdshader`, `vento_favela.gd`, `vento_favela.gdshader`; agganci in `effetti/{ambiente_supermercato,ambiente_favela,dettagli_favela}.gd`
+- **Corretto integrando**: il carrello gia rovinato si spostava con il modello intatto; tettoie e panni non facevano piu ombra
+- **Test**: `prova_be062_063` (27) e `prova_be064_065` (11), suite completa, foto nella partita vera sulle due mappe
+- **Da provare**: FPS sul PC di Nicholas e partita online (NOT VERIFIED). Due giocatori con visibilita diversa possono vedere danni estetici diversi
+
 ### 2026-12-28 14:20 - Il narratore (v0.171)
 - **Chi**: Nicholas + Claude
 - **Cosa e cambiato**: una voce sola, scelta da Nicholas fra quattro provini, dice la modalita all'inizio della partita, poi le ondate (dalla prima all'ultima), "attacco respinto", "ultimo uomo rimasto" e il risultato. Italiano e inglese, secondo la lingua del gioco. Gli operatori aspettano che finisca. Opzione "Narratore" nelle impostazioni.
