@@ -259,13 +259,20 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - **Ascia sul legno** (K, o clic sul mobile), 1 azione: tavoli, casse di legno, scrivanie, pallet e simili vanno in pezzi. Si passa, e il riparo non c'è più per nessuno. Riempie l'allarme di 1, negli zombie la sentono entro 6 caselle. Contro il legno non si consuma.
 - **Si trova** come prima, oppure ce l'ha di serie chi la porta per mestiere (v0.131, qui sotto).
 
+**Un solo medico per squadra** (Luca, 28/12/2026; in `operatori/libreria.gd`, `RAMI`)
+
+- Soccorritore, Medico tattico e Medico sono i tre livelli dello stesso ramo: in squadra ne entra **uno solo**. Vale in ogni modalità in cui si sceglie la squadra, e anche per il computer.
+- Nella scelta squadra, cliccare un altro medico lo **scambia** con quello che c'è. Una squadra salvata con più medici tiene il primo.
+- Quanto curano: Soccorritore a mano **+2**, una volta per turno; Medico tattico con l'aura **+1** a turno; Medico **3 dardi da +2**.
+- Gli altri rami avranno lo stesso blocco più avanti.
+
 **Soccorritore** (v0.158, idea di Luca, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
 
 - Primo livello del ramo dei medici (`docs/proposta-rami.md`). Vita 6, passo 3, Furetto di serie e le stesse armi del Medico.
 - **Cura a mano** un compagno accanto: **+2 vita**, 1 azione, **una volta per turno**. Ferma il sangue; contro i morti i morsi restano. Il Medico a mano fa +1, senza limite.
 - **Rialza** chi è a terra accanto a lui, come il Medico: 1 azione, 3 vita.
 - Niente dardi, niente aura, niente scorte da Medico (bende in più, antidoto, morsi puliti), niente super mossa contro i morti.
-- Se in squadra ci sono Soccorritore e Medico si possono rialzare a vicenda. Caduto l'ultimo dei due, nessuno rialza più nessuno.
+- Se cade lui nessuno rialza più nessuno, come col Medico.
 - Per ora è aperto a tutti: gli sblocchi dei rami arrivano dopo.
 
 **Medico tattico** (v0.153, idea di Luca con Morpheus, 27/12/2026, in prova; numeri in `carte/soccorso.gd`)
