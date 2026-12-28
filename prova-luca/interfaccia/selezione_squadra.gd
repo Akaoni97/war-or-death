@@ -44,6 +44,7 @@ var _mat: ShaderMaterial
 var _soldati: Array = []       # Pedina o null, per posto
 var _firma := ""               # squadra + armi in scena: si rimonta solo se cambia
 var _ora := 0.0
+var _diorama_t := 0.0   # conto alla rovescia per ridisegnare il diorama
 
 
 func _ag() -> Node: return get_node_or_null("/root/AudioGioco")
@@ -67,7 +68,11 @@ func _ready() -> void:
 		b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), Stile.ORO))
 	# il diorama: il Magazzino vero, la squadra vera dentro
 	_vista.position = Vector2(36, 100); _vista.size = Vector2(1000, 428); _vista.stretch = true; _vista.mouse_filter = Control.MOUSE_FILTER_IGNORE; _quadro.add_child(_vista)
-	_scena.own_world_3d = true; _scena.msaa_3d = Viewport.MSAA_2X; _scena.render_target_update_mode = SubViewport.UPDATE_DISABLED; _vista.add_child(_scena)
+	# Niente MSAA nel diorama: in un SubViewport col bagliore costava piu di
+	# tutto il resto e inchiodava la pagina all'apertura (bug Nicholas 28/12).
+	# La vista e piccola e filtrata: i bordi restano puliti lo stesso.
+	_scena.own_world_3d = true; _scena.msaa_3d = Viewport.MSAA_DISABLED; _scena.positional_shadow_atlas_size = 1024
+	_scena.render_target_update_mode = SubViewport.UPDATE_DISABLED; _vista.add_child(_scena)
 	_etichetta("MAGAZZINO", Vector2(48, 108), 15, Stile.ORO, true)
 	for i in Battle.IN_SQUADRA:
 		var chi := func() -> int: return squadra[i] if i < squadra.size() else -1
@@ -110,7 +115,10 @@ func apri(modo: String, con_armi := true) -> void:
 	for i in posti.size(): posti[i].visible = i < quanti; armi[i].visible = con_armi and i < quanti; ferri[i].visible = i < quanti
 	_modo.text = modo; squadra = Libreria.ricorda(quanti); Libreria.ricorda_armi(); _nuove = Carriera.nuove()
 	_dettaglio = squadra[0] if not squadra.is_empty() else -1; _firma = ""; visible = true
-	_scena.render_target_update_mode = SubViewport.UPDATE_ALWAYS; set_process(true); _mostra(-1); inizia.grab_focus()
+	# La pagina e opaca: il 3D dietro (menu o partita) si spegne, come in
+	# SCEGLI LA MAPPA. Il diorama si ridisegna a ritmo suo in _process.
+	get_viewport().disable_3d = true; _diorama_t = 0.0
+	_scena.render_target_update_mode = SubViewport.UPDATE_ONCE; set_process(true); _mostra(-1); inizia.grab_focus()
 
 
 func piena() -> bool: return Libreria.valida(squadra, quanti)
@@ -153,7 +161,7 @@ func _indietro() -> void:
 
 
 func _chiudi() -> void:
-	visible = false; set_process(false); _scena.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	visible = false; set_process(false); _scena.render_target_update_mode = SubViewport.UPDATE_DISABLED; get_viewport().disable_3d = false
 
 
 func _input(ev: InputEvent) -> void:
@@ -202,6 +210,12 @@ func _aggiorna_scena() -> void:
 func _process(dt: float) -> void:
 	if not visible or _mappa == null: return
 	_ora += dt; _inquadra(_ora)
+	# Diorama vivo ma non a ogni fotogramma: circa 24 fps su un PC veloce, e
+	# se il fotogramma e pesante si allarga il ritmo invece di bloccare i clic.
+	_diorama_t -= dt
+	if _diorama_t <= 0.0:
+		_diorama_t = clampf(dt * 2.0, 1.0 / 24.0, 0.25)
+		_scena.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in _soldati.size():
 		var p: Pedina = _soldati[i]
 		if p == null or not is_instance_valid(p): continue

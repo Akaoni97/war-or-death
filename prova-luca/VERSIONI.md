@@ -2,6 +2,10 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.185 - 29/12/2026 - La pagina della squadra non si inchioda piu
+- **SCEGLI LA SQUADRA si apre subito e risponde ai clic**, anche in Difendi o Muori: le carte degli operatori si disegnavano migliaia di volte a fotogramma e il diorama del Magazzino rendeva troppo.
+- La pagina resta identica: stesso diorama, stesso dossier, stesso roster. Il diorama si muove ancora, solo a ritmo piu leggero.
+
 ## v0.184 - 29/12/2026 - Intro militare animata
 - **Sequenza d'apertura rifatta**: visore da sala operativa con griglia topografica, radar rotante che aggancia i 5 punti squadra, telemetria, battito ECG, reticolo di puntamento, scintille e suoni tattici.
 - **Titolo e firma**: impatto su **WAR OR DEATH** con riflesso metallico e scritta **`PRODUCER NICHOLAS & LUCA`** a battitura, poi apertura a otturatore cinema direttamente sul diorama 3D del menu.
