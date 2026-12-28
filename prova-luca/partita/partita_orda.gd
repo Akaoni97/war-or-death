@@ -136,7 +136,7 @@ func _bum(e: Dictionary) -> void:
 func _striscia(e: Dictionary, seen: bool) -> void:
 	var p := pieces[e.unit]; var z := pieces[e.nuovo] as PedinaMorto; _visti.erase(e.unit); z.position = Mappa.at(e.to); p.visible = false; z.visible = seen
 	if not seen: return
-	z.rialzati(p); orda.schizzo(z.position + Vector3(0, 0.3, 0)); _suona("taglio", z.position, 0.0); _suona("ringhio", z.position, 0.0); _pop(z.position, "STRISCIA ANCORA", PedinaMorto.VIOLA); await _aspetta(0.7)
+	z.rialzati(p); smembra.copia(p, z); orda.schizzo(z.position + Vector3(0, 0.3, 0)); _suona("taglio", z.position, 0.0); _suona("ringhio", z.position, 0.0); _pop(z.position, "STRISCIA ANCORA", PedinaMorto.VIOLA); await _aspetta(0.7)
 
 
 func _risorge(e: Dictionary) -> void:
@@ -145,7 +145,7 @@ func _risorge(e: Dictionary) -> void:
 	if g != game: return
 	var p := pieces[e.da]; var z := pieces[e.nuovo] as PedinaMorto; _visti.erase(e.da); z.position = Mappa.at(e.to); orda.richiamo(pieces[e.unit].position + Vector3(0, 1.2, 0), z.position); await _aspetta(0.45)
 	if g != game: return
-	p.visible = false; z.visible = true; z.rialzati(p); _suona("ringhio", z.position, 1.0); _pop(z.position, "RICHIAMATO", CAPO); await _aspetta(0.5)
+	p.visible = false; z.visible = true; z.rialzati(p); smembra.copia(p, z); _suona("ringhio", z.position, 1.0); _pop(z.position, "RICHIAMATO", CAPO); await _aspetta(0.5)
 
 
 func _voce_morso(e: Dictionary) -> String: return {pugno = "morti_pugno", mannaia = "morti_mannaia"}.get(e.get("modo", ""), "morti_cane_2" if _z().zombie(e.unit).tipo == Zombie.Tipo.CANE and _z().zombie(e.unit).era < 0 else "morso")

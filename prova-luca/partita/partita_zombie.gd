@@ -336,7 +336,7 @@ func _dei_morti(e: Dictionary, seen: bool) -> void:
 			if e.cell != BattagliaTattica.NESSUNA: rig.look(Mappa.at(e.cell)); effetti.onda(Mappa.at(e.cell), ROSSO, 3.0, 1.0)
 			await _aspetta(1.4)
 		"rises":
-			var z := pieces[e.nuovo] as PedinaZombie; z.position = Mappa.at(e.to); z.visible = true; z.rialzati(p); p.visible = false; rig.look(z.position)
+			var z := pieces[e.nuovo] as PedinaZombie; z.position = Mappa.at(e.to); z.visible = true; z.rialzati(p); smembra.copia(p, z); p.visible = false; rig.look(z.position)
 			_suona("ringhio", z.position, 3.0); _pop(z.position, "SI RIALZA", ROSSO); _avvisa("%s non è più dei vostri" % NAMES[battle.get_unit(e.unit).role]); await _aspetta(1.3)
 		"exit": _apri_porta(e.cells); _ag().suona("radio_statica"); _suona("mat_squarcio", Mappa.at(e.cells[1]), 0.0); rig.look(Mappa.at(e.cells[1])); _avvisa("USCITA APERTA: arrivateci vivi. Chi resta indietro è cena"); await _aspetta(1.8)
 		"escaped":

@@ -157,6 +157,15 @@ func punti() -> PackedVector3Array:
 	for i in r.size(): r[i] = get_bone_pose(di[i]) * (get_bone_rest(di[i]).affine_inverse() * r[i])
 	return r
 
+## Le ossa che non ci sono piu (effetti/smembra.gd): osso -> [osso a cui era attaccato, dove, visto da quello]. Restano chiuse nel punto del taglio, qualunque cosa faccia il resto del corpo.
+var mozzati := {}
+func mozza(quali: Array, giunto: Vector3, resta: int) -> void:
+	for i: int in quali: mozzati[i] = [resta, get_bone_pose(resta).affine_inverse() * giunto]; set_bone_pose_scale(i, Vector3.ONE * 0.001)
+	_process(0.0)
+
+func _process(_dt: float) -> void:   # dopo la pedina, che le ha rimesse in fila
+	for i: int in mozzati: set_bone_pose_position(i, get_bone_pose(mozzati[i][0]) * mozzati[i][1])
+
 func arma_su() -> Vector3: return get_bone_pose(ARMA).basis * g[J_GY]
 
 static func _terna(lato: Vector3, su: Vector3) -> Basis: var y := su.normalized(); var x := (lato - y * lato.dot(y)).normalized(); return Basis(x, y, x.cross(y))

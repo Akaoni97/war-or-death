@@ -163,4 +163,5 @@ const EN := {
 	"valigetta": "weapon case",
 	"ora no": "not now",
 	"clicca un soldato per usarle": "click a soldier to use them",
+	"Smembramento (con il sangue acceso)": "Dismemberment (when blood is on)",
 }

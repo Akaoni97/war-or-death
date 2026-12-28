@@ -227,7 +227,7 @@ func _si_alza(e: Dictionary, seen: bool) -> void:
 	if not seen:
 		if _visti.has(e.da): _spariti[e.da] = c.cell
 		return
-	_visti.erase(e.da); c.visible = false; z.visible = true; z.rialzati(c); rig.look(z.position); _suona("ringhio", z.position, 2.0); _pop(z.position, "NON ERA MORTO", MARCIO)
+	_visti.erase(e.da); c.visible = false; z.visible = true; z.rialzati(c); smembra.copia(c, z); rig.look(z.position); _suona("ringhio", z.position, 2.0); _pop(z.position, "NON ERA MORTO", MARCIO)
 	if not z.position.is_equal_approx(Mappa.at(e.to)): z.create_tween().tween_property(z, "position", Mappa.at(e.to), 0.6)
 	await _aspetta(0.9)
 

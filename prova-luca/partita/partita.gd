@@ -48,6 +48,7 @@ var armi: Array = []            # e con quale arma ognuno, stesso ordine (carte/
 var scelta_squadra := SelezioneSquadra.new()
 var scelta_avversario := SelezioneAvversario.new()
 var sangue := Sangue.new()
+var smembra := Smembra.new()
 # --- online (ReteOnline): intenti confermati dall'host, stessa partita/seme ---
 var _online_coda: Array = []
 var _online_in_corso := false
@@ -84,14 +85,14 @@ func _atmosfera() -> void:
 	if Ambiente.adatta(map): var a := Ambiente.new(); add_child(a); a.prepara(map)
 	if map is MappaSupermercato: var a := AmbienteSupermercato.new(); add_child(a); a.prepara(map)
 	if map is MappaUffici: var a := AmbienteUffici.new(); add_child(a); a.prepara(map)
-	add_child(sangue); sangue.prepara(map, effetti.danni)
+	add_child(sangue); sangue.prepara(map, effetti.danni); add_child(smembra); smembra.prepara(map, sangue)
 	suoni = SuoniMateriali.new(); add_child(suoni); suoni.collega(self)
 
 func start(vs_cpu: bool) -> void:
 	_ag().imposta_mappa(map.nome); _ag().ambiente_avvia()
 	if get_node_or_null("/root/Musica"): get_node("/root/Musica").in_partita()
 	_comandi_via(false); decisivo.chiudi(); cronaca = Cronaca.new(); _in_caduta.clear(); _senza = 0; _finale = false
-	game += 1; _botta.clear(); _momenti.clear(); _in_caduta.clear(); effetti.pulisci(); sangue.pulisci(); cover.visible = false; rig.yaw = -28.0
+	game += 1; _botta.clear(); _momenti.clear(); _in_caduta.clear(); effetti.pulisci(); sangue.pulisci(); smembra.pulisci(); cover.visible = false; rig.yaw = -28.0
 	for p in pieces: p.queue_free()
 	pieces.clear(); squadre = _online_squadre(); armi = _online_armi(); battle = make_battle(map.board, _online_seme(), map.partenze, squadre); _arma_tutti(); cpu = make_cpu(1, map.pattuglia) if vs_cpu else null; viewer = _online_viewer()
 	var mats := [map.make_material(Mappa.BLUE, 0.16), map.make_material(Mappa.RED, 0.30, true)]
@@ -520,7 +521,10 @@ func _ferito(e: Dictionary, i: int, n: int) -> void:
 ## Il soldato lo sente. Se era l'ultimo colpo cade subito, a meno che non debba vedersi al rallentatore.
 func _colpito_da(id: int, arma: String, dir: Vector3, _danno: int) -> void:
 	_botta[id] = [arma, dir]; var p := pieces[id]
-	if p.visible: p.accusa(dir, arma, sangue.ingombri(p.position))
+	if p.visible: p.accusa(dir, arma, sangue.ingombri(p.position)); smembra.ferito(p, arma, dir, _danno, _accanto(p), _chi_vede(id))
+
+## Chi ha colpito e a due caselle o meno? Da vicino i pallini strappano.
+func _accanto(p: Pedina) -> bool: var d := pieces[_autore].cell - p.cell if _autore >= 0 and _autore < pieces.size() and pieces[_autore].visible else Vector2i(9, 9); return maxi(absi(d.x), absi(d.y)) <= 2
 
 var _momenti := {}           # gia deciso se si vede al rallentatore
 
@@ -538,6 +542,7 @@ func _abbatti(id: int) -> void:
 	if p.visible:
 		p.a_terra.connect(func(dove: Vector3) -> void: _ag().suona("caduta", dove, rig.goal); effetti.polvere(dove, 1.2); sangue.cade(dove, (dove - suolo) * Vector3(1, 0, 1), 0.0, chi, c[0]), CONNECT_ONE_SHOT)
 		sangue.sgorga(p, c[0], chi)
+		if p is PedinaZombie or not _resta(id): smembra.caduto(p, c[0], c[1], _accanto(p), decisivo.attivo, chi)
 	else: _ag().suona("caduta", p.position, rig.goal)
 	await p.die(1.6 if decisivo.attivo else 0.4, c[0], c[1], sangue.ingombri(p.position), not _resta(id)); _in_caduta.erase(id)
 

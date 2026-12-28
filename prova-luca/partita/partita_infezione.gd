@@ -62,7 +62,7 @@ func _si_apre(e: Dictionary, seen: bool) -> void:
 	_suona("morti_schiude", d, 2.0); await _aspetta(PedinaInfetta.ESCE)
 	if g != game: return
 	var collo := p.position + Vector3(0, 0.25, 0); if p.corpo != null: collo = p.fig.global_transform * p.ossa.get_bone_global_pose(Scheletro.HEAD).origin
-	z.visible = true; z.rialzati(p); z.cresce(); p.visible = false; _visti.erase(e.unit); z.create_tween().tween_property(z, "position", d, 0.5).from(p.position)
+	z.visible = true; z.rialzati(p); smembra.copia(p, z); z.cresce(); p.visible = false; _visti.erase(e.unit); z.create_tween().tween_property(z, "position", d, 0.5).from(p.position)
 	orda.schizzo(collo, 2.2); sangue.colpo(collo, Vector3.UP, "leggera", 1.0, 0.9, true, 1 << viewer); rig.scossa(0.5); _pop(d, "NON È FINITA", ROSSO)
 	if not _detto("ospite_spiegato"): _avvisa("Dal collo è uscito qualcosa: ha poca vita, ma frusta a due caselle. Allontanatevi e sparate")
 	await _aspetta(1.15)

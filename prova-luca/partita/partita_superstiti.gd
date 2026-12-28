@@ -230,7 +230,8 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 	var a := pieces[e.unit] as PedinaSuperstite; var x := pieces[e.target]; var g := game; var d := x.cell - a.cell; var dir := (x.position - a.position).normalized(); var ascia: bool = e.quale == Arsenale.Arma.ASCIA
 	a.face(d); rig.look((a.position + x.position) / 2); a.colpisci(e.quale); _autore = e.unit; await _aspetta(GestiZombie.COLPO)
 	if g != game: return
-	_suona("ferro_ascia" if ascia else "ferro_colpo", x.position, 1.0); _colpito_da(e.target, "pesante" if ascia else "leggera", dir, e.damage)
+	_suona("ferro_ascia" if ascia else "ferro_colpo", x.position, 1.0); if ascia: smembra.ascia(e.target)
+	_colpito_da(e.target, "pesante" if ascia else "leggera", dir, e.damage)
 	if e.damage > 0: sangue.colpo(x.position + Vector3(0, 1.0, 0), dir, "leggera", 1.6 if ascia else 1.0, e.damage / 3.0, true, _chi_vede(e.target))
 	if x.hp > 0 and x.hp <= e.damage: _muore_ora(e.target)
 	x.hp -= e.damage; scudi[e.target] -= e.absorbed; _pop(x.position, "-%d" % e.damage, ROSSO); rig.scossa(0.35)

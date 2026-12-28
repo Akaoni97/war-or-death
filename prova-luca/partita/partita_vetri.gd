@@ -210,6 +210,7 @@ func _nuovo(e: Dictionary, seen: bool) -> void:
 	a.face(d); rig.look((a.position + x.position) / 2 if a.visible else x.position); a.colpisci(e.quale); _autore = e.unit; await _aspetta(GestiZombie.COLPO)
 	if g != game: return
 	_rumore_di("ferro_ascia" if ascia else "ferro_colpo", x.position, 1.0)
+	if su and ascia: smembra.ascia(e.target)
 	if su: _colpito_da(e.target, "pesante" if ascia else "leggera", dir, e.damage)
 	if su and e.damage > 0: sangue.colpo(x.position + Vector3(0, 1.0, 0), dir if a.visible else Vector3.ZERO, "leggera", 1.6 if ascia else 1.0, e.damage / 3.0, true, _chi_vede(e.target)); sangue.ferite[e.target] = 1.0
 	if x.hp > 0 and x.hp <= e.damage: _muore_ora(e.target)
