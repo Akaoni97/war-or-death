@@ -5,6 +5,7 @@ La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta d
 ## v0.181 - 28/12/2026 - Primo round corto per tutti
 - **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e su ogni mappa, online e offline (scelta di Luca). Prima succedeva solo a Supermercato e Ospedale.
 - **Adesso si vede**: una scritta gialla sotto "TOCCA A TE" resta per tutto il primo round.
+- **A Trincee chi va per secondo ha una carta in più a testa**, per pareggiare i conti.
 - Vale anche per i morti. Nell'Incursione vale a ogni manche, nella campagna a ogni mappa.
 - Per giocare online serve la stessa versione su tutti i computer.
 

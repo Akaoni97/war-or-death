@@ -11,6 +11,7 @@ const MAPPE := {
 	"Supermercato": {carte_primo = 5},
 	"Ospedale": {carte_primo = 5},
 	"Citta distrutta": {carte_secondo = 5},
+	"Trincee": {carte_secondo = 5},   # scelta di Luca, 28/12/2026: col primo round corto chi comincia vinceva l'85%
 	"Cittadina (tavola tecnica)": {carte_secondo = 4},
 }
 const CARTE := ["carte_primo", "carte_secondo"]

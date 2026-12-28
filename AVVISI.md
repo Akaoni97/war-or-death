@@ -418,7 +418,7 @@ Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche 
 **Luca ha deciso**: nel primo round una sola azione a testa per tutte e due le squadre, in ogni modalita e mappa, online e offline. La tua regola della v0.87 (Supermercato e Ospedale) ora vale ovunque, con una scritta fissa finche dura.
 - **Anche in Difendi o Muori**: il primo giorno i soldati hanno un'azione. Costruire dal pannello non cambia. E la tua modalita: se non ti va, dillo a Luca.
 - **Per le AI**: una modalita nuova chiama `Inizio.corto(b)` appena creata la battaglia; chi entra a partita cominciata passa da `_entra_in_turno`. Le battaglie create a mano nelle prove restano a due azioni.
-- **Da guardare insieme**: a Trincee chi comincia vince l'85% (SOSPESI 70).
+- **Da guardare insieme**: a Trincee chi comincia vince il 76%, anche con la carta in piu a testa che Luca ha dato a chi va per secondo (SOSPESI 70).
 
 ### 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 **Per Morpheus:** la nota e assorbita e tolta. Soldati in `carte/andatura.gd`, morti in `carte/presa.gd`, regole in `prova-luca/CARTE.md`. Luca ha scelto qualche cambio: la presa sta sull'operatore e non sulla coppia, sale di uno a turno, un solo bonus se ti circondano, niente ritocchi al morso per tipo. Il protocollo online adesso e **38**: se esci dopo, prendi il **39**. Il **29** resta tenuto per te.

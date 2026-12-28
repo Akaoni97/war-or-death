@@ -70,7 +70,7 @@ func _regole() -> void:
 	# chi comincia: il primo turno e corto ovunque per tutte e due le squadre, e in certe mappe qualcuno ha carte in piu
 	var con := func(x: BattagliaTattica, t: int, n: int) -> bool: return x.living(t).all(func(u: Unit) -> bool: return u.ap == n)
 	for primo in 2:
-		for nome in ["Magazzino", "Supermercato", "Ospedale", "Citta distrutta", "Cittadina (tavola tecnica)"]:
+		for nome in ["Magazzino", "Supermercato", "Ospedale", "Citta distrutta", "Cittadina (tavola tecnica)", "Trincee"]:
 			var m := Mappa.new(); m.build_rules(); b = load("res://partita/partita_carte.gd").crea(TavolaCarte.da(m.board), 9, m.partenze, Carte.CASSE, [Libreria.a_caso(), Libreria.a_caso()])
 			var r: Dictionary = Inizio.MAPPE.get(nome, {}); var quante := Inizio.AZIONI; Inizio.applica(b, nome, primo)
 			var carte := [0, 0]; for u: UnitaCarte in b.units: carte[u.team] += u.mano.size() - int(Scorte.IN_DOTE.has(u.role))   # quella del Cecchino non viene dalla mappa
@@ -81,7 +81,7 @@ func _regole() -> void:
 	b = campo(9); b.primo_turno = 1; b.accorcia(); ok("turno corto: si muove una volta sola", con.call(b, 1, 1) and not b.apply({type = "suppress", unit = 5, target = 0}).is_empty() and un(b, 5).ap == 0)
 	b.apply({type = "end_turn"}); ok("chi e soppresso perde anche quella, gli altri no", un(b, 0).ap == 0 and un(b, 1).ap == 1)
 	ok("si legge prima di scegliere", Inizio.nota() != "" and Inizio.spiega("Supermercato")[0].contains("carta in più") and Inizio.spiega("Citta distrutta")[1].contains("carta in più") and Inizio.spiega("Cittadina (tavola tecnica)")[1].contains("4 carte") and not Inizio.spiega("Magazzino")[0].contains("cart"))
-	for m in [MappaSupermercato.new(), MappaOspedale.new(), MappaCitta.new(), MappaTavola.new()]: ok("mappa in regola: " + m.nome, Inizio.MAPPE.has(m.nome)); m.free()
+	for m in [MappaSupermercato.new(), MappaOspedale.new(), MappaCitta.new(), MappaTavola.new(), MappaTrincee.new()]: ok("mappa in regola: " + m.nome, Inizio.MAPPE.has(m.nome)); m.free()
 
 
 func tasto(k: Key) -> void:
