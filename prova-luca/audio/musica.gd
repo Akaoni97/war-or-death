@@ -270,7 +270,8 @@ var in_stanza := false
 func torna_stanza() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete == null or not rete.attivo or rete.chiusa: torna_menu(); return
-	rete.torna_in_stanza(); in_stanza = true; pending = -1; in_due = false; Porte.spente = false
+	rete.torna_in_stanza(); if not rete.host and rete.connesso: rete.imposta_pronto(false)   # chi ospita risponde con la stanza di adesso: intanto puo aver cambiato gioco
+	in_stanza = true; pending = -1; in_due = false; Porte.spente = false
 	in_menu(); cambia_scena("res://interfaccia/menu.tscn")
 
 

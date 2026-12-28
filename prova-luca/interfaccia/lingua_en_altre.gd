@@ -287,4 +287,5 @@ const EN := {
 	"Ogni due turni vi tira i mutanti che gli crescono addosso: scoppiateli prima": "Every two turns it throws the mutants growing on its body at you: burst them first",
 	"Cresce addosso al Colosso: se lo fate scoppiare non ve lo tira": "Grows on the Colossus: burst it and it can't be thrown",
 	"Nato senza gambe: striscia e morde basso": "Born without legs: it crawls and bites low",
+	"Scegli il gioco, poi si apre la stanza": "Pick the game, then the room opens",
 }
