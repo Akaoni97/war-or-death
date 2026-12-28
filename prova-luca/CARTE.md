@@ -274,6 +274,7 @@ Si comincia con poco, il resto si trova, e chi è del mestiere ne porta di più.
 - Chi arriva nel punto aspetta il turno dopo. Il sangue si perde prima: chi sanguina va in pari, e continua a sanguinare. Morso, febbre e ferite restano.
 - In ginocchio ha le mani occupate: non si muove, non spara, niente guardia, reazione, coltello o carte. **Rialzarsi** (T) costa 1 azione.
 - Arrivato **di corsa** o col fiato corto comincia a curare un turno dopo. Lo dicono il tasto e la scritta sopra la testa.
+- Il kit si vede a terra davanti a lui finché resta giù: è la cassetta che di solito ha sulla schiena.
 - **Fa rumore** quando apre il kit e ogni volta che cura: entro 6 caselle il nemico sa dov'è, e i morti lo sentono.
 - **Si interrompe** se lo spingono, lo afferrano, lo prende uno scoppio o uno stordente, o brucia. Un proiettile no. Per riprendere paga di nuovo l'azione.
 - Il computer apre il kit solo senza nemici in vista e con almeno 2 vite da ridare attorno; se spunta un nemico si rialza. Intanto i feriti lo aspettano fermi.

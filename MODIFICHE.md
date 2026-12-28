@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 07:34 - I soldati del Soccorritore e del Medico tattico (v0.161)
+- **Chi**: Claude per Nicholas, richiesta di Luca del 27/12.
+- **Cosa e cambiato**: i due medici nuovi hanno modello, ritratti e sagoma propri, non piu quelli del Medico. Il Medico tattico prende la cassetta dalla schiena, la posa davanti a se, la apre e ci lavora in ginocchio con tutte e due le mani; quando si alza la richiude e se la rimette. Prima si gira dove c'e posto, non contro un muro. Regole e numeri invariati.
+- **File/aree**: nuovi `strumenti/medici.py`, `operatori/kit_campo.gd`, `tests/prova_kit_scena.gd`, modelli `soccorritore_m`, `medico_tattico_m`, `kit_dorso_m`, `p_kit_campo*_m`, quattro ritratti. Agganci in `operatori/{pedina,scheletro,arma_addosso}.gd`, `partita/partita_soccorso.gd`, `interfaccia/stile.gd` (`FILE`), `strumenti/{man,ruoli}.py`, `strumenti/ritratti.gd`. Tolta l'eccezione in `tests/prova_ruoli.gd`.
+- **Test**: @TEST@
+- **Da provare**: se da lontano si riconoscono subito i tre medici; se il kit aperto si vede bene su tutte le mappe.
+- **Note/rischi**: la voce resta quella del Medico. Protocollo online invariato.
+
 ### 2026-12-28 02:13 - La Banca, seconda mappa dell'Estrazione (v0.160)
 - **Chi**: Claude per Nicholas, dalla sua tavola tecnica.
 - **Cosa e cambiato**: missione nuova sulla lavagna del Comando, IL COLPO IN BANCA. La combinazione cambia posto ogni volta (primo piano o direzione); col caveau aperto si prendono cinque sacchi, uno a testa, che costano una tasca e un passo; al primo scatta l'allarme, si aprono le uscite e arrivano tre ondate di rinforzi da lati a caso. Dalla breccia sul retro si entra senza combinazione, ma suona subito. Chi cade lascia il sacco, un compagno lo riprende passandoci sopra. I sacchi salvati si contano nell'armadio e si vedono impilati in magazzino. Gli Uffici restano uguali.
