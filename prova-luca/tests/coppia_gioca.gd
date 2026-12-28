@@ -24,7 +24,8 @@ func pronto() -> bool: return g.battle.is_over or not g.busy and g._my_turn()
 
 ## Un turno di un giocatore: sceglie un suo soldato libero, lo usa come farebbe il computer, poi passa.
 func un_turno() -> void:
-	var chi: int = g.tocca; var suoi: Array[Unit] = g.liberi(chi); var altri: Array = g.battle.living(0).filter(func(u: Unit) -> bool: return g._di(u.id) != chi)
+	var chi: int = g.tocca; var suoi: Array[Unit] = g.liberi(chi).filter(g._da_fare); var altri: Array = g.battle.living(0).filter(func(u: Unit) -> bool: return g._di(u.id) != chi)
+	if suoi.is_empty() and g._finito(): await g.end_turn(); return
 	if suoi.is_empty(): storti.append("tocca a %d ma non ha nessuno" % chi); g.end_turn(); return
 	if not altri.is_empty(): g._select(altri[0].id); if g.selected == altri[0].id: storti.append("%d ha preso il soldato di un altro" % chi)
 	turni[chi] += 1; var u := suoi[randi() % suoi.size()]; g._select(u.id)
@@ -34,4 +35,4 @@ func un_turno() -> void:
 		var a: Dictionary = g._mossa_bot(u); n += 1; mosse += 1
 		if a.is_empty(): break
 		await g._act(a)
-	if giro == g._giri and not g.battle.is_over: await g._passa(u.id)
+	if giro == g._giri and not g.battle.is_over: g._posa(u.id); if g._finito(): await g.end_turn()

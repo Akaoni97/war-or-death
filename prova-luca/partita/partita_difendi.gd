@@ -19,6 +19,7 @@ func _init() -> void:
 
 func _bd() -> BattagliaFortezza: return battle as BattagliaFortezza
 func _notte(seme: int) -> void: battle = BattagliaFortezza.crea(map, map.board, seme, squadre[0]); cpu = CpuDifendi.new(seme)
+func _passo_a_passo() -> bool: return super() and not _giro_fermo()
 func _giro_fermo() -> bool: return _bd() != null and _bd().preparazione()   # di giorno si costruisce insieme
 func _saluto() -> String: return "È giorno: costruite le difese"
 

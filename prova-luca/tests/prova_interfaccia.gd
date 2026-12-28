@@ -46,8 +46,8 @@ func _run() -> void:
 		for u in g.battle.living(0): u.ap = 0
 		ok("FINE TURNO pulsa ad azioni finite", g._finito() and g._mosse_rimaste() == 0)
 		g._avviso_aggiorna(0.35); ok("scritta MOSSE FINITE appare in dissolvenza", g.avviso_fine.visible and g._avviso_t > 0.0)
-		g._avviso_aggiorna(2.4); ok("scritta MOSSE FINITE svanisce da sola", not g.avviso_fine.visible)
-		g._avviso_aggiorna(0.1); ok("scritta MOSSE FINITE non riappare", not g.avviso_fine.visible)
+		g._avviso_aggiorna(2.4); ok("scritta MOSSE FINITE resta finche non si chiude il turno", g.avviso_fine.visible)
+		g.battle.units[0].ap = 1; g._avviso_aggiorna(0.1); ok("con un'azione in piu se ne va", not g.avviso_fine.visible); g.battle.units[0].ap = 0
 		var h: int = g.battle.units[2].hp; g.battle.units[2].hp = 0; ok("chi cade e segnato", g._scheda(g.battle.units[2]).nota != ""); g.battle.units[2].hp = h
 		g._menu("PAUSA", "", true); g.impostazioni.apri(); ok("impostazioni sopra al menu", g.impostazioni.visible and g.impostazioni.z_index > g.cover.z_index and g.impostazioni.get_index() > g.cover.get_index()); g.impostazioni.visible = false
 		g.battle.is_over = true; g.battle.winner = 0; g._finish(); await process_frame

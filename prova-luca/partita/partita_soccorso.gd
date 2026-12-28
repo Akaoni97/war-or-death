@@ -30,11 +30,7 @@ func _premi_soccorso() -> void:
 
 
 ## Chi tiene aperto il kit non ha mosse in sospeso: resta li apposta.
-func _mosse_rimaste() -> int:
-	var n := super()
-	if _so() == null or battle.current_team != viewer or _a_ruota(): return n
-	for id in _so().soccorsi: var u := battle.get_unit(id); if u.team == viewer and u.is_alive(): n -= maxi(u.ap, 0)
-	return maxi(n, 0)
+func _sta_fermo(u: Unit) -> bool: return _so() != null and _so().soccorsi.has(u.id) or super(u)
 
 
 # --- cosa si vede

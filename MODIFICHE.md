@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-28 11:02 - Turni chiari: si vede a chi tocca e quante azioni restano (v0.168)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: Nicholas e Luca si perdevano a fine turno. In alto c'e la fila dei turni, sempre in vista: chi gioca e grande e acceso con le azioni che gli restano, gli altri dicono DOPO o HA FINITO. Il bordo dello schermo ha il colore di chi gioca, luce ferma. Il pulsante in basso a destra dice sempre cosa succede e non scrive piu ATTENDI. SPAZIO vuol dire "con questo soldato ho finito" e porta al prossimo dei propri; finiti tutti compare HAI FINITO (o TI RESTANO 2 AZIONI) e resta finche non si preme ancora. Fino ad allora si torna indietro cliccando un soldato. MAIUSC+SPAZIO: finito con tutti. Un suono quando tocca a chi guarda.
+- **Cambia una scelta della v0.117**: in due il turno non passa piu da solo quando un soldato finisce le azioni, e PASSA non c'e piu. L'ordine resta quello di Luca: primo, secondo, quinto, nemico. Il secondo giocatore e arancione invece che viola, per non confondersi coi morti.
+- **File/aree**: nuovi `partita/partita_turni.gd` (un soldato alla volta) e `interfaccia/hud/turni_hud.gd` (fila, bordo, pulsante, HAI FINITO); agganci in `partita/{partita,partita_coppia,partita_soccorso,partita_difendi}.gd`, `interfaccia/hud/{vestito_hud,estrazione_hud,giorno_hud}.gd`, `menu.gd`, `lingua_en_altre.gd`; suono `audio/effetti/tocca_a_te.ogg`; protocollo online 45: servono due giochi aggiornati
+- **Test**: nuova `prova_turni`, cooperativa riscritta, partite intere in due in tutte le modalita, online con due copie vere; schermate di tutte le modalita
+- **Da provare**: Nicholas e Luca insieme, in due e online: se i tempi vanno bene e se il suono piace. Suono a orecchio NOT VERIFIED
+- **Note/rischi**: le azioni del nemico si leggono solo in DeathMatch e Incursione, mai chi le ha. Con i morti e in Estrazione il numero direbbe quanti ce ne sono al buio
+
 ### 2026-12-28 10:30 - La pagina NOVITA nel menu (v0.167)
 - **Chi:** Claude per Nicholas
 - **Cosa e cambiato:** targa NOVITA in alto nel menu, con NUOVO quando c'e una versione non letta. Apre tutte le versioni divise per giorno, con ricerca e foto. Il testo e `VERSIONI.md`: si aggiorna da sola a ogni uscita.

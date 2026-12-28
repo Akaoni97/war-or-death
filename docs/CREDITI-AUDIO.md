@@ -408,3 +408,5 @@ montaggio mono, nessuna sintesi. Fonti: craigsmith 675741, loganzsound
 843339/850720/774250, Mihacappy 848209, C_Rogers 203378/203368, cribbler
 368621, ominouswhoosh 679776, LampEight 400645, Sheyvan 569745.
 Pacchetto di Nicholas + Codex, integrato da Kael.
+
+**Tocca a te (v0.168, 28/12/2026)** — `prova-luca/audio/effetti/tocca_a_te.ogg`: due note, sintesi originale fatta per il gioco, nessuna fonte esterna.

@@ -1,10 +1,10 @@
-extends "res://partita/partita_carriera.gd"
+extends "res://partita/partita_turni.gd"
 ## IN DUE (Nicholas e Luca, 26/12/2026): due giocatori, una squadra, contro il computer o i morti. In ogni modalita, sullo stesso PC o online.
 ## Due operatori a uno, due all'altro, il quinto lo guida il computer: chi ha chi si sceglie prima di partire (interfaccia/divisione.gd). Al primo che perde un uomo passa il quinto (eredita.gd).
 ## A turni interi (Luca, 26/12/2026): il primo muove tutti e due i suoi, poi il secondo i suoi, poi il quinto da solo, e poi tocca al nemico. L'ordine e sempre quello.
 ## Qui c'e solo di chi e il turno: con in_due spento e come se questo file non ci fosse. Le regole restano quelle di ogni modalita.
 
-const COLORI := [Color(0.42, 0.70, 1.0), Color(0.80, 0.58, 1.0)]
+const COLORI := [Color(0.42, 0.70, 1.0), Color("ffa53a")]
 const DEL_COMPUTER := Color(0.72, 0.78, 0.70)
 const COMPUTER := 2
 const MOSSE_BOT := 8                         # piu di cosi in un turno non ne fa: non deve mai restare fermo a pensare
@@ -14,11 +14,10 @@ var in_due := false                          # lo dice Musica, dal menu
 var nomi: Array[String] = ["Giocatore 1", "Giocatore 2"]
 var divisi: Array = divisione_solita         # posto in squadra -> 0, 1 o COMPUTER
 var tocca: int: get = _chi_tocca             # quale dei due giocatori, o COMPUTER. Si ricava da chi ha gia agito: non puo restare indietro
-var in_campo := -1                           # l'ultimo soldato che ha agito e non ha ancora passato: fra i propri si cambia quando si vuole
-var fatti := {}                              # soldato -> chi lo ha usato in questo round
+var in_campo := -1                           # l'ultimo soldato che ha agito: finche chi gioca non chiude il suo turno, tocca a lui
+var fatti := {}                              # soldato -> chi lo ha usato: tutti i suoi insieme, quando chiude il suo turno
 var _tocca_detto := []                             # l'ultimo TOCCA A gia scritto: al secondo soldato dello stesso non si ripete
-var _tregua := 0                             # fino a quando PASSA non sente: vedi _premo_passa
-var _giri := 0                               # quante volte si e passato
+var _giri := 0                               # quanti turni si sono chiusi
 var _chiudendo := false
 var _lascito := ""                            # il passaggio del quinto, ancora da dire
 var _bot: Cpu                                # la testa del quinto operatore
@@ -61,6 +60,20 @@ func _chi_tocca() -> int:
 	return primo
 
 
+## Il turno e di chi lo gioca, non della squadra.
+func _questo_turno() -> Array: return super() + [tocca if _a_ruota() else -1]
+func _squadra_mia() -> Array[Unit]:
+	if not _a_ruota(): return super()
+	var chi := tocca; return battle.living(0).filter(func(u: Unit) -> bool: return _di(u.id) == chi and not fatti.has(u.id))
+
+
+## Chiuso il mio, chi c'e: come _chi_tocca, senza di me.
+func _dopo_di_me() -> String:
+	if not _a_ruota(): return super()
+	for chi: int in [0, 1, COMPUTER]: if chi != tocca and not liberi(chi).is_empty(): return _nome_di(chi)
+	return ""
+
+
 ## Hanno agito tutti: qui comincia il turno del nemico. Ogni modalita ha il suo (partita_zombie.gd).
 func _chiude_giro() -> void: await super.end_turn()
 ## Lo stesso senza guardarlo, per chi rientra online.
@@ -88,6 +101,7 @@ func _online_valida(a: Dictionary, chi: int) -> bool:
 	var tipo := str(a.get("type", ""))
 	if tipo in _online_liberi(): return chi in [0, 1] and (not _a_ruota() or chi == tocca) and (not a.has("to") or a.to is Vector2i) and (not a.has("unit") or a.unit is int and a.unit in range(Battle.IN_SQUADRA))
 	if not _a_ruota(): return chi in [0, 1] and tipo in _online_azioni() and _online_unita_ok(a, 0)
+	if tipo == "passa": return chi == tocca and a.get("unit") is int and a.unit in range(Battle.IN_SQUADRA) and _di(a.unit) == chi   # chiude il turno di uno: i suoi possono non avere piu azioni
 	return super(a, chi) if chi != COMPUTER else tocca == COMPUTER and tipo in _online_azioni() and _online_unita_ok(a, 0)
 
 
@@ -95,7 +109,8 @@ func _online_valida(a: Dictionary, chi: int) -> bool:
 func _online_unita_ok(a: Dictionary, team: int) -> bool:
 	return super(a, team) and (team != 0 or not _a_ruota() or not fatti.has(a.unit) and _di(a.unit) == tocca)
 func _online_passa(a: Dictionary) -> void: await _passa(a.unit)
-func _online_passa_rapido(a: Dictionary) -> void: if _fatto(a.unit): _chiude_in_fretta()
+func _online_passa_rapido(a: Dictionary) -> void:
+	if _fatto(a.unit): _chiude_in_fretta()
 
 
 ## Rientro: le stesse mosse di _act, senza guardarle.
@@ -105,8 +120,7 @@ func _online_rigioca(a: Dictionary) -> void:
 	if not _a_ruota() or u == null or u.team != 0: super(a); return
 	var prima := [u.ap, u.mano.size()]; var era := in_campo; in_campo = u.id; super(a)
 	if battle.is_over or not _a_ruota(): return
-	if not u.is_alive() or u.ap < 1: _online_passa_rapido(a)
-	elif prima == [u.ap, u.mano.size()]: in_campo = era
+	if _dopo_azione(u, prima, era): _online_passa_rapido(a)
 ## Chi rientra a cose finite vede com'e andata.
 func _online_replay_registro() -> void:
 	await super()
@@ -129,33 +143,24 @@ func _select(id: int) -> void:
 	super(id)
 
 
-func _select_next() -> void:
-	if not _a_ruota(): super(); return
-	if not _my_turn(): return
-	var ids := liberi(tocca).map(func(u: Unit) -> int: return u.id)
-	for k in range(1, Battle.IN_SQUADRA + 1):
-		var id := Battle.dopo(viewer, selected, k)
-		if id in ids: _select(id); rig.look(Mappa.at(battle.get_unit(id).cell)); return
-	_select(-1)
-
-
 func _act(a: Dictionary) -> void:
 	var u := battle.get_unit(a.unit) as UnitaCarte if a.has("unit") else null
 	if not _a_ruota() or u == null or u.team != 0 or _online() and not _online_esegui: await super(a); return   # online: la mia mossa, finche non e confermata, non muove il giro
 	var g := game; var prima := [u.ap, u.mano.size()]; var era := in_campo; var giro := _giri; in_campo = u.id; await super(a)
 	if g != game or battle.is_over or giro != _giri or not _a_ruota(): return
-	if not u.is_alive() or u.ap < 1: _tregua = Time.get_ticks_msec() + TREGUA; await _passa(u.id)
-	elif prima == [u.ap, u.mano.size()]: in_campo = era   # azione non valida: niente e cominciato
+	if _dopo_azione(u, prima, era): await _passa(u.id)
 
 
-## Finite le azioni si passa da soli: chi preme SPAZIO lo stesso, per abitudine, toglierebbe il turno al soldato dopo, magari del compagno. Per un attimo il comando non sente, e lo stesso quando la mano passa a un altro.
-func _premo_passa() -> void: if not _a_ruota() or Time.get_ticks_msec() >= _tregua: end_turn()
-func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.keycode == KEY_SPACE and _a_ruota() and Time.get_ticks_msec() < _tregua: return
-	super(ev)
+## Chi ha agito e in campo, e tocca ancora a chi lo comanda anche a azioni finite. Vero = e caduto l'ultimo dei suoi, il turno finisce qui.
+func _dopo_azione(u: UnitaCarte, prima: Array, era: int) -> bool:
+	if u.is_alive():
+		if prima == [u.ap, u.mano.size()]: in_campo = era   # azione non valida: niente e cominciato
+		return false
+	var miei := battle.living(0).filter(func(x: Unit) -> bool: return _di(x.id) == _di(u.id) and not fatti.has(x.id))
+	in_campo = -1 if miei.is_empty() else miei[0].id; return miei.is_empty()
 
 
-## PASSA (o Spazio): il soldato scelto ha finito, anche con azioni avanzate.
+## Chi gioca chiude il suo turno, anche con azioni avanzate: tocca all'altro, al quinto o al nemico. Un soldato alla volta si va con SPAZIO: premo_fine().
 func end_turn() -> void:
 	if not in_due: await _chiude_giro(); return
 	var g := game
@@ -165,8 +170,11 @@ func end_turn() -> void:
 		return
 	if not _a_ruota(): await _tutti_insieme({type = "end_turn"}); return
 	if not _my_turn(): return
-	if selected < 0 and in_campo < 0: _select_next(); return
-	_ag().suona("fine_turno"); var chi := selected if selected >= 0 else in_campo
+	_ag().suona("fine_turno"); var chi := in_campo
+	if chi < 0:
+		var miei := liberi(tocca)
+		if miei.is_empty(): return
+		chi = miei[0].id
 	if _online() and not _online_esegui and not _online_replay:
 		busy = true; _rete().invia_intento({type = "passa", unit = chi}); return   # l'altro computer non sa chi ho scelto io
 	await _passa(chi)
@@ -195,7 +203,9 @@ func _passa(chi: int) -> void:
 
 ## Vero = hanno agito tutti, tocca al nemico.
 func _fatto(chi: int) -> bool:
-	fatti[chi] = _di(chi); in_campo = -1; selected = -1; in_uso = -1; _giri += 1
+	var di := _di(chi); fatti[chi] = di
+	for u in battle.living(0): if _di(u.id) == di: fatti[u.id] = di
+	in_campo = -1; selected = -1; in_uso = -1; _giri += 1
 	if not liberi().is_empty(): return false
 	fatti.clear(); return true
 func _da_capo() -> void: fatti.clear(); in_campo = -1; selected = -1; in_uso = -1; _giri += 1
@@ -205,7 +215,7 @@ func _da_capo() -> void: fatti.clear(); in_campo = -1; selected = -1; in_uso = -
 func _applica(a: Dictionary) -> Array[Dictionary]:
 	if in_due: cronaca.giocatore = tocca if tocca < 2 else -1
 	var ev := super(a)
-	if a.get("type") == "ordine" and not ev.is_empty(): fatti.erase(a.target)   # aveva gia agito: con l'azione del Comandante rientra nel giro
+	if a.get("type") == "ordine" and not ev.is_empty(): fatti.erase(a.target); posati.erase(a.target)   # aveva gia agito: con l'azione del Comandante rientra nel giro
 	if in_due and not ev.is_empty(): _eredita()
 	return ev
 
@@ -263,7 +273,9 @@ func _tocca_a() -> void:
 	if ora != _tocca_detto or _lascito != "":
 		if ora != _tocca_detto: _tregua = Time.get_ticks_msec() + TREGUA
 		var t := ("TOCCA A " + nomi[chi].to_upper()) if chi < 2 else "IL COMPUTER MUOVE %s" % _nome_bot()
-		_tocca_detto = ora; _annuncia(t if _lascito == "" else _lascito + "\n" + t, 46 if chi < 2 and _lascito == "" else 30, Color.TRANSPARENT, 1.5 if _lascito == "" else 3.0); _lascito = ""
+		_tocca_detto = ora; _annuncia(t if _lascito == "" else _lascito + "\n" + t, 46 if chi < 2 and _lascito == "" else 30, Color.TRANSPARENT, 1.5 if _lascito == "" else 3.0)
+		if vestito != null and _lascito == "": _annuncio_tw.kill()   # lo dice gia lo striscione (vestito_hud.gd)
+		_lascito = ""
 	if chi == COMPUTER: await _gioca_bot()
 	elif selected < 0: _select_next()
 
@@ -278,7 +290,7 @@ func _annuncia(t: String, corpo: int, colore := Color.TRANSPARENT, resta := 1.5)
 
 
 func _build_ui() -> void:
-	super(); end_btn.pressed.disconnect(end_turn); end_btn.pressed.connect(_premo_passa)
+	super()
 	_annuncio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _annuncio.mouse_filter = Control.MOUSE_FILTER_IGNORE; _annuncio.modulate.a = 0.0
 	_annuncio.add_theme_font_override("font", Stile.TITOLI); _annuncio.add_theme_constant_override("outline_size", 14); _annuncio.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_place(_annuncio, 0.5, 0, Rect2(-450, 186, 900, 64)); ui.move_child(cover, -1)
@@ -289,18 +301,12 @@ func _colore_turno() -> Color: return _colore_di(tocca) if _a_ruota() and battle
 
 func _testo_turno() -> Array:
 	if not _a_ruota() or battle.current_team != 0: return super()
-	return [_nome_di(tocca).to_upper(), "%s, soldato %d di %d" % [modo, mini(fatti.size() + 1, Battle.IN_SQUADRA), fatti.size() + liberi().size()]]
+	return [_nome_di(tocca).to_upper(), modo]
 
 
 func _sfidanti() -> Array: return nomi if in_due else super()
 func _colori_sfida() -> Array: return COLORI if in_due else super()
-func _testo_fine() -> Array: return ["PASSA", "SPAZIO"] if _a_ruota() else super()
 func _tocca_altri() -> Array: return [_nome_di(tocca).to_upper(), _colore_di(tocca)] if _a_ruota() and battle.current_team == 0 and not _my_turn() else super()
-## Con PASSA si chiude un soldato solo: contano le sue azioni, non quelle di tutti.
-func _mosse_rimaste() -> int:
-	var u := battle.get_unit(selected if selected >= 0 else in_campo) if _a_ruota() else null
-	return super() if not _a_ruota() else (maxi(u.ap, 0) if u != null else 0)
-func _finito() -> bool: return not _a_ruota() and super()   # in due, a soldato finito si passa da soli
 
 
 func _scheda(b: Unit) -> Dictionary:

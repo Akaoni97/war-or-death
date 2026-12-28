@@ -15,6 +15,7 @@ var t: Dictionary
 var schede: SchedeHud
 var giorno: GiornoHud                  # solo Difendi o Muori
 var uscite: EstrazioneHud               # solo Estrazione
+var turni: TurniHud                    # la fila dei turni, il bordo, fine turno (turni_hud.gd)
 var plancia: PlanciaHud                # armi, azioni e mossa (plancia_hud.gd)
 var rimedi := Control.new()            # bende, antidoto, stecche
 var _comandi: Array[Button] = []       # i cinque fissi, da sinistra a destra
@@ -60,7 +61,7 @@ func _vesti() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE; texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; process_priority = 50; set_process(true)
 	seed_onda(); g.over.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if tema == "est": uscite = EstrazioneHud.new(); uscite.v = self; uscite.vesti()
-	_ridisegna(g.title, {zombie = _alto_zombie, dm = _alto_dm, inc = _alto_inc, dif = _alto_dif, est = _alto_est}[tema]); _ridisegna(g.end_btn, _fine); _ridisegna(g.avviso_fine, _mosse_finite); _via(g.help)
+	_ridisegna(g.title, {zombie = _alto_zombie, dm = _alto_dm, inc = _alto_inc, dif = _alto_dif, est = _alto_est}[tema]); turni = TurniHud.new(); turni.v = self; turni.vesti(); _ridisegna(g.end_btn, turni.tasto); _ridisegna(g.avviso_fine, turni.finito); _via(g.help)
 	schede = SchedeHud.new(); schede.v = self
 	for i in g.cards.size(): _ridisegna(g.cards[i], schede.disegna.bind(i)); g.ecg_strips[i].visible = false
 	if not _morti(): _ridisegna(g.cambio, func() -> void: plancia.armi())
@@ -157,8 +158,8 @@ func _process(dt: float) -> void:
 		_s.t += dt; queue_redraw()
 		if _s.t > DURA: _s = {}
 	if g.game != _partita: _partita = g.game; _a_terra.clear(); _turno = -1; _manche = 0; _chiusa = false; _s = {}; if uscite != null: uscite._usciti = -1
-	if g.cover.visible: return
-	disponi(); _aggiorna()
+	if g.cover.visible: turni.visible = false; return
+	disponi(); _aggiorna(); turni.segui()
 
 
 func disponi() -> void:
@@ -181,7 +182,7 @@ func disponi() -> void:
 		if dove > PlanciaHud.X and dove + w > fin: dove = PlanciaHud.X; alto -= 46
 		_posa(b, Rect2(dove, alto, w, 40)); dove += w + 7
 	# quello che si legge
-	_posa(g.info, Rect2(LATO, minf(alto - 46, giu - SchedeHud.GRANDE.y - (76 if g.in_due else 48)), 0, 36)); _posa(g._avviso, Rect2(v.x / 2 - 500, 172 if morti else 128, 1000, 40)); _posa(g._online_avviso, Rect2(v.x / 2 - 500, 212 if morti else 168, 1000, 42))
+	_posa(g.info, Rect2(LATO, minf(alto - 46, giu - SchedeHud.GRANDE.y - (76 if g.in_due else 48)), 0, 36)); var sotto := turni.fondo() + 8.0; _posa(g._avviso, Rect2(v.x / 2 - 500, sotto, 1000, 40)); _posa(g._online_avviso, Rect2(v.x / 2 - 500, sotto + 38, 1000, 42)); _posa(g._annuncio, Rect2(v.x / 2 - 450, sotto + 40, 900, 64))
 	_posa(g.avviso_fine, Rect2(v.x / 2 - 380, v.y * 0.36, 760, 88))
 	# carte, mana, fine turno
 	var fine := Vector2(226, 80) if morti else Vector2(290, 80); _posa(g.end_btn, Rect2(Vector2(destra, giu) - fine, fine)); var cima := giu - 90
@@ -212,14 +213,15 @@ func _aggiorna() -> void:
 	if _morti():
 		if u != null: _se_cambia(rimedi, [g.selected, g._z().bende.get(u.id, 0), g._z().antidoti.get(u.id, 0), g._z().stecche.get(u.id, 0)])
 		rimedi.visible = g.tasca.visible and not _di_giorno(); _per_giorno()
-	elif b.current_team != _turno:   # chi tocca, in grande e senza fermare niente
+	var turno: int = b.current_team * 10 + (g.tocca if g._a_ruota() else 5)
+	if turno != _turno and not _di_giorno() and not g.sorteggio.visible:   # chi tocca, in grande e senza fermare niente
 		var chi := _di_turno()
 		if tema == "inc" and b.round_number == 1 and b.current_team == 0 and g._quale() != _manche: _manche = g._quale(); striscione("MANCHE %d" % _manche, chi[0])
 		else: striscione(chi[0], ("TURNO %d DI %d" % [b.round_number, g.round_max]) if g.round_max > 0 else "TURNO %d" % b.round_number, b.current_team != g.viewer)
 	if tema == "inc":
 		if _chiusa and not _porta(): striscione("PORTA APERTA", "occhio a chi c'è dietro")
 		_chiusa = _porta()
-	_turno = b.current_team
+	if not g.sorteggio.visible: _turno = turno
 	if uscite != null: uscite.segui(); g.esci.modulate.a = float(uscite.si_esce()); _se_cambia(g.esci, [g.esci.is_hovered(), g.esci.disabled, Lingua.codice])
 	if _targa.border_color != accento(): _targa.border_color = accento()
 	if tema == "dif": g.barra.visible = not _di_giorno()
@@ -246,22 +248,6 @@ func _gettone(b: Button) -> void:
 	T.icona(b, d.i, Vector2(22, y), 24, q); T.scrivi(b, t.nomi, d.nome, Vector2(40, y + 7), T.adatta(t.nomi, d.nome, 18, r.size.x - 48), q); T.destra(b, T.FORTE, d.k, Vector2(r.size.x - 9, y + 5), 15, q if acceso else Color(c, a))
 
 
-func _fine() -> void:
-	var b: Button = g.end_btn; var r := Rect2(Vector2.ZERO, b.size); var si := not b.disabled; var finito: bool = si and g._finito(); var batte := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.007) if finito else 0.0
-	var luce := 1.0 + 0.12 * float(si and b.is_hovered()) + 0.16 * batte
-	if finito: for i in 3: b.draw_rect(r.grow(1 + i * 2), Color(accento(), (0.35 - i * 0.10) * batte), false, 2.0)
-	T.pezzo(b, "dif_fine_n" if tema == "dif" else tema + "_fine", r, Color(luce, luce, luce) if si else Color(0.42, 0.42, 0.44))
-	var scura := tema in ["dm", "inc", "est"]; var c := Color(0.09, 0.06, 0.02) if scura else Color("fff2dc"); var titolo: String = g._testo_fine()[0] if si else "ATTENDI"; var x := r.size.x / 2; var n: int = g._mosse_rimaste()
-	var sotto := "" if not si else ("SPAZIO · azioni finite" if finito else (("SPAZIO · alla squadra restano %d azioni" if tema in ["dm", "inc", "est"] else "SPAZIO · %d azioni") if n != 1 else "SPAZIO · resta %d azione") % n)
-	var y: float = {zombie = 45, dm = 46, inc = 53, dif = 41, est = 45}[tema]; T.centro(b, t.titoli, titolo, Vector2(x, y), T.adatta(t.titoli, titolo, {zombie = 31, dm = 46, inc = 40, dif = 28, est = 38}[tema], r.size.x - 24), Color(c, 1.0 if si else 0.7))
-	T.centro(b, T.TESTO, sotto, Vector2(x, {zombie = 65, dm = 69, inc = 73, dif = 62, est = 67}[tema]), 17, c)
-
-
-func _mosse_finite() -> void:
-	if g._avviso_t < 0.0 or not _s.is_empty(): return
-	var a := clampf(minf(g._avviso_t / 0.28, (2.6 - g._avviso_t) / 0.7), 0.0, 1.0); _strappo(g.avviso_fine, Rect2(Vector2.ZERO, g.avviso_fine.size), "AZIONI FINITE", "premi SPAZIO", false, "sole", a)
-
-
 # --- in alto
 
 func _stato_alto() -> Array:
@@ -276,7 +262,7 @@ func _stato_alto() -> Array:
 ## Chi tocca: [scritta, colore]. In due c'e sempre il nome.
 func _di_turno() -> Array:
 	var altri: Array = g._tocca_altri()
-	if not altri.is_empty(): return ["TOCCA A " + str(altri[0]).to_upper(), altri[1]]
+	if not altri.is_empty(): return ["MUOVE IL COMPUTER" if g.tocca == 2 else "TOCCA A " + str(altri[0]).to_upper(), altri[1]]
 	if g.battle.current_team != g.viewer: return ["TOCCA AI MORTI" if _morti() else "TURNO NEMICO", (t.nemico as Color).lightened(0.2)]
 	if g._a_ruota(): return ["TOCCA A " + (g._nome_di(g.tocca) as String).to_upper(), g._colore_di(g.tocca)]
 	return ["TOCCA A TE", accento().lightened(0.35)]
@@ -292,11 +278,6 @@ func _in_piedi(s: int) -> int:
 	return Battle.IN_SQUADRA - _a_terra.size()
 
 
-func _chi_tocca(su: Control, m: Vector2, corpo: int) -> void:
-	var chi := _di_turno(); var s: String = chi[0]; var c: Color = chi[1]
-	var l := T.largo(t.nomi, s, corpo); su.draw_rect(Rect2(m.x - l / 2 - 24, m.y - corpo * 0.62, l + 48, corpo * 1.24), t.fondo); su.draw_rect(Rect2(m.x - l / 2 - 14, m.y - 4, 8, 8), c); T.centro(su, t.nomi, s, m + Vector2(6, corpo * 0.36), corpo, c)
-
-
 func _alto_dm() -> void:
 	var su: Control = g.title; var b: Battle = g.battle
 	if b == null: return
@@ -309,7 +290,6 @@ func _alto_dm() -> void:
 			var x := 112.0 + i * 45 if s == 0 else 690.0 - i * 45; var q := PackedVector2Array([Vector2(x + 7, 14), Vector2(x + 34, 14), Vector2(x + 27, 34), Vector2(x, 34)])
 			su.draw_colored_polygon(q, [Color("3f94ff"), Color("ff5546")][s] if i < vivi else Color(1, 1, 1, 0.12))
 	var n := str(b.round_number); T.centro(su, t.titoli, n, Vector2(430, 52), 58, Color.WHITE); var l := T.largo(t.titoli, n, 58) / 2 + 9; T.destra(su, T.TESTO, "TURNO", Vector2(430 - l, 39), 15, Color("9fb0bf")); T.scrivi(su, T.TESTO, "DI %d" % g.round_max, Vector2(430 + l, 39), 15, Color("9fb0bf"))
-	_chi_tocca(su, Vector2(430, 88), 26)
 
 
 func _porta() -> bool: return g._in() != null and g._in().porta_chiusa()
@@ -325,9 +305,9 @@ func _alto_inc() -> void:
 		else: T.destra(su, t.titoli, nome, Vector2(614, 46), 36, Color("ff8068"))
 		for i in Incursione.VITTORIE: var m := Vector2(142 + i * 39 if s == 0 else 418 + i * 39, 32); T.pezzo(su, "inc_lampada" + (["_b", "_r"][s] if i < g.vinte[s] else ""), Rect2(m - Vector2(15, 15), Vector2(30, 30)))
 	var n := str(g._quale()); T.destra(su, t.titoli, "MANCHE", Vector2(318, 42), 24, t.testo); T.scrivi(su, t.titoli, n, Vector2(328, 53), 58, Color.WHITE)
-	var chiusa := _porta(); var a := "TURNO %d/%d" % [b.round_number, g.round_max]; var p := "PORTA CHIUSA" if chiusa else "PORTA APERTA"; var chi := _di_turno(); var tocca: String = chi[0]
-	var la := T.largo(T.FORTE, a, 19); var lp := T.largo(T.FORTE, p, 19); var lt := T.largo(T.FORTE, tocca, 19); var tutto := la + lp + lt + 88; var x := 320 - tutto / 2; su.draw_rect(Rect2(x, 84, tutto, 30), t.fondo)
-	T.scrivi(su, T.FORTE, tocca, Vector2(x + 14, 106), 19, chi[1]); x += lt + 32; T.scrivi(su, T.FORTE, a, Vector2(x, 106), 19, t.testo); x += la + 18
+	var chiusa := _porta(); var a := "TURNO %d/%d" % [b.round_number, g.round_max]; var p := "PORTA CHIUSA" if chiusa else "PORTA APERTA"
+	var la := T.largo(T.FORTE, a, 19); var lp := T.largo(T.FORTE, p, 19); var tutto := la + lp + 56; var x := 320 - tutto / 2; su.draw_rect(Rect2(x, 84, tutto, 30), t.fondo)
+	x += 14; T.scrivi(su, T.FORTE, a, Vector2(x, 106), 19, t.testo); x += la + 18
 	T.icona(su, "porta", Vector2(x + 9, 99), 18, t.accento if chiusa else t.vita); T.scrivi(su, T.FORTE, p, Vector2(x + 22, 106), 19, t.accento if chiusa else t.vita)
 
 
@@ -343,7 +323,6 @@ func _alto_zombie() -> void:
 	var s := "%d" % g.orde.restano; var d := "in piedi" if g.orde.restano != 1 else "in piedi, l'ultimo"
 	if b.fase == F.ORDA: var l := T.largo(T.TESTO, d, 18); T.destra(su, T.TESTO, d, Vector2(572, 66), 18, osso); T.destra(su, T.FORTE, s, Vector2(566 - l, 66), 24, osso); T.icona(su, "orda", Vector2(550 - l - T.largo(T.FORTE, s, 24), 58), 20, Color("c78be3"))
 	else: T.destra(su, T.MANO, str(g._testo_turno()[1]), Vector2(576, 66), T.adatta(T.MANO, str(g._testo_turno()[1]), 26, 168 if b.fase != F.FUGA else 260), Color("cfe07c"))
-	if g._a_ruota() or b.current_team != g.viewer: _chi_tocca(su, Vector2(300, 158), 26)
 
 
 ## Le orde respinte, contate a stanghette come su un muro.
@@ -456,7 +435,7 @@ func striscione(titolo: String, sotto := "", ro := false, icona := "") -> void: 
 
 
 func _draw() -> void:
-	if _s.is_empty() or g.cover.visible or g.decisivo.attivo or g.apertura.attiva: return
+	if _s.is_empty() or g.cover.visible or g.decisivo.attivo or g.apertura.attiva or _morti() and g.orde._t < AvvisoOrde.DURA: return   # le orde parlano per prime
 	var k := smoothstep(0.0, 0.14, _s.t) * (1.0 - smoothstep(DURA - 0.45, DURA, _s.t)); var l := 860.0 if tema == "dm" else 760.0; _strappo(self, Rect2((get_viewport_rect().size.x - l) / 2, get_viewport_rect().size.y * 0.27, l, 88), _s.titolo, _s.sotto, _s.ro, _s.icona, k)
 
 

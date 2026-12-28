@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.168 - 28/12/2026 - Turni chiari
+- **Si vede sempre a chi tocca**: la fila dei turni in alto, con le azioni che restano, e il bordo dello schermo del colore di chi gioca.
+- **SPAZIO** = con questo soldato ho finito, e passi al prossimo. Il turno si chiude solo quando lo confermi. Fino ad allora puoi tornare indietro.
+- **HAI FINITO** resta al centro finché non premi, e ti avvisa se ti avanzano azioni.
+- Il pulsante dice sempre cosa succede: PROSSIMO, PASSA A LUCA, TURNO NEMICO. Un suono avvisa quando tocca a te.
+- **MAIUSC+SPAZIO**: finito con tutti i soldati. Vale in tutte le modalità, da soli, in due e online.
+
 ## v0.167 - 28/12/2026 - La pagina delle novità
 - **NOVITÀ, in alto nel menu**: tutti gli aggiornamenti del gioco, dal primo giorno, divisi per data.
 - Scegli una versione e leggi cosa è cambiato. Le ultime hanno anche la foto.

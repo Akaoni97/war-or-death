@@ -53,9 +53,9 @@ func alto() -> void:
 	for u: Dictionary in _uscite: _porta(su, Rect2(x, 52, 83, 27), u, si); x += 87
 	T.scrivi(su, T.TESTO, "FUORI", Vector2(656, 25), 15, cenere); T.scrivi(su, T.FORTE, "%d DI %d" % [n, Battle.IN_SQUADRA], Vector2(656, 50), 25, LUCE if n > 0 else chiaro)
 	for i in Battle.IN_SQUADRA: _omino(su, Vector2(774 + i * 23, 13), i < n)
-	var a := "TURNO %d" % v.g.battle.round_number; var chi := v._di_turno(); var la := T.largo(T.FORTE, a, 19); var coda: String = b.coda_hud(); var lc := T.largo(T.FORTE, chi[0], 19); var tutto := la + 14 + lc + 32 + (T.largo(T.FORTE, coda, 19) + 18 if coda != "" else 0.0); x = 450 - tutto / 2
-	su.draw_rect(Rect2(x, 95, tutto, 28), v.t.fondo); T.scrivi(su, T.FORTE, a, Vector2(x + 16, 116), 19, v.t.testo); T.scrivi(su, T.FORTE, chi[0], Vector2(x + 30 + la, 116), 19, chi[1])
-	if coda != "": T.scrivi(su, T.FORTE, coda, Vector2(x + 48 + la + lc, 116), 19, Color("ff6a55"))
+	var a := "TURNO %d" % v.g.battle.round_number; var la := T.largo(T.FORTE, a, 19); var coda: String = b.coda_hud(); var tutto := la + 32 + (T.largo(T.FORTE, coda, 19) + 18 if coda != "" else 0.0); x = 450 - tutto / 2
+	su.draw_rect(Rect2(x, 95, tutto, 28), v.t.fondo); T.scrivi(su, T.FORTE, a, Vector2(x + 16, 116), 19, v.t.testo)
+	if coda != "": T.scrivi(su, T.FORTE, coda, Vector2(x + 34 + la, 116), 19, Color("ff6a55"))
 
 
 ## OVEST, NORD, EST, SUD: col lucchetto finche sono chiuse, con la freccia dopo.

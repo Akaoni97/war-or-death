@@ -114,7 +114,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _click(_pick(ev.position))
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.keycode == KEY_TAB: _select_next(); _parla("scelto", selected)
-		elif ev.keycode == KEY_SPACE: end_turn()
+		elif ev.keycode == KEY_SPACE: premo_fine()
 		elif ev.keycode >= KEY_1 and ev.keycode < KEY_1 + Battle.IN_SQUADRA: _pick_card(ev.keycode - KEY_1)
 		elif ev.keycode == KEY_ESCAPE: _menu("PAUSA", "", true)
 
@@ -361,6 +361,8 @@ func _online_sincronizza_pedine() -> void:
 	_show_side(true)
 
 
+## SPAZIO e il pulsante: un soldato alla volta, poi il turno (partita_turni.gd).
+func premo_fine() -> void: end_turn()
 func end_turn() -> void:
 	if _online() and not _online_esegui and not _online_replay:
 		if _my_turn(): busy = true; _rete().invia_intento({type = "end_turn"})
@@ -659,7 +661,7 @@ func _refresh() -> void:
 			elif not map.board.has_line_of_sight(u.cell, foe.cell): text = "Lui non lo vede: lo vede un compagno"
 			else: text = "Fuori gittata"
 	elif battle.current_team != viewer: text = "Turno avversario..."
-	else: text = "Azioni finite: chiudi il turno (Spazio)" if _my_turn() else ""
+	else: text = ""   # HAI FINITO al centro e il pulsante lo dicono gia
 	select_ring.visible = u != null and u.is_alive() and u.team == viewer
 	map.set_marks(marks); info.text = text; info.visible = text != ""; title.queue_redraw(); end_btn.disabled = not _my_turn(); end_btn.queue_redraw()
 	for i in cards.size():
@@ -784,7 +786,7 @@ func _build_ui() -> void:
 	_place(fps, 0, 0, Rect2(16, 10, 100, 24)); fps.add_theme_font_size_override("font_size", 14); fps.add_theme_color_override("font_color", Stile.KAKI); fps.add_theme_stylebox_override("normal", Stile.scatola(Color(0.05, 0.06, 0.04, 0.88), Color(Stile.OTTONE, 0.5), 2))
 	_place(help, 0, 0, Rect2(16, 44, 280, 170)); help.mouse_filter = Control.MOUSE_FILTER_IGNORE; help.draw.connect(_draw_help)
 	avviso_fine.mouse_filter = Control.MOUSE_FILTER_IGNORE; avviso_fine.visible = false; avviso_fine.draw.connect(_draw_avviso_fine); _place(avviso_fine, 0.5, 0.42, Rect2(-330, -52, 660, 104))
-	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(end_turn); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
+	end_btn.focus_mode = Control.FOCUS_NONE; end_btn.pressed.connect(premo_fine); end_btn.draw.connect(_draw_end); _place(end_btn, 1, 1, Rect2(-258, -86, 240, 70)); end_btn.tooltip_text = ""
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]: end_btn.add_theme_stylebox_override(k, StyleBoxEmpty.new())
 	for i in Battle.IN_SQUADRA:
 		var p := Panel.new(); p.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; _place(p, 0, 1, Rect2(Vector2(18 + i * (SCHEDA.x + 8), -SCHEDA.y - 16), SCHEDA)); cards.append(p); p.draw.connect(_draw_card.bind(i))
@@ -809,8 +811,7 @@ func _mosse_rimaste() -> int:
 	for u in battle.living(viewer): n += maxi(u.ap, 0)
 	return n
 
-## Mosse finite: scritta centrale una volta sola, in dissolvenza, senza bloccare niente.
-## Il pulsante resta acceso e pulsante finche il turno non si chiude davvero.
+## Mosse finite: la scritta al centro resta finche il turno non si chiude davvero, senza bloccare niente (Nicholas, 28/12/2026: spariva e ci si perdeva).
 func _avviso_aggiorna(dt: float) -> void:
 	var finito := _finito() and not cover.visible and not battle.is_over
 	if finito and not _era_finito: _avviso_t = 0.0
@@ -818,12 +819,12 @@ func _avviso_aggiorna(dt: float) -> void:
 	if not finito: _avviso_t = -1.0; avviso_fine.visible = false; return
 	if _avviso_t >= 0.0:
 		_avviso_t += dt
-		avviso_fine.visible = _avviso_t < 2.6
+		avviso_fine.visible = true
 		if avviso_fine.visible: avviso_fine.queue_redraw()
 
 func _draw_avviso_fine() -> void:
 	if _avviso_t < 0.0: return
-	var a := clampf(minf(_avviso_t / 0.28, (2.6 - _avviso_t) / 0.7), 0.0, 1.0)
+	var a := clampf(_avviso_t / 0.28, 0.0, 1.0)
 	if a <= 0.01: return
 	var r := Rect2(Vector2.ZERO, avviso_fine.size)
 	Stile.bagliore(avviso_fine, r.grow(-6), Stile.AMBRA, 0.35 * a)

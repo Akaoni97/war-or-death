@@ -105,9 +105,8 @@ func alto() -> void:
 	_voce(su, 630, "generatore", str(maxi(0, b.generatore_vita)), "/%d" % Difendi.GENERATORE_VITA, "generatore", t.poca if b.generatore_vita <= Difendi.GENERATORE_VITA / 3 else ac)
 	var q := Vector2(285, 0); T.pezzo(su, "dif_quadrante_n" if ago > 0.5 else "dif_quadrante_g", Rect2(q, Vector2(190, 104))); var da := (PUNTA[0] - PERNO as Vector2).angle(); var fine := (PUNTA[1] - PERNO as Vector2).angle(); var c := Color.WHITE if ago > 0.5 else Color("d0301a"); su.draw_line(q + PERNO, q + PERNO + Vector2.from_angle(lerpf(da, fine, ago)) * 69, c, 4.0, true); su.draw_circle(q + PERNO, 8, Color.WHITE if ago > 0.5 else Color("222222"), true, -1, true)
 	var titolo: String = Lingua.t("NOTTE %d" if notte else "GIORNO %d") % (b.giorno() if not notte else maxi(1, b.ondata)); var sotto: String = Lingua.t("orda %d di %d in arrivo") % [mini(b.ondata + 1, Difendi.ORDE), Difendi.ORDE] if not notte else ("USCITA APERTA" if b.fase == BattagliaOndate.Fase.FUGA else Lingua.t("ne restano %d" if v.g.orde.restano != 1 else "ne resta %d") % v.g.orde.restano)
-	var tocca := v._di_turno(); var chi: String = tocca[0] if v.g._a_ruota() or b.current_team != v.g.viewer else ""; var lt := T.largo(t.titoli, titolo, 23); var ls := T.largo(T.TESTO, sotto, 19); var lc := T.largo(T.FORTE, chi, 19) + 18 if chi != "" else 0.0; var tot := lt + ls + lc + 48; var x := 380 - tot / 2
+	var lt := T.largo(t.titoli, titolo, 23); var ls := T.largo(T.TESTO, sotto, 19); var tot := lt + ls + 48; var x := 380 - tot / 2
 	su.draw_rect(Rect2(x, 106, tot, 34), t.fondo); T.scrivi(su, t.titoli, titolo, Vector2(x + 18, 131), 23, ac); T.scrivi(su, T.TESTO, sotto, Vector2(x + 30 + lt, 130), 19, t.testo)
-	if chi != "": T.scrivi(su, T.FORTE, chi, Vector2(x + 48 + lt + ls, 130), 19, tocca[1])
 
 
 ## Un'icona, il numero grande e il nome sotto. x: il centro.

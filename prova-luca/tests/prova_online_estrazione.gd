@@ -89,8 +89,8 @@ func gioca(modo: String) -> void:
 		if g._online_in_corso or g.battle.current_team != 0: continue
 		if g._online_seq_fatta >= QUANTE[modo] and g.tocca != 2: break
 		if g.busy or not g._my_turn(): continue
-		var suoi: Array = g.liberi(g.tocca); if suoi.is_empty(): continue
-		var prima: int = g._online_seq_fatta; var u: Unit = g.battle.get_unit(g.in_campo) if g.in_campo >= 0 else suoi[randi() % suoi.size()]; g._select(u.id); var x: Dictionary = guida._pensa(g.battle, u)
+		var suoi: Array = g.liberi(g.tocca); if suoi.is_empty() and g.in_campo < 0: continue
+		var prima: int = g._online_seq_fatta; var u: Unit = g.battle.get_unit(g.in_campo) if g.in_campo >= 0 and (suoi.is_empty() or g.battle.get_unit(g.in_campo).ap > 0) else suoi[randi() % suoi.size()]; g._select(u.id); var x: Dictionary = guida._pensa(g.battle, u) if u.ap > 0 else {}   # a azioni finite il turno resta suo finche non lo chiude
 		if x.is_empty(): g.end_turn()
 		else: tipi[x.type] = tipi.get(x.type, 0) + 1; g._act(x)
 		await aspetta(func() -> bool: return g._online_seq_fatta > prima and not g._online_in_corso, 8.0)

@@ -42,7 +42,8 @@ func una(scena: String, storia: String, bot: CpuTattica) -> void:
 
 ## Come un_turno, ma con la testa dei bot di prova dell'Estrazione.
 func turno() -> void:
-	var chi: int = g.tocca; var suoi: Array[Unit] = g.liberi(chi)
+	var chi: int = g.tocca; var suoi: Array[Unit] = g.liberi(chi).filter(g._da_fare)
+	if suoi.is_empty() and g._finito(): await g.end_turn(); return
 	if suoi.is_empty(): storti.append("tocca a %d ma non ha nessuno" % chi); g.end_turn(); return
 	var altri: Array = g.battle.living(0).filter(func(x: Unit) -> bool: return g._di(x.id) != chi)
 	if not altri.is_empty(): g._select(altri[0].id); if g.selected == altri[0].id: storti.append("%d ha preso il soldato di un altro" % chi)
@@ -51,4 +52,4 @@ func turno() -> void:
 		var a: Dictionary = guida._pensa(g.battle, u); n += 1; mosse += 1
 		if a.is_empty(): break
 		await g._act(a)
-	if giro == g._giri and not g.battle.is_over: await g._passa(u.id)
+	if giro == g._giri and not g.battle.is_over: g._posa(u.id); if g._finito(): await g.end_turn()

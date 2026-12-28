@@ -289,7 +289,7 @@ func _duck_ambiente() -> void:
 ## Per i test: quanti campioni attesi sono davvero caricabili.
 func campioni_presenti() -> Array[String]:
 	var attesi := ["impatto_operatore", "impatto_copertura", "caduta", "passo_1",
-		"radio_click", "radio_statica", "selezione", "fine_turno", "vittoria",
+		"radio_click", "radio_statica", "selezione", "fine_turno", "tocca_a_te", "vittoria",
 		"sconfitta", "cura", "rianima", "cassa", "carta",
 		"fumogeno", "drone", "equipaggiamento", "ui_hover", "ui_click",
 		"ambiente_magazzino"]

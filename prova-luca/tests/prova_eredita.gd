@@ -33,7 +33,7 @@ func _run() -> void:
 	cade(0); g._eredita(); ok("una volta sola: chi perde dopo non prende niente", g.divisi == [0, 1, 0, 1, 1])
 	g._select(2); g.end_turn(); ok("finito Luca tocca a Nicholas", g.tocca == 1)
 	g._select(4); ok("e comanda lui il quinto", g.selected == 4)
-	g._select(3); g.end_turn(); ok("dopo il suo gli resta il quinto, e il computer non lo muove", g.tocca == 1 and g.selected == 4 and g._my_turn())
+	g._select(3); g._tregua = 0; g.premo_fine(); ok("dopo il suo gli resta il quinto, e il computer non lo muove", g.tocca == 1 and g.selected == 4 and g._my_turn())
 	# mentre il computer lo sta muovendo si aspetta
 	await nuova(); g.in_campo = 4; cade(0); g._eredita(); ok("a meta del turno del computer non passa", g._di(4) == 2); g.in_campo = -1; g._eredita(); ok("finito il turno si", g._di(4) == 0)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Impostazioni.percorso)); print("ERRORI %d" % bad); quit(bad)
