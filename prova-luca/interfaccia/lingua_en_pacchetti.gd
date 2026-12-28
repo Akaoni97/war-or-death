@@ -2,6 +2,7 @@ class_name LinguaENPacchetti
 ## Il seguito di lingua_en.gd per i pacchetti zombie: storia, mercato, menu (Lingua li mette insieme). Stesse regole: a sinistra il testo italiano esatto, a destra l'inglese.
 
 const EN := {
+	"In due online, per ora, si gioca una notte sola da dieci orde.": "Online for two, for now, you play a single night of ten hordes.",
 	"SCEGLI IL PACCHETTO": "CHOOSE THE PACK",
 	"LA VIA DI CASA": "THE WAY HOME",
 	"La Via Di Casa": "The Way Home",
