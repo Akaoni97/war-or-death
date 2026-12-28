@@ -50,10 +50,13 @@ func rimasti() -> int:
 
 
 func vaganti_piu() -> int: return Ondate.VAGANTI_PIU
+## Le orde di questa partita. La campagna ha le sue (BattagliaCampagna).
+func quante_orde() -> int: return Ondate.QUANTE
+func orda_di(n: int) -> Dictionary: return Ondate.orda(n, vaganti_piu())
 
 
 func _comincia(ev: Array[Dictionary]) -> void:
-	ondata += 1; fase = Fase.ORDA; var o := Ondate.orda(ondata, vaganti_piu()); in_arrivo.clear()
+	ondata += 1; fase = Fase.ORDA; var o := orda_di(ondata); in_arrivo.clear()
 	for t: Zombie.Tipo in o.chi: for i in o.chi[t]: in_arrivo.append(t)
 	in_arrivo.append_array(_in_piu); _in_piu.clear()
 	for i in range(in_arrivo.size() - 1, 0, -1): var j := _rng.randi_range(0, i); var x := in_arrivo[i]; in_arrivo[i] = in_arrivo[j]; in_arrivo[j] = x
@@ -116,7 +119,7 @@ func _respinta(ev: Array[Dictionary]) -> void:
 	for c: Vector2i in torrette.keys(): _via_torretta(c, ev)
 	for u: UnitaCarte in living(0): u.hp = mini(u.max_hp, u.hp + Ondate.RESPIRO)
 	ev.append({type = "cleared", numero = ondata, seen_by = [0, 1]})
-	if ondata >= Ondate.QUANTE:
+	if ondata >= quante_orde():
 		fase = Fase.FUGA; lati = [0, 1, 2, 3]; _fermi = false; _apri(ev); _fermi = true; return
 	fase = Fase.PAUSA; riposo = Ondate.PAUSA + int(current_team == 0); _lascia_cassa(ev)   # caduto nel nostro turno: il resto di questo e un regalo
 
@@ -178,7 +181,7 @@ func _lascia_cassa(ev: Array[Dictionary]) -> void:
 ## Nella cassa: colpi, una benda, e a turno un'arma o un giubbotto con un gadget. Dopo un boss, tutto. Uno la apre, ognuno ha la sua parte (Luca, 26/12/2026).
 func _trova(u: UnitaCarte, posto_: String, to: Vector2i, ev: Array[Dictionary]) -> void:
 	if posto_ == Ondate.CASSA:
-		var grossa := Ondate.orda(pulite).has("capi")
+		var grossa := orda_di(pulite).has("capi")
 		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _prende(x, "colpi", Ondate.CASSA_COLPI, to, suoi))
 		_a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _prende(x, "benda", Ondate.CASSA_BENDE, to, suoi))
 		if grossa or pulite % 2 == 1: _a_ognuno(u, ev, func(x: UnitaCarte, suoi: Array[Dictionary]) -> void: _arma(x, to, suoi))

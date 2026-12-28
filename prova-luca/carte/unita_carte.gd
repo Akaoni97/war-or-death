@@ -8,6 +8,7 @@ const SCUDO := {Role.HEAVY: 3}
 var mano: Array[int] = []      # le sue carte
 var ha_zaino := false         # Zaino: uno a testa, si trova in giro
 var zaino: Array[int] = []    # cosa c'e dentro
+var doti := {}                # i potenziamenti della campagna zombie (Campagna.DOTI): mira, danno, azione, passo. Vuoto ovunque altrove
 var max_hp: int
 var scudo: int
 var mira: int = 0             # punti in piu sul prossimo tiro (Mira stabile, Occhio di falco)
@@ -59,13 +60,13 @@ func arma_nome() -> String: return Munizioni.modello(pistola) if in_pugno else s
 
 
 func gittata() -> int: return super() + portata
-func passo() -> int: return super() + (Carte.SCARPONI_CASELLE if scarponi else 0)
+func passo() -> int: return super() + (Carte.SCARPONI_CASELLE if scarponi else 0) + doti.get("passo", 0)
 ## Il tiro e partito, o lui e caduto.
 func spegni() -> void: mira = 0; danno_piu = 0; portata = 0; silenzio = false
 
 
 func start_turn() -> void:
-	super(); if soppresso: ap -= 1
+	super(); ap += doti.get("azione", 0); if soppresso: ap -= 1
 	Andatura.respira(self)
 	soppresso = false; guardia = false; reazione = 0; mosse = 0; accoltellato = false; comandato = false; medicato = false; scambiato = false
 

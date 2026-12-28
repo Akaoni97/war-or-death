@@ -30,7 +30,7 @@ func tiro_noto(unit: Unit, target: Unit) -> Dictionary:
 	if p.is_empty(): return p
 	var u := unit as UnitaCarte
 	if p.incrociato and u.mira > 0: p.chance = Tiro.percento(board, u.cell, target.cell, arma_in_mano(u), gittata(u), true)
-	p.chance = clampi(p.chance + Andatura.mira(u) + Andatura.esposto(target), Tiro.MINIMO, Tiro.MASSIMO) + u.mira; p.damage += u.danno_piu; return p
+	p.chance = clampi(p.chance + Andatura.mira(u) + Andatura.esposto(target), Tiro.MINIMO, Tiro.MASSIMO) + u.mira + u.doti.get("mira", 0); p.damage += u.danno_piu + u.doti.get("danno", 0); return p
 
 
 func motivi_tiro(u: Unit, t: Unit) -> Array:
@@ -40,7 +40,7 @@ func motivi_tiro(u: Unit, t: Unit) -> Array:
 
 
 func percento_da(u: Unit, da: Vector2i, t: Unit) -> int: return clampi(super(u, da, t) + mira_da(u, da) + Andatura.esposto(t), Tiro.MINIMO, Tiro.MASSIMO) + (u as UnitaCarte).mira
-func _mira_cosa(u: UnitaCarte, c: Vector2i) -> int: return clampi(Tiro.cosa(board, u, c) + Andatura.mira(u), Tiro.MINIMO, Tiro.MASSIMO) + u.mira
+func _mira_cosa(u: UnitaCarte, c: Vector2i) -> int: return clampi(Tiro.cosa(board, u, c) + Andatura.mira(u), Tiro.MINIMO, Tiro.MASSIMO) + u.mira + u.doti.get("mira", 0)
 
 
 ## Quanto gli balla la mira se spara da li. Le strade dell'ultimo chiesto restano a mente fino alla prossima azione: il computer lo chiede per ogni casella.
