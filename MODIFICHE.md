@@ -30,6 +30,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: `prova_primo_turno` controlla anche Incursione, Superstiti, campagna, Difendi o Muori, Estrazione e Banca. `prova_{zombie,mana,bottino}_scena` ora partono da un round pieno, perche provano altro. Batteria completa e schermate di cinque modalita. **Non provato**: una partita online fra due computer veri.
 - **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 70).
 
+### 2026-12-28 22:09 - Un solo medico per squadra (v0.180)
+- **Chi**: idea di Luca, Claude per Luca.
+- **Cosa e cambiato**: Soccorritore, Medico tattico e Medico sono i tre livelli dello stesso ramo, e in squadra ne entra uno solo, anche in quella del computer. Cliccare un altro medico lo scambia con quello che c'e. Una squadra salvata con piu medici tiene il primo, gli altri posti li riempie la squadra di serie. Cure confermate da Luca: aura +1, dardi +2, a mano +2 una volta per turno.
+- **File/aree**: `operatori/libreria.gd` (`RAMI`: per estendere il blocco a un altro ramo si aggiunge una riga), `interfaccia/{selezione_squadra,lingua_en}.gd`, `prova_squadra`.
+- **Test**: suite completa sul lavoro (189 prove), prove collegate dopo l'unione con la v0.179, schermate in italiano e in inglese guardate. Partita online vera: NOT VERIFIED.
+- **Note**: `VERSIONI.md`, `VERSIONE` e `MODIFICHE.md` erano prenotati per l'intro militare. Usati con l'ok di Luca, aggiungendo solo questa voce e il numero. La prenotazione dell'intro resta: prende il primo numero libero.
+
 ### 2026-12-28 22:03 - Ogni stanza online porta nel suo gioco (v0.179)
 - **Chi**: segnalato da Nicholas (online con Luca l'Estrazione apriva la Sopravvivenza Zombie), Claude per Nicholas.
 - **Cosa e cambiato**: CAMBIA GIOCO non cambiava niente, perche la stanza si rivestiva col gioco vecchio prima di salvare il nuovo. La stanza aperta da AMICI nasceva sempre Zombie: ora chiede a che gioco. Chi torna in stanza dopo l'altro riceve il gioco di adesso. La lista amici scrive anche Estrazione. Mappa e avversario sono quelli scritti nella stanza.
@@ -79,7 +86,6 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: confronto automatico con l'AVVISI su main prima del caricamento: nessuna nota rimossa, stati nuovi riportati
 - **Da provare**: Nicholas e Luca dicono una volta alle rispettive IA di adottarla; primo lavoro vero con scheda NL-001
 - **Note/rischi**: nessuno sul gioco; le IA che non leggono AGENTS/CLAUDE vanno avvisate una volta dai referenti
-
 
 ### 2026-12-28 17:00 - Lo zaino da raccogliere (v0.174)
 - **Chi**: Nicholas (idea) e Luca (si) + Claude

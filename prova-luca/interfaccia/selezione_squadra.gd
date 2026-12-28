@@ -3,7 +3,7 @@ extends ColorRect
 ## Prima della partita, concetto B scelto da Nicholas (26/12/2026): la squadra vera
 ## in 3D nel diorama del Magazzino, il dossier dell'operatore guardato a destra,
 ## il roster dei tredici sotto. Click su un operatore = entra nel primo posto libero;
-## click su chi e gia in squadra = esce. Click sull'arma sotto il posto = ARMERIA.
+## click su chi e gia in squadra = esce; un altro dello stesso ramo (Libreria.RAMI) prende il suo posto. Click sull'arma sotto il posto = ARMERIA.
 ## Si parte a squadra piena. Funzioni e numeri sono quelli di prima.
 
 signal pronta
@@ -119,11 +119,13 @@ func piena() -> bool: return Libreria.valida(squadra, quanti)
 func _scegli(i: int) -> void:
 	var r: int = Libreria.ELENCO[i].ruolo; var dove := squadra.find(r)
 	if dove >= 0: _togli(dove); return
-	dove = squadra.find(-1)
+	var via := Libreria.rivale(squadra, r)   # un medico solo: chi arriva prende il posto di chi c'era
+	dove = squadra.find(via) if via >= 0 else squadra.find(-1)
 	if dove < 0: _mostra(r); _testo.text = "Squadra piena: prima togli qualcuno."; _testo.add_theme_color_override("font_color", Stile.POCA); return
 	squadra[dove] = r
 	if _ag(): _ag().ui_click()
 	_mostra(r)
+	if via >= 0: _testo.text = "Un solo medico per squadra: prende il posto di quello che c'era."; _testo.add_theme_color_override("font_color", Stile.ORO)
 
 
 func _togli(posto: int) -> void:
@@ -314,6 +316,7 @@ func _disegna_ferro(i: int) -> void:
 func _disegna_libreria(i: int) -> void:
 	var b := griglia[i]; var r: int = Libreria.ELENCO[i].ruolo; var d := _dati(r, b, ""); var dove := squadra.find(r)
 	if dove >= 0: d.velo = true; d.numero = str(dove + 1); d.nota = "IN SQUADRA"
+	elif Libreria.rivale(squadra, r) >= 0: d.velo = true; d.nota = "SCAMBIA"
 	if r == _dettaglio: d.scelto = true
 	Stile.operatore(b, b.size, d)
 
@@ -325,7 +328,7 @@ func _disegna_dossier() -> void:
 	var v := Libreria.voce(ruolo); var a := _arma(ruolo); var scudo: int = UnitaCarte.SCUDO.get(ruolo, 0)
 	Stile.scrivi(c, Stile.PIANO, "SQUADRA", Vector2(22, 30), 14, Stile.KAKI, 3)
 	var dove := squadra.find(ruolo)
-	var stato := "IN SQUADRA" if dove >= 0 else "LIBERO"
+	var stato := "IN SQUADRA" if dove >= 0 else ("UN SOLO MEDICO: SCAMBIA" if Libreria.rivale(squadra, ruolo) >= 0 else "LIBERO")
 	Stile.scrivi(c, Stile.TITOLI, stato, Vector2(490 - Stile.largo(Stile.TITOLI, stato, 15), 30), 15, Stile.VITA if dove >= 0 else Stile.ORO, 3)
 	var d := _dati(ruolo, griglia[0], str(dove + 1) if dove >= 0 else ""); d.sopra = false; d.scelto = true
 	c.draw_set_transform(Vector2(22, 48)); Stile.operatore(c, Vector2(132, 186), d); c.draw_set_transform(Vector2.ZERO)

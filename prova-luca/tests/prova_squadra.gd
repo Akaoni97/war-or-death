@@ -32,6 +32,14 @@ func _run() -> void:
 	for i in 100: var s := Libreria.a_caso(); sempre = sempre and Libreria.valida(s); for r in s: usciti[r] = true
 	ok("avversario a caso: sempre valido, prima o poi escono tutti", sempre and usciti.size() == Libreria.ELENCO.size())
 	var c := ConfigFile.new(); c.set_value("squadra", "operatori", ["Medico", "Fantasma"]); c.save(Libreria.file); ok("file rovinato: squadra di serie", Libreria.ricorda() == Array(Battle.SQUAD))
+	# un solo medico per squadra (Luca, 28/12/2026)
+	var medici := [R.RESCUER, R.FIELD_MEDIC, R.MEDIC]
+	for x: int in medici: ok("%s da solo va bene" % Libreria.NOMI[x], Libreria.valida([x, R.ASSAULT, R.HEAVY, R.SNIPER, R.SCOUT]))
+	for x: int in medici: for y: int in medici: if x != y: ok("%s e %s insieme no" % [Libreria.NOMI[x], Libreria.NOMI[y]], not Libreria.valida([x, R.ASSAULT, y, R.SNIPER, R.SCOUT]) and not Libreria.valida([x, y, R.SNIPER, R.SCOUT], 4))
+	ok("nemmeno al computer", range(300).all(func(_i: int) -> bool: return Libreria.a_caso().filter(func(r: int) -> bool: return r in medici).size() <= 1))
+	c.set_value("squadra", "operatori", ["Soccorritore", "Ombra", "Medico", "Medico tattico", "Cecchino"]); c.save(Libreria.file)
+	ok("squadra salvata con tre medici: resta il primo, gli altri li rimpiazza la serie", Libreria.ricorda() == [R.RESCUER, R.SHADOW, R.ASSAULT, R.ENGINEER, R.SNIPER])
+	c.set_value("squadra", "operatori", ["Medico", "Fantasma"]); c.save(Libreria.file)
 	# il computer gioca con qualunque squadra: partite intere, senza errori
 	var P := preload("res://partita/partita_carte.gd"); var m := Mappa.new(); m.build_rules(); var finite := 0
 	for k in 4:
@@ -47,6 +55,8 @@ func _run() -> void:
 	var s: SelezioneSquadra = menu.squadra; ok("dopo l'avversario si sceglie la squadra, gia pronta", s.visible and s.piena() and not s.inizia.disabled and s.posti.size() == Battle.IN_SQUADRA and s.griglia.size() == Libreria.ELENCO.size() and s._soldati.size() == Battle.IN_SQUADRA and s._dettaglio >= 0); await snap("1_squadra")
 	var schermo := Rect2(Vector2.ZERO, root.get_visible_rect().size); ok("tutto dentro lo schermo", (s.posti + s.griglia + [s.inizia, s.btn_indietro]).all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect())))
 	await clic(casella(s, R.SCOUT)); ok("squadra piena: non entra e lo dice", not R.SCOUT in s.squadra and "piena" in s._testo.text)
+	var dove := s.squadra.find(R.MEDIC); await clic(casella(s, R.RESCUER)); ok("squadra piena, altro medico: si scambiano", s.piena() and s.squadra[dove] == R.RESCUER and not R.MEDIC in s.squadra and "solo medico" in s._testo.text); await snap("1b_scambio")
+	await clic(casella(s, R.FIELD_MEDIC)); await clic(casella(s, R.MEDIC)); ok("e si torna indietro", s.piena() and s.squadra[dove] == R.MEDIC)
 	await clic(casella(s, R.ENGINEER)); ok("click su chi c'e: esce, non si parte", s.squadra[2] == -1 and s.inizia.disabled); await clic(s.posti[0]); ok("si toglie anche dall'alto", s.squadra[0] == -1); await snap("2_mancano")
 	s._via(); ok("incompleta non parte", s.visible)
 	await clic(casella(s, R.SCOUT)); ok("entra nel primo posto libero: " + s._nome.text, s.squadra[0] == R.SCOUT and "ESPLORATORE" in s._nome.text); await clic(casella(s, R.MEDIC)); ok("di nuovo piena", s.piena()); await snap("3_con_esploratore")
