@@ -2,18 +2,18 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
-## v0.183 - 29/12/2026 - Mira e danno gratis
-- **Le carte che danno mira o danno non mangiano più l'azione**: Mira stabile, Occhio di falco, Perforante e Colpo pesante. Le giochi e spari, anche con una sola azione.
-- **Granate, vita e protezioni costano un'azione.** Adesso anche Antidolorifici e Casco balistico, che erano gratis.
-- Vale in tutte le modalità, anche per il computer.
+## v0.183 - 29/12/2026 - Primo round corto, mira e danno gratis
+- **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e mappa, online e offline. Una scritta gialla lo ricorda.
+- **Le carte di mira e danno non mangiano più l'azione**: Mira stabile, Occhio di falco, Perforante e Colpo pesante.
+- **Granate, vita e protezioni costano un'azione**, adesso anche Antidolorifici e Casco balistico.
+- A Trincee chi va per secondo ha una carta in più a testa.
+- Vale anche per il computer e per i morti. Nell'Incursione il primo round corto vale a ogni manche, nella campagna a ogni mappa.
 - Per giocare online serve la stessa versione su tutti i computer.
 
-## v0.182 - 28/12/2026 - Primo round corto per tutti
-- **Nel primo round ogni soldato ha una sola azione**, per tutte e due le squadre: in ogni modalità e su ogni mappa, online e offline (scelta di Luca). Prima succedeva solo a Supermercato e Ospedale.
-- **Adesso si vede**: una scritta gialla sotto "TOCCA A TE" resta per tutto il primo round.
-- **A Trincee chi va per secondo ha una carta in più a testa**, per pareggiare i conti.
-- Vale anche per i morti. Nell'Incursione vale a ogni manche, nella campagna a ogni mappa.
-- Per giocare online serve la stessa versione su tutti i computer.
+## v0.182 - 28/12/2026 - Dagli occhi del soldato
+- **Vista POV**: scegli un operatore e premi F5, o il pulsante con l'occhio accanto alla valigetta. Vedi la mappa dai suoi occhi, con la sua arma in mano.
+- Il mouse gira la testa, il tasto destro mira. Coi fucili di precisione si guarda dentro al cannocchiale.
+- TAB passa a un altro, F5 o ESC tornano al tavolo. Si guarda soltanto: non costa niente e chi è nascosto resta nascosto.
 
 ## v0.181 - 28/12/2026 - La via di casa
 - **La Sopravvivenza zombie adesso va a pacchetti di tre mappe**, con una storia. Il primo: Supermercato, Presidio, Casa di campagna. Cinque ondate l'una, in fondo il Colosso.

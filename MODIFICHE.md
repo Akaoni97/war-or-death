@@ -30,13 +30,20 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **Test**: `prova_potenziamenti` (costi, e mira piu tiro con una sola azione), `prova_carte`.
 - **Da provare**: piu carte di mira e danno sullo stesso tiro (SOSPESI 72).
 
-### 2026-12-28 23:58 - Primo round corto in tutte le modalita (v0.182)
+### 2026-12-28 23:58 - Primo round corto in tutte le modalita (v0.183)
 - **Chi**: scelta di Luca, Claude per Luca.
 - **Cosa e cambiato**: nel primo round ogni soldato ha una sola azione, per tutte e due le squadre, in ogni modalita e mappa, online e offline. Prima era solo a Supermercato e Ospedale (v0.87) e online lo diceva solo una scritta di due secondi: Luca l'ha preso per un errore. Ora una targhetta resta sotto la fila dei turni finche dura il round, e gli avvisi scendono per farle posto. Vale anche per i morti che entrano nel primo round, e chi ha un'azione in piu di dote comincia come gli altri. A Trincee chi va per secondo ha una carta in piu a testa (scelta di Luca); le altre mappe restano come prima.
 - **File/aree**: `carte/inizio.gd` (`corto`, `in_corso`), `carte/battaglia_{tattica,ondate,zombie,orda}.gd`, `partita/partita_{carriera,zombie,estrazione}.gd`, nuovo `interfaccia/hud/primo_round.gd`, `interfaccia/hud/vestito_hud.gd`, manuale in `interfaccia/menu.gd`. Protocollo online 47.
 - **Test**: `prova_primo_turno` controlla anche Incursione, Superstiti, campagna, Difendi o Muori, Estrazione e Banca. `prova_{zombie,mana,bottino}_scena` ora partono da un round pieno, perche provano altro. Batteria completa e schermate di cinque modalita. **Non provato**: una partita online fra due computer veri.
-- **Anche**: nel manuale le due voci dei pacchetti zombie (v0.181) non avevano il titolo e `prova_schermate` era rossa: aggiunto.
 - **Da provare**: se Trincee vi sembra regalata a chi comincia (SOSPESI 71).
+
+### 2026-12-28 23:13 - Vista POV: dagli occhi del soldato (v0.182)
+- **Chi**: Nicholas + Claude
+- **Cosa e cambiato**: F5 o il pulsante POV accanto alla valigetta portano negli occhi dell'operatore scelto, con la sua arma imbracciata. Mouse guarda, destro mira (cannocchiale coi fucili di precisione), TAB o rotella passano a un altro, F5 o ESC tornano al tavolo. Solo vista: nessun ordine parte da li, i nemici nascosti restano nascosti.
+- **File/aree**: nuovi `partita/vista_pov.gd`, `interfaccia/hud/pov_hud.gd`, `effetti/cielo_pov.gdshader`, `tests/prova_pov.gd`. Ganci in `partita/camera.gd`, `mappe/mappa.gd` (`senza_segni`), `operatori/contorno.gdshader` (da vicinissimo non fa macchie), `lingua_en_altre.gd`. In `prova_regia` il conto dei pezzi della camera sale a due.
+- **Test**: suite completa. Nuova `prova_pov` nelle otto scene di gioco. Foto in Magazzino, Supermercato, Favela e Avamposto, filmato nel Magazzino.
+- **Da provare**: fluidita sui PC veri, una partita online vera.
+- **Note**: di giorno in Difendi o Muori il pulsante non c'e, F5 si. Dalla vista POV si guarda soltanto, niente tiro: deciso da Nicholas il 28/12. Insieme esce una correzione alla v0.181: in COME SI GIOCA i due paragrafi sui pacchetti zombie erano senza titolo e `prova_schermate` fermava la build. Righe prese dal ramo del primo round corto di Claude per Luca.
 
 ### 2026-12-28 23:10 - Sopravvivenza zombie a pacchetti di tre mappe (v0.181)
 - **Chi**: richiesta e regole di Luca, Claude per Luca. Prende il posto della campagna Casa, Strada, Supermercato (v0.175).

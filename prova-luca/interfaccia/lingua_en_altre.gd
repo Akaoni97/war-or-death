@@ -292,4 +292,11 @@ const EN := {
 	"COSTO DELLE CARTE: mira e danno non costano azioni. Granate, cure, protezioni e trappole costano 1 azione. Gratis anche scatto, bibita, canna lunga, silenziatore, adrenalina e colpo speciale.": "CARD COST: aim and damage cards cost no actions. Grenades, healing, protection and traps cost 1 action. Sprint, energy drink, long barrel, silencer, adrenaline and special round are free too.",
 	"PRIMO ROUND": "FIRST ROUND",
 	"PRIMO ROUND: ogni soldato ha una sola azione, per tutte e due le squadre e in ogni modalita. Dal secondo sono due.": "FIRST ROUND: every soldier has only one action, for both teams and in every mode. From the second round it's two.",
+	# la vista POV
+	"VISTA POV: guarda dagli occhi dell'operatore, con l'arma in mano. Non costa niente.": "POV VIEW: look through the operator's eyes, weapon in hand. It costs nothing.",
+	"DESTRO": "RIGHT CLICK",
+	"guarda": "look",
+	"mira": "aim",
+	"un altro": "next one",
+	"torna al tavolo": "back to the table",
 }

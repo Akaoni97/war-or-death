@@ -114,9 +114,10 @@ func set_seen(viewers: Array[Vector2i], instant := false, versi: Array[Vector2i]
 
 
 ## marks: casella -> 1 movimento, 2 verde, 3 arancio, 4 bersaglio
+var senza_segni := false   # nella vista POV le caselle colorate non si vedono (partita/vista_pov.gd)
 func set_marks(marks: Dictionary) -> void:
 	if not has_meta("caselle_mat"): Caselle.vesti(self)
-	cell_tex.update(_cell_image(marks))
+	cell_tex.update(_cell_image({} if senza_segni else marks))
 
 
 func _process(dt: float) -> void:

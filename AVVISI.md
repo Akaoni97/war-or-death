@@ -116,7 +116,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **colpi contati (v0.103)** — 26/12/2026 - per tutti - da Luca (con Claude, chat meccaniche): colpi contati (v0.103)
 
 ### Meccaniche e regole
-- **primo round corto in tutte le modalita (v0.182)** — 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.182)
+- **primo round corto in tutte le modalita (v0.183)** — 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.183)
 - **PASSO-VERO e dentro (v0.150 e v0.151)** — 27/12/2026 - per tutti - da Luca (con Claude): PASSO-VERO e dentro (v0.150 e v0.151)
 - **livelli e XP (v0.147)** — 27/12/2026 - per tutti - da Luca (con Claude): livelli e XP (v0.147)
 - **l'antidoto al posto del disinfettante (v0.140)** — 26/12/2026 - per tutti - da Luca (con Claude): l'antidoto al posto del disinfettante (v0.140)
@@ -416,9 +416,10 @@ Ogni operatore ha un massimo di granate, perforanti, bende, dardi, C4 e cariche 
 
 ## Categoria: Meccaniche e regole
 
-### 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.182)
+### 28/12/2026 - per Nicholas - da Luca (con Claude): primo round corto in tutte le modalita (v0.183)
 **Luca ha deciso**: nel primo round una sola azione a testa per tutte e due le squadre, in ogni modalita e mappa, online e offline. La tua regola della v0.87 (Supermercato e Ospedale) ora vale ovunque, con una scritta fissa finche dura.
 - **Anche in Difendi o Muori**: il primo giorno i soldati hanno un'azione. Costruire dal pannello non cambia. E la tua modalita: se non ti va, dillo a Luca.
+- **Nella stessa versione, sempre scelta di Luca**: le carte di mira e danno non costano azioni; granate, vita e protezioni ne costano 1, ora anche Antidolorifici e Casco balistico (SOSPESI 72).
 - **Per le AI**: una modalita nuova chiama `Inizio.corto(b)` appena creata la battaglia; chi entra a partita cominciata passa da `_entra_in_turno`. Le battaglie create a mano nelle prove restano a due azioni.
 - **Da guardare insieme**: a Trincee chi comincia vince il 76%, anche con la carta in piu a testa che Luca ha dato a chi va per secondo (SOSPESI 71).
 

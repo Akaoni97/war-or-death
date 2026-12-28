@@ -580,7 +580,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 ## Cosa dicono le prove
 
-v0.182, primo round corto ovunque, computer contro computer, circa 100 partite a mappa (167 a Trincee), margine 10 punti. Fra parentesi lo stesso gioco con due azioni al primo round.
+v0.183, primo round corto ovunque, computer contro computer, circa 100 partite a mappa (167 a Trincee), margine 10 punti. Fra parentesi lo stesso gioco con due azioni al primo round.
 
 | Mappa | Vince chi comincia |
 |---|---|
