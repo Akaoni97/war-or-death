@@ -288,4 +288,11 @@ const EN := {
 	"Cresce addosso al Colosso: se lo fate scoppiare non ve lo tira": "Grows on the Colossus: burst it and it can't be thrown",
 	"Nato senza gambe: striscia e morde basso": "Born without legs: it crawls and bites low",
 	"Scegli il gioco, poi si apre la stanza": "Pick the game, then the room opens",
+	# la vista POV
+	"VISTA POV: guarda dagli occhi dell'operatore, con l'arma in mano. Non costa niente.": "POV VIEW: look through the operator's eyes, weapon in hand. It costs nothing.",
+	"DESTRO": "RIGHT CLICK",
+	"guarda": "look",
+	"mira": "aim",
+	"un altro": "next one",
+	"torna al tavolo": "back to the table",
 }

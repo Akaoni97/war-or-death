@@ -8,7 +8,7 @@ varying vec3 wp;
 void vertex() {
 	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float punto = 2.0 * max(-v.z, 0.1) / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y) * VIEWPORT_SIZE.y / 900.0;
-	v.xyz += normalize(MODELVIEW_NORMAL_MATRIX * NORMAL) * min(punto * 1.25, 0.02) + vec3(0.0, 0.0, -0.055);
+	v.xyz += normalize(MODELVIEW_NORMAL_MATRIX * NORMAL) * min(punto * 1.25, 0.02) + vec3(0.0, 0.0, -0.055 * smoothstep(0.4, 3.2, -v.z));   // da vicinissimo (vista POV) lo stacco farebbe una macchia
 	POSITION = PROJECTION_MATRIX * v;
 }
 void fragment() {
