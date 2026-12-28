@@ -61,9 +61,11 @@ func _ready() -> void:
 
 
 func apri(nuovo_modo: String, crea: bool, config_base: Dictionary = {}) -> void:
+	var gia: bool = crea and dentro() and rete.host
+	if gia: rete.cambia_gioco(nuovo_modo, config_base)   # la stanza c'e gia: cambia solo il gioco. Prima di _aggiorna, che si riveste come la stanza: dopo, rimetteva il gioco vecchio
 	modo = nuovo_modo; _config_base = config_base.duplicate(true); _stato = ""; _copiato = 0.0; _cambia_tema(); visible = true; _aggiorna()
-	if crea and dentro() and rete.host: rete.cambia_gioco(modo, _config_base); _aggiorna()   # la stanza c'e gia: cambia solo il gioco
-	elif crea: _crea()
+	if gia: return
+	if crea: _crea()
 	else: _codice.grab_focus()
 
 
