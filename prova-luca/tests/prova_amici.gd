@@ -56,9 +56,9 @@ func _init() -> void:
 	host.invia_intento({"type": "passa"}); _check(await _aspetta(func() -> bool: return ospite.ultimo_seq == 1), "mossa persa alla seconda")
 
 	# Chi ospita torna in stanza e cambia gioco mentre l'altro guarda ancora il riepilogo: quando rientra (Musica.torna_stanza) vede quello nuovo.
-	host.torna_in_stanza(); host.cambia_gioco("coop", {"gioco": "estrazione", "storia": "banca"}); await _aspetta(func() -> bool: return false, 0.6)
-	ospite.torna_in_stanza(); ospite.imposta_pronto(false); _check(await _aspetta(func() -> bool: return ospite.modo == "coop" and ospite.config.get("gioco", "") == "estrazione"), "chi rientra dopo vede il gioco vecchio")
-	ospite.imposta_pronto(true); _check(await _aspetta(func() -> bool: return host.puo_avviare()), "pronto alla terza"); host.avvia_partita({"modo": "coop", "gioco": "estrazione", "storia": "banca", "seme": 79})
+	host.torna_in_stanza(); host.cambia_gioco("coop", {"gioco": "bottino", "storia": "negozietto"}); await _aspetta(func() -> bool: return false, 0.6)
+	ospite.torna_in_stanza(); ospite.imposta_pronto(false); _check(await _aspetta(func() -> bool: return ospite.modo == "coop" and ospite.config.get("gioco", "") == "bottino"), "chi rientra dopo vede il gioco vecchio")
+	ospite.imposta_pronto(true); _check(await _aspetta(func() -> bool: return host.puo_avviare()), "pronto alla terza"); host.avvia_partita({"modo": "coop", "gioco": "bottino", "storia": "negozietto", "seme": 79})
 	_check(await _aspetta(func() -> bool: return ospite.avviata and ospite.ultimo_seq == 0), "la terza partita non parte")
 	host.invia_intento({"type": "passa"}); _check(await _aspetta(func() -> bool: return ospite.ultimo_seq == 1), "mossa persa alla terza")
 

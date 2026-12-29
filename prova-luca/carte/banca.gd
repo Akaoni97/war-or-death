@@ -1,5 +1,5 @@
 class_name Banca
-## LA BANCA, seconda mappa dell'Estrazione (tavola di Nicholas "Diorama 2D Banca", 28/12/2026): il colpo al caveau. Qui i dati e i numeri, tutti IN PROVA. Regole: battaglia_banca.gd. Pianta e grafica: mappe/mappa_banca.gd.
+## LA BANCA, il terzo colpo del Bottino e il piu duro (tavola di Nicholas "Diorama 2D Banca", 28/12/2026; fuori dall'Estrazione dal 29/12/2026, scelta di Luca). Gli altri colpi hanno gli stessi nomi: Rapine. Qui i dati e i numeri, tutti IN PROVA. Regole: battaglia_banca.gd. Pianta e grafica: mappe/mappa_banca.gd.
 ##   1. la COMBINAZIONE sta al primo piano o in direzione, e ogni volta cambia posto
 ##   2. con quella si apre il CAVEAU; senza, si puo buttare giu la breccia murata sul retro, ma suona tutto
 ##   3. dentro ci sono cinque SACCHI, uno a testa: chi ne porta uno ha una tasca e un passo in meno
@@ -12,6 +12,7 @@ const APRE := 1                  # azioni per il caveau, con la combinazione
 const FRETTA := 1                # dalla breccia i rinforzi arrivano un turno prima
 const FORZA := 2                 # azioni per la breccia: un turno intero
 
+const VITA_NEMICO := Estrazione.NEMICO_VITA
 const CAVEAU := [[Vector2i(15, 10), Vector2i(16, 10)], [Vector2i(15, 11), Vector2i(16, 11)]]
 const BRECCIA := [[Vector2i(22, 11), Vector2i(21, 11)]]
 const DENTRO := Rect2i(16, 9, 6, 5)
@@ -59,3 +60,9 @@ const POSTI := {
 	Vector2i(21, 6): G.ARMA, Vector2i(16, 5): G.CURA, Vector2i(21, 2): G.PROTEZIONE,
 	Vector2i(9, 6): G.PISTOLA, Vector2i(13, 6): G.PROTEZIONE, Vector2i(15, 15): G.MUNIZIONI, Vector2i(6, 13): G.PISTOLA, Vector2i(5, 15): G.SPUNTINO, Vector2i(9, 13): G.CURA,
 	Vector2i(3, 2): G.MUNIZIONI, Vector2i(20, 16): G.MUNIZIONI, Vector2i(18, 15): G.ELETTRONICA}
+
+const PAROLE := {
+	il = "IL CAVEAU", segno = "CAVEAU", segno_chiuso = "CAVEAU CHIUSO", segno_breccia = "BRECCIA MURATA",
+	compito = "trovate la combinazione, aprite il caveau, uscite coi sacchi", apre = "apre il caveau", apre_fatto = "adesso aprite il caveau", aperto = "Caveau aperto. Al primo sacco suona l'allarme",
+	apri = "APRI IL CAVEAU: %d azione. La porta fa rumore, chi è vicino vi sente", chiuso_si = "CAVEAU: vai davanti alla porta e clicca qui, 1 azione", chiuso_no = "CAVEAU: chiuso. Serve la combinazione, oppure la breccia sul retro",
+	breccia = "BUTTA GIÙ LA BRECCIA: %d azioni. Si entra senza combinazione, ma suona subito l'allarme e i rinforzi arrivano prima", murata = "BRECCIA MURATA: da fuori, con %d azioni, si entra nel caveau senza combinazione. Suona subito l'allarme"}

@@ -13,6 +13,7 @@ const AMB := Color(1, 0.27, 0.008)
 const CREMA := Color(0.96, 0.89, 0.74)
 const GRIGIA := Color(0.80, 0.77, 0.68)
 const ARANCIO := Color(1.0, 0.70, 0.30)
+const VIOLA := Color(0.58, 0.16, 1)
 const RILIEVO_TASTO := 40.0                      # di quanto sporgono, in pixel
 const IMMAGINI := "res://interfaccia/schermate/immagini/%s_%s.webp"
 
@@ -23,6 +24,8 @@ const DATI := {
 	"gioca5": {tasti = [[Rect2(742, 210, 516, 308), AMB], [Rect2(1302, 210, 516, 308), Color(0.35, 1, 0.10)], [Rect2(742, 556, 336, 308), Color(0.05, 0.52, 1)], [Rect2(1112, 556, 336, 308), Color(1, 0.25, 0.03)], [Rect2(1482, 556, 336, 308), Color(0.10, 1, 0.55)]],
 		indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 210, 1076, 654), scritte = [["P", "SCEGLI LA MODALITÀ", 1280, 176, 14, ARANCIO, 0, 700]]},
 	"gioca6": {tasti = [[Rect2(742, 210, 336, 308), AMB], [Rect2(1112, 210, 336, 308), Color(0.35, 1, 0.10)], [Rect2(1482, 210, 336, 308), Color(1, 0.80, 0.08)], [Rect2(742, 556, 336, 308), Color(0.05, 0.52, 1)], [Rect2(1112, 556, 336, 308), Color(1, 0.25, 0.03)], [Rect2(1482, 556, 336, 308), Color(0.10, 1, 0.55)]],
+		indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 210, 1076, 654), scritte = [["P", "SCEGLI LA MODALITÀ", 1280, 176, 14, ARANCIO, 0, 700]]},
+	"gioca7": {tasti = [[Rect2(742, 210, 336, 308), AMB], [Rect2(1112, 210, 336, 308), Color(0.35, 1, 0.10)], [Rect2(1482, 210, 336, 308), Color(1, 0.80, 0.08)], [Rect2(742, 556, 244, 308), Color(0.05, 0.52, 1)], [Rect2(1019, 556, 244, 308), Color(1, 0.25, 0.03)], [Rect2(1297, 556, 244, 308), Color(0.10, 1, 0.55)], [Rect2(1574, 556, 244, 308), VIOLA]],
 		indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 210, 1076, 654), scritte = [["P", "SCEGLI LA MODALITÀ", 1280, 176, 14, ARANCIO, 0, 700]]},
 	"deathmatch": {tasti = [[Rect2(742, 584, 1076, 92), AMB], [Rect2(742, 706, 526, 92), AMB], [Rect2(1292, 706, 526, 92), AMB]], indietro = Rect2(1534, 838, 284, 112), vano = Rect2(742, 212, 1076, 330), lati = [Color(0.06, 0.28, 1), Color(1, 0.05, 0.03)],
 		scritte = [["P", "ELIMINA LA SQUADRA NEMICA", 1280, 183, 14, ARANCIO, 0, 320], ["T", "LA TUA SQUADRA", 880, 507, 15, Color(0.46, 0.69, 1.0), 0, 216], ["T", "SQUADRA NEMICA", 1680, 507, 15, Color(1.0, 0.42, 0.32), 0, 216],
@@ -37,6 +40,8 @@ const DATI := {
 	"crediti": {tasti = [], indietro = Rect2(782, 906, 250, 62), vano = Rect2(742, 202, 1076, 500), lati = [Color(1, 0.45, 0.12), Color(0.10, 0.35, 1)]},
 	"estrazione": {tasti = [[Rect2(742, 700, 1076, 104), Color(0.14, 1, 0.50)]], indietro = Rect2(782, 924, 250, 60), vano = Rect2(802, 204, 956, 392), lati = [Color(0.10, 1, 0.55), Color(1, 0.55, 0.12)], targhe = 832,
 		scritte = [["P", "UFFICI DI NOTTE  ·  SI ENTRA, SI FRUGA, SI TROVA LA CHIAVE, SI ESCE", 1280, 153, 13, Color(0.62, 1.0, 0.84), 0, 900]]},
+	"bottino": {tasti = [[Rect2(742, 700, 1076, 104), VIOLA]], indietro = Rect2(782, 924, 250, 60), vano = Rect2(802, 204, 956, 392), lati = [Color(0.45, 1, 0.20), Color(1, 0.55, 0.12)], targhe = 832,
+		scritte = [["P", "SI ENTRA, SI APRE LA CASSAFORTE, SI ESCE COI SACCHI", 1280, 153, 13, Color(0.86, 0.72, 1.0), 0, 900]]},
 }
 ## Le tre targhe: titolo e spiegazione. I numeri delle regole arrivano dalle regole.
 static func targhe(tema: String) -> Array:
@@ -44,6 +49,7 @@ static func targhe(tema: String) -> Array:
 		"zombie": return [["%d ORDE" % Ondate.QUANTE, "una più dura dell'altra"], ["UNA VIA D'USCITA", "si apre dopo l'ultima"], ["SOLO LA PISTOLA", "il resto si trova frugando"]]
 		"incursione": return [["4 OPERATORI", "tutti con fumogeno e granate"], ["2 STANZE", "una vostra, una loro"], ["1 PORTA", "come entrate decide la partita"]]
 		"estrazione": return [["1 CHIAVE", "va trovata frugando"], ["4 USCITE", "ne basta una"], ["CHI ESCE TIENE TUTTO", "chi resta perde quello che ha"]]
+		"bottino": return [["3 COLPI", "ognuno apre il prossimo"], ["MERCATO NERO", "potenziamenti che restano"], ["I SOLDI RESTANO", "chi cade perde sacco e roba"]]
 	return []
 ## Come si chiama sul pannello un tasto di menu.gd. Uno nuovo, che qui non c'e, si legge col suo nome.
 const NOMI := {
@@ -51,13 +57,14 @@ const NOMI := {
 	"Cooperativa Locale": ["STESSO COMPUTER", "Un mouse in due: due operatori a testa, il quinto al computer"], "Cooperativa Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "Cooperativa Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
 	"zombie/Scegli la squadra": ["SCEGLI LA SQUADRA", "Poi scegliete la mappa  ·  gli spari chiamano i morti, il coltello no"], "Scegli la squadra": ["SCEGLI LA SQUADRA", "Contro il computer"],
 	"Incursione · in preparazione": ["IN PREPARAZIONE", "La stiamo costruendo: si gioca presto"], "Prepara la spedizione": ["PREPARA LA SPEDIZIONE", "Scegli chi va e cosa porta: chi non torna perde tutto"],
-	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Difendi o Muori": ["DIFENDI O MUORI", "Costruisci, poi resisti"], "Cooperativa": ["COOPERATIVA", "In due nella stessa squadra"], "Incursione": ["INCURSIONE", "Una porta da sfondare"], "Estrazione": ["ESTRAZIONE", "Entra, fruga, esci vivo"],
+	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Difendi o Muori": ["DIFENDI O MUORI", "Costruisci, poi resisti"], "Cooperativa": ["COOPERATIVA", "In due, insieme"], "Incursione": ["INCURSIONE", "Sfonda la porta"], "Estrazione": ["ESTRAZIONE", "Fruga ed esci"], "Bottino": ["BOTTINO", "Rapine e soldi"],
+	"Entra nel covo": ["ENTRA NEL COVO", "Scegli il colpo, vesti la squadra, spendi i soldi"],
 }
-const TEMA_DI := {"DeathMatch": "deathmatch", "Sopravvivenza zombie": "zombie", "Difendi o Muori": "difendi", "Cooperativa": "coop", "Incursione": "incursione", "Estrazione": "estrazione"}
+const TEMA_DI := {"DeathMatch": "deathmatch", "Sopravvivenza zombie": "zombie", "Difendi o Muori": "difendi", "Cooperativa": "coop", "Incursione": "incursione", "Estrazione": "estrazione", "Bottino": "bottino"}
 
 ## Ogni tasto ha la sua voce quando si preme: [suono, volume]. Gli altri fanno lo scatto della radio.
 const SUONI := {
-	"DeathMatch": ["mat_cassa_ferro", -9.0], "Sopravvivenza zombie": ["mat_lamiera_2", -9.0], "Cooperativa": ["equipaggiamento", -7.0], "Incursione": ["mat_cassa_gancio_1", -5.0], "Estrazione": ["mat_cassa_gancio_2", -5.0],
+	"DeathMatch": ["mat_cassa_ferro", -9.0], "Sopravvivenza zombie": ["mat_lamiera_2", -9.0], "Cooperativa": ["equipaggiamento", -7.0], "Incursione": ["mat_cassa_gancio_1", -5.0], "Estrazione": ["mat_cassa_gancio_2", -5.0], "Bottino": ["banca_sacco", -8.0], "Entra nel covo": ["banca_sacco", -7.0],
 	"DeathMatch vs CPU": ["mat_cassa_ferro", -8.0], "Cooperativa Locale": ["equipaggiamento", -6.0], "Scegli la squadra": ["mat_cassa_ferro", -8.0], "Prepara la spedizione": ["equipaggiamento", -6.0],
 	"DeathMatch Online · CREA STANZA": ["radio_statica", -12.0], "Cooperativa Online · CREA STANZA": ["radio_statica", -12.0], "DeathMatch Online · UNISCITI": ["radio_statica", -12.0], "Cooperativa Online · UNISCITI": ["radio_statica", -12.0],
 }
@@ -119,13 +126,14 @@ func prepara(quale: String, voci: Array, mappa: Mappa) -> void:
 	else: viva.prepara(quale, mappa, v.size.x / v.size.y)
 	_mat.shader = preload("res://interfaccia/schermate/schermata.gdshader"); var f := file(nome); for i in 4: _mat.set_shader_parameter(["base", "rilievo", "luci1", "luci2"][i], _prendi(f[i]))
 	_mat.set_shader_parameter("scritte", _foglio.get_texture()); _mat.set_shader_parameter("finestra", viva.get_texture()); _mat.set_shader_parameter("quadro", QUADRO.size); _mat.set_shader_parameter("tela", TELA); _mat.set_shader_parameter("vano", _vec(v)); _mat.set_shader_parameter("fondo_vano", 18.0 if quale == "gioca" else 55.0)
-	if voci.size() == 6: _mat.set_shader_parameter("settima", 890.0 - CENTRO.y)
+	var tante := voci.size() >= 6; if tante: _mat.set_shader_parameter("settima", 890.0 - CENTRO.y)
+	if voci.size() == 7: _mat.set_shader_parameter("ottava", 537.0 - CENTRO.y)
 	if quale == "coop": _mat.set_shader_parameter("dischi", Vector4(1010 - CENTRO.x, 104, 906 - CENTRO.y, 34))
 	_tela.material = _mat; _tela.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_tela)
-	var col := []; for i in 7: col.append(Vector3.ZERO)
-	var zone := []; for i in 7: zone.append(Vector4.ZERO)
+	var col := []; for i in 8: col.append(Vector3.ZERO)
+	var zone := []; for i in 8: zone.append(Vector4.ZERO)
 	for i in voci.size() + 1:
-		var ultimo := i == voci.size(); var r: Rect2 = _d.indietro if ultimo else _d.tasti[i][0]; var c: Color = AMB if ultimo else _d.tasti[i][1]; var ch := (6 if voci.size() == 6 else 3) if ultimo else (i if i < 3 or voci.size() == 6 else i + 1)
+		var ultimo := i == voci.size(); var r: Rect2 = _d.indietro if ultimo else _d.tasti[i][0]; var c: Color = AMB if ultimo else _d.tasti[i][1]; var ch := (6 if tante else 3) if ultimo else (7 if i == 6 else i if i < 3 or tante else i + 1)
 		_canale.append(ch); _fuoco.append(0.0); _giu.append(0.0); col[ch] = Vector3(c.r, c.g, c.b); zone[ch] = _vec(r); bottoni.append(_bottone(i, "INDIETRO" if ultimo else voci[i][0], ultimo, not ultimo and voci[i][2]))
 	for i in 2: if _d.has("lati"): var c: Color = _d.lati[i]; col[4 + i] = Vector3(c.r, c.g, c.b)
 	_mat.set_shader_parameter("colore", col); _mat.set_shader_parameter("tasti", zone); _fuoco[0] = 1.0
@@ -187,12 +195,12 @@ func _testo(font: String, t: String, x: float, y: float, alto: float, c: Color, 
 
 func etichetta(i: int) -> Array:
 	var t: String = _voci[i][0]; var n: Array = NOMI.get(tema + "/" + t, NOMI.get(t, [])); if n.is_empty(): var p := t.split("·"); n = [p[0].strip_edges().to_upper(), p[1].strip_edges() if p.size() > 1 else ""]
-	return ["%s" % n[0], "%d orde, una via di fuga" % Ondate.QUANTE if t == "Sopravvivenza zombie" else n[1]]
+	return [Lingua.t(n[0]), "%d orde, una via di fuga" % Ondate.QUANTE if t == "Sopravvivenza zombie" else n[1]]
 
 
 ## Quanto posto ha il nome in un riquadro di GIOCA. Se accanto alla lucina verrebbe troppo piccolo le passa sopra, e prende tutta la riga.
 func largo_nome(i: int) -> float:
-	var r: Rect2 = _d.tasti[i][0]; return r.size.x - (118.0 if _alto_nome(etichetta(i)[0], r.size.x - 118.0) >= 17.0 else 72.0)
+	var r: Rect2 = _d.tasti[i][0]; return r.size.x - (118.0 if _alto_nome(etichetta(i)[0], r.size.x - 118.0) >= 17.0 else (72.0 if r.size.x > 300.0 else 50.0))     # i riquadri stretti della fila sotto usano tutta la riga
 
 
 ## Se nemmeno cosi arriva a 17 pixel, il nome va a capo sull'ultimo spazio (SOPRAVVIVENZA / ZOMBIE).
@@ -209,18 +217,19 @@ func _scrivi() -> void:
 		var r: Rect2 = _d.tasti[i][0]; var n := etichetta(i); var c := CREMA if not _voci[i][2] else Color(0.60, 0.56, 0.48); var h := r.size.y
 		if tema == "aiuto": _testo("T", n[0], r.position.x + 94, r.position.y + 42, 20, c, -1, 176); _testo("P", n[1], r.position.x + 94, r.position.y + 73, 12, GRIGIA, -1, 176)
 		elif tema == "gioca":
-			var su := largo_nome(i) > r.size.x - 118; var rn := righe_nome(i); for k in rn.size(): _testo("T", rn[k], r.position.x + 44, r.end.y - (88 if su else 72) - (rn.size() - 1 - k) * 30, 27 if rn.size() == 1 else 23, c, -1, largo_nome(i))
+			var su := largo_nome(i) > r.size.x - 118; var rn := righe_nome(i); for k in rn.size(): _testo("T", rn[k], r.position.x + (44 if r.size.x > 300.0 else 38), r.end.y - (88 if su else 72) - (rn.size() - 1 - k) * 30, 27 if rn.size() == 1 else 23, c, -1, largo_nome(i))
 			_testo("P", n[1], r.position.x + 44, r.end.y - 38, 13, GRIGIA, -1, r.size.x - 118)
 		else: _testo("T", n[0], r.position.x + h * 1.12, r.position.y + h * (0.38 if n[1] != "" else 0.5), h * 0.27, c, -1, r.size.x - h * 2.3); _testo("P", n[1], r.position.x + h * 1.12, r.position.y + h * 0.73, h * 0.14, GRIGIA, -1, r.size.x - h * 2.3)
 	var b: Rect2 = _d.indietro; _testo("T", "INDIETRO", b.position.x + b.size.y, b.get_center().y, b.size.y * 0.27, CREMA, -1, b.size.x - b.size.y * 1.2)
-	var tr := targhe(tema); for i in tr.size(): var x := 742.0 + i * 364 + 174; _testo("T", tr[i][0], x, _d.targhe + 24, 19, ARANCIO if tema != "estrazione" else Color(0.55, 1.0, 0.80), 0, 320); _testo("P", tr[i][1], x, _d.targhe + 53, 12, GRIGIA, 0, 320)
+	var tr := targhe(tema); for i in tr.size(): var x := 742.0 + i * 364 + 174; _testo("T", tr[i][0], x, _d.targhe + 24, 19, {"estrazione": Color(0.55, 1.0, 0.80), "bottino": Color(0.84, 0.68, 1.0)}.get(tema, ARANCIO), 0, 320); _testo("P", tr[i][1], x, _d.targhe + 53, 12, GRIGIA, 0, 320)
 	_scrivi_altro()
 	if Lingua.inglese():
-		var titoli := {"gioca": "PLAY", "deathmatch": "DEATHMATCH", "zombie": "ZOMBIE SURVIVAL", "coop": "CO-OP", "incursione": "RAID", "aiuto": "HOW TO PLAY", "opzioni": "OPTIONS", "crediti": "CREDITS", "estrazione": "EXTRACTION"}
+		var titoli := {"gioca": "PLAY", "deathmatch": "DEATHMATCH", "zombie": "ZOMBIE SURVIVAL", "coop": "CO-OP", "incursione": "RAID", "aiuto": "HOW TO PLAY", "opzioni": "OPTIONS", "crediti": "CREDITS", "estrazione": "EXTRACTION", "bottino": "THE HAUL"}
 		if titoli.has(tema):
 			var kt := _scritte.get_meta("k", 1.0) as float
 			_scritte.draw_rect(Rect2((Vector2(960, 50) - QUADRO.position) * kt, Vector2(640, 116) * kt), Color(0.30, 0.31, 0.27, 1.0))
 			_testo("T", titoli[tema], 1280, 112, 62, CREMA, 0, 760)
+			for s: Array in _d.get("scritte", []): _testo(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])      # la targhetta le copriva
 	if tema == "incursione": _testo("T", "00:%02d" % _conto, 1628, 520, 27, Color(1.0, 0.30, 0.22), 0, 110)
 
 
@@ -251,7 +260,7 @@ func _process(dt: float) -> void:
 	var e := _entra * _entra * (3.0 - 2.0 * _entra); var molla := sin(_entra * PI) * 0.9; _base = Basis(Vector3.UP, deg_to_rad(_giro.x - 24.0 * e + 2.2 * molla)) * Basis(Vector3.RIGHT, deg_to_rad(-_giro.y - 3.0 * e))
 	_tela.pivot_offset = _tela.size * 0.5; _tela.scale = Vector2.ONE * (1.0 - 0.10 * e); viva.mouse = viva.mouse.lerp(m, piano_); _lume = _lume.lerp((topo - _mezzo) / _k, 1.0 - exp(-dt * 12.0)); _buio.modulate.a = 1.0 - e
 	_mat.set_shader_parameter("gira", _base); _mat.set_shader_parameter("lume", _lume); _mat.set_shader_parameter("presenza", smoothstep(0.0, 0.45, 1.0 - _entra)); _mat.set_shader_parameter("lama", lerpf(-900.0, 1500.0, clampf((_t - 0.25) / 0.9, 0.0, 1.0)))
-	var luci := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0]); var premuti := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0])
+	var luci := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0]); var premuti := luci.duplicate()
 	for i in bottoni.size():
 		var b := bottoni[i]; _fuoco[i] = move_toward(_fuoco[i], 0.0 if b.disabled else _quanto(i), dt * 6.0); var tiene := b.button_pressed; _giu[i] = 1.0 if tiene else move_toward(_giu[i], 0.0, dt * 6.0)
 		luci[_canale[i]] = _fuoco[i] * (0.95 + 0.05 * sin(_t * 2.4)) + 0.7 * _giu[i]; premuti[_canale[i]] = _giu[i]
@@ -275,4 +284,5 @@ func _scena(dt: float, luci: PackedFloat32Array) -> void:
 			if c == 0 and not _scoppiato: _suona("impatto_metallo", -12.0)
 			_scoppiato = c == 0; var lampo := exp(-(s - 10.0) * 3.2) if s >= 10.0 else 0.0; luci[4] = 1.0 + 2.6 * lampo; luci[5] = 0.55 + 0.9 * exp(-fposmod(s, 1.0) * 5.0) + 2.5 * lampo; _giro += Vector2(sin(_t * 61.0), sin(_t * 47.0)) * lampo * 0.35
 		"estrazione": _sfarfalla[0] -= dt; if _sfarfalla[0] < -randf_range(3.0, 9.0): _sfarfalla[0] = 0.22
+	if tema == "bottino": luci[4] = 1.0 + 0.10 * sin(_t * 2.6); luci[5] = 1.0 + 0.05 * sin(_t * 1.3)
 	if tema == "estrazione": luci[4] = 0.35 if _sfarfalla[0] > 0.0 and sin(_t * 71.0) > 0.0 else 1.0 + 0.06 * sin(_t * 2.0); luci[5] = 1.0

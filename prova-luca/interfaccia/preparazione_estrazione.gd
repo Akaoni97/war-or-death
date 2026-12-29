@@ -11,9 +11,9 @@ signal indietro
 signal pronto(posti: Array)      # online: i miei sono vestiti
 signal scelta(id: String)        # chi ospita ha scelto la missione
 
-const VERDE := Color(0.45, 1.0, 0.62)
-const STANZE := ["base", "camerata", "armeria", "magazzino", "ufficio", "cortile"]
-const NOMI := {"base": "IL COMANDO", "camerata": "CAMERATA", "armeria": "ARMERIA", "magazzino": "MAGAZZINO", "ufficio": "UFFICIO", "cortile": "CORTILE"}
+var VERDE := Color(0.45, 1.0, 0.62)     # il colore del posto: il Covo del Bottino (interfaccia/covo/preparazione_bottino.gd) ha il suo, e le sue stanze
+var STANZE: Array = ["base", "camerata", "armeria", "magazzino", "ufficio", "cortile"]
+var NOMI: Dictionary = {"base": "IL COMANDO", "camerata": "CAMERATA", "armeria": "ARMERIA", "magazzino": "MAGAZZINO", "ufficio": "UFFICIO", "cortile": "CORTILE"}
 const ALTO := 176.0              # il quadro della squadra
 const SOTTO := 78.0              # la riga dei pulsanti
 const BORDO := 24.0
@@ -69,8 +69,8 @@ func _ready() -> void:
 		if s != "base": stanze[s] = _casella(_sopra, _disegna_stanza.bind(s), _entra.bind(s))
 		schede[s] = _casella(self, _disegna_scheda.bind(s), _entra.bind(s))
 	for i in Battle.IN_SQUADRA: soldati.append(_casella(_sopra, _disegna_soldato.bind(i), _scegli.bind(i)))
-	for i in Estrazione.STORIE.size(): fogli.append(_casella(_sopra, _disegna_foglio.bind(i), _storia.bind(i)))
-	for x in [[btn_indietro, "INDIETRO", _torna], [inizia, "INIZIA LA SPEDIZIONE", _parti], [riponi, "RIPONI TUTTO", _riponi]]:
+	for i in _missioni().size(): fogli.append(_casella(_sopra, _disegna_foglio.bind(i), _storia.bind(i)))
+	for x in [[btn_indietro, "INDIETRO", _torna], [inizia, _INIZIA, _parti], [riponi, "RIPONI TUTTO", _riponi]]:
 		var b: Button = x[0]; b.text = x[1]; b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 20 if b != riponi else 14); b.pressed.connect(x[2]); add_child(b); b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), VERDE))
 	riponi.mouse_entered.connect(_dice.bind("Tutti rimettono a posto quello che indossano, e restano con la pistola di servizio."))
 	for s: AudioStreamPlayer in [_notte, _fuoco]: s.bus = "Effetti" if AudioServer.get_bus_index("Effetti") >= 0 else "Master"; add_child(s)
@@ -100,10 +100,10 @@ func _exit_tree() -> void: if _spento: _spento = false; get_viewport().disable_3
 
 ## torna: si rientra adesso da una spedizione, e prima si guarda chi scende dal mezzo.
 func apri(a: Armadio, torna := false, in_due := {}, missione := false) -> void:
-	due = in_due; _solo_missione = missione; _aspetto = false; _altro_pronto = false; armadio = a; var tornata := a.recupera(); storia = Estrazione.STORIE.pick_random(); scelto = 0
+	due = in_due; _solo_missione = missione; _aspetto = false; _altro_pronto = false; armadio = a; var tornata := a.recupera(); storia = _proposta(); scelto = 0
 	if _online(): storia = Estrazione.storia(due.storia); scelto = due.miei[0]; _riponi_degli_altri()
-	if scena == null: scena = ComandoScena.new(); scena.size = Vector2i(1600, 900); add_child(scena); _quadro.texture = scena.get_texture(); scena.viaggio.finito.connect(_arrivati)
-	visible = true; _acceso(); _misura(); scena.viaggio.riponi(); scena.scegli(scelto); scena.vai("ufficio" if missione else "base", true); inizia.text = "AVANTI" if missione else ("SONO PRONTO" if _online() else "INIZIA LA SPEDIZIONE"); scena.segna_storia(storia.id); _aggiorna(); _disponi(); _consiglio()
+	if scena == null: scena = _nuova_scena(); scena.size = Vector2i(1600, 900); add_child(scena); _quadro.texture = scena.get_texture(); scena.viaggio.finito.connect(_arrivati)
+	visible = true; _acceso(); _misura(); scena.viaggio.riponi(); scena.scegli(scelto); scena.vai("ufficio" if missione else "base", true); inizia.text = "AVANTI" if missione else ("SONO PRONTO" if _online() else _INIZIA); scena.segna_storia(storia.id); _aggiorna(); _disponi(); _consiglio()
 	if tornata: _dice("L'ultima spedizione si è interrotta: quello che era partito da casa è tornato nell'armadio.", 9.0)
 	inizia.disabled = false; inizia.grab_focus()
 	if torna and a.ultimi.size() == Battle.IN_SQUADRA: _tornano = true; scena.viaggio.torna(a.ultimi); _buio.color.a = 1.0; _disponi()
@@ -126,7 +126,7 @@ func _scegli(i: int) -> void:
 
 func _storia(i: int) -> void:
 	if _online(): _suona(); _dice("La missione l'ha scelta chi ha aperto la stanza.", 3.0); return
-	storia = Estrazione.STORIE[i]; scena.segna_storia(storia.id); _suona(); _aggiorna()
+	storia = _missioni()[i]; scena.segna_storia(storia.id); _suona(); _aggiorna()
 
 
 func _togli(i: int, k: int) -> void:
@@ -165,7 +165,7 @@ func _prendi_roba(id: int) -> void:
 func _parti() -> void:
 	if scena.viaggio.attivo() or _aspetto: return
 	if _solo_missione: _suona(); visible = false; scelta.emit(storia.id); return
-	if _online(): _suona(); aspetta(); pronto.emit(armadio.posti.duplicate(true)); return
+	if _online(): _suona(); aspetta(); pronto.emit(_vestiti_miei()); return
 	_suona(); _tornano = false; scena.viaggio.parti(); _disponi()
 
 
@@ -252,7 +252,7 @@ func _misura() -> void:
 	scena.scaling_3d_scale = vp.scaling_3d_scale; scena.msaa_3d = vp.msaa_3d
 
 
-func _con_squadra() -> bool: return scena != null and not _in_viaggio() and scena.vista in ["camerata", "armeria", "magazzino", "cortile"]
+func _con_squadra() -> bool: return scena != null and not _in_viaggio() and scena.vista in _CON_SQUADRA
 
 
 func _disponi() -> void:
@@ -281,7 +281,7 @@ func _segui() -> void:
 	_sopra.visible = scena.ferma() and not _in_viaggio()
 	if _in_viaggio(): _carta.queue_redraw()
 	if not _sopra.visible: return
-	if scena.vista == "base": for s: String in stanze: _posa(stanze[s], ComandoScena.VISTE[s].scatola)
+	if scena.vista == "base": for s: String in stanze: _posa(stanze[s], scena._viste()[s].scatola)
 	elif scena.vista == "camerata": for i in soldati.size(): _posa(soldati[i], scena.sagoma(i))
 	elif scena.vista == "ufficio": for i in fogli.size(): _posa(fogli[i], scena.fogli[i])
 	else: for b in cose: if b.visible: _posa(b, b.get_meta("scatola"))
@@ -315,6 +315,19 @@ func _consiglio() -> void:
 		"cortile": testo = "Quello che hanno addosso parte con loro, e torna solo con chi esce vivo."
 	if _online() and scena.vista == "base": testo = "Vesti i tuoi, poi premi SONO PRONTO. Quello che portano fuori torna nel tuo armadio."
 	_dice(testo)
+
+
+# --- quello che cambia nel Covo
+
+var _INIZIA := "INIZIA LA SPEDIZIONE"
+var _MISSIONE := "MISSIONE"
+var _CONTI := "SPEDIZIONI %d, USCITI %d, PERSI %d"
+var _CON_SQUADRA: Array = ["camerata", "armeria", "magazzino", "cortile"]
+func _missioni() -> Array: return Estrazione.STORIE
+func _proposta() -> Dictionary: return Estrazione.STORIE.pick_random()
+func _nuova_scena() -> ComandoScena: return ComandoScena.new()
+func _vestiti_miei() -> Array: return armadio.posti.duplicate(true)
+func _doti_di(_i: int) -> Dictionary: return {}
 
 
 static func _somma(d: Dictionary) -> int: return d.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
@@ -362,15 +375,20 @@ func _sotto_mouse(b: Button) -> bool: return b.is_hovered() or b.has_focus()
 
 
 func _disegna_stanza(s: String) -> void:
-	var b: Button = stanze[s]; var si := _sotto_mouse(b); var sotto := ""
+	var b: Button = stanze[s]; var si := _sotto_mouse(b); var sotto := _sotto(s)
+	if si: b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(VERDE, 0.06)); _angoli(b, VERDE)
+	_targa(b, Vector2(b.size.x / 2, b.size.y - 54 if s == "cortile" else -26.0), NOMI[s], sotto, si, 18)
+
+
+func _sotto(s: String) -> String:
+	var sotto := ""
 	match s:
 		"camerata": var fermi := armadio.ultimi.count(false); sotto = "cinque operatori" if fermi == 0 else ("una branda vuota" if fermi == 1 else "%d brande vuote" % fermi)
 		"armeria": var n := _somma(armadio.armi); sotto = "ancora vuota" if n == 0 else ("1 arma" if n == 1 else "%d armi" % n)
 		"magazzino": var n := _somma(armadio.roba); sotto = ("" if armadio.soldi > 0 else "ancora vuoto") if n == 0 else ("1 cosa" if n == 1 else "%d cose" % n); if armadio.soldi > 0: sotto += ("  ·  " if n > 0 else "") + ("1 sacco di soldi" if armadio.soldi == 1 else "%d sacchi di soldi" % armadio.soldi)
 		"ufficio": sotto = "la missione" if _online() else "scegli la missione"
 		"cortile": sotto = "da qui si parte"
-	if si: b.draw_rect(Rect2(Vector2.ZERO, b.size), Color(VERDE, 0.06)); _angoli(b, VERDE)
-	_targa(b, Vector2(b.size.x / 2, b.size.y - 54 if s == "cortile" else -26.0), NOMI[s], sotto, si, 18)
+	return sotto
 
 
 func _disegna_scheda(s: String) -> void:
@@ -387,7 +405,7 @@ func _disegna_soldato(i: int) -> void:
 
 
 func _disegna_foglio(i: int) -> void:
-	var b := fogli[i]; var qui: bool = storia.get("id", "") == Estrazione.STORIE[i].id
+	var b := fogli[i]; var qui: bool = storia.get("id", "") == _missioni()[i].id
 	if qui or _sotto_mouse(b): _angoli(b, VERDE if qui else Stile.CHIARO)
 
 
@@ -407,12 +425,16 @@ func _disegna_carta() -> void:
 	var c := _carta; var v := scena.vista
 	for i in 8: c.draw_rect(Rect2(0, i * 15, size.x, 15), Color(0.0, 0.004, 0.003, 0.55 * (1.0 - i / 8.0)))
 	Stile.scrivi(c, Stile.TITOLI, NOMI[v], Vector2(BORDO + 6, 56), 42, VERDE if v == "base" else Stile.CHIARO, 6)
-	var conti := "SPEDIZIONI %d, USCITI %d, PERSI %d" % [armadio.conti.spedizioni, armadio.conti.usciti, armadio.conti.caduti]; Stile.scrivi(c, Stile.PIANO, conti, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, conti, 17), 40), 17, Stile.GRIGIO, 4)
-	if armadio.soldi > 0: var s := "SACCHI DI SOLDI %d" % armadio.soldi; Stile.scrivi(c, Stile.PIANO, s, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, s, 17), 64), 17, Stile.ORO, 4)
-	Stile.scrivi(c, Stile.PIANO, "MISSIONE", Vector2(BORDO + 8, 86), 15, Stile.GRIGIO, 4); Stile.scrivi(c, Stile.TITOLI, storia.titolo, Vector2(BORDO + 16 + Stile.largo(Stile.PIANO, "MISSIONE", 15), 86), 16, Stile.ORO, 4)
+	var conti := _CONTI % [armadio.conti.spedizioni, armadio.conti.usciti, armadio.conti.caduti]; Stile.scrivi(c, Stile.PIANO, conti, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, conti, 17), 40), 17, Stile.GRIGIO, 4)
+	_scrivi_soldi()
+	Stile.scrivi(c, Stile.PIANO, _MISSIONE, Vector2(BORDO + 8, 86), 15, Stile.GRIGIO, 4); Stile.scrivi(c, Stile.TITOLI, storia.titolo, Vector2(BORDO + 16 + Stile.largo(Stile.PIANO, _MISSIONE, 15), 86), 16, Stile.ORO, 4)
 	if v == "ufficio": _disegna_missione()
 	var y := size.y - SOTTO - (ALTO + 22 if _con_squadra() else (162.0 if v == "ufficio" else 14.0)); var w := Stile.largo(Stile.PIANO, _nota, 17); var x := BORDO if _con_squadra() else (size.x - w - 32) / 2
 	c.draw_rect(Rect2(x, y - 22, w + 32, 34), Color(0.02, 0.028, 0.025, 0.86)); c.draw_rect(Rect2(x, y - 22, 4, 34), Stile.ORO if _avviso > 0.0 else Color(VERDE, 0.7)); Stile.scrivi(c, Stile.PIANO, _nota, Vector2(x + 16, y), 17, Stile.CHIARO, 3)
+
+
+func _scrivi_soldi() -> void:
+	if armadio.soldi > 0: var s := "SACCHI DI SOLDI %d" % armadio.soldi; Stile.scrivi(_carta, Stile.PIANO, s, Vector2(size.x - BORDO - 6 - Stile.largo(Stile.PIANO, s, 17), 64), 17, Stile.ORO, 4)
 
 
 ## Due bande nere, la missione o chi e tornato, e come si salta.
@@ -427,7 +449,7 @@ func _disegna_viaggio() -> void:
 	if g.t > 1.0: Stile.scrivi(c, Stile.TITOLI, titolo, Vector2(BORDO + 8, size.y - banda - 22), 34, VERDE if vivi == Battle.IN_SQUADRA else (Stile.ORO if vivi > 0 else Stile.POCA), 6)
 	for i in g.salvi.size():
 		if (g.salvi[i] and not g.arrivati[i]) or (not g.salvi[i] and g.t < 3.6 and vivi > 0): continue
-		var r := scena.rettangolo(AABB(ViaggioComando.fila(i) + Vector3(-0.30, 0, -0.1), Vector3(0.60, 1.38, 0.2))); var p := Vector2(r.get_center().x, r.position.y - 26 if g.salvi[i] else r.end.y - r.size.y * 0.80 - 28) * k
+		var r := scena.rettangolo(AABB(g.posto(i) + Vector3(-0.30, 0, -0.1), Vector3(0.60, 1.38, 0.2))); var p := Vector2(r.get_center().x, r.position.y - 26 if g.salvi[i] else r.end.y - r.size.y * 0.80 - 28) * k
 		var nome := _nome(i).to_upper(); var w := Stile.largo(Stile.TITOLI, nome, 14) + 20; var q := Rect2(p - Vector2(w / 2, 0), Vector2(w, 22)); var tinta := VERDE if g.salvi[i] else Stile.POCA
 		c.draw_rect(q, Color(0.02, 0.028, 0.025, 0.86)); c.draw_rect(Rect2(q.position, Vector2(3, 22)), tinta); Stile.scrivi(c, Stile.TITOLI, nome, q.position + Vector2(11, 16), 14, Stile.CHIARO if g.salvi[i] else tinta, 3)
 
@@ -445,7 +467,7 @@ func _disegna_operatore(i: int) -> void:
 	b.draw_rect(r, Color(0.05, 0.075, 0.065, 0.96) if mio else Color(Stile.FONDO, 0.96)); b.draw_texture_rect_region(Stile.ritratto(ruolo, 0), Rect2(4, 4, 84, r.size.y - 8), Rect2(0, 30, 304, 253), Color.WHITE if mio or _sotto_mouse(b) else Color(0.68, 0.70, 0.70))
 	b.draw_rect(r, VERDE if mio else (Stile.CHIARO if _sotto_mouse(b) else Color(0.42, 0.45, 0.48, 0.6)), false, 2.5 if mio else 1.0); var corpo := 19; var nome := "%d  %s" % [i + 1, _nome(i).to_upper()]
 	while Stile.largo(Stile.TITOLI, nome, corpo) > r.size.x - 106: corpo -= 1
-	var a: Dictionary = Armeria.ARMI[_in_mano(armadio.posti[i])]; Stile.scrivi(b, Stile.TITOLI, nome, Vector2(98, 28), corpo, VERDE if mio else Stile.CHIARO, 4); Stile.scrivi(b, Stile.PIANO, "vita %d" % Estrazione.VITA + "  ·  " + "passo %d" % maxi(1, Estrazione.PASSO + a.passo), Vector2(98, 48), 14, Stile.GRIGIO, 3)
+	var a: Dictionary = Armeria.ARMI[_in_mano(armadio.posti[i])]; Stile.scrivi(b, Stile.TITOLI, nome, Vector2(98, 28), corpo, VERDE if mio else Stile.CHIARO, 4); Stile.scrivi(b, Stile.PIANO, "vita %d" % (Estrazione.VITA + _doti_di(i).get("vita", 0)) + "  ·  " + "passo %d" % maxi(1, Estrazione.PASSO + a.passo + _doti_di(i).get("passo", 0)), Vector2(98, 48), 14, Stile.GRIGIO, 3)
 	var di := _di_chi(i)
 	if di.is_empty(): Stile.scrivi(b, Stile.PIANO, "SI VESTE" if mio else ("perso l'ultima volta" if perso else ""), Vector2(98, 67), 13, VERDE if mio else Stile.POCA, 3)
 	else: b.draw_rect(Rect2(98, 53, 10, 14), di[1]); Stile.scrivi(b, Stile.TITOLI, di[0], Vector2(114, 66), 13 if Stile.largo(Stile.TITOLI, di[0], 13) < r.size.x - 122 else 10, di[1], 3)

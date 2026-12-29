@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.187 - 29/12/2026 - Bottino, la modalità delle rapine
+- **Nuova voce in GIOCA: BOTTINO.** Tre rapine in fila: un negozietto, il supermercato, la Banca. Portate fuori almeno un sacco e si apre la prossima.
+- **I soldi restano nel covo** e si spendono al **mercato nero**: potenziamenti per ogni operatore, armi, giubbotti, kit.
+- Chi cade perde sacco e roba addosso, mai i potenziamenti.
+- La Banca esce dall'Estrazione. I sacchi che avevate al Comando diventano soldi nel covo.
+
 ## v0.186 - 29/12/2026 - La squadra nel Magazzino non si inchioda piu
 - **SCEGLI LA SQUADRA si apre subito e risponde ai clic**, anche in Difendi o Muori: le carte degli operatori si disegnavano migliaia di volte a fotogramma e il diorama del Magazzino rendeva troppo.
 - La pagina resta identica: stesso diorama, stesso dossier, stesso roster. Il diorama si muove ancora, solo a ritmo piu leggero.

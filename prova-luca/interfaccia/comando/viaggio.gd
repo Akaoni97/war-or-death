@@ -150,6 +150,7 @@ func torna(quali: Array[bool]) -> void:
 
 ## Dove si mettono in fila tornando: davanti al mezzo, verso di noi. E lo stesso posto di quando si guarda il cortile.
 static func fila(i: int) -> Vector3: return Vector3(1.85 + 0.62 * i, 0, 4.25 + 0.22 * i) if i < 3 else Vector3(5.22 + 0.56 * (i - 3), 0, 4.45 + 0.35 * (i - 3))
+func posto(i: int) -> Vector3: return fila(i)      # il Covo ha la sua
 static func verso(i: int) -> float: return 14.0 - 6.0 * i if i < 3 else -10.0 - 8.0 * (i - 3)
 
 
@@ -161,13 +162,14 @@ func _comincia(quale: int, quali: Array[bool]) -> void:
 func salta() -> void: if stato != FERMO and _saltato < 0.0: _saltato = 0.0
 
 
+func _ripresa() -> Dictionary: return PARTENZA if stato == PARTE else RITORNO
 func camera() -> Dictionary:
-	var c: Dictionary = PARTENZA if stato == PARTE else RITORNO; var k := smoothstep(0.0, 1.0, t / c.arriva); return {da = (c.da as Vector3).lerp(c.poi, k), a = c.a, fov = c.fov}
+	var c := _ripresa(); var k := smoothstep(0.0, 1.0, t / c.arriva); return {da = (c.da as Vector3).lerp(c.poi, k), a = c.a, fov = c.fov}
 
 
 func passa(dt: float) -> void:
 	if stato == FERMO: return
-	var prima := t; t += dt; var c: Dictionary = PARTENZA if stato == PARTE else RITORNO
+	var prima := t; t += dt; var c := _ripresa()
 	for f in _fatti: if f.t > prima and f.t <= t: f.fa.call()
 	_guida(dt); for i in 5: _muovi(i, prima)
 	buio = maxf(1.0 - smoothstep(0.0, 0.45, t), smoothstep(c.dura - 0.85, c.dura - 0.05, t))

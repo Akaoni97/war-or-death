@@ -54,7 +54,7 @@ func _mete(b: BattagliaEstrazione, u: UnitaEstrazione, nemici: Array[Unit]) -> A
 	for f in nemici: out.append(f.cell)
 	if out.is_empty(): out.assign(_last_seen.values())
 	if out.is_empty() and u.modo == Estrazione.Modo.CACCIATORE:
-		var ronda: Array = Estrazione.RONDE.get(u.gruppo, Banca.RINFORZI_VIA); var k: int = _tappe.get(u.id, 0)
+		var ronda: Array = Estrazione.RONDE.get(u.gruppo, Rapine.qui.RINFORZI_VIA); var k: int = _tappe.get(u.id, 0)
 		if (u.cell - ronda[k]).length_squared() <= 4: k = (k + 1) % ronda.size(); _tappe[u.id] = k
 		out.append(ronda[k])
 	return out

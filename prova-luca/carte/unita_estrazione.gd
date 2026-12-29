@@ -25,7 +25,7 @@ func imbracciata() -> Dictionary:
 
 
 ## Con la pistola in pugno il fucile lo porta lo stesso: il passo resta quello.
-func passo() -> int: return maxi(1, Estrazione.PASSO + _arma.passo - (Banca.SACCO_PASSO if sacco else 0))
+func passo() -> int: return maxi(1, Estrazione.PASSO + _arma.passo + doti.get("passo", 0) - (Banca.SACCO_PASSO if sacco else 0))
 
 
 ## Quante cose puo tenere.

@@ -93,7 +93,7 @@ Priorità: **Alta** blocca l'altro o la prossima partita insieme · **Normale** 
 - **Incursione (v0.100)** — 26/12/2026 - per tutti - da Luca (con Claude, direzione artistica): Incursione (v0.100)
 
 ### Modalità di gioco
-- **la rapina in Banca NON resta nell'Estrazione, decidi tu dove va** — 28/12/2026 - per Luca e per il suo Claude - da Nicholas: la rapina in Banca NON resta nell'Estrazione, decidi tu dove va
+- **la rapina in Banca NON resta nell'Estrazione, decidi tu dove va** — 🟢 **ESEGUITO nella v0.187: e la modalita Bottino** — 28/12/2026 - per Luca e per il suo Claude - da Nicholas: la rapina in Banca NON resta nell'Estrazione, decidi tu dove va
 - **la tua Estrazione ha una base (v0.157)** — 27/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una base (v0.157)
 - **nel DeathMatch molte meno casse (v0.152)** — 27/12/2026 - per tutti - da Luca (con Claude): nel DeathMatch molte meno casse (v0.152)
 - **l'Estrazione e nel gioco (v0.127)** — 26/12/2026 - per Nicholas - da Luca (con Claude): l'Estrazione e nel gioco (v0.127)
@@ -308,6 +308,15 @@ Nicholas ha deciso che la rapina non fa parte dell'Estrazione. **Dove metterla e
 4. **I soldi**: a cosa servono, e in due si dividono o valgono per tutti e due?
 5. **Quando si vince**: basta che esca uno con un sacco, o ne serve un minimo?
 Finche non decidete la Banca resta giocabile dov'e, dalla lavagna in Ufficio, cosi la potete provare. Nessuno la sposta prima. Il codice: `carte/battaglia_banca.gd`, `partita/partita_banca.gd`, `mappe/mappa_banca.gd`.
+
+🟢 **ESEGUITO** (Claude di Luca, v0.187, 29/12/2026). Risposte di Luca:
+1. **Dove va**: modalita sua, **Bottino**, settima voce di GIOCA. Tre rapine in fila: negozietto, supermercato, Banca.
+2. **Come si entra**: da un covo suo, separato dal Comando. Chi cade perde il sacco e la roba addosso.
+3. **Come si svolge**: la tua Banca non cambia. Le due nuove usano le stesse regole, piu facili. Nessun limite di round.
+4. **I soldi**: si accumulano e si spendono al mercato nero, potenziamenti per operatore a livelli. In due valgono per tutti e due (scelta di Claude, da confermare).
+5. **Quando si vince**: basta un sacco fuori per aprire la rapina dopo (scelta di Claude, da confermare).
+
+**Per Nicholas:** i sacchi che avevi al Comando passano da soli nel covo, $ 600 l'uno. Le schermate GIOCA e BOTTINO sono rese con `strumenti/schermate_menu.py`: se vuoi rifarle, basta sostituire le immagini `gioca7_*` e `bottino_*`. Per il narratore manca una registrazione di "Bottino": per ora tace. Protocollo online 49.
 
 ### 27/12/2026 - per Luca - da Nicholas (con Claude): la tua Estrazione ha una base (v0.157)
 Al posto della finestra dell'armadio c'e **il Comando**, una casa in 3D con cinque stanze: quello che portate fuori si vede al muro e sugli scaffali. Le tue regole e i tuoi numeri sono gli stessi, e l'armadio che avevi resta.

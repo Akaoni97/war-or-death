@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_banca.gd
-## Le regole del colpo in BANCA: pianta, combinazione, caveau, breccia, sacchi, allarme, rinforzi, soldi al Comando, e partite intere giocate da sole.
+## Le regole del colpo in BANCA: pianta, combinazione, caveau, breccia, sacchi, allarme, rinforzi, soldi al Covo, e partite intere giocate da sole.
 var bad := 0
 var m: MappaBanca
 func ok(n: String, v: bool) -> void: bad += int(not v); print("OK      " if v else "ERRORE  ", n)
@@ -86,11 +86,11 @@ func rinforzi() -> void:
 func casa() -> void:
 	Armadio.cartella = "user://prova_banca_armadio/"; DirAccess.make_dir_recursive_absolute(Armadio.cartella)
 	for f in DirAccess.get_files_at(Armadio.cartella): DirAccess.remove_absolute(Armadio.cartella + f)
-	var a := Armadio.apri(); a.parte(); var e := []
+	var a := Covo.entra(); a.parte(); var e := []
 	for i in 5: e.append({vivo = i < 3, sacco = i in [0, 1], arma = "", altra = "", roba = []})
-	a.rientra(e); ok("due sacchi al Comando, e restano salvati", a.soldi == 2 and a.ultimi_soldi == 2 and Armadio.apri().soldi == 2)
-	a = Armadio.apri(); a.parte(); for x: Dictionary in e: x.sacco = false
-	a.rientra(e); ok("la volta dopo, senza sacchi, quelli di prima ci sono ancora", Armadio.apri().soldi == 2 and a.ultimi_soldi == 0)
+	a.rientra(e); ok("due sacchi al Covo, e restano salvati", a.dollari == Covo.INIZIO + 1200 and a.ultimo_incasso == 1200 and Covo.entra().dollari == a.dollari and Covo.entra().colpi.get("banca") == 1)
+	a = Covo.entra(); a.parte(); for x: Dictionary in e: x.sacco = false
+	a.rientra(e); ok("la volta dopo, senza sacchi, quelli di prima ci sono ancora", Covo.entra().dollari == Covo.INIZIO + 1200 and a.ultimo_incasso == 0 and Covo.entra().colpi.get("banca") == 1)
 
 
 func partite() -> void:

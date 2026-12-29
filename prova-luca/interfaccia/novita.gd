@@ -7,7 +7,7 @@ extends LastraHud
 const DIARIO := "res://VERSIONI.md"
 const FOTO := "res://interfaccia/novita/%s.jpg"
 const ANTEPRIMA := "res://interfaccia/anteprime/%s.jpg"
-const MAPPE := {"magazzino": "magazzino", "uffici": "uffici", "ospedale": "ospedale", "favela": "favela", "trincee": "trincee", "presidio": "notte_presidio", "supermercato": "supermercato", "banca": "banca"}
+const MAPPE := {"magazzino": "magazzino", "uffici": "uffici", "ospedale": "ospedale", "favela": "favela", "trincee": "trincee", "presidio": "notte_presidio", "supermercato": "supermercato", "banca": "banca", "negozietto": "negozietto", "covo": "negozietto"}
 const LISTA := Rect2(46, 262, 404, 456)
 const PAGINA := Rect2(474, 262, 720, 456)
 const FOTO_ALTA := 180.0

@@ -28,6 +28,12 @@ const PISTOLE := Vector2i(2, 3)
 const COPIE := 4                     # quante cose uguali stanno in un ripiano
 const CAMBIO := 0.95                 # secondi da una stanza all'altra
 
+## Il Covo del Bottino e un altro posto con gli stessi comandi: interfaccia/covo/covo_scena.gd cambia queste.
+func _viste() -> Dictionary: return VISTE
+func _missioni() -> Array: return Estrazione.STORIE
+func _scritto(i: int) -> String: return Estrazione.STORIE[i].cosa
+func _dove_foglio(i: int) -> Vector3: return Vector3(4.43 + i * 0.42, SU + 1.35, DIETRO + 0.05)
+
 var muri := ComandoMuri.new()
 var viaggio := ViaggioComando.new()  # la partenza e il ritorno
 var pedine: Array[Pedina] = []       # i cinque
@@ -97,7 +103,7 @@ func _luce(dove: Vector3, c: Color, forza: float, raggio: float, zona: int) -> O
 func _lampadario(stanza: String, dove: Vector3, c: Color, forza: float, raggio: float) -> void:
 	for q: Array in [[Vector3(0, 0.16, 0), 0.008, 0.008, 0.30, Pedina.glow(Color(0.03, 0.03, 0.03), 1.0)], [Vector3.ZERO, 0.04, 0.17, 0.11, Pedina.glow(Color(0.045, 0.075, 0.05), 1.0)], [Vector3(0, -0.06, 0), 0.045, 0.045, 0.05, Pedina.glow(Color(1, 0.82, 0.55), 1.6)]]:
 		var n := MeshInstance3D.new(); var m := CylinderMesh.new(); m.top_radius = q[1]; m.bottom_radius = q[2]; m.height = q[3]; m.radial_segments = 20; m.rings = 0; n.mesh = m; n.material_override = q[4]; n.position = dove + q[0]; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n)
-	_lampade[stanza] = _luce(dove - Vector3(0, 0.16, 0), c, forza, raggio, VISTE[stanza].zona)
+	_lampade[stanza] = _luce(dove - Vector3(0, 0.16, 0), c, forza, raggio, _viste()[stanza].zona)
 
 
 func _mobili() -> void:
@@ -131,15 +137,17 @@ func _branda_vuota(dove: Vector3) -> Node3D:
 
 ## Le tre storie sulla lavagna: quella di stavolta ha la puntina accesa.
 func _lavagna() -> void:
-	for i in Estrazione.STORIE.size():
-		var p := Vector3(4.43 + i * 0.42, SU + 1.35, DIETRO + 0.05); var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.48, 0.66, 0.008); n.mesh = b; n.position = p; n.rotation_degrees.z = [-2.0, 1.5, -1.0, 2.0][i]; n.scale = Vector3.ONE * 0.80; n.material_override = _carta(); n.layers = ComandoMuri.strato(Z.UFFICIO); add_child(n)
-		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.42, 0.27); f.mesh = q; f.position = Vector3(0, 0.15, 0.006); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://interfaccia/anteprime/%s.jpg" % Estrazione.dove(Estrazione.STORIE[i].id)); m.uv1_scale = Vector3(0.42, 0.42, 1); m.uv1_offset = Vector3([0.46, 0.34, 0.12, 0.40][i], [0.36, 0.24, 0.30, 0.30][i], 0); m.roughness = 0.9; f.material_override = m; f.layers = n.layers; n.add_child(f)
-		var l := _scritta(Estrazione.STORIE[i].cosa, p + Vector3(0, -0.08, 0.008), 0.00058, Color(0.10, 0.09, 0.08)); l.width = 600; l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	var tutte := _missioni()
+	for i in tutte.size():
+		var p := _dove_foglio(i); var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.48, 0.66, 0.008); n.mesh = b; n.position = p; n.rotation_degrees.z = [-2.0, 1.5, -1.0, 2.0][i]; n.scale = Vector3.ONE * 0.80; n.material_override = _carta(_bianco()); n.layers = ComandoMuri.strato(Z.UFFICIO); add_child(n)
+		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.42, 0.27); f.mesh = q; f.position = Vector3(0, 0.15, 0.006); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://interfaccia/anteprime/%s.jpg" % Estrazione.dove(tutte[i].id)); m.uv1_scale = Vector3(0.42, 0.42, 1); m.uv1_offset = Vector3([0.46, 0.34, 0.12, 0.40][i], [0.36, 0.24, 0.30, 0.30][i], 0); m.roughness = 0.9; f.material_override = m; f.layers = n.layers; n.add_child(f)
+		var l := _scritta(_scritto(i), p + Vector3(0, -0.08, 0.008), 0.00058, Color(0.10, 0.09, 0.08)); l.width = 600; l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		for k in 3: var r := MeshInstance3D.new(); var g := BoxMesh.new(); g.size = Vector3(0.36 - 0.10 * int(k == 2), 0.010, 0.002); r.mesh = g; r.position = Vector3(-0.05 * int(k == 2), -0.18 - k * 0.042, 0.005); r.material_override = Pedina.glow(Color(0.16, 0.14, 0.12), 0.6); n.add_child(r)
 		var s := MeshInstance3D.new(); var u := SphereMesh.new(); u.radius = 0.024; u.height = 0.048; s.mesh = u; s.position = p + Vector3(0, 0.25, 0.02); add_child(s); _segni.append(s); fogli.append(AABB(p - Vector3(0.20, 0.28, 0), Vector3(0.40, 0.58, 0.02)))
 
 
-static func _carta() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(0.62, 0.57, 0.45); m.roughness = 0.95; m.metallic_specular = 0.1; return m
+func _bianco() -> Color: return Color(0.62, 0.57, 0.45)      # la carta dei fogli: nel Covo la luce e piu vicina
+static func _carta(c := Color(0.62, 0.57, 0.45)) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = 0.95; m.metallic_specular = 0.1; return m
 
 
 # --- chi ci vive
@@ -164,10 +172,10 @@ func _sta(p: Pedina, dove: Vector3, gradi: float, zona: int) -> void:
 ## Ognuno al suo posto per la stanza che si guarda.
 func _schiera() -> void:
 	for i in pedine.size():
-		var letto := Vector3(LETTO + i * PASSO + 0.50, SU, 0.42); var q := [POSTI[i][1], POSTI[i][2], VISTE[POSTI[i][0]].zona]
+		var letto := Vector3(LETTO + i * PASSO + 0.50, SU, 0.42); var q := [POSTI[i][1], POSTI[i][2], _viste()[POSTI[i][0]].zona]
 		if vista == "camerata": q = [letto, 8.0 - 8.0 * i, Z.CAMERATA]
 		elif vista == "cortile": q = [ViaggioComando.fila(i), ViaggioComando.verso(i), Z.FUORI]
-		elif DAVANTI.has(vista) and i == _scelto: q = [DAVANTI[vista][0], DAVANTI[vista][1], VISTE[vista].zona]
+		elif DAVANTI.has(vista) and i == _scelto: q = [DAVANTI[vista][0], DAVANTI[vista][1], _viste()[vista].zona]
 		elif vista != "base": q = [letto, 8.0 - 8.0 * i, Z.CAMERATA]
 		_sta(pedine[i], q[0], q[1], q[2])
 
@@ -244,7 +252,7 @@ func _sacchi(quanti: int) -> void:
 		piano += 1
 
 func segna_storia(id: String) -> void:
-	for i in _segni.size(): var si: bool = Estrazione.STORIE[i].id == id; _segni[i].material_override = Pedina.glow(Color(1.0, 0.16, 0.06), 1.9) if si else Pedina.glow(Color(0.30, 0.30, 0.30), 0.6); _segni[i].scale = Vector3.ONE * (1.5 if si else 1.0)
+	for i in _segni.size(): var si: bool = _missioni()[i].id == id; _segni[i].material_override = Pedina.glow(Color(1.0, 0.16, 0.06), 1.9) if si else Pedina.glow(Color(0.30, 0.30, 0.30), 0.6); _segni[i].scale = Vector3.ONE * (1.5 if si else 1.0)
 
 
 # --- la camera
@@ -259,7 +267,7 @@ func ferma() -> bool: return _k >= 1.0
 
 
 func _posa(v: String) -> Dictionary:
-	var d: Dictionary = VISTE[v]; var da: Vector3 = d.da; var a: Vector3 = d.a
+	var d: Dictionary = _viste()[v]; var da: Vector3 = d.da; var a: Vector3 = d.a
 	if v == "base": da = a + (da - a).rotated(Vector3.UP, giro)
 	# sotto c'e il pannello con la squadra: la stanza sta nella parte libera dello schermo
 	else: a -= Vector3.UP * da.distance_to(a) * tan(deg_to_rad(d.fov) / 2) * 0.24
