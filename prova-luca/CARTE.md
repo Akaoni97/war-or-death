@@ -225,7 +225,7 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 - **Zaino:** chi cade lascia a terra le sue carte. Chiunque, accanto, ne prende una con 1 azione. Eliminare un nemico non regala più carte.
 - Mazzo di squadra di 30 carte, 2 copie per tipo (26 fino alla v0.91). Quando finisce si rimescolano le usate.
 - L'avversario vede quante carte ha la tua squadra, non quali.
-- **Costo delle carte** (v0.183, scelta di Luca): **mira e danno sono gratis** (Mira stabile, Occhio di falco, Perforante, Colpo pesante). **Granate, vita e protezioni costano 1 azione** all'operatore che le usa, anche Antidolorifici e Casco balistico, che prima erano gratis. Restano gratis Scatto, Bibita, Canna lunga, Silenziatore, Adrenalina e Colpo speciale. Serve sempre almeno un'azione rimasta. Le altre costano 1 azione.
+- **Costo delle carte** (v0.183, scelta di Luca): **mira e danno sono gratis** (Mira stabile, Occhio di falco, Perforante, Colpo pesante). **Granate, vita e protezioni costano 1 azione** all'operatore che le usa, anche Antidolorifici e Casco balistico, che prima erano gratis. Mira, Perforante e Colpo pesante si possono giocare tutte sullo stesso tiro (deciso da Luca il 29/12); le due mire insieme no. Restano gratis Scatto, Bibita, Canna lunga, Silenziatore, Adrenalina e Colpo speciale. Serve sempre almeno un'azione rimasta. Le altre costano 1 azione.
 
 **Cinofilo, Granatiere e cassa speciale** (v0.79, in prova, numeri scelti da Claude: `carte/cane.gd`, `carte/lanciagranate.gd`)
 
@@ -590,6 +590,8 @@ v0.183, primo round corto ovunque, computer contro computer, circa 100 partite a
 | Uffici | 36% (29%) |
 | Supermercato | 46% |
 | Ospedale | 29% |
+
+Con le carte di mira e danno gratis (stessa v0.183): Trincee 72% (129 partite), Magazzino 63% (112), Favela 63% (67). Differenze dentro il margine.
 
 v0.87, chi comincia, computer contro computer, con l'inizio vero della partita. Margine: 3 punti con 400 partite, 4 con 200.
 
