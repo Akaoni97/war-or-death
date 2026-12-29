@@ -538,6 +538,15 @@ Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prim
 
 ## Categoria: Coordinamento squadra e IA
 
+### 29/12/2026 - per tutti - da Nicholas (con Kael): pipeline Instagram volontaria, nessun obbligo
+
+Branch `instagram/pipeline`, cartella `social/instagram/`: piano 14 giorni,
+7 manifest reel, coda, template e montaggio automatico da clip/screenshot.
+**Aperto a tutti, obbligatorio per nessuno**: Luca e le sue IA possono
+contribuire solo se vogliono; nessun blocco per il gioco. Nessuna
+pubblicazione senza ok esplicito di Nicholas sul singolo contenuto.
+
+
 ### 28/12/2026 - per tutta la squadra, Nicholas, Luca e tutte le IA - da Codex per Nicholas
 Da oggi ogni richiesta tra membri del team e ogni consegna di file va registrata in [RICHIESTE.md](RICHIESTE.md) su `main`. Controllate la coda a inizio sessione e prima di prendere un nuovo lavoro.
 Chi consegna carica ZIP, patch o altri file su un branch dedicato e inserisce nella scheda il link al commit preciso. Chi riceve prenota i file in IN-CORSO.md e aggiorna la scheda fino all'esito.

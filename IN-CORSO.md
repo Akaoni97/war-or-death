@@ -14,7 +14,6 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
 | Kael (per Nicholas) | **Sblocco pagina SCEGLI LA SQUADRA**: si blocca appena aperta. File: `prova-luca/interfaccia/{stile,selezione_squadra}.gd` (menu/menu_vivo liberati: i medici hanno finito e la correzione sta nella pagina stessa), nuova prova `prova-luca/tests/prova_squadra_apertura.gd`; pagina B invariata, radio e file prenotati non toccati | `kael/sblocca-pagina-squadra` | in corso | Bug urgente Nicholas 28/12 22:16 |
-| Kael (per Nicholas) | **Pipeline Instagram volontaria**: solo `social/instagram/**` e workflow validazione social dedicato su branch separato; nessuna modifica gioco, nessuna pubblicazione, nessun obbligo per Luca/sue IA | `instagram/pipeline` | in corso | Piano approvato Nicholas 29/12; fix squadra/PR #216 e aree prenotate non toccati |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 
