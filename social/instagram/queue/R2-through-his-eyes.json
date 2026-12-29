@@ -1,0 +1,33 @@
+{
+  "id": "R2-through-his-eyes",
+  "series": "Operator POV",
+  "theme": "pov",
+  "hook_en": "Through his eyes",
+  "hook_it": "Dai suoi occhi",
+  "body_en": "Select an operator. Press POV. See what he sees.",
+  "body_it": "Seleziona un operatore. Premi POV. Guarda come lui.",
+  "caption_en": "POV by Nicholas + Claude, v0.182: command from the diorama, then step into the operator.",
+  "caption_it": "POV di Nicholas + Claude, v0.182: comandi dal diorama, poi entri nell’operatore.",
+  "question_en": "Diorama command or first-person eyes before the order?",
+  "question_it": "Comando diorama o occhi in prima persona prima dell’ordine?",
+  "cover_text": "Operator POV",
+  "hashtags": [
+    "#WarOrDeath",
+    "#IndieGame",
+    "#TurnBased",
+    "#Tactics",
+    "#GameDev"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R2-through-his-eyes.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}

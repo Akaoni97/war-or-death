@@ -1,0 +1,19 @@
+name: Instagram pipeline (validazione)
+# Solo branch social: valida coda/manifest/tracking.
+# Nessuna build gioco, nessuna pubblicazione Instagram.
+on:
+  push:
+    branches: [instagram/pipeline]
+    paths: ["social/instagram/**", ".github/workflows/instagram-pipeline.yml"]
+  pull_request:
+    branches: [instagram/pipeline]
+    paths: ["social/instagram/**"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 social/instagram/tools/validate.py

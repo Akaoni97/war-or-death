@@ -1,0 +1,33 @@
+{
+  "id": "R5-operator-file-medic",
+  "series": "Operator File",
+  "theme": "medic",
+  "hook_en": "He brings them back",
+  "hook_it": "Li rimette in piedi",
+  "body_en": "One operator down is not always one operator lost.",
+  "body_it": "Un operatore a terra non è sempre un operatore perso.",
+  "caption_en": "If the Medic can reach him, the squad gets another chance.",
+  "caption_it": "Se il Medico lo raggiunge, la squadra ha un’altra possibilità.",
+  "question_en": "Risk the rescue, or protect the rest of the squad?",
+  "question_it": "Rischi il salvataggio o proteggi il resto della squadra?",
+  "cover_text": "The Medic",
+  "hashtags": [
+    "#WarOrDeath",
+    "#IndieGame",
+    "#TurnBased",
+    "#Tactics",
+    "#GameDev"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R5-operator-file-medic.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}

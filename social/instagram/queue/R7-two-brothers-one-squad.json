@@ -1,0 +1,33 @@
+{
+  "id": "R7-two-brothers-one-squad",
+  "series": "Dev Brothers",
+  "theme": "coop",
+  "hook_en": "Two brothers. One squad.",
+  "hook_it": "Due fratelli. Una squadra.",
+  "body_en": "Built by Nicholas and Luca, tested together one turn at a time.",
+  "body_it": "Costruito da Nicholas e Luca, provato insieme un turno alla volta.",
+  "caption_en": "Online co-op is where the plan meets the other brother.",
+  "caption_it": "La coop online è dove il piano incontra l’altro fratello.",
+  "question_en": "In co-op, do you rush or cover?",
+  "question_it": "In coop carichi o copri?",
+  "cover_text": "One squad",
+  "hashtags": [
+    "#WarOrDeath",
+    "#IndieGame",
+    "#CoopGame",
+    "#TurnBased",
+    "#GameDev"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R7-two-brothers-one-squad.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}

@@ -1,0 +1,147 @@
+{
+  "account": "@warordeath_",
+  "timezone": "Europe/Rome",
+  "rule": "Nessuna pubblicazione senza ok esplicito Nicholas sul singolo contenuto. Contributi volontari, nessun obbligo per Luca/sue IA.",
+  "items": [
+    {
+      "id": "R1-cover-is-temporary",
+      "planned_at": "2026-12-30T19:00+01:00",
+      "title": "Cover Is Temporary",
+      "status": "capture",
+      "manifest": "queue/R1-cover-is-temporary.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "R2-through-his-eyes",
+      "planned_at": "2026-12-31T12:00+01:00",
+      "title": "Through His Eyes",
+      "status": "capture",
+      "manifest": "queue/R2-through-his-eyes.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "R3-hold-until-dawn",
+      "planned_at": "2027-01-01T18:00+01:00",
+      "title": "Hold Until Dawn",
+      "status": "capture",
+      "manifest": "queue/R3-hold-until-dawn.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "R4-one-card",
+      "planned_at": "2027-01-02T12:00+01:00",
+      "title": "One Card Changes Everything",
+      "status": "capture",
+      "manifest": "queue/R4-one-card.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "R5-operator-file-medic",
+      "planned_at": "2027-01-03T18:00+01:00",
+      "title": "Operator File: The Medic",
+      "status": "capture",
+      "manifest": "queue/R5-operator-file-medic.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "R6-supermarket-10-seconds",
+      "planned_at": "2027-01-04T19:00+01:00",
+      "title": "Supermarket in 10 Seconds",
+      "status": "capture",
+      "manifest": "queue/R6-supermarket-10-seconds.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "R7-two-brothers-one-squad",
+      "planned_at": "2027-01-05T19:00+01:00",
+      "title": "Two Brothers, One Squad",
+      "status": "capture",
+      "manifest": "queue/R7-two-brothers-one-squad.json",
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-winner-variant",
+      "planned_at": "2027-01-06T19:00+01:00",
+      "title": "Variante format vincitore settimana 1",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-operator-file-2",
+      "planned_at": "2027-01-07T19:00+01:00",
+      "title": "Operator File secondo ruolo",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-map-10-seconds",
+      "planned_at": "2027-01-08T19:00+01:00",
+      "title": "Map in 10 Seconds Uffici/Favela",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-zombie-presidio",
+      "planned_at": "2027-01-09T12:00+01:00",
+      "title": "Zombie Presidio",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-estrazione-banca",
+      "planned_at": "2027-01-10T18:00+01:00",
+      "title": "Estrazione/Banca se capture pulita",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-devlog-before-after",
+      "planned_at": "2027-01-11T19:00+01:00",
+      "title": "Devlog prima/dopo vero",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    },
+    {
+      "id": "W2-best-of",
+      "planned_at": "2027-01-12T19:00+01:00",
+      "title": "Best-of tre impatti veri",
+      "status": "idea",
+      "manifest": null,
+      "nicholas_approved": false,
+      "owner": "Kael/Nicholas",
+      "voluntary_contributors": "chiunque voglia, nessuno obbligato"
+    }
+  ]
+}

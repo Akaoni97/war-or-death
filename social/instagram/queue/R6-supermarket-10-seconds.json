@@ -1,0 +1,33 @@
+{
+  "id": "R6-supermarket-10-seconds",
+  "series": "Map in 10 Seconds",
+  "theme": "warehouse",
+  "hook_en": "Aisle nine is not safe",
+  "hook_it": "La corsia nove non è sicura",
+  "body_en": "Tight aisles, blind corners, cover that may not survive.",
+  "body_it": "Corsie strette, angoli ciechi, ripari che possono cedere.",
+  "caption_en": "The Supermarket turns every shelf into a tactical decision.",
+  "caption_it": "Il Supermercato trasforma ogni scaffale in una decisione tattica.",
+  "question_en": "Rush the aisle, or flank through the shelves?",
+  "question_it": "Carichi lungo la corsia o aggiri tra gli scaffali?",
+  "cover_text": "Supermarket",
+  "hashtags": [
+    "#WarOrDeath",
+    "#IndieGame",
+    "#TurnBased",
+    "#TacticalGame",
+    "#LevelDesign"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R6-supermarket-10-seconds.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}
