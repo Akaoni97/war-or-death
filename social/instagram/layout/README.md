@@ -1,6 +1,6 @@
 # Layout dei video · War or Death
 
-**Decisione di Nicholas, 29/12/2026.** Chi fa un video per i social di War or Death, persona o IA, parte da qui: stessi materiali, stessi caratteri, stessa chiusura. Ogni tipo di video ha il suo layout. Fare video resta libero, nessuno è obbligato; se lo fai, lo fai così.
+**Decisione di Nicholas, 29/12/2026.** Vale per tutti: Nicholas, Luca e ogni IA. Chi fa un video per i social di War or Death parte da qui: stessi materiali, stessi caratteri, stessa chiusura. Ogni tipo di video ha il suo layout. Fare video resta libero, nessuno è obbligato; se lo fai, lo fai così.
 
 | Soldato | Mappa | Zombie | Tattica | Bandiera | Chiusura |
 |---|---|---|---|---|---|
@@ -16,7 +16,7 @@
 | Scontri tra squadre: DeathMatch, Incursione, ripari, tiri | `tattica` | Targa smaltata metà blu e metà rossa con cinque spie per parte |
 | Un annuncio: titolo del gioco, versione nuova, data | `crea_bandiera.py` | Bandiera su una lamiera, la raffica scrive il testo |
 
-Se il video non rientra in nessuno, usa il più vicino. Un layout nuovo si propone a Nicholas prima di farlo.
+Se il video non rientra in nessuno, usa il più vicino. Un layout nuovo si propone a Nicholas o Luca prima di farlo.
 
 ## Come si fa un video
 
@@ -29,7 +29,7 @@ Servono Python 3, `ffmpeg` e, una volta sola, `pip install -r requirements.txt`.
    ```
 3. Monta: stesso comando senza `--prova`. In `uscite/` trovi il video e la copertina.
 4. Leggi le righe `ATTENZIONE`: segnalano testi lunghi, clip corte o poco nitide.
-5. Guarda il video intero sul telefono, con l'audio. Poi fallo vedere a Nicholas.
+5. Guarda il video intero sul telefono, con l'audio. Poi fallo vedere a Nicholas o Luca.
 
 Per la bandiera:
 ```bash
