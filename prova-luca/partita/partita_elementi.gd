@@ -212,7 +212,7 @@ func _draw_over() -> void:
 	for s in segnate:
 		var m := Mappa.at(s[0]) + Vector3(0, 0.07, 0); var a := PackedVector2Array(); var c: Color = s[1]
 		for v in [Vector3(-0.45, 0, -0.45), Vector3(0.45, 0, -0.45), Vector3(0.45, 0, 0.45), Vector3(-0.45, 0, 0.45)]:
-			if rig.cam.is_position_behind(m + v): return
+			if not Tratto.davanti(rig.cam, m + v): return
 			a.append(rig.cam.unproject_position(m + v))
 		over.draw_colored_polygon(a, Color(c, 0.22)); a.append(a[0]); over.draw_polyline(a, Color(0, 0, 0, 0.45), 4, true); over.draw_polyline(a, c, 2, true)
 		if s[2] != "": _scritta(s[2], rig.cam.unproject_position(m), c, 17)

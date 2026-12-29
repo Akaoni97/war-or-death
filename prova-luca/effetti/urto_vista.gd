@@ -28,7 +28,7 @@ static func freccia(scena: Node, s: Dictionary) -> void:
 	var over: Control = scena.over; var cam: Camera3D = scena.rig.cam
 	var e: Dictionary = s.esito; var mio: bool = Battle.lato(s.id) == scena.viewer; var c: Color = scena.GIALLO if mio else scena.ROSSO; var va: bool = e.esito in ["libero", "cade"]; var su := Vector3(0, 0.12, 0)
 	var da := Mappa.at(s.da) + su; var a := Mappa.at(e.to) + su if va else da + Vector3(e.to.x - s.da.x, 0, e.to.y - s.da.y) * 0.5
-	if cam.is_position_behind(da) or cam.is_position_behind(a): return
+	if not Tratto.davanti(cam, da) or not Tratto.davanti(cam, a): return
 	var p := cam.unproject_position(da); var q := cam.unproject_position(a); var d := (q - p).normalized()
 	over.draw_line(p, q, Color(0, 0, 0, 0.6), 8, true); over.draw_line(p, q, c, 4, true); over.draw_colored_polygon(PackedVector2Array([q + d * 13, q + d.orthogonal() * 9, q - d.orthogonal() * 9]), c)
 	if e.danno > 0: scena._scritta("-%d" % e.danno, q + Vector2(0, -12), c, 18)

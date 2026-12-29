@@ -773,9 +773,9 @@ func _draw_over() -> void:
 		# Da li chi potrei colpire dopo?
 		if a.ap >= 2 and not a.has_shot:
 			for f in battle.visible_enemies(viewer):
-				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
+				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): Tratto.linea(over, pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
 	var foe := _foe(hover)
-	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
+	if foe != null and not battle.preview_shot(a, foe).is_empty(): Tratto.linea(over, rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
 
 func _place(c: Control, ax: float, ay: float, r: Rect2) -> void:
 	c.anchor_left = ax; c.anchor_right = ax; c.anchor_top = ay; c.anchor_bottom = ay; c.offset_left = r.position.x; c.offset_top = r.position.y; c.offset_right = r.end.x; c.offset_bottom = r.end.y; ui.add_child(c)

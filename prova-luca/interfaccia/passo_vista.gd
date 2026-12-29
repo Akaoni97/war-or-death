@@ -24,7 +24,7 @@ static func segni(g: Node3D) -> void:
 	for c: Vector2i in come:
 		if c == u.cell or c == g.hover or come[c] == Andatura.Passo_.NORMALE: continue
 		var m := Mappa.at(c) + Vector3(0, 0.05, 0)
-		if cam.is_position_behind(m): continue
+		if not Tratto.davanti(cam, m): continue
 		if come[c] == Andatura.Passo_.CAUTO:
 			var giro := PackedVector2Array()
 			for i in 17: giro.append(cam.unproject_position(m + Vector3(cos(i * TAU / 16), 0, sin(i * TAU / 16)) * 0.13))

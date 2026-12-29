@@ -151,9 +151,9 @@ func _draw_over() -> void:
 func _disegna_oltre() -> void:
 	var via := TraiettoriaVista.mondo(oltre.punti, oltre.y); var c := Color(1, 0.72, 0.3, 0.9)
 	for i in range(1, via.size()):
-		if rig.cam.is_position_behind(via[i]) or rig.cam.is_position_behind(via[i - 1]): return
+		if not Tratto.davanti(rig.cam, via[i]) or not Tratto.davanti(rig.cam, via[i - 1]): return
 		var a := rig.cam.unproject_position(via[i - 1]); var b := rig.cam.unproject_position(via[i])
-		over.draw_dashed_line(a, b, Color(0, 0, 0, 0.55), 5, 6); over.draw_dashed_line(a, b, c, 2.5, 6)
+		Tratto.linea(over, a, b, Color(0, 0, 0, 0.55), 5, 6); Tratto.linea(over, a, b, c, 2.5, 6)
 		if i < via.size() - 1: over.draw_circle(b, 5, c, true, -1, true)
 		elif oltre.passi.is_empty() or oltre.passi[-1].tipo in ["passa", "sopra", "vuoto"]:   # si perde: punta di freccia
 			var d := (b - a).normalized(); over.draw_colored_polygon(PackedVector2Array([b + d * 9, b + d.orthogonal() * 5, b - d.orthogonal() * 5]), c)
@@ -168,7 +168,7 @@ func _ombra(c: Dictionary) -> void:
 	for q: Vector2i in c.celle:
 		var m := Mappa.at(q) + Vector3(0, 0.08, 0); var a: Array[Vector2] = []
 		for v in [Vector3(-0.44, 0, -0.44), Vector3(0.44, 0, -0.44), Vector3(0.44, 0, 0.44), Vector3(-0.44, 0, 0.44)]:
-			if rig.cam.is_position_behind(m + v): return
+			if not Tratto.davanti(rig.cam, m + v): return
 			a.append(rig.cam.unproject_position(m + v))
 		over.draw_colored_polygon(PackedVector2Array(a), Color(ARANCIO, 0.18))
 		for i in 4: over.draw_line(a[i], a[(i + 1) % 4], Color(0, 0, 0, 0.5), 4, true); over.draw_line(a[i], a[(i + 1) % 4], ARANCIO, 2, true)

@@ -509,8 +509,8 @@ func _draw_over() -> void:
 	if battle == null or cover.visible or scudi.size() < pieces.size(): return
 	var font := ThemeDB.fallback_font; var tav := map.board as TavolaCarte
 	for c: Vector2i in tav.fumo:
-		var q := PackedVector2Array(); for d in [Vector3(-0.5, 0.05, -0.5), Vector3(0.5, 0.05, -0.5), Vector3(0.5, 0.05, 0.5), Vector3(-0.5, 0.05, 0.5)]: q.append(rig.cam.unproject_position(Mappa.at(c) + d))
-		if effetti.fumo.has(c): over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.10))
+		var q := Tratto.sullo_schermo(rig.cam, [Vector3(-0.5, 0.05, -0.5), Vector3(0.5, 0.05, -0.5), Vector3(0.5, 0.05, 0.5), Vector3(-0.5, 0.05, 0.5)].map(func(d: Vector3) -> Vector3: return Mappa.at(c) + d))
+		if effetti.fumo.has(c) and not q.is_empty(): over.draw_colored_polygon(q, Color(0.75, 0.78, 0.82, 0.10))
 	if apertura.attiva: return
 	for c in (battle as BattagliaCarte).casse:
 		_cartello(c, battle.vuote_note[viewer].has(c))
@@ -538,9 +538,9 @@ func _draw_over() -> void:
 		else: over.draw_polyline(pts, Color(0.75, 0.93, 1), 4, true); over.draw_circle(pts[-1], 7, Color(0.75, 0.93, 1), true, -1, true)
 		if a.ap >= 2 and not a.has_shot:
 			for f in battle.visible_enemies(viewer):
-				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): over.draw_dashed_line(pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
+				if (f.cell - hover).length_squared() <= a.gittata() ** 2 and map.board.has_line_of_sight(hover, f.cell): Tratto.linea(over, pts[-1], rig.cam.unproject_position(Mappa.at(f.cell) + Vector3(0, 0.8, 0)), Color(1, 0.75, 0.25), 2, 8)
 	var foe := _foe(hover)
-	if foe != null and not battle.preview_shot(a, foe).is_empty(): over.draw_dashed_line(rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
+	if foe != null and not battle.preview_shot(a, foe).is_empty(): Tratto.linea(over, rig.cam.unproject_position(Mappa.at(a.cell) + Vector3(0, 1, 0)), rig.cam.unproject_position(Mappa.at(foe.cell) + Vector3(0, 0.8, 0)), Color(1, 0.2, 0.15), 3, 10)
 
 
 ## La scritta sopra una cassa. Quelle di un genere solo hanno il loro simbolo (partita_punti.gd).

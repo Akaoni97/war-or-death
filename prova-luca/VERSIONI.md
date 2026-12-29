@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.189 - 29/12/2026 - Il Colosso non chiude piu il gioco
+- **Corretto il blocco con chiusura del gioco** visto contro il Colosso: capitava con la vista ravvicinata, quando un segnaposto "?" di un nemico già visto finiva appena dietro la telecamera. La memoria della scheda video si riempiva in un istante.
+- Il difetto c'era in **tutte le modalità**, non solo negli zombie: adesso nessuna linea tratteggiata sulla mappa può più farlo.
+- Sullo schermo non cambia niente. **La campagna lasciata a metà si riprende** dalla mappa a cui eri arrivato.
+
 ## v0.188 - 29/12/2026 - Cambiare arma con un clic
 - **Le armi di riserva si vedono sempre**, sopra alla valigetta chiusa: foto, colpi e numeri, in verde o in rosso rispetto a quella che hai in mano. **Un clic e la impugni**, senza aprire niente.
 - Sotto ogni arma c'è scritto quanto costa: **PRENDI, 1 azione** negli zombie, **PRENDI, gratis** nelle altre modalità. Se non si può, dice perché.

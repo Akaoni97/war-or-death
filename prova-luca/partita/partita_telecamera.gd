@@ -172,10 +172,10 @@ func _draw_over() -> void:
 
 func _cono_camera(k: Dictionary, grande: bool) -> void:
 	var a := atan2(k.verso.y, k.verso.x); var da := Mappa.at(k.cella) + Vector3(0, 0.05, 0); var arco := PackedVector2Array(); var r := 2.6 if grande else 1.4
-	if rig.cam.is_position_behind(da): return
+	if not Tratto.davanti(rig.cam, da): return
 	arco.append(rig.cam.unproject_position(da))
 	for i in 13:
 		var g := a + deg_to_rad(Telecamera.GRADI) * (i / 12.0 - 0.5); var p := da + Vector3(cos(g), 0, sin(g)) * r
-		if rig.cam.is_position_behind(p): return
+		if not Tratto.davanti(rig.cam, p): return
 		arco.append(rig.cam.unproject_position(p))
 	over.draw_colored_polygon(arco, Color(CELESTE, 0.2)); arco.append(arco[0]); over.draw_polyline(arco, Color(CELESTE, 0.8), 1.5, true)

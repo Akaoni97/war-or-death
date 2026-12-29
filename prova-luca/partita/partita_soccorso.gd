@@ -104,7 +104,7 @@ func _contorno(u: Unit, c: Color, pieno: float) -> void:
 		var y := Mappa.at(q) + Vector3(0, 0.05, 0); var a: Array[Vector2] = []
 		for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			var p := y + Vector3(k.x, 0, k.y) * 0.5
-			if rig.cam.is_position_behind(p): return
+			if not Tratto.davanti(rig.cam, p): return
 			a.append(rig.cam.unproject_position(p))
 		over.draw_colored_polygon(PackedVector2Array(a), Color(c, pieno))
 		for i in 4: if q + [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][i] not in dentro: over.draw_line(a[i], a[(i + 1) % 4], Color(c, 0.9), 2.5, true)
