@@ -22,7 +22,7 @@ static func pacchetti() -> Array:
 
 static func elenco() -> Array:
 	var out := TUTTE.duplicate(); out.append_array(pacchetti()); var v := Campagna.lasciato()
-	if not v.is_empty(): var r: Dictionary = pacchetti()[0].duplicate(); r.id = "ripresa"; r.nome = "RIPRENDI"; r.misura = "%s, mappa %d di %d" % [Campagna.blocco(v.blocco).nome.to_lower(), v.tappa + (2 if v.has("al_mercato") else 1), Campagna.blocco(v.blocco).tappe.size()]; r.desc = Lingua.t("Riprendete da dove eravate rimasti: %s, con la vostra roba e i vostri soldi.") % Lingua.t("il mercato" if v.has("al_mercato") else Campagna.tappa(v).nome.to_lower()); out.append(r)
+	if not v.is_empty(): var r: Dictionary = pacchetti()[0].duplicate(); r.id = "ripresa"; r.nome = "RIPRENDI"; r.misura = "%s, mappa %d di %d" % [Campagna.blocco(v.blocco).nome.to_lower(), v.tappa + (2 if v.has("al_mercato") else 1), Campagna.blocco(v.blocco).tappe.size()]; r.desc = Lingua.t("Riprendete da dove eravate rimasti: %s, con la vostra roba e i vostri soldi.") % Campagna.punto(v); out.append(r)
 	return out
 
 

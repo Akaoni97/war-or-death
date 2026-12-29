@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 20:48 - I Pacchetti zombie si salvano a ogni ondata (v0.190)
+- **Chi**: Luca, con Claude. Deciso da Luca il 29/12 dopo la chiusura sul Colosso.
+- **Cosa e cambiato**: quando i morti hanno finito e tocca alla squadra, se e cominciata un'ondata nuova o si e aperta l'uscita, la partita si salva da sola. RIPRENDI riparte da li, senza storia. Un salvataggio rovinato, o fatto con una mappa che intanto e cambiata di misura, fa ripartire dall'inizio della mappa. Chi perde ricomincia sempre dalla prima.
+- **Come**: nuovo `carte/fotografia.gd`, che copia da solo tutte le variabili di battaglia, tavola, unita, computer e cronaca, dadi compresi: una variabile nuova nelle regole entra nel salvataggio senza toccare niente. Pesa circa 10 KB e costa circa 30 ms. Il file si scrive accanto e poi si scambia: chiudersi mentre salva non lo rovina.
+- **File/aree**: `carte/fotografia.gd`, `carte/campagna.gd`, `partita/partita_campagna.gd` (anche la targhetta della mappa, piu larga: le scritte si pestavano), `mappe/campi_zombie.gd`, `interfaccia/lingua_en_pacchetti.gd`.
+- **Test**: 200 prove su 200 e `prova_comandi`. Nuove: `prova_fotografia` (tre mappe, 900 mosse giocate in parallelo dalla partita vera e da quella ripresa, identiche) e `prova_ripresa` (scena vera: ondate 1 e 2, uscita aperta, macerie, in due, file rovinato). Guardata una schermata prima e dopo la ripresa col Colosso in campo. Non provato: la versione scaricata dal launcher su un PC vero
+- **Da provare**: uscire a meta di un'ondata e riprendere, da soli e in due.
+- **Note/rischi**: si puo anche uscire apposta e rifare l'ondata (SOSPESI 74). Le altre modalita non salvano.
+
 ### 2026-12-29 18:12 - Il gioco non si chiude piu sul Colosso: memoria video (v0.189)
 - **Chi**: Luca, con Claude.
 - **Cosa e successo**: dopo un'ora e mezza, al lancio del Colosso, gioco bloccato e poi chiuso. Nel log della partita: `Can't create buffer of size: 4194304 (VkResult error -2)`, cioe memoria della scheda video finita.
