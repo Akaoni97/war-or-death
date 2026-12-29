@@ -32,7 +32,7 @@ Settima voce di GIOCA: tre rapine in fila, da soli o in due. Le regole sono quel
 - **Chi cade** perde il sacco e la roba addosso. Soldi in cassa e potenziamenti restano.
 - **Mercato nero**: potenziamenti per operatore, a livelli, per sempre: mira +5% (250, 450, 700), vita +1 (200, 350, 550), passo +1 (500), silenziatore (600), danno +1 (900), azione in più (2000). In vendita anche armi e roba.
 - **In due**: sullo stesso PC il covo è uno. Online ognuno veste i suoi dal proprio, sceglie il colpo chi ospita, i sacchi valgono per tutti e due.
-- **Partite di prova** (giocate dal computer, che gioca peggio di una persona): negozietto 100% riuscite puntando a tutti i sacchi, 86% dalla porta di dietro; supermercato 85%, 97% coi potenziamenti; Banca 50%, 83% coi potenziamenti.
+- **Partite di prova** (giocate dal computer, che gioca peggio di una persona): negozietto 100% riuscite puntando a tutti i sacchi, 92% dalla porta di dietro; supermercato 85%, 97% coi potenziamenti; Banca 50%, 83% coi potenziamenti.
 
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 

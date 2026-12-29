@@ -23,11 +23,11 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-29 @ORA@ - Bottino, la modalita delle rapine (v0.187)
+### 2026-12-29 16:08 - Bottino, la modalita delle rapine (v0.187)
 - **Chi**: Luca, con Claude.
 - **Cosa e cambiato**: settima voce di GIOCA. Si parte da un covo (rastrelliera, giubbotti e kit, bacheca, soldi, mercato nero), si fa la rapina, si esce coi sacchi e i soldi si accumulano. Tre colpi in fila: Negozietto (nuovo, 6 guardie), Supermercato (nuovo), Banca (quella di Nicholas, spostata qui dall'Estrazione senza cambiarla). Potenziamenti per operatore, a livelli, per sempre. Da soli, in due sullo stesso PC e online.
 - **File/aree**: nuovi `carte/{rapine,covo,negozietto,supercolpo}.gd`, `mappe/{porta_rapina,mappa_negozietto,mappa_supercolpo}.gd`, `effetti/ambiente_rapina.gd`, `interfaccia/covo/`, `interfaccia/lingua_en_bottino.gd`, `tests/prova_rapine.gd`, immagini `gioca7_*`, `bottino_*`, `gente_sacchi`. Ritoccati estrazione, banca, comando, menu, schermate, audio, online. Protocollo online 49.
-- **Test**: @TEST@
+- **Test**: 197 prove su 197, più `prova_comandi`. Nuova `prova_rapine`; Banca e Bottino in due provati sullo stesso PC e con due copie collegate, con la mappa della Banca. Viste a schermo le schermate del menu, il covo, Negozietto e Supermercato. NOT VERIFIED: partite intere giocate da persone, e online tra due computer veri.
 - **Da provare**: difficolta delle tre rapine, prezzi del mercato nero, quanto ci si mette ad aprire la Banca.
 - **Note/rischi**: numeri in prova (SOSPESI 68). Il narratore non dice "Bottino": manca la registrazione. `strumenti/scatta_mappe.gd` ora nasconde la finestra della lingua e tutte le scritte.
 
