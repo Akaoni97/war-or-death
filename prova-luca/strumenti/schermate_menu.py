@@ -204,6 +204,22 @@ def estrazione():
     lega(P, (X(900), -.80, Z(404)), (0, 13, 0), 1.0); [anello(.13, .035, M["ferro"], (X(868 - q * 5), -.80, Z(268 - q * 19)), (90 * (q % 2), 0, 90)) for q in range(5)]
     strato("latoB"); punto(840, 380, 2.0, (1, .6, .2), 12, .4); strato("base")
     titolo("ESTRAZIONE", 106, 62); strisce(742, 646, 1076, 26, .20); tasto("t0", 742, 700, 1076, 104, "squadra", (.14, 1, .50)); targhe(832); indietro(782, 924, 250, 60, AMB); strisce(1060, 948, 758, 18, .18)
+def bottino():
+    """Il Bottino (Luca, 29/12/2026): il sacco appeso alla catena, le mazzette sul davanzale, l'insegna col dollaro."""
+    VI, VE = (.58, .16, 1), (.30, 1, .16); tavolozza((.056, .044, .058), (.36, .31, .35)); M["tasto"] = mat((.066, .054, .068), .35, .5, 1.0, .008, 26, bordo=(.38, .33, .37)); telaio(); luci(VI, (1, .55, .12))
+    x, y, w, h = 802, 204, 956, 392; foro(x, y, w, h, .02); cornice(x, y, w, h, 24, .34, M["telaio"], .40)
+    for q in range(9): [bullone(x - 12 + q * (w + 24) / 8, b, 5.5, M["ferro"], .40) for b in (y - 12, y + h + 12)]
+    for a in (1572, 1684): [anello(.05, .016, M["ferro"], (X(a), -.56, Z(212 + q * 9)), (90 * (q % 2), 0, 90)) for q in range(4)]
+    smusso(1546, 246, 164, 132, 10, .14, M["buio"], .60, .02); strato("latoA"); neon("$", 1628, 312, 84, VE, 1.12, .66, 120, .020); punto(1628, 312, 1.5, VE, 12, .5); strato("base")
+    # il sacco: tela, corda, dollaro stampato
+    te = mat((.30, .22, .12), 0, .95, .5, .02, 60, bordo=(.42, .33, .20)); co = mat((.42, .33, .18), 0, .9); prof = [(.0001, -1.02), (.44, -1.00), (.68, -.84), (.76, -.52), (.70, -.14), (.50, .22), (.26, .46), (.17, .56), (.24, .70), (.36, .84), (.30, .86), (.0001, .74)]
+    P = [tornio(prof, te, n=96)] + [anello(.20, .035, co, (0, 0, .53 + d), (d * 60, 0, 0)) for d in (0, .06)] + [scritta("$", 960, 540, 62, M["buio"], 0, .012)]
+    P[-1].location = (0, -.752, -.80); lega(P, (X(906), -.98, Z(432)), (0, 7, 0), 1.18); [anello(.13, .035, M["ferro"], (X(893 - q * 2), -.92, Z(344 - q * 19)), (90 * (q % 2), 0, 90)) for q in range(8)]
+    # mazzette in fila sulla cornice di sotto
+    ca = mat((.10, .27, .09), 0, .85, .4, .01, 90, bordo=(.42, .55, .36)); fa = mat((.62, .55, .38), 0, .8)
+    for q, (a, b, r_) in enumerate(((1010, 588, 4), (1096, 588, -3), (1184, 588, 2), (1052, 562, -5), (1140, 562, 5), (1098, 536, -2))): lega([box((.80, .36, .235), ca, w=.02), box((.20, .372, .247), fa, w=.004)], (X(a), -.72, Z(b)), (0, r_ * .5, r_), 1.0)
+    strato("latoB"); punto(850, 360, 2.2, (1, .6, .2), 14, .4); punto(1096, 500, 1.9, (1, .7, .3), 8, .4); strato("base")
+    titolo("BOTTINO", 106, 66); strisce(742, 646, 1076, 26, .20); tasto("t0", 742, 700, 1076, 104, "squadra", VI); targhe(832); indietro(782, 924, 250, 60, AMB); strisce(1060, 948, 758, 18, .18)
 def _gioca(voci):
     olio(); telaio(); luci(AMB, AMB); titolo("GIOCA", 118, 82)
     for k, (x, y, W, H, col) in enumerate(voci):
@@ -215,6 +231,9 @@ def _gioca(voci):
 CIA, RSS, TEA = (.05, .52, 1), (1, .25, .03), (.10, 1, .55)
 def gioca4(): _gioca([(742, 210, 516, 308, AMB), (1302, 210, 516, 308, VER), (742, 556, 516, 308, CIA), (1302, 556, 516, 308, RSS)])
 def gioca5(): _gioca([(742, 210, 516, 308, AMB), (1302, 210, 516, 308, VER), (742, 556, 336, 308, CIA), (1112, 556, 336, 308, RSS), (1482, 556, 336, 308, TEA)])
+
+ORO, VIO = (1, .80, .08), (.58, .16, 1)
+def gioca7(): _gioca([(742, 210, 336, 308, AMB), (1112, 210, 336, 308, VER), (1482, 210, 336, 308, ORO), (742, 556, 244, 308, CIA), (1019, 556, 244, 308, RSS), (1297, 556, 244, 308, TEA), (1574, 556, 244, 308, VIO)])
 
 # --- come si gioca, opzioni, crediti
 def _icone(q, x, y, r, m, fr):
@@ -309,7 +328,9 @@ RITAGLI = {"cursore": (970, 258, 60, 84), "leva_su": (976, 444, 48, 80), "leva_g
 
 # --- resa
 CANALI = [["t0", "t1", "t2"], ["indietro", "latoA", "latoB"]]
-def quali(n): return [["t0", "t1", "t2"], ["indietro", "t3", "t4"]] if n.startswith("gioca") or n == "aiuto" else CANALI
+def quali(n):   # "a+b": due lampade lontane nello stesso canale, le separa schermata.gdshader dalla posizione
+    if n == "gioca7": return [["t0+indietro+t6", "t1", "t2"], ["t3", "t4", "t5"]]
+    return [["t0", "t1", "t2"], ["indietro", "t3", "t4"]] if n.startswith("gioca") or n == "aiuto" else CANALI
 def _accendi(k):
     for s, o in LAMPADE: o.hide_render = s != k
     for s, m, f, col in ACCESI:
@@ -325,7 +346,7 @@ def gira():
     s.view_settings.view_transform = "Khronos PBR Neutral"; s.view_settings.look = "None"; s.cycles.max_bounces = 5; s.cycles.sample_clamp_indirect = 4; s.cycles.use_adaptive_sampling = True; r.use_persistent_data = True
     w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.10, .13, .19, 1)
     ca = bpy.data.cameras.new("c"); ca.sensor_fit = "HORIZONTAL"; ca.sensor_width = 36; ca.lens = 36 * 34 / 19.2; o = bpy.data.objects.new("c", ca); bpy.context.collection.objects.link(o); o.location = (0, -34, 0); o.rotation_euler = (math.pi / 2, 0, 0); s.camera = o
-    globals()[NOME](); tutti = [k for g in quali(NOME) for k in g if any(s_ == k for s_, *_ in LAMPADE)]
+    globals()[NOME](); tutti = [k for g in quali(NOME) for c_ in g for k in c_.split("+") if any(s_ == k for s_, *_ in LAMPADE)]
     if not SOLO or "base" in SOLO: _accendi("base"); _spara("base")
     if NOME in ("pezzi", "albero"): return
     s.view_settings.view_transform = "Raw"; s.view_settings.exposure = -2; r.image_settings.color_depth = "16"; s.cycles.samples = max(16, CAMPIONI // 2)
@@ -352,8 +373,11 @@ def monta():
     for i, g in enumerate(quali(NOME)):
         can = []
         for n in g:
-            f = os.path.join(D, "%s_%s.png" % (NOME, n))
-            if not os.path.exists(f): can.append(np.zeros((QUADRO[3], QUADRO[2]))); continue
-            im = cv2.imread(f, cv2.IMREAD_UNCHANGED).astype(float) / 65535; q = cv2.resize(im[y:y + h, x:x + w, :3].max(-1), (QUADRO[2], QUADRO[3]), interpolation=cv2.INTER_AREA); can.append(np.sqrt(np.clip(q, 0, 1)))
+            somma = np.zeros((QUADRO[3], QUADRO[2]))
+            for uno in n.split("+"):
+                f = os.path.join(D, "%s_%s.png" % (NOME, uno))
+                if not os.path.exists(f): continue
+                im = cv2.imread(f, cv2.IMREAD_UNCHANGED).astype(float) / 65535; somma = np.maximum(somma, cv2.resize(im[y:y + h, x:x + w, :3].max(-1), (QUADRO[2], QUADRO[3]), interpolation=cv2.INTER_AREA))
+            can.append(np.sqrt(np.clip(somma, 0, 1)))
         z = np.dstack(can) * 255; z[z < 2.5] = 0; Image.fromarray(np.clip(z + .5, 0, 255).astype("u1")).save(os.path.join(FUORI, "%s_luci%d.webp" % (NOME, i + 1)), lossless=True, method=6)
 if __name__ == "__main__": monta() if len(ARG) > 2 and ARG[2] == "monta" else gira()

@@ -5,7 +5,7 @@ extends Node
 ## Voce creata per il gioco: strumenti/narratore.py, fonti in docs/CREDITI-AUDIO.md. Frasi: audio/narratore/<lingua>_<nome>.ogg
 
 const DIR := "res://audio/narratore/"
-const MODI := {"Sopravvivenza zombie": "zombie", "Difendi o Muori": "difendi", "Incursione": "incursione", "Estrazione": "estrazione"}   # tutto il resto e DeathMatch
+const MODI := {"Sopravvivenza zombie": "zombie", "Difendi o Muori": "difendi", "Incursione": "incursione", "Estrazione": "estrazione", "Bottino": ""}   # tutto il resto e DeathMatch. Il Bottino non ha ancora la sua frase registrata: zitto
 const ORDE := 9               # dalla prima alla nona; la decima e "ultima"
 const FRASI := ["deathmatch", "zombie", "difendi", "incursione", "estrazione", "respinta", "ultima", "ultimo", "vittoria", "sconfitta", "pareggio",
 	"orda_1", "orda_2", "orda_3", "orda_4", "orda_5", "orda_6", "orda_7", "orda_8", "orda_9"]

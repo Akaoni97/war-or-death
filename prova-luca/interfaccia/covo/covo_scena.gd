@@ -31,7 +31,7 @@ func _tutta(l: OmniLight3D) -> OmniLight3D: l.light_cull_mask = 0xFFFFF; return 
 
 
 func _aria() -> void:
-	var w := WorldEnvironment.new(); var e := Environment.new(); w.environment = e; e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.006, 0.006, 0.008); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.60, 0.66); e.ambient_light_energy = 0.34; e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; add_child(w)
+	var w := WorldEnvironment.new(); var e := Environment.new(); w.environment = e; e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.006, 0.006, 0.008); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.62, 0.60, 0.66); e.ambient_light_energy = 0.46; e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; add_child(w)
 	var l := DirectionalLight3D.new(); l.rotation_degrees = Vector3(-52, -24, 0); l.light_color = Color(0.86, 0.86, 0.96); l.light_energy = 0.42; l.shadow_enabled = _ombre; l.set_meta("ombra", true); l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; l.directional_shadow_max_distance = 30; l.shadow_blur = 1.6; add_child(l)
 	const CALDA := Color(1.0, 0.70, 0.40)
 	for q: Array in [[Vector3(0.10, 2.35, 0.75), CALDA, 3.6, 5.6], [Vector3(-4.35, 2.30, 0.05), Color(0.90, 0.95, 1.0), 2.2, 3.7], [Vector3(4.45, 2.30, -0.15), Color(1.0, 0.78, 0.48), 2.6, 3.8]]:
@@ -100,6 +100,7 @@ func _riempi(a: Armadio) -> void:
 
 
 ## Le mazzette sul pallet, una ogni pochi dollari, e un sacco accanto ogni mille.
+func _bianco() -> Color: return Color(0.40, 0.355, 0.27)
 func _soldi(quanti: int) -> void:
 	if _pila == null:
 		_pila = MultiMeshInstance3D.new(); var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_colors = true; m.mesh = _mazzetta(); m.instance_count = MAZZETTE; _pila.multimesh = m; add_child(_pila); var r := RandomNumberGenerator.new(); r.seed = 4; const G := Vector2i(7, 6)

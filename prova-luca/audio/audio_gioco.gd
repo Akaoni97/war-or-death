@@ -135,7 +135,7 @@ func suona_ritardato(nome: String, secondi: float, pos := Vector3.INF, rif := Ve
 func imposta_mappa(nome_mappa: String) -> void:
 	var n := nome_mappa.to_lower()
 	armi.prepara(nome_mappa)
-	mappa = "casa" if n == "casa" else "strada" if n == "strada" else "presidio" if "presidio" in n else "banca" if "banca" in n else "favela" if "favela" in n else "avamposto" if "avamposto" in n else "trincee" if "trincee" in n else "ospedale" if "ospedale" in n else "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
+	mappa = "casa" if n == "casa" else "strada" if n == "strada" else "negozietto" if "negozietto" in n else "presidio" if "presidio" in n else "banca" if "banca" in n else "favela" if "favela" in n else "avamposto" if "avamposto" in n else "trincee" if "trincee" in n else "ospedale" if "ospedale" in n else "tavola" if "cittadina" in n or "tavola" in n else ("citta" if "citta" in n else "magazzino")
 	if _ambiente_attivo:
 		ambiente_ferma()
 		ambiente_avvia()
@@ -162,6 +162,7 @@ func passo(pos: Vector3, rif: Vector3, superficie := "") -> void:
 			"avamposto": sup = MappaAvamposto.superficie(pos)
 			"presidio": sup = MappaPresidio.superficie(pos)
 			"banca": sup = MappaBanca.superficie(pos)
+			"negozietto": sup = MappaCampagna.passi(MappaNegozietto.PIANTA, pos)
 			"casa": sup = MappaCampagna.passi(MappaCasa.PIANTA, pos)
 			"strada": sup = MappaCampagna.passi(MappaStrada.PIANTA, pos)
 			"tavola": sup = "asfalto" if h < 5 else ("terra" if h < 7 else ("erba" if h < 9 else "ghiaia"))
@@ -227,7 +228,7 @@ func ambiente_avvia() -> void:
 	_ambiente_db = -12.0 if mappa == "magazzino" else -9.0
 	_loop_su(_ambiente, "ambiente_magazzino" if mappa == "magazzino" else "amb_vento_monte" if mappa == "trincee" else "amb_ospedale" if mappa == "ospedale" else "amb_avamposto" if mappa in ["avamposto", "presidio", "casa"] else "ambiente_citta_notte", _ambiente_db)
 	_pioggia_db = -13.0 if mappa == "magazzino" else -15.0 if mappa in ["ospedale", "presidio"] else -11.0   # all'ospedale piove solo nel cortile
-	if mappa not in ["favela", "trincee", "avamposto", "banca", "casa", "strada"]: _loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
+	if mappa not in ["favela", "trincee", "avamposto", "banca", "casa", "strada", "negozietto"]: _loop_su(_pioggia, "amb_pioggia_tetto" if mappa == "magazzino" else "amb_pioggia_asfalto", _pioggia_db)
 	if mappa in ["magazzino", "ospedale"]:
 		_loop_su(_neon, "amb_neon", -16.0)
 	_prossimo_evento = randf_range(16.0, 34.0)
@@ -263,6 +264,7 @@ func evento_ambientale() -> String:
 		tabella = tabella.filter(func(v: Array) -> bool: return v[0] not in ["amb_tuono_lontano", "amb_corvo"])
 		tabella.append_array([["amb_gocce", 14, -8.0], ["amb_interfono", 12, -9.0], ["amb_carrello", 12, -9.0]])
 	if mappa == "presidio": tabella = [["amb_sirena_lontana", 14, -9.0], ["amb_lamiera", 16, -8.0], ["amb_raffica_vento", 16, -8.0], ["amb_corvo", 8, -10.0], ["amb_scricchiolio", 14, -9.0], ["amb_civetta", 8, -10.0]]   # periferia vuota: vento nelle lamiere, una sirena lontana
+	if mappa == "negozietto": tabella = [["amb_sirena_lontana", 16, -10.0], ["amb_raffica_vento", 14, -9.0], ["amb_corvo", 8, -10.0], ["amb_lamiera", 10, -11.0], ["amb_interfono", 6, -12.0], ["amb_scricchiolio", 8, -10.0]]   # un angolo di periferia, di notte
 	if mappa == "banca": tabella = [["amb_sirena_lontana", 14, -10.0], ["amb_lamiera", 12, -10.0], ["amb_raffica_vento", 16, -9.0], ["amb_scricchiolio", 16, -8.0], ["amb_gocce", 14, -9.0], ["amb_spari_lontani", 8, -10.0]]   # palazzo vuoto, il vento entra dal tetto
 	if mappa == "casa": tabella = [["amb_civetta", 18, -8.0], ["amb_scricchiolio", 18, -8.0], ["amb_raffica_vento", 14, -9.0], ["amb_corvo", 8, -10.0], ["amb_spari_lontani", 6, -11.0]]   # periferia di notte, la casa che scricchiola
 	if mappa == "strada": tabella = [["amb_sirena_lontana", 18, -9.0], ["amb_lamiera", 14, -9.0], ["amb_raffica_vento", 16, -8.0], ["amb_corvo", 8, -10.0], ["amb_interfono", 6, -12.0], ["amb_spari_lontani", 10, -9.0]]   # la città ferma, lontano qualcuno chiama ancora

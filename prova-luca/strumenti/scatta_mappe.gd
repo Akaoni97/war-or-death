@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --path . --resolution 1600x900 -s strumenti/scatta_mappe.gd -- CARTELLA [favela uffici ...]      senza nomi: tutte
 const MAPPE := {   # file della mappa, distanza della camera, quanto spostarla per averla in mezzo
 	magazzino = ["mappa", 35.0, Vector2(-0.8, 1.5)], supermercato = ["mappa_supermercato", 35.0, Vector2(-0.8, 1.5)], uffici = ["mappa_uffici", 34.0, Vector2(-0.7, 1.3)],
-	favela = ["mappa_favela", 33.0, Vector2(-0.8, 1.5)], trincee = ["mappa_trincee", 34.0, Vector2(-0.6, 1.2)], ospedale = ["mappa_ospedale", 36.0, Vector2(-1.1, 2.0)]}
+	favela = ["mappa_favela", 33.0, Vector2(-0.8, 1.5)], trincee = ["mappa_trincee", 34.0, Vector2(-0.6, 1.2)], ospedale = ["mappa_ospedale", 36.0, Vector2(-1.1, 2.0)],
+	negozietto = ["mappa_negozietto", 27.0, Vector2(-0.6, 1.2)], supercolpo = ["mappa_supercolpo", 33.0, Vector2(-0.8, 1.5)]}   # le ultime due sono i colpi del Bottino
 
 
 func _init() -> void: _run()

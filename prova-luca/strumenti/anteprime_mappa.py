@@ -24,8 +24,9 @@ MAPPE = [
     ("citta", (0.135, 0.08, 0.885, 0.84), 1.80),
     ("tavola", (0.06, 0.03, 0.97, 0.80), 1.12),
 ]
-# le mappe della Sopravvivenza zombie (CampiZombie): solo con --solo
-NOTTI = [("notte_supermercato", (0.13, 0.13, 0.87, 0.87), 1.10), ("notte_presidio", (0.10, 0.0, 0.90, 0.80), 1.15), ("notte_campagna", (0.08, 0.07, 0.92, 0.90), 1.0)]
+# le mappe della Sopravvivenza zombie (CampiZombie) e i colpi del Bottino (Rapine): solo con --solo
+NOTTI = [("notte_supermercato", (0.13, 0.13, 0.87, 0.87), 1.10), ("notte_presidio", (0.10, 0.0, 0.90, 0.80), 1.15), ("notte_campagna", (0.08, 0.07, 0.92, 0.90), 1.0),
+         ("negozietto", (0.13, 0.10, 0.87, 0.84), 1.25), ("supercolpo", (0.13, 0.10, 0.87, 0.84), 1.25)]
 
 
 DEST = Path(__file__).resolve().parent.parent / "interfaccia" / "anteprime"

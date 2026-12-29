@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/prova_banca_scena.gd
-## La Banca a schermo: dalla lavagna del Comando alla sua scena, combinazione, porta del caveau, sacchi in spalla e a terra, allarme, rinforzi, riepilogo, e i sacchi in magazzino. Regole: prova_banca.gd.
+## La Banca a schermo: dalla bacheca del Covo alla sua scena, combinazione, porta del caveau, sacchi in spalla e a terra, allarme, rinforzi, riepilogo, e i soldi in cassa. Regole: prova_banca.gd.
 var bad := 0
 var g: Node
 func ok(n: String, v: bool) -> void: bad += int(not v); print("OK      " if v else "ERRORE  ", n)
@@ -18,9 +18,10 @@ func guarda(c: Vector2i) -> String: g.hover = c; g._refresh(); return g.info.tex
 func _run() -> void:
 	Impostazioni.percorso = "user://prova_banca_imp.cfg"; Mappa.file = "user://prova_banca_mappa.cfg"; Armadio.cartella = "user://prova_banca_scena/"; DirAccess.make_dir_recursive_absolute(Armadio.cartella); Engine.time_scale = 4.0; await process_frame
 	for f in DirAccess.get_files_at(Armadio.cartella): DirAccess.remove_absolute(Armadio.cartella + f)
-	# dal Comando
-	var p := PreparazioneEstrazione.new(); root.add_child(p); await process_frame; p.apri(Armadio.apri()); p._storia(3)
-	ok("sulla lavagna c'e il colpo in banca", p.fogli.size() == 4 and p.scena.fogli.size() == 4 and p.storia.id == "banca"); p._via(); p.queue_free()
+	# dal Covo
+	var casa := Covo.entra(); casa.colpi = {negozietto = 1, supercolpo = 1}; casa.salva()
+	var p := PreparazioneBottino.new(); root.add_child(p); await process_frame; p.apri(Covo.entra()); ok("si propone l'ultimo aperto", p.storia.id == "banca"); p._storia(2)
+	ok("in bacheca c'e il colpo in banca", p.fogli.size() == 3 and p.scena.fogli.size() == 3 and p.storia.id == "banca"); p._via(); p.queue_free()
 	var musica := root.get_node("Musica"); musica.pending = 1; g = load("res://partita/partita_banca.tscn").instantiate(); root.add_child(g); await fermo()
 	var b := g.battle as BattagliaBanca; ok("la scena della Banca, con le sue regole e la sua canzone", b != null and g.map is MappaBanca and musica.mappa_corrente == "banca" and g.pieces.size() == b.units.size())
 	ok("niente fumi e luci del Magazzino", root.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Ambiente and n.is_processing()).is_empty())
@@ -56,8 +57,8 @@ func _run() -> void:
 	# si torna a casa
 	for i in [2, 3, 4]: b.units[i].hp = 0; b._cade(b.units[i]); g.pieces[i].hp = 0
 	b.units[1].hp = 6; b.units[1].sacco = true; metti(1, Estrazione.USCITE[0].celle[0]); ok("ESCI si accende", not g.esci.disabled); await g._esce(); for i in 20: await process_frame
-	var a := Armadio.apri(); ok("finita: un sacco al Comando", b.is_over and g.cover.visible and a.soldi == 1 and a.ultimi_soldi in [0, 1])
-	p = PreparazioneEstrazione.new(); root.add_child(p); await process_frame; p.apri(a); await process_frame; ok("e si vede in magazzino", p.scena._cose.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and n.mesh == SaccoSoldi.modello()).size() == 1); p.queue_free()
+	var a := Covo.entra(); ok("finita: un sacco al Covo", b.is_over and g.cover.visible and a.dollari == Covo.INIZIO + 600 and a.colpi.get("banca") == 1)
+	p = PreparazioneBottino.new(); root.add_child(p); await process_frame; p.apri(a); await process_frame; ok("e la cassa lo dice", p.scena._pila.multimesh.visible_instance_count > 0); p.queue_free()
 	# si rifa, da capo
 	load("res://partita/partita_estrazione.gd").prossima = {storia = "banca"}; g.start(true); await fermo()
 	ok("di nuovo da capo: porta chiusa, sacchi al loro posto, niente allarme", (g.battle as BattagliaBanca).caveau_chiuso() and absf(g.map.porta.rotation.y - gira) < 0.01 and g.map.sacchi.values().all(func(n: Node3D) -> bool: return n.visible) and not g.ambiente._suona and g._a_terra.is_empty())

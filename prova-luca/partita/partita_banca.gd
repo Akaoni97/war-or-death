@@ -18,7 +18,7 @@ func _cosa_serve() -> String: return "Si sblocca quando suona l'allarme, al prim
 func _dice_apre(fatto: bool) -> String: return _pa().apre_fatto if fatto else _pa().apre
 
 
-func _init() -> void: super(); MIEI_E = MIEI_E + ["caveau", "breccia", "sacco", "sacco_giu", "sirena", "rinforzi"]
+func _init() -> void: super(); modo = "Bottino"; MIEI_E = MIEI_E + ["caveau", "breccia", "sacco", "sacco_giu", "sirena", "rinforzi"]
 
 
 func _atmosfera() -> void: ambiente = AmbienteBanca.new() if map is MappaBanca else AmbienteRapina.new(); add_child(ambiente); ambiente.prepara(map); super()      # prima i danni della mappa, poi il sangue che li usa

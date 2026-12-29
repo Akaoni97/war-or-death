@@ -23,6 +23,7 @@ func _run() -> void:
 		"rosso": [Color(1.0, 0.22, 0.12), [[R.HEAVY, 1.12, -0.75, -20], [R.SNIPER, -0.98, -0.80, -40], [R.MEDIC, 0.62, -0.18, -16], [R.ENGINEER, -0.50, -0.22, -34], [R.ASSAULT, 0.0, 0.42, -26]]],
 		"coppia": [Color(0.45, 0.85, 1.0), [[R.ASSAULT, -0.30, 0.0, -48], [R.HEAVY, 0.34, -0.06, 62]]],
 		"difesa": [Color(1.0, 0.78, 0.25), [[R.HEAVY, 0.02, -0.50, 18], [R.ENGINEER, -0.60, -0.35, 26]], [["sacchi", -0.62, 0.22, 7, 0], ["sacchi", 0.32, 0.26, -4, 0], ["torretta_base", 0.72, -0.30, 0, 0], ["torretta_testa", 0.72, -0.30, 14, 0.60]]],
+		"sacchi": [Color(0.72, 0.42, 1.0), [[R.HEAVY, 0.36, 0.0, 66], [R.SCOUT, -0.36, -0.14, 70]]],
 		"fila": [Color(1.0, 0.55, 0.15), [[R.HEAVY, 1.05, 0.0, 78], [R.ASSAULT, 0.38, 0.12, 72], [R.ENGINEER, -0.30, -0.04, 74], [R.MEDIC, -0.98, 0.10, 66]]],
 		"orda": [Color(0.55, 1.0, 0.35), [["z", T.MACELLAIO, 0, 0.62, -2.6, -4], ["z", T.VAGANTE, 4, -2.05, -1.1, 18], ["z", T.URLATORE, 0, 1.75, -1.35, -14], ["z", T.VAGANTE, 2, -1.10, -1.1, 8], ["z", T.VAGANTE, 5, 0.95, -0.95, -10], ["z", T.CIECO, 0, -1.55, -0.15, 24], ["z", T.SPOROSO, 0, 1.55, -0.25, -22], ["z", T.VAGANTE, 1, 0.80, 0.05, -10], ["z", T.CORRIDORE, 1, -0.85, 0.10, 16], ["a", T.OSPITE, 0, -0.10, 0.10, 6]]],
 		"teste": [Color(0.55, 1.0, 0.35), [["z", T.VAGANTE, 3, -2.62, 0.0, 16], ["z", T.CIECO, 0, -1.95, 0.05, 10], ["z", T.VAGANTE, 0, -1.30, 0.0, 14], ["z", T.VEDOVA, 0, -0.68, 0.05, 4], ["z", T.MACELLAIO, 0, 0.10, -0.55, 0], ["z", T.CORRIDORE, 1, 0.78, 0.05, -6], ["z", T.VAGANTE, 4, 1.38, 0.0, -12], ["z", T.SPOROSO, 0, 2.02, 0.05, -10], ["z", T.URLATORE, 0, 2.62, 0.0, -18],
@@ -45,6 +46,7 @@ func _run() -> void:
 			else:
 				p = Pedina.new(); v.add_child(p); await process_frame; p.setup(Unit.new(5 if nome == "rosso" else 0, 1 if nome == "rosso" else 0, x[0], Vector2i.ZERO), rosso if nome == "rosso" else blu, Mappa.RED if nome == "rosso" else Mappa.BLUE)
 			var n: int = x.size(); p.visible = true; p.position = Vector3(x[n - 3], 0, x[n - 2]); p._yaw = deg_to_rad(x[n - 1]); p._yaw_meta = p._yaw; p._orienta(); if p.get("ring") != null: p.ring.visible = false
+			if nome == "sacchi": SaccoAddosso.metti(p, true)
 			pp.append(p)
 		cam.fov = 20.0; cam.position = Vector3(0, 0.62, 7.2) if not zo else Vector3(0, 1.05, 9.8); cam.look_at(Vector3(0, 0.62 if not zo else 0.78, 0))
 		if due: cam.position = Vector3(0, 0.75, 5.4); cam.look_at(Vector3(0, 0.62, 0))

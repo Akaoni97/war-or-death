@@ -17,7 +17,7 @@ var _velo: CanvasLayer
 var _orologio := 0.0
 
 
-static func _static_init() -> void: LinguaEN.EN.merge(LinguaENPacchetti.EN)
+static func _static_init() -> void: LinguaEN.EN.merge(LinguaENPacchetti.EN); LinguaEN.EN.merge(LinguaENBottino.EN)
 
 
 func _ready() -> void:

@@ -139,14 +139,15 @@ func _branda_vuota(dove: Vector3) -> Node3D:
 func _lavagna() -> void:
 	var tutte := _missioni()
 	for i in tutte.size():
-		var p := _dove_foglio(i); var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.48, 0.66, 0.008); n.mesh = b; n.position = p; n.rotation_degrees.z = [-2.0, 1.5, -1.0, 2.0][i]; n.scale = Vector3.ONE * 0.80; n.material_override = _carta(); n.layers = ComandoMuri.strato(Z.UFFICIO); add_child(n)
+		var p := _dove_foglio(i); var n := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.48, 0.66, 0.008); n.mesh = b; n.position = p; n.rotation_degrees.z = [-2.0, 1.5, -1.0, 2.0][i]; n.scale = Vector3.ONE * 0.80; n.material_override = _carta(_bianco()); n.layers = ComandoMuri.strato(Z.UFFICIO); add_child(n)
 		var f := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.42, 0.27); f.mesh = q; f.position = Vector3(0, 0.15, 0.006); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://interfaccia/anteprime/%s.jpg" % Estrazione.dove(tutte[i].id)); m.uv1_scale = Vector3(0.42, 0.42, 1); m.uv1_offset = Vector3([0.46, 0.34, 0.12, 0.40][i], [0.36, 0.24, 0.30, 0.30][i], 0); m.roughness = 0.9; f.material_override = m; f.layers = n.layers; n.add_child(f)
 		var l := _scritta(_scritto(i), p + Vector3(0, -0.08, 0.008), 0.00058, Color(0.10, 0.09, 0.08)); l.width = 600; l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		for k in 3: var r := MeshInstance3D.new(); var g := BoxMesh.new(); g.size = Vector3(0.36 - 0.10 * int(k == 2), 0.010, 0.002); r.mesh = g; r.position = Vector3(-0.05 * int(k == 2), -0.18 - k * 0.042, 0.005); r.material_override = Pedina.glow(Color(0.16, 0.14, 0.12), 0.6); n.add_child(r)
 		var s := MeshInstance3D.new(); var u := SphereMesh.new(); u.radius = 0.024; u.height = 0.048; s.mesh = u; s.position = p + Vector3(0, 0.25, 0.02); add_child(s); _segni.append(s); fogli.append(AABB(p - Vector3(0.20, 0.28, 0), Vector3(0.40, 0.58, 0.02)))
 
 
-static func _carta() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(0.62, 0.57, 0.45); m.roughness = 0.95; m.metallic_specular = 0.1; return m
+func _bianco() -> Color: return Color(0.62, 0.57, 0.45)      # la carta dei fogli: nel Covo la luce e piu vicina
+static func _carta(c := Color(0.62, 0.57, 0.45)) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = 0.95; m.metallic_specular = 0.1; return m
 
 
 # --- chi ci vive
