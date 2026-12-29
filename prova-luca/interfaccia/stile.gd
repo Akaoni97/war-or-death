@@ -108,8 +108,9 @@ static func _incolla(su: CanvasItem, chiave: String, mis: Vector2, disegna: Call
 		RenderingServer.frame_post_draw.connect(segna, CONNECT_ONE_SHOT)
 		# In headless frame_post_draw non arriva: due fotogrammi dopo la cache
 		# e comunque pronta, e le prove non restano col disegno diretto.
-		su.get_tree().process_frame.connect(func() -> void:
-			su.get_tree().process_frame.connect(segna, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
+		var albero := su.get_tree()
+		albero.process_frame.connect(func() -> void:
+			albero.process_frame.connect(segna, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
 	return false
 
 
