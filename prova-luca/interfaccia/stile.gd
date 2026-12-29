@@ -98,7 +98,19 @@ static func _incolla(su: CanvasItem, chiave: String, mis: Vector2, disegna: Call
 			if not v.is_empty() and is_instance_valid(v.vista): v.vista.queue_free()
 			_placche.erase(vecchia)
 		su.add_child.call_deferred(vista)
-		RenderingServer.frame_post_draw.connect(func() -> void: voce.pronta = true, CONNECT_ONE_SHOT)
+		# Appena la placca in cache e pronta, il proprietario si ridisegna da
+		# solo: senza, restava il disegno diretto da migliaia di tratti a ogni
+		# fotogramma e SCEGLI LA SQUADRA si inchiodava all'apertura (28/12).
+		var segna := func() -> void:
+			if voce.pronta: return
+			voce.pronta = true
+			if is_instance_valid(su): su.queue_redraw()
+		RenderingServer.frame_post_draw.connect(segna, CONNECT_ONE_SHOT)
+		# In headless frame_post_draw non arriva: due fotogrammi dopo la cache
+		# e comunque pronta, e le prove non restano col disegno diretto.
+		var albero := su.get_tree()
+		albero.process_frame.connect(func() -> void:
+			albero.process_frame.connect(segna, CONNECT_ONE_SHOT), CONNECT_ONE_SHOT)
 	return false
 
 

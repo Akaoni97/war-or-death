@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 00:30 - La squadra nel Magazzino non si inchioda piu (v0.186)
+- **Chi**: segnalato da Nicholas (foto Difendi o Muori, pagina bloccata appena aperta), Kael per Nicholas.
+- **Cosa e cambiato**: due cause misurate. Le placche operatore in cache (`Stile._incolla`) diventavano pronte senza ridisegnare il proprietario: restava il disegno diretto da circa 3.284 tratti a fotogramma per roster e dossier finche non passava il mouse. Il diorama rendeva il Magazzino intero in un SubViewport con MSAA 2x a ogni fotogramma, sopra il 3D del menu o della partita dietro la pagina opaca. Ora la placca pronta ridisegna subito il proprietario (tratti circa 330-690), il diorama non usa MSAA, ombre a 1024, si ridisegna a circa 24 fps allargando il ritmo se il PC fatica, e il 3D dietro si spegne finche la pagina e aperta. Pagina B diorama+dossier invariata, radio non toccata.
+- **File/aree**: `interfaccia/{stile,selezione_squadra}.gd`, nuova prova `tests/prova_squadra_apertura.gd`, versione.
+- **Test**: riprodotto con rendering vero Xvfb/OpenGL su CPU software: prima fotogramma del diorama circa 5,5 secondi e pagina non finiva 60 fotogrammi in 120 secondi; dopo, prova completa con Difendi/Zombie/DeathMatch, clic posto/roster, INDIETRO e riaccensione del menu, 0 errori. Headless: `prova_squadra_apertura` e `prova_squadra` 0 errori. `prova_menu` headless si ferma su un'asserzione Cooperativa anche senza queste modifiche (preesistente, verificato su main).
+- **Da provare**: sul PC di Nicholas con grafica integrata, apertura immediata e fluidita in Difendi o Muori e nelle altre modalita. MANUAL TEST REQUIRED.
+- **Note/rischi**: il diorama a 24 fps puo sembrare appena meno fluido della pagina; se Nicholas lo nota, si alza il ritmo. Rinumerata v0.186 sopra POV v0.182, primo round/carte v0.183, intro v0.184 e intro rifinita v0.185.
+
 ### 2026-12-29 00:16 - Intro rifinita (v0.185)
 - **Chi**: Claude per Nicholas ("Sistema l'intro"). La sequenza resta quella di Warro.
 - **Cosa e cambiato**: al primo avvio l'intro aspetta la scelta della lingua (il controllo della v0.162 era andato perso nella riscrittura) e un doppio clic non la salta; dietro al titolo una luce sfumata al posto dei rettangoli; "Premi un tasto per saltare" staccato dalla cornice; testi nuovi in inglese. In inglese il bollo NEW non copre piu WHAT'S NEW.
