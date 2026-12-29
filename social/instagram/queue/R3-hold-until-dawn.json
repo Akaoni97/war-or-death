@@ -1,0 +1,33 @@
+{
+  "id": "R3-hold-until-dawn",
+  "series": "Defend or Die",
+  "theme": "zombie",
+  "hook_en": "Hold until dawn",
+  "hook_it": "Resistete fino all’alba",
+  "body_en": "Build by day. Fight by night. Every barricade buys a turn.",
+  "body_it": "Costruisci di giorno. Combatti di notte. Ogni barricata compra un turno.",
+  "caption_en": "In Defend or Die, the night does not wait for your perfect plan.",
+  "caption_it": "In Difendi o Muori la notte non aspetta il piano perfetto.",
+  "question_en": "Repair the barricade or spend the turn shooting?",
+  "question_it": "Ripareresti la barricata o useresti il turno per sparare?",
+  "cover_text": "Hold the line",
+  "hashtags": [
+    "#WarOrDeath",
+    "#ZombieGame",
+    "#IndieGame",
+    "#TurnBased",
+    "#TowerDefense"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R3-hold-until-dawn.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "R4-one-card",
+  "series": "Play the Card",
+  "theme": "cards",
+  "hook_en": "One card. New turn.",
+  "hook_it": "Una carta. Nuovo turno.",
+  "body_en": "Position matters. Cover matters. Then one card flips it.",
+  "body_it": "Posizione e riparo contano. Poi una carta ribalta tutto.",
+  "caption_en": "Cards are not decoration: they change what a turn can do.",
+  "caption_it": "Le carte non sono decorazione: cambiano cosa può fare un turno.",
+  "question_en": "Play it now, or save it for the last operator?",
+  "question_it": "La giocheresti subito o la terresti per l’ultimo operatore?",
+  "cover_text": "Play the card",
+  "hashtags": [
+    "#WarOrDeath",
+    "#IndieGame",
+    "#CardGame",
+    "#TurnBased",
+    "#TacticalGame"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R4-one-card.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}

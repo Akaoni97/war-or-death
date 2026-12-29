@@ -1,0 +1,33 @@
+{
+  "id": "R1-cover-is-temporary",
+  "series": "One Turn Changes Everything",
+  "theme": "warehouse",
+  "hook_en": "Cover is temporary",
+  "hook_it": "Il riparo è temporaneo",
+  "body_en": "The safe tile can become the worst place to stand.",
+  "body_it": "La casella sicura può diventare la peggiore.",
+  "caption_en": "In WAR OR DEATH, the cover protecting your operator can break.",
+  "caption_it": "In WAR OR DEATH il riparo che protegge il tuo operatore può rompersi.",
+  "question_en": "Do you move now, or trust it for one more turn?",
+  "question_it": "Ti sposti subito o gli dai fiducia per un altro turno?",
+  "cover_text": "Cover breaks",
+  "hashtags": [
+    "#WarOrDeath",
+    "#IndieGame",
+    "#TurnBased",
+    "#TacticalGame",
+    "#GameDev"
+  ],
+  "build": "DA VERIFICARE ALLA CAPTURE",
+  "source_type": "capture-vera-build-attuale",
+  "duration": 10,
+  "cover_at": 1.0,
+  "segments": [
+    {
+      "file": "../inbox/R1-cover-is-temporary.mp4",
+      "start": 0,
+      "duration": 10
+    }
+  ],
+  "quality_note": "Capture vera richiesta; dichiarare build e limiti. Nessun claim oltre la sorgente."
+}
