@@ -63,6 +63,7 @@ const EN := {
 	"SFONDA LA PORTA DI SERVIZIO: %d azioni. Si entra nella cella senza codice, ma suona subito l'allarme e i rinforzi arrivano prima": "BREAK DOWN THE SERVICE DOOR: %d actions. You get into the cold room without the code, but the alarm goes off at once and reinforcements arrive sooner",
 	"PORTA DI SERVIZIO: con %d azioni si entra nella cella senza codice. Suona subito l'allarme": "SERVICE DOOR: with %d actions you get into the cold room without the code. The alarm goes off at once",
 	"MERCATO NERO": "BLACK MARKET",
+	"In due, insieme": "Two, side by side",
 	"IL COVO": "THE HIDEOUT",
 	"Il Covo": "The Hideout",
 	"Non bastano i soldi: mancano %s.": "Not enough money: %s short.",

@@ -25,7 +25,7 @@ func _init() -> void:
 
 ## Che posto e questa scena: la Banca ha la sua (partita_banca.gd).
 func _luogo() -> String: return "uffici"
-func _storie() -> Array: return Estrazione.STORIE.filter(func(s: Dictionary) -> bool: return s.get("luogo", "uffici") == _luogo())
+func _storie() -> Array: return (Estrazione.STORIE + Rapine.FILA).filter(func(s: Dictionary) -> bool: return s.get("luogo", "uffici") == _luogo())
 
 
 func _ready() -> void:
