@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 15:01 - Cambiare arma con un clic (v0.187)
+- **Chi**: Claude, per Luca
+- **Perche**: la seconda arma si vedeva solo aprendo la valigetta, il costo era scritto in piccolo e quando il cambio non si poteva fare non si capiva il motivo.
+- **Cosa**: `interfaccia/hud/armi_pronte.gd` mette le armi di riserva sopra alla valigetta chiusa, con foto, numeri, tasto N e una striscia PRENDI col costo vero (Bottino.CAMBIO negli zombie, gratis altrove) o col motivo. In `valigetta_hud.gd` etichetta IN MANO, strisce negli scomparti, clic buoni gia mentre si apre; in `valigetta_scena.gd` apertura da 1,05 a 0,70 secondi. Le regole e i costi non cambiano.
+- **Provato**: `tests/prova_valigetta.gd` con clic veri in DeathMatch, Incursione, Estrazione, Zombie e Difendi o Muori; schermate guardate in DeathMatch e Zombie.
+
 ### 2026-12-29 13:28 - I layout dei video valgono per tutti (solo testo)
 - **Chi**: Nicholas, con Claude.
 - **Cosa e cambiato**: la regola 16 dice chiaro che vale per Nicholas, Luca e ogni IA. Un layout nuovo si propone a uno dei due.
