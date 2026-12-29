@@ -161,7 +161,7 @@ func _posto(i: int) -> Array:
 ## La strada fino alla casella sotto il puntatore, e un cartellino: quanto costa e cosa resta. p: i punti sullo schermo.
 func strada(p: PackedVector2Array, u: UnitaCarte) -> void:
 	var su: Control = g.over; var a: Color = v.t.colpi; su.draw_polyline(p, Color(0.02, 0.03, 0.045, 0.6), 10, true)
-	for i in p.size() - 1: su.draw_dashed_line(p[i], p[i + 1], a, 5, 13, true, true)
+	for i in p.size() - 1: Tratto.linea(su, p[i], p[i + 1], a, 5, 13, true, true)
 	for i in range(1, p.size()): su.draw_circle(p[i], 9.0 if i == p.size() - 1 else 7.0, Color(0.02, 0.03, 0.045, 0.8), true, -1, true); su.draw_circle(p[i], 7.0 if i == p.size() - 1 else 5.0, a, true, -1, true)
 	var vai: int = {dm = 22, inc = 21}.get(v.tema, 17); var s := dopo_la_mossa(u); var come := PassoVista.arrivo(g, g.hover); var fa: bool = come.rumore if not come.is_empty() else u.mosse >= Passo.zitte(u.role); var titolo: String = come.get("titolo", "VAI QUI")
 	var righe: Array = [[s[0], v.t.vita if s[1] else SPENTO]] + come.get("righe", [])

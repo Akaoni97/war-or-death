@@ -40,7 +40,7 @@ func _draw_over() -> void:
 	if _b() == null or cover.visible or decisivo.attivo or scudi.size() < pieces.size(): return
 	for id: int in segnati():
 		var r: Dictionary = _noti[id]; var d := Mappa.at(r.cella)
-		if rig.cam.is_position_behind(d): continue
+		if not Tratto.davanti(rig.cam, d): continue
 		var c: Color = NEMICO if r.certo else DUBBIO; _casella_a_terra(d, c, r.certo)
 		var piede := rig.cam.unproject_position(d); var p := rig.cam.unproject_position(d + Vector3(0, 1.15, 0)); if piede.y - p.y < 34: p.y = piede.y - 34
 		_spillo(p, piede, c, r.certo); _scritta(NAMES[battle.get_unit(id).role], p - Vector2(0, 27), c, 12)
@@ -48,13 +48,13 @@ func _draw_over() -> void:
 
 ## Gli angoli della casella: pieni se e li, spezzati se non si sa.
 func _casella_a_terra(d: Vector3, c: Color, certo: bool) -> void:
-	var a: Array[Vector2] = []
-	for v in [Vector3(-0.42, 0.02, -0.42), Vector3(0.42, 0.02, -0.42), Vector3(0.42, 0.02, 0.42), Vector3(-0.42, 0.02, 0.42)]: a.append(rig.cam.unproject_position(d + v))
-	if certo: over.draw_colored_polygon(PackedVector2Array(a), Color(c, 0.16))
+	var a := Tratto.sullo_schermo(rig.cam, [Vector3(-0.42, 0.02, -0.42), Vector3(0.42, 0.02, -0.42), Vector3(0.42, 0.02, 0.42), Vector3(-0.42, 0.02, 0.42)].map(func(v: Vector3) -> Vector3: return d + v))
+	if a.is_empty(): return
+	if certo: over.draw_colored_polygon(a, Color(c, 0.16))
 	for i in 4:
 		var x := a[i]; var y := a[(i + 1) % 4]
 		if certo: over.draw_line(x, y, Color(c, 0.9), 2.0, true)
-		else: over.draw_dashed_line(x, y, Color(c, 0.75), 1.5, 6.0, true, true)
+		else: Tratto.linea(over, x, y, Color(c, 0.75), 1.5, 6.0, true, true)
 
 
 ## Un segnaposto: dentro, un soldato stilizzato oppure il punto di domanda.

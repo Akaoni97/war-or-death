@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 18:12 - Il gioco non si chiude piu sul Colosso: memoria video (v0.189)
+- **Chi**: Luca, con Claude.
+- **Cosa e successo**: dopo un'ora e mezza, al lancio del Colosso, gioco bloccato e poi chiuso. Nel log della partita: `Can't create buffer of size: 4194304 (VkResult error -2)`, cioe memoria della scheda video finita.
+- **Causa**: il segnaposto "?" (`partita_ricordi.gd`) guardava se il centro della casella era dietro la telecamera, non gli angoli. Un angolo quasi sul piano della telecamera va a milioni di pixel, e `draw_dashed_line` fino a li crea centinaia di migliaia di trattini: circa 200 MB ogni milione di pixel, mai restituiti. Succede solo con la vista ravvicinata (zoom sotto 14 circa).
+- **Cosa e cambiato**: nuovo `interfaccia/tratto.gd`. `Tratto.linea` disegna solo il pezzo sullo schermo; `Tratto.davanti` e `Tratto.sullo_schermo` scartano i punti dietro o quasi la telecamera. Passano da li tutti i tratteggi della mappa e le figure a terra. Da ora non si chiama piu `draw_dashed_line` altrove: lo controlla `tests/prova_tratto.gd`.
+- **Test**: @TEST@
+- **Da provare**: battere il Colosso con la vista vicina, in fondo al pacchetto Via di casa.
+- **Note/rischi**: il viaggio si salva solo tra una mappa e l'altra (SOSPESI 74).
+
 ### 2026-12-29 15:01 - Cambiare arma con un clic, e la guardia contro i morti (v0.188)
 - **Chi**: Claude, per Luca
 - **Perche**: la seconda arma si vedeva solo aprendo la valigetta, il costo era scritto in piccolo e quando il cambio non si poteva fare non si capiva il motivo.

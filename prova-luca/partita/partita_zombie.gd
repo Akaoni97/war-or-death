@@ -689,7 +689,7 @@ func _draw_over() -> void:
 	for id: int in _noti:
 		if not pieces[id] is PedinaZombie or pieces[id].visible or pieces[id].hp <= 0: continue
 		var r: Dictionary = _noti[id]; var d := Mappa.at(r.cella)
-		if rig.cam.is_position_behind(d): continue
+		if not Tratto.davanti(rig.cam, d): continue
 		var c: Color = MARCIO if r.certo else Color(0.60, 0.48, 0.72); _casella_a_terra(d, c, r.certo); var piede := _su(d); var q := _su(d + Vector3(0, 1.0, 0)); if piede.y - q.y < 34: q.y = piede.y - 34
 		_segnato = id; _spillo(q, piede, c, r.certo); _segnato = -1; _scritta(_nome(battle.get_unit(id)), q - Vector2(0, 27), c, 12)
 	if not _z().uscita.is_empty(): _freccia_uscita()
