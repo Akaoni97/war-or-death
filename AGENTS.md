@@ -30,6 +30,7 @@ Serve a dividersi il lavoro: due persone su due aree diverse non si pestano i pi
 | **Prove** | `tests/` | `prova_*.gd` partono da sole prima di ogni build |
 | **Strumenti** | `strumenti/` | script che generano modelli e immagini; non entrano nel gioco |
 | **Launcher e build** | `../launcher/`, `../.github/` | piu `export_presets.cfg` |
+| **Video social** | `../social/instagram/layout/` | layout, regole e strumento per montare i reel: leggi il `README.md` prima di fare un video. Non entra nel gioco |
 
 Un file nuovo va nella cartella della sua area, immagini e modelli compresi.
 

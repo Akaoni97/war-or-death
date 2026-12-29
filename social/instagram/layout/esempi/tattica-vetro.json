@@ -1,0 +1,77 @@
+{
+  "nome": "reel_tattica_vetro",
+  "layout": "tattica",
+  "clip": [
+    {
+      "file": "ospedale.mp4",
+      "da": 9.45,
+      "durata": 6.6,
+      "rallenta": 2.2,
+      "cx": [
+        0.342,
+        0.714
+      ],
+      "y": [
+        560,
+        -20
+      ],
+      "muovi": [
+        1.64,
+        2.54
+      ]
+    }
+  ],
+  "titoli": [
+    {
+      "a": 0,
+      "sopra": "GLASS IN THE WAY?",
+      "sotto": "SHOOT THROUGH IT",
+      "colore": "blu"
+    },
+    {
+      "a": 1.54,
+      "sopra": "WINDOW GONE",
+      "sotto": "TARGET HIT",
+      "colore": "rosso"
+    }
+  ],
+  "schede": [
+    {
+      "a": 0,
+      "fino": 1.54,
+      "sopra": "BLUE TEAM",
+      "sotto": "TAKE THE SHOT",
+      "colore": "blu",
+      "y": 1390
+    },
+    {
+      "a": 1.54,
+      "sopra": "RED TEAM",
+      "sotto": "HIT: -2 HEALTH",
+      "colore": "rosso",
+      "y": 1480
+    }
+  ],
+  "colpito_a": 1.9,
+  "lampo": [
+    1.54
+  ],
+  "suoni": [
+    {
+      "file": "armi/raffica_pesante_1.ogg",
+      "a": 1.5,
+      "volume": 0.9
+    }
+  ],
+  "musica": {
+    "file": "Siege_of_the_Hilltop.mp3",
+    "da": 44,
+    "volume": 0.45
+  },
+  "copertina_a": 1.2,
+  "chiusura": {
+    "domanda": "YOUR TURN. WHAT NOW?",
+    "a": "PUSH",
+    "b": "HOLD"
+  }
+}
