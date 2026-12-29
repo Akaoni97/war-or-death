@@ -153,9 +153,23 @@ static func in_vendita(v: Dictionary) -> Array[int]:
 static func avanti(v: Dictionary) -> void: v.tappa += 1; v.vendute = []; v.forti = []; v.erase("al_mercato")
 
 
-# --- il viaggio su file: si puo smettere al mercato e riprendere un altro giorno
+# --- il viaggio su file: si riprende un altro giorno dal mercato, dall'inizio della mappa o dall'ultima ondata cominciata (Luca, 29/12/2026)
+# `in_corso`, se c'e, e la partita a meta: {ondata, fuga, foto (Fotografia, compressa), scena}. Sta solo nel file: chi riprende la toglie dal viaggio
 
-static func salva(v: Dictionary) -> void: var c := ConfigFile.new(); c.set_value("viaggio", "v", v); c.save(FILE)
+## Prima si scrive accanto, poi si cambia nome: se il gioco si chiude proprio adesso resta il salvataggio di prima.
+static func salva(v: Dictionary) -> void:
+	var c := ConfigFile.new(); c.set_value("viaggio", "v", v)
+	if c.save(FILE + ".nuovo") == OK: DirAccess.rename_absolute(FILE + ".nuovo", FILE)
+static func stringi(foto: Dictionary) -> Dictionary: var b := var_to_bytes(foto); return {quanti = b.size(), dati = b.compress(FileAccess.COMPRESSION_ZSTD)}
+static func allarga(p: Dictionary) -> Dictionary:
+	if not p.get("dati") is PackedByteArray or not p.get("quanti") is int: return {}
+	var b: PackedByteArray = p.dati.decompress(p.quanti, FileAccess.COMPRESSION_ZSTD); if b.size() != p.quanti: return {}
+	var v: Variant = bytes_to_var(b); return v if v is Dictionary else {}
+## A che punto e, per il menu.
+static func punto(v: Dictionary) -> String:
+	if v.has("al_mercato"): return Lingua.t("il mercato")
+	var q := Lingua.t(tappa(v).nome.to_lower()); var k: Dictionary = v.get("in_corso", {})
+	return q if k.is_empty() else (Lingua.t("%s, l'uscita è aperta") % q if k.get("fuga", false) else Lingua.t("%s, ondata %d di %d") % [q, k.get("ondata", 1), PER_MAPPA])
 static func butta() -> void: if FileAccess.file_exists(FILE): DirAccess.remove_absolute(FILE)
 static func lasciato() -> Dictionary:
 	var c := ConfigFile.new(); var v: Dictionary = c.get_value("viaggio", "v", {}) if c.load(FILE) == OK else {}

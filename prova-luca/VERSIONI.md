@@ -2,6 +2,11 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.190 - 29/12/2026 - Si salva a ogni ondata
+- **I Pacchetti zombie si salvano da soli** quando comincia un'ondata e quando si apre l'uscita. Se il gioco si chiude, o smettete, con **RIPRENDI** tornate lì: stessi morti, stessa roba, stesse macerie.
+- In alto a sinistra compare per un attimo **partita salvata**. Nel menu si legge a che ondata eravate.
+- Vale da soli e in due sullo stesso PC. Chi perde ricomincia ancora dalla prima mappa.
+
 ## v0.189 - 29/12/2026 - Il Colosso non chiude piu il gioco
 - **Corretto il blocco con chiusura del gioco** visto contro il Colosso: capitava con la vista ravvicinata, quando un segnaposto "?" di un nemico già visto finiva appena dietro la telecamera. La memoria della scheda video si riempiva in un istante.
 - Il difetto c'era in **tutte le modalità**, non solo negli zombie: adesso nessuna linea tratteggiata sulla mappa può più farlo.
