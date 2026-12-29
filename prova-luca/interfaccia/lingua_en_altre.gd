@@ -171,6 +171,8 @@ const EN := {
 	"ora no": "not now",
 	"APRI LA VALIGETTA": "OPEN WEAPON CASE",
 	"PRENDI": "TAKE",
+	"GUARDIA: 1 azione, al posto del tiro. Spari al primo morto che si avvicina a tiro, anche se lo vedi già (%d%%)": "OVERWATCH: 1 action, instead of shooting. You shoot the first zombie that moves closer within range, even if you already see it (%d%%)",
+	"GUARDIA CONTRO I MORTI: nella SOPRAVVIVENZA chi è in guardia (G) spara al primo morto che si avvicina a tiro davanti a lui, anche se lo vedeva già. Un colpo solo, poi la guardia è finita.": "OVERWATCH AGAINST THE DEAD: in SURVIVAL whoever is on overwatch (G) shoots the first zombie that moves closer within range in front of them, even if they already saw it. One shot, then overwatch is over.",
 	"CON": "WITH",
 	"non è il tuo turno": "not your turn",
 	"scarica": "empty",

@@ -162,6 +162,11 @@ func _spara_barile(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	_vetri(u, to, ev); _consuma(u, ev); return ev
 
 
+## In guardia ci si difende anche da un morto che si vedeva gia a tiro, appena fa un passo verso chi guarda (Luca, 29/12/2026).
+func guardia_larga() -> bool: return true
+func _fa_scattare(g: UnitaCarte, u: UnitaCarte, from: Vector2i) -> bool: return super(g, u, from) or guardia_larga() and (u.cell - g.cell).length_squared() < (from - g.cell).length_squared()
+
+
 func _colpo_di_guardia(g: UnitaCarte, t: UnitaCarte, ev: Array[Dictionary], percento := Carte.GUARDIA_PERCENTO, modo := "guardia") -> void:
 	if not ha_colpi(g): g.guardia = false; return
 	var speciale := g.arma > 0; var a := in_uso(g); var tiro: Array[Dictionary] = []

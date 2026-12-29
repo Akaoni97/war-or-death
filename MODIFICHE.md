@@ -23,11 +23,13 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
-### 2026-12-29 15:01 - Cambiare arma con un clic (v0.188)
+### 2026-12-29 15:01 - Cambiare arma con un clic, e la guardia contro i morti (v0.188)
 - **Chi**: Claude, per Luca
 - **Perche**: la seconda arma si vedeva solo aprendo la valigetta, il costo era scritto in piccolo e quando il cambio non si poteva fare non si capiva il motivo.
 - **Cosa**: `interfaccia/hud/armi_pronte.gd` mette le armi di riserva sopra alla valigetta chiusa, con foto, numeri, tasto N e una striscia PRENDI col costo vero (Bottino.CAMBIO negli zombie, gratis altrove) o col motivo. In `valigetta_hud.gd` etichetta IN MANO, strisce negli scomparti, clic buoni gia mentre si apre; in `valigetta_scena.gd` apertura da 1,05 a 0,70 secondi. Le regole e i costi non cambiano.
 - **Provato**: `tests/prova_valigetta.gd` con clic veri in DeathMatch, Incursione, Estrazione, Zombie e Difendi o Muori; schermate guardate in DeathMatch e Zombie.
+- **Guardia contro i morti** (richiesta di Luca): nella Sopravvivenza chi e in guardia spara anche al morto che vedeva gia a tiro, appena si avvicina; prima sparava solo a chi entrava in quel momento nella zona di tiro. `_fa_scattare` e `guardia_larga` in `carte/battaglia_{tattica,zombie,difendi}.gd`. Difendi o Muori e le partite contro i soldati restano come prima (SOSPESI 73). Protocollo online 50.
+- **Difficolta**: 17 notti finte prima e 17 dopo, al Supermercato: tutte vinte in entrambi i casi, morsi 94 e 100. Nessuna differenza misurabile, con pochi numeri.
 
 ### 2026-12-29 16:08 - Bottino, la modalita delle rapine (v0.187)
 - **Chi**: Luca, con Claude.

@@ -542,6 +542,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 - **Come finisce:** si resiste 15 round, poi si apre un'uscita larga 3 caselle sul bordo della mappa. Chi ci arriva e salvo, basta uno per vincere, chi resta indietro e perso. Limite a 30 round.
 - **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA e SOPPRESSIONE ci sono sempre, a qualunque livello. Dalla v0.147 anche queste notti danno XP.
+- **Guardia (v0.188, richiesta di Luca):** qui spara al primo morto che si avvicina in vista e a tiro, anche se lo si vedeva gia. Un tiro solo, solo davanti. In Difendi o Muori e contro i soldati resta la regola di prima: solo chi entra adesso.
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
 - **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il simbolo dice cosa c'e (v0.135). Gli scaffali si frugano stando nella loro casella, il resto da accanto.
 - **Bottino (v0.86, richiesta di Luca; numeri scelti da Claude, in prova: `carte/bottino.gd`, pesi in `Zombie.POSTI`):**
