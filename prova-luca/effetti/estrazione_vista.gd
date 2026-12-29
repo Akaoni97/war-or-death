@@ -74,12 +74,13 @@ func _colonna(su: Node3D, c: Color, alta: float, forza: float) -> void:
 
 
 ## Una casella d'uscita: cornice e, da aperta, tre frecce che portano fuori.
+func _larga() -> int: return (get_parent().get("map") as Mappa).dimensione.x - 1 if get_parent() != null and get_parent().get("map") is Mappa else 23
 func _zona(su: Node3D, c: Vector2i, aperta: bool) -> void:
 	var col := APERTA if aperta else CHIUSA; var n := Node3D.new(); n.position = Mappa.at(c); su.add_child(n); _cornice(n, col, Vector3.ZERO)
 	if not aperta:
 		for s: float in [-1.0, 1.0]: _pezzo(n, _cubo(0.62, 0.012, 0.07), Pedina.glow(col, 0.7), Vector3(0, 0.03, 0), Vector3(0, PI / 4 * s, 0), false)
 		return
-	var fuori := Vector2.LEFT if c.x == 0 else (Vector2.RIGHT if c.x == 23 else (Vector2.UP if c.y == 0 else Vector2.DOWN)); n.rotation.y = -fuori.angle(); _colonna(n, col, 1.8, 0.09)
+	var fuori := Vector2.LEFT if c.x == 0 else (Vector2.RIGHT if c.x == _larga() else (Vector2.UP if c.y == 0 else Vector2.DOWN)); n.rotation.y = -fuori.angle(); _colonna(n, col, 1.8, 0.09)
 	for i in 3: for s: float in [-1.0, 1.0]: _pezzo(n, _cubo(0.26, 0.012, 0.06), Pedina.glow(col, 1.2), Vector3(-0.22 + i * 0.2, 0.03, 0.08 * s), Vector3(0, PI / 4 * s, 0), false)
 
 

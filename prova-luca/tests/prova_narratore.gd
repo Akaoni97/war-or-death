@@ -15,10 +15,10 @@ func _init() -> void:
 		var p := "%s%s_%s.ogg" % [Narratore.DIR, l, f]; var d: float = load(p).get_length() if ResourceLoader.exists(p) else 0.0
 		if d < 0.8 or d > 4.5: male.append("%s_%s %.1f" % [l, f, d])
 	ok("ogni frase ha la sua voce, in italiano e in inglese: %s" % [male], male.is_empty()); ok("una frase per ogni orda", Ondate.QUANTE == Narratore.ORDE + 1)
-	# ogni modalita dice il suo nome
-	for c in [["partita", "deathmatch"], ["partita_coop", "deathmatch"], ["partita_zombie", "zombie"], ["partita_difendi", "difendi"], ["partita_incursione", "incursione"], ["partita_estrazione", "estrazione"], ["partita_banca", "estrazione"]]:
+	# ogni modalita dice il suo nome. Il Bottino tace: la sua frase non e ancora registrata
+	for c in [["partita", "deathmatch"], ["partita_coop", "deathmatch"], ["partita_zombie", "zombie"], ["partita_difendi", "difendi"], ["partita_incursione", "incursione"], ["partita_estrazione", "estrazione"], ["partita_banca", ""]]:
 		var g: Node3D = load("res://partita/%s.tscn" % c[0]).instantiate(); root.add_child(g); n.zitto(); n.dette.clear(); g.start(true); for i in 8: n._process(0.1)
-		ok("%s: %s" % [c[0], n.dette], n.dette == Array([c[1]], TYPE_STRING, "", null)); g.queue_free(); await process_frame
+		ok("%s: %s" % [c[0], n.dette], n.dette == Array([c[1]] if c[1] != "" else [], TYPE_STRING, "", null)); g.queue_free(); await process_frame
 	# mentre parla, gli operatori aspettano; poi parlano
 	n.zitto(); v.scegli("it"); v.zitti(); v.dette.clear(); n.di("zombie", 0.3); ok("prima di parlare tiene gia il posto", n.parla())
 	ok("un avviso si mette in coda", v.di("giu", 0, Unit.Role.HEAVY) and v.dette.is_empty()); for i in 200: v._process(1.0 / 60.0)

@@ -1,10 +1,11 @@
 class_name BattagliaBanca
 extends BattagliaEstrazione
-## Le regole del colpo in BANCA, sopra a quelle dell'Estrazione. Numeri e posti: banca.gd.
+## Le regole di un COLPO del Bottino (Luca, 29/12/2026; nate per la Banca), sopra a quelle dell'Estrazione. Uguali per tutti: numeri e posti li da la classe del colpo (Rapine.qui: Negozietto, Supercolpo, Banca). "Caveau" e la porta chiusa coi sacchi dietro, "breccia" l'altra strada, che fa suonare tutto.
 ## Azioni: quelle di sempre. "force" sulla porta del caveau la apre con la combinazione (1 azione); sulla breccia toglie le macerie (2 azioni). "search" su un sacco lo prende (1 azione). Un sacco a terra si riprende passandoci sopra, gratis.
 ## Eventi nuovi:
 ##   caveau {unit, to}   breccia {to}   sacco {unit, to, da_terra}   sacco_giu {to}   sirena {unit}   rinforzi {chi, lato}
 
+var colpo: GDScript = Rapine.qui                        # che colpo e: tutti i posti li dice lui
 var sirena := false
 var suona_da := 0                                       # turni nemici cominciati da quando suona
 var a_terra_sacchi: Dictionary[Vector2i, int] = {}      # casella -> quanti ne ha lasciati chi e caduto
@@ -14,40 +15,40 @@ var _arrivi: Array[Dictionary] = []
 
 ## La stessa storia, con la combinazione al posto di stavolta.
 static func scegli(s: Dictionary, seme: int) -> Dictionary:
-	var d := RandomNumberGenerator.new(); d.seed = hash([seme, "combinazione"]); var out := s.duplicate(); out.cella = Banca.COMBINAZIONE[d.randi_range(0, Banca.COMBINAZIONE.size() - 1)]; return out
+	var d := RandomNumberGenerator.new(); d.seed = hash([seme, "combinazione"]); var out := s.duplicate(); out.cella = Rapine.qui.COMBINAZIONE[d.randi_range(0, Rapine.qui.COMBINAZIONE.size() - 1)]; return out
 
 
 ## Esistono dall'inizio, ma fuori dalla mappa.
 static func rinforzi(primo: int) -> Array[Unit]:
 	var out: Array[Unit] = []
-	for o in Banca.ONDATE.size(): for k: int in Banca.ONDATE[o].quanti:
-		var r: Dictionary = Banca.RINFORZI[k]; var u := UnitaEstrazione.new(primo + out.size(), 1, r.ruolo, Vector2i(-1, -1), Estrazione.NEMICO_VITA); _veste(u, [r.arma])
+	for o in Rapine.qui.ONDATE.size(): for k: int in int(Rapine.qui.ONDATE[o].quanti):
+		var r: Dictionary = Rapine.qui.RINFORZI[k]; var u := UnitaEstrazione.new(primo + out.size(), 1, r.ruolo, Vector2i(-1, -1), Rapine.qui.VITA_NEMICO); _veste(u, [r.arma])
 		u.modo = Estrazione.Modo.CACCIATORE; u.gruppo = "rinforzi"; u.ondata = o; u.arrivato = false; out.append(u)
 	return out
 
 
 func _init(b: TavolaCarte, us: Array[Unit], sd: int, s: Dictionary) -> void:
-	b.sbarra(Banca.CAVEAU); b.sbarra(Banca.BRECCIA); super(b, us, sd, s)
-	var l := Banca.LATI.keys(); var d := RandomNumberGenerator.new(); d.seed = hash([sd, "rinforzi"])
+	b.sbarra(colpo.CAVEAU); b.sbarra(colpo.BRECCIA); super(b, us, sd, s)
+	var l: Array = colpo.LATI.keys(); var d := RandomNumberGenerator.new(); d.seed = hash([sd, "rinforzi"])
 	while not l.is_empty(): _lati.append(l.pop_at(d.randi_range(0, l.size() - 1)))
 
 
-func caveau_chiuso() -> bool: return board.has_wall(Banca.CAVEAU[0][0], Banca.CAVEAU[0][1])
-func breccia_chiusa() -> bool: return board.has_wall(Banca.BRECCIA[0][0], Banca.BRECCIA[0][1])
+func caveau_chiuso() -> bool: return board.has_wall(colpo.CAVEAU[0][0], colpo.CAVEAU[0][1])
+func breccia_chiusa() -> bool: return board.has_wall(colpo.BRECCIA[0][0], colpo.BRECCIA[0][1])
 func aperte() -> bool: return sirena
 func sacchi_dentro() -> int: return Estrazione.POSTI.keys().filter(func(c: Vector2i) -> bool: return Estrazione.POSTI[c] == Estrazione.Genere.SACCO and casse[c]).size()
 func sacchi_fuori() -> int: return usciti().filter(func(u: UnitaEstrazione) -> bool: return u.sacco).size()
-func _tiene(bordi: Array) -> bool: return bordi == Banca.CAVEAU
+func _tiene(bordi: Array) -> bool: return bordi == colpo.CAVEAU
 
 
 ## Fra quanti turni nemici arrivano i prossimi, e da che lato. Vuoto = non ne arrivano piu, o non suona.
 func prossimi() -> Dictionary:
-	if sirena: for o in Banca.ONDATE.size(): if Banca.ONDATE[o].dopo > suona_da: return {fra = Banca.ONDATE[o].dopo - suona_da, lato = _lati[o], quanti = Banca.ONDATE[o].quanti}
+	if sirena: for o in colpo.ONDATE.size(): if colpo.ONDATE[o].dopo > suona_da: return {fra = colpo.ONDATE[o].dopo - suona_da, lato = _lati[o], quanti = colpo.ONDATE[o].quanti}
 	return {}
 
 
 func passo_hud() -> Array:
-	if caveau_chiuso() and breccia_chiusa(): return ["DA TROVARE", storia.cosa] if not chiave else ["DA APRIRE", "IL CAVEAU"]
+	if caveau_chiuso() and breccia_chiusa(): return ["DA TROVARE", storia.cosa] if not chiave else ["DA APRIRE", colpo.PAROLE.il]
 	var n: int = sacchi_dentro() + a_terra_sacchi.values().reduce(func(a: int, q: int) -> int: return a + q, 0)
 	return ["SACCHI DA PRENDERE", str(n)] if n > 0 else ["SACCHI", "TUTTI PRESI"]
 
@@ -62,8 +63,8 @@ func annuncio_hud() -> String: return "ALLARME: USCITE APERTE"
 # --- porta del caveau e breccia
 
 static func _e(a: Vector2i, b: Vector2i, bordi: Array) -> bool: return bordi.any(func(x: Array) -> bool: return a in x and b in x)
-func e_caveau(a: Vector2i, b: Vector2i) -> bool: return _e(a, b, Banca.CAVEAU)
-func e_breccia(a: Vector2i, b: Vector2i) -> bool: return _e(a, b, Banca.BRECCIA)
+func e_caveau(a: Vector2i, b: Vector2i) -> bool: return _e(a, b, colpo.CAVEAU)
+func e_breccia(a: Vector2i, b: Vector2i) -> bool: return _e(a, b, colpo.BRECCIA)
 
 
 func sfondabili(u: UnitaCarte) -> Array[Vector2i]:
@@ -75,7 +76,7 @@ func _sfonda(u: UnitaCarte, to: Variant) -> Array[Dictionary]:
 	if not e_caveau(u.cell, to):
 		var retro := e_breccia(u.cell, to); var via := super(u, to); if retro: u.ap -= Banca.FORZA - Estrazione.SFONDA
 		return via
-	u.ap -= Banca.APRE; _tav().libera(Banca.CAVEAU); u.verso = to - u.cell
+	u.ap -= Banca.APRE; _tav().libera(colpo.CAVEAU); u.verso = to - u.cell
 	var ev: Array[Dictionary] = [{type = "caveau", unit = u.id, to = to, seen_by = [0, 1]}]; ev.append_array(_refresh_sight()); return ev
 
 
@@ -125,7 +126,7 @@ func _suona(chi := -1) -> Array[Dictionary]:
 func apply(a: Dictionary) -> Array[Dictionary]:
 	var chiusa := breccia_chiusa(); var ev := super(a)
 	if ev.is_empty(): return ev
-	if chiusa and not breccia_chiusa(): ev.append({type = "breccia", to = Banca.BRECCIA[0][0], seen_by = [0, 1]}); suona_da = Banca.FRETTA if not sirena else suona_da; ev.append_array(_suona(a.get("unit", -1)))
+	if chiusa and not breccia_chiusa(): ev.append({type = "breccia", to = colpo.BRECCIA[0][0], seen_by = [0, 1]}); suona_da = Banca.FRETTA if not sirena else suona_da; ev.append_array(_suona(a.get("unit", -1)))
 	ev.append_array(_arrivi); _arrivi.clear()
 	if not is_over: _riprende(ev)
 	return ev
@@ -137,12 +138,12 @@ func _start_team_turn() -> void:
 
 
 func _entrano() -> void:
-	for o in Banca.ONDATE.size():
-		if Banca.ONDATE[o].dopo != suona_da: continue
-		var chi: Array[int] = []; var posti: Array = Banca.LATI[_lati[o]]
+	for o in colpo.ONDATE.size():
+		if colpo.ONDATE[o].dopo != suona_da: continue
+		var chi: Array[int] = []; var posti: Array = colpo.LATI[_lati[o]]
 		for u: UnitaEstrazione in units.filter(func(x: UnitaEstrazione) -> bool: return x.ondata == o):
 			var c := _libera(posti[chi.size() % posti.size()]); if c.x < 0: continue
-			u.cell = c; u.casa = c; u.arrivato = true; u.verso = Vector2i(signi(12 - c.x), 0) if c.x < 2 else Vector2i(0, signi(9 - c.y)); svegli[u.id] = true; chi.append(u.id)
+			u.cell = c; u.casa = c; u.arrivato = true; u.verso = Vector2i(signi(board.size.x / 2 - c.x), 0) if c.x < 2 or c.x > board.size.x - 3 else Vector2i(0, signi(board.size.y / 2 - c.y)); svegli[u.id] = true; chi.append(u.id)
 		if not chi.is_empty(): _arrivi.append({type = "rinforzi", chi = chi, lato = _lati[o], seen_by = [0, 1]})
 	_refresh_sight()
 

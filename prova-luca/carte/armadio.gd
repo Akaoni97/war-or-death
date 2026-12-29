@@ -16,7 +16,7 @@ var fuori: Array[Dictionary] = []                # in spedizione adesso; vuoto =
 var partiti: Array[int] = []                     # quali posti sono partiti da questo armadio: in due online ognuno veste i suoi, e solo quelli tornano qui
 var partita := 0                                 # il seme dell'ultima partita online: chi rientra dopo un distacco non riparte due volte
 var ultimi: Array[bool] = []                    # chi e tornato dall'ultima spedizione, uno per operatore: al Comando chi manca lascia la branda vuota
-var soldi := 0                                   # sacchi portati fuori dalla Banca. A cosa servono lo decidono Nicholas e Luca (SOSPESI)
+var soldi := 0                                   # sacchi presi quando la Banca stava nell'Estrazione: alla prima visita passano al Covo, in soldi
 var ultimi_soldi := 0                            # quelli dell'ultima spedizione
 var conti := {spedizioni = 0, usciti = 0, caduti = 0}
 
@@ -84,7 +84,7 @@ func parte(quali: Array = range(Battle.IN_SQUADRA), quale_partita := 0) -> Array
 ## esiti: BattagliaEstrazione.esiti(). Chi e uscito resta vestito com'era; quello degli altri e perso.
 func rientra(esiti: Array) -> void:
 	if fuori.is_empty(): return
-	ultimi.clear(); ultimi_soldi = esiti.filter(func(e: Dictionary) -> bool: return e.vivo and e.get("sacco", false)).size(); soldi += ultimi_soldi
+	ultimi.clear(); ultimi_soldi = esiti.filter(func(e: Dictionary) -> bool: return e.vivo and e.get("sacco", false)).size(); _incassa(ultimi_soldi)
 	for i in mini(esiti.size(), posti.size()):
 		var e: Dictionary = esiti[i]; ultimi.append(e.vivo)
 		if i not in partiti: continue   # quello che ha addosso torna nell'armadio di chi l'ha vestito
@@ -93,6 +93,10 @@ func rientra(esiti: Array) -> void:
 			posti[i] = _pulito(e)
 			for id: Variant in e.get("zaino", []): if id is int and Carte.ELENCO.has(id): _metti(roba, id)   # quello che porta nello zaino va sullo scaffale
 	fuori.clear(); salva()
+
+
+## I sacchi portati fuori: nell'Estrazione non ce ne sono piu, il Covo li conta in soldi.
+func _incassa(sacchi: int) -> void: soldi += sacchi
 
 
 ## Si e chiuso il gioco a meta (o e andata via la corrente): quello che era partito da casa torna in casa, il bottino no.
@@ -119,9 +123,15 @@ func salva() -> bool:
 	for id: int in roba: r[_nome(id)] = roba[id]
 	c.set_value("armadio", "armi", armi); c.set_value("armadio", "roba", r); c.set_value("armadio", "conti", conti); c.set_value("armadio", "soldi", soldi)
 	c.set_value("operatori", "posti", posti.map(_scrivi)); c.set_value("operatori", "fuori", fuori.map(_scrivi)); c.set_value("operatori", "ultimi", ultimi); c.set_value("operatori", "partiti", partiti); c.set_value("operatori", "partita", partita)
+	_scrivi_altro(c)
 	var prima := percorso() + ".nuovo"   # prima intero da parte, poi al posto del vecchio: se salta la corrente ne resta sempre uno buono
 	if c.save(prima) != OK: push_warning("Armadio: non si riesce a salvare"); return false
 	return DirAccess.rename_absolute(prima, percorso()) == OK
+
+
+## Quello che ci aggiunge il Covo.
+func _scrivi_altro(_c: ConfigFile) -> void: pass
+func _leggi_altro(_c: ConfigFile) -> void: pass
 
 
 static func _scrivi(p: Dictionary) -> Dictionary: return {arma = p.arma, altra = p.altra, roba = p.roba.map(_nome)}
@@ -150,3 +160,4 @@ func _leggi() -> void:
 	if n is int: partita = n
 	var u: Variant = c.get_value("operatori", "ultimi", [])
 	if u is Array and u.size() == posti.size(): for x: Variant in u: ultimi.append(x is not bool or x)
+	_leggi_altro(c)

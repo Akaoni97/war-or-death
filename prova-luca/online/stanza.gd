@@ -11,7 +11,7 @@ signal amici_richiesti                     # dalla stanza si apre la lista, per 
 signal gioco_da_cambiare                   # chi ospita sceglie un altro gioco: la stanza resta aperta
 
 const Coppia := preload("res://partita/partita_coppia.gd")
-const TITOLI := {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE", "estrazione": "ESTRAZIONE"}
+const TITOLI := {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE", "estrazione": "ESTRAZIONE", "bottino": "BOTTINO"}
 const TEMI := {"zombie": "zombie", "difendi": "dif", "incursione": "inc"}
 const PANNELLI := [Rect2(44, 272, 566, 396), Rect2(630, 272, 566, 396)]   # fuori: crea, unisciti
 const CODICE := Rect2(44, 258, 1152, 118)
@@ -90,7 +90,7 @@ func _segui() -> void:
 ## Cosa si gioca, scritto accanto al titolo.
 func _dove() -> String:
 	if _gioco() == "zombie": return CampiZombie.nome(str(_config_base.get("campo", "")))
-	if _gioco() == "estrazione": var s: String = Estrazione.storia(str(_config_base.get("storia", ""))).titolo; return Lingua.t(s).left(1) + Lingua.t(s).substr(1).to_lower()
+	if _gioco() in ["estrazione", "bottino"]: var s: String = Estrazione.storia(str(_config_base.get("storia", ""))).titolo; return Lingua.t(s).left(1) + Lingua.t(s).substr(1).to_lower()
 	return "in due, online" if _gioco() != "" or not _config_base.has("mappa") else str(_config_base.mappa).capitalize()
 
 

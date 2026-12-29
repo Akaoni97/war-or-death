@@ -68,8 +68,8 @@ func _cade() -> void:
 
 
 func _estrazione() -> void:
-	for st: Dictionary in Estrazione.STORIE:
-		var s: String = st.id; var luogo := Estrazione.dove(s); var m: Mappa = load("res://mappe/mappa_banca.gd" if luogo == "banca" else "res://mappe/mappa_estrazione.gd").new(); m.build_rules(); Estrazione.usa(luogo)
+	for st: Dictionary in Estrazione.STORIE + Rapine.FILA:
+		var s: String = st.id; var luogo := Estrazione.dove(s); var m: Mappa = Rapine.mappa(luogo) if Rapine.e_un_colpo(luogo) else load("res://mappe/mappa_estrazione.gd").new(); m.build_rules(); Estrazione.usa(luogo)
 		var via := BattagliaZombie.partenza(m.board); var b := BattagliaEstrazione.crea(m.board, via, 5, s); var loro := b.living(1).filter(func(u: UnitaCarte) -> bool: return u.ha_zaino)
 		ok("%s: uno negli armadietti, uno in spalla a un nemico" % s, b.zaini_in.size() == 1 and loro.size() == 1 and b.genere_di(b.zaini_in.keys()[0]) == Estrazione.Genere.PROTEZIONE)
 		var u := b.units[0] as UnitaCarte; u.ha_zaino = true; u.mano = lista([I.GRANATA, I.MIRA, I.PIASTRA]); var cura := b.casse.keys().filter(func(c: Vector2i) -> bool: return b.genere_di(c) == Estrazione.Genere.CURA)

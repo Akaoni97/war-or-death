@@ -37,9 +37,9 @@ func _run() -> void:
 	ok("tasche piene: lo si dice", a.posti[1].roba.size() == Estrazione.TASCHE and "tasche piene" in p._nota); p._consiglio(); ok("e la scritta resta il tempo di leggerla", "tasche piene" in p._nota)
 	# la missione
 	p.schede.ufficio.pressed.emit(); await aspetta(p); ok("in ufficio ci sono le tre missioni", p.fogli.all(func(b: Button) -> bool: return b.visible and b.size.x > 30) and not p._squadra.visible)
-	for i in 4: p.fogli[i].pressed.emit(); ok("si sceglie: " + p.storia.titolo, p.storia == Estrazione.STORIE[i] and s._segni[i].scale.x > 1.2 and s._segni[(i + 1) % 4].scale.x < 1.2)
+	for i in 3: p.fogli[i].pressed.emit(); ok("si sceglie: " + p.storia.titolo, p.storia == Estrazione.STORIE[i] and s._segni[i].scale.x > 1.2 and s._segni[(i + 1) % 3].scale.x < 1.2)
 	# trascinare non e cliccare
-	p._mosso = 40.0; p.fogli[0].pressed.emit(); ok("chi trascina non clicca", p.storia == Estrazione.STORIE[3]); p._mosso = 0.0
+	p._mosso = 40.0; p.fogli[0].pressed.emit(); ok("chi trascina non clicca", p.storia == Estrazione.STORIE[2]); p._mosso = 0.0
 	p.btn_indietro.pressed.emit(); await aspetta(p); ok("INDIETRO da una stanza torna fuori", s.vista == "base" and p.visible)
 	# chi non torna
 	a.parte(); a.rientra(range(5).map(func(i: int) -> Dictionary: return {vivo = i != 2, arma = "", altra = "", roba = []})); a = Armadio.apri(); ok("chi manca resta scritto", str(a.ultimi) == str([true, true, false, true, true])); p.apri(a); await process_frame

@@ -9,6 +9,7 @@ const TEMI := {
 	"gioca": {"fondo": Color(0.075, 0.06, 0.035, 0.97), "bordo": Color(1.0, 0.62, 0.25), "accento": Color(1.0, 0.62, 0.25), "accento2": Color(0.55, 1.0, 0.38), "titolo": Color(1.0, 0.80, 0.48)},
 	"incursione": {"fondo": Color(0.08, 0.045, 0.035, 0.97), "bordo": Color(1.0, 0.42, 0.22), "accento": Color(1.0, 0.46, 0.24), "accento2": Color(1.0, 0.76, 0.28), "titolo": Color(1.0, 0.74, 0.52)},
 	"estrazione": {"fondo": Color(0.030, 0.062, 0.058, 0.97), "bordo": Color(0.30, 0.88, 0.70), "accento": Color(0.36, 0.95, 0.74), "accento2": Color(1.0, 0.78, 0.25), "titolo": Color(0.72, 1.0, 0.88)},
+	"bottino": {"fondo": Color(0.062, 0.040, 0.070, 0.97), "bordo": Color(0.72, 0.42, 1.0), "accento": Color(0.76, 0.48, 1.0), "accento2": Color(0.55, 1.0, 0.38), "titolo": Color(0.90, 0.78, 1.0)},
 	"deathmatch": {"fondo": Color(0.045, 0.06, 0.09, 0.97), "bordo": Color(0.35, 0.62, 1.0), "accento": Color(0.40, 0.68, 1.0), "accento2": Color(1.0, 0.40, 0.28), "titolo": Color(0.75, 0.86, 1.0)},
 	"zombie": {"fondo": Color(0.035, 0.07, 0.04, 0.97), "bordo": Color(0.45, 0.95, 0.35), "accento": Color(0.55, 1.0, 0.38), "accento2": Color(0.85, 1.0, 0.30), "titolo": Color(0.78, 1.0, 0.62)},
 	"difendi": {"fondo": Color(0.04, 0.07, 0.045, 0.97), "bordo": Color(0.55, 1.0, 0.38), "accento": Color(0.55, 1.0, 0.38), "accento2": Color(1.0, 0.62, 0.25), "titolo": Color(0.82, 1.0, 0.66)},
@@ -43,7 +44,7 @@ func _draw() -> void:
 		"gioca":
 			for i in 5:
 				draw_rect(Rect2(c + Vector2(-34, -25 + i * 11), Vector2(68, 7)), Color(a if i < 4 else b, 0.9))
-			Stile.scrivi(self, Stile.PIANO, "CINQUE MODALITA", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
+			Stile.scrivi(self, Stile.PIANO, "SETTE MODALITA", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
 		"incursione":
 			draw_rect(Rect2(c + Vector2(-30, -26), Vector2(26, 52)), Color(a, 0.35))
 			draw_rect(Rect2(c + Vector2(4, -26), Vector2(26, 52)), Color(b, 0.35))
@@ -56,6 +57,9 @@ func _draw() -> void:
 			draw_line(c + Vector2(-7, 0), c + Vector2(34, 0), b, 6.0, true)
 			for x in [22, 32]: draw_line(c + Vector2(x, 0), c + Vector2(x, 13), b, 6.0, true)
 			Stile.scrivi(self, Stile.PIANO, "CHI ESCE TIENE TUTTO", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
+		"bottino":
+			for i in 3: draw_rect(Rect2(c + Vector2(-34 + 6 * i, 10 - i * 14), Vector2(56, 11)), Color(b, 0.9)); draw_rect(Rect2(c + Vector2(-12 + 6 * i, 10 - i * 14), Vector2(12, 11)), Color(a, 0.9))
+			Stile.scrivi(self, Stile.PIANO, "I SOLDI RESTANO A CASA", Vector2(16, size.y * 0.62), 19, Color(a, 0.95), 3)
 		"deathmatch":
 			draw_circle(c + Vector2(-24, 0), 21, Color(a, 0.9))
 			draw_circle(c + Vector2(24, 0), 21, Color(b, 0.9))

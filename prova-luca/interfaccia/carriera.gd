@@ -31,7 +31,7 @@ const PIU := 17
 const MASSIMO := 500
 
 ## Il nome e quello di `modo` in partita: una modalita nuova e una riga qui.
-const MODALITA := {deathmatch = "DeathMatch", zombie = "Sopravvivenza zombie", difendi = "Difendi o Muori", coop = "Cooperativa", incursione = "Incursione", estrazione = "Estrazione"}
+const MODALITA := {deathmatch = "DeathMatch", zombie = "Sopravvivenza zombie", difendi = "Difendi o Muori", coop = "Cooperativa", incursione = "Incursione", estrazione = "Estrazione", bottino = "Bottino"}
 const MORTI := ["zombie", "difendi"]
 const VOCI := ["giocate", "vinte", "perse", "pari", "uccisioni"]
 ## Fino alla v0.146 si contavano le vittorie: cosa apriva ognuna. Serve a chi ha gia giocato, che non perde niente. La Soppressione l'avevano tutti.

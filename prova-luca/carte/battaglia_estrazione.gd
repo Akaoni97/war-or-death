@@ -18,19 +18,19 @@ var _dado_e := RandomNumberGenerator.new()
 var _vuoto := false                                     # nemici finiti, gia detto
 
 
-## equip: uno per operatore, {arma, altra, roba} come li prepara l'Armadio. Vuoto = pistola di servizio e basta.
+## equip: uno per operatore, {arma, altra, roba} come li prepara l'Armadio; dal Covo del Bottino anche doti, i potenziamenti del mercato nero (Covo.MODIFICHE). Vuoto = pistola di servizio e basta.
 static func crea(b: Board, partenze: Array, seme: int, quale_storia: String, equip: Array = []) -> BattagliaEstrazione:
 	var st := Estrazione.storia(quale_storia); Estrazione.usa(st.get("luogo", "uffici")); var us: Array[Unit] = []
 	for i in Battle.IN_SQUADRA:
 		var u := UnitaEstrazione.new(i, 0, Estrazione.ASPETTI[i], partenze[i]); var e: Dictionary = equip[i] if i < equip.size() else {}
-		_veste(u, [e.get("arma", ""), e.get("altra", "")]); u.mano.assign(e.get("roba", [])); us.append(u)
+		_veste(u, [e.get("arma", ""), e.get("altra", "")]); u.mano.assign(e.get("roba", [])); u.doti = (e.get("doti", {}) as Dictionary).duplicate(); u.max_hp += u.doti.get("vita", 0); u.hp = u.max_hp; us.append(u)
 	for n in Estrazione.NEMICI:
-		var u := UnitaEstrazione.new(us.size(), 1, n.ruolo, n.cella, Estrazione.NEMICO_VITA); _veste(u, [n.arma]); u.modo = n.modo; u.gruppo = n.gruppo; u.mano.assign(n.tasche); us.append(u)
-	if Estrazione.luogo == "banca": us.append_array(BattagliaBanca.rinforzi(us.size()))
+		var u := UnitaEstrazione.new(us.size(), 1, n.ruolo, n.cella, Rapine.qui.VITA_NEMICO if Rapine.e_un_colpo(Estrazione.luogo) else Estrazione.NEMICO_VITA); _veste(u, [n.arma]); u.modo = n.modo; u.gruppo = n.gruppo; u.mano.assign(n.tasche); us.append(u)
+	if Rapine.e_un_colpo(Estrazione.luogo): us.append_array(BattagliaBanca.rinforzi(us.size()))
 	Vista.schiera(us)
 	for i in Estrazione.NEMICI.size(): (us[Battle.IN_SQUADRA + i] as UnitaCarte).verso = Estrazione.NEMICI[i].verso
 	var t := MappaEstrazione.chiudi(b)
-	return BattagliaBanca.new(t, us, seme, BattagliaBanca.scegli(st, seme)) if Estrazione.luogo == "banca" else BattagliaEstrazione.new(t, us, seme, st)
+	return BattagliaBanca.new(t, us, seme, BattagliaBanca.scegli(st, seme)) if Rapine.e_un_colpo(Estrazione.luogo) else BattagliaEstrazione.new(t, us, seme, st)
 
 
 ## Torretta e adrenalina delle altre modalita finiscono nel mazzo o al posto di una carta in mano. Qui il mazzo non c'e e le tasche vengono dall'armadio: non si tocca niente.
@@ -83,6 +83,14 @@ func soppressi(_u: UnitaCarte, t: UnitaCarte) -> Array[Unit]: return [t] as Arra
 
 ## Chi cade e perso: nessuno lo rialza. Le sue tasche restano a terra, e un compagno le puo svuotare; l'arma no.
 func _cade(x: UnitaCarte) -> void: super(x); x.a_terra = 0
+
+
+# --- i potenziamenti del mercato nero (Bottino). Azione, passo, mira e danno li leggono gia le regole di sotto
+
+func _muto(u: UnitaCarte) -> bool: return u.doti.has("muto") or super(u)
+func motivi_tiro(u: Unit, t: Unit) -> Array:
+	var out := super(u, t); var piu: int = (u as UnitaCarte).doti.get("mira", 0); if piu > 0: out.append(["MIRINO TARATO", piu])
+	return out
 
 
 # --- azioni

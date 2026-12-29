@@ -1,8 +1,8 @@
 extends SceneTree
 ## Ogni stanza online porta nel suo gioco (Nicholas, 28/12/2026: l'Estrazione finiva in Sopravvivenza Zombie). Si preme come chi gioca, dal menu vero:
 ## stanza nuova, stanza aperta da AMICI, gioco cambiato in stanza, chi si unisce, e la scena che si apre alla fine.
-const SCENE := {"zombie": "partita_zombie", "difendi": "partita_difendi", "incursione": "partita_incursione", "estrazione": "partita_estrazione", "banca": "partita_banca", "coop": "partita_coop", "dm": "partita"}
-const VOCI := {"zombie": "Sopravvivenza zombie", "difendi": "Difendi o Muori", "incursione": "Incursione", "estrazione": "Estrazione", "banca": "Estrazione", "coop": "Cooperativa", "dm": "DeathMatch, uno contro l'altro"}
+const SCENE := {"zombie": "partita_zombie", "difendi": "partita_difendi", "incursione": "partita_incursione", "estrazione": "partita_estrazione", "bottino": "partita_banca", "coop": "partita_coop", "dm": "partita"}
+const VOCI := {"zombie": "Sopravvivenza zombie", "difendi": "Difendi o Muori", "incursione": "Incursione", "estrazione": "Estrazione", "bottino": "Bottino", "coop": "Cooperativa", "dm": "DeathMatch, uno contro l'altro"}
 var bad := 0; var menu: Node; var rete: Node; var musica: Node
 
 
@@ -28,14 +28,15 @@ func fino_alla_stanza(come: String) -> void:
 		elif menu.avversario.visible: menu.avversario.visible = false; menu.avversario.scelta.emit("swat")
 		elif menu.squadra.visible: menu.squadra.visible = false; menu.squadra.pronta.emit()
 		elif menu.divisione.visible: menu.divisione.inizia.pressed.emit()
-		elif menu.spedizione.visible: menu.spedizione._storia(3 if come == "banca" else 0); menu.spedizione.inizia.pressed.emit()
+		elif menu.spedizione.visible: menu.spedizione._storia(0); menu.spedizione.inizia.pressed.emit()
+		elif menu.covo.visible: menu.covo._storia(0); menu.covo.inizia.pressed.emit()
 
 
 func controlla(come: String, da: String) -> void:
-	var c: Dictionary = rete.config; var gioco: String = {"banca": "estrazione", "coop": "", "dm": ""}.get(come, come)
+	var c: Dictionary = rete.config; var gioco: String = {"coop": "", "dm": ""}.get(come, come)
 	ok("%s, %s: la stanza e sua" % [come, da], menu.stanza.visible and rete.host and rete.modo == ("deathmatch" if come == "dm" else "coop") and c.get("gioco") == gioco)
-	ok("   il titolo lo dice", StanzaOnline.TITOLI.get(menu.stanza._gioco(), "COOPERATIVA") == {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE", "estrazione": "ESTRAZIONE", "banca": "ESTRAZIONE"}.get(come, "COOPERATIVA") and menu.stanza.modo == rete.modo)
-	if come in ["estrazione", "banca"]: ok("   e la missione e quella scelta", (Estrazione.dove(c.get("storia", "")) == "banca") == (come == "banca") and c.get("storia", "") != "")
+	ok("   il titolo lo dice", StanzaOnline.TITOLI.get(menu.stanza._gioco(), "COOPERATIVA") == {"zombie": "SOPRAVVIVENZA ZOMBIE", "difendi": "DIFENDI O MUORI", "incursione": "INCURSIONE", "estrazione": "ESTRAZIONE", "bottino": "BOTTINO"}.get(come, "COOPERATIVA") and menu.stanza.modo == rete.modo)
+	if come in ["estrazione", "bottino"]: ok("   e la missione e quella scelta", Rapine.e_un_colpo(Estrazione.dove(c.get("storia", ""))) == (come == "bottino") and c.get("storia", "") != "")
 	# chi si unisce la vede uguale, anche se era partito da un altro gioco
 	var suo := StanzaOnline.new(); var r: Node = load("res://online/rete.gd").new(); r.relay_url = ""; root.add_child(r); suo.rete = r; root.add_child(suo); suo.apri("coop", false, {"gioco": "zombie", "campo": "presidio"})
 	r.attivo = true; r.host = false; r.giocatore = 1; r._rpc_benvenuto({"modo": rete.modo, "nomi": ["Anna", "Bruno"], "config": c.duplicate(true)}); await process_frame
@@ -83,7 +84,7 @@ func _run() -> void:
 		# 3. dalla sua voce del menu: CREA STANZA
 		await nuovo_menu()
 		if come in ["coop", "dm"]: menu._apri_selezione("coop_online" if come == "coop" else "deathmatch_online")
-		else: menu._chiedi_quanti("estrazione" if come == "banca" else come, ""); menu.giocatori.tasti.crea.pressed.emit()
+		else: menu._chiedi_quanti(come, ""); menu.giocatori.tasti.crea.pressed.emit()
 		await fino_alla_stanza(come); await controlla(come, "dal menu"); await parte(come)
 	if rete.attivo: rete.chiudi()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prova_stanze.cfg")); print("ERRORI %d" % bad); quit(bad)

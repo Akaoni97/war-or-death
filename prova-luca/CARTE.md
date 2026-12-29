@@ -4,7 +4,7 @@ Dal 22/12/2026 questa è **la** partita (scelta di Luca): si chiama **DeathMatch
 
 ## Estrazione (v0.127, idea di Luca, in prova)
 
-Da soli o in due, negli Uffici o in Banca (più sotto). Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
+Da soli o in due, negli Uffici di notte. Le rapine stanno nel **Bottino** (più sotto), che usa le stesse regole di base. Regole in `carte/battaglia_estrazione.gd`, tutti i numeri in `carte/estrazione.gd`, armadio in `carte/armadio.gd`.
 
 - **Operatori**: cinque uguali, vita 6, passo 3 più quello dell'arma, nessuna specialità. Portano due armi buone e tre oggetti. La pistola di servizio c'è sempre e non occupa posto.
 - **Colpi**: la pistola non finisce mai. Un fucile, portato o trovato, ha 5 colpi; ogni cassa militare ne dà 2, anche a tasche piene o a chi il fucile non ce l'ha ancora. Massimo 6. Con 3, come nel DeathMatch, nelle partite di prova portarsi il fucile da casa rendeva meno della pistola.
@@ -13,16 +13,26 @@ Da soli o in due, negli Uffici o in Banca (più sotto). Regole in `carte/battagl
 - **Nemici**: undici, vita 4, mira 10 punti sotto. Sette dietro porte chiuse (1 azione per sfondarle), due imboscati, due che cercano. Si sveglia un gruppo alla volta.
 - **Partite di prova** (60 per riga, giocate dal computer, che gioca peggio di una persona): dritti all'uscita 100% con quasi 5 usciti su 5; frugando solo le stanze aperte 100% con 4,6; aprendo le porte chiuse 53% con 0,8; con le porte e i fucili portati da casa 70% con 1,1.
 
-### Il colpo in Banca (v0.160, idea di Nicholas, in prova)
+## Bottino (v0.187, idea di Luca, in prova)
 
-Le regole sopra, più queste. Numeri in `carte/banca.gd`, regole in `carte/battaglia_banca.gd`, mappa in `mappe/mappa_banca.gd`.
+Settima voce di GIOCA: tre rapine in fila, da soli o in due. Le regole sono quelle dell'Estrazione, più queste. Fila e valori in `carte/rapine.gd`, regole in `carte/battaglia_banca.gd`, un file di dati per colpo (`carte/{negozietto,supercolpo,banca}.gd`), mappe in `mappe/mappa_{negozietto,supercolpo,banca}.gd`.
 
-- **Combinazione**: in uno di quattro posti a caso, tre al primo piano e uno in direzione. Non apre le uscite: apre il caveau (1 azione, fa rumore). Gli scoppi non lo aprono.
-- **Breccia**: sul retro, 2 azioni da fuori, senza combinazione. L'allarme suona subito e i rinforzi arrivano un turno prima.
-- **Sacchi**: cinque, uno a testa, 1 azione. Chi lo porta ha un passo e una tasca in meno. Chi cade lo lascia a terra: si riprende passandoci sopra, gratis.
-- **Allarme**: al primo sacco. Si aprono le uscite, si svegliano tutti, e dopo 2, 4 e 6 turni nemici arrivano 2, 2 e 3 rinforzi, ogni volta da un lato diverso (nord, sud, ovest).
-- **Soldi**: i sacchi di chi esce si sommano nell'armadio e si vedono in magazzino. A cosa servono: da decidere.
-- **Partite di prova**: 86 partite giocate dal computer con le pistole di servizio: puntando a tutti i sacchi si salva qualcuno nel 48% e si portano fuori 0,8 sacchi; prendendone uno e scappando 62% e 0,7; dalla breccia 75% e 0,9.
+| Colpo | Cosa apre la porta | Sacchi | Valore di uno | Guardie |
+|---|---|---|---|---|
+| Negozietto | chiavi | 3 | $ 150 | 6 |
+| Supermercato | codice | 4 | $ 300 | 9 |
+| Banca | combinazione | 5 | $ 600 | 11 |
+
+- **Fila**: si apre il colpo dopo quando esce almeno un sacco. Quelli già fatti si rifanno e pagano ancora.
+- **Porta dei soldi**: quello che la apre è in un posto a caso (1 azione, fa rumore, non apre le uscite). Gli scoppi non la aprono.
+- **Breccia**: dalla porta di dietro, 2 azioni, senza cercare niente. L'allarme suona subito e i rinforzi arrivano un turno prima.
+- **Sacchi**: uno a testa, 1 azione. Chi lo porta ha un passo e una tasca in meno. Chi cade lo lascia a terra: si riprende passandoci sopra, gratis.
+- **Allarme**: al primo sacco. Si aprono le uscite, si svegliano tutti, arrivano i rinforzi a ondate da lati diversi.
+- **Covo** (`carte/covo.gd`, `interfaccia/covo/`): rastrelliera, giubbotti e kit, bacheca dei colpi, soldi, mercato nero. È un armadio separato da quello dell'Estrazione. Si parte con $ 300; i sacchi già portati al Comando con la vecchia Banca passano qui a $ 600 l'uno.
+- **Chi cade** perde il sacco e la roba addosso. Soldi in cassa e potenziamenti restano.
+- **Mercato nero**: potenziamenti per operatore, a livelli, per sempre: mira +5% (250, 450, 700), vita +1 (200, 350, 550), passo +1 (500), silenziatore (600), danno +1 (900), azione in più (2000). In vendita anche armi e roba.
+- **In due**: sullo stesso PC il covo è uno. Online ognuno veste i suoi dal proprio, sceglie il colpo chi ospita, i sacchi valgono per tutti e due.
+- **Partite di prova** (giocate dal computer, che gioca peggio di una persona): negozietto 100% riuscite puntando a tutti i sacchi, 92% dalla porta di dietro; supermercato 85%, 97% coi potenziamenti; Banca 50%, 83% coi potenziamenti.
 
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 

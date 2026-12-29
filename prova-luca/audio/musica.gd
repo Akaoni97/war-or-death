@@ -19,6 +19,8 @@ const CANZONI_MAPPA := {
 	"uffici": "res://audio/Unattended_Terminal.mp3",
 	"supermercato": "res://audio/Lights_Off_at_Aisle_Nine.mp3",
 	"banca": "res://audio/Unattended_Terminal.mp3",
+	"negozietto": "res://audio/Siege_of_the_Hilltop.mp3",
+	"supercolpo": "res://audio/Lights_Off_at_Aisle_Nine.mp3",
 }
 const TITOLI_MAPPA := {
 	"magazzino": "Before the First Shell Falls",
@@ -245,7 +247,7 @@ func vai_incursione() -> void:
 func vai_estrazione() -> void:
 	modalita_zombie = false
 	pending = 1
-	cambia_scena("res://partita/partita_%s.tscn" % ("banca" if Estrazione.dove(load("res://partita/partita_estrazione.gd").prossima.get("storia", "")) == "banca" else "estrazione"))
+	cambia_scena("res://partita/partita_%s.tscn" % ("banca" if Rapine.e_un_colpo(str(load("res://partita/partita_estrazione.gd").prossima.get("storia", ""))) else "estrazione"))
 
 func vai_online() -> void:
 	modalita_zombie = false
@@ -260,7 +262,7 @@ func vai_online() -> void:
 			"zombie": vai_zombie(); return
 			"difendi": vai_difendi(); return
 			"incursione": vai_incursione(); return
-			"estrazione": load("res://partita/partita_estrazione.gd").prossima = {storia = str(rete.config.get("storia", ""))}; vai_estrazione(); return   # la missione la sceglie chi ospita, e con lei la mappa
+			"estrazione", "bottino": load("res://partita/partita_estrazione.gd").prossima = {storia = str(rete.config.get("storia", ""))}; vai_estrazione(); return   # la missione la sceglie chi ospita, e con lei la mappa
 	pending = 1 if in_due else 0   # in DeathMatch di la c'e una persona, non il computer
 	cambia_scena("res://partita/partita_coop.tscn" if in_due else "res://partita/partita.tscn")
 

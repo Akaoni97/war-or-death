@@ -23,6 +23,8 @@ const SCENE := {
 		soldati = [[R.ASSAULT, 0, -0.70, 0.15, 14], [R.HEAVY, 0, -1.10, -0.35, 22], [R.MEDIC, 0, -0.34, -0.25, 6], [R.ENGINEER, 1, -0.52, -0.95, 0]], morti = [[T.MACELLAIO, 0, -0.94, -1.30, 6]]},
 	"estrazione": {tinte = [Color(0.06, 0.55, 0.36), Color(0.06, 0.55, 0.36)], faro = Vector2(0.98, 0.3), camera = [3.8, 1.03, 1.52], chiave = 1.0, luce = Color(0.30, 1.0, 0.66), corre = 0.9,
 		soldati = [[R.ASSAULT, 0, 1.26, 0.0, 76], [R.MEDIC, 0, 0.62, -0.22, 74], [R.SCOUT, 0, -0.02, 0.10, 78], [R.HEAVY, 0, -0.72, -0.10, 74]]},
+	"bottino": {tinte = [Color(0.34, 0.10, 0.62), Color(0.16, 0.42, 0.06)], faro = Vector2(0.92, 0.3), camera = [3.8, 1.03, 1.52], chiave = 1.05, luce = Color(0.72, 0.42, 1.0), altra = Color(0.55, 1.0, 0.38), corre = 0.7, sacchi = [0, 2],
+		soldati = [[R.HEAVY, 0, 1.02, 0.0, 74], [R.ASSAULT, 0, 0.36, -0.22, 76], [R.SCOUT, 0, -0.30, 0.10, 72]]},
 }
 var pedine: Array[Pedina] = []
 var riquadri: Array[ColorRect] = []
@@ -81,7 +83,8 @@ func _soldati(chi: Array) -> void:
 	var mat := {}
 	for x: Array in chi:
 		if not mat.has(x[1]): mat[x[1]] = _mappa.make_material([Mappa.BLUE, Mappa.RED][x[1]], 0.13, x[1] == 1); mat[x[1]].set_shader_parameter("fog_on", 0.0)
-		var p := Pedina.new(); add_child(p); p.setup(Unit.new(pedine.size() + 3, x[1], x[0], Vector2i.ZERO), mat[x[1]], [Mappa.BLUE, Mappa.RED][x[1]]); _metti(p, 1 << x[1], x[2], x[3], x[4])
+		var p := Pedina.new(); add_child(p); p.setup(Unit.new(pedine.size() + 3, x[1], x[0], Vector2i.ZERO), mat[x[1]], [Mappa.BLUE, Mappa.RED][x[1]]); if pedine.size() in _dati.get("sacchi", []): SaccoAddosso.metti(p, true)
+		_metti(p, 1 << x[1], x[2], x[3], x[4])
 
 
 func _morti(chi: Array) -> void:
@@ -117,9 +120,9 @@ func fai_qualcosa() -> void:
 
 # --- GIOCA: un riquadro per modalita
 
-const GENTE := {"deathmatch": ["blu", "rosso"], "zombie": ["orda"], "difendi": ["difesa"], "coop": ["coppia"], "incursione": ["fila"], "estrazione": ["fuga"]}
+const GENTE := {"deathmatch": ["blu", "rosso"], "zombie": ["orda"], "difendi": ["difesa"], "coop": ["coppia"], "incursione": ["fila"], "estrazione": ["fuga"], "bottino": ["sacchi"]}
 ## alto: quanto e alta la gente rispetto al riquadro; centro: dove sta, da 0 a 1; testa: aria sopra.
-const POSTO := {"deathmatch": [1.42, 0.24, 0.10], "zombie": [1.24, 0.51, 0.05], "difendi": [0.80, 0.50, 0.08], "coop": [1.45, 0.62, 0.06], "incursione": [1.26, 0.52, 0.12], "estrazione": [1.26, 0.50, 0.12]}
+const POSTO := {"deathmatch": [1.42, 0.24, 0.10], "zombie": [1.24, 0.51, 0.05], "difendi": [0.80, 0.50, 0.08], "coop": [1.45, 0.62, 0.06], "incursione": [1.26, 0.52, 0.12], "estrazione": [1.26, 0.50, 0.12], "bottino": [1.20, 0.52, 0.10]}
 
 
 func riquadro(nome: String, r: Rect2, k: float) -> void:

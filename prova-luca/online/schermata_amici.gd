@@ -9,7 +9,7 @@ const RIGA := Rect2(44, 392, 1152, 54)
 const QUANTE := 5
 const PASSO := 57.0
 const VERDE := Color("5fe08a")
-const GIOCHI := {"zombie": "Sopravvivenza zombie", "difendi": "Difendi o Muori", "incursione": "Incursione", "estrazione": "Estrazione", "coop": "Cooperativa", "dm": "DeathMatch"}
+const GIOCHI := {"zombie": "Sopravvivenza zombie", "difendi": "Difendi o Muori", "incursione": "Incursione", "estrazione": "Estrazione", "bottino": "Bottino", "coop": "Cooperativa", "dm": "DeathMatch"}
 
 var amici: Amici
 var _nome: LineEdit

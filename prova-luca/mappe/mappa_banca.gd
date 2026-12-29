@@ -1,6 +1,6 @@
 class_name MappaBanca
 extends MappaCostruita
-## LA BANCA 24x18 (tavola di Nicholas "Diorama 2D Banca", 28/12/2026): seconda mappa dell'Estrazione. Regole del colpo: carte/banca.gd. Piani: mappe/quota.gd.
+## LA BANCA 24x18 (tavola di Nicholas "Diorama 2D Banca", 28/12/2026): il terzo colpo del Bottino. Regole del colpo: carte/banca.gd. Piani: mappe/quota.gd.
 ## Fuori la strada (quota 1), dentro il piano terra rialzato (2), in fondo il primo piano (4), da dove si spara giu nell'atrio.
 ##   ovest: portico con le colonne. Centro: atrio e sportelli. Nord-est: direzione. Sud-est: caveau. Dietro e sull'angolo: muri sfondati.
 
@@ -404,6 +404,9 @@ func spalanca(subito := false) -> void:
 	var t := create_tween(); t.tween_property(volante, "rotation:x", -TAU * 1.25, 1.1).set_trans(Tween.TRANS_SINE); t.tween_interval(0.15); t.tween_property(porta, "rotation:y", APERTA, APRE_IN - 1.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 
+func centro_porta() -> Vector3: return TONDA
+func apre_in() -> float: return APRE_IN
+func vista_inizio() -> Array: return [Vector3(6.5, 0, 9.5), 32.0]
 func richiudi() -> void: porta.rotation.y = 0.0; volante.rotation.x = 0.0; for c in sacchi: sacchi[c].visible = true
 
 
