@@ -195,7 +195,7 @@ func _testo(font: String, t: String, x: float, y: float, alto: float, c: Color, 
 
 func etichetta(i: int) -> Array:
 	var t: String = _voci[i][0]; var n: Array = NOMI.get(tema + "/" + t, NOMI.get(t, [])); if n.is_empty(): var p := t.split("·"); n = [p[0].strip_edges().to_upper(), p[1].strip_edges() if p.size() > 1 else ""]
-	return ["%s" % n[0], "%d orde, una via di fuga" % Ondate.QUANTE if t == "Sopravvivenza zombie" else n[1]]
+	return [Lingua.t(n[0]), "%d orde, una via di fuga" % Ondate.QUANTE if t == "Sopravvivenza zombie" else n[1]]
 
 
 ## Quanto posto ha il nome in un riquadro di GIOCA. Se accanto alla lucina verrebbe troppo piccolo le passa sopra, e prende tutta la riga.
@@ -229,6 +229,7 @@ func _scrivi() -> void:
 			var kt := _scritte.get_meta("k", 1.0) as float
 			_scritte.draw_rect(Rect2((Vector2(960, 50) - QUADRO.position) * kt, Vector2(640, 116) * kt), Color(0.30, 0.31, 0.27, 1.0))
 			_testo("T", titoli[tema], 1280, 112, 62, CREMA, 0, 760)
+			for s: Array in _d.get("scritte", []): _testo(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7])      # la targhetta le copriva
 	if tema == "incursione": _testo("T", "00:%02d" % _conto, 1628, 520, 27, Color(1.0, 0.30, 0.22), 0, 110)
 
 
