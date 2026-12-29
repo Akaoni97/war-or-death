@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.188 - 29/12/2026 - Cambiare arma con un clic
+- **Le armi di riserva si vedono sempre**, sopra alla valigetta chiusa: foto, colpi e numeri, in verde o in rosso rispetto a quella che hai in mano. **Un clic e la impugni**, senza aprire niente.
+- Sotto ogni arma c'è scritto quanto costa: **PRENDI, 1 azione** negli zombie, **PRENDI, gratis** nelle altre modalità. Se non si può, dice perché.
+- L'arma che impugni ha l'etichetta **IN MANO**, da chiusa e da aperta. La valigetta si apre più in fretta e si può cliccare subito.
+- **Zombie, la GUARDIA difende davvero**: chi è in guardia spara anche al morto che vedeva già, appena si avvicina a tiro. Prima sparava solo a chi spuntava in quel momento.
+
 ## v0.187 - 29/12/2026 - Bottino, la modalità delle rapine
 - **Nuova voce in GIOCA: BOTTINO.** Tre rapine in fila: un negozietto, il supermercato, la Banca. Portate fuori almeno un sacco e si apre la prossima.
 - **I soldi restano nel covo** e si spendono al **mercato nero**: potenziamenti per ogni operatore, armi, giubbotti, kit.

@@ -209,7 +209,7 @@ La pistola non finisce mai, in nessuna modalità. I fucili sì. Numeri scelti da
 
 - **Cosa consuma un colpo**: ogni tiro col fucile, anche di guardia, di reazione, di soppressione, a barili, telecamere e torrette. Coltello, granate e mettersi di guardia no. L'ARMA SPECIALE ha i suoi colpi.
 - **A secco** tira fuori la pistola da solo; se trova colpi riprende il fucile da solo.
-- **N** passa da un'arma all'altra, gratis; oppure clic sulla targa sopra le carte. La pistola quando si vuole, da un fucile all'altro una volta per turno. Il passo resta quello del fucile: lo si porta lo stesso.
+- **N** passa da un'arma all'altra, gratis; oppure un clic sull'arma di riserva, sopra alla valigetta chiusa o dentro a quella aperta: sotto c'e scritto quanto costa, o perche adesso non si puo. La pistola quando si vuole, da un fucile all'altro una volta per turno. Il passo resta quello del fucile: lo si porta lo stesso.
 - I colpi sono del soldato: chi ha due fucili li usa per tutti e due.
 - **Pistola di servizio** (DeathMatch): danno 2, 1 ai ripari, mira 65, gittata 4. A due passi è sicura, da 3 caselle in su è peggio di ogni fucile di serie. Una pistola scelta nell'ARMERIA o trovata prende il suo posto e tiene i numeri del roster.
 - **A mano piena** le casse si aprono lo stesso, se mancano colpi: si prendono solo quelli.
@@ -542,6 +542,7 @@ Modalita a parte, sotto DeathMatch nel menu: da solo contro i morti, Supermercat
 
 - **Come finisce:** si resiste 15 round, poi si apre un'uscita larga 3 caselle sul bordo della mappa. Chi ci arriva e salvo, basta uno per vincere, chi resta indietro e perso. Limite a 30 round.
 - **Cosa sparisce:** intercettazione radio, scelta di mappa e avversario, rifornimenti, REAZIONE. GUARDIA e SOPPRESSIONE ci sono sempre, a qualunque livello. Dalla v0.147 anche queste notti danno XP.
+- **Guardia (v0.188, richiesta di Luca):** qui spara al primo morto che si avvicina in vista e a tiro, anche se lo si vedeva gia. Un tiro solo, solo davanti. In Difendi o Muori e contro i soldati resta la regola di prima: solo chi entra adesso.
 - **Colpi:** 4 a testa. Se ne trovano 2 alla volta, a chi fruga. PASSA (F, 1 azione) ne da 2 al compagno accanto. A secco resta il coltello, muto e senza munizioni.
 - **Frugare (C, 1 azione):** casse, scrivanie, casse del negozio, scaffali, cibo, veicoli, carrelli e cadaveri. Il simbolo dice cosa c'e (v0.135). Gli scaffali si frugano stando nella loro casella, il resto da accanto.
 - **Bottino (v0.86, richiesta di Luca; numeri scelti da Claude, in prova: `carte/bottino.gd`, pesi in `Zombie.POSTI`):**

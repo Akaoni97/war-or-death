@@ -12,8 +12,8 @@ const M := H / 2 + 0.030              # dalla cerniera al centro del coperchio
 const VANO := Vector3(0, M + 0.088, -0.012)   # dove sta appesa l'arma, nel coperchio
 const NUMERI := [-0.408, -0.204, 0.0, 0.204, 0.408]   # le cinque finestre della targa
 const PENDE := 0.44                    # coperchio aperto: quanto resta indietro, in radianti
-const DURA := 1.05                     # secondi per aprirsi
-const CHIUDE := 0.45
+const DURA := 0.70                     # secondi per aprirsi
+const CHIUDE := 0.30
 ## x, y, larghezza, altezza in quadretti. Gli stessi di strumenti/valigetta.py.
 const POSTI := {
 	morti = {lunga = Rect2(0, 0, 8, 2), giubbotto = Rect2(8, 0, 2, 2), media = Rect2(0, 2, 6, 2), pistola = Rect2(6, 2, 4, 2), lama = Rect2(0, 4, 6, 1), bende = Rect2(0, 5, 2, 1), antidoti = Rect2(2, 5, 2, 1), stecche = Rect2(4, 5, 2, 1), h = Rect2(6, 4, 2, 2), j = Rect2(8, 4, 2, 2)},

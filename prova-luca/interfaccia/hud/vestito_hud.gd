@@ -202,7 +202,7 @@ func mano(cima: float, spazio: float) -> void:
 		var r := Rect2(Vector2(x + i * (l + 8), cima - m.y), m)
 		if g.mano[i].posto != r: g.mano[i].posto = r; g.mano[i].disponi()
 	if g.in_mostra.size.x < 10: g.in_mostra.size = Vector2(270, 382)
-	g.in_mostra.position = Vector2(24, 150)
+	g.in_mostra.position = Vector2(24, minf(150.0, valigia.occupa().position.y - 42 - g.in_mostra.size.y) if valigia.si_vede() and not valigia.aperta else 150.0)   # sopra alla scritta e alle armi di riserva
 	if "scarta_btn" in g: for i in g.scarta_btn.size(): if g.scarta_btn[i].visible: _posa(g.scarta_btn[i], Rect2(g.mano[i].posto.position.x + 4, cima + 2, l - 8, 20))
 
 

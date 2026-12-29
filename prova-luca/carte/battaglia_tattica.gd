@@ -3,7 +3,7 @@ extends BattagliaCarte
 ## Trappole, guardia, barili, barricate, rumore, ferite, zaini, fuoco, arma speciale (scelte di Luca, 22/12/2026).
 ## Sta sopra alle regole delle carte. I numeri sono in Carte.
 ## Azioni nuove (1 azione dell'operatore, se non detto):
-##   {type = "guard", unit}              rinuncia al tiro e spara al primo nemico che gli entra in vista e a tiro
+##   {type = "guard", unit}              rinuncia al tiro e spara al primo nemico che gli entra in vista e a tiro (negli zombie anche a chi c'era gia, se si avvicina)
 ##   {type = "suppress", unit, target}   al posto del tiro: il bersaglio avra un'azione in meno
 ##   {type = "barrel", unit, to}         al posto del tiro: spara a un barile
 ##   {type = "disarm", unit, to}         trappola nota accanto; gratis per il Genio
@@ -346,7 +346,7 @@ func _passo(u: UnitaCarte, from: Vector2i, ev: Array[Dictionary]) -> bool:
 	if u.is_alive() and _tav().fuoco.has(u.cell) and not _tav().fuoco.has(from): _brucia(u, ev)
 	if not u.is_alive(): _muoiono([u], ev); return false
 	for g: UnitaCarte in living(1 - u.team):
-		if g.guardia and _sorveglia(g, u.cell) and not _sorveglia(g, from) and not _sfugge(g.team, u):
+		if g.guardia and _sorveglia(g, u.cell) and _fa_scattare(g, u, from) and not _sfugge(g.team, u):
 			_colpo_di_guardia(g, u, ev)
 			if not u.is_alive(): return false
 	return avanti
@@ -356,6 +356,11 @@ func _a_tiro(u: Unit, c: Vector2i) -> bool: return board.a_gittata(u.cell, c, u.
 
 
 func _sorveglia(g: UnitaCarte, c: Vector2i) -> bool: return Vista.cono(g.cell, g.verso, c) and _a_tiro(g, c)
+
+
+## Chi fa scattare la guardia: chi entra adesso nella zona sorvegliata. Contro i morti basta che si avvicini (battaglia_zombie.gd).
+func _fa_scattare(g: UnitaCarte, _u: UnitaCarte, from: Vector2i) -> bool: return not _sorveglia(g, from)
+func guardia_larga() -> bool: return false
 
 
 func _brucia(u: UnitaCarte, ev: Array[Dictionary]) -> void:

@@ -25,6 +25,7 @@ static func crea(m: Mappa, tavola: TavolaCarte, sd: int, ruoli: Array) -> Battag
 	return b
 
 
+func guardia_larga() -> bool: return false   # la guardia che spara anche a chi era gia a tiro e della Sopravvivenza: qui decide Nicholas (SOSPESI 73)
 func vaganti_piu() -> int: return 0   # le orde qui restano quelle di Nicholas
 func preparazione() -> bool: return fase == Fase.PAUSA and not is_over
 func generatore_vivo() -> bool: return generatore_vita > 0

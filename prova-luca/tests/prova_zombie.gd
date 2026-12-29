@@ -93,6 +93,20 @@ func _infezione() -> void:
 	ok("se il Medico arriva prima, no", not ev2.is_empty() and s(b, 0).is_alive() and alzati == 0)
 
 
+## Chi e in guardia spara anche al morto che vedeva gia, se si avvicina. Uno solo.
+func _guardia() -> void:
+	var b := campo(); var z := morto(b, Vector2i(5, 0)); z.hp = 90; z.max_hp = 90; s(b, 0).verso = Vector2i.RIGHT; b._refresh_sight(); b.apply({type = "guard", unit = 0}); b.current_team = 1
+	ok("il morto era gia in vista e a tiro", b._sorveglia(s(b, 0), z.cell) and s(b, 0).guardia)
+	var ev := b.apply({type = "move", unit = z.id, to = Vector2i(4, 0)}); ok("si avvicina: la guardia gli spara, una volta sola", di(ev, "shot").size() == 1 and ev.any(func(e: Dictionary) -> bool: return e.get("guardia", false)) and not s(b, 0).guardia)
+	z.start_turn(); ok("e dopo non spara piu", di(b.apply({type = "move", unit = z.id, to = Vector2i(3, 0)}), "shot").is_empty())
+	b = campo(); z = morto(b, Vector2i(4, 0)); z.hp = 90; s(b, 0).verso = Vector2i.RIGHT; b._refresh_sight(); b.apply({type = "guard", unit = 0}); b.current_team = 1
+	ok("se si allontana no", di(b.apply({type = "move", unit = z.id, to = Vector2i(5, 0)}), "shot").is_empty() and s(b, 0).guardia)
+	b = campo(); z = morto(b, Vector2i(4, 0)); z.hp = 90; s(b, 0).verso = Vector2i.LEFT; b._refresh_sight(); s(b, 0).guardia = true; b.current_team = 1
+	ok("alle spalle no: si guarda solo davanti", di(b.apply({type = "move", unit = z.id, to = Vector2i(3, 0)}), "shot").is_empty())
+	b = campo(); var lontano: int = s(b, 0).gittata() + 1; z = morto(b, Vector2i(lontano, 0)); z.hp = 90; s(b, 0).verso = Vector2i.RIGHT; b._refresh_sight(); s(b, 0).guardia = true; b.current_team = 1
+	ok("da lontano, appena entra a tiro", di(b.apply({type = "move", unit = z.id, to = Vector2i(lontano - 1, 0)}), "shot").size() == 1)
+
+
 func _rumore() -> void:
 	var b := campo(); var vicino := morto(b, Vector2i(5, 2)); var lontano := morto(b, Vector2i(20, 16)); vicino.hp = 9
 	for z in [vicino, lontano]: z.meta = BattagliaTattica.NESSUNA; z.verso = Vector2i.RIGHT
@@ -148,5 +162,5 @@ func _raggiunti(m: Mappa) -> bool:
 
 func _run() -> void:
 	Presa.spenta = true   # qui si guardano gli effetti di un colpo a segno: i dadi della presa sono in prova_presa.gd
-	_colpi(); _roba(); _morsi(); _infezione(); _rumore(); _uscita(); Presa.spenta = false; _notti()
+	_colpi(); _roba(); _morsi(); _infezione(); _guardia(); _rumore(); _uscita(); Presa.spenta = false; _notti()
 	print("--- %d errori" % bad); quit(1 if bad else 0)
