@@ -62,9 +62,7 @@ const STORIE := [
 	{id = "codici", titolo = "I CODICI DEL TECNICO", cosa = "CODICI", codici = true, cella = Vector2i(14, 6),
 		testo = "Un tecnico ha bloccato le uscite da remoto ed è scappato lasciando il computer acceso. I codici sono ancora sullo schermo, in mezzo all'open space.", trovato = "Codici copiati: le uscite sono aperte"},
 	{id = "custode", titolo = "LE CHIAVI DEL CUSTODE", cosa = "MAZZO DI CHIAVI", codici = false, cella = Vector2i(7, 6),
-		testo = "Il custode ha chiuso tutto a mano, una porta alla volta, poi si è barricato in corridoio. Lui non c'è più. Le sue chiavi sì: sono dietro la scrivania ribaltata del corridoio ovest.", trovato = "Chiavi prese: le uscite sono aperte"},
-	{id = "banca", luogo = "banca", titolo = "IL COLPO IN BANCA", cosa = "COMBINAZIONE", codici = false, cella = Vector2i(19, 4),
-		testo = "La rapina è finita male e i soldi sono ancora nel caveau. La combinazione l'ha scritta il direttore: è al primo piano o nel suo ufficio. Al primo sacco suona l'allarme: le uscite si sbloccano e arrivano i rinforzi.", trovato = "Combinazione trovata: adesso il caveau si può aprire"}]
+		testo = "Il custode ha chiuso tutto a mano, una porta alla volta, poi si è barricato in corridoio. Lui non c'è più. Le sue chiavi sì: sono dietro la scrivania ribaltata del corridoio ovest.", trovato = "Chiavi prese: le uscite sono aperte"}]
 
 # --- dove si gioca. Le regole leggono sempre questi: usa() mette quelli della mappa giusta
 
@@ -76,17 +74,19 @@ static var USCITE: Array = USCITE_UFFICI
 static var POSTI: Dictionary = POSTI_UFFICI
 
 static func usa(quale: String) -> void:
-	luogo = quale; var b := quale == "banca"
-	NEMICI = Banca.NEMICI if b else NEMICI_UFFICI; RONDE = Banca.RONDE if b else RONDE_UFFICI; PORTE = Banca.PORTE if b else PORTE_UFFICI
-	USCITE = Banca.USCITE if b else USCITE_UFFICI; POSTI = Banca.POSTI if b else POSTI_UFFICI
+	luogo = quale
+	if Rapine.e_un_colpo(quale):
+		var r := Rapine.dati(quale); Rapine.qui = r; NEMICI = r.NEMICI; RONDE = r.RONDE; PORTE = r.PORTE; USCITE = r.USCITE; POSTI = r.POSTI
+	else: NEMICI = NEMICI_UFFICI; RONDE = RONDE_UFFICI; PORTE = PORTE_UFFICI; USCITE = USCITE_UFFICI; POSTI = POSTI_UFFICI
 
 
 static func dove(id: String) -> String: return storia(id).get("luogo", "uffici")
-static func mappa(quale: String) -> Mappa: return MappaBanca.new() if quale == "banca" else MappaEstrazione.new()
+static func mappa(quale: String) -> Mappa: return Rapine.mappa(quale) if Rapine.e_un_colpo(quale) else MappaEstrazione.new()
 
+## Le storie dell'Estrazione e i colpi del Bottino: gli id non si ripetono.
 static func storia(id: String) -> Dictionary:
 	for s in STORIE: if s.id == id: return s
-	return STORIE[0]
+	return STORIE[0] if Rapine.posto(id) < 0 else Rapine.quale(id)
 
 # --- il bottino
 
@@ -101,12 +101,12 @@ const GENERI := {
 	Genere.PROTEZIONE: {nome = "ARMADIETTO", pesa = 2, colore = Color(0.38, 0.70, 1.0), dentro = "un giubbotto o una piastra", carte = [Carte.Id.GIUBBOTTO, Carte.Id.PIASTRA]},
 	Genere.ELETTRONICA: {nome = "ARMADIO SERVER", pesa = 1, colore = Color(0.45, 0.9, 1.0), dentro = "un drone", carte = [Carte.Id.DRONE]},
 	Genere.SPUNTINO: {nome = "DISTRIBUTORE", pesa = 1, colore = Color(0.55, 1.0, 0.45), dentro = "merendine: +%d vita subito" % SPUNTINO_VITA},
-	Genere.SACCO: {nome = "SACCO DI SOLDI", pesa = 0, colore = Color(0.62, 0.95, 0.42), dentro = "uno a testa. Chi lo porta ha una tasca e un passo in meno"}}   # solo in Banca
+	Genere.SACCO: {nome = "SACCO DI SOLDI", pesa = 0, colore = Color(0.62, 0.95, 0.42), dentro = "uno a testa. Chi lo porta ha una tasca e un passo in meno"}}   # solo nei colpi del Bottino
 
 ## In che mobile puo stare ogni genere: la prova si ferma se qualcuno mette i fucili nel distributore.
 const ADATTI := {
 	Genere.ARMA: ["p_cassa_armi_m"], Genere.PISTOLA: ["p_scrivania_m", "p_cubicolo_m", "p_banconeA_m"], Genere.MUNIZIONI: ["p_cassa_armi_m"], Genere.CURA: ["p_tavolo_m", "p_divano_m", "p_cubicolo_m"],
-	Genere.PROTEZIONE: ["p_cassa_armi_m"], Genere.ELETTRONICA: ["p_server_m"], Genere.SPUNTINO: ["p_distributore_m"], Genere.SACCO: ["banca_sacco"]}
+	Genere.PROTEZIONE: ["p_cassa_armi_m"], Genere.ELETTRONICA: ["p_server_m"], Genere.SPUNTINO: ["p_distributore_m"], Genere.SACCO: ["banca_sacco", "p_banconeA_m"]}
 
 ## Dove si fruga. Le due armi lunghe stanno dietro le porte chiuse; tutto il resto e sparso in parti uguali nei quattro quarti della mappa.
 const POSTI_UFFICI := {
