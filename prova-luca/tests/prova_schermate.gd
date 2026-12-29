@@ -1,7 +1,7 @@
 extends SceneTree
 ## Le schermate in rilievo delle modalita: ogni tasto di menu.gd ha il suo posto, si preme e fa la stessa cosa; le scritte ci stanno; niente esce dallo schermo;
 ## se i tasti non tornano si vede il pannello di prima. Uso: godot --headless --path . -s res://tests/prova_schermate.gd
-const TEMI := ["gioca", "deathmatch", "zombie", "coop", "incursione"]
+const TEMI := ["gioca", "deathmatch", "zombie", "coop", "incursione", "estrazione", "bottino"]
 const SCHERMI := [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2560, 1080), Vector2i(1366, 768)]
 var bene := 0
 var male := 0
@@ -85,7 +85,7 @@ func _percorsi(menu: Node, nitido: float) -> void:
 func _ripiego(menu: Node) -> void:
 	menu._chiudi_panel(); await _giri(2); menu._show_gioca(); var n: int = menu.panel_body.get_children().filter(func(b: Node) -> bool: return b is Button and not b.is_queued_for_deletion()).size(); menu._chiudi_panel(); await _giri(2)
 	var s := await _apri(menu, "gioca"); ok("GIOCA: ogni modalita ha il suo riquadro", s != null and s.nome == "gioca%d" % n and s.bottoni.size() == n + 1)
-	if s: ok("ogni tasto la sua lampada", range(n + 1).all(func(i: int) -> bool: return s._canale.count(s._canale[i]) == 1)); s.bottoni[n - 1].pressed.emit(); await _giri(3); ok("l'ultimo apre l'Estrazione", menu.schermata != null and menu.schermata.nome == "estrazione")
+	if s: ok("ogni tasto la sua lampada", range(n + 1).all(func(i: int) -> bool: return s._canale.count(s._canale[i]) == 1)); s.bottoni[n - 1].pressed.emit(); await _giri(3); ok("l'ultimo apre il Bottino", menu.schermata != null and menu.schermata.nome == "bottino")
 	var u := await _apri(menu, "coop", ["Tasto nuovo"]); ok("un tasto che non ha posto: pannello di prima, con tutti i tasti", u == null and menu.panel.visible and menu.panel.get_child(0).visible)
 	menu._chiudi_panel(); await _giri(2); menu._open_panel("ESTRAZIONE", "estrazione", ""); menu._button("Prepara la spedizione", menu.panel_body, func() -> void: pass); await _giri(3); ok("la schermata dell'Estrazione e pronta", menu.schermata != null and menu.schermata.nome == "estrazione")
 	if menu.schermata: _scritte("estrazione", menu.schermata)

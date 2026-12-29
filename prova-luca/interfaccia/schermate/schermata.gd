@@ -57,7 +57,7 @@ const NOMI := {
 	"Cooperativa Locale": ["STESSO COMPUTER", "Un mouse in due: due operatori a testa, il quinto al computer"], "Cooperativa Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "Cooperativa Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
 	"zombie/Scegli la squadra": ["SCEGLI LA SQUADRA", "Poi scegliete la mappa  ·  gli spari chiamano i morti, il coltello no"], "Scegli la squadra": ["SCEGLI LA SQUADRA", "Contro il computer"],
 	"Incursione · in preparazione": ["IN PREPARAZIONE", "La stiamo costruendo: si gioca presto"], "Prepara la spedizione": ["PREPARA LA SPEDIZIONE", "Scegli chi va e cosa porta: chi non torna perde tutto"],
-	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Difendi o Muori": ["DIFENDI O MUORI", "Costruisci, poi resisti"], "Cooperativa": ["COOPERATIVA", "In due, insieme"], "Incursione": ["INCURSIONE", "Una porta da sfondare"], "Estrazione": ["ESTRAZIONE", "Entra, fruga, esci vivo"], "Bottino": ["BOTTINO", "Rapine e mercato nero"],
+	"DeathMatch": ["DEATHMATCH", "Cinque contro cinque"], "Sopravvivenza zombie": ["SOPRAVVIVENZA ZOMBIE", "Dieci orde, una via di fuga"], "Difendi o Muori": ["DIFENDI O MUORI", "Costruisci, poi resisti"], "Cooperativa": ["COOPERATIVA", "In due, insieme"], "Incursione": ["INCURSIONE", "Sfonda la porta"], "Estrazione": ["ESTRAZIONE", "Fruga ed esci"], "Bottino": ["BOTTINO", "Rapine e soldi"],
 	"Entra nel covo": ["ENTRA NEL COVO", "Scegli il colpo, vesti la squadra, spendi i soldi"],
 }
 const TEMA_DI := {"DeathMatch": "deathmatch", "Sopravvivenza zombie": "zombie", "Difendi o Muori": "difendi", "Cooperativa": "coop", "Incursione": "incursione", "Estrazione": "estrazione", "Bottino": "bottino"}
@@ -200,7 +200,7 @@ func etichetta(i: int) -> Array:
 
 ## Quanto posto ha il nome in un riquadro di GIOCA. Se accanto alla lucina verrebbe troppo piccolo le passa sopra, e prende tutta la riga.
 func largo_nome(i: int) -> float:
-	var r: Rect2 = _d.tasti[i][0]; return r.size.x - (118.0 if _alto_nome(etichetta(i)[0], r.size.x - 118.0) >= 17.0 else 72.0)
+	var r: Rect2 = _d.tasti[i][0]; return r.size.x - (118.0 if _alto_nome(etichetta(i)[0], r.size.x - 118.0) >= 17.0 else (72.0 if r.size.x > 300.0 else 50.0))     # i riquadri stretti della fila sotto usano tutta la riga
 
 
 ## Se nemmeno cosi arriva a 17 pixel, il nome va a capo sull'ultimo spazio (SOPRAVVIVENZA / ZOMBIE).
@@ -217,7 +217,7 @@ func _scrivi() -> void:
 		var r: Rect2 = _d.tasti[i][0]; var n := etichetta(i); var c := CREMA if not _voci[i][2] else Color(0.60, 0.56, 0.48); var h := r.size.y
 		if tema == "aiuto": _testo("T", n[0], r.position.x + 94, r.position.y + 42, 20, c, -1, 176); _testo("P", n[1], r.position.x + 94, r.position.y + 73, 12, GRIGIA, -1, 176)
 		elif tema == "gioca":
-			var su := largo_nome(i) > r.size.x - 118; var rn := righe_nome(i); for k in rn.size(): _testo("T", rn[k], r.position.x + 44, r.end.y - (88 if su else 72) - (rn.size() - 1 - k) * 30, 27 if rn.size() == 1 else 23, c, -1, largo_nome(i))
+			var su := largo_nome(i) > r.size.x - 118; var rn := righe_nome(i); for k in rn.size(): _testo("T", rn[k], r.position.x + (44 if r.size.x > 300.0 else 38), r.end.y - (88 if su else 72) - (rn.size() - 1 - k) * 30, 27 if rn.size() == 1 else 23, c, -1, largo_nome(i))
 			_testo("P", n[1], r.position.x + 44, r.end.y - 38, 13, GRIGIA, -1, r.size.x - 118)
 		else: _testo("T", n[0], r.position.x + h * 1.12, r.position.y + h * (0.38 if n[1] != "" else 0.5), h * 0.27, c, -1, r.size.x - h * 2.3); _testo("P", n[1], r.position.x + h * 1.12, r.position.y + h * 0.73, h * 0.14, GRIGIA, -1, r.size.x - h * 2.3)
 	var b: Rect2 = _d.indietro; _testo("T", "INDIETRO", b.position.x + b.size.y, b.get_center().y, b.size.y * 0.27, CREMA, -1, b.size.x - b.size.y * 1.2)
