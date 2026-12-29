@@ -1,0 +1,62 @@
+{
+  "nome": "reel_zombie_colosso",
+  "layout": "zombie",
+  "etichette": [
+    "ZOMBIES",
+    "WAVE 05",
+    "rosso"
+  ],
+  "clip": [
+    {
+      "file": "colosso.mp4",
+      "da": 7.5,
+      "durata": 8,
+      "cx": [
+        0.48,
+        0.575
+      ],
+      "audio": 0.75
+    }
+  ],
+  "titoli": [
+    {
+      "a": 0,
+      "sopra": "WAVE 5",
+      "sotto": "HE IS HERE",
+      "colore": "rosso"
+    },
+    {
+      "a": 2.4,
+      "sopra": "FOUR METERS TALL",
+      "sotto": "WALLS WON'T HELP",
+      "colore": "osso"
+    },
+    {
+      "a": 5.2,
+      "sopra": "FIVE OPERATORS",
+      "sotto": "ONE PLAN",
+      "colore": "ocra"
+    }
+  ],
+  "schede": [
+    {
+      "a": 0.6,
+      "sopra": "FINAL BOSS",
+      "sotto": "THE COLOSSUS",
+      "larga": 520,
+      "y": 1382,
+      "vita": true
+    }
+  ],
+  "musica": {
+    "file": "Under_the_Weight_of_Concrete.mp3",
+    "da": 60,
+    "volume": 0.42
+  },
+  "copertina_a": 4.6,
+  "chiusura": {
+    "domanda": "FINAL WAVE. YOUR MOVE?",
+    "a": "FIGHT",
+    "b": "RUN"
+  }
+}

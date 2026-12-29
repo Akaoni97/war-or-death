@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 13:25 - Layout dei video social, uguali per tutti (il gioco non cambia)
+- **Chi**: Nicholas, con Claude.
+- **Cosa e cambiato**: nasce il kit per i reel. Cinque layout, uno per tipo di video: vista del soldato, mappa, zombie, tattica e bandiera con la scritta fatta dai proiettili. Ogni video si descrive in una scheda di testo e lo strumento lo monta con metallo, tela, targhe, suoni del gioco e la stessa chiusura A o B. Le regole sono nel README della cartella; regola 16 in `REGOLE.md`.
+- **File/aree**: nuova `social/instagram/layout/`, `social/.gdignore`, una riga in `AGENTS.md` e `REGOLE.md`, avviso in `AVVISI.md`.
+- **Test**: montati da zero con lo strumento i quattro esempi e la bandiera, 1080x1920 con audio; guardati i fotogrammi lungo tutta la durata. Audio NOT VERIFIED: misurato il volume, non ascoltato. Provato solo su Linux, Windows NOT VERIFIED. Prove di Godot non lanciate: nessun file di gioco toccato.
+- **Da provare**: Nicholas ascolta i video. Chi usa Windows prova un montaggio.
+- **Note/rischi**: due caratteri nuovi, Saira Stencil One e Saira Extra Condensed (licenza SIL OFL, testo incluso), usati solo nei video. Le clip degli esempi non sono nella repo. La pipeline di Kael su `instagram/pipeline` non e stata toccata.
+
 ### 2026-12-29 00:30 - La squadra nel Magazzino non si inchioda piu (v0.186)
 - **Chi**: segnalato da Nicholas (foto Difendi o Muori, pagina bloccata appena aperta), Kael per Nicholas.
 - **Cosa e cambiato**: due cause misurate. Le placche operatore in cache (`Stile._incolla`) diventavano pronte senza ridisegnare il proprietario: restava il disegno diretto da circa 3.284 tratti a fotogramma per roster e dossier finche non passava il mouse. Il diorama rendeva il Magazzino intero in un SubViewport con MSAA 2x a ogni fotogramma, sopra il 3D del menu o della partita dietro la pagina opaca. Ora la placca pronta ridisegna subito il proprietario (tratti circa 330-690), il diorama non usa MSAA, ombre a 1024, si ridisegna a circa 24 fps allargando il ritmo se il PC fatica, e il 3D dietro si spegne finche la pagina e aperta. Pagina B diorama+dossier invariata, radio non toccata.

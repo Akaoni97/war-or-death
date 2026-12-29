@@ -1,0 +1,61 @@
+{
+  "nome": "reel_mappa_avamposto",
+  "layout": "mappa",
+  "etichette": [
+    "MAP RECON",
+    "THE OUTPOST"
+  ],
+  "clip": [
+    {
+      "file": "avamposto_giorno_notte.mp4",
+      "da": 0,
+      "durata": 8
+    }
+  ],
+  "titoli": [
+    {
+      "a": 0,
+      "sopra": "SAME MAP",
+      "sotto": "BY DAY",
+      "colore": "ocra"
+    },
+    {
+      "a": 2.6,
+      "sopra": "SAME MAP",
+      "sotto": "AT DUSK",
+      "colore": "ruggine"
+    },
+    {
+      "a": 5.2,
+      "sopra": "SAME MAP",
+      "sotto": "BY NIGHT",
+      "colore": "blu"
+    }
+  ],
+  "fasi": [
+    [
+      "DAY",
+      "ocra"
+    ],
+    [
+      "DUSK",
+      "ruggine"
+    ],
+    [
+      "NIGHT",
+      "blu"
+    ]
+  ],
+  "musica": {
+    "file": "Unattended_Terminal.mp3",
+    "da": 20,
+    "volume": 0.6
+  },
+  "copertina_a": 6.5,
+  "chiusura": {
+    "domanda": "WHEN DO YOU ATTACK?",
+    "a": "DAY",
+    "b": "NIGHT",
+    "colore_a": "ocra"
+  }
+}

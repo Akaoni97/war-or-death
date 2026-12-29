@@ -1,0 +1,119 @@
+{
+  "nome": "reel_occhi_del_soldato",
+  "layout": "soldato",
+  "etichette": [
+    "SOLDIER VIEW",
+    "PRESS F5"
+  ],
+  "clip": [
+    {
+      "file": "colpo_decisivo.mp4",
+      "da": 5.3,
+      "durata": 2,
+      "cx": 0.452,
+      "zoom": [
+        1,
+        1.1
+      ],
+      "rallenta": 1.25
+    },
+    {
+      "file": "vista_pov.mp4",
+      "da": 1.75,
+      "durata": 1.4,
+      "cx": 0.613,
+      "cy": 0.45,
+      "zoom": 1.08
+    },
+    {
+      "file": "vista_pov.mp4",
+      "da": 6.95,
+      "durata": 1.4,
+      "cx": 0.495,
+      "cy": 0.45,
+      "zoom": 1.08
+    },
+    {
+      "file": "vista_pov.mp4",
+      "da": 9.3,
+      "durata": 1.5,
+      "cx": 0.582,
+      "cy": 0.45,
+      "zoom": 1.08
+    },
+    {
+      "file": "vista_pov.mp4",
+      "da": 10.95,
+      "durata": 3,
+      "rallenta": 1.95,
+      "vista": "mirino",
+      "zoom": [
+        1.125,
+        1.22
+      ]
+    }
+  ],
+  "titoli": [
+    {
+      "a": 0,
+      "sopra": "YOU COMMAND",
+      "sotto": "FROM ABOVE",
+      "colore": "ocra",
+      "etichette": [
+        "TABLE VIEW",
+        "TURN 01"
+      ]
+    },
+    {
+      "a": 2,
+      "sopra": "NOW SEE WHAT",
+      "sotto": "YOUR SOLDIER SEES",
+      "colore": "blu"
+    },
+    {
+      "a": 6.3,
+      "sotto": "ENEMY SPOTTED",
+      "colore": "rosso"
+    }
+  ],
+  "schede": [
+    {
+      "a": 2,
+      "fino": 4.8,
+      "sopra": "OPERATOR",
+      "sotto": "ASSAULT",
+      "larga": 440
+    },
+    {
+      "a": 4.8,
+      "sopra": "OPERATOR",
+      "sotto": "SNIPER",
+      "larga": 440
+    }
+  ],
+  "tasto": {
+    "testo": "F5",
+    "a": 1.05,
+    "premuto": 1.7,
+    "fino": 2
+  },
+  "disturbo": [
+    2,
+    4.8
+  ],
+  "battito": [
+    6.5,
+    9.1
+  ],
+  "musica": {
+    "file": "Before_the_First_Shell_Falls.mp3",
+    "da": 70,
+    "volume": 0.55
+  },
+  "copertina_a": 5.8,
+  "chiusura": {
+    "domanda": "WHAT'S YOUR NEXT MOVE?",
+    "a": "ADVANCE",
+    "b": "HOLD"
+  }
+}

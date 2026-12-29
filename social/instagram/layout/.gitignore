@@ -1,0 +1,5 @@
+uscite/
+__pycache__/
+*.mp4
+*.mov
+*.f32
