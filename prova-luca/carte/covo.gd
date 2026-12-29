@@ -44,6 +44,10 @@ func _vecchi_sacchi() -> void:
 	if salva(): a.soldi = 0; a.salva()
 
 
+## Come si scrivono i soldi, dappertutto: $ 1.250
+static func scritti(n: int) -> String: var s := str(absi(n)); return ("- " if n < 0 else "") + "$ " + (s if s.length() < 4 else s.left(-3) + "." + s.right(3))
+
+
 # --- i colpi
 
 func aperto(id: String) -> bool: var i := Rapine.posto(id); return i == 0 or i > 0 and colpi.get(Rapine.FILA[i - 1].id, 0) > 0

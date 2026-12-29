@@ -7,7 +7,7 @@ const ESCE := Color(0.35, 1.0, 0.55)
 
 static var prossima := {}                    # {armadio, equip, storia}: lo lascia pronto la preparazione. Vuoto = si parte con le pistole di servizio e niente armadio
 var vista_e := EstrazioneVista.new()
-var preparazione := PreparazioneEstrazione.new()
+var preparazione := _nuova_preparazione()
 var esci := Button.new()
 var armadio: Armadio                         # null nelle prove: allora non si salva niente
 var _uscito := {}                            # operatore -> nome dell'uscita, quando si e visto uscire
@@ -45,7 +45,7 @@ func _trovabili() -> Array[String]: return Estrazione.bottino_armi()
 func start(_vs_cpu: bool) -> void:
 	_in_campo = false; var prima := Sorteggio.attivo; Sorteggio.attivo = false; super(true); Sorteggio.attivo = prima; busy = true
 	armadio = prossima.get("armadio"); var equip: Array = prossima.get("equip", []); _storia_scelta = prossima.get("storia", _storie().pick_random().id); prossima = {}
-	if _online(): armadio = Armadio.apri(); _storia_scelta = str(_online_config().get("storia", ""))
+	if _online(): armadio = _casa(); _storia_scelta = str(_online_config().get("storia", ""))
 	if Estrazione.dove(_storia_scelta) != _luogo(): _storia_scelta = _storie()[0].id if _online() else _storie().pick_random().id
 	if _online(): await _vestizione(); return
 	_schiera(randi(), equip); _si_entra()
@@ -71,6 +71,11 @@ func _si_entra() -> void:
 	if in_due: _tocca_a()
 
 
+## Il Bottino (partita_banca.gd) ha il Covo: un altro armadio, coi soldi e i potenziamenti.
+func _nuova_preparazione() -> PreparazioneEstrazione: return PreparazioneEstrazione.new()
+func _casa() -> Armadio: return Armadio.apri(armadio.proprietario if armadio != null else "casa")
+func _nome_casa() -> String: return "Il Comando"
+func _torna_a_casa() -> String: return "Abbandona e torna al Comando"
 func _armadio_di_casa() -> Armadio: return armadio
 func _comando() -> PreparazioneEstrazione: return preparazione
 
@@ -320,13 +325,13 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 ## I pulsanti delle altre modalita che qui non hanno senso spariscono; quelli che chiudono la partita prima fanno i conti con l'armadio.
 func _button(t: String, f: Callable) -> void:
 	if t.begins_with("Mappa:") or t.begins_with("Cambia"): return
-	if t.begins_with("Ricomincia"): super("Abbandona e torna al Comando", func() -> void: _abbandona(); _torna_armadio()); return
-	if t == "Rigioca" or t == modo: super("Il Comando", _torna_armadio); return
+	if t.begins_with("Ricomincia"): super(_torna_a_casa(), func() -> void: _abbandona(); _torna_armadio()); return
+	if t == "Rigioca" or t == modo: super(_nome_casa(), _torna_armadio); return
 	super(t, func() -> void: _abbandona(); f.call()) if t in ["Menu", "Menu principale", "Esci"] else super(t, f)
 
 
 ## A spedizione finita si vede chi scende dal mezzo; se la si e abbandonata no.
-func _torna_armadio() -> void: preparazione.apri(Armadio.apri(armadio.proprietario if armadio != null else "casa"), armadio != null and battle != null and battle.is_over, _due())
+func _torna_armadio() -> void: preparazione.apri(_casa(), armadio != null and battle != null and battle.is_over, _due())
 
 
 ## INDIETRO dall'armadio: a partita finita si torna al riepilogo; se la si e abbandonata non c'e piu niente da riprendere.

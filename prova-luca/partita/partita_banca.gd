@@ -8,7 +8,10 @@ var _a_terra: Dictionary[Vector2i, Node3D] = {}      # i sacchi di chi e caduto
 
 func _ba() -> BattagliaBanca: return battle as BattagliaBanca
 func _mb() -> Mappa: return map                      # una delle tre: centro_porta, spalanca, richiudi, sacchi
-func _luogo() -> String: var l := Estrazione.dove(prossima.get("storia", "negozietto")); return l if Rapine.e_un_colpo(l) else "negozietto"
+var _dove_siamo := ""                               # quale colpo: lo decide la preparazione, e finche dura la scena non cambia
+func _luogo() -> String:
+	if _dove_siamo == "": var l := Estrazione.dove(prossima.get("storia", "negozietto")); _dove_siamo = l if Rapine.e_un_colpo(l) else "negozietto"
+	return _dove_siamo
 func _pa() -> Dictionary: return Rapine.qui.PAROLE
 func _compito() -> String: return _pa().compito
 func _cosa_serve() -> String: return "Si sblocca quando suona l'allarme, al primo sacco"
@@ -127,14 +130,24 @@ func _testo_turno() -> Array:
 	return t
 
 
+# --- il Covo al posto del Comando
+
+func _nuova_preparazione() -> PreparazioneEstrazione: return PreparazioneBottino.new()
+func _casa() -> Armadio: return Covo.entra(armadio.proprietario if armadio != null else "casa")
+func _pulisci(e: Dictionary) -> Dictionary: var out := Armadio._pulito(e); out.doti = Covo.doti_pulite(e.get("doti")); return out
+func _incasso(sacchi: int) -> int: return sacchi * int(Rapine.quale(_es().storia.id).valore)
+func _nome_casa() -> String: return "Il Covo"
+func _torna_a_casa() -> String: return "Abbandona e torna al Covo"
+
+
 # --- fine
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	var b := _ba()
-	if b != null and b.is_over and not resume and not swap: var n := b.sacchi_fuori(); sub = ("%d sacchi portati al Comando.\n" % n if n > 1 else ("Un sacco portato al Comando.\n" if n == 1 else "Niente soldi stavolta.\n")) + sub
+	if b != null and b.is_over and not resume and not swap: var n := b.sacchi_fuori(); sub = (Lingua.t("%d sacchi: %s in cassa.\n") % [n, Covo.scritti(_incasso(n))] if n > 1 else (Lingua.t("Un sacco: %s in cassa.\n") % Covo.scritti(_incasso(n)) if n == 1 else "Niente soldi stavolta.\n")) + sub
 	super(head, sub, resume, swap)
 
 
 func _disegna_esito(c: Control, i: int, e: Dictionary) -> void:
 	super(c, i, e)
-	if e.vivo and e.get("sacco", false): c.draw_rect(Rect2(0, c.size.y - 34, c.size.x, 34), Color(0.10, 0.24, 0.10, 0.95)); Stile.centro(c, Stile.TITOLI, "+1 SACCO DI SOLDI", Vector2(c.size.x / 2, c.size.y - 11), 15, SOLDI)
+	if e.vivo and e.get("sacco", false): c.draw_rect(Rect2(0, c.size.y - 34, c.size.x, 34), Color(0.10, 0.24, 0.10, 0.95)); Stile.centro(c, Stile.TITOLI, "+ " + Covo.scritti(_incasso(1)), Vector2(c.size.x / 2, c.size.y - 11), 15, SOLDI)

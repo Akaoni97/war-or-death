@@ -15,6 +15,7 @@ func _schiera(_seme: int, _equip: Array) -> void: pass
 func _si_entra() -> void: pass
 func _armadio_di_casa() -> Armadio: return null
 func _comando() -> PreparazioneEstrazione: return null
+func _pulisci(e: Dictionary) -> Dictionary: return Armadio._pulito(e)
 
 
 func _prepara_da_se() -> bool: return true
@@ -60,7 +61,7 @@ func _sono_pronto(posti: Array) -> void: _rete().invia_intento({type = "vestito"
 
 
 func _vesti(a: Dictionary) -> bool:
-	_vestiti[a.chi] = (a.equip as Array).map(Armadio._pulito); return _vestiti[0] != null and _vestiti[1] != null
+	_vestiti[a.chi] = (a.equip as Array).map(_pulisci); return _vestiti[0] != null and _vestiti[1] != null
 func _equip_insieme() -> Array: return range(Battle.IN_SQUADRA).map(func(i: int) -> Dictionary: return _vestiti[_vestito_da[i]][i])
 
 
