@@ -542,7 +542,7 @@ Luca vuole un posto nel gioco di tutti dove lui e Nicholas provano le cose, prim
 ### 29/12/2026 - per tutti - da Nicholas (con Claude): LAYOUT-VIDEO, chi fa un video usa questi layout
 
 Da oggi i video social di War or Death hanno un aspetto solo: [social/instagram/layout](social/instagram/layout/README.md) (regola 16 di `REGOLE.md`). Dentro ci sono cinque layout (soldato, mappa, zombie, tattica, bandiera), le regole e lo strumento che monta il reel partendo da una scheda di testo.
-**Fare video resta libero**: nessuno è obbligato, ma chi ne fa uno parte da lì. Niente esce senza ok.
+**Vale per tutti**, Nicholas, Luca e ogni IA (Nicholas, 29/12/2026). **Fare video resta libero**: nessuno è obbligato, ma chi ne fa uno parte da lì. Niente esce senza ok.
 **Per Kael**: la tua pipeline su `instagram/pipeline` non è stata toccata. Piano, coda e caption restano lì; per l'aspetto dei reel vale questo kit al posto dei temi di `make_reel.py`. Quando ci rimetti mano, collegalo tu.
 
 ### 29/12/2026 - per tutti - da Nicholas (con Kael): pipeline Instagram volontaria, nessun obbligo

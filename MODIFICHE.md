@@ -23,6 +23,12 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-29 13:28 - I layout dei video valgono per tutti (solo testo)
+- **Chi**: Nicholas, con Claude.
+- **Cosa e cambiato**: la regola 16 dice chiaro che vale per Nicholas, Luca e ogni IA. Un layout nuovo si propone a uno dei due.
+- **File/aree**: `REGOLE.md`, `AVVISI.md`, `social/instagram/layout/README.md`.
+- **Test**: nessuno, solo testo.
+
 ### 2026-12-29 13:25 - Layout dei video social, uguali per tutti (il gioco non cambia)
 - **Chi**: Nicholas, con Claude.
 - **Cosa e cambiato**: nasce il kit per i reel. Cinque layout, uno per tipo di video: vista del soldato, mappa, zombie, tattica e bandiera con la scritta fatta dai proiettili. Ogni video si descrive in una scheda di testo e lo strumento lo monta con metallo, tela, targhe, suoni del gioco e la stessa chiusura A o B. Le regole sono nel README della cartella; regola 16 in `REGOLE.md`.
