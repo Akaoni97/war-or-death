@@ -30,7 +30,7 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 - **File/aree**: `carte/fotografia.gd`, `carte/campagna.gd`, `partita/partita_campagna.gd` (anche la targhetta della mappa, piu larga: le scritte si pestavano), `mappe/campi_zombie.gd`, `interfaccia/lingua_en_pacchetti.gd`.
 - **Test**: 200 prove su 200 e `prova_comandi`. Nuove: `prova_fotografia` (tre mappe, 900 mosse giocate in parallelo dalla partita vera e da quella ripresa, identiche) e `prova_ripresa` (scena vera: ondate 1 e 2, uscita aperta, macerie, in due, file rovinato). Guardata una schermata prima e dopo la ripresa col Colosso in campo. Non provato: la versione scaricata dal launcher su un PC vero
 - **Da provare**: uscire a meta di un'ondata e riprendere, da soli e in due.
-- **Note/rischi**: si puo anche uscire apposta e rifare l'ondata (SOSPESI 74). Le altre modalita non salvano.
+- **Note/rischi**: si puo anche uscire apposta e rifare l'ondata: resta cosi, deciso da Luca il 30/12/2026. Le altre modalita non salvano.
 
 ### 2026-12-29 18:12 - Il gioco non si chiude piu sul Colosso: memoria video (v0.189)
 - **Chi**: Luca, con Claude.
