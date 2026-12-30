@@ -40,6 +40,7 @@ var fratture := preload("res://effetti/fratture.gd").new()
 var mappa: Mappa
 var fori := 0
 var rottami := Rottami.new()
+var arredi := preload("res://effetti/arredi_be074.gd").new()
 var crollo:=preload("res://effetti/crollo.gd").new()
 var pezzi: int:
 	get: return rottami.lanciati
@@ -51,6 +52,7 @@ var _fori: MultiMesh
 var _dondola := {}            # oggetto colpito -> oscillazione in corso
 var _su := []                 # foro -> oggetto su cui sta
 var _cadono := {}             # nodo -> animazione della caduta
+var rete_be76 := preload("res://effetti/rete_be076.gd").new()
 var residui := preload("res://effetti/residui.gd").new()
 var _scoppiati := {}          # barili gia saltati
 var _caso := RandomNumberGenerator.new()
@@ -66,6 +68,7 @@ func _udibile(pos: Vector3) -> bool:
 func prepara(m: Mappa) -> void:
 	mappa = m; _caso.randomize()
 	if m.nome == "Magazzino" or m is MappaCampagna: add_to_group(&"be051_pareti")
+	add_child(arredi)
 	add_child(crollo)
 	crollo.prepara(rottami,func() -> bool: return Ambiente.attiva)
 	add_child(_assestamenti)
@@ -85,6 +88,11 @@ func prepara(m: Mappa) -> void:
 	saltato.connect(residui.fusto)
 	intero.connect(residui.pulisci)
 	traccia.connect(_impianti)
+	add_child(rete_be76)
+	rete_be76.prepara(m,func() -> bool: return Ambiente.attiva,_udibile,ostacolo)
+	scoppiato.connect(rete_be76.scoppio)
+	ceduto.connect(rete_be76.cedimento)
+	intero.connect(rete_be76.ripristina)
 	_muri = muri_di(m); _cose = cose_di(m)
 	var rotta: ShaderMaterial
 	for x in _cose:
@@ -146,6 +154,7 @@ func _exit_tree() -> void: muratura.ferma()
 func pulisci() -> void:
 	if mappa is MappaCampagna: mappa.ripristina_muri()
 	ricadute.pulisci()
+	arredi.pulisci()
 	crollo.pulisci()
 	distacco.pulisci()
 	reazioni.pulisci()
@@ -282,6 +291,7 @@ func _impianti(da: Vector3, a: Vector3) -> void:
 	if scelto.is_empty(): return
 	var ost := ostacolo(da,p)
 	if not ost.is_empty() and ost.pos.distance_to(p)>0.025: return
+	if scelto.tipo == "corrente": rete_be76.quadro(p)
 	reazioni.impatto({nodo=null, limiti=scelto.box, pos=p, normale=scelto.verso},false,mappa.suolo(p),scelto.tipo)
 
 
@@ -391,6 +401,7 @@ func rovina(celle: Array, stadio: int, da: Vector3) -> void:
 		var c: Dictionary = ripari[n]
 		if c.centro.distance_to(qui) > 0.2 or c.stadio >= stadio: continue
 		var via := Vector3(qui.x - da.x, 0, qui.z - da.z).normalized() if da.distance_to(qui) > 0.1 else Vector3.RIGHT
+		arredi.ferma(n)
 		_butta(n, c, stadio, via)
 		_stacca_fori(n)
 		if _cadono.has(n): _cadono[n].kill(); _cadono.erase(n); c.resti.visible = true
@@ -403,6 +414,8 @@ func rovina(celle: Array, stadio: int, da: Vector3) -> void:
 			if _udibile(qui): crollo.avvia(c,precedente,via)
 		elif casse.has(n): _sfonda(n, stadio, via)
 		else: n.transform = c.base; _forma(n, Ripari.mesh(c.nome, c.intera, stadio)); _scuoti(n, via, 0.9)
+		if stadio < 3 and Ambiente.attiva and _udibile(qui) and not c.has("casa"):
+			arredi.piega(n,c,precedente)
 		ceduto.emit(c.nome, qui, stadio >= 3); return
 
 
@@ -413,6 +426,7 @@ func cade(celle: Array, nuove: Array, verso: Vector2i, a_piedi: bool, da: Vector
 		var c: Dictionary = ripari[n]
 		if c.centro.distance_to(qui) > 0.2 or c.stadio >= 3 or c.has("casa"): continue
 		_stacca_fori(n); _dondola.erase(n); if casse.has(n): return
+		arredi.ferma(n)
 		var asse := Vector3(verso.y, 0, -verso.x); var via := Vector3(verso.x, 0, verso.y); var da_qui: Transform3D = c.base
 		var mesh := Ripari.mesh(c.nome, c.intera, 1); var giu := _sdraiata(c.base, mesh.get_aabb(), nuove, asse)
 		c.casa = [c.base, c.centro]; c.base = giu; c.centro = Vector3.ZERO; for q in nuove: c.centro += Mappa.at(q) / nuove.size()
@@ -462,7 +476,13 @@ func _sfonda(n: MeshInstance3D, stadio: int, via: Vector3) -> void:
 
 ## Quello che si stacca cade davvero.
 func _butta(n: MeshInstance3D, c: Dictionary, stadio: int, via: Vector3) -> void:
-	var forma: String = Ripari.PEZZO[c.nome]; var persi := Ripari.persi(c.nome, c.intera, c.stadio, stadio); persi.shuffle()
+	var forma: String = Ripari.PEZZO[c.nome]; var persi := []
+	var reali := Ambiente.attiva and _udibile(c.centro) and not c.has("casa") and arredi.supporta(c.nome)
+	if reali:
+		arredi.distacco(c,stadio,via,rottami)
+	else:
+		persi = Ripari.persi(c.nome, c.intera, c.stadio, stadio)
+		persi.shuffle()
 	for p in persi.slice(0, 7 if stadio >= 3 else 5):
 		var b: AABB = p[0]; var g := b.size * (0.55 if stadio >= 3 and forma == "scatola" else (0.8 if forma != "sacco" else 0.94)); var fuori: Vector3 = (c.base.basis * (b.get_center() * Vector3(1, 0, 1))).normalized()
 		rottami.lancia(forma, g, p[1] * _caso.randf_range(1.15, 1.4), Transform3D(c.base.basis, c.base * b.get_center() + Vector3(0, 0.02, 0)), fuori * _caso.randf_range(0.6, 1.5) + via * _caso.randf_range(0.2, 0.9) + Vector3(0, _caso.randf_range(0.6, 1.8), 0), Vector3(_caso.randf_range(-3, 3), _caso.randf_range(-3, 3), _caso.randf_range(-3, 3)) * (0.35 if forma == "sacco" else 1.0))

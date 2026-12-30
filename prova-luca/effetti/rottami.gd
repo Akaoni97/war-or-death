@@ -79,6 +79,9 @@ func _exit_tree() -> void:
 
 ## Partita nuova: via tutti i pezzi, e gli oggetti spariti tornano solidi.
 func pulisci() -> void:
+	for c in _originali:
+		if is_instance_valid(c.visivo): c.visivo.free()
+	_originali.clear()
 	_ricadute.clear()
 	for f in _corpi: for c in _corpi[f]: PhysicsServer3D.free_rid(c.rid); PhysicsServer3D.free_rid(c.shape)
 	for f in _corpi: _corpi[f] = []; _dopo[f] = 0; _mm[f].visible_instance_count = 0
@@ -111,7 +114,11 @@ func piastrella(misura: Vector3, colore: Color, dove: Transform3D, vel: Vector3,
 
 func lancia(forma: String, misura: Vector3, colore: Color, dove: Transform3D, vel: Vector3, gira: Vector3, timbro := "") -> void:
 	var d: Dictionary = FORME[forma]; var i: int = _dopo[forma] % d.max; _dopo[forma] += 1; lanciati += 1; var lista: Array = _corpi[forma]; var mm: MultiMesh = _mm[forma]; var c: Dictionary
-	if i < lista.size(): c = lista[i]; PhysicsServer3D.free_rid(c.shape); PhysicsServer3D.body_clear_shapes(c.rid)
+	if i < lista.size():
+		c = lista[i]
+		_rilascia(c)
+		PhysicsServer3D.free_rid(c.shape)
+		PhysicsServer3D.body_clear_shapes(c.rid)
 	else:
 		c = {forma = forma, rid = PhysicsServer3D.body_create(), mm = mm, i = i}; lista.append(c); PhysicsServer3D.body_set_mode(c.rid, PhysicsServer3D.BODY_MODE_RIGID); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_BOUNCE, d.rimbalzo); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_FRICTION, d.attrito)
 		PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_ANGULAR_DAMP, 0.9 if forma != "bossolo" else 2.5); PhysicsServer3D.body_set_param(c.rid, PhysicsServer3D.BODY_PARAM_LINEAR_DAMP, 0.12); PhysicsServer3D.body_set_collision_layer(c.rid, PEZZO if d.ombra else 0)
@@ -132,7 +139,37 @@ func _moto(c: Dictionary, vel: Vector3, gira: Vector3) -> void:
 	c.t = 0.0; c.vel = vel.limit_length(VELOCE); c.tocco = -1.0; c.girato = false; _svegli[c.rid] = c; set_physics_process(true)
 
 
-func _posa(c: Dictionary, t: Transform3D) -> void: c.dove = t; c.mm.set_instance_transform(c.i, Transform3D(t.basis * Basis.from_scale(c.misura), t.origin))
+# BE-075. La forma fisica resta nella riserva originaria. Al riciclo
+# si torna al disegno collettivo senza creare altri corpi fisici.
+const MAX_ORIGINALI := 28
+var _originali: Array[Dictionary] = []
+
+func _rilascia(c: Dictionary) -> void:
+	if not c.has("visivo"): return
+	_originali.erase(c)
+	c.visivo.free()
+	c.erase("visivo")
+	_posa(c,c.dove)
+
+func originale(forma: String, g: Vector3, tinta: Color, t: Transform3D, v: Vector3, giro: Vector3, modello: Mesh, materiale: Material, profilo: Variant) -> void:
+	var i: int = _dopo[forma] % FORME[forma].max
+	lancia(forma,g,tinta,t,v,giro)
+	if _originali.size() >= MAX_ORIGINALI: _rilascia(_originali[0])
+	var c: Dictionary = _corpi[forma][i]
+	var nodo := MeshInstance3D.new()
+	nodo.mesh = modello
+	nodo.material_override = materiale
+	if profilo != null: nodo.set_instance_shader_parameter("officina",profilo)
+	add_child(nodo)
+	c.visivo = nodo
+	_originali.append(c)
+	c.mm.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ZERO),Vector3.DOWN*20.))
+	_posa(c,t)
+
+func _posa(c: Dictionary, t: Transform3D) -> void:
+	c.dove = t
+	if c.has("visivo"): c.visivo.transform = t
+	else: c.mm.set_instance_transform(c.i, Transform3D(t.basis * Basis.from_scale(c.misura), t.origin))
 
 
 ## Esplosione: tutto quello che c'e a terra li intorno riparte, piu forte da vicino. I muri riparano.

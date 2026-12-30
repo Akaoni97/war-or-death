@@ -21,6 +21,10 @@ func prepara(m: Mappa) -> void:
 	if m is MappaNegozietto:      # il Supermercato ha gia il suo ambiente
 		var e: Effetti = get_parent().get("effetti"); var y := MappaCampagna.G
 		if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")
+		if e != null:
+			var negozio := preload("res://effetti/negozio_be080.gd").new()
+			e.danni.add_child(negozio)
+			negozio.prepara(m,e.danni)
 		var foschia := {tinta = Color(0.55, 0.64, 0.76, 0.08), luce = 0.0, vita = 16.0, deriva = Vector3(1.2, 0.08, 0.3), ondeggia = 0.3, crescita = Vector2(0.8, 1.5)}
 		for q in [[Rect2(-0.4, 12.2, 19, 3.4), 14], [Rect2(0, 0.4, 19, 2.0), 9]]: _mano._sciame(AABB(Vector3(q[0].position.x, y + 0.08, q[0].position.y), Vector3(q[0].size.x, 0.2, q[0].size.y)), q[1], Effetti.FUMO, foschia, Vector2(1.2, 2.0))
 		_mano._sciame(AABB(Vector3(4.5, y + 0.2, 6.4), Vector3(10.5, 1.2, 4.2)), 40, Effetti.ALONE, {tinta = Color(1.0, 0.86, 0.62, 0.42), vita = 12.0, deriva = Vector3(0.2, -0.1, 0.12), ondeggia = 0.22}, Vector2(0.016, 0.04))

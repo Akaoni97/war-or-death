@@ -23,6 +23,14 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2026-12-30 - Pacchetti Codex BE-070-085 integrati, pioggia esclusa (v0.191)
+- **Chi**: pacchetti di Nicholas con Codex; integrazione e verifica di Kael per Nicholas. Claude esaurito, Codex bloccato in pubblicazione (403).
+- **Cosa e cambiato**: BE-080/081 Negozietto (frutta/monete/scontrini, bottiglie, insegna ALIMENTARI, tendone), BE-082/083 Banca (banconote/schegge sportelli, cassetti caveau), BE-084/085 Supercolpo (documenti/lattine, ghiaccio cella frigo), BE-074/075 arredi a stadi e scatole spinte, BE-076/077 blackout a settori, BE-070/071 dopobattaglia (impronte/polvere/cenere/braci). BE-072/073 pioggia esclusa per rischio FPS; BE-078/079 vuoto; BE-048/049 pavimento ancora mancante.
+- **File/aree**: `prova-luca/effetti/` (agganci ambiente_rapina/banca/supermercato, danni, rottami, ricadute, sangue; nuovi negozio/banca/supercolpo/arredi/rete/dopobattaglia), nuove prove `prova_be070_071` fino a `prova_be084_085`, versione v0.191. Radio non toccata; MP4/ZIP di consegna fuori da main.
+- **Test**: patch applicate pulite in ordine 080→082→084→074→076→070 su main 4dea0ee. Godot 4.8 headless: prove pacchetti 37+336+404+353+278+20 controlli, 0 errori; regressioni prova_rapine, prova_be062_063, prova_danni, prova_effetti, prova_ambiente, prova_sangue, prova_rottami, prova_banca_scena, prova_mappa_supermercato verdi. Correzione Kael nella prova BE-082/083: mappa ferma in prova (niente texture nebbia), via gli SCRIPT ERROR di fine prova. CI completa e build da verificare dopo merge.
+- **Da provare**: in partita vera Bottino tre colpi, blackout, dopobattaglia e FPS su grafica integrata. MANUAL TEST REQUIRED.
+- **Note/rischi**: solo visivo, regole/IA/danni/protocollo online invariati. Funzione fango BE-070 dormiente (nessuna mappa la espone). Collocazione Banca invariata.
+
 ### 2026-12-29 20:48 - I Pacchetti zombie si salvano a ogni ondata (v0.190)
 - **Chi**: Luca, con Claude. Deciso da Luca il 29/12 dopo la chiusura sul Colosso.
 - **Cosa e cambiato**: quando i morti hanno finito e tocca alla squadra, se e cominciata un'ondata nuova o si e aperta l'uscita, la partita si salva da sola. RIPRENDI riparte da li, senza storia. Un salvataggio rovinato, o fatto con una mappa che intanto e cambiata di misura, fa ripartire dall'inizio della mappa. Chi perde ricomincia sempre dalla prima.
