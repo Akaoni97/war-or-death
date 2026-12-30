@@ -23,6 +23,7 @@ const SGORGA := {precisa = 1.25, pesante = 1.0, leggera = 0.8, carabina = 0.65, 
 const PASSI_SPORCHI := 9
 static var attivo := true     # Impostazioni: "Sangue"
 
+var _dopo: Node3D
 var mappa: Mappa
 var macchie := 0              # fatte in tutto
 var ferite := {}              # soldato -> quanto gocciola, da 0 a 1
@@ -43,6 +44,7 @@ var _c := RandomNumberGenerator.new()
 
 
 func prepara(m: Mappa, danni: Danni) -> void:
+	_dopo = danni.ricadute.dopo if danni != null else null
 	mappa = m; _c.randomize(); add_to_group("sangue"); _muri = Danni.muri_di(m)
 	_cose = danni._cose if danni != null else Danni.cose_di(m)
 	_mat = ShaderMaterial.new(); _mat.shader = preload("res://effetti/sangue.gdshader"); _mat.render_priority = -1
@@ -78,7 +80,9 @@ func aggiorna() -> void: visible = attivo
 
 
 ## In due allo stesso computer: ognuno vede solo il sangue che la sua squadra ha visto.
-func guarda(squadra: int) -> void: if _mat != null: _mat.set_shader_parameter("chi", 1 << squadra)
+func guarda(squadra: int) -> void:
+	if is_instance_valid(_dopo): _dopo.call("guarda", squadra)
+	if _mat != null: _mat.set_shader_parameter("chi", 1 << squadra)
 
 
 # --- cosa succede
@@ -179,6 +183,8 @@ func passo(id: int, da: Vector3, a: Vector3, perde: bool, visto: bool, chi: int)
 		var t := 0.20 + 0.5 * k; var q := da.lerp(a, t) + lato * (0.085 if k == 0 else -0.085); q.y = mappa.suolo(q + Vector3(0, 0.3, 0)); var quando := _ora + t * Pedina.T_CASELLA; var dentro := false
 		for z in _pozze: if z.chi & chi and quando - z.da > 0.6 and q.distance_to(z.p) < z.r * clampf((quando - z.da) / z.dura * 2.0, 0.4, 1.0) + 0.06: suole[id] = PASSI_SPORCHI; dentro = true
 		var n: int = suole.get(id, 0)
+		if is_instance_valid(_dopo):
+			_dopo.call("passo", q, dir, k, chi, t * Pedina.T_CASELLA, attivo and (n > 0 or dentro), perde)
 		if n <= 0 or dentro: continue
 		suole[id] = n - 1; _piccola(q, Vector3.UP, dir.rotated(Vector3.UP, _c.randfn(0, 0.06) + (-0.10 if k == 0 else 0.10)), T.suole[k], Vector2(0.31, 0.31), 0.04, clampf(0.12 + 0.88 * float(n) / PASSI_SPORCHI, 0.1, 1.0), chi, t * Pedina.T_CASELLA)
 

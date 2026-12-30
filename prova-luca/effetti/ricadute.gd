@@ -5,6 +5,7 @@ const FUMO:=preload("res://effetti/texture/fumo.png")
 const MAX_NUVOLE:=10
 const MAX_CODE:=8
 const MAX_MOTI:=8
+var dopo := preload("res://effetti/dopobattaglia.gd").new()
 var soffitto := preload("res://effetti/soffitto.gd").new()
 var mappa:Node3D
 var rottami:Node3D
@@ -29,6 +30,8 @@ func prepara(m:Node3D,r:Node3D,a:Node,abilita:Callable,visibile:Callable,tra:Cal
 	attivo=abilita
 	visto=visibile
 	ostacolo=tra
+	add_child(dopo)
+	dopo.prepara(m,r,abilita,visibile,_libero)
 	r.urto.connect(_urto)
 	set_process(false)
 
@@ -87,6 +90,7 @@ func scoppio(pos:Vector3,fronti:Array) -> void:
 	set_process(true)
 	origine=pos
 	fine_urti=tempo+4.0
+	dopo.scoppio(pos)
 	_ambiente(pos)
 	soffitto.scoppio(self,pos,fronti)
 	_nube(pos+Vector3.UP*0.045,true,1.0)
@@ -110,6 +114,7 @@ func _accoda(p:Vector3,n:Vector3,b:AABB,peso:float) -> void:
 	set_process(true)
 
 func varco(b:AABB) -> void:
+	if dopo.voli != null: dopo.varco(b)
 	for i in range(attese.size()-1,-1,-1):
 		if attese[i].b==b:attese.remove_at(i)
 
@@ -121,6 +126,7 @@ func _stacca(q:Dictionary) -> void:
 	if not visto.call(p):return
 	var fase:int=q.fase
 	var pieno:=fase==1
+	if pieno and q.peso > .48: dopo.scheggia(p-n*.06,n,q.b)
 	if pieno:p.y=minf(q.b.end.y-.12,p.y+.13)
 	_nube(p,false,1.36 if pieno else .84)
 	if fase>0:suoni.prenota("muro",p,.075,pieno)
@@ -234,6 +240,7 @@ func pulisci(ripristina:=true) -> void:
 		if is_instance_valid(porte):porte.ripristina_be031()
 	for q in moti:
 		if is_instance_valid(q.n):q.n.position=q.base
+	if is_instance_valid(dopo): dopo.pulisci()
 	soffitto.pulisci()
 	moti.clear()
 	attese.clear()

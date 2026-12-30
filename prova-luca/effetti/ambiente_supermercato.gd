@@ -28,6 +28,10 @@ func prepara(m: Mappa) -> void:
 		merce.name = "Merce"
 		add_child(merce)
 		merce.prepara(m,e.danni)
+		if m is MappaSupercolpo:
+			var extra := preload("res://effetti/supercolpo_be084.gd").new()
+			e.danni.add_child(extra)
+			extra.prepara(e.danni)
 		e.danni.ceduto.connect(_ceduto); e.danni.intero.connect(func() -> void: for l in _lampioni: l[0].visible = true)
 	_mano._sciame(AABB(Vector3(10.2, 0.6, 3.0), Vector3(3.6, 1.9, 12.0)), 110, Effetti.ALONE, {tinta = Color(1.0, 0.80, 0.55, 0.55), vita = 11.0, deriva = Vector3(0.3, -0.35, 0.4), ondeggia = 0.22}, Vector2(0.035, 0.085))
 	for r: Rect2 in VAPORE: _mano._sciame(AABB(Vector3(r.position.x, 0.60, r.position.y), Vector3(r.size.x, 0.04, r.size.y)), 18, Effetti.FUMO, {tinta = Color(0.62, 0.82, 0.92, 0.26), luce = 0.0, vita = 4.0, deriva = Vector3(0.05, 0.28, 0.45), ondeggia = 0.10, crescita = Vector2(0.5, 1.3)}, Vector2(0.35, 0.6))

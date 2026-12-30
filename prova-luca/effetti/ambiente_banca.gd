@@ -24,6 +24,10 @@ func prepara(m: Mappa) -> void:
 	for l: OmniLight3D in m.find_children("*", "OmniLight3D", true, false): _luci.append([l, l.light_energy, _caso.randf() * TAU])
 	var e: Effetti = get_parent().get("effetti")
 	if e != null: e.danni = Danni.new(); m.add_child(e.danni); e.danni.prepara(m); e.danni.rottami.gente = func() -> Array: return get_parent().get("pieces")
+	if e != null and m is MappaBanca:
+		var banca_fx := preload("res://effetti/banca_be082.gd").new()
+		e.danni.add_child(banca_fx)
+		banca_fx.prepara(e.danni)
 	_pavimento = m.floor_mat; _specchi.assign(_pavimento.get_shader_parameter("specchi"))
 	for p: Vector3 in ROSSE:
 		var l := OmniLight3D.new(); l.light_color = ROSSO; l.omni_range = 5.0; l.omni_attenuation = 1.1; l.light_specular = 0.1; l.light_energy = 0.0; l.position = p; l.visible = false; add_child(l); _rosse.append(l)

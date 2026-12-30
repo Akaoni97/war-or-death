@@ -2,6 +2,13 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.191 - 30/12/2026 - Il Supermercato e la Banca restano segnati
+- **Bottino più vivo**: al Negozietto frutta, monete e scontrini volano dai banchi e l'insegna ALIMENTARI si spegne; in Banca banconote agli sportelli e cassetti del caveau che sporgono; al Supercolpo documenti, lattine e ghiaccio della cella frigo.
+- **Arredi che cedono a stadi**, pezzi persi con la loro forma e scatole spinte nelle corsie.
+- **Blackout a settori** in Supermercato, Uffici e Magazzino: le luci calano a cascata e resta la riserva ambrata.
+- **Dopobattaglia**: impronte, polvere, cenere e braci restano dove si è combattuto.
+- Solo effetti visivi: regole, danni, IA e online invariati.
+
 ## v0.190 - 29/12/2026 - Si salva a ogni ondata
 - **I Pacchetti zombie si salvano da soli** quando comincia un'ondata e quando si apre l'uscita. Se il gioco si chiude, o smettete, con **RIPRENDI** tornate lì: stessi morti, stessa roba, stesse macerie.
 - In alto a sinistra compare per un attimo **partita salvata**. Nel menu si legge a che ondata eravate.
