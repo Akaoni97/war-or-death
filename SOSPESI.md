@@ -3,7 +3,7 @@
 Elenco numerato: si risponde con "la 1 si, la 3 no". Si legge e si aggiorna al controllo della sera. I numeri non cambiano: una voce chiusa si toglie, una nuova prende il numero dopo l'ultimo usato.
 Formato: `N. [area] cosa - perche conta (chi decide)`.
 
-Ultimo numero usato: 72
+Ultimo numero usato: 74
 
 3. [cartelle] Spostare la Prova Nico in archivio e dare a `prova-luca/` un nome da gioco vero. - oggi la radice della repo apre una versione vecchia (Nicholas e Luca)
 4. [carte] Numeri da rivedere dopo averci giocato: vita, scudo, giubbotto, dardi, casse, e i numeri della v0.20 (trappole, sangue, guardia, arma speciale). (Nicholas e Luca)
@@ -69,4 +69,3 @@ Ultimo numero usato: 72
 71. [mappe] Primo round corto ovunque (v0.183, scelta di Luca), in prova. Computer contro computer, chi comincia vince: Trincee 85% (66% con due azioni), Favela 66% (69%), Magazzino 62% (66%), Uffici 36% (29%), Supermercato 46%, Ospedale 29%. Circa 100 partite a mappa, margine 10 punti. Trincee e l'unica che peggiora: **Luca ha scelto una carta in piu a testa a chi va per secondo** e scende al 76% (288 partite). Con due a testa andrebbe al 69% (281 partite), non messo. Da rivedere anche Ospedale. - `prova-luca/carte/inizio.gd` (Luca e Nicholas, dopo averci giocato)
 72. [regole] Carte di mira e danno gratis (v0.183, scelta di Luca), in prova. **Deciso da Luca il 29/12: Mira, Perforante e Colpo pesante si giocano anche tutte sullo stesso tiro.** Resta da confermare: Scatto, Bibita, Canna lunga, Silenziatore, Adrenalina e Colpo speciale sono rimaste gratis perche Luca non le ha nominate: giusto? - `prova-luca/carte/carte.gd` (Luca)
 73. [regole] Guardia contro i morti (v0.188, scelta di Luca). Nella Sopravvivenza chi e in guardia spara anche al morto che vedeva gia, appena si avvicina a tiro. **Nicholas**: in Difendi o Muori e rimasta la regola di prima, perche quella modalita la decidi tu; per averla uguale basta togliere `guardia_larga` da `carte/battaglia_difendi.gd`. **Deciso da Luca il 29/12: contro i soldati no, resta solo negli zombie.**
-74. [regole] Salvataggio a ogni ondata nei Pacchetti zombie (v0.190, deciso da Luca il 29/12). Resta da scegliere: chi esce apposta prima di perdere puo rifare l'ondata. Lasciarlo cosi, o togliere il salvataggio appena lo si riprende (ma allora una seconda chiusura del gioco costa la mappa). Oggi: si puo rifare.
