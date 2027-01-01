@@ -3,7 +3,7 @@ extends "res://tests/prova_online_due.gd"
 const STORIE := {estrazione = "tesserino", banca = "banca"}
 const GIOCO := {estrazione = "estrazione", banca = "bottino"}
 const QUANTE := {estrazione = 400, banca = 60}     # agli Uffici fino in fondo, in Banca un pezzo
-const DIVISI := [1, 0, 0, 1, 2]     # Anna (0, ospita) veste 1, 2 e quello del computer; Bruno 0 e 3
+const DIVISI := [1, 0, 0, 1, 9]     # Anna (0, ospita) veste 1, 2 e quello del computer; Bruno 0 e 3
 var quinto := 0; var guida: CpuTattica; var partito := {}
 
 

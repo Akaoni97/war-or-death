@@ -339,7 +339,7 @@ var _CON_SQUADRA: Array = ["camerata", "armeria", "magazzino", "cortile"]
 func _missioni() -> Array: return Estrazione.STORIE
 func _proposta() -> Dictionary: return Estrazione.STORIE.pick_random()
 func _nuova_scena() -> ComandoScena: return ComandoScena.new()
-func _vestiti_miei() -> Array: return armadio.posti.duplicate(true)
+func _vestiti_miei() -> Array: return armadio.posti.slice(0, Battle.IN_SQUADRA).duplicate(true)   # il sesto posto conta solo in tre
 func _doti_di(_i: int) -> Dictionary: return {}
 
 

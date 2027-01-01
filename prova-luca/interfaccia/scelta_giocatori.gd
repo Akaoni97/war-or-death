@@ -1,15 +1,14 @@
 class_name SceltaGiocatori
 extends ColorRect
-## IN QUANTI SIETE? (Nicholas, 26/12/2026): ogni modalita contro il computer si gioca da soli, in due sullo stesso PC o in due online. In tre (Luca, 29/12/2026) uguale, con sei operatori; nel DeathMatch si e in tre o in quattro, a squadre.
+## IN QUANTI SIETE? (Nicholas, 26/12/2026): ogni modalita contro il computer si gioca da soli, in due sullo stesso PC o in due online. In tre (Luca, 29/12/2026) uguale, con sei operatori. DeathMatch e Cooperativa lo chiedono nella loro voce (Teste).
 
 signal scelta(come: String)    # "solo", "locale", "crea", "unisciti"
 signal indietro
 
 const VOCI := ["solo", "locale", "crea", "unisciti"]
 var persone := 2               # quante, quando non si e da soli
-var _scelte: Array = [2, 3]    # fra cui scegliere
-var _a_squadre := false
-var _teste: Array[Button] = [] # i tasti IN DUE, IN TRE, IN QUATTRO
+const SCELTE := [2, 3]
+var _teste: Array[Button] = [] # i tasti IN DUE, IN TRE
 var tasti := {}
 var _titolo := Label.new()
 var btn_indietro := Button.new()
@@ -29,8 +28,8 @@ func _ready() -> void:
 	var t := Label.new(); t.text = "IN QUANTI SIETE?"; t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; t.add_theme_font_override("font", Stile.TITOLI); t.add_theme_font_size_override("font_size", 40); t.add_theme_color_override("font_color", Stile.ORO); v.add_child(t)
 	_titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _titolo.add_theme_font_size_override("font_size", 18); _titolo.add_theme_color_override("font_color", Stile.GRIGIO); v.add_child(_titolo)
 	var fila := HBoxContainer.new(); fila.alignment = BoxContainer.ALIGNMENT_CENTER; fila.add_theme_constant_override("separation", 12); v.add_child(fila)
-	for n in [2, 3, 4]:
-		var b := Button.new(); b.text = {2: "IN DUE", 3: "IN TRE", 4: "IN QUATTRO"}[n]; b.custom_minimum_size = Vector2(245, 58); b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 24); b.pressed.connect(_siete.bind(n)); fila.add_child(b); _teste.append(b)
+	for n: int in SCELTE:
+		var b := Button.new(); b.text = Teste.NOMI[n]; b.custom_minimum_size = Vector2(245, 58); b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 24); b.pressed.connect(_siete.bind(n)); fila.add_child(b); _teste.append(b)
 	for x: String in VOCI:
 		var b := Button.new(); b.custom_minimum_size = Vector2(760, 92); b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		for k in ["normal", "hover", "pressed", "focus", "hover_pressed"]: b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
@@ -40,17 +39,15 @@ func _ready() -> void:
 	btn_indietro.text = "INDIETRO"; btn_indietro.custom_minimum_size = Vector2(260, 52); btn_indietro.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; btn_indietro.add_theme_font_override("font", Stile.TITOLI); btn_indietro.add_theme_font_size_override("font_size", 20); btn_indietro.pressed.connect(_via); v.add_child(btn_indietro)
 
 
-## a_squadre: DeathMatch fra persone, in tre o in quattro e mai da soli.
-func apri(titolo: String, quante := persone, a_squadre := false) -> void:
-	_titolo.text = titolo; _a_squadre = a_squadre; _scelte = [3, 4] if a_squadre else [2, 3]; tasti.solo.visible = not a_squadre; visible = true
-	_siete(quante if quante in _scelte else _scelte[0], false); (tasti.locale if a_squadre else tasti.solo).grab_focus()
+func apri(titolo: String, quante := persone) -> void:
+	_titolo.text = titolo; visible = true; _siete(quante if quante in SCELTE else 2, false); tasti.solo.grab_focus()
 
 
 func _siete(n: int, suona := true) -> void:
 	persone = n
 	if suona and _ag(): _ag().ui_click()
 	for i in _teste.size():
-		var b := _teste[i]; var suo := i + 2 == n; b.visible = i + 2 in _scelte
+		var b := _teste[i]; var suo := i + 2 == n
 		for k in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(k, Stile.scatola(Color(Stile.ORO, 0.95) if suo else Color(0.075, 0.08, 0.075, 0.97), Stile.ORO if suo or k in ["hover", "focus"] else Color(0.42, 0.40, 0.33, 0.8)))
 		for k in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: b.add_theme_color_override(k, Color(0.08, 0.07, 0.03) if suo else Stile.CHIARO)
 	for k: String in tasti: tasti[k].queue_redraw()
@@ -58,13 +55,12 @@ func _siete(n: int, suona := true) -> void:
 
 ## [titolo, spiegazione] di una voce, per quanti si e.
 func _voce(x: String) -> Array:
-	var teste: String = {2: "IN DUE", 3: "IN TRE", 4: "IN QUATTRO"}[persone]
+	var teste: String = Teste.NOMI[persone]
 	match x:
 		"solo": return [Lingua.t("DA SOLO"), "Tutta la squadra è tua"]
-		"crea": return [Lingua.t(teste + " ONLINE  ·  CREA STANZA"), "Scegli tu la squadra e chi comanda chi, poi mandi il codice" if not _a_squadre else "Scegli la mappa e le squadre, poi mandi il codice"]
+		"crea": return [Lingua.t(teste + " ONLINE  ·  CREA STANZA"), "Scegli tu la squadra e chi comanda chi, poi mandi il codice"]
 		"unisciti": return [Lingua.t("ONLINE  ·  UNISCITI"), "Hai già il codice di chi ospita"]
 	var come := "Un mouse in due: due operatori a testa, il quinto al computer" if persone == 2 else "Un mouse in tre: sei operatori, due a testa, niente computer"
-	if _a_squadre: come = "Uno con una squadra intera, contro due che si dividono l'altra" if persone == 3 else "Due contro due: due operatori a testa, il quinto al computer"
 	return [Lingua.t(teste + ", STESSO COMPUTER"), come]
 
 

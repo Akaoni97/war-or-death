@@ -183,7 +183,7 @@ func _build_ui() -> void:
 	close_btn.custom_minimum_size = Vector2(240, 48)
 	ui.add_child(nomi)
 	nomi.pronti.connect(func(due: Array[String]) -> void: _nomi_coop = due; _apri_selezione("coop") if _coppia == "" else _prepara())
-	nomi.annullata.connect(func() -> void: if _coppia != "": _torna_ai_giocatori())
+	nomi.annullata.connect(func() -> void: if _coppia != "" and not panel.visible: _torna_ai_giocatori())
 	ui.add_child(giocatori); giocatori.scelta.connect(_quanti); giocatori.indietro.connect(func() -> void: radio.visible = true; {"zombie": _show_zombie, "difendi": _show_difendi, "incursione": _show_incursione, "estrazione": _show_estrazione, "bottino": _show_bottino}[_modo_partenza].call())
 	ui.add_child(notte); notte.visibility_changed.connect(func() -> void: radio.visible = not notte.visible); notte.indietro.connect(_torna_ai_giocatori); notte.scelta.connect(_notte_scelta)
 	ui.add_child(selezione)
@@ -269,6 +269,11 @@ func _open_panel(t: String, tema := "coop", sottotitolo := "") -> void:
 	tw.tween_property(panel, "modulate:a", 1.0, 0.25)
 	tw.tween_property(panel, "position:x", meta, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
+## Quanti siete, in cima alla voce: cambiando si riapre la stessa coi tasti giusti.
+func _quante_teste(fra: Array, n: int, riapri: Callable) -> void:
+	_persone = n; var t := Teste.new(fra, n); t.cambiate.connect(riapri, CONNECT_DEFERRED); panel_body.add_child(t)
+
+
 func _body_text(t: String) -> void:
 	var l := _label(t, 18, CHIARO, panel_body)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -344,13 +349,14 @@ func _casa_di_adesso() -> PreparazioneEstrazione: return covo if _modo_partenza 
 func _armadio_di_adesso() -> Armadio: return Covo.entra() if _modo_partenza == "bottino" else Armadio.apri()
 
 
-func _show_deathmatch() -> void:
+func _show_deathmatch(n := 2) -> void:
 	_ritorno_gioca = true
 	_open_panel("DEATHMATCH", "deathmatch", "Cinque contro cinque  ·  computer o amico online")
+	_quante_teste([2, 3, 4], n, _show_deathmatch)
 	_body_text("Cinque contro cinque. Contro il computer, oppure online uno contro l'altro con codice stanza.")
 	_body_text("In tre: uno ha una squadra intera, gli altri due si dividono l'altra. In quattro: due contro due. Chi si divide la squadra ha due operatori a testa, il quinto è del computer.")
-	_button("DeathMatch vs CPU", panel_body, func() -> void: _apri_selezione("deathmatch"))
-	_button("DeathMatch in 3 o in 4", panel_body, func() -> void: _chiedi_quanti("deathmatch_locale", _titolo_modo("deathmatch_locale")))
+	if n < 3: _button("DeathMatch vs CPU", panel_body, func() -> void: _apri_selezione("deathmatch"))
+	else: _button("DeathMatch Locale in tre" if n == 3 else "DeathMatch Locale in quattro", panel_body, func() -> void: _modo_partenza = "deathmatch_locale"; _coppia = "locale"; nomi.apri(n, true))
 	_button("DeathMatch Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("deathmatch_online"))
 	_button("DeathMatch Online · UNISCITI", panel_body, func() -> void: _apri_stanza("deathmatch", false))
 
@@ -375,15 +381,14 @@ func _show_difendi() -> void:
 	_button("Scegli la squadra", panel_body, func() -> void: _chiedi_quanti("difendi", "DIFENDI O MUORI  ·  Avamposto"))
 
 
-func _show_coop() -> void:
+func _show_coop(n := 2) -> void:
 	_ritorno_gioca = true
 	_open_panel("COOPERATIVA", "coop", "In due o in tre, stessa squadra  ·  locale o online col codice")
+	_quante_teste([2, 3], n, _show_coop)
 	_body_text("In due nella stessa squadra: due operatori a testa, il quinto lo guida il computer. Ci si alterna, poi tocca al nemico.")
 	_body_text("In tre: sei operatori, due a testa, niente computer.")
-	_button("Cooperativa Locale", panel_body, func() -> void: _coppia = ""; nomi.apri())
-	_button("Cooperativa Locale in tre", panel_body, func() -> void: _coppia = ""; _siamo(3); nomi.apri(3))
+	_button("Cooperativa Locale" if n < 3 else "Cooperativa Locale in tre", panel_body, func() -> void: _coppia = ""; nomi.apri(n))
 	_button("Cooperativa Online · CREA STANZA", panel_body, func() -> void: _online_crea = true; _apri_selezione("coop_online"))
-	_button("Cooperativa Online in tre · CREA STANZA", panel_body, func() -> void: _online_crea = true; _siamo(3); _apri_selezione("coop_online"))
 	_button("Cooperativa Online · UNISCITI", panel_body, func() -> void: _modo_partenza = "coop_online"; _apri_stanza("coop", false))
 
 
@@ -647,15 +652,14 @@ func _in_coppia() -> String: return {"coop": "locale", "coop_online": "online", 
 
 ## Zombie, Difendi o Muori e Incursione: prima in quanti si e, poi il giro di sempre (interfaccia/scelta_giocatori.gd).
 func _chiedi_quanti(modo: String, titolo: String) -> void:
-	_modo_partenza = modo; _coppia = ""; panel.visible = false; radio.visible = false; giocatori.apri(titolo, _persone, modo == "deathmatch_locale")
+	_modo_partenza = modo; _coppia = ""; panel.visible = false; radio.visible = false; giocatori.apri(titolo, _persone)
 
 
 func _quanti(come: String) -> void:
-	_coppia = {"locale": "locale", "crea": "online"}.get(come, ""); var fra_voi := _modo_partenza == "deathmatch_locale"; _siamo(1 if come == "solo" else giocatori.persone)
+	_coppia = {"locale": "locale", "crea": "online"}.get(come, ""); _siamo(1 if come == "solo" else giocatori.persone)
 	match come:
-		"locale": nomi.apri(_persone, fra_voi)
-		"unisciti": radio.visible = true; _apri_stanza("deathmatch" if fra_voi else "coop", false)
-		"crea" when fra_voi: _online_crea = true; _apri_selezione("deathmatch_online")
+		"locale": nomi.apri(_persone)
+		"unisciti": radio.visible = true; _apri_stanza("coop", false)
 		_: _prepara()
 
 
@@ -681,8 +685,8 @@ func _torna_da_squadra() -> void:
 	elif _modo_partenza == "difendi": _torna_ai_giocatori()
 
 
-func _torna_ai_giocatori() -> void: giocatori.apri(_titolo_modo(), maxi(2, _persone), _modo_partenza == "deathmatch_locale")
-func _titolo_modo(modo := _modo_partenza) -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  " + ("una notte, dieci orde" if _coppia == "online" else "tre mappe in fila"), "difendi": "DIFENDI O MUORI  ·  Avamposto", "deathmatch_locale": "DEATHMATCH  ·  in tre o in quattro, fra di voi", "incursione": "INCURSIONE  ·  quattro contro quattro" if _persone < 3 else "INCURSIONE  ·  sei contro sei", "estrazione": "ESTRAZIONE  ·  Uffici di notte", "bottino": "BOTTINO  ·  il covo e tre colpi in fila"}.get(modo, "")
+func _torna_ai_giocatori() -> void: giocatori.apri(_titolo_modo(), maxi(2, _persone))
+func _titolo_modo(modo := _modo_partenza) -> String: return {"zombie": "SOPRAVVIVENZA ZOMBIE  ·  " + ("una notte, dieci orde" if _coppia == "online" else "tre mappe in fila"), "difendi": "DIFENDI O MUORI  ·  Avamposto", "incursione": "INCURSIONE  ·  quattro contro quattro" if _persone < 3 else "INCURSIONE  ·  sei contro sei", "estrazione": "ESTRAZIONE  ·  Uffici di notte", "bottino": "BOTTINO  ·  il covo e tre colpi in fila"}.get(modo, "")
 func _prepara() -> void:
 	if _modo_partenza in CON_CASA:
 		if _coppia == "online": _scegli_missione()
