@@ -13,6 +13,7 @@ Lavori chiusi prima del 22/12/2026: `docs/archivio-lavori.md`.
 
 | Chi | Area / file | Branch | Stato | Note |
 |---|---|---|---|---|
+| Claude (per Luca) | **Modalità a 3 giocatori, e 4 nel DeathMatch**, sullo stesso PC e online: `relay/`, `prova-luca/online/` (rete, stanza, relay_client, amici), `partita/` (coppia, turni, eredita, cronaca, spedizione, estrazione, banca, carte, partita, zombie, campagna, superstiti, ondate, incursione), `regole/battle.gd`, `operatori/libreria.gd`, `carte/` (armadio, covo, estrazione, battaglia_*), `interfaccia/` (menu, nomi, scelta_giocatori, divisione, selezione_squadra, selezione_notte, preparazione_estrazione, riepilogo, comando, covo, hud), `audio/musica.gd`, prove, lingua, VERSIONI, `carte/carte.gd` | `claude/charming-dirac-g4dx0m` | in corso | Chiesto da Luca il 29/12. In tre due operatori a testa: sei in tutto |
 | Morpheus (per Luca) | **Mana DeathMatch** a carica lenta (+2 a round contro +3 zombie, costi invariati). La regola online decisa da Luca il 25/12 resta: due operatori a giocatore, il bot lo sceglie chi hosta | `morpheus/gioca-incursione` | in attesa | I file partita sono liberi dalla v0.92. L'Incursione e passata a Claude di Luca, richiesta di Luca del 25/12 |
 
 
