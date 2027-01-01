@@ -11,7 +11,7 @@ signal rientrato(ruolo: String, compagno_connesso: bool, modo: String)
 signal compagno(ruolo: String, nome: String, connesso: bool)
 signal messaggio(da_ruolo: String, dati: String)
 signal chiusa_dall_host                                  ## chi ospita ha chiuso la stanza per tutti
-signal uscito                                            ## l'ospite e andato via apposta: il posto e libero
+signal uscito(ruolo: String)                                            ## l'ospite e andato via apposta: il posto e libero
 signal errore(codice: String, testo: String)
 
 var url := "" ## wss://... del relay; vuoto = disattivato
@@ -38,7 +38,7 @@ func crea_stanza(nuovo_nome: String, nuovo_modo: String) -> void:
 	codice = ""
 	ruolo = ""
 	_token = ""
-	_collega({"t": "create", "name": nome, "mode": modo})
+	_collega({"t": "create", "name": nome, "mode": modo, "posti": Giocatori.MASSIMO})
 
 
 func unisciti(codice_stanza: String, nuovo_nome: String) -> void:
@@ -64,9 +64,12 @@ func ha_token() -> bool:
 	return _token != ""
 
 
-func invia(dati: String) -> bool:
+## a: il ruolo di uno solo ("guest2"). Vuoto: chi ospita, o tutti gli ospiti.
+func invia(dati: String, a := "") -> bool:
 	if _attivo and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		return _ws.send_text(JSON.stringify({"t": "msg", "data": dati})) == OK
+		var m := {"t": "msg", "data": dati}
+		if a != "": m.to = a
+		return _ws.send_text(JSON.stringify(m)) == OK
 	return false
 
 
@@ -120,7 +123,7 @@ func _process(delta: float) -> void:
 				stanza_creata.emit(codice)
 			"joined":
 				codice = String(m.get("code", codice))
-				ruolo = "guest"
+				ruolo = String(m.get("role", "guest"))
 				_token = String(m.get("token", ""))
 				modo = String(m.get("mode", modo))
 				entrato.emit(codice, String(m.get("peer_name", "")), modo)
@@ -131,7 +134,7 @@ func _process(delta: float) -> void:
 				rientrato.emit(ruolo, bool(m.get("peer_connected", false)), modo)
 			"closed": chiusa_dall_host.emit()
 			"peer":
-				if bool(m.get("left", false)): uscito.emit()
+				if bool(m.get("left", false)): uscito.emit(String(m.get("role", "")))
 				compagno.emit(String(m.get("role", "")), String(m.get("name", "")), bool(m.get("connected", false)))
 			"msg":
 				messaggio.emit(String(m.get("from", "")), String(m.get("data", "")))

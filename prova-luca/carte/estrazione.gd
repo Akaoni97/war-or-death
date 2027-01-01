@@ -1,5 +1,5 @@
 class_name Estrazione
-## ESTRAZIONE (idea di Luca, 25/12/2026): cinque operatori senza specialita entrano, frugano, trovano la chiave ed escono. Cio che hanno addosso chi esce vivo se lo tiene; il resto e perso.
+## ESTRAZIONE (idea di Luca, 25/12/2026): cinque operatori (sei in tre giocatori) senza specialita entrano, frugano, trovano la chiave ed escono. Cio che hanno addosso chi esce vivo se lo tiene; il resto e perso.
 ## Qui stanno solo i dati e i numeri, tutti IN PROVA (SOSPESI.md). Regole: battaglia_estrazione.gd. Nemici: cpu_estrazione.gd. Armadio: armadio.gd. Partita: partita/partita_estrazione.gd.
 ##
 ## Il bottino e deciso dal posto, non dal caso: in ogni mobile c'e il genere di roba che li dentro ha senso. A caso e solo quale, fra due o tre cose dello stesso peso.
@@ -7,14 +7,14 @@ class_name Estrazione
 # --- operatori
 
 ## Il ruolo qui e solo un aspetto: numeri uguali per tutti, e nessuna mossa speciale. Li fa l'equipaggiamento.
-const ASPETTI: Array[int] = [Unit.Role.SCOUT, Unit.Role.COMMANDER, Unit.Role.MEDIC, Unit.Role.GRENADIER, Unit.Role.ENGINEER]
+const ASPETTI: Array[int] = [Unit.Role.SCOUT, Unit.Role.COMMANDER, Unit.Role.MEDIC, Unit.Role.GRENADIER, Unit.Role.ENGINEER, Unit.Role.RESCUER]   # il sesto entra solo quando si gioca in tre
 const VITA := 6
 const PASSO := 3
 const SERVIZIO := "grillo"       # la pistola di servizio: ce l'hanno sempre tutti e non si mette nell'armadio. Cosi con l'armadio vuoto si riparte
 const TASCHE := Carte.MANO_MASSIMA
 
 ## I nomi al posto dei ruoli: l'alfabeto delle radio per i nostri, il mestiere per gli altri.
-const NOMI := {Unit.Role.SCOUT: "Ancona", Unit.Role.COMMANDER: "Bologna", Unit.Role.MEDIC: "Como", Unit.Role.GRENADIER: "Domodossola", Unit.Role.ENGINEER: "Empoli",
+const NOMI := {Unit.Role.SCOUT: "Ancona", Unit.Role.COMMANDER: "Bologna", Unit.Role.MEDIC: "Como", Unit.Role.GRENADIER: "Domodossola", Unit.Role.ENGINEER: "Empoli", Unit.Role.RESCUER: "Firenze",
 	Unit.Role.HEAVY: "Guardiano", Unit.Role.ASSAULT: "Predone", Unit.Role.SNIPER: "Vedetta", Unit.Role.SHADOW: "Sciacallo", Unit.Role.HANDLER: "Predone", Unit.Role.DOG: "Cane"}
 
 # --- nemici

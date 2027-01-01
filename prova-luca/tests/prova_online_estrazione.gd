@@ -3,7 +3,7 @@ extends "res://tests/prova_online_due.gd"
 const STORIE := {estrazione = "tesserino", banca = "banca"}
 const GIOCO := {estrazione = "estrazione", banca = "bottino"}
 const QUANTE := {estrazione = 400, banca = 60}     # agli Uffici fino in fondo, in Banca un pezzo
-const DIVISI := [1, 0, 0, 1, 2]     # Anna (0, ospita) veste 1, 2 e quello del computer; Bruno 0 e 3
+const DIVISI := [1, 0, 0, 1, 9]     # Anna (0, ospita) veste 1, 2 e quello del computer; Bruno 0 e 3
 var quinto := 0; var guida: CpuTattica; var partito := {}
 
 
@@ -90,10 +90,10 @@ func gioca(modo: String) -> void:
 	var a := casa(modo); partito = {armi = g.battle.units.slice(0, 5).map(func(u: UnitaEstrazione) -> String: return g._portato[u.id].arma), partiti = a.partiti, resta = a.armi.get("mulo" if rete.host else "calabrone", 0)}
 	while Time.get_ticks_msec() < fine:
 		await process_frame
-		if g._online_in_corso: if g.tocca == 2 and g.battle.current_team == 0 and rete.host: quinto += 1
+		if g._online_in_corso: if g.tocca == 9 and g.battle.current_team == 0 and rete.host: quinto += 1
 		if g.battle.is_over: break
 		if g._online_in_corso or g.battle.current_team != 0: continue
-		if g._online_seq_fatta >= QUANTE[modo] and g.tocca != 2: break
+		if g._online_seq_fatta >= QUANTE[modo] and g.tocca != 9: break
 		if g.busy or not g._my_turn(): continue
 		var suoi: Array = g.liberi(g.tocca); if suoi.is_empty() and g.in_campo < 0: continue
 		var prima: int = g._online_seq_fatta; var u: Unit = g.battle.get_unit(g.in_campo) if g.in_campo >= 0 and (suoi.is_empty() or g.battle.get_unit(g.in_campo).ap > 0) else suoi[randi() % suoi.size()]; g._select(u.id); var x: Dictionary = guida._pensa(g.battle, u) if u.ap > 0 else {}   # a azioni finite il turno resta suo finche non lo chiude

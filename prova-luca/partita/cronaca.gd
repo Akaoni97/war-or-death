@@ -18,7 +18,7 @@ var _molotov: Array[Dictionary] = []     # {to, da}
 
 func _init(quanti := Battle.IN_SQUADRA * 2) -> void:
 	for i in quanti: soldati.append(VOCI.duplicate())
-	for i in 2: giocatori.append(VOCI.duplicate())
+	for i in Giocatori.MASSIMO: giocatori.append(VOCI.duplicate())
 
 
 ## I cani non hanno una scheda loro. cinofili: soldato di ogni squadra a cui vanno i morsi.
@@ -38,7 +38,7 @@ func _conta(chi: Dictionary, voce: String, n := 1) -> void:
 ## a: il comando dato alle regole. ev: cosa hanno risposto.
 func segna(a: Dictionary, ev: Array[Dictionary]) -> void:
 	if ev.is_empty(): return
-	if a.has("unit") and Battle.lato(a.unit) == 0 and giocatore >= 0: _usato[a.unit] = giocatore
+	if a.has("unit") and giocatore >= 0: _usato[a.unit] = giocatore
 	var autore := NESSUNO; var causa := ""
 	for e in ev:
 		match e.type:

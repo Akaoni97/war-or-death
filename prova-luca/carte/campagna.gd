@@ -173,4 +173,4 @@ static func punto(v: Dictionary) -> String:
 static func butta() -> void: if FileAccess.file_exists(FILE): DirAccess.remove_absolute(FILE)
 static func lasciato() -> Dictionary:
 	var c := ConfigFile.new(); var v: Dictionary = c.get_value("viaggio", "v", {}) if c.load(FILE) == OK else {}
-	return v if esiste(v.get("blocco", "")) else {}   # un viaggio di prima dei pacchetti aveva altre mappe: non si riprende
+	return v if esiste(v.get("blocco", "")) and v.get("squadra", []).size() == Battle.IN_SQUADRA else {}   # un viaggio di prima dei pacchetti aveva altre mappe: non si riprende. E quello in tre, coi suoi sei, si riprende solo in tre

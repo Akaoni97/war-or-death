@@ -2,6 +2,12 @@
 
 La più recente in alto. Ogni modifica consegnata aumenta il numero (richiesta di Luca, 21/12/2026).
 
+## v0.192 - 01/01/2027 - In tre, e in quattro nel DeathMatch
+- **DeathMatch in 3 o in 4**, sullo stesso PC o online. In quattro: due contro due, due operatori a testa e il quinto al computer. In tre: uno ha una squadra intera, gli altri due si dividono l'altra.
+- **In tre in tutte le altre modalità**: sei operatori, due a testa, niente computer. Nell'Incursione si gioca sei contro sei.
+- **Online un codice solo per tutti**: chi ospita sceglie in quanti siete e, nel DeathMatch, gira le squadre. Se cade uno la partita aspetta, e rientra con lo stesso codice.
+- In alto si legge di chi è il turno e chi viene dopo, ognuno col suo colore. A fine partita la sfida è a tre.
+
 ## v0.191 - 30/12/2026 - Il Supermercato e la Banca restano segnati
 - **Bottino più vivo**: al Negozietto frutta, monete e scontrini volano dai banchi e l'insegna ALIMENTARI si spegne; in Banca banconote agli sportelli e cassetti del caveau che sporgono; al Supercolpo documenti, lattine e ghiaccio della cella frigo.
 - **Arredi che cedono a stadi**, pezzi persi con la loro forma e scatole spinte nelle corsie.

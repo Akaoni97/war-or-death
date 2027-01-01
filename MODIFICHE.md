@@ -23,6 +23,15 @@ Qui si scrive cosa e cambiato a ogni merge in main, e qui si viene a leggere cos
 
 ## Modifiche (piu recente prima)
 
+### 2027-01-01 - In tre in ogni modalita, in tre e in quattro nel DeathMatch (v0.192)
+- **Chi**: idea e regole di Luca, fatto da Claude per Luca
+- **PR/commit**: PR del branch `claude/charming-dirac-g4dx0m`; il relay a quattro posti era gia su main
+- **Cosa e cambiato**: **DeathMatch fra persone** in tre (una squadra intera contro due che si dividono l'altra) e in quattro (due contro due, il quinto di ogni squadra al computer), sullo stesso PC e online. **Tutte le altre modalita in tre**: sei operatori, due a testa, niente computer; Incursione sei contro sei; Comando e Covo hanno la sesta branda. Stanza online da due a quattro posti con un codice solo, GIRA LE SQUADRE per chi ospita, chi cade rientra al suo posto e intanto si aspetta. Chi non viene fatto entrare adesso ne legge il motivo. In due non cambia niente
+- **File/aree**: nuovo `partita/giocatori.gd` (quanti, di chi, in che squadra); nuovo `interfaccia/teste.gd` (IN DUE / IN TRE / IN QUATTRO in cima alle voci DeathMatch e Cooperativa, che restano coi loro tre tasti); `online/` (rete, stanza, relay_client; protocollo 51), `partita/partita_coppia.gd` e le partite, `interfaccia/` (menu, nomi, scelta_giocatori, divisione, selezione_squadra, riepilogo, schede e turni dell'HUD, Comando, covo), `carte/` (armadio, covo, estrazione, incursione), sesta partenza in `mappe/mappa_banca.gd` e `mappe/mappa_negozietto.gd`
+- **Test**: nuove `prova_tre_partite`, `prova_tre_zombie`, `prova_tre_estrazione`, `prova_squadre`, `prova_online_tre`, `prova_online_tre_altre`, `prova_online_quattro` (tre e quattro copie vere del gioco), `prova_stanza_tanti` (relay vero in locale), `prova_menu_tanti`; partenze a sei controllate su tutte le mappe; schermate guardate
+- **Da provare**: una partita online in tre o in quattro da case diverse: qui le copie giravano tutte sullo stesso computer
+- **Note/rischi**: difficolta in tre non ritoccata: contro i morti siete in sei con le stesse orde. Scelte da confermare in SOSPESI 74. Un pacchetto zombie lasciato a meta in tre si riprende solo in tre. Difendi o Muori: solo i sei operatori, regole di Nicholas intatte
+
 ### 2026-12-30 - Pacchetti Codex BE-070-085 integrati, pioggia esclusa (v0.191)
 - **Chi**: pacchetti di Nicholas con Codex; integrazione e verifica di Kael per Nicholas. Claude esaurito, Codex bloccato in pubblicazione (403).
 - **Cosa e cambiato**: BE-080/081 Negozietto (frutta/monete/scontrini, bottiglie, insegna ALIMENTARI, tendone), BE-082/083 Banca (banconote/schegge sportelli, cassetti caveau), BE-084/085 Supercolpo (documenti/lattine, ghiaccio cella frigo), BE-074/075 arredi a stadi e scatole spinte, BE-076/077 blackout a settori, BE-070/071 dopobattaglia (impronte/polvere/cenere/braci). BE-072/073 pioggia esclusa per rischio FPS; BE-078/079 vuoto; BE-048/049 pavimento ancora mancante.

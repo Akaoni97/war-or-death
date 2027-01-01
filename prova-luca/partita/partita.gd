@@ -60,7 +60,7 @@ var _online_seq_cpu := -1
 var _online_vecchia := false   # si sta rifacendo da capo: questa scena non risponde piu
 var _online_avviso := Label.new()
 
-static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.SQUAD, Battle.SQUAD]) -> Battle:
+static func make_battle(board: Board, sd: int, partenze: Array = START, schiere: Array = [Battle.schiera(), Battle.schiera()]) -> Battle:
 	var us: Array[Unit] = []
 	for id in Battle.IN_SQUADRA * 2: us.append(Unit.new(id, Battle.lato(id), schiere[Battle.lato(id)][Battle.posto(id)], partenze[Battle.lato(id)][Battle.posto(id)]))
 	return Battle.new(board, us, sd)
@@ -145,8 +145,7 @@ func _my_turn() -> bool:
 	var rete := _rete()
 	if rete == null or not rete.attivo: return true
 	if not rete.connesso or _online_in_corso or not _online_coda.is_empty(): return false
-	if rete.modo == "coop": return _online_tocca_a_me()
-	return true
+	return _online_tocca_a_me()
 
 func _click(c: Vector2i) -> void:
 	if not _my_turn() or c.x < 0: return
@@ -250,17 +249,19 @@ func _online_intercetta(a: Dictionary) -> bool:
 ## Un comando che manca qui, online viene rifiutato: prova_online_due.gd li confronta con quelli che la partita e il computer sanno dare.
 const ONLINE_AZIONI := ["borsa", "c4", "salta", "spacca", "move", "gira", "shoot", "card", "search", "dart", "revive", "guard", "suppress", "barrel", "disarm", "force", "bandage", "loot", "medica", "quadro", "knife", "react", "look", "camera", "camera_take", "camera_shot", "cane", "lancia", "ricarica", "sparisce", "ordine", "scambia", "smash", "clear", "climb", "turret_shot", "inginocchia", "rialza", "end_turn", "passa"]
 func _online_azioni() -> Array: return ONLINE_AZIONI   # chi aggiunge comandi li mette qui
-func _online_valida(a: Dictionary, chi: int) -> bool:
-	if battle == null or battle.is_over or not _online(): return false
-	var rete := _rete()
-	var tipo := str(a.get("type", ""))
-	if tipo not in _online_azioni(): return false
+## Il comando esiste, e quello che porta con se e del tipo giusto.
+func _online_forma_ok(a: Dictionary) -> bool:
+	if str(a.get("type", "")) not in _online_azioni(): return false
 	if a.has("to") and not a.to is Vector2i: return false
 	if a.has("verso") and not a.verso is Vector2i: return false
 	if a.has("target") and (not a.target is int or a.target < 0 or a.target >= battle.units.size()): return false
 	if a.has("card") and (not a.card is int or a.card < 0 or a.card > 20): return false
+	return true
+func _online_valida(a: Dictionary, chi: int) -> bool:
+	if battle == null or battle.is_over or not _online() or not _online_forma_ok(a): return false
+	var rete := _rete(); var tipo := str(a.type)
 	if rete.modo == "coop":
-		if chi == 2: return battle.current_team == 1 and (tipo == "end_turn" or _online_unita_ok(a, 1))
+		if chi == Giocatori.COMPUTER: return battle.current_team == 1 and (tipo == "end_turn" or _online_unita_ok(a, 1))
 		if battle.current_team != 0 or chi != _online_tocca(): return false
 		return _online_unita_ok(a, 0)
 	if chi < 0 or chi > 1 or battle.current_team != chi: return false
@@ -997,6 +998,9 @@ func _draw_ecg(i: int) -> void:
 	Stile.ecg_bpm(ecg_strips[i], 1.0, u.hp, Unit.MAX_HP, u.role, float(_ecg_picco.get(u.id, 0.0)))
 	ecg_strips[i].draw_set_transform(Vector2.ZERO)
 
+## Due persone allo stesso computer: chi arriva ha premuto SONO PRONTO.
+func _cambio_posto() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next()
+
 var _fila: HBoxContainer     # a fine partita i pulsanti stanno in fila sotto il riepilogo
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	for c in cover_box.get_children(): c.queue_free()
@@ -1015,7 +1019,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	var fine := battle != null and battle.is_over and not resume and not swap; _fila = null
 	_comandi_via(fine)
 	if fine: _riepilogo(); _fila = HBoxContainer.new(); _fila.alignment = BoxContainer.ALIGNMENT_CENTER; _fila.add_theme_constant_override("separation", 12); cover_box.add_child(_fila)
-	if swap: _button("Sono pronto", func() -> void: cover.visible = false; viewer = 1 - viewer; busy = false; selected = -1; rig.yaw += 180; _show_side(true); _select_next())
+	if swap: _button("Sono pronto", _cambio_posto)
 	else:
 		if resume: _button("Riprendi", func() -> void: cover.visible = false)
 		if not _online():

@@ -135,14 +135,14 @@ func nemici() -> void:
 func casa() -> void:
 	Armadio.cartella = "user://prova_armadio/"; DirAccess.make_dir_recursive_absolute(Armadio.cartella)
 	for f in DirAccess.get_files_at(Armadio.cartella): DirAccess.remove_absolute(Armadio.cartella + f)
-	var a := Armadio.apri("Luca"); ok("armadio nuovo: vuoto, cinque posti", a.armi.is_empty() and a.roba.is_empty() and a.posti.size() == 5)
+	var a := Armadio.apri("Luca"); ok("armadio nuovo: vuoto, sei posti", a.armi.is_empty() and a.roba.is_empty() and a.posti.size() == 6)
 	a.armi = {"mulo": 1, "tasso": 2}; a.roba = {Carte.Id.KIT: 4}; ok("dare un'arma", a.dai_arma(0, "mulo") and a.posti[0].arma == "mulo" and not a.armi.has("mulo") and not a.dai_arma(1, "mulo"))
 	ok("la seconda va in seconda, la terza la sostituisce", a.dai_arma(0, "tasso") and a.dai_arma(0, "tasso") and a.posti[0].altra == "tasso" and a.armi == {"tasso": 1})
 	ok("tre tasche e basta", a.dai_roba(0, Carte.Id.KIT) and a.dai_roba(0, Carte.Id.KIT) and a.dai_roba(0, Carte.Id.KIT) and not a.dai_roba(0, Carte.Id.KIT) and a.roba[Carte.Id.KIT] == 1)
 	ok("togliendo la prima, la seconda passa in mano", a.togli_arma(0, "arma") and a.posti[0].arma == "tasso" and a.posti[0].altra == "" and a.armi == {"tasso": 1, "mulo": 1})
 	a.dai_arma(0, "mulo"); a.dai_arma(1, "tasso"); a.salva(); var c := Armadio.apri("Luca"); ok("riaperto e uguale", c.armi == a.armi and c.roba == a.roba and c.posti == a.posti)
 	ok("ognuno ha il suo", Armadio.apri("Nicholas").posti[0].arma == "" and Armadio.apri("Nicholas").percorso() != a.percorso())
-	var eq := a.parte(); ok("partiti: in casa quella roba non c'e piu", eq[0].arma == "tasso" and eq[0].altra == "mulo" and a.posti.all(func(p: Dictionary) -> bool: return p == Armadio.VUOTO) and Armadio.apri("Luca").fuori.size() == 5)
+	var eq := a.parte(); ok("partiti: in casa quella roba non c'e piu", eq[0].arma == "tasso" and eq[0].altra == "mulo" and a.posti.all(func(p: Dictionary) -> bool: return p == Armadio.VUOTO) and Armadio.apri("Luca").fuori.size() == 6)
 	var b := senza_nemici(nuova(1, "codici", eq)); b.chiave = true; un(b, 0).mano.append(Carte.Id.GRANATA) if un(b, 0).mano.size() < 3 else null; metti(b, 0, Estrazione.USCITE[0].celle[0]); b.apply({type = "estrai", unit = 0}); un(b, 1).hp = 0
 	a.rientra(b.esiti()); c = Armadio.apri("Luca"); ok("torna solo quello di chi e uscito: il fucile dell'altro e perso", c.posti[0].arma == "mulo" and c.posti[0].altra == "tasso" and c.posti[0].roba.size() == 3 and c.posti[1] == Armadio.VUOTO and not c.armi.has("tasso") and c.conti == {spedizioni = 1, usciti = 1, caduti = 4})
 	a.rientra(b.esiti()); ok("rientrare due volte non raddoppia niente", a.conti.usciti == 1)

@@ -3,9 +3,9 @@ extends "res://tests/coppia_gioca.gd"
 func _init() -> void: _run()
 func _run() -> void:
 	Campagna.FILE = "user://prova_viaggio_coppia.cfg"; Campagna.corrente = {}
-	await prepara("res://partita/partita_campagna.tscn", [1, 0, 2, 0, 1], 11); root.add_child(g); await process_frame; g.start(true)
+	await prepara("res://partita/partita_campagna.tscn", [1, 0, 9, 0, 1], 11); root.add_child(g); await process_frame; g.start(true)
 	await attesa(pronto); ok("parte in due, coi nomi, comincia il primo", g.in_due and g.nomi == ["Luca", "Nicholas"] and g.tocca == 0 and g.selected in [1, 3])
-	ok("la divisione e quella scelta", g._di(0) == 1 and g._di(2) == 2); g._select(2); ok("il quinto non si comanda", g.selected != 2)
+	ok("la divisione e quella scelta", g._di(0) == 1 and g._di(2) == 9); g._select(2); ok("il quinto non si comanda", g.selected != 2)
 	var fine := Time.get_ticks_msec() + 75000; var giri := 0; var quinto: int = 0; var ultimo := -1; var round_ := 0
 	while not g.battle.is_over and Time.get_ticks_msec() < fine:
 		if not await attesa(pronto): storti.append("fermo al round %d, tocca %d" % [g.battle.round_number, g.tocca]); break

@@ -61,7 +61,7 @@ func _init() -> void:
 	var combinato_morto := host.codice_relay + "-" + ReteWar.codifica_codice("127.0.0.1", 27999, 7)
 	_check(client.unisci(combinato_morto, "Luca") == OK, "client non parte col codice combinato")
 	_check(await _aspetta(func() -> bool: return host.connesso and client.connesso, 10.0), "fallback relay non connette")
-	_check(client.trasporto == "relay" and host._trasporto_remoto == "relay", "trasporto non e relay dopo fallback")
+	_check(client.trasporto == "relay" and host._ospiti[1].da == "relay", "trasporto non e relay dopo fallback")
 	_check(host.nomi == ["Nicholas", "Luca"] and client.nomi == ["Nicholas", "Luca"], "nomi via relay diversi")
 
 	client.imposta_pronto(true)

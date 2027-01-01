@@ -31,7 +31,9 @@ func _monta(tema: String, da_zero: bool) -> void:
 	else: for b in panel_body.get_children(): if b is Button and not b.is_queued_for_deletion(): voci.append([b.text, b.pressed.emit, b.disabled])
 	if SchermataModalita.disegno(tema, voci.size()) == "" or voci == [null]: panel.add_theme_stylebox_override("panel", _style(banda.colore("fondo"), banda.colore("bordo"), 3)); _vecchio(true); return
 	schermata = PROPRIE[tema].new() if tema in PROPRIE else SchermataModalita.new(); if tema in ["aiuto", "crediti"]: schermata.testi = _testi()
-	panel.get_parent().add_child(schermata); panel.get_parent().move_child(schermata, panel.get_index() + 1); schermata.prepara(tema, voci, vivo.mappa); schermata.indietro.connect(func() -> void: close_btn.pressed.emit()); schermata.apri(da_zero, not _coperta())
+	panel.get_parent().add_child(schermata); panel.get_parent().move_child(schermata, panel.get_index() + 1); schermata.prepara(tema, voci, vivo.mappa)
+	for t in panel_body.get_children(): if t is Teste and not t.is_queued_for_deletion(): schermata.metti_teste(t)
+	schermata.indietro.connect(func() -> void: close_btn.pressed.emit()); schermata.apri(da_zero, not _coperta())
 	vivo.scene.visible = false   # dietro al pannello non si vedono: non si disegnano
 	vivo.process_mode = Node.PROCESS_MODE_DISABLED   # e non si animano: camera, pedine e polvere fermi finche la schermata e aperta (FPS)
 	if _nitido == 0.0: _nitido = get_viewport().scaling_3d_scale; get_viewport().scaling_3d_scale = _nitido * SFONDO

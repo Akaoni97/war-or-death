@@ -91,7 +91,7 @@ func _init() -> void:
 	for n in menu.find_children("*", "Button", true, false): if n.text == "Prepara la spedizione" and not n.is_queued_for_deletion(): n.pressed.emit()
 	assert(menu.giocatori.visible and not menu.spedizione.visible, "Estrazione: prima in quanti si e")
 	menu.giocatori._prendi("solo")
-	assert(menu.spedizione.visible and menu.spedizione.armadio.posti.size() == 5 and menu.spedizione.due.is_empty(), "Estrazione da soli passa dall'armadio")
+	assert(menu.spedizione.visible and menu.spedizione.armadio.posti.size() == 6 and menu.spedizione.due.is_empty(), "Estrazione da soli passa dall'armadio")
 	menu.spedizione._indietro()
 	assert(menu.panel.visible, "indietro dal Comando")
 	menu._chiedi_quanti("estrazione", "ESTRAZIONE"); menu.giocatori.visible = false; menu._quanti("locale"); menu.nomi.visible = false; menu.nomi.pronti.emit(["Anna", "Bruno"] as Array[String])
@@ -119,11 +119,11 @@ func _init() -> void:
 	menu.nomi.annullata.emit(); menu.nomi.visible = false; assert(menu.giocatori.visible, "indietro dai nomi torna a quanti siete"); menu.giocatori.tasti.locale.pressed.emit(); menu.nomi.visible = false
 	menu.nomi.pronti.emit(["Luca", "Nicholas"] as Array[String]); assert(menu.notte.visible, "dai nomi al pacchetto"); menu.notte._scegli("via_di_casa"); assert(menu.squadra.visible and menu._in_coppia() == "locale", "e alla squadra")
 	menu.squadra.visible = false; menu._parti(); var d: Divisione = menu.divisione; await process_frame
-	assert(d.visible and d.divisi == [0, 1, 0, 1, 2] and d.tasti[0][1].text == "NICHOLAS", "poi chi comanda chi: due, due e il computer")
-	d.tasti[4][0].pressed.emit(); assert(d.divisi[4] == 0 and d.divisi.count(0) == 2 and d.divisi.count(1) == 2 and d.divisi.count(2) == 1, "dando il quinto a uno i conti tornano")
-	d.tasti[2][1].pressed.emit(); d.tasti[1][2].pressed.emit(); assert(Divisione.valida(d.divisi, 5) and d.divisi[1] == 2, "e tornano sempre")
+	assert(d.visible and d.divisi == [0, 1, 0, 1, 9] and d.tasti[0][1].text == "NICHOLAS", "poi chi comanda chi: due, due e il computer")
+	d.tasti[4][0].pressed.emit(); assert(d.divisi[4] == 0 and d.divisi.count(0) == 2 and d.divisi.count(1) == 2 and d.divisi.count(9) == 1, "dando il quinto a uno i conti tornano")
+	d.tasti[2][1].pressed.emit(); d.tasti[1][3].pressed.emit(); assert(Giocatori.valida(d.divisi, 5) and d.divisi[1] == 9, "e tornano sempre")
 	d.btn_indietro.pressed.emit(); assert(menu.squadra.visible, "indietro torna alla squadra"); menu.squadra.visible = false
-	d.apri([0, 1, 2, 3], ["Luca", "Nicholas"] as Array[String], [0, 1, 0, 1, 2]); assert(d.divisi == [0, 1, 0, 1] and not d.tasti[0][2].visible, "nell'Incursione due e due, senza computer"); d.hide()
+	d.apri([0, 1, 2, 3], ["Luca", "Nicholas"] as Array[String], [0, 1, 0, 1, 9]); assert(d.divisi == [0, 1, 0, 1] and not d.tasti[0][3].visible, "nell'Incursione due e due, senza computer"); d.hide()
 	menu.giocatori.apri(""); menu.giocatori.tasti.unisciti.pressed.emit(); assert(menu.stanza.visible, "in due online: la stanza"); menu.stanza._chiudi()
 	menu.giocatori.apri(""); menu.giocatori.tasti.crea.pressed.emit(); menu.notte._scegli("presidio"); assert(menu._config_online_base("coop").campo == "presidio" and menu.squadra.visible and menu._in_coppia() == "online" and menu._config_online_base("coop").gioco == "zombie", "chi crea sceglie la squadra"); menu.squadra.visible = false
 	# fino in fondo, come chi gioca: INIZIA, chi comanda chi, la stanza (v0.119 si fermava qui e restava solo lo sfondo)

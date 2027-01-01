@@ -18,11 +18,11 @@ func _larga(i: int) -> bool: return not v._di_giorno() and _unita(i).id == v.g.s
 
 
 func disponi(giu: float) -> void:
-	var x := VestitoHud.LATO; var stretta := v._di_giorno()
+	var x := VestitoHud.LATO; var stretta := v._di_giorno(); var sei: bool = v.g.cards.size() > 5 and v.g.cards[5].visible   # in sei si stringono: i comandi cominciano sempre allo stesso punto
 	for i in v.g.cards.size():
 		var c: Control = v.g.cards[i]
 		if not c.visible: continue
-		var m := GRANDE if _larga(i) else (Vector2(98 if stretta else (106 if v.tema == "zombie" else 104), PICCOLA.y)); VestitoHud._posa(c, Rect2(Vector2(x, giu - m.y), m)); x += m.x + (6.0 if stretta else STACCO)
+		var m := Vector2(184 if sei else GRANDE.x, GRANDE.y) if _larga(i) else Vector2(98 if stretta else (89 if sei else (106 if v.tema == "zombie" else 104)), PICCOLA.y); VestitoHud._posa(c, Rect2(Vector2(x, giu - m.y), m)); x += m.x + (6.0 if stretta or sei else STACCO)
 		if v.tema == "zombie": c.pivot_offset = m / 2; c.rotation = _penna[i % 5] * (0.4 if _larga(i) else 1.0)
 
 
@@ -33,8 +33,8 @@ func firma(i: int) -> Array:
 
 ## In due: di chi e.
 func _di_chi(i: int) -> Array:
-	if not v.g.in_due or i >= Battle.IN_SQUADRA or v.g.viewer != 0: return []
-	var chi: int = v.g._di(i); return [(v.g.nomi[chi] if chi < 2 else "CPU").to_upper(), v.g._colore_di(chi)]
+	if not v.g.in_due or i >= Battle.IN_SQUADRA or v.g.viewer != 0 and not v.g.a_squadre: return []
+	var chi: int = v.g._di(_unita(i).id); return [(v.g._nome_di(chi) if chi != Giocatori.COMPUTER else "CPU").to_upper(), v.g._colore_di(chi)]
 
 
 func _morso(i: int) -> bool:

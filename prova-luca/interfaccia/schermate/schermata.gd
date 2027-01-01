@@ -32,7 +32,7 @@ const DATI := {
 			["P", "DOPO SCEGLI", 772, 862, 11, GRIGIA, -1, 300], ["T", "MAPPA", 828, 908, 19, CREMA, -1, 165], ["T", "AVVERSARIO", 1064, 908, 19, CREMA, -1, 165], ["T", "SQUADRA", 1300, 908, 19, CREMA, -1, 165]]},
 	"zombie": {tasti = [[Rect2(742, 772, 1076, 108), Color(1, 0.16, 0.04)]], indietro = Rect2(776, 906, 212, 62), vano = Rect2(742, 196, 1076, 440), lati = [Color(0.20, 1, 0.06), Color(1, 0.06, 0.03)], targhe = 664},
 	"coop": {immagine = "cooperativa", tasti = [[Rect2(742, 610, 1076, 92), AMB], [Rect2(742, 732, 526, 92), AMB], [Rect2(1292, 732, 526, 92), AMB]], indietro = Rect2(1534, 858, 284, 96), vano = Rect2(742, 196, 1076, 372), lati = [Color(0.05, 0.52, 1), Color(1, 0.36, 0.03)],
-		scritte = [["P", "IN DUE NELLA STESSA SQUADRA, CONTRO IL COMPUTER", 1280, 166, 14, Color(0.56, 0.86, 1.0), 0, 900], ["T", "A CHI TOCCA", 776, 906, 17, CREMA, -1, 190]]},
+		scritte = [["P", "IN DUE O IN TRE, STESSA SQUADRA, CONTRO IL COMPUTER", 1280, 166, 14, Color(0.56, 0.86, 1.0), 0, 900], ["T", "A CHI TOCCA", 776, 906, 17, CREMA, -1, 190]]},
 	"incursione": {tasti = [[Rect2(742, 696, 1076, 104), AMB]], indietro = Rect2(782, 922, 250, 60), vano = Rect2(832, 204, 896, 372), lati = [Color(1, 0.32, 0.04), Color(1, 0.08, 0.03)], targhe = 830,
 		scritte = [["P", "QUATTRO OPERATORI  ·  DUE STANZE  ·  UNA PORTA DA SFONDARE", 1280, 151, 13, ARANCIO, 0, 900]]},
 	"aiuto": {tasti = [[Rect2(742, 206, 340, 108), AMB], [Rect2(742, 334, 340, 108), AMB], [Rect2(742, 462, 340, 108), AMB], [Rect2(742, 590, 340, 108), AMB], [Rect2(742, 718, 340, 108), AMB]], indietro = Rect2(782, 884, 250, 62), vano = Rect2(1130, 206, 688, 620)},
@@ -54,6 +54,8 @@ static func targhe(tema: String) -> Array:
 ## Come si chiama sul pannello un tasto di menu.gd. Uno nuovo, che qui non c'e, si legge col suo nome.
 const NOMI := {
 	"DeathMatch vs CPU": ["CONTRO IL COMPUTER", "Cinque squadre nemiche, dalla più facile alla più dura"], "DeathMatch Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "DeathMatch Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
+	"DeathMatch Locale in tre": ["STESSO COMPUTER", "Uno con una squadra intera, contro due che si dividono l'altra"], "DeathMatch Locale in quattro": ["STESSO COMPUTER", "Due contro due: due operatori a testa, il quinto al computer"],
+	"Cooperativa Locale in tre": ["STESSO COMPUTER", "Un mouse in tre: sei operatori, due a testa, niente computer"],
 	"Cooperativa Locale": ["STESSO COMPUTER", "Un mouse in due: due operatori a testa, il quinto al computer"], "Cooperativa Online · CREA STANZA": ["CREA STANZA", "Online: dai il codice a un amico"], "Cooperativa Online · UNISCITI": ["UNISCITI", "Online: hai già un codice"],
 	"zombie/Scegli la squadra": ["SCEGLI LA SQUADRA", "Poi scegliete la mappa  ·  gli spari chiamano i morti, il coltello no"], "Scegli la squadra": ["SCEGLI LA SQUADRA", "Contro il computer"],
 	"Incursione · in preparazione": ["IN PREPARAZIONE", "La stiamo costruendo: si gioca presto"], "Prepara la spedizione": ["PREPARA LA SPEDIZIONE", "Scegli chi va e cosa porta: chi non torna perde tutto"],
@@ -74,6 +76,7 @@ var tema := ""
 var nome := ""                         # quale disegno: come il tema, ma GIOCA ne ha due
 var bottoni: Array[Button] = []        # nell'ordine del menu; INDIETRO per ultimo
 var viva := ScenaViva.new()
+var teste: Teste                       # quanti siete, in cima alla finestra
 var acceso := 0
 var _d := {}
 var _voci: Array = []                  # [testo del menu, spento]
@@ -164,6 +167,10 @@ func _bottone(i: int, testo: String, ultimo: bool, spento: bool) -> Button:
 		if ultimo: indietro.emit()
 		else: _voci[i][1].call())
 	add_child(b); return b
+
+
+## Le stesse del pannello: premere qui e premere loro.
+func metti_teste(t: Teste) -> void: teste = Teste.new(t.fra, t.quante); teste.cambiate.connect(t.cambiate.emit); add_child(teste); _process(0.0)
 
 
 ## La prima apertura arriva da lontano e gira; passando da una all'altra basta un mezzo giro.
@@ -259,7 +266,8 @@ func _process(dt: float) -> void:
 	var m := ((topo / vp) * 2.0 - Vector2.ONE).clamp(-Vector2.ONE, Vector2.ONE); _giro = _giro.lerp(Vector2(m.x * 4.2 + sin(_t * 0.43) * 0.5, m.y * 2.4 + sin(_t * 0.31 + 1.0) * 0.35), piano_ * 0.6)
 	var e := _entra * _entra * (3.0 - 2.0 * _entra); var molla := sin(_entra * PI) * 0.9; _base = Basis(Vector3.UP, deg_to_rad(_giro.x - 24.0 * e + 2.2 * molla)) * Basis(Vector3.RIGHT, deg_to_rad(-_giro.y - 3.0 * e))
 	_tela.pivot_offset = _tela.size * 0.5; _tela.scale = Vector2.ONE * (1.0 - 0.10 * e); viva.mouse = viva.mouse.lerp(m, piano_); _lume = _lume.lerp((topo - _mezzo) / _k, 1.0 - exp(-dt * 12.0)); _buio.modulate.a = 1.0 - e
-	_mat.set_shader_parameter("gira", _base); _mat.set_shader_parameter("lume", _lume); _mat.set_shader_parameter("presenza", smoothstep(0.0, 0.45, 1.0 - _entra)); _mat.set_shader_parameter("lama", lerpf(-900.0, 1500.0, clampf((_t - 0.25) / 0.9, 0.0, 1.0)))
+	_mat.set_shader_parameter("gira", _base); _mat.set_shader_parameter("lume", _lume); _mat.set_shader_parameter("presenza", smoothstep(0.0, 0.45, 1.0 - _entra)); if teste: teste.scale = Vector2.ONE * _k; teste.position = punto(Vector2(_d.vano.get_center().x, _d.vano.position.y + 31.0)) - teste.size * teste.scale * 0.5; teste.modulate.a = smoothstep(0.0, 0.45, 1.0 - _entra)
+	_mat.set_shader_parameter("lama", lerpf(-900.0, 1500.0, clampf((_t - 0.25) / 0.9, 0.0, 1.0)))
 	var luci := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0]); var premuti := luci.duplicate()
 	for i in bottoni.size():
 		var b := bottoni[i]; _fuoco[i] = move_toward(_fuoco[i], 0.0 if b.disabled else _quanto(i), dt * 6.0); var tiene := b.button_pressed; _giu[i] = 1.0 if tiene else move_toward(_giu[i], 0.0, dt * 6.0)

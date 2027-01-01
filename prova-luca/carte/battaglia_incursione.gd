@@ -14,11 +14,11 @@ var porta_giu := {}                                       # {modo, da}: come e s
 var porta_nota: Array[bool] = [true, true]               # per ogni squadra: la crede ancora chiusa
 
 
-## schiere: due squadre da quattro ruoli. partenze: come nelle mappe.
+## schiere: due squadre da quattro ruoli, sei quando si gioca in tre. partenze: come nelle mappe.
 static func crea(pulita: Board, sd: int, partenze: Array, casse_mappa: Array, schiere: Array) -> BattagliaIncursione:
 	var us: Array[Unit] = []
 	for id in IN_SQUADRA * 2:
-		var gioca := posto(id) < Incursione.POSTI
+		var gioca := posto(id) < Incursione.posti()
 		var u := UnitaCarte.new(id, lato(id), schiere[lato(id)][posto(id)] if gioca else Unit.Role.ASSAULT, partenze[lato(id)][posto(id)] if gioca else Incursione.PANCHINA)
 		if not gioca: u.hp = 0
 		us.append(u)
@@ -32,8 +32,8 @@ func _init(b: TavolaCarte, us: Array[Unit], sd: int, first := 0, casse_mappa: Ar
 	for u: UnitaCarte in units: u.mano.assign(Incursione.MANO if in_campo(u) else [])
 
 
-## I quattro che giocano. Il quinto e il cane no.
-static func in_campo(u: Unit) -> bool: return u.id < IN_SQUADRA * 2 and posto(u.id) < Incursione.POSTI
+## Quelli che giocano. Chi e in panchina e il cane no.
+static func in_campo(u: Unit) -> bool: return u.id < IN_SQUADRA * 2 and posto(u.id) < Incursione.posti()
 
 
 func _dentro(u: UnitaCarte, _to: Vector2i) -> Array[Dictionary]: return _in_mano(u, bottino)

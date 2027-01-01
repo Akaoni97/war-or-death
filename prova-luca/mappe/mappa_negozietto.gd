@@ -28,7 +28,7 @@ var sacchi: Dictionary[Vector2i, Node3D] = {}
 func pianta() -> Array[String]: return PIANTA
 func _init() -> void:
 	super(); nome = "Negozietto"; dimensione = Vector2i(20, 16); corsia = Vector2(12, 16)
-	partenze = [[Vector2i(1, 12), Vector2i(2, 13), Vector2i(1, 14), Vector2i(2, 11), Vector2i(3, 14)], [Vector2i(18, 11), Vector2i(17, 14), Vector2i(18, 1), Vector2i(17, 7), Vector2i(16, 1)]]
+	partenze = [[Vector2i(1, 12), Vector2i(2, 13), Vector2i(1, 14), Vector2i(2, 11), Vector2i(3, 14), Vector2i(1, 13)], [Vector2i(18, 11), Vector2i(17, 14), Vector2i(18, 1), Vector2i(17, 7), Vector2i(16, 1), Vector2i(17, 1)]]
 	casse_carte.assign(Negozietto.POSTI.keys())
 
 

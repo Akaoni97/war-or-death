@@ -50,7 +50,7 @@ func _run() -> void:
 	while g.t < 2.9: p._process(0.05)
 	ok("tutti a bordo, sbarra che si alza", s.pedine.filter(func(x: Pedina) -> bool: return x.visible).size() == 3 and s.pedine[1].position.y > 0.6 and g._barra.rotation_degrees.z < 150.0 and g.mezzo.position == ViaggioComando.PRONTO + Vector3(0, g.mezzo.position.y, 0)); var z := 0.0
 	while g.attivo() and parti[0] == 0: z = maxf(z, g.mezzo.position.z); p._process(0.05)
-	ok("il mezzo esce dal cancello, poi si parte una volta sola", z > 9.0 and parti[0] == 1 and not p.visible and Armadio.apri().fuori.size() == 5 and not g.attivo())
+	ok("il mezzo esce dal cancello, poi si parte una volta sola", z > 9.0 and parti[0] == 1 and not p.visible and Armadio.apri().fuori.size() == 6 and not g.attivo())
 	# il ritorno: chi c'e scende, per gli altri un fucile e un elmetto
 	for quali: Array in [[true, true, false, true, true], [false, false, false, false, true], [true, false, false, false, false], [false, false, false, false, false], [true, true, true, true, true]]:
 		a = Armadio.apri(); if a.fuori.is_empty(): a.parte()

@@ -36,32 +36,47 @@ func _faccia_a_faccia() -> bool: return g.cpu == null and not _in_rete()
 ## Tocca a una persona che sta davanti a questo schermo?
 func mia() -> bool:
 	if g.battle.current_team != g.viewer: return false
-	return not g._a_ruota() or g.tocca != 2 and (not _in_rete() or g.tocca == g._rete().giocatore)
+	return not g._a_ruota() or g.tocca != Giocatori.COMPUTER and (not _in_rete() or g.tocca == g._rete().giocatore)
 
 
-func _del_nemico() -> int:
+## chi: solo i suoi, quando i nemici sono piu persone.
+func _del_nemico(chi := -1) -> int:
 	if v.tema not in ["dm", "inc"]: return -1
 	var n := 0
-	for u: Unit in g.battle.living(1 - g.viewer): if not (v._a_terra.has(u.id) and not g.pieces[u.id].visible): n += maxi(u.ap, 0)   # chi si e rialzato al buio non si conta
+	for u: Unit in g.battle.living(1 - g.viewer): if (chi < 0 or g._di(u.id) == chi) and not (v._a_terra.has(u.id) and not g.pieces[u.id].visible): n += maxi(u.ap, 0)   # chi si e rialzato al buio non si conta
 	return n
 
 
 ## La fila: {nome, ora (scritta quando tocca a lui), c, azioni (-1 = non si dice), sotto, attivo}
 func voci() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []; var nostra: bool = g.battle.current_team == g.viewer; var morti := v._morti(); var nemico: Color = v.t.nemico if morti else ROSSO
+	if g._a_ruota() and g.a_squadre: return _squadre()
 	if g._a_ruota():
 		var trovato := false
-		for chi in 3:
+		for chi: int in range(g.nomi.size()) + [Giocatori.COMPUTER]:
 			if not g.battle.living(0).any(func(u: Unit) -> bool: return g._di(u.id) == chi): continue
 			var attivo: bool = nostra and g.tocca == chi; var nome: String = g._nome_di(chi).to_upper(); var aperto: bool = nostra and not attivo and not g.liberi(chi).is_empty(); var dopo: bool = aperto and nome == g._dopo_di_me().to_upper(); trovato = trovato or aperto
 			var io: bool = _in_rete() and chi == g._rete().giocatore
-			out.append({nome = "TU" if io else nome, ora = "TOCCA A TE" if io else ("MUOVE IL COMPUTER" if chi == 2 else "TOCCA A " + nome), c = g._colore_di(chi), azioni = g._mosse_rimaste() if attivo else -1, sotto = "" if attivo else ("DOPO" if dopo else ("" if aperto else ("HAI FINITO" if io else "HA FINITO"))), attivo = attivo})
+			out.append({nome = "TU" if io else nome, ora = "TOCCA A TE" if io else ("MUOVE IL COMPUTER" if chi == Giocatori.COMPUTER else "TOCCA A " + nome), c = g._colore_di(chi), azioni = g._mosse_rimaste() if attivo else -1, sotto = "" if attivo else ("DOPO" if dopo else ("" if aperto else ("HAI FINITO" if io else "HA FINITO"))), attivo = attivo})
 		out.append({nome = "I MORTI" if morti else "NEMICO", ora = "TOCCA AI MORTI" if morti else "TURNO NEMICO", c = nemico, azioni = -1 if nostra else _del_nemico(), sotto = "" if not nostra or trovato else "DOPO", attivo = not nostra}); return out
 	for s in 2:
 		var io: bool = s == g.viewer; var attivo: bool = g.battle.current_team == s; var nome := "TU" if io else ("I MORTI" if morti else "NEMICO"); var ora := "TOCCA A TE" if io else ("TOCCA AI MORTI" if morti else "TURNO NEMICO")
 		if _faccia_a_faccia(): nome = g.TEAM[s]; ora = "TOCCA AL " + g.TEAM[s]
 		elif not io and _in_rete() and str(g._rete().nomi[s]) != "": nome = str(g._rete().nomi[s]).to_upper(); ora = "TOCCA A " + nome
 		out.append({nome = nome, ora = ora, c = [BLU, ROSSO][s] if v.tema in ["dm", "inc"] else (v.t.accento if io else nemico), azioni = -1 if not attivo else (g._mosse_rimaste() if io else _del_nemico()), sotto = "" if attivo else "DOPO", attivo = attivo})
+	return out
+
+
+## DeathMatch in tre o in quattro: i blu e poi i rossi, ognuno col suo colore e sotto quello della squadra.
+func _squadre() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []; var adesso: int = g.battle.current_team; var prossimo := false
+	for s in 2:
+		for chi: int in Giocatori.di_squadra(g.lati, s) + [Giocatori.COMPUTER]:
+			if not g.battle.living(s).any(func(u: Unit) -> bool: return g._di(u.id) == chi): continue
+			var attivo: bool = adesso == s and g.tocca == chi; var io: bool = _in_rete() and chi == g._rete().giocatore; var nome: String = g._nome_di(chi).to_upper(); var aperto: bool = adesso == s and not attivo and not g.liberi(chi).is_empty()
+			var dopo: bool = aperto and not prossimo; prossimo = prossimo or aperto
+			var sotto := "" if attivo or adesso != s or aperto and not dopo else ("DOPO" if dopo else ("HAI FINITO" if io else "HA FINITO"))
+			out.append({nome = "TU" if io else nome, ora = "TOCCA A TE" if io else ("MUOVE IL COMPUTER" if chi == Giocatori.COMPUTER else "TOCCA A " + nome), c = g._colore_di(chi), azioni = -1 if not attivo else (g._mosse_rimaste() if s == g.viewer else _del_nemico(chi)), sotto = sotto, attivo = attivo, lato = s})
 	return out
 
 
@@ -101,6 +116,7 @@ func _draw() -> void:
 		else:
 			draw_rect(r, Color(c, 0.12)); draw_rect(r.grow(-1), Color(c, 0.35 if fatto else 0.6), false, 2.0); var chiaro := Color(c.lightened(0.2), 0.55 if fatto else 1.0)
 			T.centro(self, titoli, x.nome, Vector2(m, r.position.y + (30 if x.sotto != "" else 38)), T.adatta(titoli, x.nome, 24, r.size.x - 16), chiaro); T.centro(self, T.FORTE, x.sotto, Vector2(m, r.end.y - 8), 17, chiaro)
+		if x.has("lato"): draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), [BLU, ROSSO][x.lato])
 
 
 ## Il pulsante in basso a destra: pieno se tocca a chi guarda, solo il contorno se si aspetta. Non dice mai ATTENDI senza dire chi.

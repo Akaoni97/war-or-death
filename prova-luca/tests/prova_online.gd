@@ -56,7 +56,7 @@ func _init() -> void:
 	# Validatore finto ma con la stessa forma della partita: turno alternato.
 	var turno := [0]
 	host.valida = func(azione: Dictionary, chi: int) -> bool:
-		if chi == 2:
+		if chi == Giocatori.COMPUTER:
 			return str(azione.get("type", "")) == "end_turn"
 		return chi == turno[0] and str(azione.get("type", "")) in ["move", "passa"]
 
@@ -134,7 +134,7 @@ func _init() -> void:
 		_check(coop._online_valida({"type": "move", "unit": 0, "to": Vector2i(2, 9)}, 0), "coop host primo rifiutato")
 		_check(not coop._online_valida({"type": "move", "unit": 0, "to": Vector2i(2, 9)}, 1), "coop client fuori turno accettato")
 		_check(not coop._online_valida({"type": "move", "unit": 5, "to": Vector2i(2, 9)}, 0), "coop unita CPU accettata come umana")
-		_check(not coop._online_valida({"type": "end_turn"}, 2), "CPU accettata nel turno umano")
+		_check(not coop._online_valida({"type": "end_turn"}, Giocatori.COMPUTER), "CPU accettata nel turno umano")
 		coop.queue_free()
 		await process_frame
 		rete.modo = "deathmatch"; rete.host = false; rete.giocatore = 1

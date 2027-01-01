@@ -23,7 +23,7 @@ func _in() -> BattagliaIncursione: return battle as BattagliaIncursione
 
 
 func _init() -> void:
-	modo = "Incursione"; map.free(); map = MappaIncursione.new(); _case = map.partenze; _ronde = map.pattuglia; scelta_squadra.quanti = Incursione.POSTI
+	modo = "Incursione"; map.free(); map = MappaIncursione.new(); _case = map.partenze; _ronde = map.pattuglia; scelta_squadra.quanti = Incursione.posti()
 
 
 ## Il covo 18x9 non passa da Ambiente.adatta del Magazzino. Registra le superfici
@@ -45,10 +45,10 @@ func _ready() -> void: add_child(porta); porta.prepara(Mappa.at(MappaIncursione.
 ## Partita nuova: si riparte da zero a zero.
 func start(_vs_cpu: bool) -> void:
 	vinte = [0, 0]; nulle = 0; comincia_lui = -1
-	var loro := Libreria.a_caso() if Libreria.sorteggio else Battle.SQUAD
-	_schiere = [Libreria.quattro.duplicate(), loro.slice(0, Incursione.POSTI)]
+	var loro := Libreria.a_caso() if Libreria.sorteggio else Battle.schiera()
+	_schiere = [Libreria.mia(Incursione.posti()).duplicate(), loro.slice(0, Incursione.posti())]
 	if _online(): _schiere = super._online_squadre()   # le ha decise chi ospita
-	for s: Array in _schiere: s.append(Unit.Role.ASSAULT)      # il posto in panchina
+	for s: Array in _schiere: while s.size() < Battle.IN_SQUADRA: s.append(Unit.Role.ASSAULT)      # il posto in panchina
 	await _manche()
 	if _online(): await _online_replay_registro()
 
@@ -99,7 +99,7 @@ func _altra_manche() -> void:
 	if _online(): cartello.visible = false; _rete().invia_intento({type = "manche"})
 	else: await _manche()
 func _online_valida(a: Dictionary, chi: int) -> bool:
-	if a.get("type") == "manche": return battle != null and battle.is_over and vinte.max() < Incursione.VITTORIE and chi in [0, 1]
+	if a.get("type") == "manche": return battle != null and battle.is_over and vinte.max() < Incursione.VITTORIE and Giocatori.e_persona(chi)
 	return super(a, chi)
 func _online_esegui_azione(a: Dictionary) -> void:
 	if a.get("type") != "manche": await super(a); return
@@ -221,7 +221,7 @@ func _altre_cose(v: Dictionary) -> void:
 
 
 func _build_ui() -> void:
-	super(); barra.visible = false; cards[Incursione.POSTI].visible = false
+	super(); barra.visible = false; for i in range(Incursione.posti(), cards.size()): cards[i].visible = false
 	var r := _posto_tasto(4); r.position.y -= 124; _bottone(piano_btn, r, _apro.bind(Incursione.PIANO), func() -> void: _targa(piano_btn, "PIANO", "Z", VERDE, false), _spiega_porta.bind(Incursione.PIANO))
 	r = _posto_tasto(3); r.position.y -= 124; _bottone(calcio_btn, r, _apro.bind(Incursione.CALCIO), func() -> void: _targa(calcio_btn, "CALCIO", "X", LEGNO, false), _spiega_porta.bind(Incursione.CALCIO))
 	piano_btn.visible = false; calcio_btn.visible = false
@@ -264,11 +264,11 @@ func _disegna_punteggio() -> void:
 	for t in 2: var k: float = [-1.0, 1.0][t]; CartelloManche.tacche(punteggio, m + Vector2(k * 86, 0), vinte[t], Stile.SQUADRA[t], 6.0); Stile.centro(punteggio, Stile.TITOLI, TEAM[t], m + Vector2(k * 146, 5), 14, Stile.SQUADRA[t])
 
 
-func _dati_turno() -> Dictionary: var d := super(); d.coda = d.coda.slice(0, Incursione.POSTI); return d
+func _dati_turno() -> Dictionary: var d := super(); d.coda = d.coda.slice(0, Incursione.posti()); return d
 
 
 func _riepilogo() -> void:
-	super(); for c in cover_box.get_children(): if c is Riepilogo: c.posti = Incursione.POSTI
+	super(); for c in cover_box.get_children(): if c is Riepilogo: c.posti = Incursione.posti()
 
 
 func _menu(head: String, sub: String, resume := false, swap := false) -> void:

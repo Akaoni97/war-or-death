@@ -87,7 +87,7 @@ func gioca(modo: String) -> void:
 	while Time.get_ticks_msec() < fine:
 		await process_frame
 		if not is_instance_valid(g) or g != current_scene: g = null; await aspetta(func() -> bool: return current_scene != null and current_scene.is_node_ready()); g = current_scene; continue   # si e rimessa pari: la scena e nuova
-		if g.battle.is_over or g._online_seq_fatta >= MOSSE and (modo != "coop" or g.tocca != 2 or g.battle.current_team != 0): break   # il quinto lo muove chi ospita: non si resta a meta
+		if g.battle.is_over or g._online_seq_fatta >= MOSSE and (modo != "coop" or g.tocca != 9 or g.battle.current_team != 0): break   # il quinto lo muove chi ospita: non si resta a meta
 		if not g._my_turn(): continue
 		if guasta and g._online_seq_fatta > 25: guasta = false; g.battle.units[0].dardi += 1
 		var b: BattagliaArmi = g.battle; var x: Dictionary = g.crea_cpu(b.current_team).choose(b); var chi: int = x.get("unit", -1)

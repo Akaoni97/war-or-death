@@ -30,7 +30,7 @@ static func entra(di := "casa") -> Covo:
 
 func _init() -> void:
 	super()
-	for i in Battle.IN_SQUADRA: livelli.append({})
+	for i in Estrazione.ASPETTI.size(): livelli.append({})
 
 
 func percorso() -> String: return cartella + "covo_%s.cfg" % proprietario.validate_filename()

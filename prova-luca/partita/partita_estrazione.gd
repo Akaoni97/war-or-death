@@ -36,8 +36,8 @@ func _ready() -> void:
 	if battle == null: _torna_armadio()   # scena aperta da sola, senza passare dal menu
 
 
-func _online_squadre() -> Array: return [Estrazione.ASPETTI.duplicate(), [Unit.Role.ASSAULT, Unit.Role.SHADOW, Unit.Role.SNIPER, Unit.Role.HEAVY, Unit.Role.ASSAULT]]
-func _online_armi() -> Array: return [["", "", "", "", ""], ["", "", "", "", ""]]
+func _online_squadre() -> Array: return [Estrazione.ASPETTI.slice(0, Battle.IN_SQUADRA), [Unit.Role.ASSAULT, Unit.Role.SHADOW, Unit.Role.SNIPER, Unit.Role.HEAVY, Unit.Role.ASSAULT, Unit.Role.HEAVY].slice(0, Battle.IN_SQUADRA)]
+func _online_armi() -> Array: return range(2).map(func(_t: int) -> Array: return range(Battle.IN_SQUADRA).map(func(_i: int) -> String: return ""))
 func _trovabili() -> Array[String]: return Estrazione.bottino_armi()
 
 

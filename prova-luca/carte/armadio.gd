@@ -1,6 +1,6 @@
 class_name Armadio
 extends RefCounted
-## L'ARMADIO DI CASA dell'Estrazione: uno a persona, salvato sul suo computer. Dentro: le armi e la roba portate fuori, e cosa indossa ognuno dei cinque operatori.
+## L'ARMADIO DI CASA dell'Estrazione: uno a persona, salvato sul suo computer. Dentro: le armi e la roba portate fuori, e cosa indossa ognuno degli operatori.
 ## Si parte con parte(): da quel momento cio che gli operatori hanno addosso e in spedizione, non piu in casa. Con rientra() torna solo quello di chi e uscito vivo.
 ## Le pistole di servizio (Estrazione.SERVIZIO) sono di tutti e non occupano posto: un posto arma vuoto vuol dire quella.
 ## Nel file ci sono i nomi, non i numeri: cosi una carta o un'arma nuova non rimescola gli armadi.
@@ -30,7 +30,7 @@ func _init() -> void: _svuota_posti()
 
 func _svuota_posti() -> void:
 	posti.clear()
-	for i in Battle.IN_SQUADRA: posti.append(VUOTO.duplicate(true))
+	for i in Estrazione.ASPETTI.size(): posti.append(VUOTO.duplicate(true))   # sempre sei: il sesto si veste solo quando si gioca in tre
 
 
 func percorso() -> String: return cartella + "armadio_%s.cfg" % proprietario.validate_filename()
@@ -154,10 +154,12 @@ func _leggi() -> void:
 	var s: Variant = c.get_value("armadio", "soldi", 0); if s is int: soldi = maxi(s, 0)
 	var p: Variant = c.get_value("operatori", "posti", []); var f: Variant = c.get_value("operatori", "fuori", [])
 	if p is Array: for i in mini(p.size(), posti.size()): posti[i] = _da_file(p[i])
-	if f is Array and f.size() == posti.size(): for x: Variant in f: fuori.append(_da_file(x))
+	if f is Array and f.size() in [5, 6]:   # cinque: un file di prima che si giocasse in tre
+		for x: Variant in f: fuori.append(_da_file(x))
+		while fuori.size() < posti.size(): fuori.append(VUOTO.duplicate(true))
 	var q: Variant = c.get_value("operatori", "partiti", range(posti.size())); var n: Variant = c.get_value("operatori", "partita", 0)
 	if q is Array: for x: Variant in q: if x is int and x >= 0 and x < posti.size() and x not in partiti: partiti.append(x)
 	if n is int: partita = n
 	var u: Variant = c.get_value("operatori", "ultimi", [])
-	if u is Array and u.size() == posti.size(): for x: Variant in u: ultimi.append(x is not bool or x)
+	if u is Array and u.size() in [5, 6]: for x: Variant in u: ultimi.append(x is not bool or x)
 	_leggi_altro(c)

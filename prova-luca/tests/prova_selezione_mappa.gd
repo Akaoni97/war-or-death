@@ -140,7 +140,7 @@ func _init() -> void:
 	ok("poi avversario e squadra", menu.squadra.visible)
 	menu.squadra.inizia.pressed.emit()
 	await process_frame
-	ok("e alla fine chi comanda chi: due, due e il computer", menu.divisione.visible and menu.divisione.divisi.count(0) == 2 and menu.divisione.divisi.count(1) == 2 and menu.divisione.divisi.count(2) == 1)
+	ok("e alla fine chi comanda chi: due, due e il computer", menu.divisione.visible and menu.divisione.divisi.count(0) == 2 and menu.divisione.divisi.count(1) == 2 and menu.divisione.divisi.count(9) == 1)
 	menu.divisione.inizia.pressed.emit()
 	for i in 6: await process_frame
 	ok("Cooperativa parte sugli Uffici scelti coi nomi", current_scene != null and current_scene.map is MappaUffici and current_scene.nomi == ["Nicholas", "Luca"] and Mappa.scelta() == "uffici")

@@ -1,11 +1,11 @@
 extends "res://partita/partita_vetri.gd"
-## L'ESTRAZIONE IN DUE (Nicholas, 28/12/2026): due operatori a testa e il quinto al computer, sullo stesso PC o online. I turni sono quelli di partita_coppia.gd, le regole di battaglia_estrazione.gd. Da soli e come se questo file non ci fosse.
-## Sullo stesso PC l'armadio e uno, quello di casa. Online ognuno ha il suo: si apre il Comando a tutti e due, ognuno veste i suoi e dice SONO PRONTO; chi ospita veste anche quello del computer.
-## Quello che un operatore ha addosso quando esce torna nell'armadio di chi l'ha vestito, anche se il quinto e passato a un altro. I sacchi di soldi valgono per tutti e due.
+## L'ESTRAZIONE IN PIU GIOCATORI (Nicholas, 28/12/2026): in due due operatori a testa e il quinto al computer, in tre sei operatori e niente computer, sullo stesso PC o online. I turni sono quelli di partita_coppia.gd, le regole di battaglia_estrazione.gd. Da soli e come se questo file non ci fosse.
+## Sullo stesso PC l'armadio e uno, quello di casa. Online ognuno ha il suo: si apre il Comando a tutti, ognuno veste i suoi e dice SONO PRONTO; chi ospita veste anche quello del computer.
+## Quello che un operatore ha addosso quando esce torna nell'armadio di chi l'ha vestito, anche se il quinto e passato a un altro. I sacchi di soldi valgono per tutti.
 
-var _in_campo := false                       # la battaglia c'e. Online prima bisogna essersi vestiti in due
-var _vestiti: Array = [null, null]           # online: per giocatore, l'equipaggiamento dei cinque posti (contano solo i suoi)
-var _vestito_da: Array = []                  # posto -> 0 o 1: a chi torna la roba
+var _in_campo := false                       # la battaglia c'e. Online prima bisogna essersi vestiti tutti
+var _vestiti: Array = []                     # online: per giocatore, l'equipaggiamento di tutti i posti (contano solo i suoi). null = si sta ancora vestendo
+var _vestito_da: Array = []                  # posto -> giocatore: a chi torna la roba
 
 
 # --- quello che sa fare partita_estrazione.gd
@@ -28,32 +28,38 @@ func _crea_bot() -> Cpu: return CpuScorta.new()
 func _due() -> Dictionary:
 	if not in_due: return {}
 	var d := {divisi = _divisi_prima(), nomi = nomi}
-	if _online(): d.miei = _miei(); d.altro = nomi[1 - _rete().giocatore]
+	if _online(): d.miei = _miei()
 	return d
 
 
 ## Come si era deciso nel menu: in partita il quinto puo passare a un altro.
 func _divisi_prima() -> Array:
 	var m := get_node_or_null("/root/Musica")
-	if _online(): return _online_config().get("divisi", divisione_solita)
-	return m.divisi if m != null and m.divisi.size() >= Battle.IN_SQUADRA else divisione_solita
+	var d: Array = _online_config().get("divisi", []) if _online() else (m.divisi if m != null else [])
+	return d if d.size() >= Battle.IN_SQUADRA else Giocatori.solita(Battle.IN_SQUADRA, nomi.size())
 
 
-static func _padroni(d: Array) -> Array: return d.map(func(chi: int) -> int: return chi if chi < 2 else 0)
+static func _padroni(d: Array) -> Array: return d.map(func(chi: int) -> int: return chi if Giocatori.e_persona(chi) else 0)
 func _miei() -> Array: var p := _padroni(_divisi_prima()); return range(p.size()).filter(func(i: int) -> bool: return p[i] == _rete().giocatore)
 
 
 # --- online: ci si veste, poi si parte insieme
 
 func _vestizione() -> void:
-	_in_campo = false; _vestiti = [null, null]; _vestito_da = _padroni(_divisi_prima()); var g := game
+	_in_campo = false; _vestiti.resize(nomi.size()); _vestiti.fill(null); _vestito_da = _padroni(_divisi_prima()); var g := game
 	await _online_replay_registro()
 	if g != game or battle.is_over and _in_campo: return
 	if _in_campo: _si_entra(); return
 	busy = true; for c in cover_box.get_children(): c.queue_free()
 	cover.modulate.a = 1.0; cover.color.a = 1.0; cover.visible = true; _comando().apri(_armadio_di_casa(), false, _due_online())
-	if _vestiti[_rete().giocatore] != null: _comando().aspetta()   # rientro: avevo gia detto che ero pronto
-	elif _vestiti[1 - _rete().giocatore] != null: _comando().dice_altro()
+	_dice_pronti()   # rientro: io, o qualcuno degli altri, puo averlo gia detto
+
+
+## Chi manca ancora, e chi aspetta me.
+func _dice_pronti() -> void:
+	var io: int = _rete().giocatore; var pronti := range(nomi.size()).filter(func(i: int) -> bool: return i != io and _vestiti[i] != null).map(_nome_di); var mancano := range(nomi.size()).filter(func(i: int) -> bool: return i != io and _vestiti[i] == null).map(_nome_di)
+	if _vestiti[io] != null: _comando().aspetta(mancano)
+	elif not pronti.is_empty(): _comando().dice_altro(pronti)
 
 
 func _due_online() -> Dictionary: var d := _due(); d.storia = str(_online_config().get("storia", "")); return d
@@ -61,11 +67,11 @@ func _sono_pronto(posti: Array) -> void: _rete().invia_intento({type = "vestito"
 
 
 func _vesti(a: Dictionary) -> bool:
-	_vestiti[a.chi] = (a.equip as Array).map(_pulisci); return _vestiti[0] != null and _vestiti[1] != null
+	_vestiti[a.chi] = (a.equip as Array).map(_pulisci); return null not in _vestiti
 func _equip_insieme() -> Array: return range(Battle.IN_SQUADRA).map(func(i: int) -> Dictionary: return _vestiti[_vestito_da[i]][i])
 
 
-## Tutti e due pronti: la stessa battaglia sui due computer, e la roba lascia l'armadio di ognuno. Chi rientra non la fa partire due volte.
+## Tutti pronti: la stessa battaglia su ogni computer, e la roba lascia l'armadio di ognuno. Chi rientra non la fa partire due volte.
 func _parte_online() -> void:
 	var a := _armadio_di_casa(); var seme := _online_seme()
 	if a.partita != seme: a.parte(_miei(), seme)
@@ -75,14 +81,14 @@ func _parte_online() -> void:
 func _online_azioni() -> Array: return super() + ["estrai"]
 func _online_valida(a: Dictionary, chi: int) -> bool:
 	if a.get("type") == "vestito":
-		return _online() and not _in_campo and chi in [0, 1] and a.get("chi") is int and a.chi == chi and _vestiti[chi] == null and a.get("equip") is Array and a.equip.size() == Battle.IN_SQUADRA and a.equip.all(func(e: Variant) -> bool: return e is Dictionary and e.get("roba", []) is Array)
+		return _online() and not _in_campo and chi >= 0 and chi < _vestiti.size() and a.get("chi") is int and a.chi == chi and _vestiti[chi] == null and a.get("equip") is Array and a.equip.size() == Battle.IN_SQUADRA and a.equip.all(func(e: Variant) -> bool: return e is Dictionary and e.get("roba", []) is Array)
 	return _in_campo and super(a, chi)
 
 
 func _online_esegui_azione(a: Dictionary) -> void:
 	if a.get("type") != "vestito": await super(a); return
 	if not _vesti(a):
-		if a.chi != _rete().giocatore: _comando().dice_altro()
+		_dice_pronti()
 		return
 	var g := game; await _comando().partono()
 	if g != game: return

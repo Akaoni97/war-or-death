@@ -187,8 +187,9 @@ func _facciata() -> void:
 const SCAFFALI := [1.72, 3.52]   # dove comincia ognuno
 const CAMPATA := 0.82
 const RIPIANI := [0.30, 0.84, 1.38]
+## Le brande: cinque, o sei un po' piu vicine quando si gioca in tre.
 const LETTI := -2.75
-const PASSO_LETTI := 1.18
+static func passo_letti() -> float: return 1.18 if Battle.IN_SQUADRA < 6 else 0.99
 
 func _arredi() -> void:
 	const F := FONDO; zona = Z.ARMERIA; da_a(Vector3(-3.18, 0.64, F), Vector3(0.10, 1.86, F + 0.05), T.ASSI, Color(0.36, 0.25, 0.15)); da_a(Vector3(0.24, 0.64, F), Vector3(1.26, 1.86, F + 0.05), T.ASSI, Color(0.36, 0.25, 0.15))
@@ -197,7 +198,8 @@ func _arredi() -> void:
 		for k in 3: for z: float in [F + 0.06, F + 0.60]: da_a(Vector3(x + CAMPATA * k - 0.025, GIU, z - 0.025), Vector3(x + CAMPATA * k + 0.025, 1.98, z + 0.025), T.TINTA, FERRO)
 		for y: float in RIPIANI: da_a(Vector3(x, y - 0.03, F + 0.05), Vector3(x + CAMPATA * 2, y, F + 0.62), T.ASSI, Color(0.36, 0.26, 0.17)); da_a(Vector3(x, y - 0.075, F + 0.60), Vector3(x + CAMPATA * 2, y - 0.005, F + 0.63), T.TINTA, Color(0.55, 0.24, 0.06))
 	zona = Z.CAMERATA
-	for i in 4: da_a(Vector3(LETTI + 0.39 + i * PASSO_LETTI, SU, F), Vector3(LETTI + 0.71 + i * PASSO_LETTI, SU + 0.62, F + 0.34), T.ASSI, Color(0.29, 0.20, 0.12))
+	var passo := passo_letti(); var mezzo := 0.16 if Battle.IN_SQUADRA < 6 else 0.10
+	for i in Battle.IN_SQUADRA - 1: da_a(Vector3(LETTI + (i + 0.5) * passo - mezzo - 0.04, SU, F), Vector3(LETTI + (i + 0.5) * passo + mezzo - 0.04, SU + 0.62, F + 0.34), T.ASSI, Color(0.29, 0.20, 0.12))
 	zona = Z.UFFICIO; da_a(Vector3(4.20, SU + 0.92, F), Vector3(5.92, SU + 1.78, F + 0.04), T.ASSI, Color(0.40, 0.28, 0.16))
 	for q: Array in [[4.16, 5.96, 0.88, 0.94], [4.16, 5.96, 1.76, 1.82]]: da_a(Vector3(q[0], SU + q[2], F), Vector3(q[1], SU + q[3], F + 0.06), T.ASSI, Color(0.24, 0.15, 0.08))
 

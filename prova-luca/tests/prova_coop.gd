@@ -18,7 +18,7 @@ func _run() -> void:
 	var m := root.get_node("Musica"); m.nomi = usciti[0]; m.pending = 1; Engine.time_scale = 30.0
 	g = load("res://partita/partita_coop.tscn").instantiate(); root.add_child(g); await process_frame
 	ok("parte coi nomi e contro il computer", g.nomi == usciti[0] and g.cpu != null and g.tocca == 0 and "LUCA" in g._testo_turno()[0] and g._annuncio.text == "TOCCA A LUCA")
-	ok("due operatori a testa e uno al computer", g.divisi == [0, 1, 0, 1, 2])
+	ok("due operatori a testa e uno al computer", g.divisi == [0, 1, 0, 1, 9])
 	g._select(1); ok("quelli dell'altro non si toccano", g.selected != 1 and "NICHOLAS" in g._annuncio.text.to_upper()); g._select(4); ok("e nemmeno quello del computer", g.selected != 4 and "computer" in g._annuncio.text)
 	g._select(2); ok("fra i suoi due si cambia, prima di agire", g.selected == 2); g._select(0)
 	await g._click(g.reach.keys()[0]); ok("dopo un'azione il soldato e in campo", g.in_campo == 0 and g.tocca == 0); g._select(2); ok("e si puo ancora passare all'altro suo", g.selected == 2); g._select(0); ok("e tornare", g.selected == 0); g._select(1); ok("a quelli dell'altro no", g.selected == 0)
@@ -34,7 +34,7 @@ func _run() -> void:
 	g._select(3); ok("anche lui sceglie fra i suoi", g.selected == 3); g._select(1)
 	var tutti := InputEventKey.new(); tutti.keycode = KEY_SPACE; tutti.pressed = true; tutti.shift_pressed = true; g._unhandled_input(tutti); ok("MAIUSC e SPAZIO: finito con tutti e due, ma lo si conferma", g._finito() and g.tocca == 1 and g._mosse_rimaste() == 4)
 	var prima: Vector2i = g.battle.units[4].cell; g._tregua = 0; g._unhandled_input(barra)
-	ok("poi il quinto: lo muove il computer, noi si aspetta", g.tocca == 2 and g.battle.current_team == 0 and not g._my_turn() and "COMPUTER" in g._testo_turno()[0])
+	ok("poi il quinto: lo muove il computer, noi si aspetta", g.tocca == 9 and g.battle.current_team == 0 and not g._my_turn() and "COMPUTER" in g._testo_turno()[0])
 	var t := 0; while g.battle.current_team == 0 and t < 20000: t += 1; await process_frame
 	ok("il quinto ha fatto la sua parte e tocca al nemico", g.battle.current_team == 1 and (g.battle.units[4].cell != prima or g.battle.units[4].ap < Unit.MAX_AP)); await calmo()
 	ok("round 2: ricomincia il primo, tutti liberi", g.battle.round_number == 2 and g.tocca == 0 and g.fatti.is_empty() and g.liberi().size() == g.battle.living(0).size())
@@ -52,9 +52,9 @@ func _run() -> void:
 		while not g.battle.is_over and mosse < 1500:
 			await calmo(); if g.battle.is_over: break
 			if g.battle.units[4].cell != dove or not g.battle.units[4].is_alive(): dove = g.battle.units[4].cell; suoi += 1   # il quinto si muove, o e gia caduto
-			if g.tocca == 2:   # il quinto si muove da solo: qui si aspetta e basta
+			if g.tocca == 9:   # il quinto si muove da solo: qui si aspetta e basta
 				var r: int = g.battle.round_number; var att := 0
-				while not g.battle.is_over and g.battle.round_number == r and g.battle.current_team == 0 and g.tocca == 2 and att < 20000: att += 1; await process_frame
+				while not g.battle.is_over and g.battle.round_number == r and g.battle.current_team == 0 and g.tocca == 9 and att < 20000: att += 1; await process_frame
 				if att >= 20000: storti += 1; break
 				giro = -1; continue
 			mosse += 1

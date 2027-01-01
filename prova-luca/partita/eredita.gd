@@ -9,17 +9,17 @@ static func perso(b: Battle, id: int) -> bool:
 	return not (b is BattagliaZombie and id in (b as BattagliaZombie).salvi)
 
 
-## Chi eredita e chi: {a, chi}. Vuoto se nessuno dei due ha perso qualcuno, o se il quinto non c'e piu.
-## Se cadono insieme uno a testa, va a chi e rimasto con meno uomini; se sono pari, al primo giocatore.
-static func passa(b: Battle, divisi: Array, computer: int) -> Dictionary:
+## Chi eredita e chi: {a, chi, posto}. Vuoto se nessuno ha perso qualcuno, o se il quinto non c'e (in tre, o quando e caduto).
+## Se cadono insieme uno a testa, va a chi e rimasto con meno uomini; se sono pari, al primo giocatore. team: di quale squadra e quella divisione.
+static func passa(b: Battle, divisi: Array, computer: int, team := 0) -> Dictionary:
 	var quinto := divisi.find(computer)
-	var u := b.get_unit(quinto) as UnitaCarte
+	if quinto < 0: return {}
+	var u := b.get_unit(Battle.numero(team, quinto)) as UnitaCarte
 	if u == null or not u.is_alive() and u.a_terra < 1: return {}   # caduto, o gia in salvo
-	var rimasti := [0, 0]; var persi := [0, 0]
-	for id in divisi.size():
-		if id == quinto: continue
-		if perso(b, id): persi[divisi[id]] += 1
-		else: rimasti[divisi[id]] += 1
-	if persi == [0, 0]: return {}
-	var a := 0 if persi[1] == 0 or persi[0] > 0 and rimasti[0] <= rimasti[1] else 1
-	return {a = a, chi = quinto}
+	var rimasti := {}; var persi := {}; var a := -1
+	for i in divisi.size():
+		if divisi[i] == computer: continue
+		var conto := persi if perso(b, Battle.numero(team, i)) else rimasti; conto[divisi[i]] = conto.get(divisi[i], 0) + 1
+	var chi := persi.keys(); chi.sort()
+	for g: int in chi: if a < 0 or rimasti.get(g, 0) < rimasti.get(a, 0): a = g
+	return {} if a < 0 else {a = a, chi = u.id, posto = quinto}

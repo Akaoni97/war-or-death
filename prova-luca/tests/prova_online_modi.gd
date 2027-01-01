@@ -29,7 +29,7 @@ func insieme(modo: String) -> void:
 	var insieme_si := await aspetta(func() -> bool: return rete.connesso and rete.puo_avviare()); ok(modo + ": le due copie si collegano", insieme_si)
 	if not insieme_si: OS.kill(altro); rete.chiudi(); return
 	var R := Unit.Role; var n := 4 if modo == "incursione" else 5; var squadre := [[R.HANDLER, R.GRENADIER, R.MEDIC, R.COMMANDER, R.HEAVY].slice(0, n), [R.ASSAULT, R.GRENADIER, R.SHADOW, R.SNIPER, R.MEDIC].slice(0, n)]
-	rete.avvia_partita({"modo": "coop", "gioco": modo, "mappa": "magazzino", "seme": 4243, "primo": 1, "squadre": squadre, "armi": [[], []], "avversario": "swat", "sbloccate": ["guardia"], "trovabili": ["istrice"], "divisi": [1, 0, 0, 1, 2].slice(0, n), "versione": Carte.VERSIONE})
+	rete.avvia_partita({"modo": "coop", "gioco": modo, "mappa": "magazzino", "seme": 4243, "primo": 1, "squadre": squadre, "armi": [[], []], "avversario": "swat", "sbloccate": ["guardia"], "trovabili": ["istrice"], "divisi": [1, 0, 0, 1, 9].slice(0, n), "versione": Carte.VERSIONE})
 	await gioca(modo); var seq: int = g._online_seq_fatta; var stato: int = g._online_hash(); var snap: Dictionary = rete.snapshot(); await aspetta(func() -> bool: return FileAccess.file_exists(file + ".esito"), 25.0); await create_timer(0.2).timeout
 	var e: Variant = str_to_var(FileAccess.get_file_as_string(file + ".esito")); var di_la: Dictionary = e if e is Dictionary else {}; await aspetta(func() -> bool: return rete._hash_host.has(di_la.get("seq", 0)), 10.0)
 	ok("%s: %d mosse, round %d, manche %d, il quinto %d, qui %s, la %s" % [modo, seq, g.battle.round_number, manche, quinto, tipi, di_la.get("tipi")], (seq >= QUANTE[modo] or g.battle.is_over) and not tipi.is_empty() and not di_la.get("tipi", {}).is_empty())
@@ -57,13 +57,13 @@ func gioca(modo: String) -> void:
 	while Time.get_ticks_msec() < fine:
 		await process_frame
 		if not is_instance_valid(g) or g != current_scene: g = null; await aspetta(func() -> bool: return current_scene != null and current_scene.is_node_ready()); g = current_scene; continue
-		if g._online_in_corso: if g.tocca == 2 and g.battle.current_team == 0 and rete.host: quinto += 1
+		if g._online_in_corso: if g.tocca == 9 and g.battle.current_team == 0 and rete.host: quinto += 1
 		if g._online_in_corso or g.battle.current_team != 0 and not g.battle.is_over: continue
 		if g.battle.is_over:
 			if modo != "incursione" or g.vinte.max() >= Incursione.VITTORIE: break
 			if rete.host and g.cartello.visible: manche += 1; var ora: int = g._online_seq_fatta; g.cartello.visible = false; g.cartello.avanti.emit(); await aspetta(func() -> bool: return g._online_seq_fatta > ora, 6.0)
 			continue
-		if g._online_seq_fatta >= QUANTE[modo] and (not g._a_ruota() or g.tocca != 2): break
+		if g._online_seq_fatta >= QUANTE[modo] and (not g._a_ruota() or g.tocca != 9): break
 		if g.busy or not g._my_turn(): continue
 		var prima: int = g._online_seq_fatta; var scena_di_ora := g.get_instance_id(); var x := {}
 		if not g._a_ruota():   # di giorno: una difesa a testa, poi chi ospita dice PRONTI

@@ -64,7 +64,7 @@ func _riprendi(a_meta: Dictionary) -> void:
 		storia.apri(_bc().viaggio); return
 	var sc: Dictionary = a_meta.scena; busy = true; selected = -1
 	_salvato = sc.salvato; conti.merge(sc.conti, true); salvi_vita = sc.salvi_vita; _giu.assign(sc.giu)
-	if in_due and sc.divisi.size() == divisi.size(): divisi = sc.divisi.duplicate()
+	if in_due and sc.divisi.size() == divisi.size(): divisi = sc.divisi.map(func(x: int) -> int: return COMPUTER if x >= nomi.size() else x)   # nei salvataggi di prima il computer era il 2
 	for p in pieces.slice(Battle.IN_SQUADRA): p.queue_free()
 	pieces.resize(Battle.IN_SQUADRA); scudi.resize(Battle.IN_SQUADRA); _ante_di = null; _nuovi()
 	for c in _z().posti:
