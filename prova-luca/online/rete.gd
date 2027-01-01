@@ -169,7 +169,7 @@ func crea_stanza(nuovo_modo: String, nome: String, config_base: Dictionary = {},
 		_relay_nuovo()
 		_relay.crea_stanza(_nome_locale, modo)
 	else:
-		_stato("Stanza aperta. Manda il codice invito al compagno.")
+		_stato("Stanza aperta. Manda il codice invito al compagno." if quanti < 3 else "Stanza aperta. Manda il codice invito agli altri.")
 	if ip_pubblico == "" and porta == PORTA:
 		_avvia_upnp()
 	stanza_aggiornata.emit()
@@ -978,7 +978,7 @@ func _upnp_fatto(upnp: UPNP, esterno: String, mappata: bool) -> void:
 	elif mappata:
 		_stato("Stanza aperta su internet (UPnP ok). Manda il codice invito.")
 	else:
-		_stato("Stanza aperta, UPnP non riuscito: se il compagno non entra, apri UDP %d sul router." % _porta)
+		_stato("Stanza aperta, UPnP non riuscito: se non entra nessuno, apri UDP %d sul router." % _porta)
 	stanza_aggiornata.emit()
 
 

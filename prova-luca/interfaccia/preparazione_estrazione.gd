@@ -396,7 +396,7 @@ func _disegna_stanza(s: String) -> void:
 func _sotto(s: String) -> String:
 	var sotto := ""
 	match s:
-		"camerata": var fermi := armadio.ultimi.count(false); sotto = "cinque operatori" if fermi == 0 else ("una branda vuota" if fermi == 1 else "%d brande vuote" % fermi)
+		"camerata": var fermi := armadio.ultimi.count(false); sotto = ("cinque operatori" if Battle.IN_SQUADRA < 6 else "sei operatori") if fermi == 0 else ("una branda vuota" if fermi == 1 else "%d brande vuote" % fermi)
 		"armeria": var n := _somma(armadio.armi); sotto = "ancora vuota" if n == 0 else ("1 arma" if n == 1 else "%d armi" % n)
 		"magazzino": var n := _somma(armadio.roba); sotto = ("" if armadio.soldi > 0 else "ancora vuoto") if n == 0 else ("1 cosa" if n == 1 else "%d cose" % n); if armadio.soldi > 0: sotto += ("  ·  " if n > 0 else "") + ("1 sacco di soldi" if armadio.soldi == 1 else "%d sacchi di soldi" % armadio.soldi)
 		"ufficio": sotto = "la missione" if _online() else "scegli la missione"

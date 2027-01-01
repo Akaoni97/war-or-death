@@ -174,7 +174,7 @@ func _manca() -> String:
 
 ## Quello che dice la rete, per chi gioca.
 func _parole(s: String) -> String:
-	if s.begins_with("Stanza relay aperta") and not rete.connesso: return "Stanza aperta. Appena il compagno scrive il codice lo vedi qui."
+	if s.begins_with("Stanza relay aperta") and not rete.connesso: return "Stanza aperta. Appena il compagno scrive il codice lo vedi qui." if rete.quanti < 3 else "Stanza aperta. Appena gli altri scrivono il codice li vedi qui."
 	if Lingua.inglese(): return s
 	return s.replace(" e entrato", " è entrato").replace(" si e ", " si è ").replace(" puo ", " può ").replace(" via relay", "")
 
@@ -218,7 +218,7 @@ func _fuori() -> void:
 func _dentro() -> void:
 	var p: String = "dm" if tema == "coop" else tema; var carta := tema == "zombie"; var c: Color = INCHIOSTRO if carta else t.testo; pezzo(foglio, p + "_codice", CODICE)
 	if rete.host:
-		T.scrivi(foglio, t.titoli, "IL CODICE", CODICE.position + Vector2(66, 56), 34, c); T.scrivi(foglio, T.FORTE, "mandalo al compagno", CODICE.position + Vector2(66, 86), 22, Color(c, 0.85))
+		T.scrivi(foglio, t.titoli, "IL CODICE", CODICE.position + Vector2(66, 56), 34, c); T.scrivi(foglio, T.FORTE, "mandalo al compagno" if rete.quanti < 3 else "mandalo agli altri", CODICE.position + Vector2(66, 86), 22, Color(c, 0.85))
 	else:
 		var s := ("%s'S ROOM" if Lingua.inglese() else "STANZA DI %s") % nome_di(0).to_upper(); T.centro(foglio, t.titoli, s, CODICE.position + Vector2(CODICE.size.x / 2, 60), T.adatta(t.titoli, s, 46, 1000), c)
 		T.centro(foglio, T.FORTE, "La partita parte quando preme AVVIA PARTITA", CODICE.position + Vector2(CODICE.size.x / 2, 94), 23, Color(c, 0.85))

@@ -188,7 +188,7 @@ func _build_ui() -> void:
 	ui.add_child(notte); notte.visibility_changed.connect(func() -> void: radio.visible = not notte.visible); notte.indietro.connect(_torna_ai_giocatori); notte.scelta.connect(_notte_scelta)
 	ui.add_child(selezione)
 	selezione.visibility_changed.connect(func() -> void: radio.visible = not selezione.visible)
-	selezione.scelta.connect(func(_id: String) -> void: _apri_squadra(selezione._modo.text) if _dm_fra_persone() else avversario.apri(selezione._modo.text))
+	selezione.scelta.connect(func(_id: String) -> void: _apri_squadra(_titolo_squadra(0) if _modo_partenza == "deathmatch_locale" else selezione._modo.text) if _dm_fra_persone() else avversario.apri(selezione._modo.text))
 	selezione.indietro.connect(_torna_da_selezione)
 	ui.add_child(avversario)
 	avversario.scelta.connect(func(_id: String) -> void: _apri_squadra(_titolo_partenza()))
@@ -508,6 +508,7 @@ func _show_help() -> void:
 	_body_text("ESTRAZIONE: da soli o in due, negli Uffici di notte. Cinque operatori uguali con la pistola di servizio: si fruga nei mobili (1 azione), si trova la chiave o il codice vicino al centro, si aprono le quattro uscite e si esce (X, 1 azione). Chi esce vivo porta nell'armadio due armi e tre oggetti, chi resta dentro perde tutto. Le armi lunghe stanno dietro le porte chiuse, col nemico che aspetta. Un fucile ha %d colpi, gli altri si trovano nelle casse militari." % Estrazione.COLPI)
 	_body_text("BOTTINO: tre colpi in fila, dal negozietto alla banca. Si cerca la chiave, il codice o la combinazione, oppure si sfonda la porta di dietro, e si esce coi sacchi: al primo sacco suona l'allarme, si aprono le uscite e arrivano i rinforzi. Ne basta uno fuori per aprire il colpo dopo. I soldi restano nel covo: al mercato nero si comprano potenziamenti per operatore, armi e roba. Chi cade perde il sacco e quello che ha addosso, mai i potenziamenti.")
 	_body_text("COOPERATIVA: in due nella stessa squadra, sullo stesso computer o online, in ogni modalità. Due operatori a testa e il quinto al computer: ci si alterna, poi tocca al nemico. Il primo che perde un operatore prende il quinto. Nell'Incursione siete in quattro: due e due.")
+	_body_text("IN TRE E IN QUATTRO: in tre, in ogni modalità, la squadra va in sei: due operatori a testa e niente computer, e nell'Incursione sono sei anche loro. Nel DEATHMATCH si resta in cinque e ci si sfida fra di voi: in tre uno ha una squadra intera e gli altri due si dividono l'altra, in quattro si gioca due contro due. Chi si divide la squadra ha due operatori a testa, il quinto è del computer. Sullo stesso computer o online, con un codice solo per tutti.")
 	_body_text("Vince chi elimina la squadra avversaria, oppure chi ha piu vita totale dopo %d round." % BattagliaCarte.ROUND_MASSIMI)
 	_body_text("CONTROLLI\nClic: scegli, muovi, spara, gioca una carta, apri una cassa\nTieni premuto su una casella e trascina: arrivi e guardi da quella parte\nLo stesso partendo dall'operatore scelto: si gira da fermo, 1 azione\nTab o 1-5: cambia operatore\nSpazio: finito con questo soldato, poi fine turno  •  Maiusc+Spazio: finito con tutti\nV: guardati attorno  •  G: guardia  •  R: sopprimi  •  B: benda  •  N: cambia arma\nM: attacca la C4  •  Y: falla saltare  •  K: coltello, o ascia sul legno\nWASD / frecce: sposta la camera\nQ/E o tasto destro: ruota  •  Rotella: zoom\nEsc: pausa")
 

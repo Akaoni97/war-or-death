@@ -52,6 +52,7 @@ func in_tre(scena: String, seme: int, secondi: float, gioca := un_turno) -> void
 	ok("nessuno dei sei parte incastrato", g.battle.living(0).all(func(u: Unit) -> bool: return g.battle.board.reachable(u.cell, 4, nessuno).size() > 5))
 	ok("in tre, coi nomi, comincia il primo e nessuno e del computer", g.in_due and g.nomi == ["Luca", "Nicholas", "Anna"] and g.tocca == 0 and not 9 in g.divisi and g.divisi == [2, 0, 1, 1, 0, 2])
 	ok("sei carte in basso", g.cards.size() == 6 or g.vestito != null)
+	if g.cards.size() > 5 and g.cards[5].visible: await process_frame; ok("la sesta scheda non finisce sotto i comandi: %d" % g.cards[5].get_rect().end.x, g.cards[5].get_rect().end.x < 694)
 	var fine := Time.get_ticks_msec() + secondi * 1000; var round_ := 0; var ultimo := -1; var giri := 0
 	while not g.battle.is_over and Time.get_ticks_msec() < fine:
 		if not await attesa(pronto): storti.append("fermo al round %d, tocca %d" % [g.battle.round_number, g.tocca]); break

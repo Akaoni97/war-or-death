@@ -34,6 +34,13 @@ Settima voce di GIOCA: tre rapine in fila, da soli o in due. Le regole sono quel
 - **In due**: sullo stesso PC il covo è uno. Online ognuno veste i suoi dal proprio, sceglie il colpo chi ospita, i sacchi valgono per tutti e due.
 - **Partite di prova** (giocate dal computer, che gioca peggio di una persona): negozietto 100% riuscite puntando a tutti i sacchi, 92% dalla porta di dietro; supermercato 85%, 97% coi potenziamenti; Banca 50%, 83% coi potenziamenti.
 
+## In tre, e in quattro nel DeathMatch (v0.192, scelte di Luca, 29/12/2026)
+
+- **In tre contro il computer, in ogni modalità**: sei operatori, due a testa, niente computer. Ognuno muove i suoi due, poi tocca al prossimo, poi al nemico. Nell'Incursione siete sei contro sei, in Cooperativa anche il nemico è in sei.
+- **DeathMatch in quattro**: due contro due. Squadre da cinque: due operatori a testa e il quinto di ogni squadra al computer. **In tre**: uno ha una squadra intera, gli altri due si dividono l'altra allo stesso modo. Armi di serie per tutti.
+- **Sullo stesso PC** si danno i nomi, si scelgono le due squadre e chi comanda chi; fra una squadra e l'altra lo schermo si copre. **Online** un codice solo, fino a quattro posti: chi ospita sceglie quanti siete e gira le squadre, e fa muovere i quinti. Se cade uno si fermano tutti, e il suo posto lo può riprendere solo lui.
+- Quanti siete, chi comanda chi e da che parte sta: `partita/giocatori.gd`. Nelle divisioni il computer è il 9 (`Giocatori.COMPUTER`), prima della v0.192 era il 2.
+
 ## In due, in ogni modalità (v0.112, scelte di Nicholas e Luca, 26/12/2026)
 
 - **Estrazione in due** (v0.163): sullo stesso PC l'armadio è uno; online ognuno veste i suoi dal proprio, chi ospita sceglie la missione e veste anche il quinto. Ognuno si riprende quello che ha vestito, i sacchi di soldi valgono per tutti e due (`partita/partita_spedizione.gd`, `carte/cpu_scorta.gd`).

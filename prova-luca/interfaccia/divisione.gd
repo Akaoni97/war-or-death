@@ -56,6 +56,7 @@ func apri(squadra: Array, due: Array[String], di_prima: Array = [], scritta := "
 	for i in colonne.size(): colonne[i].visible = i < squadra.size(); colonne[i].position.x = (MISURA.x - largo) / 2 + i * (CARTA.x + 28)
 	if due.size() > 2: _sotto = "Two operators each, no computer. Everyone moves both of theirs, then the next one." if Lingua.inglese() else "Due operatori a testa, niente computer. Ognuno muove i suoi due, poi tocca a un altro."
 	else: _sotto = ("Two operators each%s Player 1 moves both, then player 2 moves both." if Lingua.inglese() else "Due operatori a testa%s Prima il giocatore 1 muove i suoi due, poi il giocatore 2.") % ((", the computer runs the fifth." if Lingua.inglese() else ", il quinto lo guida il computer.") if squadra.size() > 4 else ".")
+	if di_chi != "": _sotto = ("Two operators each, the computer runs the fifth. First %s moves both, then %s." if Lingua.inglese() else "Due operatori a testa, il quinto lo guida il computer. Prima %s muove i suoi due, poi %s.") % [due[0], due[1]] if squadra.size() == 5 else _sotto
 	visible = true; _mostra(); inizia.grab_focus()
 
 

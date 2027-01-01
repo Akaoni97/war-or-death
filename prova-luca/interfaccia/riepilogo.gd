@@ -131,7 +131,9 @@ func _premi() -> void:
 ## In tre: una colonna a testa, la cosa contata a sinistra.
 func _confronto_tre() -> void:
 	var y := 246.0; var a := _su(1.75); var x0 := X + 178.0; var largo := (MISURA.x - x0) / 3
-	Stile.scrivi(self, Stile.TITOLI, _titolo, Vector2(X + 4, y), 17, Color(Stile.ORO, a))
+	var t := _titolo.replace("   ", "  "); var corpo := 17
+	while corpo > 11 and Stile.largo(Stile.TITOLI, t, corpo) > 162: corpo -= 1
+	Stile.scrivi(self, Stile.TITOLI, t, Vector2(X + 4, y), corpo, Color(Stile.ORO, a))
 	for k in 3:
 		var nome: String = _nomi[k].to_upper(); var px := x0 + k * largo; Stile.scrivi(self, Stile.TITOLI, nome, Vector2(px, y), 21, Color(_colori[k], a))
 		if _capo == k: _stella(Vector2(px + Stile.largo(Stile.TITOLI, nome, 21) + 18, y - 7), 10, a)

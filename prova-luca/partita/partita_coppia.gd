@@ -369,6 +369,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 		sub = "%s\n%s" % [elenco(nomi), sub]
 		if head != "PAREGGIO": head = "VITTORIA" if battle.winner == viewer else "SCONFITTA"
 	super(head, sub, resume, swap)
+	if a_squadre: for n in cover_box.find_children("*", "Button", true, false): if n.text in ["Cambia avversario", "Cambia squadra"]: n.queue_free()   # le due squadre si rifanno dal menu
 
 
 ## "Anna, Luca e Nico".
