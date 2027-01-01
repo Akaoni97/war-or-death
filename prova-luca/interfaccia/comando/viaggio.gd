@@ -13,9 +13,9 @@ const PRONTO := Vector3(4.20, 0, 5.05)                 # girato, muso al cancell
 const RUOTE := [Vector3(0.365, 0.225, 0.90), Vector3(-0.365, 0.225, 0.90), Vector3(0.365, 0.225, -0.84), Vector3(-0.365, 0.225, -0.84)]
 const RAGGIO := 0.225
 ## Il primo guida. Poi il cassone, sopra il carico, e l'altro sedile. {dove, gradi, dentro}: in cabina non si vede.
-const SEDILI := [{dove = Vector3(-0.22, 0.30, 0.10), gradi = 0.0, dentro = true}, {dove = Vector3(-0.24, 0.80, -0.72), gradi = -14.0, dentro = false}, {dove = Vector3(0.24, 0.80, -0.78), gradi = 30.0, dentro = false}, {dove = Vector3(0.22, 0.30, 0.10), gradi = 0.0, dentro = true}, {dove = Vector3(0.02, 0.94, -1.26), gradi = 186.0, dentro = false}]
-const PORTE := [Vector3(-0.95, 0, 0.10), Vector3(-0.95, 0, -0.85), Vector3(0.95, 0, -0.80), Vector3(0.95, 0, 0.10), Vector3(0.05, 0, -2.05)]   # da dove si sale, stesso ordine
-const RIENTRO := [3, 2, 4, 1, 0]                       # al ritorno: il sedile di ognuno, dal lato dove poi si mette in fila
+const SEDILI := [{dove = Vector3(-0.22, 0.30, 0.10), gradi = 0.0, dentro = true}, {dove = Vector3(-0.24, 0.80, -0.72), gradi = -14.0, dentro = false}, {dove = Vector3(0.24, 0.80, -0.78), gradi = 30.0, dentro = false}, {dove = Vector3(0.22, 0.30, 0.10), gradi = 0.0, dentro = true}, {dove = Vector3(0.02, 0.94, -1.26), gradi = 186.0, dentro = false}, {dove = Vector3(0.0, 0.80, -0.40), gradi = 6.0, dentro = false}]
+const PORTE := [Vector3(-0.95, 0, 0.10), Vector3(-0.95, 0, -0.85), Vector3(0.95, 0, -0.80), Vector3(0.95, 0, 0.10), Vector3(0.05, 0, -2.05), Vector3(-0.95, 0, -1.45)]   # da dove si sale, stesso ordine
+const RIENTRO := [3, 2, 4, 1, 0, 5]                       # al ritorno: il sedile di ognuno, dal lato dove poi si mette in fila
 const VELOCE := 3.5                                    # passi di corsa al secondo
 const CHIUSA := 180.0
 const APERTA := 74.0
@@ -36,7 +36,7 @@ var _polvere: CPUParticles3D
 var _scarico: CPUParticles3D
 var _voce := AudioStreamPlayer.new()
 var _elmetti: Array[Node3D] = []
-var _tratti: Array = []              # per ognuno dei cinque: [{t0, t1, da, a, alto}]
+var _tratti: Array = []              # per ognuno: [{t0, t1, da, a, alto}]
 var _sedile: Array[int] = []         # quale sedile, -1 se non c'e
 var _fatti: Array[Dictionary] = []   # {t, fa}: cosa succede e quando
 var _pedine: Array[Pedina] = []
@@ -116,6 +116,7 @@ static func _nuvola(c: Color, quante: int, vita: float, grande: float) -> CPUPar
 # --- regia
 
 func attivo() -> bool: return stato != FERMO
+func tutti() -> Array[bool]: var out: Array[bool] = []; out.resize(_pedine.size()); out.fill(true); return out
 
 
 ## Tutto fermo, com'e la base di solito.
@@ -126,25 +127,25 @@ func riponi() -> void:
 
 
 func parti() -> void:
-	_comincia(PARTE, [true, true, true, true, true]); mezzo.position = PRONTO; mezzo.rotation_degrees = Vector3.ZERO; _barra.rotation_degrees.z = CHIUSA; _via = 3.35; _suona("comando_motore_parte", -5.0)
-	for i in 5:
-		var da := Vector3([2.55, 3.05, 5.35, 5.85, 4.35][i], 0, [2.55, 2.25, 2.30, 2.60, 2.05][i]); var porta: Vector3 = mezzo.transform * PORTE[i]; var su: Vector3 = mezzo.transform * SEDILI[i].dove; var k := _corri(i, da, porta, 0.35 + [0.0, 0.55, 0.40, 0.15, 1.10][i]); _balza(i, porta, su, k + 0.04, SEDILI[i].dentro)
+	_comincia(PARTE, tutti()); mezzo.position = PRONTO; mezzo.rotation_degrees = Vector3.ZERO; _barra.rotation_degrees.z = CHIUSA; _via = 3.35; _suona("comando_motore_parte", -5.0)
+	for i in _pedine.size():
+		var da := Vector3([2.55, 3.05, 5.35, 5.85, 4.35, 2.15][i], 0, [2.55, 2.25, 2.30, 2.60, 2.05, 2.05][i]); var porta: Vector3 = mezzo.transform * PORTE[i]; var su: Vector3 = mezzo.transform * SEDILI[i].dove; var k := _corri(i, da, porta, 0.35 + [0.0, 0.55, 0.40, 0.15, 1.10, 1.00][i]); _balza(i, porta, su, k + 0.04, SEDILI[i].dentro)
 	_fatti.append({t = 2.05, fa = func() -> void: _guardia.comanda()}); _fatti.append({t = 2.4, fa = func() -> void: _ag_suona("comando_sbarra", -4.0)})
 	_fatti.append({t = 1.0, fa = func() -> void: _scarico.emitting = true}); _fatti.append({t = _via + 0.1, fa = func() -> void: _polvere.emitting = true}); passa(0.0)
 
 
-## quali: per ognuno dei cinque, se e tornato. Se non torna nessuno il cancello resta vuoto.
+## quali: per ognuno, se e tornato. Se non torna nessuno il cancello resta vuoto.
 func torna(quali: Array[bool]) -> void:
 	_comincia(TORNA, quali); mezzo.rotation_degrees = Vector3(0, SOSTA_GRADI, 0); _barra.rotation_degrees.z = APERTA; _via = 2.2; var guida := 4 if quali[4] else (3 if quali[3] else quali.find(true))
 	if quali.any(func(si: bool) -> bool: return si):
 		_suona("comando_motore_torna", -5.0); _polvere.emitting = true; _scarico.emitting = true; _fatti.append({t = 1.7, fa = func() -> void: _polvere.emitting = false}); _fatti.append({t = 3.35, fa = func() -> void: _scarico.emitting = false})
 	else: mezzo.visible = false; _barra.rotation_degrees.z = CHIUSA
 	var fermo := Transform3D(Basis(Vector3.UP, deg_to_rad(SOSTA_GRADI)), SOSTA)
-	for i in 5:
+	for i in _pedine.size():
 		var qui := fila(i)
 		if not quali[i]: _sedile[i] = -1; _pedine[i].visible = false; _elmetti[i].position = qui; _elmetti[i].rotation_degrees = Vector3(0, 60.0 + 17.0 * i, 3.0); _elmetti[i].visible = true; continue
 		var lato: int = RIENTRO[i]; _sedile[i] = 0 if i == guida else lato; if i == guida and i < 3: lato = 3   # qualcuno deve pur guidare: scende comunque dalla parte giusta
-		var giu: Vector3 = fermo * PORTE[lato]; var su: Dictionary = SEDILI[_sedile[i]]; var k: float = 2.4 + [0.75, 0.20, 0.55, 0.0, 0.40][i]; _balza(i, fermo * su.dove, giu, k, su.dentro); _corri(i, giu, qui, k + 0.40)
+		var giu: Vector3 = fermo * PORTE[lato]; var su: Dictionary = SEDILI[_sedile[i]]; var k: float = 2.4 + [0.75, 0.20, 0.55, 0.0, 0.40, 0.65][i]; _balza(i, fermo * su.dove, giu, k, su.dentro); _corri(i, giu, qui, k + 0.40)
 	passa(0.0)
 
 
@@ -155,7 +156,8 @@ static func verso(i: int) -> float: return 14.0 - 6.0 * i if i < 3 else -10.0 - 
 
 
 func _comincia(quale: int, quali: Array[bool]) -> void:
-	riponi(); stato = quale; t = 0.0; buio = 1.0; salvi = quali.duplicate(); arrivati = [false, false, false, false, false]; _tratti = [[], [], [], [], []]; _sedile = [0, 1, 2, 3, 4]; _fatti.clear()
+	riponi(); stato = quale; t = 0.0; buio = 1.0; salvi = quali.duplicate(); arrivati.clear(); _tratti.clear(); _sedile.clear(); _fatti.clear()
+	for i in _pedine.size(): arrivati.append(false); _tratti.append([]); _sedile.append(i)
 	for p in _pedine: _strato(p)
 
 
@@ -171,7 +173,7 @@ func passa(dt: float) -> void:
 	if stato == FERMO: return
 	var prima := t; t += dt; var c := _ripresa()
 	for f in _fatti: if f.t > prima and f.t <= t: f.fa.call()
-	_guida(dt); for i in 5: _muovi(i, prima)
+	_guida(dt); for i in _pedine.size(): _muovi(i, prima)
 	buio = maxf(1.0 - smoothstep(0.0, 0.45, t), smoothstep(c.dura - 0.85, c.dura - 0.05, t))
 	if _saltato >= 0.0: _saltato += dt; buio = maxf(buio, minf(_saltato / 0.22, 1.0))
 	if _voce.playing and (t > c.dura - 0.8 or _saltato >= 0.0): _voce.volume_db -= dt * 40.0

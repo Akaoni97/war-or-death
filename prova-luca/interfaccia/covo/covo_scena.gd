@@ -10,7 +10,7 @@ const VISTE_COVO := {
 	"magazzino": {da = Vector3(-4.05, 1.75, 2.9), a = Vector3(-4.02, 0.98, -1.4), fov = 40.0, zona = Z.FUORI, scatola = AABB(Vector3(-5.50, 0.0, -1.85), Vector3(2.32, 2.12, 0.55))},
 	"cassa": {da = Vector3(2.75, 1.85, 1.55), a = Vector3(4.35, 0.50, -1.25), fov = 40.0, zona = Z.FUORI, scatola = AABB(Vector3(3.74, 0.0, -1.65), Vector3(1.75, 1.05, 0.95))},
 	"mercato": {da = Vector3(1.70, 1.85, 4.20), a = Vector3(4.30, 0.95, 1.30), fov = 40.0, zona = Z.FUORI, scatola = AABB(Vector3(4.05, 0.0, 0.85), Vector3(1.60, 1.30, 1.4))}}
-const POSTI_COVO := [[Vector3(-3.35, 0, 0.75), 18.0], [Vector3(-1.05, 0, 0.55), -12.0], [Vector3(0.15, 0, 1.20), 6.0], [Vector3(1.35, 0, 0.45), 14.0], [Vector3(2.55, 0, 1.15), -16.0]]
+const POSTI_COVO := [[Vector3(-3.35, 0, 0.75), 18.0], [Vector3(-1.05, 0, 0.55), -12.0], [Vector3(0.15, 0, 1.20), 6.0], [Vector3(1.35, 0, 0.45), 14.0], [Vector3(2.55, 0, 1.15), -16.0], [Vector3(-2.15, 0, 1.45), 8.0]]
 const DAVANTI_COVO := {"armeria": [Vector3(2.72, 0, -0.35), -26.0], "magazzino": [Vector3(-2.82, 0, -0.25), -30.0], "mercato": [Vector3(2.75, 0, 1.75), 66.0]}
 const MAZZETTE := 420                # quante se ne vedono al massimo: oltre lo dice la cifra
 const OGNI := 15                     # dollari per mazzetta
@@ -55,9 +55,9 @@ func _mobili() -> void:
 	_scritta("IL COVO", Vector3(0, -0.31, 2.99), 0.0038, Color(0.80, 0.58, 0.30))
 
 
-## I cinque, e dietro al banco chi vende: cappotto scuro e niente nome.
+## La squadra, e dietro al banco chi vende: cappotto scuro e niente nome.
 func _gente() -> void:
-	for r: int in Estrazione.ASPETTI: pedine.append(_pedina(r, Estrazione.SERVIZIO))
+	for r: int in Estrazione.ASPETTI.slice(0, quanti): pedine.append(_pedina(r, Estrazione.SERVIZIO))
 	var blu := _divisa; _divisa = _mappa.make_material(Color(0.20, 0.13, 0.08), 0.05, false); _divisa.set_shader_parameter("fog_on", 0.0); var p := _pedina(Unit.Role.SHADOW, ""); _divisa = blu; _sta(p, Vector3(5.30, 0, 1.10), -49.0, Z.FUORI); _di_guardia.append(p); _schiera()
 
 

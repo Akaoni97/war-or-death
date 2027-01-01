@@ -43,8 +43,12 @@ var player_partita := AudioStreamPlayer.new() ## canzone mappa attiva
 var volume := 0.7 ## 0..1, dal menu opzioni
 var muto := false
 var pending := -1 ## -1 nessuna, 1 vs CPU, 0 due giocatori (dal menu alla partita)
-var nomi: Array[String] = [] ## i due giocatori della cooperativa
-var divisi: Array = [] ## in due: chi comanda ogni posto della squadra (0, 1, 2 = computer)
+var nomi: Array[String] = [] ## i giocatori, quando sono piu d'uno
+var divisi: Array = [] ## chi comanda ogni posto della squadra (Giocatori: 0, 1, 2 o COMPUTER)
+var a_squadre := false ## DeathMatch fra persone, in tre o in quattro
+var lati: Array = [] ## a squadre: giocatore -> squadra
+var divisi_rossi: Array = [] ## a squadre: come divisi, per i rossi
+var rossi: Array = [] ## a squadre sullo stesso computer: gli operatori scelti dai rossi
 var in_due := false ## la prossima partita si gioca in due: qualunque modalita
 var mappa_corrente := ""
 var mappa_fissa := "" ## la modalita gioca sempre qui (Estrazione), qualunque mappa sia scelta nel menu
@@ -212,15 +216,21 @@ func _cambia(percorso: String) -> void:
 	if vecchia != null: vecchia.free()
 	get_tree().change_scene_to_file(percorso)
 
+## In tre o in quattro, uno contro due o due contro due, sullo stesso computer.
+func vai_squadre(chi: Array[String]) -> void:
+	modalita_zombie = false; nomi = chi; in_due = true; a_squadre = true; lati = Giocatori.lati_soliti(chi.size()); Giocatori.imposta(chi.size(), true)
+	pending = 0
+	cambia_scena("res://partita/partita_coop.tscn")
+
 func vai_partita(vs_cpu: bool) -> void:
-	in_due = false
+	in_due = false; a_squadre = false; Giocatori.imposta()
 	modalita_zombie = false
 	pending = 1 if vs_cpu else 0
 	cambia_scena("res://partita/partita.tscn")
 
 func vai_coop(due: Array[String]) -> void:
 	modalita_zombie = false
-	nomi = due; in_due = true
+	nomi = due; in_due = true; a_squadre = false
 	pending = 1
 	cambia_scena("res://partita/partita_coop.tscn")
 
@@ -256,14 +266,15 @@ func vai_online() -> void:
 	nomi = rete.nomi.duplicate(); Porte.spente = true
 	if rete.config.has("mappa"): Mappa.imposta_scelta(str(rete.config.mappa))
 	if rete.config.has("campo"): CampiZombie.imposta(str(rete.config.campo))   # la mappa della notte la sceglie chi ospita
-	in_due = rete.modo == "coop"
-	if in_due:   # in due si gioca ogni modalita: la sceglie chi ospita
+	a_squadre = rete.modo == "deathmatch" and rete.quanti > 2; in_due = rete.modo == "coop" or a_squadre
+	lati = rete.config.get("lati", []); Giocatori.imposta(rete.quanti if in_due else 1, a_squadre)
+	if rete.modo == "coop":   # in due si gioca ogni modalita: la sceglie chi ospita
 		match str(rete.config.get("gioco", "")):
 			"zombie": vai_zombie(); return
 			"difendi": vai_difendi(); return
 			"incursione": vai_incursione(); return
 			"estrazione", "bottino": load("res://partita/partita_estrazione.gd").prossima = {storia = str(rete.config.get("storia", ""))}; vai_estrazione(); return   # la missione la sceglie chi ospita, e con lei la mappa
-	pending = 1 if in_due else 0   # in DeathMatch di la c'e una persona, non il computer
+	pending = 1 if rete.modo == "coop" else 0   # in DeathMatch di la c'e una persona, non il computer
 	cambia_scena("res://partita/partita_coop.tscn" if in_due else "res://partita/partita.tscn")
 
 
@@ -273,13 +284,13 @@ func torna_stanza() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete == null or not rete.attivo or rete.chiusa: torna_menu(); return
 	rete.torna_in_stanza(); if not rete.host and rete.connesso: rete.imposta_pronto(false)   # chi ospita risponde con la stanza di adesso: intanto puo aver cambiato gioco
-	in_stanza = true; pending = -1; in_due = false; Porte.spente = false
+	in_stanza = true; pending = -1; in_due = false; a_squadre = false; Giocatori.imposta(); Porte.spente = false
 	in_menu(); cambia_scena("res://interfaccia/menu.tscn")
 
 
 func torna_menu() -> void:
 	var rete := get_node_or_null("/root/ReteOnline")
 	if rete != null: rete.chiudi()
-	pending = -1; in_due = false; Porte.spente = false
+	pending = -1; in_due = false; a_squadre = false; Giocatori.imposta(); Porte.spente = false
 	in_menu()
 	cambia_scena("res://interfaccia/menu.tscn")

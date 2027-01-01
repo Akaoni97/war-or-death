@@ -27,9 +27,11 @@ func _trovabili() -> Array[String]:
 	return out
 
 
+## DeathMatch fra persone, in tre o in quattro: lo sa partita_coppia.gd.
+func _fra_persone() -> bool: return false
 ## DeathMatch online alla pari (scelta di Luca, 26/12/2026): armi di serie per tutti e due. In cooperativa restano quelle di chi crea la stanza.
 func _online_armi() -> Array:
-	if _online() and _rete().modo == "deathmatch": return squadre.map(func(s: Array) -> Array: return s.map(func(_r: int) -> String: return ""))
+	if _online() and _rete().modo == "deathmatch" or _fra_persone(): return squadre.map(func(s: Array) -> Array: return s.map(func(_r: int) -> String: return ""))
 	return super()
 
 

@@ -74,11 +74,11 @@ func _run() -> void:
 	g.battle.is_over = true; g.battle.winner = 1; g._finish(); for i in 5: await process_frame
 	ok("chi perde ricomincia da capo, senza riprese", Campagna.lasciato().is_empty())
 	# in due sullo stesso PC: chi ha chi, anche se il quinto e passato di mano, e ricomincia il primo
-	var m := root.get_node("Musica"); m.in_due = true; m.nomi.assign(["Luca", "Nicholas"]); m.divisi = [1, 0, 2, 0, 1]; v = Campagna.nuovo("via_di_casa", Battle.SQUAD, 5); Campagna.corrente = v; await _apri(); g.storia.visible = false; await _fermo()
+	var m := root.get_node("Musica"); m.in_due = true; m.nomi.assign(["Luca", "Nicholas"]); m.divisi = [1, 0, 9, 0, 1]; v = Campagna.nuovo("via_di_casa", Battle.SQUAD, 5); Campagna.corrente = v; await _apri(); g.storia.visible = false; await _fermo()
 	g.divisi[2] = 0; giri = 0
 	while g.battle.ondata < 1 and giri < 8: giri += 1; await _fermo(); g._da_capo(); await g._chiude_giro(); await g._tocca_a()
 	await _fermo(); regole = _regole(); await _chiudi_e_riprendi()
-	ok("in due: stesse regole, il quinto resta a chi l'aveva, tocca al primo", g.in_due and _regole() == regole and g.battle.ondata == 1 and g.divisi == [1, 0, 0, 0, 1] and g.tocca == 0 and g.selected in [1, 2, 3] and m.divisi == [1, 0, 2, 0, 1]); m.in_due = false
+	ok("in due: stesse regole, il quinto resta a chi l'aveva, tocca al primo", g.in_due and _regole() == regole and g.battle.ondata == 1 and g.divisi == [1, 0, 0, 0, 1] and g.tocca == 0 and g.selected in [1, 2, 3] and m.divisi == [1, 0, 9, 0, 1]); m.in_due = false
 	Lingua.codice = "en"; Lingua._cache.clear()
 	for x in ["%s, ondata %d di %d", "%s, l'uscita è aperta", "partita salvata", "partita ripresa"]: ok("in inglese: " + x, Lingua.t(x) != x)
 	Lingua.codice = "it"; Lingua._cache.clear(); for f in [Mappa.file, Campagna.FILE]: DirAccess.remove_absolute(ProjectSettings.globalize_path(f))

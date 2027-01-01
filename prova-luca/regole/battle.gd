@@ -27,8 +27,11 @@ const MAX_ROUNDS := 15
 ## La squadra di serie. Quella scelta sta in operatori/libreria.gd.
 const SQUAD: Array[Unit.Role] = [Unit.Role.MEDIC, Unit.Role.ASSAULT, Unit.Role.ENGINEER,
 	Unit.Role.HEAVY, Unit.Role.SNIPER]
-## Soldati per squadra, da 1 a 6. Con 6 serve un ruolo in piu in SQUAD.
-const IN_SQUADRA := 5
+## Chi si aggiunge quando la squadra e da sei.
+const SESTO := Unit.Role.SCOUT
+## Soldati per squadra: cinque, o sei quando si gioca in tre (partita/giocatori.gd). Non cambia mai a partita iniziata.
+static var IN_SQUADRA := 5
+static func schiera(quanti := IN_SQUADRA) -> Array: return (SQUAD + [SESTO]).slice(0, quanti)
 
 var board: Board
 var units: Array[Unit] = []
@@ -63,13 +66,13 @@ static func first_slice(rng_seed: int, first_team := 0) -> Battle:
 	return Battle.new(Board.first_slice(), squad_units, rng_seed, first_team)
 
 
-## I numeri dei soldati: 0-4 blu, 5-9 rossi. Con sei per squadra il sesto blu e il 10, il sesto rosso l'11.
-## Dal 10 in su, con cinque per squadra, sono tutti rossi: gli zombie che arrivano a partita iniziata (BattagliaZombie).
-## Con il Cinofilo in campo il 10 e il cane blu e l'11 quello rosso (BattagliaOperatori).
+## I numeri dei soldati: 0-4 blu, 5-9 rossi. Con sei per squadra 0-5 blu, 6-11 rossi.
+## Dopo le due squadre sono tutti rossi: gli zombie che arrivano a partita iniziata (BattagliaZombie).
+## Con il Cinofilo in campo il primo dopo le squadre e il cane blu, il secondo quello rosso (BattagliaOperatori).
 static var cani := false
-static func lato(id: int) -> int: return id / 5 if id < 10 else (id % 2 if IN_SQUADRA > 5 or cani else 1)
-static func posto(id: int) -> int: return id % 5 if id < 10 else id / 2
-static func numero(team: int, quale: int) -> int: return team * 5 + quale if quale < 5 else quale * 2 + team
+static func lato(id: int) -> int: return id / IN_SQUADRA if id < IN_SQUADRA * 2 else (id % 2 if cani else 1)
+static func posto(id: int) -> int: return id % IN_SQUADRA if id < IN_SQUADRA * 2 else id / 2
+static func numero(team: int, quale: int) -> int: return team * IN_SQUADRA + quale if quale < IN_SQUADRA else quale * 2 + team
 
 
 ## Il posto da cui si comincia a cercare il prossimo soldato, k passi dopo quello scelto.

@@ -28,7 +28,7 @@ func _run() -> void:
 	for b in p.cose: if b.get_meta("cosa") is String and b.get_meta("cosa") == "mulo": b.pressed.emit(); break
 	ok("un click e il fucile e suo", p.armadio.posti[0].arma == "mulo" and "mulo" not in cose.call()); p._bottone_disegnato(0, 0).pressed.emit(); ok("un altro e torna a posto", p.armadio.posti[0].arma == "" and "mulo" in cose.call())
 	p.operatori[2].pressed.emit(); p._prendi_arma("mulo"); p._prendi_roba(Carte.Id.KIT); ok("si veste chi si e scelto", p.armadio.posti[2].arma == "mulo" and Array(p.armadio.posti[2].roba) == [Carte.Id.KIT]); ok("ed e gia salvato", Armadio.apri().posti[2].arma == "mulo")
-	var via := [false]; p.pronta.connect(func() -> void: via[0] = true); p._via(); ok("si parte", via[0] and not p.visible and Armadio.apri().fuori.size() == 5); p.queue_free()
+	var via := [false]; p.pronta.connect(func() -> void: via[0] = true); p._via(); ok("si parte", via[0] and not p.visible and Armadio.apri().fuori.size() == 6); p.queue_free()
 	# la partita
 	var musica := root.get_node("Musica"); musica.pending = 1; g = load("res://partita/partita_estrazione.tscn").instantiate(); root.add_child(g); await fermo()
 	ok("si entra senza niente: nessun ferro del mestiere, nemmeno i nemici", (g.battle.get("lame") as Dictionary).is_empty())

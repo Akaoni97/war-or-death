@@ -1,6 +1,6 @@
 class_name Riepilogo
 extends Control
-## Il riepilogo di fine partita: il migliore in campo, i premi, il confronto tra le squadre (o tra i due giocatori) e chi e rimasto in piedi.
+## Il riepilogo di fine partita: il migliore in campo, i premi, il confronto tra le squadre (o tra i giocatori) e chi e rimasto in piedi.
 ## I numeri arrivano da partita/cronaca.gd. Si apre pezzo per pezzo; un clic lo mostra tutto.
 
 const MISURA := Vector2(1440, 548)
@@ -13,7 +13,7 @@ var _suonati := 0
 var _schede: Array = []
 var _cr: Cronaca
 var _mvp := 0
-var _nomi: Array = []        # i due che si confrontano
+var _nomi: Array = []        # i due che si confrontano, o i tre
 var _colori: Array = []
 var _dati: Array = []
 var _titolo := ""
@@ -21,21 +21,26 @@ var _capo := -1              # chi vince la sfida
 var _polvere: Array[Dictionary] = []
 
 
-## schede: i dieci riquadri di Stile.operatore. nomi: i due giocatori in cooperativa, vuoto altrove.
+## schede: i dieci riquadri di Stile.operatore. nomi: i giocatori in cooperativa, due o tre, vuoto altrove.
 func prepara(cr: Cronaca, vincitore: int, schede: Array, nomi: Array = [], colori: Array = []) -> void:
 	_cr = cr; _schede = schede; _mvp = cr.migliore(vincitore); custom_minimum_size = MISURA; mouse_filter = Control.MOUSE_FILTER_PASS; texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var coop := nomi.size() == 2; _nomi = nomi if coop else ["BLU", "ROSSO"]; _colori = colori if coop else Stile.SQUADRA; _dati = cr.giocatori if coop else [cr.squadra(0), cr.squadra(1)]
-	var punti := [0, 0]
-	for r in _righe(): if r[1] != r[2]: punti[0 if r[1] > r[2] else 1] += 1
-	_capo = -1 if punti[0] == punti[1] else (0 if punti[0] > punti[1] else 1)
-	_titolo = "LA SFIDA" + ("   %d - %d" % punti) if coop else "SQUADRE A CONFRONTO"
+	var coop := nomi.size() >= 2; _nomi = nomi if coop else ["BLU", "ROSSO"]; _colori = colori if coop else Stile.SQUADRA; _dati = cr.giocatori if coop else [cr.squadra(0), cr.squadra(1)]
+	var punti := _nomi.map(func(_n: String) -> int: return 0)
+	for r in _righe(): var primo := _primo(r.slice(0, -1).slice(1)); if primo >= 0: punti[primo] += 1
+	_capo = _primo(punti)
+	_titolo = "LA SFIDA   " + " - ".join(PackedStringArray(punti.map(func(p: int) -> String: return str(p)))) if coop else "SQUADRE A CONFRONTO"
 	var caso := RandomNumberGenerator.new()
 	for i in 34: _polvere.append({x = caso.randf(), y = caso.randf(), v = caso.randf_range(0.015, 0.05), r = caso.randf_range(0.8, 2.4), f = caso.randf() * TAU})
 
 
-## [cosa, uno, due, come si scrive]
+## Chi ha il numero piu alto da solo, o -1.
+static func _primo(v: Array) -> int: return v.find(v.max()) if v.count(v.max()) == 1 else -1
+
+
+## [cosa, uno, due (e tre), come si scrive]
 func _righe() -> Array:
-	return [["Danni", _dati[0].danni, _dati[1].danni, "%d"], ["Mandati a terra", _dati[0].giu, _dati[1].giu, "%d"], ["Colpi a segno", Cronaca.mira(_dati[0]), Cronaca.mira(_dati[1]), "%d%%"], ["Compagni rialzati", _dati[0].rialzati, _dati[1].rialzati, "%d"]]
+	var riga := func(cosa: String, conta: Callable, come: String) -> Array: return [cosa] + range(_nomi.size()).map(conta) + [come]
+	return [riga.call("Danni", func(i: int) -> int: return _dati[i].danni, "%d"), riga.call("Mandati a terra", func(i: int) -> int: return _dati[i].giu, "%d"), riga.call("Colpi a segno", func(i: int) -> int: return Cronaca.mira(_dati[i]), "%d%%"), riga.call("Compagni rialzati", func(i: int) -> int: return _dati[i].rialzati, "%d")]
 
 
 func _gui_input(ev: InputEvent) -> void: if ev is InputEventMouseButton and ev.pressed: _t = maxf(_t, 9.0)
@@ -123,7 +128,26 @@ func _premi() -> void:
 	draw_set_transform(_sposta(Vector2.ZERO))
 
 
+## In tre: una colonna a testa, la cosa contata a sinistra.
+func _confronto_tre() -> void:
+	var y := 246.0; var a := _su(1.75); var x0 := X + 178.0; var largo := (MISURA.x - x0) / 3
+	Stile.scrivi(self, Stile.TITOLI, _titolo, Vector2(X + 4, y), 17, Color(Stile.ORO, a))
+	for k in 3:
+		var nome: String = _nomi[k].to_upper(); var px := x0 + k * largo; Stile.scrivi(self, Stile.TITOLI, nome, Vector2(px, y), 21, Color(_colori[k], a))
+		if _capo == k: _stella(Vector2(px + Stile.largo(Stile.TITOLI, nome, 21) + 18, y - 7), 10, a)
+	var i := 0
+	for r in _righe():
+		var ry := y + 16 + i * 35; var su := _su(1.9 + i * 0.12, 0.6); var v: Array = r.slice(1, 4); var tot := maxf(v.max(), 100.0 if "%%" in r[4] else 1.0); var primo := _primo(v)
+		Stile.scrivi(self, Stile.PIANO, r[0], Vector2(X + 4, ry + 19), 16, Color(Stile.CHIARO, a))
+		for k in 3:
+			var q := Rect2(x0 + k * largo, ry, largo - 12, 26); var l: float = q.size.x * v[k] / tot * su; draw_rect(q, Color(0, 0, 0, 0.5 * a))
+			if l > 2: draw_colored_polygon(PackedVector2Array([q.position, q.position + Vector2(l, 0), q.position + Vector2(maxf(l - 9, 0), 26), q.position + Vector2(0, 26)]), Color(_colori[k], a * (1.0 if primo in [k, -1] else 0.45)))
+			Stile.scrivi(self, Stile.TITOLI, r[4] % roundi(v[k] * su), q.position + Vector2(12, 20), 19, Color(Stile.CHIARO, a), 7)
+		i += 1
+
+
 func _confronto() -> void:
+	if _nomi.size() > 2: _confronto_tre(); return
 	var y := 246.0; var a := _su(1.75); var m := (X + MISURA.x) / 2; var mezzo := (MISURA.x - X) / 2; var buco := 104.0
 	Stile.centro(self, Stile.TITOLI, _titolo, Vector2(m, y), 19, Color(Stile.ORO, a))
 	for k in 2:

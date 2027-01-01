@@ -43,7 +43,7 @@ func _comincia(primo: int) -> void:
 	if primo == viewer: _tocca_ora("Cominci tu" if cpu != null else "Comincia il blu"); _select_next(); _si_parte(); _refresh(); return
 	busy = true; _refresh()
 	if cpu == null:
-		if _online(): _avvisa("Comincia " + _rete().nomi[primo] + Inizio.in_piu(map.nome, 0)); _refresh(); return
+		if _online(): _avvisa("Comincia " + _nomi_comincia(primo) + Inizio.in_piu(map.nome, 0)); _refresh(); return
 		_menu("TURNO " + TEAM[primo], "Passa il mouse all'altro giocatore: niente sbirciate.", false, true); return
 	_avvisa("Comincia il nemico" + Inizio.in_piu(map.nome, 0)); _si_parte(); await _aspetta(1.0)
 	if _online() and not _rete().host:
@@ -63,6 +63,9 @@ func _comincia(primo: int) -> void:
 	busy = false
 	if battle.is_over: _finish()
 	else: _select_next(); _refresh()
+
+
+func _nomi_comincia(t: int) -> String: return _rete().nomi[t]   # partita_coppia.gd: a squadre sono piu d'uno
 
 
 ## Il primo turno di chi guarda: e corto (Inizio) e lo dice subito, se no sembra che manchino delle azioni.

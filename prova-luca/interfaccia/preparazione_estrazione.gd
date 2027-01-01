@@ -17,6 +17,7 @@ var NOMI: Dictionary = {"base": "IL COMANDO", "camerata": "CAMERATA", "armeria":
 const ALTO := 176.0              # il quadro della squadra
 const SOTTO := 78.0              # la riga dei pulsanti
 const BORDO := 24.0
+
 const Coppia := preload("res://partita/partita_coppia.gd")
 
 var armadio: Armadio
@@ -38,7 +39,7 @@ var _buio := ColorRect.new()
 var _sopra := Control.new()              # i pulsanti appoggiati al 3D
 var _carta := Control.new()              # titolo, scritte, fondi
 var _squadra := Control.new()
-var due := {}                            # in due: {divisi, nomi} e online anche {miei, altro, storia}. Vuoto da soli
+var due := {}                            # in piu giocatori: {divisi, nomi} e online anche {miei, storia}. Vuoto da soli
 var _solo_missione := false
 var _aspetto := false                    # online: ho detto che sono pronto
 var _altro_pronto := false
@@ -62,13 +63,13 @@ func _ready() -> void:
 	_quadro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _buio.color = Color(0.004, 0.006, 0.006, 0.0)
 	for c: Control in [nero, _quadro, _buio, _sopra, _carta, _squadra]: c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c)
 	_carta.draw.connect(_disegna_carta); _squadra.draw.connect(_disegna_fondo_squadra)
-	for i in Battle.IN_SQUADRA:
+	for i in Estrazione.ASPETTI.size():
 		operatori.append(_casella(_squadra, _disegna_operatore.bind(i), _scegli.bind(i)))
 		for k in 2 + Estrazione.TASCHE: slot.append(_casella(_squadra, (_disegna_arma if k < 2 else _disegna_tasca).bind(i, k if k < 2 else k - 2), _togli.bind(i, k)))
 	for s: String in STANZE:
 		if s != "base": stanze[s] = _casella(_sopra, _disegna_stanza.bind(s), _entra.bind(s))
 		schede[s] = _casella(self, _disegna_scheda.bind(s), _entra.bind(s))
-	for i in Battle.IN_SQUADRA: soldati.append(_casella(_sopra, _disegna_soldato.bind(i), _scegli.bind(i)))
+	for i in Estrazione.ASPETTI.size(): soldati.append(_casella(_sopra, _disegna_soldato.bind(i), _scegli.bind(i)))
 	for i in _missioni().size(): fogli.append(_casella(_sopra, _disegna_foglio.bind(i), _storia.bind(i)))
 	for x in [[btn_indietro, "INDIETRO", _torna], [inizia, _INIZIA, _parti], [riponi, "RIPONI TUTTO", _riponi]]:
 		var b: Button = x[0]; b.text = x[1]; b.add_theme_font_override("font", Stile.TITOLI); b.add_theme_font_size_override("font_size", 20 if b != riponi else 14); b.pressed.connect(x[2]); add_child(b); b.add_theme_stylebox_override("focus", Stile.scatola(Color(0.12, 0.14, 0.17, 0.4), VERDE))
@@ -101,7 +102,9 @@ func _exit_tree() -> void: if _spento: _spento = false; get_viewport().disable_3
 ## torna: si rientra adesso da una spedizione, e prima si guarda chi scende dal mezzo.
 func apri(a: Armadio, torna := false, in_due := {}, missione := false) -> void:
 	due = in_due; _solo_missione = missione; _aspetto = false; _altro_pronto = false; armadio = a; var tornata := a.recupera(); storia = _proposta(); scelto = 0
-	if _online(): storia = Estrazione.storia(due.storia); scelto = due.miei[0]; _riponi_degli_altri()
+	if _online(): storia = Estrazione.storia(due.storia); scelto = due.miei[0]
+	_riponi_degli_altri()
+	if scena != null and scena.quanti != Battle.IN_SQUADRA: scena.queue_free(); scena = null   # dal tre al due, o al contrario: sei brande o cinque
 	if scena == null: scena = _nuova_scena(); scena.size = Vector2i(1600, 900); add_child(scena); _quadro.texture = scena.get_texture(); scena.viaggio.finito.connect(_arrivati)
 	visible = true; _acceso(); _misura(); scena.viaggio.riponi(); scena.scegli(scelto); scena.vai("ufficio" if missione else "base", true); inizia.text = "AVANTI" if missione else ("SONO PRONTO" if _online() else _INIZIA); scena.segna_storia(storia.id); _aggiorna(); _disponi(); _consiglio()
 	if tornata: _dice("L'ultima spedizione si è interrotta: quello che era partito da casa è tornato nell'armadio.", 9.0)
@@ -120,7 +123,7 @@ func _entra(s: String) -> void:
 
 
 func _scegli(i: int) -> void:
-	if not _mio(i): _suona(); _dice("%s lo veste %s, dal suo Comando." % [_nome(i), due.altro], 3.0); return
+	if not _mio(i): _suona(); _dice("%s lo veste %s, dal suo Comando." % [_nome(i), _chi_lo_veste(i)], 3.0); return
 	scelto = i; scena.scegli(i); _suona(); _aggiorna(); _consiglio()
 
 
@@ -215,24 +218,31 @@ func _process(dt: float) -> void:
 
 func _online() -> bool: return due.has("miei")
 func _mio(i: int) -> bool: return not _online() or i in due.miei
-func _fermo() -> void: _dice("Hai già detto che sei pronto: si parte appena lo è anche %s." % due.altro, 3.0)
+## Online: chi ospita veste anche quello del computer.
+func _chi_lo_veste(i: int) -> String: var chi: int = due.divisi[i]; return due.nomi[chi if Giocatori.e_persona(chi) else 0]
+func _fermo() -> void: _dice("Hai già detto che sei pronto: si parte appena lo sono anche gli altri." if due.nomi.size() > 2 else "Hai già detto che sei pronto: si parte appena lo è anche %s." % _altri()[0], 3.0)
 func dice(s: String) -> void: _dice(s, 9999.0 if s != "" else 0.01)
 
 
-## Online quello che avevo messo addosso a chi adesso comanda l'altro torna sugli scaffali: cosi lo posso dare ai miei.
+## Online quello che avevo messo addosso a chi adesso comanda un altro torna sugli scaffali: cosi lo posso dare ai miei. E quello del sesto, quando si gioca in cinque.
 func _riponi_degli_altri() -> void:
 	for i in armadio.posti.size():
-		if i in due.miei: continue
+		if i < Battle.IN_SQUADRA and _mio(i): continue
 		for k in 2: armadio.togli_arma(i, "arma")
 		while armadio.togli_roba(i, 0): pass
 	armadio.salva()
 
 
-func aspetta() -> void: _aspetto = true; inizia.text = "ASPETTO %s" % str(due.altro).to_upper(); inizia.disabled = true; _aggiorna(); _dice("Sei pronto. %s si sta ancora vestendo." % due.altro, 9999.0)
-func dice_altro() -> void: _altro_pronto = true; _dice("%s è pronto e aspetta te." % due.altro, 9999.0)
+func _altri() -> Array: return range(due.nomi.size()).filter(func(k: int) -> bool: return k not in due.miei.map(func(i: int) -> int: return due.divisi[i])).map(func(k: int) -> String: return due.nomi[k])
+## mancano: chi si sta ancora vestendo.
+func aspetta(mancano: Array = _altri()) -> void:
+	_aspetto = true; inizia.text = "ASPETTO %s" % Coppia.elenco(mancano).to_upper(); inizia.disabled = true; _aggiorna()
+	_dice("Sei pronto. %s si sta ancora vestendo." % mancano[0] if mancano.size() == 1 else "Sei pronto. %s si stanno ancora vestendo." % Coppia.elenco(mancano), 9999.0)
+func dice_altro(pronti: Array = _altri()) -> void:
+	_altro_pronto = true; _dice("%s è pronto e aspetta te." % pronti[0] if pronti.size() == 1 else "%s sono pronti e aspettano te." % Coppia.elenco(pronti), 9999.0)
 
 
-## Tutti e due pronti: la squadra sale e si parte. Torna quando e il momento di entrare in gioco.
+## Tutti pronti: la squadra sale e si parte. Torna quando e il momento di entrare in gioco.
 func partono() -> void:
 	if not visible: return
 	_aspetto = false; _avviso = 0.0; _tornano = false; scena.viaggio.parti(); _disponi(); await pronta
@@ -241,7 +251,7 @@ func partono() -> void:
 ## Chi lo comanda, nel suo colore: [nome, colore]. Vuoto da soli.
 func _di_chi(i: int) -> Array:
 	if due.is_empty() or i >= due.divisi.size(): return []
-	var chi: int = due.divisi[i]; return [str(due.nomi[chi] if chi < 2 else "Computer").to_upper(), Coppia.COLORI[chi] if chi < 2 else Coppia.DEL_COMPUTER]
+	var chi: int = due.divisi[i]; return [str(due.nomi[chi] if Giocatori.e_persona(chi) else "Computer").to_upper(), Giocatori.colore(chi)]
 
 
 # --- posti
@@ -263,14 +273,17 @@ func _disponi() -> void:
 	for b: Button in [btn_indietro, inizia]: b.visible = not _in_viaggio()
 	for b: Button in schede.values(): b.visible = not _in_viaggio() and not _solo_missione
 	btn_indietro.text = "ESCI" if _online() and scena.vista == "base" else "INDIETRO"
-	_squadra.visible = _con_squadra(); var col := (size.x - BORDO * 2 - 10.0 * 4) / 5; var su := size.y - SOTTO - ALTO - 2
+	_squadra.visible = _con_squadra(); var quanti := Battle.IN_SQUADRA; var col := (size.x - BORDO * 2 - 10.0 * (quanti - 1)) / quanti; var su := size.y - SOTTO - ALTO - 2
 	riponi.visible = _squadra.visible; riponi.size = Vector2(170, 32); riponi.position = Vector2(size.x - BORDO - 170, su - 40)
-	for i in Battle.IN_SQUADRA:
+	for i in operatori.size():
+		operatori[i].visible = i < quanti
+		for k in 2 + Estrazione.TASCHE: _bottone_disegnato(i, k).visible = i < quanti
+		if i >= quanti: continue
 		var x := BORDO + i * (col + 10); operatori[i].position = Vector2(x, su); operatori[i].size = Vector2(col, 78)
 		for k in 2: var b := _bottone_disegnato(i, k); b.position = Vector2(x + k * (col + 4) / 2, su + 82); b.size = Vector2((col - 4) / 2, 52)
 		var t := (col + 4) / Estrazione.TASCHE
 		for k in Estrazione.TASCHE: var b := _bottone_disegnato(i, 2 + k); b.position = Vector2(x + k * t, su + 138); b.size = Vector2(t - 4, 34)
-	for l: Array in [[fogli, "ufficio"], [soldati, "camerata"]]: for b: Button in l[0]: b.visible = scena.vista == l[1]
+	for l: Array in [[fogli, "ufficio"], [soldati, "camerata"]]: for b: Button in l[0]: b.visible = scena.vista == l[1] and (l[0] != soldati or soldati.find(b) < quanti)
 	for s: String in stanze: stanze[s].visible = scena.vista == "base"
 	for b in cose: b.visible = scena.vista == b.get_meta("stanza")
 	_segui(); _ridisegna()
@@ -282,7 +295,7 @@ func _segui() -> void:
 	if _in_viaggio(): _carta.queue_redraw()
 	if not _sopra.visible: return
 	if scena.vista == "base": for s: String in stanze: _posa(stanze[s], scena._viste()[s].scatola)
-	elif scena.vista == "camerata": for i in soldati.size(): _posa(soldati[i], scena.sagoma(i))
+	elif scena.vista == "camerata": for i in scena.pedine.size(): _posa(soldati[i], scena.sagoma(i))
 	elif scena.vista == "ufficio": for i in fogli.size(): _posa(fogli[i], scena.fogli[i])
 	else: for b in cose: if b.visible: _posa(b, b.get_meta("scatola"))
 	_carta.queue_redraw()
@@ -483,7 +496,7 @@ func _disegna_arma(i: int, k: int) -> void:
 	var b := _bottone_disegnato(i, k)
 	if not _mio(i):
 		_fondo(b, false)
-		if k == 0: Stile.centro(b, Stile.PIANO, "lo veste %s" % due.altro, b.size / 2 + Vector2(0, 5), 13, Color(Stile.GRIGIO, 0.8))
+		if k == 0: Stile.centro(b, Stile.PIANO, "lo veste %s" % _chi_lo_veste(i), b.size / 2 + Vector2(0, 5), 13, Color(Stile.GRIGIO, 0.8))
 		return
 	var n: String = armadio.posti[i][["arma", "altra"][k]]; _fondo(b, n != "")
 	if n == "" and k == 1: Stile.centro(b, Stile.PIANO, "seconda arma", b.size / 2 + Vector2(0, 5), 13, Color(Stile.GRIGIO, 0.6)); return

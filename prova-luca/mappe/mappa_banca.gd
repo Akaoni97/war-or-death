@@ -42,7 +42,7 @@ const FURGONE: Array[Vector2i] = [Vector2i(5, 17), Vector2i(6, 17), Vector2i(7, 
 
 func _init() -> void:
 	nome = "Banca"; stipiti = Color(0.30, 0.24, 0.16); dimensione = Vector2i(24, 18); lastra = 6; base = STRADA; spessore = 0.18
-	partenze = [[Vector2i(1, 8), Vector2i(2, 7), Vector2i(2, 10), Vector2i(1, 6), Vector2i(1, 11)], [Vector2i(20, 7), Vector2i(20, 8), Vector2i(19, 7), Vector2i(19, 8), Vector2i(18, 8)]]
+	partenze = [[Vector2i(1, 8), Vector2i(2, 7), Vector2i(2, 10), Vector2i(1, 6), Vector2i(1, 11), Vector2i(2, 8)], [Vector2i(20, 7), Vector2i(20, 8), Vector2i(19, 7), Vector2i(19, 8), Vector2i(18, 8), Vector2i(18, 7)]]
 	casse_carte.assign(Banca.POSTI.keys())
 
 

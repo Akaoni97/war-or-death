@@ -263,7 +263,7 @@ func _stato_alto() -> Array:
 ## Chi tocca: [scritta, colore]. In due c'e sempre il nome.
 func _di_turno() -> Array:
 	var altri: Array = g._tocca_altri()
-	if not altri.is_empty(): return ["MUOVE IL COMPUTER" if g.tocca == 2 else "TOCCA A " + str(altri[0]).to_upper(), altri[1]]
+	if not altri.is_empty(): return ["MUOVE IL COMPUTER" if g.tocca == Giocatori.COMPUTER else "TOCCA A " + str(altri[0]).to_upper(), altri[1]]
 	if g.battle.current_team != g.viewer: return ["TOCCA AI MORTI" if _morti() else "TURNO NEMICO", (t.nemico as Color).lightened(0.2)]
 	if g._a_ruota(): return ["TOCCA A " + (g._nome_di(g.tocca) as String).to_upper(), g._colore_di(g.tocca)]
 	return ["TOCCA A TE", accento().lightened(0.35)]
@@ -288,7 +288,7 @@ func _alto_dm() -> void:
 		if s == 0: T.scrivi(su, t.titoli, nome, Vector2(40, 37), 34, T.LATI[0])
 		else: T.destra(su, t.titoli, nome, Vector2(820, 37), 34, T.LATI[1])
 		for i in Battle.IN_SQUADRA:   # chi e in piedi, dal bordo verso il centro
-			var x := 112.0 + i * 45 if s == 0 else 690.0 - i * 45; var q := PackedVector2Array([Vector2(x + 7, 14), Vector2(x + 34, 14), Vector2(x + 27, 34), Vector2(x, 34)])
+			var passo := 45 if Battle.IN_SQUADRA < 6 else 37; var x := 112.0 + i * passo if s == 0 else 690.0 - i * passo; var q := PackedVector2Array([Vector2(x + 7, 14), Vector2(x + 34, 14), Vector2(x + 27, 34), Vector2(x, 34)])
 			su.draw_colored_polygon(q, [Color("3f94ff"), Color("ff5546")][s] if i < vivi else Color(1, 1, 1, 0.12))
 	var n := str(b.round_number); T.centro(su, t.titoli, n, Vector2(430, 52), 58, Color.WHITE); var l := T.largo(t.titoli, n, 58) / 2 + 9; T.destra(su, T.TESTO, "TURNO", Vector2(430 - l, 39), 15, Color("9fb0bf")); T.scrivi(su, T.TESTO, "DI %d" % g.round_max, Vector2(430 + l, 39), 15, Color("9fb0bf"))
 

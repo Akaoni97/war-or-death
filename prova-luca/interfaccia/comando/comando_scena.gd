@@ -9,7 +9,6 @@ const SU := ComandoMuri.SU
 const GIU := ComandoMuri.GIU
 const DIETRO := ComandoMuri.FONDO
 const LETTO := ComandoMuri.LETTI
-const PASSO := ComandoMuri.PASSO_LETTI
 
 ## camera: da dove, verso dove, quanti gradi. zona: il suo strato di luce. scatola: il pezzo di mondo che si clicca da fuori.
 const VISTE := {
@@ -19,8 +18,8 @@ const VISTE := {
 	"magazzino": {da = Vector3(3.9, 1.75, 4.6), a = Vector3(4.0, 1.02, -1.4), fov = 40.0, zona = Z.MAGAZZINO, scatola = AABB(Vector3(1.5, GIU, -1.9), Vector3(5.4, 1.95, 2.9))},
 	"ufficio": {da = Vector3(4.75, 3.95, 3.7), a = Vector3(5.0, 3.42, -1.4), fov = 38.0, zona = Z.UFFICIO, scatola = AABB(Vector3(3.3, SU, -1.9), Vector3(3.6, 2.0, 2.9))},
 	"cortile": {da = Vector3(4.7, 2.7, 12.8), a = Vector3(4.1, 0.95, 4.4), fov = 31.0, zona = Z.FUORI, scatola = AABB(Vector3(3.2, 0, 3.6), Vector3(3.0, 1.5, 3.4))}}
-## Dove sta ognuno dei cinque quando si guarda la base intera: [stanza, dove, verso]. Entrando in camerata sono tutti accanto alla branda, in cortile davanti al mezzo.
-const POSTI := [["camerata", Vector3(-2.15, SU, 0.55), 20.0], ["ufficio", Vector3(5.75, SU, 0.45), 215.0], ["camerata", Vector3(1.38, SU, 0.60), -20.0], ["magazzino", Vector3(5.55, GIU, 0.15), 205.0], ["armeria", Vector3(-2.02, GIU, 0.30), 240.0]]
+## Dove sta ognuno quando si guarda la base intera: [stanza, dove, verso]. Entrando in camerata sono tutti accanto alla branda, in cortile davanti al mezzo.
+const POSTI := [["camerata", Vector3(-2.15, SU, 0.55), 20.0], ["ufficio", Vector3(5.75, SU, 0.45), 215.0], ["camerata", Vector3(1.38, SU, 0.60), -20.0], ["magazzino", Vector3(5.55, GIU, 0.15), 205.0], ["armeria", Vector3(-2.02, GIU, 0.30), 240.0], ["magazzino", Vector3(2.15, GIU, 0.25), 150.0]]
 ## Dove si mette chi si sta vestendo, stanza per stanza.
 const DAVANTI := {"armeria": [Vector3(0.72, GIU, 0.55), -24.0], "magazzino": [Vector3(6.02, GIU, 0.45), -28.0], "ufficio": [Vector3(3.78, SU, 0.35), 32.0]}
 const GRIGLIA := Vector2i(3, 3)      # fucili al muro: colonne e file
@@ -36,7 +35,8 @@ func _dove_foglio(i: int) -> Vector3: return Vector3(4.43 + i * 0.42, SU + 1.35,
 
 var muri := ComandoMuri.new()
 var viaggio := ViaggioComando.new()  # la partenza e il ritorno
-var pedine: Array[Pedina] = []       # i cinque
+var pedine: Array[Pedina] = []       # la squadra: cinque, o sei quando si gioca in tre
+var quanti := Battle.IN_SQUADRA      # se cambia, la scena si rifa
 var armi: Array[Dictionary] = []     # {nome, scatola, prima}
 var roba: Array[Dictionary] = []     # {id, scatola}
 var fogli: Array[AABB] = []          # le storie sulla lavagna dell'ufficio
@@ -109,8 +109,8 @@ func _lampadario(stanza: String, dove: Vector3, c: Color, forza: float, raggio: 
 func _mobili() -> void:
 	_metti("p_officina_m", Vector3(-2.93, GIU, 0.15), 90, 0.72, Z.ARMERIA); _metti("p_munizioni_m", Vector3(0.98, GIU, -0.95), -20, 0.72, Z.ARMERIA); _metti("p_cassa_armi_m", Vector3(0.02, GIU, -1.30), 8, 0.62, Z.ARMERIA)
 	_metti("p_armadietti_m", Vector3(5.72, GIU, DIETRO + 0.30), 0, 1.0, Z.MAGAZZINO); _metti("p_armadietti_m", Vector3(6.55, GIU, DIETRO + 0.30), 0, 0.85, Z.MAGAZZINO); _metti("p_scatoloni_m", Vector3(6.45, GIU, -0.45), -12, 0.75, Z.MAGAZZINO); _metti("p_taniche_m", Vector3(1.95, GIU, 0.95), 20, 0.9, Z.MAGAZZINO)
-	for i in 5:
-		var dove := Vector3(LETTO + i * PASSO, SU, DIETRO + 1.05); _letti.append(_metti("p_branda_m", dove, 0, 0.92, Z.CAMERATA)); _letti.append(_branda_vuota(dove)); var chi: String = Estrazione.NOMI[Estrazione.ASPETTI[i]]
+	for i in quanti:
+		var dove := Vector3(LETTO + i * ComandoMuri.passo_letti(), SU, DIETRO + 1.05); _letti.append(_metti("p_branda_m", dove, 0, 0.92, Z.CAMERATA)); _letti.append(_branda_vuota(dove)); var chi: String = Estrazione.NOMI[Estrazione.ASPETTI[i]]
 		var t := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.86, 0.17, 0.03); t.mesh = b; t.position = Vector3(dove.x, SU + 1.36, DIETRO + 0.02); t.layers = ComandoMuri.strato(Z.CAMERATA); add_child(t); _targhe.append(t)
 		_scritta(chi.to_upper(), Vector3(dove.x, SU + 1.36, DIETRO + 0.04), 0.0018 if chi.length() < 9 else 0.0015, Color(0.80, 0.74, 0.58))
 	_metti("p_tavolo_piano_m", Vector3(4.75, SU, -0.75), 0, 0.92, Z.UFFICIO); _metti("p_libreria_m", Vector3(6.44, SU, DIETRO + 0.30), 0, 1.0, Z.UFFICIO); _metti("p_schedario_m", Vector3(3.74, SU, DIETRO + 0.42), 0, 0.86, Z.UFFICIO)
@@ -159,7 +159,7 @@ func _pedina(ruolo: int, quale: String) -> Pedina:
 
 
 func _gente() -> void:
-	for r: int in Estrazione.ASPETTI: pedine.append(_pedina(r, Estrazione.SERVIZIO))
+	for r: int in Estrazione.ASPETTI.slice(0, quanti): pedine.append(_pedina(r, Estrazione.SERVIZIO))
 	for x: Array in [[Unit.Role.HEAVY, Vector3(1.75, 0, 6.85), 12.0], [Unit.Role.ASSAULT, Vector3(-2.45, 0, 4.35), 70.0], [Unit.Role.SNIPER, Vector3(-0.75, 0, 4.25), -60.0]]: var p := _pedina(x[0], ""); _sta(p, x[1], x[2], Z.FUORI); _di_guardia.append(p)
 	_schiera()
 
@@ -172,7 +172,7 @@ func _sta(p: Pedina, dove: Vector3, gradi: float, zona: int) -> void:
 ## Ognuno al suo posto per la stanza che si guarda.
 func _schiera() -> void:
 	for i in pedine.size():
-		var letto := Vector3(LETTO + i * PASSO + 0.50, SU, 0.42); var q := [POSTI[i][1], POSTI[i][2], _viste()[POSTI[i][0]].zona]
+		var letto := Vector3(LETTO + i * ComandoMuri.passo_letti() + (0.50 if quanti < 6 else 0.42), SU, 0.42); var q := [POSTI[i][1], POSTI[i][2], _viste()[POSTI[i][0]].zona]
 		if vista == "camerata": q = [letto, 8.0 - 8.0 * i, Z.CAMERATA]
 		elif vista == "cortile": q = [ViaggioComando.fila(i), ViaggioComando.verso(i), Z.FUORI]
 		elif DAVANTI.has(vista) and i == _scelto: q = [DAVANTI[vista][0], DAVANTI[vista][1], _viste()[vista].zona]

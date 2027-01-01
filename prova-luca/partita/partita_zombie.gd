@@ -737,7 +737,7 @@ func _menu(head: String, sub: String, resume := false, swap := false) -> void:
 	var fine := battle != null and battle.is_over and not resume; regole.visible = false
 	if battle == null: head = "SOPRAVVIVENZA ZOMBIE"; sub = _dice_modo()
 	elif fine:
-		var n := _z().salvi.size(); head = "NESSUNO HA VISTO L'ALBA" if n < 1 else ("SALVI TUTTI E CINQUE" if n == Battle.IN_SQUADRA else ("NE È USCITO UNO SOLO" if n == 1 else "SALVI IN %d SU %d" % [n, Battle.IN_SQUADRA]))
+		var n := _z().salvi.size(); head = "NESSUNO HA VISTO L'ALBA" if n < 1 else (("SALVI TUTTI E CINQUE" if n == 5 else "SALVI TUTTI E SEI") if n == Battle.IN_SQUADRA else ("NE È USCITO UNO SOLO" if n == 1 else "SALVI IN %d SU %d" % [n, Battle.IN_SQUADRA]))
 		sub = _dice_fine(n)
 	super(head, sub, resume, swap)
 	var testata := true

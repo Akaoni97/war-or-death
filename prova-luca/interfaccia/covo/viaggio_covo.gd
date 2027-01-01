@@ -15,7 +15,7 @@ func prepara(uber: Material, pedine: Array[Pedina], guardia: Pedina, schiera: Ca
 
 
 func _ripresa() -> Dictionary: return VA if stato == PARTE else VIENE
-func posto(i: int) -> Vector3: return Vector3(-1.45 + 0.78 * i, 0, 1.0 + 0.16 * absf(i - 2.0))
+func posto(i: int) -> Vector3: return Vector3(-1.45 + 0.78 * i - (0.0 if _pedine.size() < 6 else 0.35), 0, 1.0 + 0.16 * absf(i - 2.0))
 func _guida(_dt: float) -> void: pass
 
 
@@ -26,14 +26,14 @@ func riponi() -> void:
 
 
 func parti() -> void:
-	_comincia(PARTE, [true, true, true, true, true]); _sedile = [0, 0, 0, 0, 0]
-	for i in 5: _corri(i, posto(i), PORTA + Vector3(0, 0, 0.35 * (i % 2)), 0.25 + 0.16 * i)
+	_comincia(PARTE, tutti()); _sedile.fill(0)
+	for i in _pedine.size(): _corri(i, posto(i), PORTA + Vector3(0, 0, 0.35 * (i % 2)), 0.25 + 0.16 * i)
 	passa(0.0)
 
 
 func torna(quali: Array[bool]) -> void:
-	_comincia(TORNA, quali); _sedile = [0, 0, 0, 0, 0]
-	for i in 5:
+	_comincia(TORNA, quali); _sedile.fill(0)
+	for i in _pedine.size():
 		if not quali[i]: _sedile[i] = -1; _pedine[i].visible = false; _elmetti[i].position = posto(i); _elmetti[i].rotation_degrees = Vector3(0, 60.0 + 17.0 * i, 3.0); _elmetti[i].visible = true; continue
-		_corri(i, PORTA + Vector3(0, 0, 0.35 * (i % 2)), posto(i), 0.2 + 0.28 * (4 - i))
+		_corri(i, PORTA + Vector3(0, 0, 0.35 * (i % 2)), posto(i), 0.2 + 0.28 * (_pedine.size() - 1 - i))
 	passa(0.0)

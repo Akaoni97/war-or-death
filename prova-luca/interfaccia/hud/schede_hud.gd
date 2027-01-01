@@ -33,8 +33,8 @@ func firma(i: int) -> Array:
 
 ## In due: di chi e.
 func _di_chi(i: int) -> Array:
-	if not v.g.in_due or i >= Battle.IN_SQUADRA or v.g.viewer != 0: return []
-	var chi: int = v.g._di(i); return [(v.g.nomi[chi] if chi < 2 else "CPU").to_upper(), v.g._colore_di(chi)]
+	if not v.g.in_due or i >= Battle.IN_SQUADRA or v.g.viewer != 0 and not v.g.a_squadre: return []
+	var chi: int = v.g._di(_unita(i).id); return [(v.g._nome_di(chi) if chi != Giocatori.COMPUTER else "CPU").to_upper(), v.g._colore_di(chi)]
 
 
 func _morso(i: int) -> bool:

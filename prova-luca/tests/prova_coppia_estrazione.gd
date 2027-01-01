@@ -14,7 +14,7 @@ func _run() -> void:
 	ok("tornano solo i suoi, i sacchi valgono per tutti", a.posti[0].arma == "calabrone" and a.posti[1].arma == "tasso" and a.posti[4].arma == "" and a.soldi == 3 and a.conti.usciti == 1 and a.conti.caduti == 1 and a.ultimi == [true, true, true, true, false])
 	a.parte([1], 78); a = Armadio.apri("prova"); ok("se salta tutto torna quello che era partito", a.recupera() and a.posti[1].arma == "tasso" and a.posti[0].arma == "calabrone")
 	Estrazione.usa("uffici"); var m := MappaEstrazione.new(); m.build_rules(); var b := BattagliaEstrazione.crea(m.board, m.partenze[0], 5, "codici"); b.units[0].uscito = true
-	ok("chi e uscito non fa passare il quinto", Eredita.passa(b, [0, 1, 0, 1, 2], 2).is_empty()); b.units[1].hp = 0; ok("chi perde un uomo lo prende", Eredita.passa(b, [0, 1, 0, 1, 2], 2) == {a = 1, chi = 4}); m.free()
+	ok("chi e uscito non fa passare il quinto", Eredita.passa(b, [0, 1, 0, 1, 9], 9).is_empty()); b.units[1].hp = 0; ok("chi perde un uomo lo prende", Eredita.passa(b, [0, 1, 0, 1, 9], 9) == {a = 1, chi = 4, posto = 4}); m.free()
 	for f in DirAccess.get_files_at(Armadio.cartella): DirAccess.remove_absolute(Armadio.cartella + f)
 	await una("estrazione", "tesserino", BotEstrazione.new(false, false)); await una("banca", "banca", BotBanca.new("tutti"))
 	print("ERRORI %d" % bad); quit(bad)
@@ -24,8 +24,8 @@ func casa(scena: String) -> Armadio: return Covo.entra() if scena == "banca" els
 
 
 func una(scena: String, storia: String, bot: CpuTattica) -> void:
-	storti.clear(); turni = {0: 0, 1: 0, 2: 0}; mosse = 0; guida = bot; load("res://partita/partita_estrazione.gd").prossima = {storia = storia}   # come dal menu: il colpo si sa prima di aprire la scena
-	await prepara("res://partita/partita_%s.tscn" % scena, [1, 0, 2, 0, 1], 11)
+	storti.clear(); turni = {0: 0, 1: 0, 9: 0}; mosse = 0; guida = bot; load("res://partita/partita_estrazione.gd").prossima = {storia = storia}   # come dal menu: il colpo si sa prima di aprire la scena
+	await prepara("res://partita/partita_%s.tscn" % scena, [1, 0, 9, 0, 1], 11)
 	var a := casa(scena); a.posti[0].arma = "mulo"; load("res://partita/partita_estrazione.gd").prossima = {armadio = a, equip = a.parte(), storia = storia}
 	root.get_node("Musica").pending = 1; root.add_child(g); await attesa(pronto); print("--- ", scena)
 	ok("parte in due, coi nomi, comincia il primo", g.in_due and g.nomi == ["Luca", "Nicholas"] and g.tocca == 0 and g.selected in [1, 3] and g._es().storia.id == storia); g._select(2); ok("il quinto non si comanda", g.selected != 2)

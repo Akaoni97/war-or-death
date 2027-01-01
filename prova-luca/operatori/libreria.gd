@@ -45,6 +45,7 @@ const RAMI := {"Medico": [Unit.Role.RESCUER, Unit.Role.FIELD_MEDIC, Unit.Role.ME
 static var file := "user://opzioni.cfg"
 static var blu: Array = Battle.SQUAD.duplicate()   # la squadra di chi gioca, nell'ordine dei posti
 static var quattro: Array = Battle.SQUAD.slice(0, 4)   # quella dell'Incursione, che si ricorda a parte
+static var sei: Array = Battle.schiera(6)          # quella da tre giocatori, che si ricorda a parte
 static var sorteggio := false                      # avversario a caso: lo accende la schermata
 static var armi := {}                              # ruolo -> arma scelta da chi gioca (carte/armeria.gd). Chi non c'e ha quella di serie
 
@@ -116,19 +117,22 @@ static func _aggiusta(s: Array, quanti: int) -> Array:
 	var out := s.duplicate()
 	for i in out.size():
 		if rivale(out.slice(0, i), out[i]) < 0: continue
-		var liberi := Battle.SQUAD.filter(func(r: int) -> bool: return r not in out and rivale(out, r) < 0)
+		var liberi := Battle.schiera(6).filter(func(r: int) -> bool: return r not in out and rivale(out, r) < 0)
 		if not liberi.is_empty(): out[i] = liberi[0]
-	return out if valida(out, quanti) else Battle.SQUAD.slice(0, quanti)
+	return out if valida(out, quanti) else Battle.schiera(quanti)
 
 
-static func _chiave(quanti: int) -> String: return "operatori" if quanti == Battle.IN_SQUADRA else "incursione"
+static func _chiave(quanti: int) -> String: return {4: "incursione", 6: "sei"}.get(quanti, "operatori")
+## La squadra scelta, da quattro, da cinque o da sei.
+static func mia(quanti := Battle.IN_SQUADRA) -> Array: return {4: quattro, 6: sei}.get(quanti, blu)
 
 
 static func scegli(s: Array) -> void:
-	var mia := valida(s)
-	if not mia and not valida(s, quattro.size()): return
-	if mia: blu = s.duplicate()
-	else: quattro = s.duplicate()
+	if s.size() not in [4, 5, 6] or not valida(s, s.size()): return
+	match s.size():
+		4: quattro = s.duplicate()
+		5: blu = s.duplicate()
+		6: sei = s.duplicate()
 	sorteggio = true
 	var c := ConfigFile.new(); c.load(file); c.set_value("squadra", _chiave(s.size()), s.map(func(r: int) -> String: return voce(r).nome)); c.save(file)   # carica-modifica-salva: il file e di tutti
 
@@ -140,7 +144,7 @@ static func a_caso() -> Array:
 
 
 ## Le due squadre di una partita nuova.
-static func squadre() -> Array: return [blu, a_caso() if sorteggio else Battle.SQUAD]
+static func squadre() -> Array: return [mia(), a_caso() if sorteggio else Battle.schiera()]
 
 ## Con che arma arriva ognuno: chi gioca con le sue, l'avversario con quelle che gli capitano, ma solo fra quelle gia sbloccate da chi gioca. s: come squadre().
 static func armamenti(s: Array) -> Array:

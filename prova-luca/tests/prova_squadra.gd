@@ -52,7 +52,7 @@ func _run() -> void:
 	# dal menu: mappa, avversario, squadra, partita
 	var menu: Node = load("res://interfaccia/menu.tscn").instantiate(); root.add_child(menu); await process_frame; await process_frame
 	menu.first_btn.pressed.emit(); menu.selezione.carte[0].pressed.emit(); menu.avversario.schede[1].pressed.emit(); await process_frame; await process_frame
-	var s: SelezioneSquadra = menu.squadra; ok("dopo l'avversario si sceglie la squadra, gia pronta", s.visible and s.piena() and not s.inizia.disabled and s.posti.size() == Battle.IN_SQUADRA and s.griglia.size() == Libreria.ELENCO.size() and s._soldati.size() == Battle.IN_SQUADRA and s._dettaglio >= 0); await snap("1_squadra")
+	var s: SelezioneSquadra = menu.squadra; ok("dopo l'avversario si sceglie la squadra, gia pronta", s.visible and s.piena() and not s.inizia.disabled and s.posti.filter(func(b: Control) -> bool: return b.visible).size() == Battle.IN_SQUADRA and s.griglia.size() == Libreria.ELENCO.size() and s._soldati.size() == Battle.IN_SQUADRA and s._dettaglio >= 0); await snap("1_squadra")
 	var schermo := Rect2(Vector2.ZERO, root.get_visible_rect().size); ok("tutto dentro lo schermo", (s.posti + s.griglia + [s.inizia, s.btn_indietro]).all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect())))
 	await clic(casella(s, R.SCOUT)); ok("squadra piena: non entra e lo dice", not R.SCOUT in s.squadra and "piena" in s._testo.text)
 	var dove := s.squadra.find(R.MEDIC); await clic(casella(s, R.RESCUER)); ok("squadra piena, altro medico: si scambiano", s.piena() and s.squadra[dove] == R.RESCUER and not R.MEDIC in s.squadra and "solo medico" in s._testo.text); await snap("1b_scambio")
@@ -63,7 +63,7 @@ func _run() -> void:
 	s.btn_indietro.pressed.emit(); ok("indietro: di nuovo l'avversario, niente salvato", menu.avversario.visible and not s.visible and Libreria.ricorda() == Array(Battle.SQUAD))
 	menu.avversario.schede[1].pressed.emit(); await process_frame; await clic(casella(s, R.MEDIC)); await clic(casella(s, R.SCOUT))
 	# l'ARMERIA: si apre dall'arma sotto l'operatore, si sceglie, si prova, si torna
-	ok("sotto ogni operatore c'e la sua arma", s.armi.size() == Battle.IN_SQUADRA and s.armi.all(func(b: Button) -> bool: return b.visible and schermo.encloses(b.get_global_rect())))
+	ok("sotto ogni operatore c'e la sua arma", s.armi.slice(0, Battle.IN_SQUADRA).all(func(b: Button) -> bool: return b.visible and schermo.encloses(b.get_global_rect())))
 	await clic(s.armi[1]); await process_frame; var ar: SceltaArma = s.armeria; ok("si apre con le armi dell'Assalto", ar.visible and ar.carte.size() == Armeria.di(R.ASSAULT).size() and Armeria.di(R.ASSAULT).all(func(n: String) -> bool: return ar.carte.has(n)) and ar.sua() == "mastino" and ar.soldato.arma.nome == "mastino")
 	ok("ARMERIA tutta dentro lo schermo", (ar.carte.values() + [ar.prova, ar.fatto]).all(func(b: Button) -> bool: return schermo.encloses(b.get_global_rect()))); await snap("3b_armeria")
 	await clic(ar.carte["volpe"]); ok("presa in mano", ar.sua() == "volpe" and ar.soldato.arma.nome == "volpe" and Libreria.armi.get(R.ASSAULT) == "volpe")
