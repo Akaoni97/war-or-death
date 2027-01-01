@@ -1,4 +1,4 @@
-// Prova locale: due client via relay (host+ospite), codice, intenti,
+// Prova locale: due client, poi quattro, via relay (host+ospite), codice, intenti,
 // ruolo non falsificabile, stanza piena, codice sbagliato, rientro token.
 import { spawn } from "node:child_process";
 
@@ -81,10 +81,27 @@ check("rientro con token stesso ruolo", rejoined.role === "guest" && rejoined.pe
 guest2.send({ t: "msg", data: "sono tornato" });
 check("messaggi dopo rientro", (await host.wait((m) => m.t === "msg" && m.data === "sono tornato")).from === "guest");
 
+// In quattro: tre ospiti, ognuno al suo posto, e chi ospita sceglie a chi parlare
+const h4 = client(); await h4.ready; h4.send({ t: "create", name: "Anna", mode: "deathmatch", posti: 4 });
+const c4 = await h4.wait((m) => m.t === "created"); check("stanza da quattro", c4.posti === 4);
+const g4 = []; const j4 = [];
+for (const n of ["Bruno", "Carla", "Dario"]) { const c = client(); await c.ready; c.send({ t: "join", code: c4.code, name: n }); j4.push(await c.wait((m) => m.t === "joined")); g4.push(c); await h4.wait((m) => m.t === "peer" && m.connected && m.name === n); }
+check("tre posti diversi", j4.map((j) => j.role).join() === "guest,guest2,guest3");
+const quinto = client(); await quinto.ready; quinto.send({ t: "join", code: c4.code, name: "Quinto" });
+check("il quinto resta fuori", (await quinto.wait((m) => m.t === "error")).code === "room_full"); quinto.close();
+h4.send({ t: "msg", data: "a tutti" }); check("senza destinatario va a tutti e tre", (await Promise.all(g4.map((c) => c.wait((m) => m.data === "a tutti")))).every((m) => m.from === "host"));
+h4.send({ t: "msg", to: "guest2", data: "solo a Carla" }); check("con destinatario arriva a lui", (await g4[1].wait((m) => m.data === "solo a Carla")).from === "host");
+check("e a nessun altro", (await Promise.allSettled([g4[0], g4[2]].map((c) => c.wait((m) => m.data === "solo a Carla", 300)))).every((r) => r.status === "rejected"));
+g4[2].send({ t: "msg", to: "guest", data: "ciao" }); check("un ospite parla solo a chi ospita", (await h4.wait((m) => m.data === "ciao")).from === "guest3" && (await Promise.allSettled([g4[0].wait((m) => m.data === "ciao", 300)]))[0].status === "rejected");
+g4[1].close(); check("si sa chi e caduto", (await h4.wait((m) => m.t === "peer" && !m.connected)).role === "guest2");
+const torna = client(); await torna.ready; torna.send({ t: "rejoin", code: c4.code, token: j4[1].token }); check("e rientra al suo posto", (await torna.wait((m) => m.t === "rejoined")).role === "guest2");
+h4.send({ t: "leave" }); check("chiusa per tutti", (await Promise.all([g4[0], torna, g4[2]].map((c) => c.wait((m) => m.t === "closed")))).length === 3);
+for (const c of [h4, g4[0], g4[2], torna]) c.close();
+
 // Health
 const health = await (await fetch(`http://127.0.0.1:${PORT}/health`)).json();
-check("health ok stanze=1", health.ok === true && health.rooms === 1);
+check("health ok stanze=1", health.ok === true && health.rooms === 1 && health.posti === 4);
 
 host.close(); guest2.close(); srv.kill();
-console.log(`PROVA RELAY: ${ok}/14 OK`);
-if (ok !== 14) process.exitCode = 1;
+console.log(`PROVA RELAY: ${ok}/24 OK`);
+if (ok !== 24) process.exitCode = 1;

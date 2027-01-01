@@ -16,6 +16,11 @@ const ROOM_WAIT_MS = 15 * 60 * 1000;    // stanza in attesa dell'ospite
 const ROOM_IDLE_MS = 45 * 60 * 1000;    // nessun messaggio: stanza chiusa
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // niente 0/O/1/I/L
 const CODE_LEN = 6;                     // 31^6 ~ 887 milioni di codici
+// Fino a quattro in una stanza (Luca, 01/01/2027): chi ospita e tre ospiti. Chi crea dice quanti posti vuole ("posti");
+// i giochi vecchi non lo dicono e restano in due. Gli ospiti parlano solo con chi ospita, e lui sceglie a chi rispondere ("to").
+const OSPITI = ["guest", "guest2", "guest3"];
+const ROLES = ["host", ...OSPITI];
+const MAX_POSTI = ROLES.length;
 
 const rooms = new Map();      // code -> room
 const connPerIp = new Map();  // ip -> count
@@ -38,6 +43,11 @@ function newCode() {
   return null;
 }
 const cleanName = (n) => String(n || "Operatore").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 24) || "Operatore";
+const cleanPosti = (n) => Math.min(MAX_POSTI, Math.max(2, Math.trunc(Number(n)) || 2));
+const postoVuoto = () => ({ conn: null, name: null, tokenHash: null, disconnectedAt: null });
+const ruoli = (room) => ROLES.slice(0, room.posti);
+// Chi deve sapere che uno e entrato o uscito: gli ospiti dell'host, l'host degli ospiti.
+const altri = (room, role) => (role === "host" ? OSPITI.slice(0, room.posti - 1) : ["host"]).map((r) => room.peers[r].conn).filter(Boolean);
 const cleanMode = (m) => (m === "coop" || m === "deathmatch" ? m : "coop");
 
 function rateLimited(ip) {
@@ -79,8 +89,7 @@ class Conn {
       const peer = this.room.peers[this.role];
       if (peer && peer.conn === this) {
         peer.conn = null; peer.disconnectedAt = now();
-        const other = this.room.peers[this.role === "host" ? "guest" : "host"];
-        if (other?.conn) other.conn.send({ t: "peer", role: this.role, connected: false });
+        for (const c of altri(this.room, this.role)) c.send({ t: "peer", role: this.role, connected: false });
       }
     }
   }
@@ -113,11 +122,11 @@ class Conn {
     }
   }
   onMessage(opcode, payload) {
-    // rate limit messaggi di gioco: 40/s a raffica, turni = traffico minimo
+    // rate limit messaggi di gioco: 40/s a raffica per ogni ospite a cui si risponde, turni = traffico minimo
     const t = now(); this.visto = t;
     this.msgWindow = this.msgWindow.filter((x) => t - x < 1000);
     this.msgWindow.push(t);
-    if (this.msgWindow.length > 40) { this.error("rate", "Troppi messaggi, rallenta"); return; }
+    if (this.msgWindow.length > 40 * (this.role === "host" && this.room ? this.room.posti - 1 : 1)) { this.error("rate", "Troppi messaggi, rallenta"); return; }
     let m;
     try { m = JSON.parse(payload.toString("utf8")); } catch { this.error("bad_json", "Messaggio non valido"); return; }
     if (!m || typeof m.t !== "string") { this.error("bad", "Messaggio non valido"); return; }
@@ -142,13 +151,13 @@ class Conn {
     const code = newCode(); if (!code) return this.error("full", "Relay pieno, riprova tra poco");
     const token = crypto.randomBytes(24).toString("base64url");
     const room = {
-      code, mode: cleanMode(m.mode), createdAt: now(), lastActivity: now(),
-      peers: { host: { conn: null, name: null, tokenHash: sha256(token), disconnectedAt: null },
-               guest: { conn: null, name: null, tokenHash: null, disconnectedAt: null } },
+      code, mode: cleanMode(m.mode), posti: cleanPosti(m.posti), createdAt: now(), lastActivity: now(),
+      peers: Object.fromEntries(ROLES.map((r) => [r, postoVuoto()])),
     };
+    room.peers.host.tokenHash = sha256(token);
     rooms.set(code, room);
     this.attach(room, "host", cleanName(m.name));
-    this.send({ t: "created", code, token, role: "host", mode: room.mode });
+    this.send({ t: "created", code, token, role: "host", mode: room.mode, posti: room.posti });
   }
   doJoin(m) {
     if (this.room) return this.error("already", "Sei gia' in una stanza");
@@ -157,12 +166,15 @@ class Conn {
     const room = rooms.get(code);
     if (!room) return this.error("no_room", "Codice stanza non trovato o scaduto");
     // Il posto di chi e caduto si puo riprendere: chi ha diritto di entrare a partita iniziata lo decide l'host.
-    if (room.peers.guest.conn) return this.error("room_full", "Stanza gia' piena (2 giocatori)");
+    // Prima i posti mai usati: cosi, finche si puo, chi e caduto ritrova il suo.
+    const liberi = OSPITI.slice(0, room.posti - 1).filter((r) => !room.peers[r].conn);
+    const role = liberi.find((r) => !room.peers[r].tokenHash) || liberi[0];
+    if (!role) return this.error("room_full", `Stanza gia' piena (${room.posti} giocatori)`);
     const token = crypto.randomBytes(24).toString("base64url");
-    room.peers.guest.tokenHash = sha256(token);
-    this.attach(room, "guest", cleanName(m.name));
-    this.send({ t: "joined", code, token, role: "guest", mode: room.mode, peer_name: room.peers.host.name });
-    if (room.peers.host.conn) room.peers.host.conn.send({ t: "peer", role: "guest", name: this.name, connected: true });
+    room.peers[role].tokenHash = sha256(token);
+    this.attach(room, role, cleanName(m.name));
+    this.send({ t: "joined", code, token, role, mode: room.mode, peer_name: room.peers.host.name });
+    if (room.peers.host.conn) room.peers.host.conn.send({ t: "peer", role, name: this.name, connected: true });
   }
   doRejoin(m) {
     if (this.room) return this.error("already", "Sei gia' in una stanza");
@@ -170,15 +182,16 @@ class Conn {
     const code = String(m.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const room = rooms.get(code);
     if (!room) return this.error("no_room", "Stanza scaduta, ricreate la partita");
-    for (const role of ["host", "guest"]) {
+    for (const role of ruoli(room)) {
       if (tokenOk(room.peers[role].tokenHash, m.token)) {
         if (room.peers[role].conn) return this.error("already_connected", "Questo posto e' gia' connesso");
         this.attach(room, role, room.peers[role].name || cleanName(m.name));
-        const otherRole = role === "host" ? "guest" : "host";
+        const chi = role === "host" ? OSPITI.slice(0, room.posti - 1) : ["host"];
         this.send({ t: "rejoined", code, role, mode: room.mode,
-                    peer_name: room.peers[otherRole].name,
-                    peer_connected: !!room.peers[otherRole].conn });
-        if (room.peers[otherRole].conn) room.peers[otherRole].conn.send({ t: "peer", role, name: this.name, connected: true });
+                    peer_name: room.peers[chi[0]].name,
+                    peer_connected: chi.some((r) => !!room.peers[r].conn),
+                    peers: chi.filter((r) => !!room.peers[r].conn) });
+        for (const c of altri(room, role)) c.send({ t: "peer", role, name: this.name, connected: true });
         return;
       }
     }
@@ -191,23 +204,24 @@ class Conn {
     this.room = null; this.role = null;
     if (room.peers[role].conn !== this) return;
     if (role === "host") {
-      const g = room.peers.guest.conn;
       rooms.delete(room.code);
-      if (g) { g.room = null; g.role = null; g.send({ t: "closed" }); }
+      for (const g of altri(room, "host")) { g.room = null; g.role = null; g.send({ t: "closed" }); }
     } else {
-      room.peers.guest = { conn: null, name: null, tokenHash: null, disconnectedAt: null };
+      room.peers[role] = postoVuoto();
       room.lastActivity = now();
-      room.peers.host.conn?.send({ t: "peer", role: "guest", connected: false, left: true });
+      room.peers.host.conn?.send({ t: "peer", role, connected: false, left: true });
     }
   }
   doMsg(m) {
     if (!this.room || !this.role) return this.error("no_room", "Non sei in una stanza");
     if (typeof m.data !== "string" || m.data.length > MAX_PAYLOAD) return this.error("too_big", "Messaggio troppo grande");
     this.room.lastActivity = now();
-    const other = this.room.peers[this.role === "host" ? "guest" : "host"];
+    // Un ospite scrive solo a chi ospita. Chi ospita scrive a uno ("to"), o a tutti se non lo dice.
+    const a = this.role !== "host" ? ["host"] : (m.to === undefined ? OSPITI.slice(0, this.room.posti - 1) : ruoli(this.room).filter((r) => r !== "host" && r === m.to));
+    const collegati = a.filter((r) => this.room.peers[r].conn);
     // Il ruolo mittente lo mette il relay: il client non puo' spacciarsi per l'altro.
-    if (other.conn) other.conn.send({ t: "msg", from: this.role, data: m.data });
-    else this.send({ t: "peer_offline", role: this.role === "host" ? "guest" : "host" });
+    for (const r of collegati) this.room.peers[r].conn.send({ t: "msg", from: this.role, data: m.data });
+    if (!collegati.length) this.send({ t: "peer_offline", role: a[0] || "guest" });
   }
 }
 
@@ -216,10 +230,10 @@ setInterval(() => {
   const t = now();
   for (const [code, room] of rooms) {
     // Una lobby resta aperta finche chi ospita e collegato (il gioco batte un colpo ogni 20 secondi).
-    const waiting = !room.peers.host.conn && !room.peers.guest.conn && t - room.lastActivity > ROOM_WAIT_MS;
+    const waiting = ROLES.every((r) => !room.peers[r].conn) && t - room.lastActivity > ROOM_WAIT_MS;
     const idle = t - room.lastActivity > ROOM_IDLE_MS;
     if (waiting || idle) {
-      for (const role of ["host", "guest"]) room.peers[role].conn?.close();
+      for (const role of ROLES) room.peers[role].conn?.close();
       rooms.delete(code);
     }
   }
@@ -230,7 +244,7 @@ setInterval(() => {
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ ok: true, service: "war-or-death-relay", rooms: rooms.size, friends: amici.quanti() }));
+    res.end(JSON.stringify({ ok: true, service: "war-or-death-relay", rooms: rooms.size, posti: MAX_POSTI, friends: amici.quanti() }));
   } else {
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
     res.end("WAR OR DEATH relay: collega il gioco via WebSocket (wss) a questo indirizzo.\n");

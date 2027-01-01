@@ -8,10 +8,11 @@ esiti. Il relay inoltra solo buste opache (max 64 KB) e marca lui il
 ruolo mittente, non falsificabile.
 
 - Codice stanza breve: **6 caratteri** (niente 0/O/1/I/L).
-- Max 2 giocatori per stanza, token di rientro hashato SHA-256 sul
+- Da 2 a 4 giocatori per stanza (chi crea dice `posti`, senza vale 2); gli ospiti parlano
+  solo con chi ospita, che puo rispondere a uno (`to`) o a tutti. Token di rientro hashato SHA-256 sul
   relay (mai in chiaro), rate limit, stanze scadute pulite da sole.
 - Zero dipendenze: Node >= 18, `PORT` da ambiente, `GET /health`.
-- Prova locale due client: `node prova_relay.mjs` (14 controlli).
+- Prova locale due e quattro client: `node prova_relay.mjs` (24 controlli).
 
 ## Amici (v0.136)
 
